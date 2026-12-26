@@ -72,7 +72,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         It will not touch a graph that already holds nodes. This builds a fresh
         graph and saves it over the file, so re-running it erased everything the
         memory platform had accumulated — and it used to claim existing edges
-        were preserved, which was never true. `coworker memory sync` is the
+        were preserved, which was never true. `ww memory sync` is the
         command that merges new Graphify output into an existing graph.
         """
         from pathlib import Path
@@ -86,7 +86,7 @@ def register_memory_commands(main_group: click.Group) -> None:
                 f"leaving it alone.[/yellow]"
             )
             console.print(
-                "  [cyan]coworker memory sync[/cyan] merges new Graphify output into it."
+                "  [cyan]ww memory sync[/cyan] merges new Graphify output into it."
             )
             console.print(
                 "  [cyan]--force[/cyan] rebuilds from scratch and discards it."
@@ -225,7 +225,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         # read the graph at all, and is exactly what a user wants when the graph
         # is empty — was refused for a reason that did not apply to it.
         if mode == "graph" and not graph.nodes:
-            console.print("[dim]Graph is empty. Run 'coworker memory init' first.[/dim]")
+            console.print("[dim]Graph is empty. Run 'ww memory init' first.[/dim]")
             return
 
         mem0 = None
@@ -301,7 +301,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         process_session_end is the loop's session-end stage — it back-fills
         missed captures from the transcript and assesses whether a pattern is
         skill-worthy — and nothing called it. The design reserved
-        `coworker memory close` for this, but that name went to the graph
+        `ww memory close` for this, but that name went to the graph
         command, so the stage was unreachable rather than missing.
 
         Reads {"session_id", "transcript_path"} from stdin: the same flat
@@ -339,7 +339,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         from coworker import settings
 
         if not settings.get("memory.capture"):
-            console.print("Not captured: memory.capture is off (coworker config set memory.capture true).")
+            console.print("Not captured: memory.capture is off (ww config set memory.capture true).")
             return
 
         from coworker.llm_queue import put
@@ -503,7 +503,7 @@ def register_memory_commands(main_group: click.Group) -> None:
 
         Without --write it prints the block and writes nothing. With --write it
         saves the block to ~/.coworker/memory/feature-notes/FEATURE.md;
-        `coworker feature activate` and `start` do that in the background.
+        `ww feature activate` and `start` do that in the background.
         An empty file named `off` in that folder turns the notes off.
         A search that finds nothing leaves the saved file as it is, because a
         search that failed also comes back empty; delete the file to clear it.

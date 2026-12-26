@@ -336,7 +336,7 @@ def tools(src: Source, extra: dict) -> list:
             order_blocks.append(Chart(drawn))
         elif not order["problem"]:
             order_blocks.append(Note("The file names no skill that has to run before another." if order["file"] else
-                                     "No skill-order file is set. Name one with coworker config set skills.rules_file <path>."))
+                                     "No skill-order file is set. Name one with ww config set skills.rules_file <path>."))
     servers = sorted((g for g in groups if g != "Built-in"), key=calls, reverse=True)
     blocks = [
         Head("Tools and skills", f"{fmt.n(len(d['skills']))} skills were used, and {fmt.n(len(d['tools']))} different tools were called."),
@@ -435,9 +435,9 @@ def projects(src: Source, extra: dict) -> list:
         sub = {x["name"]: "not in the catalog" if not x["listed"] else fmt.many(count[x["name"]], "session") if count.get(x["name"]) else x["team"] or ""
                for x in graph["nodes"]}
         drawn, circle = flow(graph["edges"], sub), circles(graph["edges"])
-        depends = [Chart(drawn) if drawn else Say(f"Nothing is drawn: {graph['problem']}. `coworker project list` says what is wrong with it.", "warn")
+        depends = [Chart(drawn) if drawn else Say(f"Nothing is drawn: {graph['problem']}. `ww project list` says what is wrong with it.", "warn")
                    if graph["problem"] else Note("No project in the catalog names an upstream or a downstream project. Record one with "
-                                                "coworker project edit <name> --add-upstream <other>."),
+                                                "ww project edit <name> --add-upstream <other>."),
                    *([Say(f"These are upstream of each other: {circle}.", "warn")] if circle else []),
                    *([Note(f"With no upstream or downstream recorded: {', '.join(alone)}.")] if drawn and alone else [])]
     return [Head("Projects", f"{fmt.n(len(rows))} projects have recorded sessions."),
@@ -610,8 +610,9 @@ def rules(src: Source, extra: dict) -> list:
     return [Head("Rules", "A short list of standing rules for agents. Each one is on or off."),
             SwitchedOn(sum(1 for r in d["rules"] if r["enabled"]), len(d["rules"])), Note(f"Rules file: {d['path']}"),
             Say(rich("Starting or activating a feature writes the rules that are ", strong("on"), " into that folder's CLAUDE.local.md.")),
-            Say("A switch changed here is written at once into every project folder and worktree that has an active feature. A session that is already open "
-                "keeps its old rules until it is restarted."),
+            Say("A switch changed here is written at once into every project folder and worktree that has an active feature or already holds the rules; "
+                "they stay there when the feature ends, because they hold in every session. An edit made in the file by hand reaches a folder with "
+                "the next switch here or the next activation there. A session that is already open keeps its old rules until it is restarted."),
             *(groups or [Note("No rules yet. Add them to the rules file; each needs an id and a text.")]),
             Note("Keep the list short. A rule belongs here only when it is a real habit, a firm requirement, or a safety measure.")]
 
@@ -663,7 +664,7 @@ def flags(src: Source, extra: dict) -> list:
                 *(Say(rich(strong(s["mode"]), f" in the session {s['id'][:8]}, in {s['cwd']}")) for s in mode["sessions"])]),
             *([Section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", [Switches(features)])] if features else []),
             Section("Skills", "Every skill installed in ~/.claude/skills.", [Switches(skills)]) if skills else Note("No skills found. Install them with setup/update.sh."),
-            Note("The same switches from a shell: coworker flag list | on | off | is <name>, and coworker config show | set <name> <value>.")]
+            Note("The same switches from a shell: ww flag list | on | off | is <name>, and ww config show | set <name> <value>.")]
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────
@@ -788,7 +789,7 @@ def memory(src: Source, extra: dict) -> list:
             Section("Session summaries", "What a session did and what is left, in one paragraph. It is written when a session ends; the button on an opened session writes it at once.", [
                 Say(f"{fmt.n(s['count'])} of {fmt.n(r['of'])} sessions have a summary, the newest from {fmt.day(s['last'])}." if s["count"] else "No session has a summary yet.",
                     "good" if s["count"] else "plain"),
-                *([Say(f"{fmt.many(s['notes'], 'session holds', 'sessions hold')} older notes from `coworker knowledge summarize`, the newest from {fmt.day(s['notes_last'])}. "
+                *([Say(f"{fmt.many(s['notes'], 'session holds', 'sessions hold')} older notes from `ww knowledge summarize`, the newest from {fmt.day(s['notes_last'])}. "
                        "They are not shown on an opened session.")] if s["notes"] else [])]),
             Section("Browse the lessons", "Reading here does not count as a use.", [Lessons(m["store"])])]
 

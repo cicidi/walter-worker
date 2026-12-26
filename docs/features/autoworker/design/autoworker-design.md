@@ -25,13 +25,13 @@ The user stories are in the [PRD](../prd/autoworker-prd.md#user-stories).
 
 ## Implementation Decisions
 
-The agent runs as `claude -p <prompt> --output-format json` so the supervisor can read a structured result (ARD-B). A missing `claude` command is a failed round, never a silent fallback to a tool-less mode (ARD-C). There is no `coworker autoworker` command; the two commands are `coworker run` and `coworker find-issues run`.
+The agent runs as `claude -p <prompt> --output-format json` so the supervisor can read a structured result (ARD-B). A missing `claude` command is a failed round, never a silent fallback to a tool-less mode (ARD-C). There is no `coworker autoworker` command; the two commands are `ww run` and `ww find-issues run`.
 
 ## Design
 
-### DSGN-A — `coworker run`
+### DSGN-A — `ww run`
 
-`coworker run [--loop] [--max-hours 12] [--project walter-worker]` prints a hint and exits 0 without `--loop`, which implements PRD-A. `--max-hours` accepts whole hours only. `--max-hours 0` runs no round, still writes a completed summary, and exits 0.
+`ww run [--loop] [--max-hours 12] [--project walter-worker]` prints a hint and exits 0 without `--loop`, which implements PRD-A. `--max-hours` accepts whole hours only. `--max-hours 0` runs no round, still writes a completed summary, and exits 0.
 
 With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module. The language-model module imports the `openai` package at load time, and `openai` is installed only with the `memory` optional extra in `pyproject.toml`. Without that extra, the command stops with `ModuleNotFoundError: No module named 'openai'` and exit status 1 before any round runs (QUES-G). When the imports succeed, the command tries to set the three up. If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.coworker/memory/vector` and the analytics database (by default `~/.coworker/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped.
 
@@ -53,7 +53,7 @@ A successful round appends `## Round N Agent Output` with the first 5,000 charac
 
 The date in the file name is the UTC date at the moment of each write, not the date the run started. A run that crosses UTC midnight therefore splits across two files, and the default 12-hour budget makes this likely. Rounds after midnight and the final summary go to a new file with a fresh header and the status completed. The first file keeps the status `in_progress` and has no summary. The prior state read by later rounds also switches to the new file (QUES-I).
 
-### DSGN-D — `coworker find-issues run`
+### DSGN-D — `ww find-issues run`
 
 `find-issues run [--project walter-worker] [--phases all] [--output PATH]` writes its report to `--output`, or by default to `docs/features/self-evolving-agent/state/issues-found-<YYYY-MM-DD>-auto.md`, overwriting it. An unknown phase name is an error with exit status 1.
 

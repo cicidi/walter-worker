@@ -1,13 +1,13 @@
 ---
 name: status
-version: 0.2.1
-description: Show current coworker config status and active feature progress
+version: 0.2.2
+description: Show what walter-worker has configured and active feature progress
 triggers:
   - status
   - show me status
   - what's the status
   - how is the feature going
-when-to-use: When user needs to show current coworker config status or feature progress
+when-to-use: When user needs to show what walter-worker has configured or feature progress
 license: MIT
 compatibility: claude-code,opencode,gemini
 user-invocable: true
@@ -15,14 +15,14 @@ user-invocable: true
 
 # status
 
-Show current coworker config status. When a feature is active, also shows
+Show what walter-worker has configured. When a feature is active, also shows
 feature-specific progress: work artifacts (docs), session/commit counts,
 memory references, and remaining work.
 
 ## Usage
 
 ```bash
-coworker status
+ww status
 ```
 
 ## Output Sections

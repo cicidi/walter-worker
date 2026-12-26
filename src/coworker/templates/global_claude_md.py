@@ -102,7 +102,7 @@ Before implementing:
 
 **CRITICAL: Any autonomous/auto job (scheduled, hook-triggered, or loop-driven) MUST complete research and adversarial review before taking action.**
 
-An "auto job" is any work the agent initiates without the user actively driving — cron tasks, hook callbacks, `/qa-run`, `coworker run --loop`, continuous discovery, auto-fix pipelines.
+An "auto job" is any work the agent initiates without the user actively driving — cron tasks, hook callbacks, `/qa-run`, `ww run --loop`, continuous discovery, auto-fix pipelines.
 
 Before any action (code change, commit, config modification, file creation):
 

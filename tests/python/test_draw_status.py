@@ -1,4 +1,4 @@
-"""`coworker statusline draw | on | off`: the status line walter-worker ships (PRD 2026-12-23 P2-3)."""
+"""`ww statusline draw | on | off`: the status line walter-worker ships (PRD 2026-12-23 P2-3)."""
 import json
 import re
 
@@ -16,7 +16,7 @@ def home(tmp_path, monkeypatch):
     folder = tmp_path / "home"
     (folder / ".claude").mkdir(parents=True)
     (folder / ".coworker/bin").mkdir(parents=True)
-    (folder / ".coworker/bin/coworker").touch(0o755)
+    (folder / ".coworker/bin/ww").touch(0o755)
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.setenv("COLUMNS", "200")
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
@@ -134,11 +134,11 @@ def test_purge_asks_to_switch_it_off_first(home):
     from coworker import purge
 
     CliRunner().invoke(main, ["statusline", "on"])
-    assert purge.blockers(home) == ["coworker statusline off"]
+    assert purge.blockers(home) == ["ww statusline off"]
 
 
 def test_on_needs_the_command_it_sets(home):
-    (home / ".coworker/bin/coworker").unlink()
+    (home / ".coworker/bin/ww").unlink()
     (home / ".claude/settings.json").write_text('{"statusLine": {"command": "mine"}}')
     said = CliRunner().invoke(main, ["statusline", "on", "--replace"])
     assert said.exit_code == 1 and settings(home) == {"statusLine": {"command": "mine"}}

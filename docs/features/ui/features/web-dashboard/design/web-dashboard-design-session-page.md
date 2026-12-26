@@ -18,7 +18,7 @@ All are built. Every clause below first says what exists today and then what the
 | Addition | What exists at `a9ea197` | What is missing |
 |---|---|---|
 | Status line fields | The `sessions` and `session_stats` tables hold project, folder, feature, branch, model, start time, duration, turn count, tokens, and cost (`analytics/db.py`). | The tmux session name, effort level, context use, average API time, lines changed, uncommitted changes, last commit, and session name are recorded nowhere. |
-| Outcome summary | `coworker knowledge summarize` writes a summary through DeepSeek into the `session_summaries` table (`analytics/knowledge.py`). | The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button. |
+| Outcome summary | `ww knowledge summarize` writes a summary through DeepSeek into the `session_summaries` table (`analytics/knowledge.py`). | The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button. |
 | Resume command | The session id and the folder are recorded for 318 of the 321 Claude Code sessions. | Built since: DSGN-I. |
 | Live state | Seven Claude Code hook events are wired to walter-worker scripts (`analytics/hooks/`). | Built since: see the live part, DSGN-CB. At `a9ea197` no script recorded a state. |
 
@@ -26,7 +26,7 @@ All are built. Every clause below first says what exists today and then what the
 
 ### DSGN-G — Outcome summary
 
-The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](#dsgn-cy)) or when the button of DSGN-H is pressed. The older commands `coworker knowledge summarize` and `coworker knowledge analyze` are separate; what they read, send and store is in [memory-platform](../../../../memory-platform/design/memory-platform-design-session-knowledge.md). No hook and no background job runs them. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
+The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](#dsgn-cy)) or when the button of DSGN-H is pressed. The older commands `ww knowledge summarize` and `ww knowledge analyze` are separate; what they read, send and store is in [memory-platform](../../../../memory-platform/design/memory-platform-design-session-knowledge.md). No hook and no background job runs them. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
 
 The summary has an outcome (PRD-I, ARD-L): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in (ARD-CP); the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.
 
@@ -131,7 +131,7 @@ The model also writes a statement that says what the method does and when to use
 
 ### DSGN-CY — The summary is written when a session ends
 
-The `SessionEnd` hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs `coworker analytics summarize-session`, which writes the outcome and the offers of DSGN-G and DSGN-L. The user waits for nothing. `~/.coworker/logs/summaries.log` gets one line for each session: that it was summarised and by which model, that there was nothing to summarise, or why it failed. The line never holds text of the session.
+The `SessionEnd` hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs `ww analytics summarize-session`, which writes the outcome and the offers of DSGN-G and DSGN-L. The user waits for nothing. `~/.coworker/logs/summaries.log` gets one line for each session: that it was summarised and by which model, that there was nothing to summarise, or why it failed. The line never holds text of the session.
 
 | Case | What happens |
 |---|---|

@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def super_lab_dir() -> Path:
-    """$THE_SUPER_LAB_DIR, else the usual folder, else the one `coworker feature start` makes."""
+    """$THE_SUPER_LAB_DIR, else the usual folder, else the one `ww feature start` makes."""
     if named := os.environ.get("THE_SUPER_LAB_DIR"):
         return Path(named)
     usual = Path.home() / "project" / "the-super-lab"

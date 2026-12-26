@@ -121,7 +121,7 @@ function legend() {
   }
   if (nodes.some((n) => n.type === "code")) box.append(el("div", scan.at
     ? `Code as of ${new Date(scan.at).toLocaleDateString()}, ${scan.path.split("/").pop()} at ${scan.commit.slice(0, 7)}`
-    : "Code of an unknown date. To read it again: coworker memory sync --scan <repository>"));
+    : "Code of an unknown date. To read it again: ww memory sync --scan <repository>"));
   if (!faded) return;
   const label = el("label"), tick = el("input", null, { type: "checkbox", checked: weak, onchange: (e) => { weak = e.target.checked; legend(); choose(chosen); } });
   label.append(tick, ` Show ${faded.toLocaleString()} links that faded with time`);

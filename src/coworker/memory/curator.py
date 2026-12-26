@@ -4,7 +4,7 @@ Manages the lifecycle: active -> stale (30d) -> archived (90d), and regenerates
 MEMORY.md from mem0.
 
 Spec §4.3 schedules this "every 7 days, after 2h+ idle". The interval half is
-implemented as a lazy check at session end — `coworker memory curate --if-due`,
+implemented as a lazy check at session end — `ww memory curate --if-due`,
 wired into the Stop hook — rather than a daemon. The 2h-idle half is not
 implemented.
 
@@ -15,7 +15,7 @@ and _archive_old's 90-day test can then never be satisfied. Every read here
 goes through Mem0Client.list_entries(), which does not record a retrieval.
 
 Known gap: ARCHIVE_DAYS is in the spec, but the recovery command the spec
-names (§4.3, `coworker memory unarchive`) does not exist anywhere in the
+names (§4.3, `ww memory unarchive`) does not exist anywhere in the
 codebase. Archival is therefore a one-way door.
 """
 

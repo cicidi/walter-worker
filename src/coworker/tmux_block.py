@@ -106,7 +106,7 @@ def kept_path(home: Path) -> Path:
 
 
 def setup_ran(home: Path) -> bool:
-    """Whether `coworker setup` ever did its work here, and was not taken back."""
+    """Whether `ww setup` ever did its work here, and was not taken back."""
     return kept_path(home).is_file()
 
 

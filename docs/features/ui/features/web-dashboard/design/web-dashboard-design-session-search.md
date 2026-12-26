@@ -25,7 +25,7 @@ These facts were measured on 2026-12-25 on this machine, with SQLite 3.46.1 (ses
 | Size of that index | 50 MB, of which about 16 MB is a second copy of the text |
 | A search through the index for words of three or more characters | Under 1 millisecond or close to it, for English words and for Chinese phrases |
 | A search through the index for the two-character word 前缀 | No message found, although 32 sessions hold it |
-| `coworker analytics --help`, from start to end | 0.10 seconds |
+| `ww analytics --help`, from start to end | 0.10 seconds |
 | An index that the database itself keeps up to date, after a row is replaced with `INSERT OR REPLACE` under SQLite's default settings | The index keeps the old text beside the new: a search finds text that is gone |
 
 Two of the four statements that insert messages replace rows in that way (`auto_import.py:616`, `import_data.py:133`); the other two insert only rows that are new (`auto_import.py:358`, `import_data.py:151`).
@@ -86,7 +86,7 @@ The resume command is the one the Session history gives, from the same code ([Se
 ww search <term>... [--project <name>] [--since <YYYY-MM-DD>] [--limit <n>] [--json]
 ```
 
-The command is `ww search` (ARD-DK). `ww` is a second, short name of the `coworker` program. Both names start the same program, so `coworker search` is the same command. The installer puts the name `ww` where it puts `coworker`, and removing the program removes both; the feature [install and uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) owns these links. The database is found as the listener finds it (its DSGN-C). This implements PRD-DU.
+The command is `ww search` (ARD-DK). `ww` is the name of the program, and `coworker` its older one (walter-worker PRD-X). Both names start the same program, so `ww search` is the same command. The installer puts the name `ww` where it puts `coworker`, and removing the program removes both; the feature [install and uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) owns these links. The database is found as the listener finds it (its DSGN-C). This implements PRD-DU.
 
 | Case | What the command does |
 |---|---|
@@ -174,3 +174,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.7 | 2026-12-26 | DSGN-DX and DSGN-DY, the search bar (ARD-DP) |
 | 0.8 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.9 | 2026-12-26 | The clauses name the new requirements PRD-FF |
+| 0.10 | 2026-12-26 | `ww` is the name of the program (walter-worker PRD-X) |

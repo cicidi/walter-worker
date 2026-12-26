@@ -70,7 +70,7 @@ def test_each_project_in_scope_comes_with_its_context_and_its_stack(box, monkeyp
     assert "Context of app" not in text, "a project of which nothing is known gets no line"
     assert "Context of lib" not in text and "Context of gone" not in text, "nor one that is not in the catalog"
     assert text.index("- Projects:") < text.index("- Context of listed") < text.index("- People:")
-    assert "- Not in the project catalog: lib, gone. To record one: coworker project add" in text
+    assert "- Not in the project catalog: lib, gone. To record one: ww project add" in text
 
 
 def test_what_another_project_says_of_this_one_counts_too(box, monkeypatch):
@@ -114,7 +114,7 @@ def test_the_context_of_many_projects_leaves_room_for_the_rest(box, monkeypatch)
     assert about and all(len(line) <= f.CONTEXT_LINE + 40 for line in about), "one project's line has an end"
     assert sum(len(line) for line in about) <= f.CONTEXT + 200, "and all of them together have one"
     assert "- Context of service-0: team payments-platform; owners owner-number-0" in text
-    assert "coworker project show" in text and "service-7" in text, "the ones left out are named, with where to read them"
+    assert "ww project show" in text and "service-7" in text, "the ones left out are named, with where to read them"
     assert "People: Ann (owner)" in text and "(cut; all of it" not in text
 
 
@@ -154,7 +154,7 @@ def test_the_other_checkouts_are_named_and_only_those_of_the_feature_when_there_
 def test_it_is_cut_at_the_limit_and_says_where_the_rest_is(box):
     box.config.people[0].note = "x" * 5000
     text = f.facts("pay", str(box.tree))
-    assert len(text) < f.LIMIT + 80 and text.endswith("coworker feature facts pay)")
+    assert len(text) < f.LIMIT + 80 and text.endswith("ww feature facts pay)")
 
 
 def test_a_folder_that_is_no_repo_and_an_unknown_feature(box):
@@ -234,7 +234,7 @@ esac
 def test_a_session_in_a_folder_of_checkouts_leads_nothing(started):
     said = started.start(started.box)
     assert "is not a project" in said and str(started.box / "pay") in said
-    assert "leads no feature" in said and "coworker lead start --checkout" in said and "tech lead" not in said
+    assert "leads no feature" in said and "ww lead start --checkout" in said and "tech lead" not in said
 
 
 def test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions(started):

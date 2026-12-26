@@ -1579,7 +1579,7 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
     expect(figure(page, "Switched on")).to_have_text("8 of 12")
     mine = page.locator(".rule").filter(has_text="statusline")
     expect(mine.get_by_role("switch")).to_be_disabled()
-    expect(mine).to_contain_text("To replace it: coworker statusline on --replace")
+    expect(mine).to_contain_text("To replace it: ww statusline on --replace")
     mode = section(page, "pr-mode")
     expect(mode).to_contain_text("/p/shop")
     expect(mode.get_by_role("switch")).to_have_count(0)
@@ -1615,6 +1615,23 @@ def test_a_switch_names_the_folder_it_left_alone(page, board, tmp_path, monkeypa
     page.get_by_role("switch", name="Enable: Keep names short").click()
     expect(page.locator(".switch-msg").filter(has_text="Left as it is")).to_contain_text(str(notes))
     assert notes.read_text() == before
+
+
+def test_the_rules_page_says_what_is_wrong_in_the_file_and_when_an_edit_counts(page, board):
+    go(page, board, "rules", "Rules")
+    expect(page.locator(".findings")).to_contain_text("or already holds the rules")
+    expect(page.locator(".findings")).to_contain_text("edit made in the file by hand")
+    file = board.home / ".coworker" / "rules.yaml"
+    before = file.read_text()
+    file.write_text("rules:\n- {id: short, text: Keep it short, added: 2026-12-05}\n")
+    try:
+        page.reload()
+        expect(page.locator("#main")).to_contain_text("rule 'short'")
+        expect(page.locator("#main")).to_contain_text("`added`")
+        assert [e for e in page.errors if e.startswith("409")]
+        page.errors.clear()  # the refusal was the point
+    finally:
+        file.write_text(before)
 
 
 # ── Insights ─────────────────────────────────────────────────────────────────

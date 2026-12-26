@@ -18,7 +18,7 @@ def _resolve_instructions_md(project_dir: Path | None) -> Path:
 
 
 def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
-    """Sync coworker config to OpenCode. Returns list of actions taken."""
+    """Sync the config to OpenCode. Returns list of actions taken."""
     actions = []
 
     if project_dir:
@@ -65,13 +65,13 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
         existing["mcp"] = {**user_mcp, **mcp_servers}
         ours = mcp_servers
 
-    # Allow the coworker CLI. A `permission` the user set to one word for
+    # Allow the program, under both of its names. A `permission` the user set to one word for
     # everything ("allow") is theirs and is left as it is.
     permission = existing.setdefault("permission", {})
     if isinstance(permission, dict):
         bash_perms = permission.get("bash", {})
         if isinstance(bash_perms, dict):
-            bash_perms["coworker *"] = "allow"
+            bash_perms["ww *"] = bash_perms["coworker *"] = "allow"
             permission["bash"] = bash_perms
 
     # One write, through the same helper as the Claude and Gemini adapters:

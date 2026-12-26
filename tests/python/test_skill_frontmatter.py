@@ -83,7 +83,7 @@ def test_the_schema_file_names_every_field():
 
 
 def test_scaffold_conforms(monkeypatch):
-    """Running 'coworker skill new test-skill' produces schema-compliant output."""
+    """Running 'ww skill new test-skill' produces schema-compliant output."""
     from click.testing import CliRunner
     from coworker.cli import main
     import tempfile

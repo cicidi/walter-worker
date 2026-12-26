@@ -92,7 +92,7 @@ def evolution_inputs(ran=()) -> tuple[list[dict], int, int]:
 
     Spec §7: "Collection: logged to analytics.db per session ... Exact formulas
     + dashboard -> impl detail, not spec." So analytics.db is the source, and
-    this is the one place that reads it — `coworker memory metrics` used to
+    this is the one place that reads it — `ww memory metrics` used to
     compute its own score from a separate JSON store that nothing wrote, and
     therefore always reported 0.
 

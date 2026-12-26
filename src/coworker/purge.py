@@ -1,10 +1,10 @@
-"""`coworker purge`: delete all walter-worker data on this machine (DSGN-G, ARD-M, PRD-G).
+"""`ww purge`: delete all walter-worker data on this machine (DSGN-G, ARD-M, PRD-G).
 
 Uninstalling removes only the software; purge is the second level and runs only
 when the user asks. It refuses while a walter-worker plugin or the opencode/cursor
 script is installed, because the next session start would rebuild what it deleted.
 It also refuses while walter-worker's block is in the user's tmux configuration: what
-`coworker setup --remove` puts back is kept in ~/.coworker/ (DSGN-T).
+`ww setup --remove` puts back is kept in ~/.coworker/ (DSGN-T).
 
 What it deletes, in this order:
     the services (coworker.service.remove)
@@ -14,7 +14,7 @@ What it deletes, in this order:
         and ~/.local/bin/ww under the same rule
     ~/.coworker/, last
 
-`coworker purge` itself usually runs from ~/.coworker/bin/coworker, so every module
+`ww purge` itself usually runs from ~/.coworker/bin/coworker, so every module
 it needs is imported here, before ~/.coworker is deleted; nothing after the delete
 may import anything.
 """
@@ -88,11 +88,11 @@ def blockers(home: Path) -> list[str]:
     """The commands that take out what is still installed, in order; empty when purge may run."""
     names = {k: k.split("@")[0] for k in installed_plugins(home)}
     # First, because it also puts back the status line from before; after `statusline off` it does not.
-    cmds = ["coworker setup --remove"] if tmux_block.block_there(home) else []
+    cmds = ["ww setup --remove"] if tmux_block.block_there(home) else []
     # Purge deletes the command that status line runs.
     settings = migrate._read_json(migrate.settings_path(home))
     if migrate.draws_status_line(settings):
-        cmds.append("coworker statusline off")
+        cmds.append("ww statusline off")
     if "walter-worker" in names.values():
         # --prune also removes the-super-lab and mattpocock-skills, installed as its
         # dependencies; were one installed on its own, the next purge names it.
@@ -225,12 +225,12 @@ def plan(home: Path, platform: str | None = None) -> Plan:
 
 
 def describe(p: Plan) -> list[str]:
-    out = ["coworker purge deletes these, and they cannot be restored:", ""]
+    out = ["ww purge deletes these, and they cannot be restored:", ""]
     if p.data:
         where = f" (a link to {p.data_real})" if p.data_real != p.data else ""
         out.append(f"  {p.data}/{where}   {human(sum(s for _, s in p.parts))} in all")
-        out.append("    This includes the coworker tool, the local tracker, the backups and the "
-                   "Qdrant data. A .env file here goes too; coworker does not read it.")
+        out.append("    This includes the program itself, the local tracker, the backups and the "
+                   "Qdrant data. A .env file here goes too; walter-worker does not read it.")
         out += [f"    {c.name}{'/' if c.is_dir() and not c.is_symlink() else ''}   {human(s)}"
                 for c, s in p.parts]
     for link in p.links:

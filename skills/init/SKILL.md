@@ -1,12 +1,12 @@
 ---
 name: init
-version: 0.1.1
+version: 0.1.2
 description: Auto-scan project and generate config — detects language, dependencies, IDEs
 triggers:
 - init
-- setup coworker
+- setup walter-worker
 - initialize walter worker
-- coworker init
+- ww init
 when-to-use: When setting up walter-worker for a new project
 license: MIT
 compatibility: claude-code,opencode,gemini
@@ -19,7 +19,7 @@ Auto-scan project and generate configuration.
 ## Usage
 
 ```bash
-coworker init
+ww init
 ```
 
 It asks whether to set up the global config; `--global` and `--project` answer that.
@@ -33,4 +33,4 @@ For a project, the CLI will:
 
 It never writes `CLAUDE.md`.
 
-After init, run `coworker sync` to apply.
+After init, run `ww sync` to apply.

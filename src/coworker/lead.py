@@ -229,7 +229,7 @@ def render(data: dict) -> str:
     out += (["Last asked or asking:", ""] + asked + [""]) if asked else []
     out += [f"## Recent sessions ({len(sessions)})", "", head] + [_session_row(s, at) for s in sessions[:TABLE_ROWS]]
     if len(sessions) > TABLE_ROWS:
-        out.append(f"\n{len(sessions) - TABLE_ROWS} older ones are left out here; `coworker lead brief --json` has them all.")
+        out.append(f"\n{len(sessions) - TABLE_ROWS} older ones are left out here; `ww lead brief --json` has them all.")
     return "\n".join(out) + "\n"
 
 
@@ -306,7 +306,7 @@ def addressee(conn: sqlite3.Connection, live: list[dict], wanted: str, here: str
         return None, (f"No session named {wanted!r} runs in {at}. A name counts only there; elsewhere give the id:\n  "
                       + "\n  ".join(map(_named, named)))
     if stored:
-        return None, f"{_named(stored[0])} does not run now. `coworker lead reopen {stored[0]['id']}` prints how to open it again."
+        return None, f"{_named(stored[0])} does not run now. `ww lead reopen {stored[0]['id']}` prints how to open it again."
     return None, f"No session has the id or the name {wanted!r}."
 
 
@@ -509,14 +509,14 @@ def missing(checkout: str | Path) -> list[str]:
     name = feature_of(folder)["feature"]
     if not name:
         return [f"no feature context: {folder / 'CLAUDE.local.md'} is not there or does not name one feature "
-                f"(coworker feature activate <name> -p {folder})"]
+                f"(ww feature activate <name> -p {folder})"]
     lacks = []
     try:
         known = load_feature(name) is not None
     except ValueError:  # a name no record can have
         known = False
     if not known:
-        lacks.append(f"no feature: {name} has no record (coworker feature list)")
+        lacks.append(f"no feature: {name} has no record (ww feature list)")
     spec = named(folder, name)
     absent = [kind for kind in NEEDED if not (spec and any((spec / kind).glob("*.md")))]
     if absent:

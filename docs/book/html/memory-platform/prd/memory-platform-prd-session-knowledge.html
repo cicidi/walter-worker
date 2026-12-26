@@ -34,7 +34,7 @@
         <h2 id="memory-platform--prd-the-knowledge-commands">Memory Platform — PRD: the knowledge commands</h2>
 <p>This is a part of the <a href="memory-platform-prd.html">memory platform PRD</a>. It says in full what <a class="id-ref" href="memory-platform-prd.html#PRD-G">PRD-G</a> there asks for in one line. The behavior today, including where the code does not meet a requirement, is in the <a href="../design/memory-platform-design-session-knowledge.html">design part</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="memory-platform-prd.html#PRD-L">PRD-L</a>.</p>
 <h3 id="overview">Overview</h3>
-<p>walter-worker records each coding session in a local SQLite file, the analytics database (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>). <code>coworker knowledge summarize SESSION_ID</code> asks a language model to summarize one recorded session and stores the answer with it. <code>coworker knowledge analyze</code> does the same for every session in a time window. When the answer also holds knowledge cards, which are short titled notes about a trap, a practice or a decision, the commands store those too.</p>
+<p>walter-worker records each coding session in a local SQLite file, the analytics database (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>). <code>ww knowledge summarize SESSION_ID</code> asks a language model to summarize one recorded session and stores the answer with it. <code>ww knowledge analyze</code> does the same for every session in a time window. When the answer also holds knowledge cards, which are short titled notes about a trap, a practice or a decision, the commands store those too.</p>
 <p>These notes are not the summary that the dashboard shows for a session. That one is written by other code when a session ends (design <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a>).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -43,7 +43,7 @@
 </tr></thead><tbody>
 <tr>
 <td>A recorded session can be summarized on request</td>
-<td>After <code>coworker knowledge summarize &lt;id&gt;</code>, the analytics database holds the model&#x27;s notes for that session</td>
+<td>After <code>ww knowledge summarize &lt;id&gt;</code>, the analytics database holds the model&#x27;s notes for that session</td>
 </tr>
 <tr>
 <td>The user knows what these commands send</td>

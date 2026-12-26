@@ -13,6 +13,7 @@ from typing import Annotated
 from importlib.resources import files as resource_files
 
 
+import click
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
@@ -25,7 +26,7 @@ from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Coworker Analytics Dashboard")
+app = FastAPI(title="walter-worker dashboard")
 
 
 def _credentials_ok(scope, user: str, password: str) -> bool:
@@ -141,7 +142,7 @@ class BasicAuthMiddleware:
             "type": "http.response.start",
             "status": 401,
             "headers": [
-                (b"www-authenticate", b'Basic realm="coworker dashboard", charset="UTF-8"'),
+                (b"www-authenticate", b'Basic realm="ww dashboard", charset="UTF-8"'),
                 (b"content-type", b"text/plain; charset=utf-8"),
             ],
         })
@@ -602,9 +603,12 @@ def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str =
 @app.get("/api/v2/rules")
 def api_v2_rules():
     """The standing rules, with where the file lives."""
-    from coworker.rules import load_rules, rules_path
+    from coworker.rules import RulesError, load_rules, rules_path
 
-    rules = load_rules()
+    try:
+        rules = load_rules()
+    except RulesError as error:
+        raise HTTPException(status_code=409, detail=error.message)
     return {
         "path": str(rules_path()),
         "total": len(rules),
@@ -616,16 +620,16 @@ def api_v2_rules():
 @app.post("/api/v2/rules/{rule_id}", dependencies=[RequireDashboard])
 def api_v2_rule_set(rule_id: str, enabled: bool):
     """Switch one rule on or off and write the change into the folders that take the rules."""
-    from coworker.adapters.claude import sync_rules
     from coworker.rules import NotSwitched, set_enabled
 
     try:
-        rule = set_enabled(rule_id, enabled)
+        rule, synced, skipped = set_enabled(rule_id, enabled)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Rule '{rule_id}' not found")
     except NotSwitched as error:
         raise HTTPException(status_code=409, detail=str(error))
-    synced, skipped = sync_rules()
+    except click.ClickException as error:  # the rules file or the project catalog cannot be read
+        raise HTTPException(status_code=409, detail=error.message)
     return {**rule.model_dump(), "synced": synced, "skipped": skipped}
 
 

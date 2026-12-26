@@ -1,6 +1,6 @@
 {
   "name": "walter-worker",
-  "description": "Session hooks, analytics, memory and the coworker tool for Claude Code. Its data stays in ~/.coworker/ on this machine.",
+  "description": "Session hooks, analytics, memory and the program ww for Claude Code. Its data stays in ~/.coworker/ on this machine.",
   "author": {
     "name": "cicidi"
   },
@@ -17,8 +17,8 @@
     "cloud_llm": {
       "type": "string",
       "title": "Cloud model when Haiku is unavailable",
-      "description": "off keeps every model call on Anthropic. deepseek, gemini or zai sends session content to that provider whenever Haiku is unavailable.",
-      "options": ["off", "deepseek", "gemini", "zai"],
+      "description": "off keeps every model call on Anthropic. deepseek or gemini sends session content to that provider whenever Haiku is unavailable.",
+      "options": ["off", "deepseek", "gemini"],
       "default": "off"
     }
   }

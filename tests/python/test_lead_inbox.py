@@ -1,4 +1,4 @@
-"""The terminal window of `coworker lead inbox` (walter-worker-swarm TST-AD, TST-AE, TST-AF).
+"""The terminal window of `ww lead inbox` (walter-worker-swarm TST-AD, TST-AE, TST-AF).
 
 No test reaches the owner's tmux server or a real session: tmux is a stand-in
 that shows the captured screens of test_live_answers.py, and HOME is a folder

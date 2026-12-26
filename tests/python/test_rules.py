@@ -45,7 +45,7 @@ def test_the_rules_are_read_in_the_order_of_the_file(two_rules):
 
 
 def test_set_enabled_writes_the_file(two_rules):
-    assert set_enabled("new-file", True).enabled is True
+    assert set_enabled("new-file", True)[0].enabled is True
     assert [r.enabled for r in load_rules()] == [True, True]
 
 
@@ -240,7 +240,7 @@ def test_a_switch_changes_only_the_line_of_its_rule():
 def test_a_rule_without_the_key_gets_one_line_more():
     path = rules_mod.rules_path()
     path.write_text(BY_HAND)
-    assert set_enabled("folded", True).enabled is True
+    assert set_enabled("folded", True)[0].enabled is True
     assert path.read_text() == BY_HAND.replace("    id: folded\n", "    enabled: true\n    id: folded\n")
     assert [r.enabled for r in load_rules()] == [True, False, True]
 
@@ -332,3 +332,114 @@ def test_a_rule_is_written_as_its_text_stands_every_time(tmp_path):
     for _ in range(3):
         inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
         assert f"- **[habit]** {text}\n" in (tmp_path / "CLAUDE.local.md").read_text()
+
+
+# ── A wrong rules file stops nothing halfway (TST-BG) ────────────────────────
+
+GOOD = "rules:\n- {id: a, text: x, enabled: true}\n"
+WRONG = {
+    "no text": (GOOD + "- {id: b, enabled: true}\n", "rule 'b'", "`text`"),
+    "an empty text": (GOOD + "- {id: b, text: }\n", "rule 'b'", "`text`"),
+    "no id": (GOOD + "- {text: y}\n", "rule 2", "`id`"),
+    "a date without quotes": (GOOD + "- {id: b, text: y, added: 2026-12-05}\n", "rule 'b'", "`added`"),
+    "two of one id": (GOOD + "- {id: a, text: y}\n", "rule 2", "'a'"),
+    "an item that is a word": (GOOD + "- word\n", "rule 2", "id"),
+    "no list": ("rules: {a: x}\n", "`rules`", "list"),
+    "a word": ("rules\n", "`rules`", "list"),
+    "no YAML": ("rules:\n- id: a\n  text: 'open\n", "YAML", "line"),
+    "no text file": (b"rules:\n- {id: a, text: \xff}\n", "UTF-8", ""),
+}
+
+
+@pytest.fixture(params=WRONG)
+def wrong(request):
+    text, *said = WRONG[request.param]
+    path = rules_mod.rules_path()
+    path.write_bytes(text if isinstance(text, bytes) else text.encode())
+    return [str(path), *said]
+
+
+def test_an_activation_reads_the_rules_before_it_changes_anything(wrong, tmp_path, temp_features_dir, monkeypatch):
+    from click.testing import CliRunner
+    from coworker.cli import main
+    from coworker.config import load_feature, save_feature
+
+    folder = tmp_path / "app"
+    folder.mkdir()
+    monkeypatch.chdir(folder)
+    save_feature(FeatureConfig(name="next"))
+    before = "# mine\n\n<!-- FEATURE:now START -->\n## Active Feature: now\n<!-- FEATURE:now END -->\n"
+    (folder / "CLAUDE.local.md").write_text(before)
+    for words in (["activate", "next"], ["activate", "new-one", "--create"], ["start", "new-one"]):
+        said = CliRunner().invoke(main, ["feature", *words])
+        assert said.exit_code == 1 and all(w in said.output for w in wrong), said.output
+        assert len(said.output.strip().splitlines()) == 1
+    assert (folder / "CLAUDE.local.md").read_text() == before and load_feature("new-one") is None
+
+
+def test_the_page_says_what_is_wrong_in_the_file(wrong):
+    client, before = TestClient(app), rules_mod.rules_path().read_bytes()
+    for answer in (client.get("/api/v2/rules"), client.post("/api/v2/rules/a?enabled=false", headers=HEADERS)):
+        assert answer.status_code == 409 and all(w in answer.json()["detail"] for w in wrong)
+    assert rules_mod.rules_path().read_bytes() == before and not backup.BACKUP_ROOT.exists()
+
+
+def test_a_switch_makes_one_backup_of_all_it_changes(two_rules, catalog_project, tmp_path):
+    from coworker import config
+    from coworker.models import ProjectEntry
+
+    folders = [*catalog_project, tmp_path / "third"]
+    folders[2].mkdir()
+    inject_feature(FeatureConfig(name="feat-b"), project_dir=folders[2])
+    (folders[2] / "CLAUDE.local.md").rename(tmp_path / "notes.md")
+    (folders[2] / "CLAUDE.local.md").symlink_to(tmp_path / "notes.md")
+    (folders[0] / "CLAUDE.local.md").chmod(0o600)
+    catalog = config.load_project_catalog()
+    catalog.projects.append(ProjectEntry(name="third", local_path=str(folders[2])))
+    config.save_project_catalog(catalog)
+    files = [rules_mod.rules_path(), *(f / "CLAUDE.local.md" for f in folders)]
+    before = [f.read_text() for f in files]
+
+    for on in ("true", "false"):  # both in one second: each has a folder of its own
+        body = TestClient(app).post(f"/api/v2/rules/new-file?enabled={on}", headers=HEADERS).json()
+        assert len(body["synced"]) == 3
+    made = sorted(d for d in backup.BACKUP_ROOT.iterdir() if d.name.endswith("-rules"))
+    assert len(made) == 2
+    assert [(made[0] / str(f.resolve()).lstrip("/")).read_text() for f in files] == before
+    assert files[3].is_symlink() and files[1].stat().st_mode & 0o777 == 0o600
+    assert not [f for folder in folders for f in folder.iterdir() if "tmp" in f.name]
+    backup.restore(made[0])
+    assert [f.read_text() for f in files] == before
+
+
+def test_a_folder_that_cannot_be_read_stops_the_switch_before_it_changes_anything(two_rules, catalog_project):
+    repo, tree = catalog_project
+    (tree / "CLAUDE.local.md").write_bytes(b"<!-- FEATURE:x START -->\xff")
+    before = rules_mod.rules_path().read_text(), (repo / "CLAUDE.local.md").read_text()
+    answer = TestClient(app).post("/api/v2/rules/new-file?enabled=true", headers=HEADERS)
+    assert answer.status_code == 409 and str(tree / "CLAUDE.local.md") in answer.json()["detail"]
+    assert (rules_mod.rules_path().read_text(), (repo / "CLAUDE.local.md").read_text()) == before
+
+
+def test_a_folder_that_cannot_be_written_is_named_with_the_way_back(two_rules, catalog_project):
+    repo, tree = catalog_project
+    before = rules_mod.rules_path().read_text()
+    tree.chmod(0o500)
+    try:
+        answer = TestClient(app).post("/api/v2/rules/new-file?enabled=true", headers=HEADERS)
+    finally:
+        tree.chmod(0o700)
+    assert answer.status_code == 409 and str(tree) in answer.json()["detail"] and "restore rules" in answer.json()["detail"]
+    backup.restore("rules")
+    assert rules_mod.rules_path().read_text() == before
+
+
+def test_a_folder_keeps_the_rules_and_the_switches_when_its_feature_ends(two_rules, catalog_project):
+    from coworker.features.manager import FeatureManager
+
+    repo, _ = catalog_project
+    FeatureManager(project_dir=repo).deactivate()
+    body = TestClient(app).post("/api/v2/rules/new-file?enabled=true", headers=HEADERS).json()
+    text = (repo / "CLAUDE.local.md").read_text()
+    assert str(repo / "CLAUDE.local.md") in body["synced"]
+    assert "FEATURE:" not in text and "Stage explicit paths only." in text and "Write derived content" in text

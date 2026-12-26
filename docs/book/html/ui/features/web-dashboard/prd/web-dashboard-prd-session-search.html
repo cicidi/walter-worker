@@ -36,7 +36,7 @@
 <p>The behavior is in the <a href="../design/web-dashboard-design-session-search.html">design part</a>, and the decisions are in the <a href="../decision-history/web-dashboard-decision-history-06-session-search.html">decision history part</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>The analytics database holds the prompts and replies of every recorded session: 27,721 messages in 571 sessions on 2026-12-25 (design part, <a class="id-ref" href="../design/web-dashboard-design-session-search.html#DSGN-DM">DSGN-DM</a>). Nothing searches their text. The owner often asks Claude what was done or decided earlier, and Claude then has two ways to look.</p>
-<p>The first way is the memory search, <code>coworker memory search</code>. It searches notes that a model wrote from sessions, such as lessons and preferences. A note says what rule was learned. It does not say what happened in a session, and the search returns its nearest notes even when none fits: on 2026-12-25 a search for &quot;orca&quot; returned ten notes, none of them about it (session <code>dcaf382f</code>).</p>
+<p>The first way is the memory search, <code>ww memory search</code>. It searches notes that a model wrote from sessions, such as lessons and preferences. A note says what rule was learned. It does not say what happened in a session, and the search returns its nearest notes even when none fits: on 2026-12-25 a search for &quot;orca&quot; returned ten notes, none of them about it (session <code>dcaf382f</code>).</p>
 <p>The second way is to open the transcript files and read them with a script written on the spot. In December 2026 about 27 sessions did that, and about 18 of them had run the memory search first. These two counts come from matching the text of recorded commands, so they are approximate (session <code>dcaf382f</code>).</p>
 <p>The owner wants the second way to be one command. It searches the words themselves, so it finds what was said and says plainly when nothing was said. A session that is found can be resumed with the command that the Session history already gives (<a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-K">PRD-K</a>).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
@@ -104,7 +104,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-DU"><a id="prd-du"></a><a class="id-ref" href="#PRD-DU">PRD-DU</a></strong></td>
-<td>The command is typed as <code>ww search</code>. <code>ww</code> is a second, short name of the program beside <code>coworker</code>, installed and removed with it.</td>
+<td>The command is typed as <code>ww search</code>. <code>ww</code> is the name of the program; the older name <code>coworker</code> runs the same command until it is taken out (walter-worker PRD-X).</td>
 </tr>
 <tr>
 <td><strong id="PRD-DY"><a id="prd-dy"></a><a class="id-ref" href="#PRD-DY">PRD-DY</a></strong></td>
@@ -178,6 +178,11 @@
 <td>0.8</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-EA">PRD-EA</a>: a script&#x27;s sessions are found unless &quot;Only mine&quot; is on (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>)</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-DU">PRD-DU</a>: <code>ww</code> is the name of the program (walter-worker PRD-X)</td>
 </tr>
 </tbody></table></div>
       </div>

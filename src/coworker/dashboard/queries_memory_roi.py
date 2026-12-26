@@ -211,7 +211,7 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
 
 
 def _feature_notes(memory_dir: Path, home: Path) -> dict:
-    """The notes the SessionStart hook gives a session of each active feature (coworker memory feature-notes)."""
+    """The notes the SessionStart hook gives a session of each active feature (ww memory feature-notes)."""
     folder, rows = memory_dir / "feature-notes", []
     for path in sorted((home / ".coworker" / "features").glob("*.yaml")):
         try:
@@ -255,7 +255,7 @@ def _inject(memory_dir: Path, home: Path) -> dict:
 
 
 def _summaries(conn, ran: tuple[str, ...] = ()) -> dict:
-    """The summaries a session's row shows (outcome.py). `coworker knowledge summarize` fills the same table with notes
+    """The summaries a session's row shows (outcome.py). `ww knowledge summarize` fills the same table with notes
     for later sessions; a session that has only those says "No summary yet", so they are counted apart."""
     n, first, last = conn.execute("""SELECT COUNT(*), MIN(outcome_at), MAX(outcome_at) FROM session_summaries
         WHERE COALESCE(outcome, '') != '' AND session_id NOT IN (SELECT value FROM json_each(?))""", (json.dumps(ran),)).fetchone()

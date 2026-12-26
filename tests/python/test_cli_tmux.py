@@ -1,4 +1,4 @@
-"""`coworker tmux open` (tmux TST-F), against a tmux server of the test's own."""
+"""`ww tmux open` (tmux TST-F), against a tmux server of the test's own."""
 from __future__ import annotations
 
 import os

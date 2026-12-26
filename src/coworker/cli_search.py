@@ -1,6 +1,6 @@
 """`ww search`: find recorded sessions by words said in them (analytics-dashboard DSGN-DR).
 
-`coworker search` is the same command. It prints each session found with the
+`ww search` is the same command. It prints each session found with the
 command that resumes it and runs none of those commands.
 """
 from __future__ import annotations

@@ -79,14 +79,14 @@ def test_reader_returns_the_stored_values(tmp_path):
 
 def test_reader_takes_each_allowed_cloud_llm_value(tmp_path):
     path = tmp_path / "coworker.yaml"
-    for value in ("off", "deepseek", "gemini", "zai"):
+    for value in ("off", "deepseek", "gemini"):
         path.write_text(f"options:\n  cloud_llm: {value}\n")
         assert read_options(path).cloud_llm == value
 
 
 def test_reader_counts_an_unknown_cloud_llm_as_off(tmp_path):
     path = tmp_path / "coworker.yaml"
-    for value in ("openai", "true", "1", "", "null"):
+    for value in ("openai", "zai", "true", "1", "", "null"):
         path.write_text(f"options:\n  cloud_llm: {value}\n")
         assert read_options(path).cloud_llm == "off", value
 
@@ -94,9 +94,9 @@ def test_reader_counts_an_unknown_cloud_llm_as_off(tmp_path):
 def test_reader_reads_the_global_file_by_default(tmp_path, monkeypatch):
     from coworker import config
     path = tmp_path / "coworker.yaml"
-    path.write_text("options:\n  tracker_repo: me/t\n  cloud_llm: zai\n")
+    path.write_text("options:\n  tracker_repo: me/t\n  cloud_llm: deepseek\n")
     monkeypatch.setattr(config, "GLOBAL_CONFIG", path)
-    assert read_options() == Options("me/t", "zai")
+    assert read_options() == Options("me/t", "deepseek")
 
 
 # ── the mirror ────────────────────────────────────────────────────────────────
@@ -158,12 +158,12 @@ def test_set_opencode_enabled_keeps_the_rest_of_the_file(tmp_path):
     """The opencode/cursor script turns opencode on at install and off at uninstall (DSGN-G)."""
     path = tmp_path / "coworker.yaml"
     path.write_text("# mine\nversion: '1'\nopencode:\n  enabled: false\n  extra: 1\n"
-                    "options:\n  cloud_llm: zai\n")
+                    "options:\n  cloud_llm: deepseek\n")
     assert set_opencode_enabled(True, path)
     text = path.read_text()
     assert text.startswith("# mine\n")
     assert yaml.safe_load(text) == {"version": "1", "opencode": {"enabled": True, "extra": 1},
-                                    "options": {"cloud_llm": "zai"}}
+                                    "options": {"cloud_llm": "deepseek"}}
     assert not set_opencode_enabled(True, path)
     assert set_opencode_enabled(False, path)
     assert yaml.safe_load(path.read_text())["opencode"]["enabled"] is False
@@ -178,8 +178,8 @@ def test_set_opencode_enabled_creates_the_file(tmp_path):
 def test_mirror_writes_only_the_variables_that_are_set(tmp_path):
     path = tmp_path / "coworker.yaml"
     path.write_text("options:\n  tracker_repo: me/tracker\n  cloud_llm: gemini\n")
-    assert mirror_plugin_options({CLOUD: "zai"}, path)
-    assert read_options(path) == Options("me/tracker", "zai")
+    assert mirror_plugin_options({CLOUD: "deepseek"}, path)
+    assert read_options(path) == Options("me/tracker", "deepseek")
 
 
 def test_mirror_under_the_plugin_resets_an_option_that_is_no_longer_set(tmp_path):
@@ -243,7 +243,7 @@ def test_first_session_message_shows_once(tmp_path):
 def test_first_session_message_says_what_the_options_do(tmp_path):
     text = first_session_message({"CLAUDE_PLUGIN_ROOT": "/plugin"}, tmp_path)
     for words in ("tracker_repo", "cloud_llm", "/plugin configure walter-worker@walter-worker",
-                  "private", "local folder", "DeepSeek", "Gemini", "Z.ai", "Haiku is unavailable"):
+                  "private", "local folder", "deepseek", "gemini", "Haiku is unavailable"):
         assert words in text, words
 
 

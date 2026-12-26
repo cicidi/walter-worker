@@ -21,14 +21,14 @@ The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py
 
 This implements PRD-AB, PRD-AG, PRD-AH and PRD-AL.
 
-`coworker check` runs the five quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. The skipped checks are named together in one last line, `skipped: <names>`, and in the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
+`ww check` runs the five quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. The skipped checks are named together in one last line, `skipped: <names>`, and in the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
 
-`coworker check --tests` does the test run in place of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
+`ww check --tests` does the test run in place of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
 
 | File in `~/.coworker/status/` | Written by | Fields besides `ts`, `time`, `awake` and `ok` |
 |---|---|---|
-| `harness-check.json` | `coworker check` | `checks`: for each check that ran, its `name`, `ok` and `detail`; `skipped`: the names of the checks that do not apply here |
-| `harness-tests.json` | `coworker check --tests` | `repo` and `commit`; `ruff_ok`; the counts `passed`, `failed`, `skipped` and `error`, each only when pytest names it; `detail`, one sentence |
+| `harness-check.json` | `ww check` | `checks`: for each check that ran, its `name`, `ok` and `detail`; `skipped`: the names of the checks that do not apply here |
+| `harness-tests.json` | `ww check --tests` | `repo` and `commit`; `ruff_ok`; the counts `passed`, `failed`, `skipped` and `error`, each only when pytest names it; `detail`, one sentence |
 
 `ts` is the time of the run in seconds since 1970, `time` the same as local text, `awake` the machine's time awake (DSGN-G), and `ok` the verdict. In `harness-check.json`, `ok` is `null` when every check was skipped: nothing was looked at, so nothing passed. A result is written to a temporary file in the same folder and then renamed over the old one, so a reader sees the old result or the new one. Neither form touches the other's file (ARD-AD).
 
@@ -48,7 +48,7 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 | `hooks` | at least one walter-worker hook is listed and every listed file exists | the plugin is not installed, there is no manifest of the old install, and no hook is listed |
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
-| `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `coworker setup` never ran |
+| `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most five seconds. Any HTTP reply passes, also 401, which asks for a password. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
@@ -56,7 +56,7 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 
 **Session data.** The check looks for finished replies that are newer than the newest message in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.coworker/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
 
-**Claude state.** `~/.claude.json` is where Claude Code keeps its own state. With `CLAUDE_CONFIG_DIR` set the file is inside that folder. An earlier `coworker sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
+**Claude state.** `~/.claude.json` is where Claude Code keeps its own state. With `CLAUDE_CONFIG_DIR` set the file is inside that folder. An earlier `ww sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
 
 **Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/coworker/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
 
@@ -83,7 +83,7 @@ The sentences stand before the notes picked for the feature, so that a failure i
 
 ### DSGN-Q The schedule
 
-This implements PRD-AM. `coworker service install` creates it (DSGN-G, ARD-S, ARD-Y). On a machine where it was never run there is no result, and the session start says nothing about the check.
+This implements PRD-AM. `ww service install` creates it (DSGN-G, ARD-S, ARD-Y). On a machine where it was never run there is no result, and the session start says nothing about the check.
 
 ### DSGN-R Ownership of sub-problems
 

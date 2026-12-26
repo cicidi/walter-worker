@@ -23,7 +23,7 @@ The settings file does not replace `~/.coworker/coworker.yaml`, which holds the 
 
 | Goal | How we know it is met |
 |---|---|
-| One place for every setting | `coworker config show` lists every setting, its value and where the value came from |
+| One place for every setting | `ww config show` lists every setting, its value and where the value came from |
 
 ## User Stories
 
@@ -34,8 +34,8 @@ The settings file does not replace `~/.coworker/coworker.yaml`, which holds the 
 
 | ID | Requirement |
 |---|---|
-| **PRD-O** | Every setting of walter-worker can be written in one file on the machine, `~/.coworker/walter-worker.json`. A project of the catalog, the list of projects that `coworker project` keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value of its older place. |
-| **PRD-P** | `coworker config show` lists every setting, the value in effect, and where that value came from. A value in a file that is not used is named, with the reason. |
+| **PRD-O** | Every setting of walter-worker can be written in one file on the machine, `~/.coworker/walter-worker.json`. A project of the catalog, the list of projects that `ww project` keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value of its older place. |
+| **PRD-P** | `ww config show` lists every setting, the value in effect, and where that value came from. A value in a file that is not used is named, with the reason. |
 | **PRD-Q** | A secret is never written as text in a settings file. The file names an environment variable or a command that gives the secret, and no command prints the secret. |
 
 Four settings can send data to another machine: `llm.fallback` (a cloud model), `llm.base_url` (the address that model is asked at), `memory.qdrant_url` (a server for the memory store) and `memory.telemetry` (usage figures of the memory library to its maker, off by default). Only the user's own file may set them, never a project's.
@@ -44,7 +44,7 @@ What a setting does is a requirement of the feature that reads it: the model swi
 
 ## Out of Scope
 
-- A settings page in the dashboard. A setting is changed by editing the file, with `coworker config set`, or through its environment variable or its older place.
+- A settings page in the dashboard. A setting is changed by editing the file, with `ww config set`, or through its environment variable or its older place.
 - Storing sessions anywhere but in the SQLite database on the machine. `session.storage.type` accepts only `sqlite`.
 - Moving the older places away. They keep working: the plugin options `cloud_llm` and `tracker_repo`, the line `sdd_scope: all` in `~/.coworker/coworker.yaml`, and the empty files whose presence switches something off, such as `~/.coworker/notify-off` (design DSGN-K).
 

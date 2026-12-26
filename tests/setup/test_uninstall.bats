@@ -71,7 +71,7 @@ teardown() {
   # later edits. The option is still accepted, warns, and the normal path runs,
   # which removes only walter-worker's own hooks.
   cat > "$HOME/.claude/settings.json" << 'JSONEOF'
-{"user": "edited-after-install", "hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "coworker memory capture"}, {"type": "command", "command": "echo OTHER-TOOL"}]}]}}
+{"user": "edited-after-install", "hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "ww memory capture"}, {"type": "command", "command": "echo OTHER-TOOL"}]}]}}
 JSONEOF
   echo '# my claude md' > "$HOME/.claude/CLAUDE.md"
   # The snapshot's list of files that did not exist before the install: not deleted either.
@@ -119,19 +119,19 @@ print(cfg.get('user'), cfg.get('pristine'), [h['command'] for g in cfg['hooks'][
   mkdir -p "$HOME/.claude/skills/foreign-tool"
   echo 'foreign' > "$HOME/.claude/skills/foreign-tool/SKILL.md"
   cat > "$HOME/.claude/settings.json" << 'JSONEOF'
-{"hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "coworker memory capture"}, {"type": "command", "command": "echo MY-OWN"}]}]}}
+{"hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "ww memory capture"}, {"type": "command", "command": "echo MY-OWN"}]}]}}
 JSONEOF
   python3 -c "
 import json, os
 json.dump({'files': [os.path.expanduser('~/.claude/skills/foreign-tool/SKILL.md')],
-           'hook_commands': ['coworker memory capture'],
+           'hook_commands': ['ww memory capture'],
            'owned_dirs': [os.path.expanduser('~/.coworker')]},
           open(os.path.expanduser('~/.coworker/install-manifest.json'), 'w'))
 "
 
   run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"removed hook: coworker memory capture"* ]]
+  [[ "$output" == *"removed hook: ww memory capture"* ]]
   [[ "$output" != *"install.sh to"* ]]
 
   [ -f "$HOME/.claude/skills/foreign-tool/SKILL.md" ]

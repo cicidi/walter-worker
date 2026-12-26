@@ -1,4 +1,4 @@
-"""One git worktree per feature: `coworker feature start` in a git checkout."""
+"""One git worktree per feature: `ww feature start` in a git checkout."""
 from __future__ import annotations
 
 import subprocess

@@ -79,6 +79,12 @@
 <p>Files: <code>.githooks/pre-commit</code>, <code>.github/workflows/ci.yml</code>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <a href="../../../../../tests/python/test_skill_versions.py"><code>tests/python/test_skill_versions.py</code></a>, <a href="../../../../../tests/python/test_no_harm.py"><code>tests/python/test_no_harm.py</code></a>, <code>scripts/</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-Y">TST-Y</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #200)</p>
+<a id="impl-j--the-name-ww"></a><h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The name <code>ww</code></h3>
+<p>The first two steps of design <a class="id-ref" href="../design/walter-worker-design.html#DSGN-B">DSGN-B</a>: every text says <code>ww</code>, and what is installed runs it. <code>ww migrate names</code> changes what an earlier version installed; the installer runs it after each build.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/migrate.py"><code>src/coworker/migrate.py</code></a>, <a href="../../../../../src/coworker/installer.py"><code>src/coworker/installer.py</code></a>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a>, <a href="../../../../../src/coworker/tmux/tmux.conf"><code>src/coworker/tmux/tmux.conf</code></a>, <a href="../../../../../src/coworker/analytics/lookups.py"><code>src/coworker/analytics/lookups.py</code></a>, <code>hooks/</code>, <code>skills/</code>, <a href="../../../../../README.md"><code>README.md</code></a>, the specifications</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-V">TST-V</a> and <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-Z">TST-Z</a> pass.</p>
+<p>Status: done 2026-12-26 (PR #205)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -109,6 +115,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-I">IMPL-I</a> done</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-J">IMPL-J</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

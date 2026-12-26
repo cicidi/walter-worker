@@ -1,6 +1,6 @@
 ---
 name: dashboard
-version: 0.1.3
+version: 0.1.4
 description: |
   Use when viewing analytics, starting the web dashboard, importing session
   data, or managing the analytics daemon. Use when the user asks for
@@ -53,20 +53,20 @@ The headings below name these tasks; they are not options of the command.
 
 | Command | Behavior |
 |---------|----------|
-| `coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` | Serves the dashboard on http://localhost:8099 until it is stopped |
+| `ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` | Serves the dashboard on http://localhost:8099 until it is stopped |
 | `ww dashboard [PAGE]` | Opens the dashboard in the terminal, with the same pages and no server. It needs a terminal of its own, so the user runs it, not you |
-| `coworker analytics import` | Imports every session not yet in the database, once |
-| `coworker analytics daemon` | Does the same every 30 minutes until it is stopped |
+| `ww analytics import` | Imports every session not yet in the database, once |
+| `ww analytics daemon` | Does the same every 30 minutes until it is stopped |
 
 ### start
 
 ```bash
 # Dashboard only
-coworker analytics dashboard
+ww analytics dashboard
 
 # Dashboard + background auto-import daemon
-coworker analytics dashboard &
-coworker analytics daemon
+ww analytics dashboard &
+ww analytics daemon
 ```
 
 Open http://localhost:8099 in a browser after starting. Pages:
@@ -85,15 +85,15 @@ Open http://localhost:8099 in a browser after starting. Pages:
 One filter bar (agent, model, project, time range) drives every page except
 Memory, Rules, Evolution and Data health.
 
-If the dashboard service is installed (`coworker service install`), it
-already serves 8099 — check with `coworker service status` and open the URL
+If the dashboard service is installed (`ww service install`), it
+already serves 8099 — check with `ww service status` and open the URL
 instead of starting a second copy, which would fail with "address already in
-use". `coworker service restart` restarts it after a change.
+use". `ww service restart` restarts it after a change.
 
 ### import
 
 ```bash
-coworker analytics import
+ww analytics import
 ```
 
 Imports Claude Code sessions from `~/.claude/projects/` and OpenCode sessions
@@ -104,5 +104,5 @@ branch name.
 ### stop
 
 ```bash
-pkill -f "coworker analytics daemon"
+pkill -f "ww analytics daemon"
 ```

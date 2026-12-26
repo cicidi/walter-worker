@@ -77,7 +77,7 @@ def test_names_with_shell_characters_stay_one_argument(reopen):
 
 
 def test_the_tmux_session_has_the_name_tmux_keeps(reopen):
-    """tmux allows no dot in a name: `coworker tmux open` finds the session by the same rule (tmux DSGN-C)."""
+    """tmux allows no dot in a name: `ww tmux open` finds the session by the same rule (tmux DSGN-C)."""
     run, _, _ = reopen
     argv = shlex.split(run("dotted").stdout.strip())
     assert argv[argv.index("-s") + 1] == "site_v2" and argv[argv.index("-c") + 1] == "/home/u/site.v2"

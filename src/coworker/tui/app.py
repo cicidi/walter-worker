@@ -118,7 +118,7 @@ class Detail(Screen):
 
 
 class Dashboard(App):
-    TITLE = "Coworker"
+    TITLE = "walter-worker"
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
     HORIZONTAL_BREAKPOINTS = [(0, "-narrow"), (110, "-wide")]
@@ -254,7 +254,7 @@ class Dashboard(App):
 
     def waiting(self, count: int) -> None:
         """The terminal's title says how many sessions wait, so it is seen from another window."""
-        self.title = (f"({count}) " if count else "") + self.label + " · Coworker"
+        self.title = (f"({count}) " if count else "") + self.label + " · walter-worker"
 
     def open(self, title: str, make) -> None:
         self.push_screen(Detail(title, make))

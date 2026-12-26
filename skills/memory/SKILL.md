@@ -1,10 +1,10 @@
 ---
 name: memory
-version: 0.2.1
+version: 0.2.2
 description: |
   Use when searching past session memories, knowledge cards, or the code
   knowledge graph. Use when the user asks to search memory, recall past work,
-  find related sessions, or query what was learned. Wraps `coworker memory query`.
+  find related sessions, or query what was learned. Wraps `ww memory query`.
 triggers:
   - search memory
   - memory search
@@ -23,7 +23,7 @@ compatibility: claude-code,opencode
 
 # memory
 
-Search the memory graph and session memories via `coworker memory query`.
+Search the memory graph and session memories via `ww memory query`.
 
 ## When to Use
 
@@ -49,13 +49,13 @@ user only when there is no task to go on.
 For notes about one project, this is faster and returns each note in full:
 
 ```bash
-coworker memory search "<question>" --project <project folder name> --limit 10
+ww memory search "<question>" --project <project folder name> --limit 10
 ```
 
 ### Step 2: Run the query
 
 ```bash
-coworker memory query "<user's question>" --mode both --top-k 30
+ww memory query "<user's question>" --mode both --top-k 30
 ```
 
 **Mode options:**
@@ -86,7 +86,7 @@ known.
 When the user asks about memory stats or health:
 
 ```bash
-coworker memory stats
+ww memory stats
 ```
 
 Shows: node count by type, edge count by relation, provenance, and edge

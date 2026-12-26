@@ -1,5 +1,5 @@
 {
-  "description": "walter-worker session hooks. Every script runs ~/.coworker/bin/coworker and ~/.coworker/bin/python, built by the SessionStart hook (DSGN-B).",
+  "description": "walter-worker session hooks. Every script runs ~/.coworker/bin/ww and ~/.coworker/bin/python, built by the SessionStart hook (DSGN-B).",
   "hooks": {
     "SessionStart": [
       {
@@ -8,7 +8,7 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
             "timeout": 180,
-            "statusMessage": "walter-worker: checking the coworker tool"
+            "statusMessage": "walter-worker: checking its program"
           }
         ]
       }
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$HOME/.coworker/old-install-present\" ] && exit 0; [ -x \"$HOME/.coworker/bin/coworker\" ] || exit 0; PY=\"$HOME/.coworker/bin/python\"; [ -x \"$PY\" ] || PY=python3; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/src/coworker/analytics/hooks/on-correction.py\""
+            "command": "[ -f \"$HOME/.coworker/old-install-present\" ] && exit 0; [ -x \"$HOME/.coworker/bin/ww\" ] || [ -x \"$HOME/.coworker/bin/coworker\" ] || exit 0; PY=\"$HOME/.coworker/bin/python\"; [ -x \"$PY\" ] || PY=python3; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/src/coworker/analytics/hooks/on-correction.py\""
           }
         ]
       }

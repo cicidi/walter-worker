@@ -23,7 +23,7 @@ def home(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     (home / ".coworker" / "bin").mkdir(parents=True)
-    program = home / ".coworker" / "bin" / "coworker"
+    program = home / ".coworker" / "bin" / "ww"
     program.write_text("#!/bin/sh\n")
     program.chmod(0o755)
     for name in ("spec-write", "wayfinder"):
@@ -66,7 +66,7 @@ def test_with_nothing_set_each_switch_shows_its_default(home):
         "hooks.feature_gate": True, "memory.feature_notes": True, "memory.capture": True, "hooks.auto_handoff": True,
         "hooks.peers": True, "hooks.notify": True, "opencode": False, "statusline": False}
     assert all(r["on"] == r["default"] and r["source"] == "default" and r["what"] and not r["locked"] for r in found["switches"])
-    assert found["cloud"]["on"] == "off" and found["cloud"]["choices"] == ["off", "deepseek", "gemini", "zai"]
+    assert found["cloud"]["on"] == "off" and found["cloud"]["choices"] == ["off", "deepseek", "gemini"]
     assert found["kept"]["on"] == [] and found["kept"]["installed"] == ["spec-write", "wayfinder"]
     assert found["problems"] == [] and found["pr_mode"] == {"default": "ask", "repos": [], "sessions": []}
 

@@ -223,7 +223,7 @@ def test_opencode_config_changes_only_by_our_entry(env):
 
 
 def test_opencode_config_is_copied_first_and_replaced_in_one_step(env):
-    """QUES-O: as `coworker sync` does. Through a link, and with the file's own permission bits."""
+    """QUES-O: as `ww sync` does. Through a link, and with the file's own permission bits."""
     e = env
     real = e.home / "dotfiles" / "opencode.json"
     write(real, '{"theme": "x"}')

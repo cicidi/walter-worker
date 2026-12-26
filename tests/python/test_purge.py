@@ -1,4 +1,4 @@
-"""`coworker purge` (DSGN-G, ARD-M, PRD-G): TST-M in a temporary HOME.
+"""`ww purge` (DSGN-G, ARD-M, PRD-G): TST-M in a temporary HOME.
 
 Every test runs against a throwaway HOME with fake systemctl/launchctl on PATH; the real
 HOME, systemd and launchd are never touched. A real terminal is not opened: the check that
@@ -198,12 +198,12 @@ def test_refuses_while_the_block_is_in_the_tmux_configuration(env):
     conf = env.home / ".tmux.conf"
     conf.write_text(tmux_block.BLOCK + "set -g mouse on\n")
     (env.home / ".claude" / "settings.json").write_text(json.dumps({"statusLine": {"type": "command", "command": migrate.DRAW}}))
-    assert purge.blockers(env.home) == ["coworker setup --remove", "coworker statusline off"]
+    assert purge.blockers(env.home) == ["ww setup --remove", "ww statusline off"]
     (env.home / ".claude" / "settings.json").unlink()
     before = snapshot(env.root)
     r = run(input="yes\n")
     assert r.exit_code != 0
-    assert "  coworker setup --remove\n" in r.output and "Nothing was deleted" in r.output
+    assert "  ww setup --remove\n" in r.output and "Nothing was deleted" in r.output
     assert snapshot(env.root) == before
     conf.write_text("set -g mouse on\n")
     assert run(input="yes\n").exit_code == 0
@@ -230,8 +230,8 @@ def test_dry_run_lists_every_path_with_sizes(env):
     out = r.output
     assert "Type yes" not in out
     assert re.search(rf"{re.escape(str(env.cw))}/\s+{SIZE} in all", out)
-    assert "the coworker tool, the local tracker, the backups and the Qdrant data. " \
-           "A .env file here goes too; coworker does not read it." in out
+    assert "the program itself, the local tracker, the backups and the Qdrant data. " \
+           "A .env file here goes too; walter-worker does not read it." in out
     assert "API keys" not in out  # keys are read from the environment only
     for child in ("bin/", "tools/", "build.json", "tracker/", "backups/", ".env", "memory/",
                   "analytics.db", "project.yaml"):

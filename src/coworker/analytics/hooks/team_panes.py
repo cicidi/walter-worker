@@ -3,7 +3,7 @@
 Claude Code splits a teammate's pane off the lead's window. It runs this in the lead
 after each call of the tool that starts a teammate. The panes of the lead's team that
 stand in the lead's window go to the tmux session named as the first argument, tiled;
-the lead keeps its window. tmux ends that session with its last pane. Only `coworker lead start` gives a session this hook (lead.start_argv).
+the lead keeps its window. tmux ends that session with its last pane. Only `ww lead start` gives a session this hook (lead.start_argv).
 
 Nothing here may disturb the lead: what cannot be moved stays where it is.
 Only the standard library, like every hook.

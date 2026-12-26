@@ -19,7 +19,7 @@ setup() {
   printf 'projects:\n- name: all\n  local_path: %s\n' "$HOME/project" > "$HOME/.coworker/project.yaml"
   SRC="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
   HOOK="$SRC/coworker/analytics/hooks/on-session-start.sh"
-  # What it says of coworker setup was said today; the tests about that take the file away.
+  # What it says of ww setup was said today; the tests about that take the file away.
   mkdir -p "$HOME/.coworker/status"
   date +%Y-%m-%d | tr -d '\n' > "$HOME/.coworker/status/setup-told"
 }
@@ -56,7 +56,7 @@ _context() {
   ctx="$(_context)"
   [[ "$ctx" == *"Session sess1"* ]]
   [[ "$ctx" == *"has no feature: no FEATURE marker"* ]]
-  [[ "$ctx" == *"coworker feature start <name> -p $PROJ"* ]]
+  [[ "$ctx" == *"ww feature start <name> -p $PROJ"* ]]
   [[ "$ctx" != *"parent-feature"* ]]
   [[ "$ctx" != *[Ii]nitiative* ]]
 }
@@ -147,7 +147,7 @@ _context() {
   : > "$HOME/.coworker/memory/audit.log"
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
-  [[ "$(_context)" != *"coworker memory search"* ]]
+  [[ "$(_context)" != *"ww memory search"* ]]
 }
 
 # ── notes picked for the feature ─────────────────────────────────────────────
@@ -405,13 +405,13 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   [[ "$ctx" == *"$box/demo"* ]]
   [[ "$ctx" == *"$box/demo-fix-a"* ]]
   [[ "$ctx" != *"$box/notes"* ]]
-  [[ "$ctx" != *"coworker feature start"* ]]
+  [[ "$ctx" != *"ww feature start"* ]]
   [[ "$ctx" != *"demo-worktrees-worktrees"* ]]
 }
 
 @test "a plain folder with no checkouts inside is still asked for a feature" {
   _run_hook "$PROJ"
-  [[ "$(_context)" == *"coworker feature start <name> -p $PROJ"* ]]
+  [[ "$(_context)" == *"ww feature start <name> -p $PROJ"* ]]
 }
 
 # Claude Code loads the CLAUDE.local.md of every folder above the session's.
@@ -479,7 +479,7 @@ _built_ww() {
   [[ "$ctx" == *"when CLAUDE.local.md and the tracker do not say"* ]]
   [[ "$ctx" == *"The resume command is for the user to run, not for you."* ]]
   [[ "$ctx" != *"/bin/ww search"* ]]
-  [[ "$ctx" != *"coworker memory search"* ]]
+  [[ "$ctx" != *"ww memory search"* ]]
 }
 
 @test "gives the built ww by its full path when the ww on the PATH is another program" {
@@ -703,21 +703,21 @@ _stub_coworker() {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _stub_coworker 'exit 1'
   _run_hook "$PROJ"
-  [[ "$(_context)" == *'NOT LOADED: `coworker handoff show demo-feature -p '*'--session sess1` failed or took too long'* ]]
-  [[ "$(_context)" == *'NOT LOADED: `coworker feature facts demo-feature -p '* ]]
+  [[ "$(_context)" == *'NOT LOADED: `ww handoff show demo-feature -p '*'--session sess1` failed or took too long'* ]]
+  [[ "$(_context)" == *'NOT LOADED: `ww feature facts demo-feature -p '* ]]
 }
 
 @test "a handoff longer than the limit is cut with a note that says where the rest is" {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _stub_coworker '[[ "$1" == handoff ]] && python3 -c "print(\"h\" * 6000)"; exit 0'
   _run_hook "$PROJ"
-  [[ "$(_context)" == *'[cut at 5500 characters; the rest: `coworker handoff show demo-feature'* ]]
+  [[ "$(_context)" == *'[cut at 5500 characters; the rest: `ww handoff show demo-feature'* ]]
   [[ "$(_context)" != *"NOT LOADED"* ]]
 }
 
-# ── coworker setup (install-and-uninstall DSGN-U, TST-BF) ────────────────────
+# ── ww setup (install-and-uninstall DSGN-U, TST-BF) ────────────────────
 
-_set_up() {  # a machine where coworker setup ran, and nothing was said today
+_set_up() {  # a machine where ww setup ran, and nothing was said today
   rm "$HOME/.coworker/status/setup-told"
   export PYTHONPATH="$SRC"                          # not a coworker the python3 here may have
   mkdir -p "$HOME/.coworker/tmux" "$TEST_TMP/bin"
@@ -747,7 +747,7 @@ _without_tmux() {  # a PATH of links to every program but tmux
   chmod +x "$HOME/.coworker/bin/python"
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
-  [ "$(_system)" = "walter-worker: tmux is missing. To set up tmux and the status bar, run this in a terminal: coworker setup" ]
+  [ "$(_system)" = "walter-worker: tmux is missing. To set up tmux and the status bar, run this in a terminal: ww setup" ]
   [[ "$(_context)" != *"tmux is missing"* ]]
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
@@ -767,14 +767,14 @@ _without_tmux() {  # a PATH of links to every program but tmux
   printf '#!/bin/sh\necho "tmux 3.1c"\n' > "$TEST_TMP/bin/tmux"
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
-  [[ "$(_system)" == "walter-worker: tmux 3.1c is older than 3.2. "*"coworker setup" ]]
+  [[ "$(_system)" == "walter-worker: tmux 3.1c is older than 3.2. "*"ww setup" ]]
 }
 
 @test "a machine where setup never ran is told so, and gets no tmux files" {
   _set_up
   rm -r "$HOME/.coworker/setup.json" "$HOME/.coworker/tmux"
   _run_hook "$PROJ"
-  [[ "$(_system)" == *"coworker setup has not run on this machine"* ]]
+  [[ "$(_system)" == *"ww setup has not run on this machine"* ]]
   [ ! -e "$HOME/.coworker/tmux" ]
 }
 

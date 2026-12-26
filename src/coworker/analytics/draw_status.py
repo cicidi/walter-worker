@@ -1,4 +1,4 @@
-"""The status line of walter-worker: four lines under the prompt (`coworker statusline draw`).
+"""The status line of walter-worker: four lines under the prompt (`ww statusline draw`).
 
 Claude Code hands the command a JSON document on standard input and shows what it prints. This
 is the owner's own shell script, written again with the standard library alone, so that it runs

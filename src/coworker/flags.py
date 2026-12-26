@@ -10,7 +10,7 @@ A name the file does not mention has its default. There are two kinds:
   refuses an off skill, so Claude cannot run it.
 
 The hook and the-super-lab's tools read the file with the standard library, so
-it stays a flat JSON object. The dashboard's Flags page and `coworker flag`
+it stays a flat JSON object. The dashboard's Flags page and `ww flag`
 write it.
 """
 from __future__ import annotations

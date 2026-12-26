@@ -31,7 +31,7 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 ### DSGN-A — Starting the server
 
-`coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest is five minutes old, for the right one too (ARD-N). A request without a login is no guess. Without a password a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
+`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest is five minutes old, for the right one too (ARD-N). A request without a login is no guess. Without a password a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
 
 This clause covers PRD-FT, PRD-GD.
 
@@ -125,7 +125,7 @@ This clause covers PRD-FA, PRD-FY.
 | `POST /api/evolution/reject/{id}` | Rejects a proposed skill; 404 when unknown |
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
-| `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
+| `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown; 409 with the reason when a file it needs is wrong or cannot be read |
 | `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name |
 | `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is no switch, 409 with the reason when nothing was changed |
 
@@ -278,11 +278,11 @@ The page Flags shows the flags of `flags.py`, and besides them every switch that
 
 | Switch | Kept in | Its command |
 |---|---|---|
-| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.coworker/walter-worker.json` | `coworker config set` |
-| The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `coworker config set` |
-| The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `coworker config set` |
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.coworker/walter-worker.json` | `ww config set` |
+| The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `ww config set` |
+| The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `ww config set` |
 | OpenCode | `opencode.enabled` in `~/.coworker/coworker.yaml` | `setup/opencode-cursor.sh` |
-| The status line | `statusLine` in Claude Code's `settings.json` | `coworker statusline on` and `off` |
+| The status line | `statusLine` in Claude Code's `settings.json` | `ww statusline on` and `off` |
 
 A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one: only the status line has one. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
 
@@ -340,7 +340,7 @@ The PR mode is shown, for the machine, each repository and each running session,
 
 ## Reversibility
 
-Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md), a pending skill can be marked rejected with `coworker skill reject`. Whether a promoted skill can be taken back by a command is UNKNOWN.
+Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md), a pending skill can be marked rejected with `ww skill reject`. Whether a promoted skill can be taken back by a command is UNKNOWN.
 
 ## Terms
 
@@ -354,7 +354,7 @@ Stopping the server ends all access. The write actions change skill status and p
 | Circuit breaker | A counter in `~/.coworker/safety/circuit_state.json` that allows at most three skill proposals per 24-hour window; resetting it sets the count to zero |
 | Memory snapshot | The block of the current project's memories that the memory platform writes between markers in `~/CLAUDE.local.md`, so the next session starts with them |
 | Memory loop | The memory platform's process that, at the end of each session, extracts lessons and candidate skills and stages the skills in `~/.coworker/pending/skills/` for approval |
-| Knowledge cards | Entries in the analytics database's `knowledge` table that `coworker knowledge` derives from recorded sessions |
+| Knowledge cards | Entries in the analytics database's `knowledge` table that `ww knowledge` derives from recorded sessions |
 | Hook directories | The per-session folders under `~/.coworker/analytics/sessions/` that the analytics listener's hook scripts write while a session runs |
 | Full-text index | A table that lists, for each piece of text, the rows that hold it, so that a search does not read every row (DSGN-DN) |
 | Trigram | A run of three characters. A full-text index can cut text into trigrams, so that it needs no spaces between words (DSGN-DN) |
@@ -408,3 +408,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.43 | 2026-12-26 | As built (IMPL-EH): DSGN-B, which filters stand above which page; DSGN-C, `mine` and `left_out`; DSGN-CS, what "Only mine" leaves out and when transcripts are read |
 | 0.44 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint `/api/v2/switches/{name}` in DSGN-D |
 | 0.45 | 2026-12-26 | `POST /api/evolution/approve/{id}` refuses an item that was rejected (core-cli QUES-Q) |
+| 0.46 | 2026-12-26 | `/api/v2/rules` answers 409 with the reason when the rules file is wrong (feature-system IMPL-U) |

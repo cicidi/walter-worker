@@ -44,7 +44,7 @@
 </tr></thead><tbody>
 <tr>
 <td>One place for every setting</td>
-<td><code>coworker config show</code> lists every setting, its value and where the value came from</td>
+<td><code>ww config show</code> lists every setting, its value and where the value came from</td>
 </tr>
 </tbody></table></div>
 <h3 id="user-stories">User Stories</h3>
@@ -59,11 +59,11 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-O"><a id="prd-o"></a><a class="id-ref" href="#PRD-O">PRD-O</a></strong></td>
-<td>Every setting of walter-worker can be written in one file on the machine, <code>~/.coworker/walter-worker.json</code>. A project of the catalog, the list of projects that <code>coworker project</code> keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value of its older place.</td>
+<td>Every setting of walter-worker can be written in one file on the machine, <code>~/.coworker/walter-worker.json</code>. A project of the catalog, the list of projects that <code>ww project</code> keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value of its older place.</td>
 </tr>
 <tr>
 <td><strong id="PRD-P"><a id="prd-p"></a><a class="id-ref" href="#PRD-P">PRD-P</a></strong></td>
-<td><code>coworker config show</code> lists every setting, the value in effect, and where that value came from. A value in a file that is not used is named, with the reason.</td>
+<td><code>ww config show</code> lists every setting, the value in effect, and where that value came from. A value in a file that is not used is named, with the reason.</td>
 </tr>
 <tr>
 <td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
@@ -74,7 +74,7 @@
 <p>What a setting does is a requirement of the feature that reads it: the model switch is in <a href="../../memory-platform/prd/memory-platform-prd.html">memory-platform</a>, the edit gate and the skill settings are in <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>, and the profile is in <a href="../../install-and-uninstall/prd/install-and-uninstall-prd-settings.html">install-and-uninstall</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
-<li>A settings page in the dashboard. A setting is changed by editing the file, with <code>coworker config set</code>, or through its environment variable or its older place.</li>
+<li>A settings page in the dashboard. A setting is changed by editing the file, with <code>ww config set</code>, or through its environment variable or its older place.</li>
 <li>Storing sessions anywhere but in the SQLite database on the machine. <code>session.storage.type</code> accepts only <code>sqlite</code>.</li>
 <li>Moving the older places away. They keep working: the plugin options <code>cloud_llm</code> and <code>tracker_repo</code>, the line <code>sdd_scope: all</code> in <code>~/.coworker/coworker.yaml</code>, and the empty files whose presence switches something off, such as <code>~/.coworker/notify-off</code> (design <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>).</li>
 </ul>

@@ -2,7 +2,7 @@
 
 Claude Code runs this for TaskCreated, with the task as JSON on stdin. Exit code 0
 lets the task through. Exit code 2 refuses it, and the session gets what stands on
-stderr. Only `coworker lead start` gives a session this hook (lead.start_argv).
+stderr. Only `ww lead start` gives a session this hook (lead.start_argv).
 
 A title passes when it begins with the id of an open task of the feature's
 implementation plan while no question of the design blocks, or with `lead:`.
@@ -79,7 +79,7 @@ def main() -> int:
         said = refusal(given["task_subject"], given["cwd"])
     except Exception as why:  # noqa: BLE001 - without an answer from here the task would pass or fail with a traceback
         said = (f"walter-worker's check of new tasks failed, so no task can be created: {type(why).__name__}: {why}. "
-                "Tell the owner, who can start the lead without the check: coworker lead start --no-task-hook")
+                "Tell the owner, who can start the lead without the check: ww lead start --no-task-hook")
     if said:
         print(said, file=sys.stderr)
     return 2 if said else 0

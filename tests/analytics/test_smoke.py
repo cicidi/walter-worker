@@ -11,7 +11,7 @@ def test_analytics_create_db_and_once(tmp_path, monkeypatch):
     """create-db then once both exit 0 against a temp DB.
 
     Regression guard for:
-      - P1: 'coworker analytics once' crashed with KeyError on wrong stat keys
+      - P1: 'ww analytics once' crashed with KeyError on wrong stat keys
       - P1: modules unimportable when installed (from src.coworker... -> relative)
       - get_db() now bootstraps the schema, so 'once' works on a fresh DB
     """

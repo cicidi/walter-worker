@@ -1,6 +1,6 @@
 {
   "name": "walter-worker",
-  "description": "walter-worker: hooks, skills and the coworker tool for Claude Code, and the-super-lab skills",
+  "description": "walter-worker: hooks, skills and the program ww for Claude Code, and the-super-lab skills",
   "owner": {
     "name": "cicidi"
   },
@@ -8,7 +8,7 @@
     {
       "name": "walter-worker",
       "source": "./",
-      "description": "Session hooks, analytics, memory and the coworker tool; installs the-super-lab and its imported skills with it"
+      "description": "Session hooks, analytics, memory and the program ww; installs the-super-lab and its imported skills with it"
     },
     {
       "name": "the-super-lab",

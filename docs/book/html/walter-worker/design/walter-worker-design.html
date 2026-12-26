@@ -182,8 +182,35 @@
 </tr>
 </tbody></table></div>
 <a id="dsgn-b--rules-every-area-follows"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
-<p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>coworker restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
-<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). <code>coworker</code> is the older one and will be taken out in steps (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>); the data folder comes last.</p>
+<p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>ww restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
+<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). <code>coworker</code> is the older one and is taken out in steps (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Step</th>
+<th>What</th>
+<th>State</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Every text, skill and message says <code>ww</code>. Started as <code>coworker</code>, the program names <code>ww</code> in one line on standard error, and only to a terminal, because hooks and timers call it too</td>
+<td>built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-J">IMPL-J</a>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>What is installed runs <code>~/.coworker/bin/ww</code>. After a build <code>ww migrate names</code> changes the old path in the status line, the services and the tmux file</td>
+<td>built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-J">IMPL-J</a>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The folder <code>~/.coworker/</code>, the variables <code>COWORKER_*</code>, the package and the service names</td>
+<td>open: other programs and running sessions use them</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The command <code>coworker</code> goes</td>
+<td>open: after every machine of the owner has steps 1 and 2</td>
+</tr>
+</tbody></table></div>
+<p>Stored calls, hooks and timers of earlier versions keep the old name, so the code that looks for them knows both.</p>
 <a id="dsgn-c--shared-home-layout"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Path</th>
@@ -220,7 +247,7 @@
 <ul>
 <li>What a setting does is written with the feature that reads it; the file and the <code>config</code> commands are core-cli&#x27;s.</li>
 <li>A page of the dashboard is web-dashboard&#x27;s, also when it shows another feature&#x27;s data. The code, older pull requests and the list below call it <code>analytics-dashboard</code>, its name until 2026-12-26. Which of its parts holds an identifier is in its <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-dw">DSGN-DW</a>.</li>
-<li>What stands in tmux&#x27;s configuration is tmux&#x27;s; that <code>coworker setup</code> installs it is install-and-uninstall&#x27;s. How Claude Code&#x27;s status bar looks is claude-status-bar&#x27;s.</li>
+<li>What stands in tmux&#x27;s configuration is tmux&#x27;s; that <code>ww setup</code> installs it is install-and-uninstall&#x27;s. How Claude Code&#x27;s status bar looks is claude-status-bar&#x27;s.</li>
 <li>What a hook tells or refuses about features and skills is feature-system&#x27;s; that the hook runs at all is install-and-uninstall&#x27;s.</li>
 </ul>
 <p>Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was not merged: five areas of it were checked against the code and written into existing features (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-K">ARD-K</a>).</p>
@@ -437,7 +464,7 @@
 </tr>
 <tr>
 <td>Harness</td>
-<td>The <code>coworker</code> tool together with the hooks that call it</td>
+<td>The program <code>ww</code> together with the hooks that call it</td>
 </tr>
 <tr>
 <td>Plugin</td>
@@ -676,6 +703,11 @@
 <td>0.19</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="#QUES-E">QUES-E</a>, <a class="id-ref" href="#QUES-F">QUES-F</a>, <a class="id-ref" href="#QUES-G">QUES-G</a> and <a class="id-ref" href="#QUES-H">QUES-H</a>: built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-I">IMPL-I</a>)</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the four steps of the new name; the first two are built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-J">IMPL-J</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

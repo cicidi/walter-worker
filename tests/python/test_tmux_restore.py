@@ -23,7 +23,7 @@ def server():
         shutil.copytree(SHIPPED, server.home / ".coworker" / "tmux", dirs_exist_ok=True)
         (server.home / ".tmux.conf").write_text(BLOCK)
         # counts the restores, and says when one is finished
-        program = server.home / ".coworker" / "bin" / "coworker"
+        program = server.home / ".coworker" / "bin" / "ww"
         program.parent.mkdir()
         program.write_text('#!/bin/sh\n[ "$2" != resume ] || echo x >> ~/restores\n')
         program.chmod(0o755)
@@ -175,7 +175,7 @@ def test_without_a_save_nothing_happens(server):
 
 def test_the_restore_does_not_wait_for_resume(server):
     write_save(server, "20260101T000000", [("alpha", 0, 0, server.home)])
-    (server.home / ".coworker" / "bin" / "coworker").write_text(
+    (server.home / ".coworker" / "bin" / "ww").write_text(
         '#!/bin/sh\n[ "$2" = resume ] || exit 0\necho x >> ~/restores\nsleep 5\necho x > ~/resumed\n'
     )
     (server.home / ".tmux.conf").write_text("")
@@ -301,7 +301,7 @@ def test_two_names_of_the_save_come_back_beside_open_panes(server):
 
 
 def test_two_passes_type_each_resume_command_once(server):
-    """With the real `coworker tmux resume`; only Claude Code is a stand-in."""
+    """With the real `ww tmux resume`; only Claude Code is a stand-in."""
     open_a_terminal_during_the_restore(server)
     ids = {name: f"{n}aaaaaaa-1111-4222-8333-444444444444" for n, name in enumerate(("alpha", "walter-worker"))}
     save = write_save(server, "20260101T000000", [(name, 0, 0, server.home) for name in ids])
@@ -309,7 +309,7 @@ def test_two_passes_type_each_resume_command_once(server):
     (notes / f"{save.stem}.json").write_text(json.dumps([
         {"tmux": name, "window": 0, "pane": 0, "session": sid, "cwd": str(server.home)} for name, sid in ids.items()
     ]))
-    (server.home / ".coworker/bin/coworker").write_text(
+    (server.home / ".coworker/bin/ww").write_text(
         f"""#!/bin/sh
 {sys.executable} -c 'from coworker.cli import main; main()' "$@" && echo x >> ~/restores
 """

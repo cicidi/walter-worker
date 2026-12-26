@@ -25,7 +25,7 @@ Builds the [design](../design/claude-status-bar-design.md).
 
 Status: done 2026-12-25 (PR #163; it was core-cli IMPL-L)
 
-`draw_status.py`, and `on`, `off` and `draw` of `coworker statusline` (DSGN-A).
+`draw_status.py`, and `on`, `off` and `draw` of `ww statusline` (DSGN-A).
 
 Depends on: none
 
@@ -37,7 +37,7 @@ Verify: TST-A passes.
 
 Status: done 2026-12-26 (e4fa723e)
 
-The step of `coworker setup` that looks at `statusLine` (DSGN-B). It is built with install-and-uninstall IMPL-AB, in the same file, and calls the function behind `coworker statusline on`.
+The step of `ww setup` that looks at `statusLine` (DSGN-B). It is built with install-and-uninstall IMPL-AB, in the same file, and calls the function behind `ww statusline on`.
 
 Depends on: IMPL-A
 
@@ -49,7 +49,7 @@ Verify: TST-C passes.
 
 Status: todo
 
-Run `coworker setup` on the owner's machine and take walter-worker's bar in place of the script. The script stays where it is.
+Run `ww setup` on the owner's machine and take walter-worker's bar in place of the script. The script stays where it is.
 
 Depends on: IMPL-B
 

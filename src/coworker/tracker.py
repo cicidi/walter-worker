@@ -9,7 +9,7 @@ The order, first match wins:
    issues/NN-<slug>.md), with a message for the user when the option was refused.
 
 Every GitHub item a machine creates carries its `host:<name>` label (coworker.machine).
-`coworker tracker resolve` prints the decision as JSON for the skills.
+`ww tracker resolve` prints the decision as JSON for the skills.
 """
 
 from __future__ import annotations
@@ -166,7 +166,7 @@ def resolve(checkout: str) -> Tracker:
             return Tracker(kind, "", path, label, source, "")
         if not repo:
             return Tracker("github", _own_repo(checkout), path, label, source, "")
-        where, how = f"The setting tracker.project '{repo}'", "in walter-worker.json (coworker config show)"
+        where, how = f"The setting tracker.project '{repo}'", "in walter-worker.json (ww config show)"
     elif found:
         kind, repo, message = _from_line(found[1], checkout)
         return Tracker(kind, repo, path, label, found[0], message)

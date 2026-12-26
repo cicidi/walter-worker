@@ -1,7 +1,7 @@
 # SKILL.md Frontmatter Schema
 
 Every shipped skill, one in this folder, MUST have the following YAML frontmatter in its
-`SKILL.md`. A skill that `coworker skill approve` makes from a proposal has only `name` and
+`SKILL.md`. A skill that `ww skill approve` makes from a proposal has only `name` and
 `description`, and this schema does not apply to it. `tests/python/test_skill_frontmatter.py`
 checks the rules.
 

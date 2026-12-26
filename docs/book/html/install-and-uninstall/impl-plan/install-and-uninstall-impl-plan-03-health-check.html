@@ -63,7 +63,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AT">TST-AT</a> passes.</p>
 <a id="impl-aa-the-scheduled-test-run"></a><h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> The scheduled test run</h3>
 <p>Status: done 2026-12-25 (walter-worker PR #152, commit <code>1fa46f3</code>)</p>
-<p>The setting <code>check.tests_checkout</code> names the checkout, <code>coworker service install</code> schedules the run, and <code>uv</code> supplies the test tools when the installed Python has none (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>). PR #159 (commit <code>948b871</code>) then kept the <code>rm</code> stand-in of a Claude Code session out of the services&#x27; <code>PATH</code>.</p>
+<p>The setting <code>check.tests_checkout</code> names the checkout, <code>ww service install</code> schedules the run, and <code>uv</code> supplies the test tools when the installed Python has none (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>). PR #159 (commit <code>948b871</code>) then kept the <code>rm</code> stand-in of a Claude Code session out of the services&#x27; <code>PATH</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-M">IMPL-M</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AO">TST-AO</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> pass.</p>

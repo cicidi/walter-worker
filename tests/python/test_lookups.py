@@ -11,13 +11,13 @@ def bash(command):
 
 
 @pytest.mark.parametrize("command,asked", [
-    ('coworker memory search "charge retry" --project orders --limit 10 2>&1 | head -40', ["charge retry"]),
-    ("cd /p && timeout 60 coworker memory query 'two words' --mode both", ["two words"]),
-    ("coworker memory query --mode graph retries", ["retries"]),
-    ('( time timeout 60 coworker memory search "a" )\ncoworker memory query "b"', ["a", "b"]),
-    ("coworker memory search --help", []),
-    ("coworker memory stats", []),
-    ("grep -rn 'coworker memory search \"x\"' docs", []),
+    ('ww memory search "charge retry" --project orders --limit 10 2>&1 | head -40', ["charge retry"]),
+    ("cd /p && timeout 60 ww memory query 'two words' --mode both", ["two words"]),
+    ("ww memory query --mode graph retries", ["retries"]),
+    ('( time timeout 60 ww memory search "a" )\ncoworker memory query "b"', ["a", "b"]),
+    ("ww memory search --help", []),
+    ("ww memory stats", []),
+    ("grep -rn 'ww memory search \"x\"' docs", []),
     ("cat > note.md <<'EOF'\ncoworker memory search \"x\"\nEOF\necho done", []),
 ])
 def test_a_mention_of_the_command_is_no_lookup(command, asked):
@@ -25,10 +25,10 @@ def test_a_mention_of_the_command_is_no_lookup(command, asked):
 
 
 @pytest.mark.parametrize("command,projects", [
-    ('coworker memory search "a" --project stock --limit 10 2>&1 | head', ["stock"]),
-    ("coworker memory search --project='x y' b; coworker memory search c --project z", ["x y", "z"]),
-    ("coworker memory search a; ls --project no", []),
-    ("coworker memory query a", []),
+    ('ww memory search "a" --project stock --limit 10 2>&1 | head', ["stock"]),
+    ("ww memory search --project='x y' b; ww memory search c --project z", ["x y", "z"]),
+    ("ww memory search a; ls --project no", []),
+    ("ww memory query a", []),
 ])
 def test_the_project_a_search_was_limited_to(command, projects):
     assert searched_in("Bash", bash(command)) == projects
@@ -36,7 +36,7 @@ def test_the_project_a_search_was_limited_to(command, projects):
 
 def test_the_memory_tools_are_lookups_and_other_calls_are_not():
     assert questions("mcp__memory-graph__search_memory", '{"query": "tabs"}') == ["tabs"]
-    assert questions("Read", '{"file_path": "coworker memory search x"}') == []
+    assert questions("Read", '{"file_path": "ww memory search x"}') == []
     assert questions("Bash", "not json") == []
 
 

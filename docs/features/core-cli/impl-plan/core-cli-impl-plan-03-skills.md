@@ -27,7 +27,7 @@ IMPL-O came first, because the schema decides the shape of every skill and of th
 
 Status: done 2026-07-07 (commit `3c04eda`)
 
-`skills/SCHEMA.md`, the test of the required fields, and `coworker skill new` in the shape of the schema (DSGN-M, DSGN-O).
+`skills/SCHEMA.md`, the test of the required fields, and `ww skill new` in the shape of the schema (DSGN-M, DSGN-O).
 
 Depends on: IMPL-F. Blocks: IMPL-P.
 
