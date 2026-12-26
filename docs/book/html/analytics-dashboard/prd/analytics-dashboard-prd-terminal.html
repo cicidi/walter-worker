@@ -94,6 +94,18 @@
 <td><strong id="PRD-EH"><a id="prd-eh"></a><a class="id-ref" href="#PRD-EH">PRD-EH</a></strong></td>
 <td>Recorded text cannot steer the terminal: a control character in a prompt or a reply does nothing.</td>
 </tr>
+<tr>
+<td><strong id="PRD-EI"><a id="prd-ei"></a><a class="id-ref" href="#PRD-EI">PRD-EI</a></strong></td>
+<td>While the user types, the likely rest of the text stands dim behind the cursor, as in Claude Code. The right arrow takes it. It is never sent unless it was taken.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EJ"><a id="prd-ej"></a><a class="id-ref" href="#PRD-EJ">PRD-EJ</a></strong></td>
+<td>The specs are a tree: project, feature, kind of document, document. A Mermaid diagram in a document, such as a sequence diagram, is drawn, with nothing more to install.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EK"><a id="prd-ek"></a><a class="id-ref" href="#PRD-EK">PRD-EK</a></strong></td>
+<td>The left arrow leads from a page to the list of pages, and the right arrow back into a page.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The drawn picture of the knowledge graph is not provided; its points and links are listed as tables. A spec opens as its Markdown document and not as its built HTML page. The width of a column cannot be dragged. The web page stays as it is.</p>
@@ -102,7 +114,7 @@
 <li><strong>Limits:</strong> the Python the program itself needs, and a terminal that shows colors.</li>
 <li><strong>Preferences:</strong> closeness to the web page is the owner&#x27;s (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-02-terminal.html#ARD-DQ">ARD-DQ</a>).</li>
 <li><strong>Time:</strong> not apply.</li>
-<li><strong>Resources:</strong> one more Python package, Textual (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CU">QUES-CU</a>).</li>
+<li><strong>Resources:</strong> two more Python packages: Textual, which draws the screen (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-02-terminal.html#ARD-DR">ARD-DR</a>), and termaid, which draws diagrams (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-02-terminal.html#ARD-DU">ARD-DU</a>).</li>
 <li><strong>Tools:</strong> Textual, which is built on Rich. The program uses Rich already.</li>
 </ul>
 <h3 id="change-log">Change Log</h3>
@@ -115,6 +127,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>Created with <a class="id-ref" href="#PRD-EB">PRD-EB</a> to <a class="id-ref" href="#PRD-EH">PRD-EH</a>, from tracker ticket 131</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-EI">PRD-EI</a> to <a class="id-ref" href="#PRD-EK">PRD-EK</a>: the rest of a typed text, the tree of specs and drawn diagrams, the arrow keys</td>
 </tr>
 </tbody></table></div>
       </div>

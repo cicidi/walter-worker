@@ -129,8 +129,74 @@
 <p>Once <code>~/.coworker/</code> exists (<code>init --global</code> creates it), the walk from any folder under the home folder stops at the home folder at the latest. A repository that walter-worker does not manage therefore gets its note written to <code>~/docs/state/state-&lt;date&gt;.md</code> when someone runs the command there by hand (<a class="id-ref" href="#QUES-L">QUES-L</a>). Since <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>, no Stop hook runs it. <a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a> is therefore not met: it requires doing nothing outside a managed project. The summary is also ignored when the file is first created (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
 <h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — <code>statusline</code></h4>
 <p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>coworker statusline on</code> sets that to <code>~/.coworker/bin/coworker statusline draw</code>, after a backup of <code>settings.json</code>. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. Nothing switches it on by itself. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-N">PRD-N</a>.</p>
-<p><code>draw</code> (<a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints four rows: project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; folder and session. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.</p>
+<p><code>draw</code> (<a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints four rows: project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; folder, session, and the version of walter-worker. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.</p>
 <p>Two figures differ from what Claude Code reports, for a session whose model was put in Claude&#x27;s place by a router. The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
+<p>The version is the first seven characters of the commit that the installed <code>coworker</code> was built from, and the day of the build, both from <code>~/.coworker/build.json</code>. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.</p>
+<p>Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner&#x27;s theme.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Row</th>
+<th>Items, each with the color of its value</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>📁 project teal 43, bold; 🎯 feature gold 214, or <code>none</code> in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, <code>@</code> yellow 220, computer sky 117; 🕐 start silver 250</td>
+</tr>
+<tr>
+<td>2</td>
+<td>🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api</td>
+</tr>
+<tr>
+<td>3</td>
+<td>🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for <code>ask</code> and yellow 220 for <code>auto</code>, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or <code>clean</code> in gray 243; 💬 last_commit coral 209, its time gray 243</td>
+</tr>
+<tr>
+<td>4</td>
+<td>📂 folder orange 172; 🪪 session silver 250; 🧰 walter-worker gold 214, its day gray 243</td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Value</th>
+<th>Calm</th>
+<th>Yellow 220</th>
+<th>Red 131</th>
+</tr></thead><tbody>
+<tr>
+<td>ctx</td>
+<td>green 71, below 50%</td>
+<td>from 50%</td>
+<td>from 80%</td>
+</tr>
+<tr>
+<td>cost</td>
+<td>soft green 108, up to $1</td>
+<td>over $1</td>
+<td>over $3</td>
+</tr>
+<tr>
+<td>elapsed</td>
+<td>soft green 108, up to 30 minutes</td>
+<td>over 30 minutes</td>
+<td>over 1 hour</td>
+</tr>
+<tr>
+<td>avg_api</td>
+<td>soft green 108, up to 3 s</td>
+<td>over 3 s</td>
+<td>over 8 s</td>
+</tr>
+<tr>
+<td>turns</td>
+<td>soft green 108, up to 100</td>
+<td>over 100</td>
+<td>never</td>
+</tr>
+<tr>
+<td>effort</td>
+<td>low: soft green 108</td>
+<td>medium</td>
+<td>high; max is rose 211</td>
+</tr>
+</tbody></table></div>
 <p><code>draw</code> also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to <code>coworker statusline</code>, which prints nothing. <code>coworker purge</code> asks for <code>coworker statusline off</code> first, because it deletes the command the setting runs.</p>
 <h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a> — The settings file</h4>
 <p>In the part <a href="core-cli-design-settings.html">the settings file</a>: the order in which the places of a setting are asked, the sections of the file, secrets, and <code>coworker config</code>.</p>
@@ -534,6 +600,11 @@
 <td>0.13</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a>: no command writes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> since commit <code>80e4465</code> (install-and-uninstall <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-K">ARD-K</a>); <a class="id-ref" href="#QUES-M">QUES-M</a> closed</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: the signs and colors, and the installed version (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-O">ARD-O</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
