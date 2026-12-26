@@ -71,7 +71,7 @@ PRD-V is not enforced. The commit hook `.githooks/pre-commit` refuses a commit t
 
 ### DSGN-O — The file `skill new` writes
 
-This implements PRD-W for a NAME that is already in lower case with dashes (QUES-AE). Where the file goes is in DSGN-F.
+This implements PRD-W. A NAME that is not in small letters, digits and dashes is refused (PRD-AG). Where the file goes is in DSGN-F.
 
 The frontmatter has the five required fields: `name` is NAME as typed, `version` is `0.1.0`, and the other three hold text to replace. The body has the sections "When to use" and "Steps".
 
@@ -81,7 +81,7 @@ The command does not register the skill. For a global skill it prints the lines 
 
 This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not bind an offer that the user keeps from a session's page ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md) DSGN-L).
 
-A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes.
+A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes, and it holds small letters, digits and dashes only (PRD-AG).
 
 | Field | Written | Meaning |
 |---|---|---|
@@ -117,3 +117,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-L: the skill `pr-mode` |
+| 0.3 | 2026-12-26 | DSGN-O, DSGN-P: the rule for names (PRD-AG) |

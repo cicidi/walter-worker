@@ -28,9 +28,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import yaml
-
 from . import migrate, service, tmux_block
+from .config import read_project_catalog
 from .installer import NAMES
 from .features.worktree import checkouts
 from .models import ProjectCatalog
@@ -130,13 +129,15 @@ def local_links(home: Path) -> list[Path]:
 
 def _catalog(home: Path) -> ProjectCatalog:
     path = home / ".coworker" / "project.yaml"
-    if not path.exists():
-        return ProjectCatalog()
     try:
-        return ProjectCatalog(**(yaml.safe_load(path.read_text()) or {}))
-    except Exception as exc:  # any parse or validation error: refuse, never guess
-        raise PurgeError(f"Cannot read the project catalog {path}: {exc}. Fix it and run "
-                         "purge again; nothing was deleted.") from exc
+        catalog = read_project_catalog(path)
+        problems = catalog.problems
+    except Exception as exc:  # any error: refuse, never guess
+        problems = [str(exc)]
+    if problems:  # a project left out would keep its blocks, and the file that says where it is would be gone
+        raise PurgeError(f"Cannot read the project catalog {path}: {'; '.join(problems)}. Fix it and run "
+                         "purge again; nothing was deleted.")
+    return catalog
 
 
 def local_md_blocks(home: Path) -> list[tuple[Path, list[str]]]:
