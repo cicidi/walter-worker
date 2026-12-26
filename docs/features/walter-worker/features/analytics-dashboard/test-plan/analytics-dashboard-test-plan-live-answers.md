@@ -4,7 +4,7 @@ type: test-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-16
+last_verified: 2026-12-26
 ---
 
 # Analytics Dashboard — Test Plan: live answers
@@ -17,7 +17,7 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 
 | ID | Covers | What is checked | How it runs | Result |
 |---|---|---|---|---|
-| **TST-EW** | PRD-DD, PRD-DE | Screens copied from Claude Code 2.1.348 give the question, the numbered answers, and the recommended one, for a choice dialog of one and of two questions and for a permission prompt, whose command is left out (this changes with IMPL-S of walter-worker-swarm, ARD-DM); a screen with no dialog gives none | `tests/python/test_live_answers.py`, new | pass 2026-12-16 |
+| **TST-EW** | PRD-DD, PRD-DE | Screens copied from Claude Code 2.1.348 and 2.1.349 give the question, the numbered answers, and the recommended one, for a choice dialog of one and of two questions, and for a permission prompt also the command in its box; each captured permission prompt that cannot be shown whole is flagged and has no answers (ARD-DM; TST-AP of walter-worker-swarm has the rest); a screen with no dialog gives none | `tests/python/test_live_answers.py` | pass 2026-12-26 |
 | **TST-EX** | PRD-DG | The live states give `can_send` only to a request from a loopback address, to a loopback name, with no proxy header | `tests/python/test_live_answers.py`, new | pass 2026-12-16 |
 | **TST-EY** | PRD-DI | "Reply with A or B", "Pick one", "回复 A 或 B", and "选 A 还是 B" count as waiting; a plain statement does not | `tests/analytics/test_hooks.py`, new cases | pass 2026-12-16 |
 | **TST-EZ** | PRD-DE | Lettered and numbered answers, and table rows, are read from a reply, with "(Recommended)", "推荐", "建议选 B", and "I recommend B" marking the recommended one | `tests/python/test_live_answers.py`, new | pass 2026-12-16 |
@@ -63,3 +63,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.3 | 2026-12-16 | Added TST-FI |
 | 0.4 | 2026-12-16 | TST-FH checks working's figure (ARD-DH) |
 | 0.5 | 2026-12-25 | TST-EW notes that ARD-DM changes it; the new cases are TST-AP of walter-worker-swarm until its IMPL-S is built |
+| 0.6 | 2026-12-26 | TST-EW reads the command of a permission prompt and the flag, built by IMPL-S of walter-worker-swarm |
