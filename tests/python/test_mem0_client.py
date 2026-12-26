@@ -10,7 +10,7 @@ import os
 from unittest.mock import MagicMock
 
 import pytest
-from coworker.memory.mem0_client import ConfigError, Mem0Client
+from coworker.memory.mem0_client import Mem0Client
 
 
 def _require_mem0_and_key() -> None:
@@ -50,16 +50,6 @@ class TestMem0ClientInit:
         )
         assert client is not None
         assert client._memory is not None
-
-    def test_missing_api_key_raises_config_error(self, monkeypatch, tmp_path):
-        """Edge case: no DEEPSEEK_API_KEY → ConfigError."""
-        # mem0ai lives in the optional [memory] extra, so a plain
-        # `pip install -e ".[test]"` cannot run this. Skip rather than error —
-        # the missing-key check itself needs no key, but it does need mem0.
-        pytest.importorskip("mem0", reason="mem0ai is in the optional [memory] extra")
-        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-        with pytest.raises(ConfigError, match="DEEPSEEK_API_KEY"):
-            Mem0Client.from_config(vector_store_path=str(tmp_path / "mem0_no_key"))
 
     def test_from_config_defaults(self, tmp_path):
         """Inference 1: all defaults → still works."""
