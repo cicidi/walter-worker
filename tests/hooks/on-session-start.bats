@@ -75,6 +75,14 @@ _context() {
   [[ "$(_context)" == *"Feature: old-one"* ]]
 }
 
+# PRD 2026-12-23 P1-5: its own marker is read, and counts before FEATURE.
+@test "reports the feature of a WW-FEATURE marker, before a FEATURE marker in the same file" {
+  printf '<!-- FEATURE:theirs START -->\n<!-- WW-FEATURE:mine START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"Feature: mine"* ]]
+  [[ "$(_context)" != *"Feature: theirs"* ]]
+}
+
 @test "reads the git root from a subfolder" {
   git -C "$PROJ" init -q
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"

@@ -71,7 +71,8 @@ def other_checkouts(feature: str, root: str) -> list[str]:
     if len(found) > FEW:
         def on_it(path: str) -> bool:
             try:
-                return f"<!-- FEATURE:{feature} START" in (Path(path) / "CLAUDE.local.md").read_text(encoding="utf-8")
+                text = (Path(path) / "CLAUDE.local.md").read_text(encoding="utf-8")
+                return any(f"<!-- {word}:{feature} START" in text for word in ("WW-FEATURE", "FEATURE"))
             except OSError:
                 return False
         found = [f for f in found if on_it(f[0])][:FEW]

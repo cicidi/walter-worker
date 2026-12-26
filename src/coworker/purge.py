@@ -38,11 +38,11 @@ SCRIPT = "~/.coworker/src/walter-worker/setup/opencode-cursor.sh"
 QDRANT_UNIT = "coworker-qdrant.service"
 
 #: Every marked block coworker writes into a CLAUDE.local.md: the feature block
-#: (FEATURE, older INITIATIVE), STATIC, the standing rules, the memory snapshot and
+#: (FEATURE, its own word WW-FEATURE, older INITIATIVE), STATIC, the standing rules, the memory snapshot and
 #: the wrong-history snapshot. A block counts only with its own END marker; the
 #: blank lines after END go with it.
 _BLOCK = re.compile(
-    r"<!-- ((?:FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)"
+    r"<!-- ((?:WW-FEATURE|FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)"
     r" START -->.*?<!-- \1 END -->\n*",
     re.DOTALL,
 )

@@ -47,7 +47,20 @@ LEGACY_FEATURE_PLACEHOLDER = "<!-- INITIATIVE_PLACEHOLDER -->"
 # Shared with the Claude adapter so both agree on what counts as a block.
 # Deprecated, remove after 0.2.0: INITIATIVE is read only until
 # marker_migration.py has run on every machine; then this becomes "FEATURE".
-MARKER_DIALECT = r"(?:FEATURE|INITIATIVE)"
+# WW-FEATURE is walter-worker's own word, read here before anything writes it: FEATURE
+# is also written by another harness, and a session that is already running keeps the
+# readers it started with (PRD 2026-12-23 P1-5).
+OWN_MARKER = "WW-FEATURE"
+MARKER_DIALECT = rf"(?:{OWN_MARKER}|FEATURE|INITIATIVE)"
+
+
+def active_feature(content: str) -> str | None:
+    """The feature whose block is in `content`. walter-worker's own block counts before a shared one."""
+    for word in (OWN_MARKER, "(?:FEATURE|INITIATIVE)"):
+        found = re.search(rf"<!--\s*{word}:(\S+)\s+START\s*-->", content)
+        if found:
+            return found.group(1)
+    return None
 
 _FEATURE_ANY_RE = re.compile(
     rf"<!--\s*{MARKER_DIALECT}:\S+\s+START\s*-->.*?"
