@@ -446,7 +446,7 @@ def test_import_session_with_skill_calls(import_db, tmp_path):
         {
             "call_id": "c1", "tool": "Skill", "tool_type": "api",
             "phase": "before", "seq": 1,
-            "args": {"name": "my-skill"},
+            "args": {"skill": "my-skill"},
             "ts": "2025-01-01T10:00:01",
         },
         {
@@ -482,6 +482,51 @@ def test_import_session_with_skill_calls(import_db, tmp_path):
         "SELECT * FROM session_stats WHERE session_id = ?", ("sess-skills",)
     ).fetchone()
     assert stats["skill_count"] == 2
+
+
+def _skill_calls(names: list[str]) -> list[dict]:
+    """One "before" line per Skill call, with the key Claude Code sends."""
+    return [
+        {"call_id": f"c{i}", "tool": "Skill", "tool_type": "api", "phase": "before",
+         "seq": i, "args": {"skill": name}, "ts": f"2025-01-01T10:00:{i:02d}"}
+        for i, name in enumerate(names, start=1)
+    ]
+
+
+def _skill_totals(conn) -> dict[str, int]:
+    return {r["name"]: r["total_calls"] for r in conn.execute("SELECT name, total_calls FROM skills")}
+
+
+def test_import_session_counts_every_skill_call(import_db, tmp_path):
+    """Three calls of one skill in a session are three uses, not one."""
+    from coworker.analytics.import_data import import_session
+
+    d = tmp_path / "sess-repeat"
+    d.mkdir()
+    (d / "session.yaml").write_text('session_id: "sess-repeat"\nproject: p\ncreated: 2025-01-01T10:00:00\n')
+    _make_jsonl(d / "tools.jsonl", _skill_calls(["research", "research", "research", "commit"]))
+
+    import_session(d, import_db)
+
+    assert _skill_totals(import_db) == {"research": 3, "commit": 1}
+
+
+def test_import_session_again_adds_only_new_skill_calls(import_db, tmp_path):
+    """Importing the same folder again counts nothing twice; a call made since then is counted once."""
+    from coworker.analytics.import_data import import_session
+
+    d = tmp_path / "sess-again"
+    d.mkdir()
+    (d / "session.yaml").write_text('session_id: "sess-again"\nproject: p\ncreated: 2025-01-01T10:00:00\n')
+    _make_jsonl(d / "tools.jsonl", _skill_calls(["research", "research"]))
+
+    import_session(d, import_db)
+    import_session(d, import_db)
+    assert _skill_totals(import_db) == {"research": 2}
+
+    _make_jsonl(d / "tools.jsonl", _skill_calls(["research", "research", "research"]))
+    import_session(d, import_db)
+    assert _skill_totals(import_db) == {"research": 3}
 
 
 def test_import_session_skill_args_as_json_string(import_db, tmp_path):
@@ -1008,8 +1053,7 @@ def test_import_session_pre_and_post_merge(import_db, tmp_path):
 
 
 def test_import_session_multiple_skill_calls_same_name(import_db, tmp_path):
-    """Multiple calls to the same skill: total_calls incremented once per
-    unique skill name (skill_names is a set, not a counter of invocations)."""
+    """Multiple calls to the same skill: total_calls goes up once per call."""
     from coworker.analytics.import_data import import_session
 
     d = tmp_path / "sess-multi-skill"
@@ -1048,8 +1092,8 @@ def test_import_session_multiple_skill_calls_same_name(import_db, tmp_path):
         "SELECT * FROM skills WHERE name = ?", ("repeat-skill",)
     ).fetchone()
     assert skill is not None
-    # skill_names is a set, so total_calls is incremented once for this name
-    assert skill["total_calls"] == 1
+    # Two calls of the same skill are two uses.
+    assert skill["total_calls"] == 2
 
 
 def test_import_session_keeps_long_raw_message_whole(import_db, tmp_path, monkeypatch):

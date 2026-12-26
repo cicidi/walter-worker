@@ -182,6 +182,10 @@ def import_session(session_dir: Path, conn_or_path=None):
         # Clean old file_ops for this session before re-import (prevents duplicates)
         conn.execute("DELETE FROM file_ops WHERE session_id = ?", (session_id,))
 
+        # Calls an earlier import of this session stored: their skills are counted already.
+        seen_calls = {r[0] for r in conn.execute(
+            "SELECT call_id FROM tool_calls WHERE session_id = ?", (session_id,))}
+
         skill_call_ids = set()
         for cid in sorted(all_call_ids):
             pre = pre_calls.get(cid, {})
@@ -196,7 +200,7 @@ def import_session(session_dir: Path, conn_or_path=None):
             seq_after = post.get("seq")
             ts = pre.get("ts") or post.get("ts", "")
 
-            if tool.lower() == "skill":
+            if tool.lower() == "skill" and cid not in seen_calls:
                 skill_call_ids.add(cid)
 
             conn.execute(
@@ -226,8 +230,9 @@ def import_session(session_dir: Path, conn_or_path=None):
                         (session_id, cid, op, file_path, file_type, project, seq_before or 0, ts),
                     )
 
-    skill_names = set()
-    for cid in skill_call_ids:
+    # One count per call. Claude Code sends the skill as "skill"; "name" is kept for older data.
+    skill_names = []
+    for cid in sorted(skill_call_ids):
         pre = pre_calls.get(cid, {})
         args = pre.get("args", {})
         if isinstance(args, str):
@@ -235,9 +240,9 @@ def import_session(session_dir: Path, conn_or_path=None):
                 args = json.loads(args)
             except json.JSONDecodeError:
                 continue
-        name = args.get("name", "") if isinstance(args, dict) else ""
+        name = (args.get("skill") or args.get("name") or "") if isinstance(args, dict) else ""
         if name:
-            skill_names.add(name)
+            skill_names.append(name)
 
     for name in skill_names:
         conn.execute("INSERT OR IGNORE INTO skills (name) VALUES (?)", (name,))
