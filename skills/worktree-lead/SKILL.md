@@ -30,8 +30,9 @@ You never lead a second checkout or another project.
 - Work across the checkouts of a project: that is the `tech-lead` skill.
 - Agent teams are off. Check first: `echo "$CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS"`
   prints `1` when they are on. There is no separate tool to create a team, so a
-  missing one says nothing. When they are off, say so and name the start command;
-  do not imitate a team with ordinary subagents without telling the owner.
+  missing one says nothing. When they are off, say so and name the command
+  `coworker lead start`, not the line that step 0 prints: that one gives no
+  panes. Do not imitate a team with ordinary subagents without telling the owner.
 
 ## Process
 
