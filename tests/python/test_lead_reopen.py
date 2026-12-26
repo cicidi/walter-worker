@@ -78,6 +78,21 @@ def test_an_unknown_session_is_an_error(reopen):
     assert out.exit_code != 0 and "No session has the id or the name 'nobody'" in out.output
 
 
+def test_a_teammates_name_means_the_one_of_this_checkout(reopen, tmp_path, monkeypatch):
+    """TST-AO: this checkout's impl-k is printed though another checkout has a newer one, which is listed."""
+    from coworker.analytics.db import get_db
+
+    run, _, ran = reopen
+    for name, day in (("here", 20), ("there", 24)):
+        (tmp_path / name / ".git").mkdir(parents=True)
+        get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, 'claude-code', ?, ?, 'impl-k')",
+                         (f"sid-{name}", str(tmp_path / name), f"2026-12-{day}T10:00:00Z"))
+    monkeypatch.chdir(tmp_path / "here")
+    out = run("impl-k")
+    assert out.exit_code == 0 and out.stdout.strip().endswith("'claude --resume sid-here'")
+    assert "2 sessions match" in out.stderr and "sid-there" in out.stderr and "sid-here" not in out.stderr and ran == []
+
+
 def test_the_sessions_of_this_checkout_come_first(tmp_path):
     """TST-AO: every feature has a task K; the one of the checkout the command is run in is meant, though another is newer."""
     from coworker import lead

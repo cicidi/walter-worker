@@ -18,8 +18,8 @@ def _catalog() -> list[dict]:
 
 
 def _live() -> list[dict]:
-    from .dashboard import live
-    return live.live_sessions()["sessions"]
+    from . import lead
+    return lead.live_now()
 
 
 def _choose(inside: list[Path]) -> Path:
@@ -69,12 +69,15 @@ def register_lead(main_group: click.Group) -> None:
     @lead_group.command("reopen")
     @click.argument("session")
     def reopen_cmd(session):
-        """Print the command that resumes SESSION (an id, its start, or a name) in a tmux pane of its checkout. Runs nothing."""
+        """Print the command that resumes SESSION (an id, its start, or a name) in a tmux pane of its checkout. Runs nothing.
+
+        A name means a session of the checkout this is run in, when that has one; the others are listed.
+        """
         from . import lead
         from .analytics.db import get_db
 
         conn = get_db()
-        found = lead.find_session(conn, session)
+        found = lead.find_session(conn, session, Path.cwd())
         conn.close()
         if not found:
             raise click.ClickException(f"No session has the id or the name {session!r}.")
@@ -87,10 +90,31 @@ def register_lead(main_group: click.Group) -> None:
         if found[0]["ide"] != "claude-code":
             raise click.ClickException(f"{found[0]['id']} is a session of {found[0]['ide']}, which this command cannot reopen.")
         if len({s["id"] for s in found}) > 1 and found[0]["id"] != session:
-            click.echo(f"{len(found)} sessions match; this is the newest. The others:", err=True)
+            click.echo(f"{len(found)} sessions match; this is the newest, those of this checkout first. The others:", err=True)
             for other in found[1:6]:
                 click.echo(f"  {other['id']}  {other['name'] or ''}  {other['cwd'] or ''}", err=True)
         click.echo(lead.reopen_command(found[0], live))
+
+    @lead_group.command("tell")
+    @click.argument("session")
+    @click.argument("text")
+    def tell_cmd(session, text):
+        """Type TEXT, one line, into the pane of the running SESSION as its user's message, and press Enter.
+
+        SESSION is an id, its first 8 signs or more, or the name of a session of this checkout. Only an empty
+        prompt line is typed into: with a question or a permission prompt on the screen nothing is sent.
+        """
+        from . import lead
+        from .analytics.db import get_db
+
+        conn = get_db()
+        found, why = lead.addressee(conn, _live(), session, Path.cwd())
+        conn.close()
+        if not found:
+            raise click.ClickException(f"Nothing was sent: {why}")
+        if why := lead.tell(found["id"], text):
+            raise click.ClickException(why)
+        click.echo(lead.told(found))
 
     @lead_group.command("start")
     @click.option("--no-panes", is_flag=True, help="Start outside tmux: teammates then run inside the lead, without panes")

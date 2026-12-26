@@ -267,6 +267,30 @@ def test_a_session_that_ended_is_not_known_or_named_by_too_little_is_not_taken(w
     assert find("dddd")[0] is None and "\x1b" not in find("dddd")[1]
 
 
+def test_the_command_sends_or_says_why_and_fails(who, pane, tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from coworker import cli_lead
+    from coworker.cli import main
+
+    here = tmp_path / "here"
+    asked = {"id": SID, "state": "waiting", "cwd": str(here), "checkout": str(here), "name": "impl-k", "pane": "%9", "question": "A or B?"}
+    monkeypatch.setattr(cli_lead, "_live", lambda: [asked])
+    monkeypatch.chdir(here / "docs")
+
+    def run(*args):
+        return CliRunner().invoke(main, ["lead", "tell", *args])
+    done = run("impl-k", TEXT)
+    assert done.exit_code == 0 and done.output.startswith("Sent to impl-k") and "owner's to answer: A or B?" in done.output
+    assert pane.sent == [("paste-buffer", TEXT), ("send-keys", None)]
+    pane.sent, pane.screens = [], [screen("choice1")]
+    for args, why in ((("impl-k", TEXT), "shows a question"), (("impl-z", TEXT), "No session has"), (("impl-k", "/clear"), "as a command"),
+                      (("impl-k",), "Missing argument")):
+        done = run(*args)
+        assert done.exit_code != 0 and why in done.output, args
+    assert pane.sent == []
+
+
 # ---- a real pane, on a tmux server of the test's own ----------------------------------------------
 
 STAND_IN = r"""
