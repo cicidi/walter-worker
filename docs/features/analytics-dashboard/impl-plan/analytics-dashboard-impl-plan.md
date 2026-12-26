@@ -13,6 +13,8 @@ IMPL-A to IMPL-D were written after the code shipped: each records a unit of wor
 
 This plan holds the tasks of the site as a whole. The other tasks are in the plans of the sub-features: [live-sessions](../features/live-sessions/impl-plan/live-sessions-impl-plan.md), [session-history](../features/session-history/impl-plan/session-history-impl-plan.md) and [usage-graphs](../features/usage-graphs/impl-plan/usage-graphs-impl-plan.md). A task named under Depends on or Blocks can stand in another of these plans.
 
+IMPL-EB to IMPL-ED, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-impl-plan-02-terminal.md).
+
 ## Global Constraints
 
 Bind to the loopback address unless told otherwise. Every write endpoint requires the dashboard header. No read endpoint may return a server error on an empty or new database. When endpoints without a caller are removed (IMPL-DV), an endpoint the page calls keeps its address and its answer, and no test that covers a remaining endpoint, the login, or the check on write requests is removed.
@@ -214,3 +216,4 @@ The 35 older endpoints under `/api/` that have no caller are removed from `src/c
 | 0.19 | 2026-12-25 | Part 08 on usage by period and two graphs is linked |
 | 0.20 | 2026-12-25 | IMPL-DZ is in part 06 |
 | 0.21 | 2026-12-26 | Three sub-features (ARD-DO): their tasks moved there; IMPL-CA, IMPL-CL, IMPL-CN, IMPL-CO, IMPL-CR, IMPL-CT, IMPL-CU and IMPL-DI came from the parts on live sessions and live cards, and IMPL-DV from the part on the API cleanup, which is gone |
+| 0.22 | 2026-12-26 | Part 02 on the terminal is linked |

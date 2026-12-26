@@ -63,6 +63,10 @@ export const fmt = {
     if (isNaN(d)) return String(iso).slice(0, 10);
     return d.toLocaleDateString("en-CA") + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   },
+  second(iso) { // date and time to the second
+    const d = new Date(iso || NaN);
+    return isNaN(d) ? fmt.date(iso) : d.toLocaleDateString("en-CA") + " " + d.toLocaleTimeString("en-GB");
+  },
   day(iso) {
     if (!iso) return DASH;
     const d = new Date(iso);

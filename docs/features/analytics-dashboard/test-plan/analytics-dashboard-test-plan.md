@@ -13,6 +13,8 @@ Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md
 
 This plan holds the cases of the site as a whole. The others are in the plans of the sub-features: [live-sessions](../features/live-sessions/test-plan/live-sessions-test-plan.md), [session-history](../features/session-history/test-plan/session-history-test-plan.md) and [usage-graphs](../features/usage-graphs/test-plan/usage-graphs-test-plan.md). A case named under Traceability can stand in another of these plans.
 
+TST-GB to TST-GU, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-test-plan-terminal.md).
+
 ## Test Cases
 
 | ID | Covers | Case | Pytest test | Result |
@@ -96,3 +98,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.22 | 2026-12-25 | TST-FW is in the session search part |
 | 0.23 | 2026-12-25 | TST-K: the model is Claude Haiku, or a cloud model the user allowed (memory-platform ARD-J) |
 | 0.24 | 2026-12-26 | Three sub-features (ARD-DO): their cases moved there; the cases of the site and its look came from the parts on live sessions and live cards |
+| 0.25 | 2026-12-26 | The part on the terminal is linked |

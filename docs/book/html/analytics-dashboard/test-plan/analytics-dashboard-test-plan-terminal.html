@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Dashboard — Test Plan: the dashboard in the terminal · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd-terminal.html">Analytics Dashboard — PRD: the dashboard in the terminal</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-02-terminal.html">Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/analytics-dashboard-design-terminal.html">Analytics Dashboard — Design: the dashboard in the terminal</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-02-terminal.html">Analytics Dashboard — Implementation Plan, part 02 (the dashboard in the terminal)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-test-plan-terminal.html" aria-current="page">Analytics Dashboard — Test Plan: the dashboard in the terminal</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/decision-history/live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/decision-history/live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/decision-history/live-sessions-decision-history.html">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/impl-plan/live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/impl-plan/live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/impl-plan/live-sessions-impl-plan.html">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/test-plan/live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/test-plan/live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/test-plan/live-sessions-test-plan.html">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/design/session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/design/session-history-design-page.html"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/design/session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../features/session-history/design/session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/prd/usage-graphs-prd.html"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>test-plan</span> / <span>Analytics Dashboard — Test Plan: the dashboard in the terminal</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/test-plan/analytics-dashboard-test-plan-terminal">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Analytics Dashboard — Test Plan: the dashboard in the terminal</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-terminal.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="analytics-dashboard--test-plan-the-dashboard-in-the-terminal">Analytics Dashboard — Test Plan: the dashboard in the terminal</h2>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It tests the <a href="../design/analytics-dashboard-design-terminal.html">design part on the terminal</a> and the <a href="../prd/analytics-dashboard-prd-terminal.html">PRD part</a>. The app runs without a terminal in Textual&#x27;s test mode, is driven with keys, and reads the known data of the browser tests.</p>
+<p><strong>Identifiers go on from the last one of the whole dashboard,</strong> TST-GA.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>What is checked</th>
+<th>How it runs</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-GB"><a id="tst-gb"></a><a class="id-ref" href="#TST-GB">TST-GB</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
+<td>At 160 by 50 and at 80 by 24 every page opens and says what its data says; every part that folds and one row of every table opens; a page that fails says why and is tried again; a page that comes late takes no key; the Overview loads again only when something changed and nobody uses it; quitting does not wait for a model; without a terminal, or with a name that is no page, the command refuses</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GC"><a id="tst-gc"></a><a class="id-ref" href="#TST-GC">TST-GC</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
+<td>The pages are those of the web&#x27;s left column: same order, names, groups, and use of the filters</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GD"><a id="tst-gd"></a><a class="id-ref" href="#TST-GD">TST-GD</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
+<td><code>/</code>, words, and Enter list the sessions found; <code>y</code> copies the exact resume command; Enter opens the session and Escape goes back; the table fits at five widths</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GE"><a id="tst-ge"></a><a class="id-ref" href="#TST-GE">TST-GE</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>The command of a session that runs now is not copied, from the list or from the opened session, and the list follows when the session ends</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GF"><a id="tst-gf"></a><a class="id-ref" href="#TST-GF">TST-GF</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A column sorts both ways, and unknown values stand last</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GG"><a id="tst-gg"></a><a class="id-ref" href="#TST-GG">TST-GG</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
+<td>A filter holds from page to page, a project&#x27;s row sets it, and Clear lifts it</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GH"><a id="tst-gh"></a><a class="id-ref" href="#TST-GH">TST-GH</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A switch writes the rules file; when it cannot, the switch goes back and says why</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GI"><a id="tst-gi"></a><a class="id-ref" href="#TST-GI">TST-GI</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A draft is approved and another rejected</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GJ"><a id="tst-gj"></a><a class="id-ref" href="#TST-GJ">TST-GJ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
+<td>The lessons narrow while words are typed</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GK"><a id="tst-gk"></a><a class="id-ref" href="#TST-GK">TST-GK</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>The board groups by project and by state; an opened card stays open in the other view; its documents open, also when the session was started in another checkout; the title of the window counts who waits; a closed session keeps its name; views changed while the board is laid, and a machine that needs longer than a poll, still give a whole board</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GL"><a id="tst-gl"></a><a class="id-ref" href="#TST-GL">TST-GL</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>A button sends its key and the line its text, each with the mark of the question; a refusal is shown; what is typed survives a refresh, a new session, a reload, and another page; when the question changes or goes away meanwhile, the text is not sent to another, the keys do nothing, and the text can be taken back; the outcome of an answer is told whatever the board does</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GM"><a id="tst-gm"></a><a class="id-ref" href="#TST-GM">TST-GM</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EH">PRD-EH</a></td>
+<td>A name with escape sequences and markup is shown without the first and with the second as written; so is one that JSON spells in letters, and one in an error message</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GN"><a id="tst-gn"></a><a class="id-ref" href="#TST-GN">TST-GN</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-ED">PRD-ED</a></td>
+<td>On the owner&#x27;s database, in a real tmux: the pages open, a search finds sessions, a command copied with <code>y</code> is in tmux&#x27;s buffer and resumes a session made for the test, and <code>q</code> ends with exit code 0</td>
+<td>By hand</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GO"><a id="tst-go"></a><a class="id-ref" href="#TST-GO">TST-GO</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>When the running sessions cannot be read, the table keeps the last states, no command is copied, and the program goes on; a machine that needs longer than a poll still gets the states</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GP"><a id="tst-gp"></a><a class="id-ref" href="#TST-GP">TST-GP</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A state that changes leaves the table where it was scrolled to, and a session the table does not hold changes nothing in it</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GQ"><a id="tst-gq"></a><a class="id-ref" href="#TST-GQ">TST-GQ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>A suggestion that comes while someone types leaves the text and the cursor as they are; a paste of several lines stays whole; a clock that ticks while cards are made does nothing; a name with a raised digit has its place in the order</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GR"><a id="tst-gr"></a><a class="id-ref" href="#TST-GR">TST-GR</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
+<td>The minute&#x27;s refresh does not stop an Overview that is loading; words typed after <code>/</code> before the page is there come into the search line, also in one burst and while the page arrives, and Enter sends them; a page that ends loading does not take the keys from a line in it</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GS"><a id="tst-gs"></a><a class="id-ref" href="#TST-GS">TST-GS</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A switch that was saved does not take the keys back from another control; an action that ends after another row was opened makes its own screen anew, not the one on top</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GT"><a id="tst-gt"></a><a class="id-ref" href="#TST-GT">TST-GT</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
+<td>A folder that may not be read does not hide the specs of the others; only the Overview keeps what was answered</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GU"><a id="tst-gu"></a><a class="id-ref" href="#TST-GU">TST-GU</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a></td>
+<td>Halves are rounded up as the web page rounds them, and 4.0 is written 4</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p><code>python -m pytest tests/tui</code> runs with the rest. It needs no browser. <a class="id-ref" href="#TST-GN">TST-GN</a> runs last.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case passes. A case that fails stops the delivery of its task.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a></td>
+<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GN">TST-GN</a>, <a class="id-ref" href="#TST-GT">TST-GT</a>, <a class="id-ref" href="#TST-GU">TST-GU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
+<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GC">TST-GC</a>, <a class="id-ref" href="#TST-GG">TST-GG</a>, <a class="id-ref" href="#TST-GJ">TST-GJ</a>, <a class="id-ref" href="#TST-GN">TST-GN</a>, <a class="id-ref" href="#TST-GR">TST-GR</a>, <a class="id-ref" href="#TST-GT">TST-GT</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-ED">PRD-ED</a></td>
+<td><a class="id-ref" href="#TST-GN">TST-GN</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td><a class="id-ref" href="#TST-GD">TST-GD</a>, <a class="id-ref" href="#TST-GE">TST-GE</a>, <a class="id-ref" href="#TST-GF">TST-GF</a>, <a class="id-ref" href="#TST-GH">TST-GH</a>, <a class="id-ref" href="#TST-GI">TST-GI</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, <a class="id-ref" href="#TST-GO">TST-GO</a>, <a class="id-ref" href="#TST-GP">TST-GP</a>, <a class="id-ref" href="#TST-GS">TST-GS</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td><a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, <a class="id-ref" href="#TST-GO">TST-GO</a>, <a class="id-ref" href="#TST-GQ">TST-GQ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
+<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GD">TST-GD</a>, <a class="id-ref" href="#TST-GR">TST-GR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EH">PRD-EH</a></td>
+<td><a class="id-ref" href="#TST-GM">TST-GM</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Created with <a class="id-ref" href="#TST-GB">TST-GB</a> to <a class="id-ref" href="#TST-GN">TST-GN</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>After an independent review of the code: more cases in <a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GE">TST-GE</a>, <a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, and <a class="id-ref" href="#TST-GM">TST-GM</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-GO">TST-GO</a> to <a class="id-ref" href="#TST-GU">TST-GU</a>, after a second review of the code</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="analytics-dashboard-test-plan.html"><span class="label">Previous</span>Analytics Dashboard — Test Plan</a><a class="next" href="../features/live-sessions/prd/live-sessions-prd-answers.html"><span class="label">Next</span>Live Sessions — PRD: answer a waiting session from the page</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

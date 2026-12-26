@@ -666,6 +666,81 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     expect(page.locator(".detail .resume").last).to_contain_text("opencode -s beta-1 The folder it ran in no longer exists")
 
 
+def test_the_search_bar_lists_the_sessions_that_hold_the_words(page, board, tmp_path):
+    """TST-FY: the columns in the owner's order, the newest find first, and the command to copy."""
+    place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
+    place.mkdir(parents=True)
+    (place / "alpha-1.jsonl").write_text("{}\n")
+    with sqlite3.connect(tmp_path / "analytics.db") as conn:
+        conn.execute("UPDATE session_summaries SET outcome = 'The login works again.', outcome_at = generated_at WHERE session_id = 'alpha-1'")
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('beta-1', 90, 'assistant', 'login of beta', ?)",
+                     ("2026-01-02T03:04:05.000Z",))
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    go(page, board, "sessions", "Session history")
+    box = page.get_by_role("searchbox", name="Search the sessions")
+    box.fill("LOGIN")
+    box.press("Enter")
+    expect(page.locator(".lead")).to_have_text("2 sessions hold “LOGIN” in one message, the newest first.")
+    table = page.locator("#main table").first
+    assert table.locator("th").all_inner_texts() == ["Time", "Name", "Description", "First prompt", "Directory", "Copy"]
+    first, second = table.locator("tbody > tr:not(.detail)").all()
+    expect(first.locator("td").nth(0)).to_have_text(re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$"))
+    expect(first.locator("td").nth(1)).to_have_text("Login <b>repair</b>")
+    expect(first.locator("td").nth(2)).to_contain_text("The login works again.")
+    expect(first.locator("td").nth(2)).to_contain_text("Fix the [login] bug")
+    expect(first.locator("td").nth(3)).to_contain_text("Fix the login bug")
+    expect(first.locator("td").nth(4)).to_have_text("/p/alpha")
+    expect(second.locator("td").nth(0)).to_contain_text("2026-01-02 03:04:05")
+    expect(second.locator("td").nth(2)).to_have_text("[login] of beta")  # no summary: the words found describe it
+    expect(second.locator("td").nth(5)).to_contain_text("cannot be resumed")
+    first.get_by_role("button", name="Copy resume").click()
+    expect(first.get_by_role("button", name="Copied")).to_be_visible()
+    assert page.evaluate("navigator.clipboard.readText()") == f"cd {board.repo} && claude --resume alpha-1"
+    first.click()
+    expect(page.locator(".detail .prompt-list")).to_be_visible()
+
+
+def test_the_search_keeps_its_words_and_follows_the_filters(page, board):
+    """TST-FZ: words on a reload, the filters, a phrase, no find, a sign of a search language, and the way back."""
+    go(page, board, "sessions?q=ok", "Session history")
+    box = page.get_by_role("searchbox", name="Search the sessions")
+    expect(box).to_have_value("ok")
+    found = page.locator("#main table tbody > tr:not(.detail)")
+    expect(found).to_have_count(2)  # "ok" of beta-1, and "broken" of alpha-1
+    page.get_by_label("Project").select_option("oldies")
+    expect(page.locator(".lead")).to_have_text("No recorded message holds “ok”.")
+    expect(box).to_have_value("ok")
+    page.get_by_role("button", name="Clear filters").click()
+    expect(found).to_have_count(2)
+    for words, said, count in [('"login bug"', "“login bug”", 1), ('"bug login"', "“bug login”", 0), ("bug login", "“bug” and “login”", 1),
+                               ("还是失败", "“还是失败”", 1), ("%", "“%”", 0), ("<img", "“<img”", 1)]:
+        box.fill(words)
+        page.get_by_role("button", name="Search", exact=True).click()
+        expect(page.locator(".lead")).to_contain_text(f"1 session holds {said}" if count else f"No recorded message holds {said}")
+        expect(found).to_have_count(count)
+    assert page.evaluate("window.broken") is None
+    page.get_by_role("button", name="Clear search").click()
+    expect(page.locator(".lead")).to_have_text("19 sessions match.")
+
+
+def test_a_search_leaves_out_what_a_script_ran_and_hides_the_command_of_a_running_session(page, board, tmp_path):
+    """TST-GA"""
+    place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
+    place.mkdir(parents=True)
+    (place / "alpha-1.jsonl").write_text("{}\n")
+    with sqlite3.connect(tmp_path / "analytics.db") as conn:
+        conn.execute("UPDATE sessions SET cwd = '/trials/x' WHERE id = 'beta-1'")
+    board.live.put("alpha-1", "idle")
+    go(page, board, "sessions?q=ok")
+    expect(page.locator("#main table tbody > tr:not(.detail)")).to_have_count(1)
+    page.get_by_role("link", name="Search them too").click()
+    expect(page.locator("#main table tbody > tr:not(.detail)")).to_have_count(2)
+    go(page, board, "sessions?q=login")
+    line = row(page.locator("#main"), "Fix the login bug")
+    expect(line.locator("[data-live=state]")).to_contain_text("idle")
+    expect(line.get_by_role("button", name="Copy resume")).to_be_hidden()
+
+
 def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)  # a machine without Claude
@@ -1245,7 +1320,7 @@ def test_a_figure_and_the_next_column_never_read_as_one(page, board):
     assert gap >= 12
 
 
-@pytest.mark.parametrize("path", ["", "sessions", "memory", "tools", "projects", "health", "insights", "evolution"])
+@pytest.mark.parametrize("path", ["", "sessions", "sessions?q=o", "memory", "tools", "projects", "health", "insights", "evolution"])
 def test_no_two_columns_touch(page, board, path):
     go(page, board, path)
     page.wait_for_load_state("networkidle")

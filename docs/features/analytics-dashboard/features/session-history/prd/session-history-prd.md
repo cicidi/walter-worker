@@ -42,7 +42,7 @@ As a developer who runs several sessions at once, I want each session's state, o
 
 ## Out of Scope
 
-The page never runs the command that resumes a session (ARD-I). A search box on the page is not provided (ARD-DJ). Recording and importing sessions is the [analytics listener](../../../../analytics-listener/prd/analytics-listener-prd.md).
+The page never runs the command that resumes a session (ARD-I). The search bar is in the part on search (PRD-DZ). Recording and importing sessions is the [analytics listener](../../../../analytics-listener/prd/analytics-listener-prd.md).
 
 ## Resources Needed
 

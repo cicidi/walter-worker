@@ -54,6 +54,7 @@ The headings below name these tasks; they are not options of the command.
 | Command | Behavior |
 |---------|----------|
 | `coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` | Serves the dashboard on http://localhost:8099 until it is stopped |
+| `ww dashboard [PAGE]` | Opens the dashboard in the terminal, with the same pages and no server. It needs a terminal of its own, so the user runs it, not you |
 | `coworker analytics import` | Imports every session not yet in the database, once |
 | `coworker analytics daemon` | Does the same every 30 minutes until it is stopped |
 

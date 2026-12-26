@@ -23,6 +23,8 @@ The dashboard has three sub-features. What concerns the whole site is here; what
 | [session-history](../features/session-history/prd/session-history-prd.md) | Past sessions: one opened session, its summary, the command that resumes it, and the search |
 | [usage-graphs](../features/usage-graphs/prd/usage-graphs-prd.md) | How much was done, what was used, and the graphs of projects, skills and knowledge |
 
+The dashboard in the terminal, PRD-EB to PRD-EH, shows the same pages without a browser. It is in the part [terminal](analytics-dashboard-prd-terminal.md).
+
 ## Goals and Success Metrics
 
 | Goal | Success metric |
@@ -79,3 +81,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.13 | 2026-12-25 | The part on usage by period and two graphs is linked |
 | 0.14 | 2026-12-25 | PRD-DY is in the session search part |
 | 0.15 | 2026-12-26 | Three sub-features (ARD-DO): PRD-G, PRD-I, PRD-J, PRD-K and PRD-M moved to session-history, PRD-H and PRD-L to live-sessions; PRD-CA, PRD-CQ, PRD-CR and PRD-CT, which concern the whole site, came from the part on live sessions |
+| 0.16 | 2026-12-26 | The part on the terminal is linked |

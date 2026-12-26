@@ -208,6 +208,7 @@ def board(tmp_path, monkeypatch):
     for module in (analytics, outcome, queries, queries_evolution, queries_memory_roi, queries_v2):
         if hasattr(module, "get_db"):
             monkeypatch.setattr(module, "get_db", connect)
+    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(database))  # the search opens the file by itself, for reading only
     lessons = Lessons()
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls, **kw: lessons))
     monkeypatch.setattr(storage, "GRAPH_PATH", home / ".coworker" / "memory" / "graph.json")  # fixed at import

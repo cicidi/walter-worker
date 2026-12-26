@@ -47,12 +47,22 @@ def _newest_spec(repo: Path) -> float:
     return max(times, default=0.0)
 
 
+def _has_specs(repo: Path) -> bool:
+    try:
+        return (repo / FEATURES).is_dir() and not is_linked_worktree(repo)
+    except OSError:
+        return False  # a folder this user may not read, such as a database's own
+
+
+def projects(root: Path) -> list[Path]:
+    """The main checkouts under root, one or two folders deep, that have specs."""
+    return sorted(p for p in [*root.glob("*"), *root.glob("*/*")] if _has_specs(p))
+
+
 def discover(root: Path) -> tuple[list[dict], list[str]]:
     """Projects under root, one or two folders deep: those with spec pages, and the names of those with specs only."""
     built, unbuilt, names = [], [], set()
-    for repo in sorted(p for p in [*root.glob("*"), *root.glob("*/*")] if p.is_dir()):
-        if is_linked_worktree(repo) or not (repo / FEATURES).is_dir():
-            continue
+    for repo in projects(root):
         name = repo.name if repo.name not in names else f"{repo.parent.name}-{repo.name}"
         names.add(name)
         index = repo / SITE / "index.html"
