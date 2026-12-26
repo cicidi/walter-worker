@@ -1,5 +1,9 @@
 """The fixed facts a new session is given (SDD ARD-DD, PIPE-H-M)."""
+import json
+import os
 import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -188,3 +192,69 @@ def test_edit_records_people_and_dependencies_once(monkeypatch, tmp_path):
     assert run(main, ["feature", "edit", "one", "--add-dependency", "|x"]).exit_code != 0
     saved = config.load_feature("one")
     assert [(p.name, p.note) for p in saved.people] == [("Ann", "owner"), ("Bo", "")]
+
+
+HOOK = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks" / "on-session-start.sh"
+
+
+@pytest.fixture
+def started(tmp_path):
+    """What the real session-start hook tells a session, by the folder it starts in (walter-worker-swarm TST-X)."""
+    home = tmp_path / "home"
+    box = home / "project" / "app-worktrees"
+    for repo in (box / "app", box / "pay", home / "project" / "other-worktrees" / "other"):
+        repo.mkdir(parents=True)
+        git(repo, "init", "-q")
+    own = home / ".coworker"
+    (own / "bin").mkdir(parents=True)
+    # `other` is told things because the entry `all` holds it, and is no project with a folder of checkouts.
+    (own / "project.yaml").write_text(
+        f"projects:\n- name: the-app\n  local_path: {box}/app\n- name: all\n  local_path: {home}/project\n")
+    # The real command for the one the test is about; the feature's facts and handoff only have to be recognized.
+    coworker = own / "bin" / "coworker"
+    coworker.write_text(f"""#!/usr/bin/env bash
+case "$1 $2" in
+  "lead greet") exec {sys.executable} -c 'from coworker.cli import main; main()' "$@" ;;
+  "feature facts") echo "FACTS OF $3" ;;
+  "handoff show") echo "HANDOFF OF $3" ;;
+esac
+""")
+    coworker.chmod(0o755)
+
+    def start(folder):
+        env = {k: v for k, v in os.environ.items() if k != "COWORKER_CONFIG"} | {"HOME": str(home)}
+        done = subprocess.run(["bash", str(HOOK)], input=json.dumps({"session_id": "s1", "cwd": str(folder), "source": "startup"}),
+                              capture_output=True, text=True, env=env, cwd=folder)
+        assert done.returncode == 0, done.stderr
+        return json.loads(done.stdout)["hookSpecificOutput"].get("additionalContext", "")
+
+    return SimpleNamespace(start=start, box=box, home=home, coworker=coworker)
+
+
+def test_a_session_in_a_folder_of_checkouts_is_the_tech_lead(started):
+    said = started.start(started.box)
+    assert "tech lead of the project the-app" in said and "skill `tech-lead`" in said
+    assert "is not a project" not in said and "has no feature" not in said
+
+
+def test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions(started):
+    (started.box / "CLAUDE.local.md").write_text("<!-- FEATURE:search START -->\n<!-- FEATURE:search END -->\n")
+    said = started.start(started.box)
+    assert "tech lead of the project the-app" in said
+    assert "Feature: search" not in said and "FACTS OF" not in said and "HANDOFF OF" not in said
+
+
+def test_other_sessions_are_not_told_that_they_are_the_tech_lead(started):
+    (started.box / "pay" / "CLAUDE.local.md").write_text("<!-- FEATURE:pay START -->\n<!-- FEATURE:pay END -->\n")
+    inside = started.start(started.box / "pay")
+    assert "Feature: pay" in inside and "FACTS OF pay" in inside and "tech lead" not in inside
+    beside = started.start(started.home / "project" / "other-worktrees")
+    assert "is not a project" in beside and "tech lead" not in beside
+
+
+@pytest.mark.parametrize("broken", ["#!/usr/bin/env bash\necho half a line\nexit 2\n", None])
+def test_a_command_that_fails_or_is_missing_is_not_spoken_of(started, broken):
+    """The session starts as in any other folder that holds checkouts."""
+    started.coworker.write_text(broken) if broken else started.coworker.unlink()
+    said = started.start(started.box)
+    assert "is not a project" in said and "tech lead" not in said and "greet" not in said and "half a line" not in said
