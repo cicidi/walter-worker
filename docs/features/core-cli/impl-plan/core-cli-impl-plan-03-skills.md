@@ -59,7 +59,7 @@ The answers of QUES-Q, QUES-U, QUES-V, QUES-Y to QUES-AD and QUES-AF to QUES-AI.
 
 Depends on: IMPL-R. Blocks: nothing.
 
-Files: `src/coworker/cli.py`, `backup.py`, `config.py`, `models.py`, `settings.py`, `adapters/claude.py`, `memory/pending.py`, `dashboard/app.py`, `skills/SCHEMA.md`, `.github/workflows/ci.yml`, `tests/python/`
+Files: `src/coworker/cli.py`, `backup.py`, `config.py`, `models.py`, `settings.py`, `adapters/claude.py`, `memory/pending.py`, `dashboard/app.py`, `skills/SCHEMA.md`, `tests/python/`
 
 Verify: TST-AR passes.
 
