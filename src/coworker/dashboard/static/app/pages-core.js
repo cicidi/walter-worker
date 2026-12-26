@@ -514,14 +514,16 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
-function askParts(s, canSend) {
+const NEW_PROMPT_MS = 1500; // how long a permission prompt that follows another question takes no click
+function askParts(s, canSend, follows) {
   const { ask } = s;
   const prompt = ask.kind === "prompt"; // a session at its empty prompt: it takes a new prompt (DSGN-DK)
   if (prompt && !canSend && !ask.suggestion) return [];
   const said = h("span", { class: "live-ask-note", role: "status" },
-    canSend || prompt ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
+    ask.flag ? "answer in the terminal: " + ask.flag : canSend || prompt ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
   const controls = [];
   const send = async (answer) => {
+    if (controls.some((el) => el.disabled)) return; // one was sent, or the prompt is new
     for (const el of controls) el.disabled = true;
     said.textContent = "sending…";
     try {
@@ -561,7 +563,14 @@ function askParts(s, canSend) {
   }
   const asked = ask.kind === "text" || prompt ? null : h("div", { class: "live-ask-q" },
     h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
-  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, offered, line, said].filter(Boolean);
+  // The whole command, with no edge to scroll past: what is allowed here has been shown (walter-worker-swarm DSGN-N).
+  const command = ask.command ? h("pre", { class: "raw", style: { maxHeight: "none" } }, ask.command) : null;
+  if (follows && ask.kind === "permission" && controls.length) { // a click meant for the question before it
+    for (const el of controls) el.disabled = true;
+    said.textContent = "This is a new prompt.";
+    setTimeout(() => { for (const el of controls) el.disabled = false; said.textContent = ""; }, NEW_PROMPT_MS);
+  }
+  return [asked, command, answers.length ? h("div", { class: "live-answers" }, answers) : null, offered, line, said].filter(Boolean);
 }
 
 // Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
@@ -827,11 +836,14 @@ function watchLive(root) {
       el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
     } else if (field === "ask") {
       // Rebuilt only when the question or the right to answer changes, so a line being typed is not lost.
-      const sign = s.ask ? `${s.ask.mark}\n${data.can_send}\n${s.ask.suggestion || ""}` : "";
+      // Another machine gets no mark of a permission prompt, so its words count too.
+      const sign = s.ask ? JSON.stringify([s.ask.mark, data.can_send, s.ask.suggestion, s.ask.question, s.ask.answers]) : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       const typed = el.querySelector(".live-free")?.value; // what is being typed outlives a new suggestion
-      el.replaceChildren(...(s.ask ? askParts(s, data.can_send) : []));
+      const follows = el.dataset.mark !== undefined && el.dataset.mark !== s.ask?.mark; // it showed another question before
+      if (s.ask) el.dataset.mark = s.ask.mark;
+      el.replaceChildren(...(s.ask ? askParts(s, data.can_send, follows) : []));
       const box = el.querySelector(".live-free");
       if (typed && box) box.value = typed;
     } else if (field === "doing") {
