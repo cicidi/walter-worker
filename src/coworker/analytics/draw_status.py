@@ -1,0 +1,242 @@
+"""The status line of walter-worker: four lines under the prompt (`coworker statusline draw`).
+
+Claude Code hands the command a JSON document on standard input and shows what it prints. This
+is the owner's own shell script, written again with the standard library alone, so that it runs
+the same on Linux and on a Mac. It reads the document, git, CLAUDE.local.md and the transcript,
+and sends nothing anywhere.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import socket
+import subprocess
+import time
+import unicodedata
+from pathlib import Path
+
+from ..templates.local_claude_md import active_feature
+
+COLORS = {"green": 71, "red": 131, "orange": 172, "yellow": 220, "blue": 39, "soft": 108, "gray": 243, "silver": 250,
+          "teal": 43, "gold": 214, "lavender": 183, "sky": 117, "peach": 216, "mint": 121, "coral": 209, "rose": 211}
+EFFORT = {"low": "soft", "medium": "yellow", "high": "red", "max": "rose"}
+
+# Claude Code prices every token at Claude's rates, also for a model that a router put in Claude's
+# place. USD for a million tokens: input, cache write, cache read, output. As in the owner's
+# script on 2026-12-25; the claude row is only for the Claude turns of a mixed session.
+PRICES = {"glm": (1.40, 0, 0.26, 4.40), "deepseek-flash": (0.14, 0.14, 0.0028, 0.28),
+          "deepseek": (0.435, 0.435, 0.003625, 0.87), "claude": (3.0, 3.75, 0.30, 15.0)}
+USAGE = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+OTHER_MODEL = re.compile(rb'"model"\s*:\s*"[^"]*(?:deepseek|glm)', re.I)
+
+
+def paint(text, color: str, bold=False) -> str:
+    return f"\033[{'1;' if bold else ''}38;5;{COLORS[color]}m{text}\033[0m"
+
+
+def item(label: str, value: str, color="gray") -> str:
+    return f"{paint(label + ':', color)} {value}"
+
+
+def at(data, *keys, default=None):
+    for key in keys:
+        data = data.get(key) if isinstance(data, dict) else None
+    return default if data is None else data
+
+
+def number(value) -> float:
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+
+def git(folder: str, *args: str) -> str:
+    try:
+        said = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return said.stdout.strip() if said.returncode == 0 else ""
+
+
+def family(model) -> str:
+    name = str(model or "").lower()
+    if "deepseek" in name:
+        return "deepseek-flash" if "flash" in name else "deepseek"
+    return "glm" if "glm" in name else "claude"
+
+
+def real_cost(data) -> float:
+    """What the session cost: Claude Code's figure, or the transcript priced by model when another model took part."""
+    said = number(at(data, "cost", "total_cost_usd"))
+    try:
+        content = Path(at(data, "transcript_path", default="")).read_bytes()
+    except (OSError, TypeError):
+        return said
+    if not OTHER_MODEL.search(content):
+        return said
+    total, others = 0.0, False
+    for line in content.splitlines():
+        if b'"usage"' not in line:
+            continue
+        try:
+            message = at(json.loads(line), "message", default={})
+        except ValueError:
+            continue
+        used, priced_as = at(message, "usage", default={}), family(at(message, "model"))
+        others = others or priced_as != "claude"
+        total += sum(number(at(used, key)) * price for key, price in zip(USAGE, PRICES[priced_as]))
+    return total / 1_000_000 if others else said  # the name can also stand in a tool's output
+
+
+def window(data) -> int:
+    """How many tokens fit: a router reports 200,000 for models that hold a million."""
+    model = str(at(data, "model", "id", default="")).lower()
+    known = 2_097_152 if "[2m]" in model else \
+        1_048_576 if any(sign in model for sign in ("[1m]", "deepseek", "glm", "qwen")) else 200_000
+    return max(known, int(number(at(data, "context_window", "context_window_size"))))
+
+
+def turns(data, home: Path) -> tuple[int, str]:
+    """How many prompts the session had, and when it was first seen. Kept in a file, one more for each new prompt."""
+    session = str(at(data, "session_id", default=""))
+    prompt = str(at(data, "prompt_id", default=""))
+    now = time.strftime("%H:%M")
+    if not re.fullmatch(r"[\w-]{1,100}", session):
+        return 0, now
+    file = home / ".coworker" / "analytics" / "status" / f"{session}.turns"
+    try:
+        kept = json.loads(file.read_text(encoding="utf-8"))
+        count, start, last = int(kept["count"]), str(kept["start"]), kept["prompt"]
+    except (OSError, ValueError, KeyError, TypeError):
+        count, start = earlier_turns(data)
+        last = prompt if count else None  # the transcript already holds the prompt that runs now
+        start = start or now
+    if prompt and prompt != last:
+        count += 1
+    if prompt != last or not file.exists():
+        try:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            mid = file.with_name(f".{file.name}.{os.getpid()}")
+            mid.write_text(json.dumps({"prompt": prompt, "count": count, "start": start}), encoding="utf-8")
+            os.replace(mid, file)
+        except OSError:
+            pass
+    return count, start
+
+
+def earlier_turns(data) -> tuple[int, str]:
+    """The prompts the transcript holds already, and the time of its first line: for a session that began before this ran."""
+    count, first = 0, ""
+    try:
+        with open(at(data, "transcript_path", default=""), encoding="utf-8", errors="replace") as lines:
+            for line in lines:
+                if not first and (found := re.search(r'"timestamp"\s*:\s*"([^"]+)"', line)):
+                    first = found[1]
+                if '"type":"user"' in line.replace('": "', '":"') and '"toolUseResult"' not in line:
+                    count += 1
+    except (OSError, TypeError):
+        return 0, ""
+    try:
+        from datetime import datetime
+        return count, datetime.fromisoformat(first.replace("Z", "+00:00")).astimezone().strftime("%H:%M")
+    except ValueError:
+        return count, ""
+
+
+def feature(*folders: str) -> str:
+    """The active feature of the session's own folder or its checkout, never of a folder above them."""
+    for folder in filter(None, folders):
+        try:
+            name = active_feature((Path(folder) / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        if name:
+            return name
+    return ""
+
+
+def length(ms: float) -> str:
+    seconds = int(ms // 1000)
+    if seconds >= 3600:
+        return f"{seconds // 3600}h{seconds % 3600 // 60}m"
+    return f"{seconds // 60}m" if seconds >= 60 else f"{seconds}s"
+
+
+def scale(value: float, warn: float, bad: float) -> str:
+    return "red" if value > bad else "yellow" if value > warn else "soft"
+
+
+def change(added, removed) -> str:
+    return f"{paint(f'+{added}', 'green')}/{paint(f'-{removed}', 'red')}" if added or removed else paint("clean", "gray")
+
+
+def tmux() -> str:
+    if not os.environ.get("TMUX"):
+        return ""
+    try:
+        return subprocess.run(["tmux", "display-message", "-p", "#S"], capture_output=True, text=True, timeout=1).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def columns() -> int:
+    try:
+        return max(20, int(os.environ.get("COLUMNS") or 120))
+    except ValueError:
+        return 120
+
+
+def seen(text: str) -> int:
+    """How many columns the text takes: colors none, signs and Chinese characters two."""
+    plain = re.sub(r"\033\[[0-9;]*m", "", text)
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 0 if unicodedata.combining(c) or c == "\ufe0f" else 1 for c in plain)
+
+
+def fold(items: list[str], width: int) -> list[str]:
+    """The items on as few lines as fit; an item is never split."""
+    lines: list[str] = []
+    for one in filter(None, items):
+        if lines and seen(lines[-1]) + 2 + seen(one) <= width:
+            lines[-1] += "  " + one
+        else:
+            lines.append(one)
+    return lines
+
+
+def draw(data: dict, home: Path, cost: float, size: int) -> str:
+    folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or os.getcwd())
+    top = git(folder, "rev-parse", "--show-toplevel")
+    count, start = turns(data, home)
+    elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
+    share = int(number(at(data, "context_window", "total_input_tokens")) * 100 // size)
+    full = min(20, share // 5)
+    bar = paint("█" * full + "░" * (20 - full), "green" if share < 50 else "yellow" if share < 80 else "red")
+    effort = str(at(data, "effort", "level", default="?"))
+    average = waited / count / 1000 if count else 0
+    local = git(folder, "diff", "--shortstat") if top else ""
+    changed = [int(found[1]) if (found := re.search(rf"(\d+) {word}", local)) else 0 for word in ("insertion", "deletion")]
+    commit = git(folder, "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad%x09%s").partition("\t") if top else ("", "", "")
+    name = feature(folder, top)
+    session = str(at(data, "session_id", default="?"))[:8]
+    shown = "~" + folder[len(str(home)):] if folder == str(home) or folder.startswith(f"{home}{os.sep}") else folder
+    pane = tmux()
+    rows = [
+        [item("📁 project", paint(os.path.basename(top or folder), "teal", True), "green"),
+         item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
+         item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
+         item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
+         item("🕐 start", paint(start, "silver"))],
+        [item("🤖 model", paint(at(data, "model", "display_name", default="?"), "peach", True), "yellow"),
+         item("🧠 effort", paint(effort, EFFORT.get(effort, "orange")), "orange"),
+         item("💭 ctx", f"{bar} {share}%", "blue"),
+         item("💰 cost", paint(f"${cost:.2f}", scale(cost, 1, 3)), "yellow"),
+         item("🔄 turns", paint(count, "yellow" if count > 100 else "soft")),
+         item("⏱️ elapsed", paint(length(elapsed), scale(elapsed / 1000, 1800, 3600))),
+         item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count else "-", "blue")],
+        [item("🌿 branch", paint(git(folder, "rev-parse", "--abbrev-ref", "HEAD") or "-", "mint"), "green"),
+         item("✏️ claude_change", change(int(number(at(data, "cost", "total_lines_added"))), int(number(at(data, "cost", "total_lines_removed")))), "yellow"),
+         item("📝 local_change", change(*changed), "orange"),
+         item("💬 last_commit", f"{paint(commit[2][:40] or '-', 'coral')} {paint(commit[0], 'gray')}", "blue")],
+        [f"📂 {paint(shown, 'orange')}",
+         item("🪪 session", paint(f"{at(data, 'session_name', default='')}#{session}", "silver"), "blue")],
+    ]
+    return "\n".join(line for row in rows for line in fold(row, columns()))

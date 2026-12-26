@@ -28,7 +28,7 @@ from pathlib import Path
 
 import yaml
 
-from . import service
+from . import migrate, service
 from .installer import NAMES
 from .features.worktree import checkouts
 from .models import ProjectCatalog
@@ -86,7 +86,9 @@ def script_installed(home: Path) -> bool:
 def blockers(home: Path) -> list[str]:
     """The uninstall commands for what is still installed; empty when purge may run."""
     names = {k: k.split("@")[0] for k in installed_plugins(home)}
-    cmds = []
+    # Purge deletes the command that status line runs.
+    settings = migrate._read_json(migrate.settings_path(home))
+    cmds = ["coworker statusline off"] if migrate.draws_status_line(settings) else []
     if "walter-worker" in names.values():
         # --prune also removes the-super-lab and mattpocock-skills, installed as its
         # dependencies; were one installed on its own, the next purge names it.
