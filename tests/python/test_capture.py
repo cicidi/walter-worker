@@ -46,6 +46,12 @@ class TestPrompts:
         assert "lessons" in SESSION_END_PROMPT.lower()
         assert "skill_candidates" in SESSION_END_PROMPT.lower()
 
+    def test_a_skill_draft_is_described_in_chinese_under_an_english_name(self):
+        """The owner reads the drafts on the Evolution page (memory-platform ARD-T)."""
+        rule = SESSION_END_PROMPT.split("2. Skill candidates")[1].split("3. Graph nodes")[0]
+        assert "description in Simplified Chinese" in rule
+        assert "name a short English name" in rule
+
 
 @pytest.mark.real
 class TestProcessTurnReal:

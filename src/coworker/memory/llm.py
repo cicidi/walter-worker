@@ -92,8 +92,11 @@ def cloud_provider() -> dict[str, str] | None:
     The setting is the plugin option `cloud_llm` unless walter-worker.json names
     another (coworker/settings.py). None for `off` and for `zai`: Z.ai is used
     only by the polish-loop script, through opencode, never by this client.
+    None too when llm.provider is off: off means that no model is asked at all.
     llm.base_url, when set, is the address asked instead of the service's own.
     """
+    if settings.get("llm.provider") == "off":
+        return None
     name = settings.get("llm.fallback")
     cloud = next((c for c in FALLBACK_CHAIN if c["provider"] == name), None)
     base_url = settings.get("llm.base_url")
@@ -237,6 +240,8 @@ class LLMClient:
             if api_key:
                 providers.append({**cloud, "api_key": api_key})
         if not providers:
+            if settings.get("llm.provider") == "off":
+                raise ModelUnavailable("No model is asked: llm.provider is off (see `coworker config show`).")
             if cloud:
                 reason = f"cloud_llm is {allowed} but {cloud['api_key_env']} is not set"
             else:

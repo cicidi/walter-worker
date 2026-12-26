@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Implementation Plan, part 02 (settings and switches) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-02-settings.html" aria-current="page">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>impl-plan</span> / <span>Install and Uninstall — Implementation Plan, part 02 (settings and switches)</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-02-settings">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Implementation Plan, part 02 (settings and switches)</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-02-settings.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--implementation-plan-part-02-settings-and-switches">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</h2>
+<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/install-and-uninstall-prd-settings.html">PRD part on settings and switches</a>, whose behavior is in <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a> of the <a href="../design/install-and-uninstall-design.html">design</a>. The plan was written on 2026-12-25, after the code was merged in walter-worker PR #144 (merge commit <code>c33edfc</code>), so every task is done. Tracker issue cicidi/agent-job-tracker#100.</p>
+<p><strong>Identifiers go on from the entry file,</strong> which ends at <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-N">IMPL-N</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>The constraints of the entry file hold here too: nothing is sent off the machine by default, no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is written, and every task runs on Linux and on macOS.</li>
+<li>A hook never imports the <code>coworker</code> package. It reads the settings file with Python&#x27;s standard library, and any error lets the tool call through.</li>
+<li>A setting that the settings file does not name behaves as it did before this part. No task removes an older place of a setting.</li>
+<li>A project&#x27;s own settings file is read only in a project of the catalog, the list of projects that <code>coworker project</code> keeps. It can never switch a model on, name a model&#x27;s address or key, name another memory server, or change a path of the machine. It may name the project&#x27;s own tracker, which must still be private.</li>
+<li>No test reads the real <code>~/.coworker/walter-worker.json</code>. pytest points <code>COWORKER_CONFIG</code> at a file that does not exist unless a test says otherwise (<a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>); the tests of the file itself and the bats tests use a temporary home folder.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>Every task below is 已完成, and every automated case of the <a href="../test-plan/install-and-uninstall-test-plan-settings.html">test plan part</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AH">TST-AH</a>, has passed. The by-hand case <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AI">TST-AI</a> is not run yet. Two open questions of the design do not block: <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-E">QUES-E</a>, about the settings that are accepted and not yet read, and <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a>, about the two commands the model switch does not reach.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-O">IMPL-O</a> came first, because the other settings tasks read what it defines. <a class="id-ref" href="#IMPL-P">IMPL-P</a> to <a class="id-ref" href="#IMPL-U">IMPL-U</a> each depend only on <a class="id-ref" href="#IMPL-O">IMPL-O</a> and could proceed in parallel. <a class="id-ref" href="#IMPL-V">IMPL-V</a> and <a class="id-ref" href="#IMPL-W">IMPL-W</a> touch the install scripts and hooks only, depend on nothing, and could proceed at any time.</p>
+<h3 id="IMPL-O"><a id="impl-o"></a><a class="id-ref" href="#IMPL-O">IMPL-O</a> The settings module and the config commands</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>3d80853</code> 和 <code>a7fe068</code>）</p>
+<p><a href="../../../../../src/coworker/settings.py"><code>src/coworker/settings.py</code></a> declares every setting with its default, its environment variable, its older place, and whether only the user&#x27;s file may set it. It finds the value of a setting in the order of <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a> and says where the value came from. A secret is kept as a reference to an environment variable or a command. <a href="../../../../../src/coworker/cli_config.py"><code>src/coworker/cli_config.py</code></a> adds <code>coworker config show</code>, <code>coworker config get</code> and <code>coworker config set</code>; <code>set</code> writes one setting into the user&#x27;s file, keeps the rest, and leaves a file it cannot read as it is (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>).</p>
+<p><strong>依赖：</strong> 无 <strong>挡住：</strong> <a class="id-ref" href="#IMPL-P">IMPL-P</a>, <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>, <a class="id-ref" href="#IMPL-R">IMPL-R</a>, <a class="id-ref" href="#IMPL-S">IMPL-S</a>, <a class="id-ref" href="#IMPL-T">IMPL-T</a>, <a class="id-ref" href="#IMPL-U">IMPL-U</a> <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-W">TST-W</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-X">TST-X</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-Y">TST-Y</a> pass.</p>
+<h3 id="IMPL-P"><a id="impl-p"></a><a class="id-ref" href="#IMPL-P">IMPL-P</a> The readers ask the settings module</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>3d80853</code>；后续修正提交 <code>aa83cd1</code>）</p>
+<p>The parts of walter-worker that read a setting ask the settings module: the tracker, the database path, the dashboard&#x27;s name, password and website folder, the memory store and its telemetry switch, the file of skill switches (<code>~/.coworker/flags.json</code>), the standing-rules file (<code>~/.coworker/rules.yaml</code>, the user&#x27;s rules that are written into <code>CLAUDE.local.md</code>), the notes of a feature, and the notification hook. <code>coworker memory feature-notes</code> asks <code>memory.feature_notes</code> before the older file named <code>off</code>, as the session-start hook does; until commit <code>aa83cd1</code> the file won. The tracker keeps its own order, in which a project&#x27;s places come before the machine&#x27;s (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-E">DSGN-E</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>). Two settings are accepted and shown, and nothing reads them yet: <code>tracker.url</code> and <code>tracker.auth</code> (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-E">QUES-E</a> in the design).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-O">IMPL-O</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-W">TST-W</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-Z">TST-Z</a> pass, and the tests that existed before still pass with no settings file.</p>
+<h3 id="IMPL-Q"><a id="impl-q"></a><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> The model switch and the redaction</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>64f4ae8</code>、<code>3d80853</code> 和 <code>15ae1cd</code>；后续修正提交 <code>aa83cd1</code>）</p>
+<p><code>LLMClient.chat</code> in <a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it and are reached by neither the switch nor the redaction: the auto-worker and <code>coworker memory validate</code> start a whole Claude Code agent with <code>claude -p</code> (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a> in the design). It now passes every message, except the system message that holds the caller&#x27;s own instructions, through <code>coworker.redact</code>, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller&#x27;s own list unchanged. With <code>llm.provider</code> set to <code>off</code> it asks no model, neither Haiku nor the cloud model of <code>llm.fallback</code>; until commit <code>aa83cd1</code> the cloud model was still asked when its key was set. Nothing is queued for later then. <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name the cloud model that may stand in, and are asked before the <code>cloud_llm</code> option. <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a>, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-D">DSGN-D</a>).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-O">IMPL-O</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AA">TST-AA</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AB">TST-AB</a> pass, and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-E">TST-E</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-H">TST-H</a> of the entry file still pass.</p>
+<h3 id="IMPL-R"><a id="impl-r"></a><a class="id-ref" href="#IMPL-R">IMPL-R</a> Personal skills follow the profile</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>a7fe068</code>）</p>
+<p><a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> links the-super-lab&#x27;s <code>personal-skills/</code> only when <code>profile</code> is <code>personal</code>. The option <code>--personal</code> writes that profile. A machine that already has the links and no profile is recorded as personal once, and a machine on which the user set the profile to <code>work</code> loses the links at the next update (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-O">IMPL-O</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AC">TST-AC</a> passes.</p>
+<h3 id="IMPL-S"><a id="impl-s"></a><a class="id-ref" href="#IMPL-S">IMPL-S</a> Switches of the edit gate</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>9814763</code>；后续修正提交 <code>aa83cd1</code>）</p>
+<p><a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a> reads <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code> and <code>hooks.sdd_scope</code> from the settings file. A catalog project&#x27;s own file is asked before the user&#x27;s, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not asked. The folders of the skip list need no feature whenever the gate is on, also when a settings file says <code>hooks.feature_gate: true</code>; until commit <code>aa83cd1</code> such a line made the gate pass over the list (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-O">IMPL-O</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AD">TST-AD</a> passes.</p>
+<h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> Skill order rules</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>1f98d60</code>）</p>
+<p><a href="../../../../../src/coworker/analytics/hooks/skill_gate.py"><code>src/coworker/analytics/hooks/skill_gate.py</code></a> reads the skill-order file, the file that <code>skills.rules_file</code> names. For a skill, the file lists the skills that must have run earlier in the same session. The gate refuses the call until they have, and the refusal names the missing skills. A skill has run when it was called and not refused, or when the user typed it. Only a call that the model makes is checked; a skill the user types always runs. With no skill-order file, or one that cannot be read, nothing is refused (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-O">IMPL-O</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AF">TST-AF</a> passes.</p>
+<h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> Skills kept on in every session</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>be93d4c</code> 和 <code>cc289af</code>）</p>
+<p><a href="../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a> reads <code>skills.auto_apply</code> and tells the model, at every session start, to load each skill of the list. In a catalog project that has a list of its own, that list is used in place of the user&#x27;s; the two are not joined. Outside the catalog the user&#x27;s list is the only thing the model is told. The hook also reads <code>memory.feature_notes</code> from the settings file, a catalog project&#x27;s own file first (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-O">IMPL-O</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AE">TST-AE</a> passes.</p>
+<h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> The hook says when coworker is not built</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>f7d58a5</code>）</p>
+<p><a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a> builds <code>coworker</code> only when a session starts fresh, which means new, and not resumed, cleared or compacted (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-B">DSGN-B</a>). When a session that is not fresh finds no built <code>coworker</code>, the hook now tells the user that it is not built and that a new session builds it. The hook and the opencode plugin in <code>.opencode/coworker-analytics/</code> call only the <code>coworker</code> that walter-worker built, never one found on the <code>PATH</code> (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-B">DSGN-B</a>).</p>
+<p><strong>依赖：</strong> 无 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AG">TST-AG</a> passes.</p>
+<h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> The old uninstall script restores nothing</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>db35e56</code>）</p>
+<p><a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a> still accepts <code>--restore-pristine</code>, warns, and restores nothing. <a href="../../../../../src/coworker/migrate.py"><code>src/coworker/migrate.py</code></a> lists the command files of the old install under <code>~/.claude/commands/</code> that no manifest claims (the manifest is the list of files the old installer wrote), for the user to delete by hand (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-H">DSGN-H</a>).</p>
+<p><strong>依赖：</strong> 无 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AH">TST-AH</a> passes.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>First draft, written after walter-worker PR #144 was merged: <a class="id-ref" href="#IMPL-O">IMPL-O</a> to <a class="id-ref" href="#IMPL-W">IMPL-W</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-impl-plan.html"><span class="label">Previous</span>Install and Uninstall — Implementation Plan</a><a class="next" href="../test-plan/install-and-uninstall-test-plan.html"><span class="label">Next</span>Install and Uninstall — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

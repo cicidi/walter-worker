@@ -11,6 +11,8 @@ last_verified: 2026-12-15
 
 The tasks that build the [design](../design/install-and-uninstall-design.md). Each task names the design clauses it implements, what it depends on, what it blocks, and how to tell it is done. The tests are in the [test-plan](../test-plan/install-and-uninstall-test-plan.md).
 
+IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-impl-plan-02-settings.md).
+
 ## Global Constraints
 
 - Code is based on `master` at `44112ad` or later. Work happens on branches of the form `feat/install-and-uninstall-<task>` and lands through pull requests.
@@ -173,6 +175,7 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-25 | Part 02 added (settings and switches): IMPL-O to IMPL-W |
 | 0.3 | 2026-12-25 | IMPL-F and IMPL-J: four plugins, the imported skills in `mattpocock-skills` (ARD-W) |
 | 0.2 | 2026-12-15 | After the spec review: IMPL-M and IMPL-N added; IMPL-B, C, D, E, F, G, H, I, J rewritten to the revised design |
 | 0.1 | 2026-12-15 | First draft: IMPL-A to IMPL-L |

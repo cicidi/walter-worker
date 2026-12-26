@@ -18,7 +18,7 @@ Each case names the requirement from the [PRD](../prd/analytics-listener-prd.md)
 | **TST-A** | PRD-A | A submitted prompt is recorded, and content and working folders with quotes stay valid JSON and YAML | `tests/analytics/test_hooks.py` `test_user_prompt_is_recorded`, `test_prompt_content_is_json_escaped`, `test_session_yaml_is_valid_when_cwd_contains_a_quote` |
 | **TST-B** | PRD-B | Each `on-*.sh` file contains the text `python3 -c` at most once, and the stop hook stays quiet with no message files. The text count ignores the interpreters started by `common.sh` and `record.py`, and no test checks that a hook exits successfully when it cannot write | `tests/analytics/test_hooks.py` `test_each_hook_starts_at_most_one_interpreter`; `tests/hooks/on-stop.bats` "stays quiet when the session has no message files" |
 | **TST-C** | PRD-C | `once` does not import directories whose names start with `_`. No test covers the hook-side quarantine or checks that `import` skips `_unattributed`, which it does not (QUES-L) | `tests/python/test_auto_import.py` `test_run_once_hooks_skips_dot_and_underscore_dirs` |
-| **TST-D** | PRD-D | Hook sessions, Claude Code transcripts, and OpenCode metadata are imported, before and after tool records are paired, and creating the schema twice works; a transcript re-import adds no duplicates. No test re-runs a hook-directory import | `tests/python/test_import_data.py` `test_import_session_basic`, `test_import_session_pre_and_post_merge`; `tests/python/test_auto_import.py` `test_import_claude_jsonl_basic`, `test_import_opencode_skips_existing`, `test_import_claude_jsonl_reimport_appends_without_double_counting`, `test_cli_import_session_reads_hook_payload`, `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked`; `tests/analytics/test_e2e_setup.py` `test_db_idempotent` |
+| **TST-D** | PRD-D | Hook sessions, Claude Code transcripts, and OpenCode metadata are imported, before and after tool records are paired, and creating the schema twice works; a transcript re-import adds no duplicates. Only TST-N re-runs a hook-directory import | `tests/python/test_import_data.py` `test_import_session_basic`, `test_import_session_pre_and_post_merge`; `tests/python/test_auto_import.py` `test_import_claude_jsonl_basic`, `test_import_opencode_skips_existing`, `test_import_claude_jsonl_reimport_appends_without_double_counting`, `test_cli_import_session_reads_hook_payload`, `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked`; `tests/analytics/test_e2e_setup.py` `test_db_idempotent` |
 | **TST-E** | PRD-E | A fresh database has the full schema, and migrations are repeatable | `tests/python/test_db_migration.py` `test_fresh_database_has_token_columns`, `test_rename_migration_is_idempotent` |
 | **TST-F** | PRD-F | A correction writes a draft trace | `tests/python/test_correction_detector.py::test_correction_detected`, marked expected-to-fail; the test file also runs a hook path that does not exist (QUES-G) |
 | **TST-G** | PRD-G | Secrets are not stored in plain text | No test; not implemented (QUES-A) |
@@ -29,11 +29,17 @@ Each case names the requirement from the [PRD](../prd/analytics-listener-prd.md)
 | **TST-M** | PRD-D | The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again | `tests/python/test_auto_import.py` `test_what_a_sub_agent_did_counts_in_its_session`, `test_import_opencode_full_session` |
 | **TST-L** | PRD-D | A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost | `tests/python/test_auto_import.py` `test_import_claude_jsonl_records_tool_errors`, `test_import_claude_jsonl_ignores_replayed_tool_calls`, `test_import_opencode_full_session`; `tests/python/test_analytics_normalize.py` `test_a_model_has_its_own_name` |
 
+The case below also has a result.
+
+| ID | Covers | Case | Test | Result |
+|---|---|---|---|---|
+| **TST-N** | PRD-D | Hook records: each skill call counts once, also after a second import | `tests/python/test_import_data.py` `test_import_session_counts_every_skill_call`, `test_import_session_again_adds_only_new_skill_calls` | pass 2026-12-25 |
+
 The following behavior is not covered by any test today:
 
 - The redaction that PRD-G asks for (QUES-A).
 - The correction detector firing, because its tests run a file that does not exist (QUES-G).
-- Re-running a hook-directory import (QUES-E).
+- Re-running a hook-directory import, except for its skill counts, which TST-N covers (QUES-E).
 - Hook records from a payload that is not JSON, or with a null duration (QUES-J).
 - The hook-side quarantine, and `import` of `_unattributed` (QUES-L).
 - A hook whose write fails (QUES-B).
@@ -55,7 +61,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | PRD-A | TST-A, TST-J |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M |
+| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N |
 | PRD-E | TST-E |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
@@ -74,3 +80,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | 0.7 | 2026-12-14 | TST-L added |
 | 0.8 | 2026-12-14 | TST-L: the model and cost of a reply |
 | 0.9 | 2026-12-14 | TST-M added |
+| 1.0 | 2026-12-25 | TST-N added: skill calls of hook records; TST-D names it |

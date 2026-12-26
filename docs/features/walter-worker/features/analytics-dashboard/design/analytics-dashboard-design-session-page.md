@@ -171,11 +171,11 @@ Three rules apply. A session with nothing worth keeping shows no offer, and the 
 
 Each offer has a button, "Keep as a skill". It sends `POST /api/sessions/{id}/offers?name=<name>`, which puts the method with the candidate skills in `~/.coworker/pending/skills/`, where those of the memory loop wait too (ARD-CP). There it is approved or rejected on the Evolution page like any other. Nothing is active before that, and ignoring an offer does nothing. The offer then says what became of it: that it waits, or that it was approved, rejected, or expired.
 
-The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not do for one. Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but letters, digits, spaces, `_`, and `-` is taken out of it.
+The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not do for one. It is asked for in Simplified Chinese whatever the language of the prompts, because the owner reads it on the Evolution page (memory-platform ARD-T). Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but letters, digits, spaces, `_`, and `-` is taken out of it.
 
 ## Differences from the entry design
 
-The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `COWORKER_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry lists `/api/sessions` as the session list; the page's list now also has `/api/v2/sessions`. This part does not correct the entry. Whether to refresh it is QUES-P.
+The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `COWORKER_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry listed an older endpoint as the session list; the page's list is `/api/v2/sessions`, and the older one is removed (ARD-DL). This part does not correct the entry. Whether to refresh it is QUES-P.
 
 ## Terms
 
@@ -201,3 +201,5 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.5 | 2026-12-14 | DSGN-G uses the one prompt rule of all pages |
 | 0.6 | 2026-12-14 | DSGN-F to DSGN-H, DSGN-K, and DSGN-L follow the owner's answers (ARD-CN, ARD-CP) |
 | 0.7 | 2026-12-14 | DSGN-I: the command of an OpenCode session |
+| 0.8 | 2026-12-25 | The older session-list endpoint is removed (ARD-DL) |
+| 0.9 | 2026-12-25 | DSGN-L: the statement of an offer is asked for in Chinese (memory-platform ARD-T) |

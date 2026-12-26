@@ -15,6 +15,7 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-T | 2026-12-25 | The sentence that describes a skill draft is written in Simplified Chinese. The capture prompt keeps asking for a short English name; the name of an offer stays as the summary model writes it. |
 | ARD-J | 2026-12-16 | Language-model calls go to Haiku through `claude -p`; DeepSeek or Gemini is used only when the plugin option `cloud_llm` names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of ARD-B; the local vector store and embeddings of ARD-B stay. |
 | ARD-H | 2026-11-24 | The session summary (memory capture, then close) runs once per session from a detached SessionEnd hook; the Stop hook no longer runs capture or close. |
 | ARD-G | 2026-11-24 | This feature's documents describe the memory code as it behaves at `a0f4ce0` and are the authority for current behavior; the older memory design and memory-graph-spec.md under docs/features/self-evolving-agent/ remain as design history and are not edited here. |
@@ -27,6 +28,16 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | ARD-B | 2026-07-25 | Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback. |
 
 ## Evidence Appendix
+
+### ARD-T
+
+The owner approves or rejects drafts on the Evolution page and asked for them in Chinese. The model was not told a language, and the 19 drafts that waited on 2026-12-25 were in English. Those 19 were rewritten by hand that day, outside the repository.
+
+Capture names were English before and stay so, because a name is typed as a command and the new instruction could otherwise turn it Chinese too. The name of an accepted offer is not changed: it is in the language of the prompts, and such a folder works. The owner asked for Chinese text and did not speak about names.
+
+The same sentence becomes the `description:` of the installed skill, which Claude reads to decide when to use it, so one sentence serves both readers. A trial on 2026-12-25 with an invented English session gave a Chinese description under an English name from the capture prompt, and a Chinese statement from the offer prompt (model `claude-haiku-5-5`, one run each).
+
+Rejected: a language setting, since one person uses this program. Rejected: a second, English sentence kept for the installed skill, because two texts can drift and nobody asked for it. Evidence: the owner's message of 2026-12-25 in session `dcaf382f`; tracker cicidi/agent-job-tracker #101.
 
 ### ARD-J
 
@@ -77,3 +88,4 @@ Local embeddings keep stored vectors on the machine and cost nothing per call; t
 | 0.3 | 2026-11-24 | ARD-H added: the summary runs once per session from a SessionEnd hook; the 1.5 s limit attributed to the hook's comment |
 | 0.4 | 2026-12-14 | ARD-I added: two decisions of 2026-07-28 that stood only in the session and the older spec |
 | 0.5 | 2026-12-16 | ARD-J added: Haiku first, a cloud model only when `cloud_llm` names it (install-and-uninstall QUES-B) |
+| 0.6 | 2026-12-25 | ARD-T added: skill drafts are described in Chinese |

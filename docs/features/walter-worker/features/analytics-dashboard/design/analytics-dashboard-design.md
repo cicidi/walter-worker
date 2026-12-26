@@ -81,28 +81,20 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 
 In an opened session's timeline the messages that are no prompts carry the mark "system", the user's words "you", and Claude's "agent".
 
-The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/sessions/{id}/summary`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
+The endpoints below are older. The page reads all of them but `/api/sessions/{id}` and `/api/sessions/{id}/messages`, which only tests call (ARD-DL). The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
 | Endpoint | Returns |
 |---|---|
-| `/api/overview` | Totals, active sessions, ten recent sessions, the ten most used tools, and daily session counts for the 14 most recent days that have any sessions (days without sessions are left out, so the window can span months; `queries.py:139-142` at `a0f4ce0`, QUES-I) |
-| `/api/sessions?limit=50` | Sessions with their statistics |
 | `/api/sessions/{id}` | One session's messages, tool calls, file operations, summary, and statistics |
 | `/api/sessions/{id}/summary` | What the session did, with any offers, the time, and the model; `POST` writes it again (DSGN-H) |
 | `POST /api/sessions/{id}/offers?name=` | Puts an offered method with the skills that wait for approval (DSGN-L) |
 | `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order; `prompt` holds the user's own words and is null for every other event |
-| `/api/sessions/{id}/messages`, `/api/activity`, `/api/tool-sessions`, `/api/skill-sessions` | One session's messages; activity per day; the sessions that used a tool or a skill |
-| `/api/tools`, `/api/tool-detail` | Calls, average duration, and longest duration per tool; `/api/tool-detail` also gives each tool's type, server name, and session count |
-| `/api/files`, `/api/top-files`, `/api/file-stats`, `/api/file-summary`, `/api/file-detail` | File activity |
-| `/api/skills`, `/api/skill-detail`, `/api/skill-timeline`, `/api/skill-session-ids`, `/api/skill-mentions` | Skill usage |
-| `/api/knowledge`, `/api/knowledge/{id}/sessions`, `/api/features`, `/api/projects`, `/api/hotspots`, `/api/daily-sessions` | Knowledge cards, features, projects, the most frequently modified files, and daily session counts |
-| `/api/cost-analytics`, `/api/models`, `/api/model-usage`, `/api/efficiency` | Cost and model figures |
-| `/api/errors`, `/api/session-errors`, `/api/data-quality`, `/api/memory-stats` | Health and errors |
-| `/api/graph`, `/api/evolution/overview`, `/api/evolution/skills`, `/api/evolution/skills/{name}`, `/api/evolution/experiences`, `/api/evolution/experiences/{id}`, `/api/evolution/pending` | The memory graph and the skill evolution views |
+| `/api/sessions/{id}/messages` | One session's messages |
+| `/api/graph`, `/api/evolution/overview`, `/api/evolution/skills`, `/api/evolution/skills/{name}`, `/api/evolution/pending` | The memory graph and the skill evolution views |
 
 Every WebSocket connection is refused. There was one at `/ws` until 2026-12-14, which no page used and any website could read (QUES-H).
 
-The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on `/api/evolution/skills/{name}` returns 404. `/api/evolution/experiences/{id}` returns 404 for any failure, including a failure to start the memory store, not only for an unknown id (`app.py:229-237`). A malformed number in a query parameter gets the framework's automatic 422 response. A limit below 1 gets 422, because in SQLite `LIMIT -1` means no limit; `/api/v2/sessions` takes it for 1 and gives at most 200 rows. These rules implement PRD-C. The two session endpoints, `/api/sessions/{id}` and `/api/sessions/{id}/timeline`, implement PRD-G.
+The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on `/api/evolution/skills/{name}` returns 404. A malformed number in a query parameter gets the framework's automatic 422 response. A limit below 1 gets 422, because in SQLite `LIMIT -1` means no limit; `/api/v2/sessions` takes it for 1 and gives at most 200 rows. These rules implement PRD-C. The two session endpoints, `/api/sessions/{id}` and `/api/sessions/{id}/timeline`, implement PRD-G.
 
 ### DSGN-D — Write interface
 
@@ -111,17 +103,15 @@ The database is created with its schema on first access, so an empty or new data
 | `POST /api/evolution/approve/{id}` | Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check |
 | `POST /api/evolution/reject/{id}` | Rejects a proposed skill; 404 when unknown |
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
-| `POST /api/memory/refresh-snapshot` | Rewrites the memory snapshot in `~/CLAUDE.local.md`; 500 on failure |
-| `POST /api/memory/reset-circuit` | Resets the memory circuit breaker |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
 | `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name |
 
-Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page, as the owner decided (ARD-CR). This implements PRD-D.
+Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
 
 ### DSGN-E — Figures without data
 
-Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (DSGN-CX); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user's approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements PRD-E. The older endpoints still return 0 (`COALESCE(..., 0)` in `queries_analytics.py` and `queries.py`), and no page shows those figures.
+Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (DSGN-CX); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user's approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements PRD-E.
 
 | Figure | "–" means | A number means |
 |---|---|---|
@@ -169,7 +159,7 @@ A server-rendered page per view was rejected in favor of one static page over a 
 
 ## Drawbacks
 
-The interface has more than forty endpoints, several overlapping. The page reads everything through the server, so nothing works when the server is stopped.
+The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
 
 ## Risks and Mitigations
 
@@ -187,14 +177,14 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | QUES-A | Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token? | Decided: beyond loopback a password is required (ARD-N). | cicidi | no |
-| QUES-B | `/api/skill-detail?name=...` requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. `/api/skill-timeline` filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Closed 2026-12-14: both read the name from the call's arguments. Both still ignore `days`, and no page calls them. Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
+| QUES-B | The older skill-detail endpoint requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. The skill-timeline endpoint filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Closed 2026-12-14: both read the name from the call's arguments. No page called them, and both were removed on 2026-12-25 (ARD-DL). Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
 | QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Closed 2026-12-14: the importer fills them where the agent reports them, fractions are kept, and the pages keep missing apart from zero (DSGN-E). Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). | cicidi | no |
 | QUES-D | Negative `limit` values reach the database unchecked, and `LIMIT -1` returns every row. Validate them? | Closed 2026-12-14: a limit below 1 gets 422. Found in the code at `a0f4ce0`. | cicidi | no |
 | QUES-E | The `dashboard` skill documents options the command does not have. Update the skill? | Closed 2026-12-14: the skill names the commands there are. Found in `skills/dashboard/SKILL.md` at `a0f4ce0`. | cicidi | no |
 | QUES-F | The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although PRD-D and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements? | Answered by the owner on 2026-12-14: approve and reject stay on the Evolution page; the other two get no control and leave PRD-D (ARD-CR). | cicidi | no |
 | QUES-G | The server checks no `Host` header, so a DNS rebinding attack lets a foreign page read every endpoint, confidential prompts included, and send the write header. Add a host allow-list, for example Starlette's `TrustedHostMiddleware` limited to `localhost` and `127.0.0.1`? | Closed 2026-12-14: without a password only local names are answered (DSGN-A). Found in `app.py` at `a0f4ce0`; a request with `Host: evil.example:8080` gets 200 on reads and writes (2026-11-24 review, I1). | cicidi | no |
 | QUES-H | The WebSocket at `/ws` accepts any `Origin`, so any website can read the overview with recent session details. Check `Origin`, or remove `/ws`, which the page does not use? | Closed 2026-12-14: `/ws` is removed. Found in `app.py:378-387` at `a0f4ce0`; a connection with `Origin: http://evil.example` received the overview (2026-11-24 review, I2). | cicidi | no |
-| QUES-I | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in `queries.py:139-142` at `a0f4ce0`, in `/api/overview`, which no page reads any more. | cicidi | no |
+| QUES-I | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in `queries.py:139-142` at `a0f4ce0`, in the older overview endpoint, which no page read and which was removed on 2026-12-25 (ARD-DL). | cicidi | no |
 | QUES-J | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Closed 2026-12-14: 409 with the reasons. Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
 | QUES-K | The status line script is outside walter-worker. Who writes the snapshot of its fields? | Answered by the owner on 2026-12-14: the figures go to the dashboard in real time (ARD-CN). The owner's script hands them to `status_line.py` (DSGN-CX). | cicidi | no |
 | QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Answered by the owner on 2026-12-14: automatically, by DeepSeek (ARD-CP, DSGN-CY). | cicidi | no |
@@ -226,7 +216,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 
 ## Reversibility
 
-Stopping the server ends all access. The write actions change skill status, pending items, the memory snapshot, and the circuit breaker. A skill status can be set back from the page. In the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md), the snapshot block in `~/CLAUDE.local.md` can be rewritten with `coworker memory refresh` or removed by hand, and a pending skill can be marked rejected with `coworker skill reject`. Whether a promoted skill can be taken back by a command is UNKNOWN. A circuit-breaker reset cannot be undone; the counter simply starts again from zero.
+Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md), a pending skill can be marked rejected with `coworker skill reject`. Whether a promoted skill can be taken back by a command is UNKNOWN.
 
 ## Terms
 
@@ -279,3 +269,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.28 | 2026-12-25 | Open Questions: six settled ones are marked closed; five wait for the owner's word |
 | 0.29 | 2026-12-25 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |
 | 0.30 | 2026-12-25 | The session search part is linked; QUES-CN to QUES-CR and two terms added |
+| 0.31 | 2026-12-25 | The 35 older endpoints no page calls are removed (ARD-DL) |

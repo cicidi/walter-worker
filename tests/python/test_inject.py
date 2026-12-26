@@ -340,5 +340,23 @@ class TestFeatureNotesCommand:
         assert not (self.home / ".coworker/memory/feature-notes/sdd.md").exists()
         assert "User requires" not in result.output  # no search was made
 
+    def test_the_setting_is_asked_before_the_file_named_off(self):
+        """memory.feature_notes in walter-worker.json decides first, as it does in the session-start hook."""
+        import json
+        import os
+        from pathlib import Path
+
+        from coworker.memory import inject
+        (self.home / ".coworker/memory/feature-notes").mkdir(parents=True)
+        (self.home / ".coworker/memory/feature-notes/off").touch()
+        assert inject.notes_switched_off() is True
+        file = Path(os.environ["COWORKER_CONFIG"])
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps({"memory": {"feature_notes": True}}))
+        assert inject.notes_switched_off() is False
+        (self.home / ".coworker/memory/feature-notes/off").unlink()
+        file.write_text(json.dumps({"memory": {"feature_notes": False}}))
+        assert inject.notes_switched_off() is True
+
     def test_unknown_feature_is_an_error(self):
         assert self._run("nope").exit_code != 0

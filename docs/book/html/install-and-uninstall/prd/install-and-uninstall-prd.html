@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd.html" aria-current="page"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-prd.html" aria-current="page"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -33,6 +33,7 @@
       <div class="doc-body">
         <h2 id="install-and-uninstall--prd">Install and Uninstall — PRD</h2>
 <p>Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the <a href="../design/install-and-uninstall-design.html">design</a>; why each choice was made is in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>. This feature succeeds <a href="../../walter-worker/features/setup-deploy/prd/setup-deploy-prd.html">setup-deploy</a> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-P">ARD-P</a>).</p>
+<p>Settings and switches, <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a> to <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>, are in the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>walter-worker is two things: the <code>coworker</code> command-line tool with the hooks that call it (together, the harness; see the <a href="../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running <code>bash setup/install.sh --global</code>, a 1,079-line script that merges hooks into <code>~/.claude/settings.json</code> and copies skills into several folders (<code>setup/install.sh</code> at <code>44112ad</code>).</p>
 <p>The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one, and later other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine&#x27;s data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.</p>
@@ -165,6 +166,11 @@
 <th>Change</th>
 </tr></thead><tbody>
 <tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td>Part on settings and switches added: <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a> to <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a></td>
+</tr>
+<tr>
 <td>0.2</td>
 <td>2026-12-15</td>
 <td>After the spec review: <a class="id-ref" href="#PRD-P">PRD-P</a> added; <a class="id-ref" href="#PRD-A">PRD-A</a>, D, H, I, L, O rewritten; Out of Scope extended; line counts corrected</td>
@@ -177,7 +183,7 @@
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="../decision-history/install-and-uninstall-decision-history.html"><span class="label">Next</span>Install and Uninstall — Decision History</a></nav>
+    <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="install-and-uninstall-prd-settings.html"><span class="label">Next</span>Install and Uninstall — PRD: settings and switches</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
