@@ -12,14 +12,16 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import settings
+
 logger = logging.getLogger(__name__)
 
 # mem0's telemetry module opens a PostHog client at import and a second one
 # lazily, so the SDK warns "Multiple active PostHog clients detected for the
 # same project API key" on every Stop hook. The setting is read when mem0 is
 # imported, so it must be defaulted before `from mem0 import Memory` runs.
-# Opt in with MEM0_TELEMETRY=true if you want to send it.
-os.environ.setdefault("MEM0_TELEMETRY", "false")
+# Opt in with the setting memory.telemetry (MEM0_TELEMETRY=true) if you want to send it.
+os.environ.setdefault("MEM0_TELEMETRY", "true" if settings.get("memory.telemetry") else "false")
 
 
 def models_dir() -> Path:
@@ -109,18 +111,18 @@ class Mem0Client:
         _set_model_cache()
         from mem0 import Memory
 
-        from .llm import cloud_provider
+        from .llm import cloud_key, cloud_provider
 
         cloud = cloud_provider()
         if cloud:
             llm_model = llm_model or cloud["model"]
             llm_base_url = llm_base_url or cloud["base_url"]
             # Without a key the client still builds; only an infer=True add fails.
-            api_key = os.environ.get(cloud["api_key_env"], "") or "unset"
+            api_key = cloud_key(cloud) or "unset"
         else:
             llm_model, llm_base_url, api_key = "none", NO_MODEL_URL, "unset"
 
-        url = os.environ.get("COWORKER_QDRANT_URL", "") if vector_store_path is None else ""
+        url = settings.get("memory.qdrant_url") if vector_store_path is None else ""
         vector_store: dict = {"embedding_model_dims": 384}  # BGE-small embedding dimension
         if url:
             vector_store["url"] = url

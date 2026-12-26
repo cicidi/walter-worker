@@ -118,6 +118,12 @@ def _isolate_options(tmp_path, monkeypatch):
     monkeypatch.setattr("coworker.config.GLOBAL_CONFIG", tmp_path / "options" / "coworker.yaml")
 
 
+@pytest.fixture(autouse=True)
+def _no_real_settings_file(tmp_path, monkeypatch):
+    """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py)."""
+    monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
+
+
 @pytest.fixture
 def set_cloud_llm():
     """Write the cloud_llm option into the coworker.yaml the test reads."""

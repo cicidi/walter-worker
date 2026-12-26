@@ -322,3 +322,54 @@ def test_resolve_prints_the_contract(home):
     assert out["path"] == str(home.path / ".coworker" / "tracker") and out["host_label"].startswith("host:")
     r = CliRunner().invoke(main, ["tracker", "label"])
     assert r.exit_code == 0 and r.output.strip() == out["host_label"]
+
+
+# ── walter-worker.json names the tracker (PRD 2026-12-23 P0-3) ──────────────
+
+
+def named(folder, **tracker_section):
+    file = folder if folder.suffix == ".json" else folder / ".coworker" / "walter-worker.json"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps({"tracker": tracker_section}))
+
+
+def test_the_users_settings_file_is_asked_before_the_older_places(home):
+    from coworker import settings
+
+    home.option("me/from-the-option")
+    (home.path / ".claude").mkdir()
+    (home.path / ".claude" / "CLAUDE.md").write_text("tracker: github:me/from-claude-md\n")
+    named(settings.user_file(), type="github", project="me/from-settings")
+    assert resolved(home) == ("github", "me/from-settings", "settings")
+    (home.root / "CLAUDE.local.md").write_text("tracker: local\n")
+    assert resolved(home) == ("local", "", "project")  # the project's own line still decides for the project
+
+
+def test_a_repository_in_the_settings_file_must_be_private_too(home, monkeypatch):
+    from coworker import settings
+
+    named(settings.user_file(), project="me/open")  # no type: a repository means GitHub
+    monkeypatch.setenv("FAKE_GH_VIS", "PUBLIC")
+    t = tracker.resolve(str(home.root))
+    assert (t.kind, t.repo, t.source) == ("local", "", "settings")
+    assert "The tracker repository me/open is public" in t.message and "walter-worker.json" in t.message
+
+
+def test_a_catalog_projects_own_settings_file_decides_for_that_project(home):
+    from coworker import config, settings
+    from coworker.models import ProjectCatalog, ProjectEntry
+
+    config.save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="app", local_path=str(home.root))]))
+    named(settings.user_file(), type="github", project="me/mine")
+    (home.root / "CLAUDE.local.md").write_text("tracker: github:me/from-the-line\n")
+    named(home.root, type="local")
+    assert resolved(home) == ("local", "", "project-settings")
+    named(home.root, type="github")  # no repository of its own: the one the user's file names
+    assert resolved(home) == ("github", "me/mine", "project-settings")
+    named(settings.user_file(), type="local")  # none named anywhere: the checkout's own, as the bare line means
+    assert resolved(home) == ("github", "me/code", "project-settings")
+
+
+def test_with_no_settings_file_nothing_changed(home):
+    home.option("me/tracker")
+    assert resolved(home) == ("github", "me/tracker", "option")

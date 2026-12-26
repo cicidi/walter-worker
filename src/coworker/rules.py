@@ -7,11 +7,12 @@ flips the `enabled` flag; the next activation picks the change up.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel
+
+from . import settings
 
 RULES_START = "<!-- COWORKER:RULES START -->"
 RULES_END = "<!-- COWORKER:RULES END -->"
@@ -35,9 +36,9 @@ class Rule(BaseModel):
 
 
 def rules_path() -> Path:
-    override = os.environ.get("COWORKER_RULES_FILE")
+    override = settings.chosen_path("hooks.rules_file")
     if override:
-        return Path(override)
+        return override
     from .config import GLOBAL_DIR
 
     return GLOBAL_DIR / "rules.yaml"

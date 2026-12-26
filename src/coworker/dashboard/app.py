@@ -17,6 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from .. import settings
 from ..analytics import outcome
 from . import link_specs, live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
@@ -107,7 +108,7 @@ class BasicAuthMiddleware:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
-        password = os.environ.get("COWORKER_DASHBOARD_PASSWORD", "")
+        password = settings.secret("dashboard.password")
         if scope["type"] == "websocket":  # none is offered: a browser lets any site open one to this machine
             return await send({"type": "websocket.close", "code": 1008})
         if scope["type"] != "http":
@@ -122,7 +123,7 @@ class BasicAuthMiddleware:
         address = (scope.get("client") or ("unknown",))[0]
         wait = _lockout_seconds(address)
         if not wait:
-            user = os.environ.get("COWORKER_DASHBOARD_USER", "coworker")
+            user = settings.get("dashboard.user")
             if _credentials_ok(scope, user, password):
                 return await self.inner(scope, receive, send)
             if dict(scope.get("headers") or []).get(b"authorization"):
@@ -942,7 +943,7 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
     def listing():
         """The list of every project's specs, made anew from the disk each time (ARD-CY)."""
         specs = Path(pages.directory)  # read when asked: tests point the pages elsewhere
-        root = Path(os.environ.get("COWORKER_PROJECTS_ROOT") or Path.home() / "project")
+        root = settings.path("dashboard.projects_root")
         built, unbuilt = link_specs.discover(root.resolve())
         link_specs.link(specs, built)
         page = link_specs.render(built, unbuilt)

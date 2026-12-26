@@ -1,0 +1,369 @@
+"""Every setting in one file: ~/.coworker/walter-worker.json (PRD 2026-12-23 P0-3).
+
+A value is looked for in this order, and the first place that has it wins:
+
+1. its environment variable, when it has one;
+2. the project's own file, <project>/.coworker/walter-worker.json. It is read
+   only in a project of the coworker catalog, and never for a key that decides
+   where data goes or what a secret is: a cloned repository must not be able to
+   switch a cloud model on;
+3. ~/.coworker/walter-worker.json;
+4. the place the setting lived before this file (coworker.yaml, a marker file);
+5. the default.
+
+`coworker config show` prints each value and which of these it came from.
+
+A secret is never written in the file. It is a reference, {"env": "NAME"} or
+{"command": "..."}, read when it is needed; a secret written as plain text is
+refused.
+
+Only the standard library is imported here, so a hook can ask for a value
+quickly: python -m coworker.settings <key>.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+FILE_NAME = "walter-worker.json"
+#: Where the user's file is, when it is not ~/.coworker/walter-worker.json.
+FILE_ENV = "COWORKER_CONFIG"
+PLUGIN_OPTION = "coworker.yaml options.{} (plugin option)"
+FALSE_WORDS = ("0", "false", "off", "no")
+
+
+def user_file() -> Path:
+    return Path(os.environ.get(FILE_ENV) or Path.home() / ".coworker" / FILE_NAME)
+
+
+# ── where a setting lived before this file ──────────────────────────────────
+
+
+def _old_cloud_llm():
+    from .options import DEFAULTS, read_options
+
+    value = read_options().cloud_llm
+    return (value, PLUGIN_OPTION.format("cloud_llm")) if value != DEFAULTS["cloud_llm"] else None
+
+
+def _old_tracker_repo():
+    from .options import read_options
+
+    return read_options().tracker_repo
+
+
+def _old_tracker_type():
+    return ("github", PLUGIN_OPTION.format("tracker_repo")) if _old_tracker_repo() else None
+
+
+def _old_tracker_project():
+    repo = _old_tracker_repo()
+    return (repo, PLUGIN_OPTION.format("tracker_repo")) if repo else None
+
+
+def _old_scope():
+    from . import config
+
+    try:
+        text = config.GLOBAL_CONFIG.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        name, _, value = line.partition(":")
+        if name == "sdd_scope" and value.split("#")[0].strip().strip("\"'") == "all":
+            return "all", "coworker.yaml sdd_scope"
+    return None
+
+
+def _marker(*parts: str) -> Callable[[], tuple[Any, str] | None]:
+    """A setting that was switched off by an empty file under ~/.coworker."""
+    def old():
+        path = Path.home().joinpath(".coworker", *parts)
+        return (False, f"marker file {path}") if path.exists() else None
+    return old
+
+
+# ── the settings ────────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class Key:
+    name: str
+    default: Any
+    help: str
+    env: str = ""
+    choices: tuple[str, ...] = ()
+    secret: bool = False
+    #: The project's file may not set it: it decides where data goes, or is this machine's alone.
+    user_only: bool = False
+    old: Callable[[], tuple[Any, str] | None] | None = None
+
+
+KEYS: tuple[Key, ...] = (
+    Key("profile", "work", "work or personal. Personal skills are deployed only on a personal machine.",
+        choices=("work", "personal"), user_only=True),
+    Key("llm.provider", "claude", "claude: Haiku through the `claude` command. off: no model is asked at all.",
+        choices=("claude", "off"), user_only=True),
+    Key("llm.model", "", "The model asked instead of the default (haiku).", env="COWORKER_LLM_MODELS", user_only=True),
+    Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
+        "session content to that service.", choices=("off", "deepseek", "gemini", "zai"), user_only=True,
+        old=_old_cloud_llm),
+    Key("llm.base_url", "", "Another address for the fallback model, such as a company gateway.", user_only=True),
+    Key("llm.auth", None, "The fallback model's key. Default: DEEPSEEK_API_KEY or GEMINI_API_KEY.",
+        secret=True, user_only=True),
+    Key("tracker.type", "local", "local (a folder on this machine), github or jira.",
+        choices=("local", "github", "jira"), old=_old_tracker_type),
+    Key("tracker.project", "", "owner/repo of a private GitHub repository.", old=_old_tracker_project),
+    Key("tracker.url", "", "The tracker's address. Nothing reads it yet: no Jira call exists."),
+    Key("tracker.auth", None, "Nothing reads it yet: GitHub goes through gh's own login.",
+        secret=True, user_only=True),
+    Key("session.storage.type", "sqlite", "Where sessions are kept. Only sqlite exists.", choices=("sqlite",),
+        user_only=True),
+    Key("session.storage.path", "~/.coworker/analytics/analytics.db", "The sqlite file.",
+        env="COWORKER_ANALYTICS_DB", user_only=True),
+    Key("memory.qdrant_url", "", "A Qdrant server. Empty: the store inside ~/.coworker.",
+        env="COWORKER_QDRANT_URL", user_only=True),
+    Key("memory.telemetry", False, "Whether mem0 may send its usage figures to its maker.",
+        env="MEM0_TELEMETRY", user_only=True),
+    Key("memory.skill_threshold", 10, "Tool calls a task needs before it can become a skill candidate.",
+        env="COWORKER_SKILL_THRESHOLD"),
+    Key("memory.feature_notes", True, "Whether earlier notes of a feature are looked up at session start.",
+        old=_marker("memory", "feature-notes", "off")),
+    Key("skills.auto_apply", [], "Skills whose text is put before the model at every session start."),
+    Key("skills.rules_file", "", "A file that says which skills must have run in a session before a skill may "
+        "(the skill gate refuses the call otherwise).", user_only=True),
+    Key("skills.dir", "~/.claude/skills", "Where installed skills are looked for.", env="COWORKER_SKILLS_DIR",
+        user_only=True),
+    Key("skills.flags_file", "~/.coworker/flags.json", "The switches of the Flags page.",
+        env="COWORKER_FLAGS_FILE", user_only=True),
+    Key("hooks.sdd_scope", "catalog", "Where walter-worker steers the model: catalog (the projects of the "
+        "coworker catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope),
+    Key("hooks.feature_gate", True, "Whether an edit in such a project needs an active feature. "
+        "A project's own file can switch it off for that project.", env="COWORKER_FEATURE_GATE"),
+    Key("hooks.feature_gate_skip", [], "Folders in which an edit needs no feature, such as a notes folder.",
+        user_only=True),
+    Key("hooks.notify", True, "Desktop notice when Claude Code waits for the user.", env="COWORKER_NOTIFY",
+        user_only=True, old=_marker("notify-off")),
+    Key("hooks.rules_file", "~/.coworker/rules.yaml", "The standing rules written into CLAUDE.local.md.",
+        env="COWORKER_RULES_FILE", user_only=True),
+    Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="COWORKER_DASHBOARD_USER",
+        user_only=True),
+    Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
+        env="COWORKER_DASHBOARD_PASSWORD", secret=True, user_only=True),
+    Key("dashboard.web_dir", "", "The folder of the spec website. Empty: web/ of the checkout, "
+        "or ~/.coworker/web for an installed package.", env="COWORKER_WEB_DIR", user_only=True),
+    Key("dashboard.projects_root", "~/project", "The folder whose projects the spec website lists.",
+        env="COWORKER_PROJECTS_ROOT", user_only=True),
+)
+BY_NAME = {key.name: key for key in KEYS}
+
+
+@dataclass(frozen=True)
+class Value:
+    key: str
+    value: Any
+    source: str
+    #: environment, project, user, old or default
+    layer: str = "default"
+
+
+class Refused(ValueError):
+    """A value that cannot be used; the message says which and why."""
+
+
+def _checked(key: Key, raw: Any, env: bool = False) -> Any:
+    """`raw` as the type the key has. Raises Refused for a value the key cannot take."""
+    if key.secret:
+        if env:  # the variable holds the secret itself: point at it
+            return {"env": key.env}
+        if isinstance(raw, dict) and len(raw) == 1 and isinstance(next(iter(raw.values())), str) \
+                and next(iter(raw)) in ("env", "command"):
+            return raw
+        raise Refused('a secret is written as a reference, {"env": "NAME"} or {"command": "..."}, never as text')
+    kind = type(key.default)
+    if kind is bool:
+        if isinstance(raw, str):
+            return raw.strip().lower() not in FALSE_WORDS
+        if isinstance(raw, bool):
+            return raw
+    elif kind is int:
+        if isinstance(raw, (int, str)) and not isinstance(raw, bool):
+            try:
+                return int(raw)
+            except ValueError:
+                pass
+    elif kind is list:
+        if isinstance(raw, str):
+            return [item.strip() for item in raw.split(",") if item.strip()]
+        if isinstance(raw, list) and all(isinstance(item, str) for item in raw):
+            return raw
+    elif isinstance(raw, str):
+        text = raw.strip()
+        if not key.choices:
+            return text
+        if text.lower() in key.choices:
+            return text.lower()
+        raise Refused(f"{text!r} is not one of {', '.join(key.choices)}")
+    raise Refused(f"{raw!r} is not {'a list of names' if kind is list else 'a ' + kind.__name__}")
+
+
+def _flat(data: dict, prefix: str = "") -> dict[str, Any]:
+    """{"llm": {"fallback": "off"}} as {"llm.fallback": "off"}. A known key's own value is not opened."""
+    out: dict[str, Any] = {}
+    for name, value in data.items():
+        full = prefix + str(name)
+        if isinstance(value, dict) and full not in BY_NAME:
+            out.update(_flat(value, full + "."))
+        else:
+            out[full] = value
+    return out
+
+
+def _read(path: Path, problems: list[str]) -> dict[str, Any]:
+    """The file's values by dotted name; {} when it is missing or cannot be read."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        problems.append(f"{path} is not read: {exc}")
+        return {}
+    if not isinstance(data, dict):
+        problems.append(f"{path} is not read: it does not hold a JSON object")
+        return {}
+    flat = _flat(data)
+    for name in [n for n in flat if n not in BY_NAME]:
+        problems.append(f"{path}: {name} is not a setting")
+        del flat[name]
+    return flat
+
+
+def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
+    """The nearest .coworker/walter-worker.json at or above `cwd`, below the home folder; the user's own is not one."""
+    folder = Path(cwd or os.getcwd()).resolve()
+    home, own = Path.home().resolve(), user_file().resolve()
+    for at in (folder, *folder.parents):
+        if at == home or at == at.parent:
+            return None
+        found = at / ".coworker" / FILE_NAME
+        if found.is_file() and found.resolve() != own:
+            return found
+    return None
+
+
+def _in_catalog(folder: Path) -> bool:
+    """Whether the folder is in a project of the coworker catalog, or is a worktree of one's repository."""
+    from . import config
+
+    spots = [folder.resolve()]
+    try:  # a worktree's shared .git folder is in its original checkout
+        shared = subprocess.run(["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        shared = ""
+    if shared.endswith("/.git"):
+        spots.append(Path(shared).parent.resolve())
+    try:
+        tops = [Path(os.path.expanduser(p.local_path)).resolve() for p in config.load_project_catalog().projects]
+    except Exception:  # noqa: BLE001 - a catalog that cannot be read lists nothing
+        return False
+    home = Path.home().resolve()
+    return any(top != home and (spot == top or top in spot.parents) for spot in spots for top in tops)
+
+
+def explain(cwd: str | os.PathLike | None = None, only: str | None = None) -> tuple[list[Value], list[str]]:
+    """Every setting with where its value came from, and what was wrong in the files.
+
+    `only` names one key, and then only what that key needs is read.
+    """
+    problems: list[str] = []
+    keys = [BY_NAME[only]] if only else list(KEYS)
+    ours = _read(user_file(), problems)
+    theirs: dict[str, Any] = {}
+    found = None if all(key.user_only for key in keys) else project_file(cwd)
+    if found:
+        if _in_catalog(found.parent.parent):
+            theirs = _read(found, problems)
+        else:
+            problems.append(f"{found} is not read: its folder is not a project of the coworker catalog")
+    values = []
+    for key in keys:
+        layers: list[tuple[Any, str, str]] = []
+        if key.env and os.environ.get(key.env):  # an empty variable is no value
+            layers.append((os.environ[key.env], f"environment variable {key.env}", "environment"))
+        if key.name in theirs:
+            if key.user_only:
+                problems.append(f"{found}: {key.name} is not read from a project's file; set it in {user_file()}")
+            else:
+                layers.append((theirs[key.name], str(found), "project"))
+        if key.name in ours:
+            layers.append((ours[key.name], str(user_file()), "user"))
+        chosen = None
+        for raw, source, layer in layers:
+            try:
+                chosen = Value(key.name, _checked(key, raw, layer == "environment"), source, layer)
+                break
+            except Refused as exc:
+                problems.append(f"{source}: {key.name}: {exc}")
+        if chosen is None and key.old:
+            before = key.old()
+            chosen = Value(key.name, *before, "old") if before else None
+        values.append(chosen or Value(key.name, key.default, "default"))
+    return values, problems
+
+
+def find(name: str, cwd: str | os.PathLike | None = None) -> Value:
+    return explain(cwd, only=name)[0][0]
+
+
+def get(name: str, cwd: str | os.PathLike | None = None) -> Any:
+    return find(name, cwd).value
+
+
+def path(name: str, cwd: str | os.PathLike | None = None) -> Path:
+    """A setting that names a file or folder, with ~ opened."""
+    return Path(os.path.expanduser(get(name, cwd)))
+
+
+def chosen_path(name: str) -> Path | None:
+    """The file or folder a setting names, or None when nothing set it and the caller's own default holds."""
+    found = find(name)
+    return Path(os.path.expanduser(found.value)) if found.source != "default" and found.value else None
+
+
+def secret(name: str) -> str:
+    """The secret the setting points at, or "" when there is none. It is read now and kept nowhere."""
+    ref = get(name)
+    if not ref:
+        return ""
+    if "env" in ref:
+        return os.environ.get(ref["env"], "")
+    try:
+        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=10)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return ""
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def shown(value: Value) -> Any:
+    """The value as `config show` prints it: a secret is named, never read."""
+    if not BY_NAME[value.key].secret or not value.value:
+        return value.value
+    if "env" in value.value:
+        name = value.value["env"]
+        return f"env {name} ({'set' if os.environ.get(name) else 'not set'})"
+    return "command (not run)"
+
+
+if __name__ == "__main__":  # python -m coworker.settings <key>: for the hooks
+    try:
+        print(json.dumps(get(sys.argv[1])) if not BY_NAME[sys.argv[1]].secret else "")
+    except Exception:  # noqa: BLE001 - a hook that asks must never fail on the answer
+        pass

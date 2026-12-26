@@ -17,6 +17,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+from .. import settings
+
 SITE = Path("docs/book/html")
 FEATURES = Path("docs/features")
 
@@ -24,12 +26,13 @@ FEATURES = Path("docs/features")
 def web_dir() -> Path:
     """The website folder: where the links to each project's spec pages are kept.
 
-    COWORKER_WEB_DIR when set. Else the web/ folder of the checkout this runs
-    from, and for an installed package, which has no checkout above it,
-    ~/.coworker/web.
+    The setting dashboard.web_dir (COWORKER_WEB_DIR) when set. Else the web/
+    folder of the checkout this runs from, and for an installed package, which
+    has no checkout above it, ~/.coworker/web.
     """
-    if os.environ.get("COWORKER_WEB_DIR"):
-        return Path(os.environ["COWORKER_WEB_DIR"])
+    chosen = settings.chosen_path("dashboard.web_dir")
+    if chosen:
+        return chosen
     checkout = Path(__file__).resolve().parents[3] / "web"
     return checkout if checkout.is_dir() else Path.home() / ".coworker" / "web"
 
@@ -139,7 +142,7 @@ def render(projects: list[dict], unbuilt: list[str]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Link every project's spec site into the website folder.")
-    parser.add_argument("--root", type=Path, default=Path.home() / "project", help="folder that holds the projects")
+    parser.add_argument("--root", type=Path, default=settings.path("dashboard.projects_root"), help="folder that holds the projects")
     parser.add_argument("--out", type=Path, default=web_dir() / "specs", help="folder for the links and the home page")
     args = parser.parse_args()
     projects, unbuilt = discover(args.root.resolve())
