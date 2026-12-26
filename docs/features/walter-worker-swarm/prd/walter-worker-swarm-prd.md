@@ -79,6 +79,7 @@ The requirements are in four groups. Whether each group becomes a sub-feature of
 | **PRD-O** | The Live page of the dashboard groups sessions by project and, inside a project, by checkout, and marks which sessions form a team and which one leads it. |
 | **PRD-P** | A teammate's card shows the task of the team's task list that it has taken, when it has one. Showing a tracker ticket is not in this version. |
 | **PRD-Q** | Each feature on the page shows how far its documents are: which of PRD, design and test plan exist and which are final. |
+| **PRD-R** | A worktree lead starts only in one checkout that has a feature, its feature context and its spec. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is no checkout, or a checkout that lacks one of the three, is refused with what it lacks, and a lead found in such a folder hands out no task. |
 
 ## Out of Scope
 
@@ -104,3 +105,4 @@ The requirements are in four groups. Whether each group becomes a sub-feature of
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | First draft from the owner's decisions of 2026-12-16 and 2026-12-25 and the three test runs |
+| 0.2 | 2026-12-25 | PRD-R: a lead starts only in a ready checkout, and a folder of checkouts asks which one (owner, 2026-12-25) |
