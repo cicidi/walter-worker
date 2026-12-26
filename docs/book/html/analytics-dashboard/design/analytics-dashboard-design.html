@@ -42,11 +42,11 @@
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>The default bind is <code>127.0.0.1</code> because the data includes full prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-F">ARD-F</a>). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). A cross-site write is blocked by requiring the header <code>X-Coworker-Dashboard: 1</code> on every write request, which a page on another site cannot send without the browser asking this server first (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-C">ARD-C</a>). The header protects only against a page whose origin differs from the dashboard&#x27;s. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard&#x27;s own origin. Against that the server, when it has no password, answers only requests addressed to <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code>. With a password set any name is answered, because the browser has no login for the foreign name. The server offers no WebSocket, since browsers let any site open one.</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
+<a id="dsgn-a--starting-the-server"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
 <p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). Without a password a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FT">PRD-FT</a>.</p>
 <a id="dsgn-b"></a>
-<h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
+<a id="dsgn-b--pages"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
 <p>The groups and pages of the left column are in <a href="#dsgn-cn">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions says so without a button, and the Live page keeps its last states and says nothing. Every page sets text as text, never as markup (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FV">PRD-FV</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a>. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).</p>
 <p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
@@ -56,7 +56,7 @@
 <p>The edge of a column of the session table can be dragged, and the browser keeps the width (PRD-EY).</p>
 <p>This clause covers PRD-FB, PRD-FC, PRD-FD, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FW">PRD-FW</a>.</p>
 <a id="dsgn-c"></a>
-<h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
+<a id="dsgn-c--read-interface"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
 <p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran unless <code>scripted=true</code> (<a href="#dsgn-cs">DSGN-CS</a>). <a href="../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
@@ -223,7 +223,7 @@
 <p>Every WebSocket connection is refused. There was one at <code>/ws</code> until 2026-12-14, which no page used and any website could read (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
 <p>The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on <code>/api/evolution/skills/{name}</code> returns 404. A malformed number in a query parameter gets the framework&#x27;s automatic 422 response. A limit below 1 gets 422, because in SQLite <code>LIMIT -1</code> means no limit; <code>/api/v2/sessions</code> takes it for 1 and gives at most 10,000 rows. These rules implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a>. The two session endpoints, <code>/api/sessions/{id}</code> and <code>/api/sessions/{id}/timeline</code>, implement PRD-G.</p>
 <p>This clause covers PRD-FA, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FY">PRD-FY</a>.</p>
-<h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Write interface</h4>
+<a id="dsgn-d--write-interface"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Write interface</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Effect</th>
@@ -237,9 +237,7 @@
 <td>Rejects a proposed skill; 404 when unknown</td>
 </tr>
 <tr>
-<td>`POST /api/evolution/skills/{name}/status?status=active\</td>
-<td>pending\</td>
-<td>inactive`</td>
+<td><code>POST /api/evolution/skills/{name}/status?status=active|pending|inactive</code></td>
 <td>Rewrites that skill&#x27;s usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written</td>
 </tr>
 <tr>
@@ -247,19 +245,17 @@
 <td>Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH)</td>
 </tr>
 <tr>
-<td>`POST /api/v2/rules/{id}?enabled=true\</td>
-<td>false`</td>
+<td><code>POST /api/v2/rules/{id}?enabled=true|false</code></td>
 <td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
 </tr>
 <tr>
-<td>`POST /api/v2/flags/{name}?on=true\</td>
-<td>false`</td>
+<td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
 <td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name</td>
 </tr>
 </tbody></table></div>
 <p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FX">PRD-FX</a>.</p>
-<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
+<a id="dsgn-e--figures-without-data"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
 <p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (DSGN-CX); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user&#x27;s approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Figure</th>
@@ -290,12 +286,12 @@
 <p>The average number of tool calls per model is over the sessions that made one. The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
 <p>This clause covers PRD-FM, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FN">PRD-FN</a>.</p>
 <p>A made-up model name is replaced at the import (analytics-listener <a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
-<h4 id="DSGN-CA"><a id="dsgn-ca"></a><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h4>
+<a id="dsgn-ca--one-site"></a><h4 id="DSGN-CA"><a id="dsgn-ca"></a><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h4>
 <p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-CY">ARD-CY</a>). The file pages of DSGN-CR get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. The links to the projects&#x27; pages are kept in <code>web/</code> of the checkout, or in <code>~/.coworker/web</code> when the server runs from an installed package; the setting <code>dashboard.web_dir</code> names another folder (<a href="../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_the_website_folder_of_an_installed_package</code>). An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-CA">PRD-CA</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FR">PRD-FR</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FS">PRD-FS</a>.</p>
 <p>The home page of the specs is made at each opening, so a link to a project that is gone is not there.</p>
 <a id="dsgn-cn"></a>
-<h4 id="DSGN-CN"><a class="id-ref" href="#DSGN-CN">DSGN-CN</a> — The look and the left column</h4>
+<a id="dsgn-cn--the-look-and-the-left-column"></a><h4 id="DSGN-CN"><a class="id-ref" href="#DSGN-CN">DSGN-CN</a> — The look and the left column</h4>
 <p>The colors are Benjamin Blue, the owner&#x27;s own theme: a deep ocean blue ground, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Group</th>
@@ -325,7 +321,7 @@
 <p>The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. The open page has a lighter ground and an orange edge. A group cannot be folded, because all eleven pages fit into the window. In a narrow window the column becomes one row, without the lines.</p>
 <p>Live has the address <code>#/live</code>. Session history keeps <code>#/sessions</code>, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-CQ">PRD-CQ</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-CR">PRD-CR</a>.</p>
 <a id="dsgn-cp"></a>
-<h4 id="DSGN-CP"><a class="id-ref" href="#DSGN-CP">DSGN-CP</a> — How the pages are tested</h4>
+<a id="dsgn-cp--how-the-pages-are-tested"></a><h4 id="DSGN-CP"><a class="id-ref" href="#DSGN-CP">DSGN-CP</a> — How the pages are tested</h4>
 <p>Until 2026-12-13 no test opened a page. The server&#x27;s answers were tested and the pages were looked at by hand, so a change could break what a page shows without any test failing. Three kinds of tests now share the work.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Kind</th>
@@ -351,7 +347,7 @@
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-CT">PRD-CT</a>.</p>
 <p>No test touches the developer&#x27;s own files. <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer&#x27;s open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.</p>
 <a id="dsgn-cs"></a>
-<h4 id="DSGN-CS"><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran stands apart</h4>
+<a id="dsgn-cs--what-a-script-ran-stands-apart"></a><h4 id="DSGN-CS"><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran stands apart</h4>
 <p>Scripts and tests start many short sessions, and among them the user&#x27;s own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of <a class="id-ref" href="#QUES-CI">QUES-CI</a>, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user&#x27;s sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user&#x27;s, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters. Memory and Data health leave out what a script ran; Evolution counts every session.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>A session is</th>
@@ -374,7 +370,7 @@
 <p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>dashboard/scripted.py</code>. The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> and <code>/api/v2/pulse</code> also give their number. The endpoints with filters take <code>scripted=true</code> to count them too (<code>Filters</code> in <code>queries_v2.py</code>). Finding them costs about 8 ms for 519 sessions.</p>
 <p>This clause covers <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-FQ">PRD-FQ</a>.</p>
 <a id="dsgn-dw"></a>
-<h4 id="DSGN-DW"><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> — The sub-features</h4>
+<a id="dsgn-dw--the-sub-features"></a><h4 id="DSGN-DW"><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> — The sub-features</h4>
 <p>Identifiers are shared by the whole dashboard and did not change when the documents were split (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>). A name such as &quot;analytics-dashboard DSGN-DH&quot; in the code or in another specification is found with this table.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Sub-feature</th>

@@ -42,7 +42,7 @@
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>The specifications were backfilled on 2026-11-24 from the code at <code>a0f4ce0</code>, so each area describes what the code does today and records every gap against its requirements as an Open Question rather than hiding it (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-B">ARD-B</a>).</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Module map</h4>
+<a id="dsgn-a--module-map"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Module map</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Area</th>
 <th>Code</th>
@@ -105,7 +105,7 @@
 </tr>
 </tbody></table></div>
 <a id="dsgn-k"></a>
-<h4 id="DSGN-K"><a class="id-ref" href="#DSGN-K">DSGN-K</a> — The order of the specifications</h4>
+<a id="dsgn-k--the-order-of-the-specifications"></a><h4 id="DSGN-K"><a class="id-ref" href="#DSGN-K">DSGN-K</a> — The order of the specifications</h4>
 <p>The specifications have two levels, and a feature has at most three sub-features (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>). <a href="../../../../INDEX.md"><code>docs/INDEX.md</code></a> lists them as chapters. The folder names carry no numbers.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Chapter</th>
@@ -158,10 +158,10 @@
 <td>unattended runs</td>
 </tr>
 </tbody></table></div>
-<h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
+<a id="dsgn-b--rules-every-area-follows"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
 <p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>coworker restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
 <p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). Whether <code>coworker</code> is given up is not decided.</p>
-<h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
+<a id="dsgn-c--shared-home-layout"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Path</th>
 <th>Owner</th>
@@ -192,7 +192,7 @@
 </tr>
 </tbody></table></div>
 <a id="dsgn-d"></a>
-<h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Which feature a change belongs to</h4>
+<a id="dsgn-d--which-feature-a-change-belongs-to"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Which feature a change belongs to</h4>
 <p>A change is specified in the feature that owns the code it changes, by the module map (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository&#x27;s own checks, tests and scripts are specified in this parent feature, in the part <a href="walter-worker-design-dev-tooling.html">developer tooling</a>. <code>prd-2026-12-23-fixes</code> was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:</p>
 <ul>
 <li>What a setting does is written with the feature that reads it; the file and the <code>config</code> commands are core-cli&#x27;s.</li>

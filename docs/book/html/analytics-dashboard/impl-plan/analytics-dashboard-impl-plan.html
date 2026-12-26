@@ -41,83 +41,83 @@
 <p>The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None of them is blocking.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because the server needs the database the <a href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html">analytics listener</a> defines (its <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a>). <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-D">IMPL-D</a> depends on <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>, because the page reads through the read interface and posts skill status changes to the write interface.</p>
-<h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Server and launch</h3>
+<a id="impl-a--server-and-launch"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Server and launch</h3>
 <p>The FastAPI application, the launch command with port, host, and database options, and the loopback default with its warning (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-A">DSGN-A</a>).</p>
 <p>Depends on: the analytics listener&#x27;s database. Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code> and <code>test_an_explicit_host_is_honoured_and_warned_about</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
-<h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Read interface</h3>
+<a id="impl-b--read-interface"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Read interface</h3>
 <p>The read endpoints, including one session&#x27;s detail and timeline (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, IMPL-E, IMPL-F, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>, IMPL-J, IMPL-K, IMPL-L.</p>
 <p>Verify: <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code>, <code>test_returns_200_with_full_detail</code>, and <code>test_returns_200_with_interleaved_timeline</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
-<h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Write interface</h3>
+<a id="impl-c--write-interface"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Write interface</h3>
 <p>The write endpoints behind the dashboard header (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, IMPL-F, <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_a_bare_post_is_refused</code> passes.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
-<h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Front end</h3>
+<a id="impl-d--front-end"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Front end</h3>
 <p>The static pages with their filters, session view, and error panels (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>). The first front end was replaced later; its pages are those of <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CN">DSGN-CN</a>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: IMPL-E, IMPL-F, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, IMPL-J, IMPL-K, IMPL-L.</p>
 <p>Verify: <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_the_dashboards_own_js_sends_the_header</code> passes; it checks that every POST in the page&#x27;s script carries the header. <code>tests/browser/</code> passes (<a class="id-ref" href="#IMPL-CN">IMPL-CN</a>).</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
-<h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Foreign pages are kept out</h3>
+<a id="impl-i--foreign-pages-are-kept-out"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Foreign pages are kept out</h3>
 <p>Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so. No file of a spec site, pictures included, can reach the dashboard (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>, DSGN-CK).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-N">TST-N</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-O">TST-O</a>, and TST-DV pass.</p>
 <p>Status: done 2026-12-14 (097974a)</p>
-<h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The Overview refreshes itself</h3>
+<a id="impl-g--the-overview-refreshes-itself"></a><h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The Overview refreshes itself</h3>
 <p>The Overview follows the recorded figures while it is open, without disturbing the user (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <code>test_the_overview_follows_the_work_while_it_is_open</code> in <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> passes.</p>
 <p>Status: done 2026-12-14 (ccc55bd)</p>
-<h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Missing figures stay apart from zero</h3>
+<a id="impl-h--missing-figures-stay-apart-from-zero"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Missing figures stay apart from zero</h3>
 <p>The endpoints under <code>/api/v2/</code> give null for a figure nobody recorded, and the pages show it as a dash (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-E">TST-E</a> pass.</p>
 <p>Status: done 2026-12-14 (0ca8d73)</p>
-<h3 id="IMPL-CA"><a id="impl-ca"></a><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> — The home page and the way back</h3>
+<a id="impl-ca--the-home-page-and-the-way-back"></a><h3 id="IMPL-CA"><a id="impl-ca"></a><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> — The home page and the way back</h3>
 <p>The page at <code>/</code>, the dashboard at <code>/dashboard/</code>, the links the server adds to spec pages (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CA">DSGN-CA</a>).</p>
 <p>Depends on: nothing. Blocks: IMPL-CI.</p>
 <p>Verify: <a href="../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> passes.</p>
 <p>Status: done 2026-12-12 (PR #75)</p>
-<h3 id="IMPL-CL"><a id="impl-cl"></a><a class="id-ref" href="#IMPL-CL">IMPL-CL</a> — The look and the left column</h3>
+<a id="impl-cl--the-look-and-the-left-column"></a><h3 id="IMPL-CL"><a id="impl-cl"></a><a class="id-ref" href="#IMPL-CL">IMPL-CL</a> — The look and the left column</h3>
 <p>The colors, the panels, the groups of the left column, and the split of the Sessions page into Live and Session history (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CN">DSGN-CN</a>).</p>
 <p>Depends on: nothing. Blocks: IMPL-CK.</p>
 <p>Verify: every page is opened in a browser without an error in its console, and <a href="../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_navigation_groups_the_pages</code> passes.</p>
 <p>Status: done 2026-12-13 (PR #82)</p>
-<h3 id="IMPL-CN"><a id="impl-cn"></a><a class="id-ref" href="#IMPL-CN">IMPL-CN</a> — A browser test for every function of the pages</h3>
+<a id="impl-cn--a-browser-test-for-every-function-of-the-pages"></a><h3 id="IMPL-CN"><a id="impl-cn"></a><a class="id-ref" href="#IMPL-CN">IMPL-CN</a> — A browser test for every function of the pages</h3>
 <p>Start the dashboard on known data, use each page in Chromium, and compare what it shows with figures counted by hand. Run the tests in CI in a job of their own (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CP">DSGN-CP</a>).</p>
 <p>Depends on: IMPL-CK. Blocks: <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>.</p>
 <p>Verify: <code>tests/browser</code> passes, and it fails when one of these is done to the code: a count raised by one, the polling taken out, an address of the interface misspelled, the space between two columns removed.</p>
 <p>Status: done 2026-12-13 (PR #83)</p>
-<h3 id="IMPL-CO"><a id="impl-co"></a><a class="id-ref" href="#IMPL-CO">IMPL-CO</a> — What the review and the browser tests of 2026-12-13 found in the code</h3>
+<a id="impl-co--what-the-review-and-the-browser-tests-of-2026-12-13-found-in-the-code"></a><h3 id="IMPL-CO"><a id="impl-co"></a><a class="id-ref" href="#IMPL-CO">IMPL-CO</a> — What the review and the browser tests of 2026-12-13 found in the code</h3>
 <p>Give spec pages an origin of their own (DSGN-CK), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (DSGN-CJ), leave the question part of web addresses out (DSGN-CF), tell questions about code from questions about the last step (DSGN-CD), keep a hook&#x27;s newer event (DSGN-CB), and raise the contrast of the spec panel (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CN">DSGN-CN</a>). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>. Blocks: IMPL-CP, IMPL-CS.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-CT">TST-CT</a>, TST-DA, TST-DC, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-DD">TST-DD</a>, and TST-DK pass.</p>
 <p>Status: done 2026-12-13 (PR #83)</p>
-<h3 id="IMPL-CR"><a id="impl-cr"></a><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> — The left column as a tree</h3>
+<a id="impl-cr--the-left-column-as-a-tree"></a><h3 id="IMPL-CR"><a id="impl-cr"></a><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> — The left column as a tree</h3>
 <p>Draw the groups as folders with a band and the pages below them on a line, smaller and moved in (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CN">DSGN-CN</a>).</p>
 <p>Depends on: IMPL-CQ. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-CT">TST-CT</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-DR">TST-DR</a> pass, and the column is looked at in a wide and a narrow window.</p>
 <p>Status: done 2026-12-14 (PR #87)</p>
-<h3 id="IMPL-CT"><a id="impl-ct"></a><a class="id-ref" href="#IMPL-CT">IMPL-CT</a> — One project per repository</h3>
+<a id="impl-ct--one-project-per-repository"></a><h3 id="IMPL-CT"><a id="impl-ct"></a><a class="id-ref" href="#IMPL-CT">IMPL-CT</a> — One project per repository</h3>
 <p>Name a session&#x27;s project by its repository also when it runs in <code>&lt;repo&gt;-worktrees</code>, rename the sessions and files recorded under that folder&#x27;s name, and keep each checkout&#x27;s folder in the file tree (DSGN-CE).</p>
 <p>Depends on: IMPL-CQ. Blocks: nothing.</p>
 <p>Verify: the tests of TST-DT pass, and no project on the pages of the real data ends in <code>-worktrees</code>.</p>
 <p>Status: done 2026-12-14 (43e1801)</p>
-<h3 id="IMPL-CU"><a id="impl-cu"></a><a class="id-ref" href="#IMPL-CU">IMPL-CU</a> — Sessions of scripts stand apart</h3>
+<a id="impl-cu--sessions-of-scripts-stand-apart"></a><h3 id="IMPL-CU"><a id="impl-cu"></a><a class="id-ref" href="#IMPL-CU">IMPL-CU</a> — Sessions of scripts stand apart</h3>
 <p>Tell the sessions a script ran and the trials in a temporary folder from the user&#x27;s, and leave them out of the board, the Session history, and every figure under the filters until asked for (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CS">DSGN-CS</a>).</p>
 <p>Depends on: IMPL-CQ. Blocks: nothing.</p>
 <p>Verify: the tests of TST-DU pass.</p>
 <p>Status: done 2026-12-14 (45ac979)</p>
-<h3 id="IMPL-DI"><a id="impl-di"></a><a class="id-ref" href="#IMPL-DI">IMPL-DI</a> — The way back on spec pages</h3>
+<a id="impl-di--the-way-back-on-spec-pages"></a><h3 id="IMPL-DI"><a id="impl-di"></a><a class="id-ref" href="#IMPL-DI">IMPL-DI</a> — The way back on spec pages</h3>
 <p><strong>状态：</strong> 进行中（tracker #75）</p>
 <p>The server puts a thin bar at the top of every page it serves from a project&#x27;s spec pages, a checkout&#x27;s pages, and a file of a tile (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-CA">DSGN-CA</a>, DSGN-CR), in place of the links in the lower right corner. It makes the list at <code>/specs/</code> each time the list is asked for, with <a href="../../../../../src/coworker/dashboard/link_specs.py"><code>src/coworker/dashboard/link_specs.py</code></a> (in <code>web/</code> until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> IMPL-DK</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-ES">TST-ES</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-ET">TST-ET</a> pass, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-CA">TST-CA</a> still passes, and on port 8099 every kind of spec page has the bar and the list shows every project.</p>
-<h3 id="IMPL-DV"><a id="impl-dv"></a><a class="id-ref" href="#IMPL-DV">IMPL-DV</a> — Older endpoints without a caller are removed</h3>
+<a id="impl-dv--older-endpoints-without-a-caller-are-removed"></a><h3 id="IMPL-DV"><a id="impl-dv"></a><a class="id-ref" href="#IMPL-DV">IMPL-DV</a> — Older endpoints without a caller are removed</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（PR #146）</p>
 <p>The 35 older endpoints under <code>/api/</code> that have no caller are removed from <a href="../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a>, with the query functions only they used and the tests that called only them (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The read interface (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>) and the write interface (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>) of the <a href="../design/analytics-dashboard-design.html">design</a> list what remains.</p>
 <p><strong>依赖：</strong> 无</p>
