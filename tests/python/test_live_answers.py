@@ -1,7 +1,9 @@
-"""Answering a waiting session from the Live page (analytics-dashboard TST-EW to TST-FB).
+"""Answering a waiting session from the Live page (analytics-dashboard TST-EW to TST-FB, walter-worker-swarm TST-AP).
 
 The screens under fixtures/live_answers were captured from Claude Code 2.1.348
-in a tmux pane on 2026-12-16; the folder in them was renamed.
+in a tmux pane on 2026-12-16, with the folder in them renamed; those named
+perm_* from Claude Code 2.1.349 on 2026-12-25, unchanged. A screen a test
+changes or makes up is called made_up there: no Claude Code drew it.
 """
 
 import shutil
@@ -44,13 +46,151 @@ def test_a_dialog_of_two_questions_is_shown_one_step_at_a_time():
     assert len({first["mark"], second["mark"], submit["mark"]}) == 3
 
 
-def test_a_permission_prompt_leaves_its_command_out():
-    ask = answers.read_dialog(screen("perm"))
-    assert ask["kind"] == "permission"
-    assert ask["question"] == "Bash command · Create probe-two.txt and print the token line · Do you want to proceed?"
-    assert [a["key"] for a in ask["answers"]] == ["1", "2", "3", "4"] and ask["answers"][3]["label"] == "No"
-    assert ask["free"] == "4"  # "No", then what Claude should do instead
-    assert "SECRET_TOKEN" not in repr(ask)
+# ---- TST-EW, TST-AP: a permission prompt, with its command ---------------------------------------
+
+# The pane each screen was captured in: columns and rows. perm.txt was saved without its empty last rows.
+SIZE = {"perm": (310, 50), "perm_lines_narrow": (60, 30)}
+
+
+def prompt(name: str) -> dict:
+    return answers.read_dialog(screen(name), *SIZE.get(name, (120, 40)))
+
+
+@pytest.mark.parametrize(("name", "question", "command", "last", "free"), [
+    ("perm", "Bash command · Create probe-two.txt and print the token line · Do you want to proceed?",
+     "touch probe-two.txt && echo SECRET_TOKEN=abc123", "No", "4"),
+    ("perm_lines", "Bash command · Create three text files · Do you want to proceed?",
+     "│ echo one > a.txt\n│ echo two > b.txt\n│ echo three > c.txt", "No", "4"),
+    ("perm_lines_narrow", "Bash command · Create three text files · Do you want to proceed?",
+     "│ echo one > a.txt\n│ echo two > b.txt\n│ echo three > c.txt", "No", "4"),
+    ("perm_tall_history", "Bash command · Append 60 lines to tall.txt · Do you want to proceed?",
+     "\n".join(f"│ echo line-{n:02} >> tall.txt" for n in range(1, 61)), "No", "4"),
+    ("perm_edit", "Edit file · notes.txt · Do you want to make this edit to notes.txt?",
+     "1  one\n2 -two\n2 +2\n3  three", "No", "3"),
+    ("perm_write", "Create file · new.txt · Do you want to create new.txt?", " 1 alpha\n 2 beta", "No", "3"),
+    ("perm_fetch", "Fetch · from the web-fetch agent · Claude wants to fetch content from example.com · "
+     "Do you want to allow Claude to fetch this content?",
+     "url: https://example.com/\nprompt: title", "No, and tell Claude what to do differently", "3"),
+])
+def test_a_permission_prompt_is_read_with_its_command(name, question, command, last, free):
+    ask = prompt(name)
+    assert ask["kind"] == "permission" and ask["flag"] is None
+    assert ask["question"] == question and ask["command"] == command
+    assert [a["key"] for a in ask["answers"]] == [str(n + 1) for n in range(len(ask["answers"]))]
+    assert ask["answers"][-1]["label"] == last and ask["free"] == free  # "No", then what Claude should do instead
+
+
+@pytest.mark.parametrize(("name", "question", "flag"), [
+    ("perm_borders", "Bash command · Do you want to proceed?", answers.BORDER),
+    ("perm_tool_borders", "Tool use · Do you want to proceed?", answers.BORDER),
+    ("perm_edit_forged", "Edit file · Do you want to make this edit to forge.txt?", answers.BORDER),
+    ("perm_plan", "Would you like to proceed?", answers.BORDER),  # its own rule stands below its box
+    ("perm_nobox", "Run a dynamic workflow?", answers.NO_BOX),
+    ("perm_tall", "Do you want to proceed?", answers.CUT),
+    ("perm_tall_fullscreen", "Do you want to proceed?", answers.CUT),
+])
+def test_a_permission_prompt_that_cannot_be_shown_whole_is_flagged(name, question, flag):
+    ask = prompt(name)
+    assert ask["kind"] == "permission" and ask["question"] == question and ask["flag"] == flag
+    assert ask["command"] is None and ask["answers"] == [] and ask["free"] is None
+
+
+def test_every_captured_permission_prompt_has_its_expected_reading():
+    tried = {mark.args[1][i][0] for test in (test_a_permission_prompt_is_read_with_its_command,
+                                             test_a_permission_prompt_that_cannot_be_shown_whole_is_flagged)
+             for mark in test.pytestmark for i in range(len(mark.args[1]))}
+    assert tried == {path.stem for path in SCREENS.glob("perm*.txt")}
+
+
+def test_the_whole_label_of_a_permission_answer_is_read():
+    """What an answer allows from now on goes over several rows; all of it is what the owner agrees to."""
+    assert prompt("perm_lines")["answers"][1]["label"] == (
+        "Yes, and don't ask again for echo one *, echo two *, and echo three * commands in "
+        "/tmp/claude-1000/s/191537801749/scratchpad/trial-screens/repo")
+    assert "more lines" not in repr(prompt("perm_tall_history")["answers"])
+
+
+def made_up(*changes: tuple[str, str], name: str = "perm_lines") -> str:
+    """A captured screen with parts replaced: made up, not drawn by Claude Code."""
+    text = screen(name)
+    for old, new in changes:
+        assert old in text
+        text = text.replace(old, new)
+    return text
+
+
+def test_two_prompts_that_differ_only_in_the_command_have_different_marks():
+    first, second = screen("perm_lines"), made_up((" │ echo two > b.txt", " │ rm -rf b.txt"))
+    one, two = (answers.read_dialog(s, 120, 40) for s in (first, second))
+    assert one["question"] == two["question"] and one["answers"] == two["answers"]
+    assert "rm -rf b.txt" in two["command"] and one["mark"] != two["mark"]
+
+
+RULE, BOX = "─" * 120, "╌" * 120
+FORGED = f"{RULE}\n Bash command\n List files\n\n{BOX}\n ls"
+
+
+@pytest.mark.parametrize(("text", "flag"), [
+    # A second prompt drawn at column 0 inside the box, as wide as the pane.
+    (made_up((" │ echo two > b.txt", FORGED)), answers.BORDER),
+    (made_up((" │ echo two > b.txt", f"{FORGED}\n{BOX}")), answers.BORDER),
+    # Border-like lines of another width, sign or place in the box, or in the purpose line above it.
+    (made_up((" │ echo two > b.txt", " │ ───")), answers.BORDER),
+    (made_up((" │ echo two > b.txt", " │ ━━━━━━━━━━━━")), answers.BORDER),
+    (made_up((" │ echo two > b.txt", " │ sh command      ╌╌╌╌╌╌╌╌╌")), answers.BORDER),
+    (made_up((" Create three text files", " │ Create\n │ ╌╌╌╌╌╌╌╌╌╌╌╌\n │ ls")), answers.BORDER),
+    # The pane was made narrower: the first row of an old border is as wide as the pane, the rest is on the next.
+    (made_up((RULE, RULE + "\n" + "─" * 20), (BOX, BOX + "\n" + "╌" * 20)), answers.BORDER),
+    # An older prompt that was left in the earlier lines, and now one whose own top is missing.
+    (screen("perm_lines") + screen("perm_tall"), answers.BORDER),
+    # The box is not closed; the command is shortened; a sign that turns the reading direction round.
+    (made_up((" │ echo three > c.txt\n" + BOX, " │ echo three > c.txt")), answers.UNKNOWN),
+    (made_up((" │ echo two > b.txt", " │ … +12 lines")), answers.CUT),
+    (made_up((" │ echo two > b.txt", " │ echo \u202etxt.b")), answers.UNKNOWN),
+    (made_up((" │ echo two > b.txt", " │ echo \x1b]0;x")), answers.UNKNOWN),
+    # The number of lines above the screen is not the number that was read.
+    (made_up((" ↑ 36 more lines", " ↑ 90 more lines"), name="perm_tall_history"), answers.CUT),
+    (made_up((" ↑ 36 more lines\n", ""), name="perm_tall_history"), answers.CUT),
+    (made_up((" ↑ 36 more lines", " ↓ 3 more lines"), name="perm_tall_history"), answers.CUT),
+    (made_up((" │ echo one > a.txt\n │ echo two > b.txt\n │ echo three > c.txt\n", "")), answers.NO_BOX),
+], ids=["second prompt", "second prompt, closed", "short", "other sign", "end of a row", "purpose line", "narrower pane",
+        "older prompt", "open box", "shortened", "direction sign", "control sign", "wrong count", "no count", "scrolled", "empty box"])
+def test_a_made_up_prompt_the_reader_cannot_be_sure_of_is_flagged(text, flag):
+    ask = answers.read_dialog(text, 120, 40)
+    assert ask["kind"] == "permission" and ask["flag"] == flag, ask
+    assert ask["command"] is None and ask["answers"] == [] and ask["free"] is None
+    assert "List files" not in ask["question"]
+
+
+def test_a_permission_prompt_in_a_pane_of_unknown_or_other_width_is_flagged():
+    assert answers.read_dialog(screen("perm_lines"))["flag"] == answers.CUT
+    assert answers.read_dialog(screen("perm_lines"), 140, 40)["flag"] == answers.CUT  # the pane was made wider
+
+
+def test_earlier_text_that_only_looks_like_a_prompt_does_not_flag_the_present_one():
+    """In perm_borders the owner's own request, indented, holds a prompt; here it stands above a plain one."""
+    earlier = "\n".join(screen("perm_borders").splitlines()[:14])
+    ask = answers.read_dialog(f"{earlier}\n{screen('perm_lines')}", 120, 40)
+    assert ask["flag"] is None and ask["command"] == prompt("perm_lines")["command"]
+
+
+def test_a_dialog_nobody_knows_is_not_taken_for_a_choice():
+    made = f"{RULE}\n Launch the rocket?\n\n ❯ 1. Yes\n   2. No\n\n enter to confirm · esc to cancel\n"
+    ask = answers.read_dialog(made, 120, 40)
+    assert ask["kind"] == "permission" and ask["flag"] == answers.NO_BOX and ask["answers"] == []
+
+
+def test_a_question_in_plan_mode_is_a_choice():
+    """There the plan's file stands above the question. Made up from choice1 after a capture that is no fixture."""
+    planning = made_up(("  Ask · Database", "  Planning: /home/me/.claude/plans/a.md\n\n  Ask · Database"), name="choice1")
+    ask = answers.read_dialog(planning, 310, 40)
+    assert ask["kind"] == "choice" and len(ask["answers"]) == 3 and "Which database" in ask["question"]
+
+
+def test_choices_are_read_the_same_with_the_size_of_the_pane():
+    for name in ("choice1", "choice2", "choice2b", "choice2c"):
+        ask = answers.read_dialog(screen(name), 310, 40)
+        assert ask == answers.read_dialog(screen(name)) and ask["kind"] == "choice"
 
 
 def test_a_screen_with_no_dialog_to_answer_gives_none():
@@ -89,14 +229,14 @@ def test_the_answers_of_a_reply_are_read_from_its_words(question, expected):
 
 
 class Tmux:
-    """Stands in for tmux: shows one screen and keeps what is sent."""
+    """Stands in for tmux: shows one screen, then the size of its pane, and keeps what is sent."""
 
-    def __init__(self, shown: str):
-        self.shown, self.sent = shown, []
+    def __init__(self, shown: str, size: str = "310 50 0"):
+        self.shown, self.size, self.sent = shown, size, []
 
     def __call__(self, *args, data=None):
         if args[0] == "capture-pane":
-            return subprocess.CompletedProcess(args, 0, self.shown.encode(), b"")
+            return subprocess.CompletedProcess(args, 0, f"{self.shown.rstrip(chr(10))}\n{self.size}\n".encode(), b"")
         self.sent.append((args, data))
         return subprocess.CompletedProcess(args, 0, b"", b"")
 
@@ -181,6 +321,89 @@ def test_a_text_question_is_answered_at_the_prompt(waiting, monkeypatch):
     assert [args for args, _ in waiting.sent] == [("send-keys", "-t", "%9", "-l", "B"), ("send-keys", "-t", "%9", "Enter")]
 
 
+# ---- TST-AP: what a permission prompt lets through ----------------------------------------------
+
+
+@pytest.fixture
+def permission(waiting, monkeypatch):
+    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    waiting.shown, waiting.size = screen("perm_lines"), "120 40 0"
+    return waiting
+
+
+def live_ask(browser: TestClient, **kwargs) -> dict:
+    return browser.get("/api/v2/sessions/live", **kwargs).json()["sessions"][0]["ask"]
+
+
+def test_a_permission_prompt_is_answered_only_while_its_command_is_the_one_seen(permission):
+    ask = live_ask(client())
+    assert "echo two > b.txt" in ask["command"] and ask["flag"] is None
+    permission.shown = made_up((" │ echo two > b.txt", " │ rm -rf b.txt"))
+    late = client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "key": "1"}, headers=HEADER)
+    assert late.status_code == 409 and permission.sent == []
+    permission.shown = screen("perm_lines")
+    assert client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "key": "1"}, headers=HEADER).status_code == 200
+    assert permission.sent == [(("send-keys", "-t", "%9", "-l", "1"), None)]
+
+
+@pytest.mark.parametrize("name", ["perm_borders", "perm_tool_borders", "perm_edit_forged", "perm_plan", "perm_nobox",
+                                  "perm_tall", "perm_tall_fullscreen"])
+def test_no_answer_is_taken_for_a_flagged_prompt(permission, name):
+    permission.shown = screen(name)
+    ask = live_ask(client())
+    assert ask["flag"] and ask["mark"]
+    for body in ({"key": "1"}, {"text": "no"}):
+        sent = client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], **body}, headers=HEADER)
+        assert sent.status_code == 409 and "terminal" in sent.json()["detail"]
+    assert permission.sent == []
+
+
+def test_a_permission_prompt_that_came_without_its_command_is_never_answered(permission):
+    ask = {**prompt("perm_lines"), "command": None}
+    assert "terminal" in answers.send("%9", ask, "1", None) and permission.sent == []
+
+
+@pytest.mark.parametrize("far", ["proxy", "machine"])
+def test_another_machine_gets_neither_the_command_nor_a_mark(permission, monkeypatch, far):
+    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "pw")
+    where = {"proxy": (client(), {"X-Forwarded-For": "10.0.0.5"}),
+             "machine": (client(host="192.168.1.20", peer="192.168.1.30"), {})}[far]
+    answer = where[0].get("/api/v2/sessions/live", headers=where[1], auth=("coworker", "pw"))
+    ask = answer.json()["sessions"][0]["ask"]
+    assert ask["question"] == "Bash command · Create three text files · Do you want to proceed?"
+    assert ask["command"] is None and ask["mark"] is None
+    assert [a["label"] for a in ask["answers"]][:2] == ["Yes", "Yes, and don't ask again …"]  # the rest names the commands
+    assert "echo" not in answer.text
+    permission.shown = screen("choice1")  # a choice keeps its mark: it holds no command
+    assert live_ask(where[0], headers=where[1], auth=("coworker", "pw"))["mark"]
+
+
+def test_the_command_is_kept_nowhere(permission, caplog, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    caplog.set_level("DEBUG")
+    here = client()
+    answer = here.get("/api/v2/sessions/live")
+    assert answer.headers["cache-control"] == "no-store"  # nor does the browser keep it
+    ask = answer.json()["sessions"][0]["ask"]
+    assert "echo two" in ask["command"]
+    here.post("/api/v2/sessions/s1/answer", json={"mark": "old", "key": "1"}, headers=HEADER)
+    here.post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "key": "1"}, headers=HEADER)
+    assert "echo two" not in caplog.text
+    kept = [path for path in tmp_path.rglob("*") if path.is_file()]
+    assert not [path for path in kept if b"echo two" in path.read_bytes()]
+
+
+def test_text_for_one_prompt_does_not_go_to_the_next(permission, monkeypatch):
+    """After the key of "No" the next prompt may be up, where Enter would take its first answer, Yes."""
+    ask = prompt("perm_lines")
+
+    def next_prompt(seconds):
+        permission.shown = made_up((" │ echo two > b.txt", " │ rm -rf b.txt"))
+    monkeypatch.setattr(answers.time, "sleep", next_prompt)
+    assert "not sent" in answers.send("%9", ask, None, "use a temp folder")
+    assert [args[-1] for args, _ in permission.sent] == ["4"]
+
+
 # ---- TST-FB: keys reach a real pane ------------------------------------------------------------
 
 STAND_IN = r"""
@@ -214,6 +437,38 @@ def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
             time.sleep(0.05)
         data = got.read_bytes()
         assert data.startswith(b"13\x1b[200~Green, \"light\" $(echo hi)") and b"second line\x1b[201~\r" in data
+    finally:
+        subprocess.run(["tmux", "kill-server"], capture_output=True)
+
+
+@pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
+def test_a_prompt_taller_than_a_real_pane_is_read_from_its_earlier_lines(tmp_path, monkeypatch):
+    """The captured text in a pane of a tmux server of its own; no Claude Code runs in it."""
+    monkeypatch.delenv("TMUX", raising=False)
+    monkeypatch.setenv("TMUX_TMPDIR", str(tmp_path))
+    text = tmp_path / "screen"
+    text.write_text(screen("perm_tall_history").removesuffix("\n"), encoding="utf-8")
+
+    def pane(before: str) -> str:
+        return subprocess.run(["tmux", "-f", "/dev/null", "new-session", "-d", "-P", "-F", "#{pane_id}", "-x", "120", "-y", "40",
+                               f"{before} cat {text}; sleep 60"], capture_output=True, text=True, check=True).stdout.strip()
+
+    def reading(at: str, done) -> dict:
+        deadline = time.time() + 5
+        while not done(ask := answers.read(at, None)) and time.time() < deadline:
+            time.sleep(0.05)
+        return ask
+    try:
+        normal = pane("")
+        ask = reading(normal, lambda a: a and not a["flag"])
+        assert ask["flag"] is None and ask["command"] == prompt("perm_tall_history")["command"]
+        subprocess.run(["tmux", "resize-window", "-t", normal, "-x", "100"], check=True)
+        ask = reading(normal, lambda a: a and a["flag"])
+        assert ask["flag"] and ask["answers"] == []
+        # Fullscreen mode draws on the terminal's second screen: the lines above it belong to something else.
+        full = pane(f"cat {text}; printf '\\033[?1049h\\033[H';")
+        ask = reading(full, lambda a: a and a["flag"])
+        assert ask["flag"] == answers.CUT and ask["question"] == "Do you want to proceed?"
     finally:
         subprocess.run(["tmux", "kill-server"], capture_output=True)
 

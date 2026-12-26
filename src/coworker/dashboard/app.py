@@ -12,7 +12,7 @@ from typing import Annotated
 from importlib.resources import files as resource_files
 
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -483,10 +483,15 @@ def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
 
 
 @app.get("/api/v2/sessions/live")
-def api_v2_sessions_live(request: Request):
+def api_v2_sessions_live(request: Request, response: Response):
     body = live.live_sessions()
     # The page draws the buttons only where an answer would be taken (DSGN-DI).
     body["can_send"] = from_this_machine(request)
+    # The command of a permission prompt goes only to this machine, and the browser keeps no copy (ARD-DM).
+    response.headers["Cache-Control"] = "no-store"
+    if not body["can_send"]:
+        for session in body["sessions"]:
+            session["ask"] = session["ask"] and live.answers.for_another_machine(session["ask"])
     return body
 
 
