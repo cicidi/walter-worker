@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-decision-history.html" aria-current="page"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-decision-history.html" aria-current="page"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -39,6 +39,16 @@
 <th>Date</th>
 <th>Decision</th>
 </tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-AJ">ARD-AJ</a></td>
+<td>2026-12-26</td>
+<td>Installing the plugin and preparing the terminal are two steps. The second is one command that the user runs, <code>coworker setup</code>; the plugin only says that it is needed.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AI">ARD-AI</a></td>
+<td>2026-12-26</td>
+<td>tmux 3.2 or later is a prerequisite, like <code>uv</code>. Without it walter-worker still records sessions and shows the dashboards, and tells the user.</td>
+</tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AH">ARD-AH</a></td>
 <td>2026-12-25</td>
@@ -211,6 +221,10 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AJ"><a id="ard-aj"></a><a class="id-ref" href="#ARD-AJ">ARD-AJ</a></h4>
+<p>The owner asked on 2026-12-26 that installing also brings tmux and its plugins, and that everything works. Answered for the owner how. A Claude Code plugin runs only hooks: they have no terminal to ask on, and on Linux a system package needs the password of the administrator. Rejected: installing from the session-start hook, and a separate shell script, which would have to be fetched and kept up to date by itself.</p>
+<h4 id="ARD-AI"><a id="ard-ai"></a><a class="id-ref" href="#ARD-AI">ARD-AI</a></h4>
+<p>The owner, 2026-12-26: with the team lead in walter-worker, tmux is a must (<a href="../../tmux/decision-history/tmux-decision-history.html">tmux ARD-A</a>). The number 3.2 is the first version with pop-ups (<a href="https://raw.githubusercontent.com/tmux/tmux/master/CHANGES">tmux CHANGES</a>). Answered for the owner: a missing tmux stops nothing that can work without it (walter-worker <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a>). Rejected: refusing to start without tmux.</p>
 <h4 id="ARD-AH"><a id="ard-ah"></a><a class="id-ref" href="#ARD-AH">ARD-AH</a></h4>
 <p>The hook compared the age of the result with the time since the machine&#x27;s start. That time counts sleep, and no timer runs during sleep, so a laptop that had slept for eight days was told that its check may have stopped. <code>coworker check</code> now writes the time awake into each result (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>). Rejected: the time since the start alone, which PR #117 had introduced for a machine that was off. Evidence: walter-worker PR #143, commit <code>b4df329</code>.</p>
 <h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
@@ -291,6 +305,11 @@
 <th>Change</th>
 </tr></thead><tbody>
 <tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-AI">ARD-AI</a> and <a class="id-ref" href="#ARD-AJ">ARD-AJ</a> added (tmux is required; <code>coworker setup</code>)</td>
+</tr>
+<tr>
 <td>0.9</td>
 <td>2026-12-26</td>
 <td>Links to deleted documents name their path and commit instead (walter-worker <a class="id-ref" href="#ARD-L">ARD-L</a>)</td>
@@ -338,7 +357,7 @@
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/install-and-uninstall-prd-settings.html"><span class="label">Previous</span>Install and Uninstall — PRD: settings and switches</a><a class="next" href="../design/install-and-uninstall-design.html"><span class="label">Next</span>Install and Uninstall — Design</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/install-and-uninstall-prd-setup.html"><span class="label">Previous</span>Install and Uninstall — PRD: setup of the terminal</a><a class="next" href="../design/install-and-uninstall-design.html"><span class="label">Next</span>Install and Uninstall — Design</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

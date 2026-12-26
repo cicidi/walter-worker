@@ -45,12 +45,25 @@ Shell scripts are read before they run, in the forms DSGN-T names. Calls through
 
 Depends on: IMPL-Q.
 
-Blocks: none.
+Blocks: IMPL-T.
 
 Verify: TST-AO, TST-AP, TST-AQ and TST-AU pass.
+
+## IMPL-T The known gaps of the PR mode
+
+Status: todo
+
+What the answers of QUES-T to QUES-Z in the [design](../design/feature-system-design.md#open-questions) say (cicidi/agent-job-tracker#135 to #142).
+
+Depends on: IMPL-R.
+
+Blocks: none.
+
+Verify: TST-BF passes.
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Record of the shipped work of PRs #177 and #180 |
+| 0.2 | 2026-12-26 | IMPL-T added |

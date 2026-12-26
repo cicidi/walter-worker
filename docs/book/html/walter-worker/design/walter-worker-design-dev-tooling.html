@@ -36,7 +36,7 @@
 <h3 id="problem-statement">Problem Statement</h3>
 <p>walter-worker is developed mostly by AI agents on the author&#x27;s machine, where every optional package is installed, keys are set, and the home folder holds real data. Three kinds of mistake follow. A change passes there and fails everywhere else: until commit <code>f2086ae</code> the suite could not even be loaded on a clean machine. A test damages the developer&#x27;s own setup: on 2026-11-24 one replaced the real project catalog (PR #25). And a wrong path or command name inside a text ships without any error: the installer once called a command that never existed (commit <code>d64f86e</code>).</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The checks GitHub runs</h4>
+<a id="dsgn-e--the-checks-github-runs"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The checks GitHub runs</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a>. <code>.github/workflows/ci.yml</code> starts on every pull request and on every push to <code>master</code>. Its six jobs run independently, each with Python 3.11 where it needs Python.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Job</th>
@@ -51,7 +51,7 @@
 <tr>
 <td><code>browser</code></td>
 <td><code>python -m pytest tests/browser -q</code> with Chromium, on Linux</td>
-<td>A dashboard page that breaks (<a href="../../analytics-dashboard/features/live-sessions/design/live-sessions-design-board.html">analytics-dashboard</a> DSGN-CP). <code>COWORKER_BROWSER_TESTS=required</code> turns a missing browser into a failure; in the job <code>test</code> these tests skip</td>
+<td>A dashboard page that breaks (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-board.html">analytics-dashboard</a> DSGN-CP). <code>COWORKER_BROWSER_TESTS=required</code> turns a missing browser into a failure; in the job <code>test</code> these tests skip</td>
 </tr>
 <tr>
 <td><code>lint</code></td>
@@ -76,7 +76,7 @@
 </tbody></table></div>
 <p>No job runs on a Mac (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>). Who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. A command that works on Linux only is therefore found when somebody works on a Mac, and no longer by GitHub.</p>
 <p>Ruff&#x27;s version is fixed exactly. The shellcheck action comes from the <code>master</code> branch of its repository, so its version is not fixed (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). The workflow file has no test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
-<h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
+<a id="dsgn-f--the-test-suite"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>, <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a> and <a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Folder</th>
@@ -121,10 +121,10 @@
 </tr>
 </tbody></table></div>
 <p>A run with an empty temporary home folder on 2026-12-25 showed what still gets through. <code>test_cli.py</code>, <code>test_cli_import_health.py</code> and <code>test_repo_hygiene.py</code> create <code>~/.coworker/features/</code>. <code>test_cli.py</code> and <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> create empty folders under <code>~/.coworker/memory/</code>. <code>test_dashboard.py</code> and <code>test_local_files.py</code> leave a <code>~/.claude.json</code>, and <code>test_handoff.py</code> leaves a file of the <code>gh</code> command, so these tests probably start the real programs. Reading the code shows two more: <code>test_run_once_returns_expected_keys</code> in <code>test_coverage_sweep.py</code> imports the developer&#x27;s real transcripts into its temporary database, and the tests marked <code>integration</code> search the real memory store and graph on purpose (<a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>).</p>
-<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Lint, and running the checks by hand</h4>
+<a id="dsgn-g--lint-and-running-the-checks-by-hand"></a><h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Lint, and running the checks by hand</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-M">PRD-M</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-G">QUES-G</a>. The repository has no ruff configuration, so ruff&#x27;s default rules apply. Nothing checks the format: <code>ruff format --check src tests</code> would change 209 of 227 files. Nothing runs at commit time.</p>
 <p>On a developer&#x27;s machine the checks are <code>ruff check src tests</code>, <code>python -m pytest tests/</code>, and <code>bats tests/setup/ tests/hooks/</code>. Ruff and <code>bats</code> are not part of the <code>test</code> extra. No single command runs all six jobs; <code>coworker check --tests</code> runs the first two (<a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="#DSGN-G">DSGN-G</a>).</p>
-<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Guard tests</h4>
+<a id="dsgn-h--guard-tests"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Guard tests</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-N">PRD-N</a>. A guard test reads the repository itself and fails when a known silent mistake is back.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Test</th>
@@ -161,7 +161,7 @@
 </tbody></table></div>
 <p>All but the last are in <code>test_repo_hygiene.py</code>. The guards on the text of skills are in <a href="../../core-cli/design/core-cli-design-skills.html">core-cli</a> DSGN-N. <code>test_coverage_sweep.py</code> is no guard: its three tests only prove that one import pass and the insertion of a feature&#x27;s block run without an error.</p>
 <p>No test guards <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a>, the rule on personal data. It is checked by hand (<a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-W">TST-W</a>).</p>
-<h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The commit hook for skill versions</h4>
+<a id="dsgn-i--the-commit-hook-for-skill-versions"></a><h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The commit hook for skill versions</h4>
 <p><code>.githooks/pre-commit</code> serves <a href="../../core-cli/prd/core-cli-prd-skills.html">core-cli</a> PRD-V. Git runs it only where the setting <code>core.hooksPath</code> is <code>.githooks</code>, and nothing in the repository sets that (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>). Whether to install it is core-cli QUES-AC.</p>
 <p>For each staged <code>skills/*/SKILL.md</code> that the last commit has, the hook compares the <code>version:</code> line of that commit with the one in the working folder. When they are equal it names the file, says how to bypass the hook, and exits 1, which makes Git refuse the commit. A new skill passes. Tried in a throwaway repository on 2026-12-25, it has three defects (<a class="id-ref" href="walter-worker-design.html#QUES-C">QUES-C</a>):</p>
 <ul>
@@ -169,7 +169,7 @@
 <li>A changed text passes when the new version is in the working folder but not staged, so the commit holds the old version.</li>
 <li>The check that should skip an unchanged text never skips, so a change of the file&#x27;s mode alone is refused.</li>
 </ul>
-<h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The scripts</h4>
+<a id="dsgn-j--the-scripts"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The scripts</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a>, and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a> except for <a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>. The ten files in <code>scripts/</code> are not part of the installed package.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Script</th>

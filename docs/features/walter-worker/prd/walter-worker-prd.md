@@ -38,19 +38,21 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-A** | Installing, updating, and uninstalling are reversible and touch only what walter-worker wrote; see [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md). |
 | **PRD-B** | Configuration is defined once and synced into each AI tool without removing the user's own entries, and walter-worker's own settings are in one file; see [core-cli](../../core-cli/prd/core-cli-prd.md). |
 | **PRD-C** | Work spanning projects is recorded as a feature and activated per project; see [feature-system](../../feature-system/prd/feature-system-prd.md). |
-| **PRD-D** | Sessions are recorded locally and shown on a local dashboard; see [analytics-listener](../../analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md). |
+| **PRD-D** | Sessions are recorded locally and shown on a local dashboard; see [analytics-listener](../../analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md). |
 | **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../../memory-platform/prd/memory-platform-prd.md). |
 | **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
 | **PRD-H** | Session content leaves the machine only where an area documents it. |
 | **PRD-I** | One session leads each feature: it knows where the feature stands, and a team of sessions can work on it in its checkout; see [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
-| **PRD-X** | The product is called walter-worker. Its program has two names, `ww` and `coworker`, and both work. Whether `coworker` is given up is not decided. |
+| **PRD-Q** | walter-worker brings the tmux it needs, set up and with sessions that come back after a restart; see [tmux](../../tmux/prd/tmux-prd.md). |
+| **PRD-R** | The user sees the state of a session under its prompt, in a browser and in a terminal, with the same figures; see [ui](../../ui/prd/ui-prd.md). |
+| **PRD-X** | The product is called walter-worker and its program `ww`. The older name `coworker` still works and will be taken out (ARD-P). |
 
 PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
 
 ## Out of Scope
 
-Tmux and status-line presentation belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
+The terminal program itself (WezTerm) and the shell belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
 
 ## Resources Needed
 
@@ -66,4 +68,6 @@ Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.4 | 2026-12-25 | Part added: developer tooling, PRD-J to PRD-P; the Python version is 3.11, as `pyproject.toml` says |
 | 0.5 | 2026-12-26 | The older product documents and the two features outside walter-worker are no longer named (ARD-L) |
 | 0.6 | 2026-12-26 | The areas are features at the top level (ARD-M) |
-| 0.7 | 2026-12-26 | PRD-X added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.7 | 2026-12-26 | PRD-Q (tmux) and PRD-R (ui) added; tmux and the status line are no longer out of scope (ARD-O) |
+| 0.8 | 2026-12-26 | PRD-X added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.9 | 2026-12-26 | PRD-X: `coworker` goes (ARD-P) |

@@ -103,6 +103,30 @@ Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chine
 **挡住：** 无
 **完成标准：** TST-Y and TST-Z pass, and TST-E to TST-H of install-and-uninstall still pass.
 
+## IMPL-X — Sessions of scripts, the model in the background, and notes that stay
+
+PRD-Z, PRD-AD and PRD-AE.
+
+Depends on: nothing. Blocks: IMPL-Z.
+
+Files: `src/coworker/memory/`, `src/coworker/analytics/knowledge.py`, `outcome.py`, `hooks/on-stop.sh`, `on-session-start.sh`
+
+Verify: TST-AN to TST-AP pass.
+
+Status: todo
+
+## IMPL-Z — A failed capture says why
+
+QUES-K, QUES-L and QUES-O: the audit log names the kind of failure without any session text, and a run ends after ten minutes.
+
+Depends on: IMPL-X. Blocks: nothing.
+
+Files: `src/coworker/memory/cli_memory.py`, `src/coworker/memory/capture.py`
+
+Verify: TST-AR passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
@@ -117,3 +141,5 @@ Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chine
 | 0.8 | 2026-12-25 | IMPL-R done (PR #147) |
 | 0.9 | 2026-12-25 | IMPL-S moved here from install-and-uninstall (IMPL-Q) |
 | 0.10 | 2026-12-25 | Part 02 on the knowledge commands added, IMPL-T to IMPL-W; QUES-X added to the done bar |
+| 0.11 | 2026-12-26 | IMPL-X added |
+| 0.12 | 2026-12-26 | IMPL-Z added |

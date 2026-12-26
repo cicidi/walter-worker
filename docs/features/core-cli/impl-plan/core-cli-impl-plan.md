@@ -101,15 +101,27 @@ Verify: TST-U passes.
 
 Status: done 2026-12-25 (commits `686df31`, `05b378d`)
 
-`draw_status.py`, and `on`, `off` and `draw` of `coworker statusline` (DSGN-J).
+Moved on 2026-12-26 to [claude-status-bar IMPL-A](../../ui/features/claude-status-bar/impl-plan/claude-status-bar-impl-plan.md).
 
 Depends on: nothing. Blocks: nothing.
 
-Verify: TST-V passes.
+Verify: claude-status-bar TST-A passes.
 
 IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-settings.md).
 
 IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skills.md).
+
+## IMPL-R — One wrong entry, and names of skills
+
+Read each project of the catalog by itself and keep a wrong one in the file (PRD-AA). Check the name of a skill (PRD-AG).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/config.py`, `models.py`, the skill commands
+
+Verify: TST-AP and TST-AQ pass.
+
+Status: todo
 
 ## Change Log
 
@@ -124,3 +136,5 @@ IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skil
 | 0.8 | 2026-12-25 | Part 02 added: IMPL-M and IMPL-N, moved from install-and-uninstall |
 | 0.9 | 2026-12-25 | Part 03 added: IMPL-O to IMPL-Q, the shipped skills |
 | 0.10 | 2026-12-25 | IMPL-C, IMPL-G follow the design: no `CLAUDE.md` is written |
+| 0.11 | 2026-12-26 | IMPL-L moved to claude-status-bar (ui ARD-A) |
+| 0.12 | 2026-12-26 | IMPL-R added |

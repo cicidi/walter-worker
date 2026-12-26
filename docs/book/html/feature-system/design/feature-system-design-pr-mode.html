@@ -55,7 +55,7 @@
   K -- yes --&gt; ASK
   K -- no --&gt; GO</pre>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="#DSGN-Q">DSGN-Q</a> The modes and where they are kept</h4>
+<a id="dsgn-q-the-modes-and-where-they-are-kept"></a><h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="#DSGN-Q">DSGN-Q</a> The modes and where they are kept</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a> and <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Level</th>
@@ -75,7 +75,7 @@
 </tbody></table></div>
 <p>A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment are not kept apart (<a class="id-ref" href="feature-system-design.html#QUES-V">QUES-V</a>).</p>
 <p>The function <code>mode_at</code> answers for a session and a folder. It takes the session&#x27;s word, else the repository&#x27;s. With neither, the answer is <code>ask</code> when the folder is in a project of the catalog or in no git checkout at all; for any other repository there is no mode, and nothing is checked. With the setting <code>sdd_scope: all</code>, every git checkout counts as in the catalog, as for the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>). A missing file, a repository file that is not valid JSON and an unknown word count as no setting. A session file that is not UTF-8 text stops the script with an error (<a class="id-ref" href="feature-system-design.html#QUES-Z">QUES-Z</a>).</p>
-<h4 id="DSGN-R"><a id="dsgn-r"></a><a class="id-ref" href="#DSGN-R">DSGN-R</a> The command <code>/pr-mode</code></h4>
+<a id="dsgn-r-the-command-pr-mode"></a><h4 id="DSGN-R"><a id="dsgn-r"></a><a class="id-ref" href="#DSGN-R">DSGN-R</a> The command <code>/pr-mode</code></h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>The user types</th>
@@ -102,7 +102,7 @@
 <p>The reply names the mode, what set it, and what it means. An unknown word, or <code>--repo</code> outside a git checkout, changes nothing and says so. When <code>--repo</code> is used in a session that has a setting of its own, the reply says that the session&#x27;s setting still wins.</p>
 <p><a href="../../../../../skills/pr-mode/SKILL.md"><code>skills/pr-mode/SKILL.md</code></a> makes the command known to Claude Code. The model cannot start it (<code>disable-model-invocation: true</code>). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.</p>
 <p>The shortcut is an entry in the user&#x27;s <code>~/.claude/keybindings.json</code> that runs <code>command:pr-mode</code>; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry (<a class="id-ref" href="feature-system-design.html#QUES-W">QUES-W</a>).</p>
-<h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> The question before a call</h4>
+<a id="dsgn-s-the-question-before-a-call"></a><h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> The question before a call</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a> and <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>.</p>
 <p><code>on-pre-tool.sh</code> first looks for a few words in the call, so that most calls start no further program. A call that has them goes to <code>pr_mode.py gate</code>. When the user has to decide, the script prints <code>permissionDecision: &quot;ask&quot;</code> with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>) comes before the question, and the question takes the place of a note from that gate (<a class="id-ref" href="feature-system-design.html#QUES-Z">QUES-Z</a>).</p>
 <p>The question holds in Claude Code&#x27;s default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in <code>claude -p</code> and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a>). The reason therefore tells Claude to stop and report instead of trying another way.</p>
@@ -115,7 +115,7 @@
 </ul>
 <p>Reading the files with a common program such as <code>cat</code>, <code>grep</code> or <code>jq</code>, or writing about them in a commit message or a note, does not ask. Other programs that name the files ask, also when they only read, such as <code>sed</code>.</p>
 <p>Some ways to switch the mode are not found: <code>claude -p &#x27;/pr-mode auto --repo&#x27;</code>, a change after <code>cd</code> into the session&#x27;s folder, deleting that whole folder, and a script that writes the file (<a class="id-ref" href="feature-system-design.html#QUES-Y">QUES-Y</a>).</p>
-<h4 id="DSGN-T"><a id="dsgn-t"></a><a class="id-ref" href="#DSGN-T">DSGN-T</a> Which calls are found</h4>
+<a id="dsgn-t-which-calls-are-found"></a><h4 id="DSGN-T"><a id="dsgn-t"></a><a class="id-ref" href="#DSGN-T">DSGN-T</a> Which calls are found</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Kind</th>
@@ -143,7 +143,7 @@
 <p><code>cd</code> and <code>pushd</code> are followed, so that a call is judged by the folder it runs in. <code>popd</code>, <code>cd -</code> and the end of a subshell are not followed: after <code>(cd ../other &amp;&amp; ls); gh pr create</code> the call is judged by the folder <code>../other</code> (<a class="id-ref" href="feature-system-design.html#QUES-X">QUES-X</a>).</p>
 <p>Some scripts are not read: one started with <code>source</code> or <code>.</code>, one without the ending <code>.sh</code>, one started through <code>sudo</code>, <code>timeout</code> or <code>nohup</code>, and one after a shell option with a value, such as <code>bash -o pipefail ship.sh</code>. A command kept in a variable, as in <code>C=&#x27;gh pr merge 5&#x27;; $C</code>, is not found either.</p>
 <p>Calls that other programs make are not found. On 2026-12-26 the gate let <code>curl -X POST</code> to GitHub&#x27;s address for pull requests, <code>python3 -c</code> with <code>gh pr create</code> inside, and <code>hub pull-request</code> go on (<a class="id-ref" href="feature-system-design.html#QUES-T">QUES-T</a>).</p>
-<h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a> The mode in the status line</h4>
+<a id="dsgn-u-the-mode-in-the-status-line"></a><h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a> The mode in the status line</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>. <code>pull_requests</code> in <a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a> calls <code>mode_at</code> and draws, for example, <code>🔀 PR: ask (repo)</code> beside the branch. The colors are in the <a href="../../core-cli/design/core-cli-design.html">core CLI design</a> <a class="id-ref" href="feature-system-design.html#DSGN-J">DSGN-J</a>.</p>
 <p>Claude Code redraws the line after a message, but <code>/pr-mode</code> starts no turn. For the switch to show within seconds, <code>statusLine</code> in <code>~/.claude/settings.json</code> needs <code>refreshInterval</code>, a number of seconds. <code>coworker statusline on</code> does not write it (<a class="id-ref" href="feature-system-design.html#QUES-W">QUES-W</a>).</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>

@@ -49,7 +49,7 @@ What the `coworker skill` commands must do is PRD-H and PRD-M of the entry file.
 
 - How skills reach an AI tool: [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md).
 - Which session proposes a skill, and how many a day: [memory-platform](../../memory-platform/prd/memory-platform-prd.md).
-- The pages on which a proposal is approved: [analytics-dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md).
+- The pages on which a proposal is approved: [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md).
 - Which skill must run before another: [feature-system](../../feature-system/prd/feature-system-prd.md).
 - The commit hook that compares versions: the design page on [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
 - Changing a skill automatically, or going back to an earlier text of one. Neither exists (`src/coworker/memory/pending.py`, header).

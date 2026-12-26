@@ -42,26 +42,32 @@
 <p>The tasks are done and their Verify lines pass. The part as a whole is not done while <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> is open: a long session is sent without its instruction.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-T">IMPL-T</a> first, then <a class="id-ref" href="#IMPL-U">IMPL-U</a> and <a class="id-ref" href="#IMPL-V">IMPL-V</a>, which build on its module, and <a class="id-ref" href="#IMPL-W">IMPL-W</a> last, which changed what both of them had built.</p>
-<h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> — Read a session and store its notes</h3>
+<a id="impl-t--read-a-session-and-store-its-notes"></a><h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> — Read a session and store its notes</h3>
 <p><strong>Status:</strong> done 2026-06-12 (commit <code>5aa3871</code>)</p>
 <p>The module that reads a session from the analytics database, lists the sessions of a window, and stores notes and cards (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-U">ARD-U</a>).</p>
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a> passes.</p>
-<h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — No card twice for a session</h3>
+<a id="impl-u--no-card-twice-for-a-session"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — No card twice for a session</h3>
 <p><strong>Status:</strong> done 2026-07-08 (commit <code>8cf4204</code>, PR #5)</p>
 <p>The three-stage check for duplicate cards (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-V">ARD-V</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-T">IMPL-T</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AF">TST-AF</a> passes.</p>
-<h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> — The two commands</h3>
+<a id="impl-v--the-two-commands"></a><h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> — The two commands</h3>
 <p><strong>Status:</strong> done 2026-09-25 (commit <code>9ad28ac</code>, PR #11)</p>
 <p><code>coworker knowledge summarize</code> and <code>coworker knowledge analyze</code>, a prompt that holds the session&#x27;s text within a bound, and a <code>--since</code> value that is refused when it is not understood (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-W">ARD-W</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-T">IMPL-T</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AB">TST-AB</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> pass.</p>
-<h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> — One model client and a shared row</h3>
+<a id="impl-w--one-model-client-and-a-shared-row"></a><h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> — One model client and a shared row</h3>
 <p><strong>Status:</strong> done 2026-12-16 (commits <code>9e23370</code> and <code>ca3db8e</code> of 2026-12-14, and <code>88a85aa</code>)</p>
 <p>The duplicate question goes through the model client and no longer straight to DeepSeek. The commands say when no model may be asked. The notes no longer replace the whole row, which now also holds the outcome summary (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-J">ARD-J</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a> <strong>Blocks:</strong> nothing</p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AJ">TST-AJ</a> pass.</p>
+<a id="impl-y--the-knowledge-commands-do-what-they-say"></a><h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> — The knowledge commands do what they say</h3>
+<p><a class="id-ref" href="../design/memory-platform-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-V">QUES-V</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-Y">QUES-Y</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-AB">QUES-AB</a>: real times in the window, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.</p>
+<p>Depends on: <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <a href="../../../../../src/coworker/cli_analytics.py"><code>src/coworker/cli_analytics.py</code></a>, <a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AQ">TST-AQ</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -72,6 +78,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Created from the backfilled session-knowledge plan; its seven tasks are folded into the four pieces that the commits show</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

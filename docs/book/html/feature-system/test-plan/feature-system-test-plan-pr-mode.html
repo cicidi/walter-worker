@@ -112,6 +112,13 @@
 <td>by hand: put a harmless program named <code>gh</code> first in the <code>PATH</code>, start Claude Code in <code>tmux</code>, let it run <code>gh pr create</code> in each permission mode, then press the shortcuts and watch the status line</td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
+<td>Each form named in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-X">QUES-X</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-Y">QUES-Y</a> asks in <code>ask</code>; a gate that fails asks; two switches at once are both kept; a file that is no text stops nothing; the edit gate&#x27;s note is shown with the question</td>
+<td><a href="../../../../../tests/python/test_pr_mode.py"><code>tests/python/test_pr_mode.py</code></a>, <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a></td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <p>No test covers:</p>
 <ul>
@@ -132,7 +139,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a></td>
@@ -148,7 +155,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a></td>
-<td><a class="id-ref" href="#TST-AU">TST-AU</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a></td>
@@ -156,11 +163,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>, <a class="id-ref" href="#TST-AR">TST-AR</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AW">TST-AW</a></td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -173,6 +180,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>Written with one or more cases per requirement, from the tests of PRs #177 and #180</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BF">TST-BF</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

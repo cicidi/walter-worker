@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Implementation Plan, part 07 (usage and graphs) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-07-usage-graphs.html" aria-current="page">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>impl-plan</span> / <span>Web Dashboard — Implementation Plan, part 07 (usage and graphs)</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-07-usage-graphs">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Implementation Plan, part 07 (usage and graphs)</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-07-usage-graphs.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--implementation-plan-part-07-usage-and-graphs">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</h2>
+<p>It builds the <a href="../design/web-dashboard-design-usage-periods.html">part on graphs</a>, <a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>, for tracker ticket cicidi/agent-job-tracker#100, and the <a href="../design/web-dashboard-design-usage-pages.html">part on the pages</a>. <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>, <a class="id-ref" href="#IMPL-CX">IMPL-CX</a> to <a class="id-ref" href="#IMPL-DA">IMPL-DA</a> and <a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> were done before, with the board of live sessions; tasks they name that are not here are in the plan of <a href="web-dashboard-impl-plan-02-live-sessions.html">live-sessions</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<p>Nothing is stored and no file of the user is written. The figures of a period use the counting rules the other pages use, by calling the same code, so that two pages never give two answers. No library is added to the page.</p>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>The three sections show on the Overview, the Projects page and the page Tools and skills in a real browser; the figures of &quot;all time&quot; agree with the Overview and with the page Tools and skills on the owner&#x27;s database (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a>); the design and the code name the same endpoints.</p>
+<h3 id="execution-order">Execution Order</h3>
+<p><a class="id-ref" href="#IMPL-DW">IMPL-DW</a> and <a class="id-ref" href="#IMPL-DX">IMPL-DX</a> depend on nothing and can be built in either order. <a class="id-ref" href="#IMPL-DY">IMPL-DY</a> shows what they answer, so it comes last.</p>
+<a id="impl-dw--the-counts-of-four-periods"></a><h3 id="IMPL-DW"><a id="impl-dw"></a><a class="id-ref" href="#IMPL-DW">IMPL-DW</a> — The counts of four periods</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（提交 <code>2544e4b</code>；审查后的修正提交 <code>5e7ca44</code>）</p>
+<p><code>usage</code> in <a href="../../../../../../../src/coworker/dashboard/queries_v2.py"><code>src/coworker/dashboard/queries_v2.py</code></a> and the route <code>/api/v2/usage</code> (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a>). The uses of skills are taken one by one from <code>_skill_uses</code>, which the Skills table now uses too, so both count by one rule.</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DY">IMPL-DY</a></p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FR">TST-FR</a> passes.</p>
+<a id="impl-dx--the-two-graphs-from-the-users-files"></a><h3 id="IMPL-DX"><a id="impl-dx"></a><a class="id-ref" href="#IMPL-DX">IMPL-DX</a> — The two graphs from the user&#x27;s files</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（提交 <code>2544e4b</code>；审查后的修正提交 <code>5e7ca44</code>）</p>
+<p><code>project_graph</code> and <code>skill_order</code> in <a href="../../../../../../../src/coworker/dashboard/graphs.py"><code>src/coworker/dashboard/graphs.py</code></a>, and the routes <code>/api/v2/projects/graph</code> and <code>/api/v2/skills/order</code> (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>).</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DY">IMPL-DY</a></p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FS">TST-FS</a> passes.</p>
+<a id="impl-dy--the-table-and-the-drawing-on-the-pages"></a><h3 id="IMPL-DY"><a id="impl-dy"></a><a class="id-ref" href="#IMPL-DY">IMPL-DY</a> — The table and the drawing on the pages</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（提交 <code>2544e4b</code>；审查后的修正提交 <code>5e7ca44</code>）</p>
+<p><code>flow</code> in <a href="../../../../../../../src/coworker/dashboard/static/app/ui.js"><code>src/coworker/dashboard/static/app/ui.js</code></a> draws a graph (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>). <code>pages-core.js</code> puts the table of periods on the Overview, the project graph on the Projects page and the skill order on the page Tools and skills.</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DW">IMPL-DW</a>, <a class="id-ref" href="#IMPL-DX">IMPL-DX</a></p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FT">TST-FT</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FU">TST-FU</a> pass, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a> is run by hand.</p>
+<a id="impl-cm--skills-first-and-every-use-of-a-skill-counted"></a><h3 id="IMPL-CM"><a id="impl-cm"></a><a class="id-ref" href="#IMPL-CM">IMPL-CM</a> — Skills first, and every use of a skill counted</h3>
+<p>The order of the Tools and skills page, the count of typed skills, and the space between a figure and the column after it (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>).</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CK">IMPL-CK</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code> passes, and the counts of the skills typed most equal a count in the transcripts.</p>
+<p>Status: done 2026-12-13 (PR #82); the skills never used, the average time, and the folders of the Files page done 2026-12-14</p>
+<a id="impl-cx--the-memory-page-judges-what-is-true-now"></a><h3 id="IMPL-CX"><a id="impl-cx"></a><a class="id-ref" href="#IMPL-CX">IMPL-CX</a> — The Memory page judges what is true now</h3>
+<p>Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CT">DSGN-CT</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: <a class="id-ref" href="#IMPL-DA">IMPL-DA</a>.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-DX">TST-DX</a> pass.</p>
+<p>Status: done 2026-12-14 (81c90e8)</p>
+<a id="impl-cy--the-evolution-page-counts-real-use"></a><h3 id="IMPL-CY"><a id="impl-cy"></a><a class="id-ref" href="#IMPL-CY">IMPL-CY</a> — The Evolution page counts real use</h3>
+<p>Read the uses of agent-written skills from the sessions, count only undecided drafts, say which skills are not installed, and give the bars their colors back (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CU">DSGN-CU</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-DY">TST-DY</a> pass.</p>
+<p>Status: done 2026-12-14 (899906a)</p>
+<a id="impl-cz--the-knowledge-graph-turns"></a><h3 id="IMPL-CZ"><a id="impl-cz"></a><a class="id-ref" href="#IMPL-CZ">IMPL-CZ</a> — The knowledge graph turns</h3>
+<p>Draw the graph in space, color it by kind, name its main points, write names as text, and test the functions that had no browser test (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CV">DSGN-CV</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CH">ARD-CH</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-DZ">TST-DZ</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-EA">TST-EA</a> pass.</p>
+<p>Status: done 2026-12-14 (9dd12ad)</p>
+<a id="impl-da--whether-asking-memory-helps"></a><h3 id="IMPL-DA"><a id="impl-da"></a><a class="id-ref" href="#IMPL-DA">IMPL-DA</a> — Whether asking memory helps</h3>
+<p>Tell lookups from mentions, keep their answers on import, count what was found, what was enough, and what is missing, compare turns, and show the time of each prompt (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CW">DSGN-CW</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CX">IMPL-CX</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-EB">TST-EB</a> pass. <code>coworker analytics repair</code> fills in the answers of earlier lookups whose transcript is still there.</p>
+<p>Status: done 2026-12-14 (f2d8456)</p>
+<a id="impl-dq--the-wave-of-a-skills-use"></a><h3 id="IMPL-DQ"><a id="impl-dq"></a><a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> — The wave of a skill&#x27;s use</h3>
+<p><strong>状态：</strong> 已完成 2026-12-16（PR #132）</p>
+<p>The skills of <code>/api/v2/tools</code> carry <code>trend</code>, the uses in each 7 days of the last 13 weeks, and the skills table draws it after Last used (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-DG">ARD-DG</a>).</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FI">TST-FI</a> passes, and the change is deployed on port 8099.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created with <a class="id-ref" href="#IMPL-DW">IMPL-DW</a> to <a class="id-ref" href="#IMPL-DY">IMPL-DY</a>, all three built</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>The corrections after review (commit <code>5e7ca44</code>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>Moved from part 08 of the analytics-dashboard implementation plan (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>, <a class="id-ref" href="#IMPL-CX">IMPL-CX</a> to <a class="id-ref" href="#IMPL-DA">IMPL-DA</a> and <a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> came from the parts on live sessions and live answers</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-impl-plan-06-session-search.html"><span class="label">Previous</span>Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a><a class="next" href="web-dashboard-impl-plan.html"><span class="label">Next</span>Web Dashboard — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmux — PRD · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="tmux-prd.html" aria-current="page"><span class="tree-ord">1</span>tmux — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/tmux-decision-history.html"><span class="tree-ord">2</span>tmux — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/tmux-design.html"><span class="tree-ord">3</span>tmux — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/tmux-impl-plan.html"><span class="tree-ord">4</span>tmux — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/tmux-test-plan.html"><span class="tree-ord">5</span>tmux — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>tmux</span> / <span>prd</span> / <span>tmux — PRD</span></nav>
+    <article class="doc" data-doc="tmux/prd/tmux-prd">
+      <header class="doc-head">
+        <p class="eyebrow">tmux</p>
+        <h1>tmux — PRD</h1>
+        <p class="source">Canonical: docs/features/tmux/prd/tmux-prd.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="tmux--prd">tmux — PRD</h2>
+<h3 id="overview">Overview</h3>
+<p>tmux is a program that keeps several terminals open in one window and keeps them running when the window closes. walter-worker needs it: a team of sessions works in tmux panes (<a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a> <a class="id-ref" href="#PRD-I">PRD-I</a>), and the dashboards answer a waiting session by typing into its pane. Until now the owner&#x27;s machine had a tmux configuration made by hand, and every other machine had none. This feature holds what walter-worker brings for tmux: how sessions are named, how they are saved and come back after a restart, how their names are shown, and the status bar of tmux. Installing tmux and its plugins is in <a href="../../install-and-uninstall/prd/install-and-uninstall-prd-setup.html">install-and-uninstall</a>.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>Nothing is lost when the machine restarts</td>
+<td>After a restart every tmux session, window, pane and folder of the last save is back, and each pane that ran Claude Code offers the command that resumes that very session</td>
+</tr>
+<tr>
+<td>The owner&#x27;s tmux is the shipped tmux</td>
+<td>After setup on the owner&#x27;s machine, the settings that were there before are still in force</td>
+</tr>
+<tr>
+<td>A second machine is like the first</td>
+<td>The same command gives the same tmux on Linux and on a Mac</td>
+</tr>
+<tr>
+<td>A user&#x27;s own settings win</td>
+<td>A setting the user writes in <code>~/.tmux.conf</code> is in force, not walter-worker&#x27;s</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, I restart my computer and find my fourteen sessions where they were, and I go on with each conversation by pressing Enter.</li>
+<li>As the owner, I see at the foot of the terminal which session I am in and in which folder.</li>
+<li>As a new user with a tmux configuration of my own, I get what walter-worker needs without losing a line of mine.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
+<td>walter-worker ships one tmux configuration. It holds what the owner&#x27;s configuration held on 2026-12-26: 24-bit color, pass-through, mouse, clipboard, the status bar, the pop-up of <code>claude-tmux</code>, saving and restoring.</td>
+</tr>
+<tr>
+<td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
+<td>A checkout&#x27;s tmux session is named after the checkout&#x27;s folder (walter-worker-swarm ARD-S). One command makes or enters it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
+<td>The status bar of tmux is one line. On the left stands the name of the session, on the right the folder of the current pane, with <code>~</code> for the home folder. The current window is marked.</td>
+</tr>
+<tr>
+<td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
+<td>The sessions, windows, panes and folders are saved every minute, without the user doing anything.</td>
+</tr>
+<tr>
+<td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
+<td>When the tmux server starts, the last save comes back once, also when several terminals connect at the same moment. A second tmux server that another program starts restores nothing and overwrites no save.</td>
+</tr>
+<tr>
+<td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
+<td>A save also records which Claude Code session ran in which pane. After a restore, each of these panes has the command that resumes its session typed in, and the user starts it with Enter.</td>
+</tr>
+<tr>
+<td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
+<td>The user&#x27;s own <code>~/.tmux.conf</code> stays theirs: walter-worker adds one marked block, after a backup, and what the user writes below it wins.</td>
+</tr>
+<tr>
+<td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
+<td>Without the plugins or without <code>claude-tmux</code> tmux still starts, without an error message.</td>
+</tr>
+<tr>
+<td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
+<td>The saves hold the command line of every pane. Only the user can read them, and setup says what they hold and where they are.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>The names of the terminal program&#x27;s own tabs (WezTerm). They belong to the computer-config repository.</li>
+<li>Renaming tmux sessions that exist.</li>
+<li>What the panes showed before the restart: only their folders and Claude sessions come back.</li>
+<li>The window that lists the waiting sessions, and its count in the status bar: walter-worker-swarm PRD-V to PRD-X.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> tmux 3.2 or later, the first with <code>display-popup</code> (<a href="https://raw.githubusercontent.com/tmux/tmux/master/CHANGES">tmux CHANGES</a>, &quot;CHANGES FROM 3.1c TO 3.2&quot;).</li>
+<li><strong>Preferences:</strong> the owner&#x27;s present look, Benjamin Blue.</li>
+<li><strong>Time:</strong> not apply.</li>
+<li><strong>Resources:</strong> a Mac or a macOS runner, to test there.</li>
+<li><strong>Tools:</strong> the plugins <a href="https://github.com/tmux-plugins/tmux-resurrect">tmux-resurrect</a> and <a href="https://github.com/tmux-plugins/tmux-continuum">tmux-continuum</a>, both MIT; the program <a href="https://crates.io/crates/claude-tmux">claude-tmux</a>, AGPL-3.0-only.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-I">PRD-I</a>: who can read the saves</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="../decision-history/tmux-decision-history.html"><span class="label">Next</span>tmux — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

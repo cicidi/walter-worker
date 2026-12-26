@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — PRD · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd.html" aria-current="page">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>prd</span> / <span>Web Dashboard — PRD</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/prd/web-dashboard-prd">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — PRD</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/prd/web-dashboard-prd.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--prd">Web Dashboard — PRD</h2>
+<h3 id="overview">Overview</h3>
+<p>This is a sub-feature of <a href="../../../prd/ui-prd.html">ui</a>. It was the feature <code>analytics-dashboard</code> until 2026-12-26 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>). The web dashboard is a local web page, started with <code>coworker analytics dashboard</code>, that shows what the <a href="../../../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a> recorded: sessions, the tools and files they used, skills, knowledge cards (entries that <code>coworker knowledge</code> derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the <a href="../../../../memory-platform/prd/memory-platform-prd.html">memory platform</a> that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.</p>
+<p>This document states what the dashboard must do. The <a href="../design/web-dashboard-design.html">design</a> states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
+<p>What concerns the whole site is here; what concerns one part of it is in a part of this document. Which one holds a requirement is in the <a href="../design/web-dashboard-design.html#dsgn-dw">design, DSGN-DW</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Part</th>
+<th>What the user gets</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="web-dashboard-prd-live-sessions.html">live sessions</a>, <a href="web-dashboard-prd-live-answers.html">answers</a></td>
+<td>The sessions that run now, their cards, and answers from the page</td>
+</tr>
+<tr>
+<td><a href="web-dashboard-prd-session-history.html">session history</a>, <a href="web-dashboard-prd-session-search.html">search</a></td>
+<td>Past sessions: one opened session, its summary, the command that resumes it, and the search</td>
+</tr>
+<tr>
+<td><a href="web-dashboard-prd-usage-graphs.html">usage and graphs</a></td>
+<td>How much was done, what was used, and the graphs of projects, skills and knowledge</td>
+</tr>
+</tbody></table></div>
+<p>The dashboard in the terminal, PRD-EB to PRD-EK, shows the same pages without a browser. It is a sub-feature of its own, <a href="../../terminal-dashboard/prd/terminal-dashboard-prd.html">terminal-dashboard</a>.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>Success metric</th>
+</tr></thead><tbody>
+<tr>
+<td>See recent work at a glance</td>
+<td>The summary page shows session totals, active sessions, recent sessions, top tools, and a 14-day activity chart</td>
+</tr>
+<tr>
+<td>Safe by default</td>
+<td>A fresh start listens only on the loopback address (<code>127.0.0.1</code>, reachable only from the same machine), and a write request from another site is refused</td>
+</tr>
+<tr>
+<td>One address</td>
+<td>Every page of the site can be reached from the home page by links, and has a link back</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<p>As a developer, I want a dashboard of my recent sessions, so that I can see which projects and tools take my time.</p>
+<p>As a developer reviewing skills the memory loop proposed, I want to approve or reject them from the page, so that I do not need the command line for it.</p>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
+<td><code>coworker analytics dashboard</code> starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database.</td>
+</tr>
+<tr>
+<td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
+<td>The page shows sessions, the tools, skills, and files they used, projects, rules, memory, the health of the data, insights, and the evolution of skills. The groups are those of <a class="id-ref" href="#PRD-CR">PRD-CR</a>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
+<td>Every page reads data through a documented HTTP interface; each read endpoint answers without a server error even when the database is empty or new.</td>
+</tr>
+<tr>
+<td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
+<td>Actions that change state are accepted only from the dashboard&#x27;s own page. These actions are approving or rejecting proposed skills, changing a skill&#x27;s status, switching a rule, writing a session&#x27;s summary, and accepting an offered method. Refreshing the memory snapshot is left to the command line (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>). The memory circuit breaker has no reset: it clears when its 24-hour window ends (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
+<td>Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero.</td>
+</tr>
+<tr>
+<td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
+<td>The summary refreshes itself while the page is open.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CA"><a id="prd-ca"></a><a class="id-ref" href="#PRD-CA">PRD-CA</a></strong></td>
+<td>The site has a home page with one entry for the specs and one for the dashboard. Every page has a link that leads back up.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CQ"><a id="prd-cq"></a><a class="id-ref" href="#PRD-CQ">PRD-CQ</a></strong></td>
+<td>The site keeps the colors of the owner&#x27;s theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CR"><a id="prd-cr"></a><a class="id-ref" href="#PRD-CR">PRD-CR</a></strong></td>
+<td>The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CT"><a id="prd-ct"></a><a class="id-ref" href="#PRD-CT">PRD-CT</a></strong></td>
+<td>Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FN"><a id="prd-fn"></a><a class="id-ref" href="#PRD-FN">PRD-FN</a></strong></td>
+<td>Wherever a total of tokens or cost comes from only some of the sessions, the page says from how many of how many.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FQ"><a id="prd-fq"></a><a class="id-ref" href="#PRD-FQ">PRD-FQ</a></strong></td>
+<td>Sessions that a script started are left out of the lists and of the figures under the filters. The page says how many there are and can list them.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FR"><a id="prd-fr"></a><a class="id-ref" href="#PRD-FR">PRD-FR</a></strong></td>
+<td>An address from before a change of the site&#x27;s paths leads to the new address.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FS"><a id="prd-fs"></a><a class="id-ref" href="#PRD-FS">PRD-FS</a></strong></td>
+<td>The home page of the specs is made anew from the projects on the disk at each opening. A project that is gone has no link there.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FT"><a id="prd-ft"></a><a class="id-ref" href="#PRD-FT">PRD-FT</a></strong></td>
+<td>Without a password, the server answers only requests made to the machine&#x27;s own names, so no other website can read the data.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FU"><a id="prd-fu"></a><a class="id-ref" href="#PRD-FU">PRD-FU</a></strong></td>
+<td>Spec pages and the files in them are kept apart from the dashboard: a script in them cannot read its data with the user&#x27;s login.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FV"><a id="prd-fv"></a><a class="id-ref" href="#PRD-FV">PRD-FV</a></strong></td>
+<td>On every page of the dashboard, recorded text, names and file contents are shown as text and never run. Spec pages are apart (<a class="id-ref" href="#PRD-FU">PRD-FU</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-FW"><a id="prd-fw"></a><a class="id-ref" href="#PRD-FW">PRD-FW</a></strong></td>
+<td>When the data of a page, of the Live page or of a search fails to load, the page says why and offers a button to try again. The Live page keeps its last states and says that they are old; it never takes missing data for &quot;no session runs&quot;.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FX"><a id="prd-fx"></a><a class="id-ref" href="#PRD-FX">PRD-FX</a></strong></td>
+<td>When a proposed skill is approved but fails the safety check, the page shows the reason.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FY"><a id="prd-fy"></a><a class="id-ref" href="#PRD-FY">PRD-FY</a></strong></td>
+<td>The Data health page counts only the user&#x27;s own sessions and shows the last 30 days beside all time.</td>
+</tr>
+<tr>
+<td><strong id="PRD-GA"><a id="prd-ga"></a><a class="id-ref" href="#PRD-GA">PRD-GA</a></strong></td>
+<td>Every total counts all sessions, also those a script ran. A filter &quot;Only mine&quot; leaves those out, and it holds for all pages with filters (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-GB"><a id="prd-gb"></a><a class="id-ref" href="#PRD-GB">PRD-GB</a></strong></td>
+<td>The switches of walter-worker stand on one page: those of features that cost money, send content out, or interrupt the user, and every switch that exists already.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>Recording and importing sessions is the <a href="../../../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>. The memory graph itself and the skill proposal loop belong to the <a href="../../../../memory-platform/prd/memory-platform-prd.html">memory platform</a>. A login with several users is not provided; there is one password (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>).</p>
+<h3 id="resources-needed">Resources Needed</h3>
+<p>Python with FastAPI and uvicorn; a browser. Tests are pytest suites under <code>tests/python/</code> and <code>tests/analytics/</code>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-11-04</td>
+<td>Draft (never committed)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-11-24</td>
+<td>Rewritten from the code at <code>a0f4ce0</code>; the false Flask, read-only, waterfall, replay, and heatmap claims removed (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-A">ARD-A</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-11-24</td>
+<td>Review fixes: the Overview states requirements, not current behavior; terms explained; memory platform linked; <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-G">PRD-G</a> added for viewing one session (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-E">ARD-E</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-12</td>
+<td>Sessions page additions: <a class="id-ref" href="web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a> to <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-M">PRD-M</a>, one goal, and one user story (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-G">ARD-G</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-13</td>
+<td>Linked the part on live sessions</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-13</td>
+<td><a class="id-ref" href="#PRD-B">PRD-B</a> names the pages of today; the login is in scope (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#PRD-D">PRD-D</a>, <a class="id-ref" href="web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a>, <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-I">PRD-I</a>, and <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-M">PRD-M</a> follow the owner&#x27;s answers (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-15</td>
+<td>The live sessions part holds <a class="id-ref" href="web-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a> to <a class="id-ref" href="web-dashboard-prd-live-sessions.html#PRD-DC">PRD-DC</a></td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-16</td>
+<td>The live answers part is linked</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-K">PRD-K</a>: OpenCode sessions too</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-25</td>
+<td>The session search part is linked</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-D">PRD-D</a>: the circuit breaker has no reset (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>)</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-25</td>
+<td>The part on usage by period and two graphs is linked</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="web-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a> is in the session search part</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td>Three sub-features (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>): <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-G">PRD-G</a>, <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-I">PRD-I</a>, <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-J">PRD-J</a>, <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-K">PRD-K</a> and <a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-M">PRD-M</a> moved to session-history, <a class="id-ref" href="web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a> and <a class="id-ref" href="web-dashboard-prd-live-sessions.html#PRD-L">PRD-L</a> to live-sessions; <a class="id-ref" href="#PRD-CA">PRD-CA</a>, <a class="id-ref" href="#PRD-CQ">PRD-CQ</a>, <a class="id-ref" href="#PRD-CR">PRD-CR</a> and <a class="id-ref" href="#PRD-CT">PRD-CT</a>, which concern the whole site, came from the part on live sessions</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>The part on the terminal is linked</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td>Moved from <code>docs/features/analytics-dashboard/</code>; the former sub-features are parts, and the terminal is a sub-feature of <code>ui</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-FN">PRD-FN</a>, <a class="id-ref" href="#PRD-FQ">PRD-FQ</a> to <a class="id-ref" href="#PRD-FY">PRD-FY</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-FN">PRD-FN</a> on every page; <a class="id-ref" href="#PRD-FW">PRD-FW</a>: the Live page and the search too; <a class="id-ref" href="#PRD-GA">PRD-GA</a> and <a class="id-ref" href="#PRD-GB">PRD-GB</a> added</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-prd-usage-graphs.html"><span class="label">Previous</span>Web Dashboard — PRD: usage and graphs</a><a class="next" href="../design/web-dashboard-design-live-answers.html"><span class="label">Next</span>Web Dashboard — Design: answer a waiting session from the page</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

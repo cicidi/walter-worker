@@ -42,6 +42,8 @@ HOOKS_MARK = "/.coworker/analytics/hooks/"
 #: A finished reply is stored within seconds; one still missing after this long will not come.
 MAX_LAG_HOURS = 2
 TEST_TIMEOUT = 600
+#: tmux saves once a minute; a session that is still in no save after this long is not being saved.
+MAX_UNSAVED_SECONDS = 600
 
 Result = tuple[bool, str] | None  # None: the check does not apply here
 
@@ -211,11 +213,71 @@ def check_claude_state(home: Path) -> Result:
     return True, f"~/.claude.json holds {len(doc)} keys"
 
 
+def _unsaved_sessions(home: Path) -> list[str]:
+    """Sessions open for more than ten minutes that the last save, itself older than that, does not hold.
+
+    A save that changes nothing is deleted by tmux-resurrect, so the age of the last one alone says
+    nothing. And tmux saves only while it draws a status bar: without a terminal attached none is due.
+    """
+    from . import tmux_block
+    before = time.time() - MAX_UNSAVED_SECONDS
+    clients = tmux_block._tmux("list-clients", "-F", "#{client_created}").stdout.split()
+    if not any(int(created) < before for created in clients):
+        return []
+    # The server's environment, because the plugin looks up the folder of the saves there, not in cron's.
+    environ = dict(line.partition("=")[::2] for line in
+                   tmux_block._tmux("show-environment", "-g").stdout.splitlines())
+    last = tmux_block.saves(home, environ) / "last"
+    saved = set()
+    if last.is_file():
+        if last.stat().st_mtime > before:
+            return []
+        saved = {line.split("\t")[1] for line in last.read_text(encoding="utf-8", errors="replace").splitlines()
+                 if line.startswith(("pane\t", "grouped_session\t"))}
+    listed = tmux_block._tmux("-u", "list-sessions", "-F", "#{session_created} #{session_name}").stdout
+    sessions = [line.split(" ", 1) for line in listed.splitlines()]
+    # A save can hold "_" for each letter that is not ASCII, so such a name cannot be compared.
+    return [name for created, name in sessions if int(created) < before and name.isascii() and name not in saved]
+
+
+def check_tmux(home: Path) -> Result:
+    """tmux, its two plugins and the block are there, and the running server saves its sessions."""
+    from . import setup_steps, tmux_block
+    if not tmux_block.setup_ran(home):
+        return None
+    wrong = []
+    version = setup_steps.tmux_version()
+    if not setup_steps.new_enough(version):
+        wrong.append(f"tmux {version} is older than {'.'.join(map(str, setup_steps.TMUX_NEEDED))}" if version
+                     else "tmux is missing")
+    wrong += [f"{name} is missing or at another commit" for name in setup_steps.missing_plugins(home)]
+    beyond = []     # what `coworker setup` does not put right
+    try:
+        conf = tmux_block.conf_file(home)
+        if not tmux_block.block_there(home):
+            wrong.append(f"walter-worker's block is not in {conf}")
+        if tmux_block.server_runs():
+            if "continuum_save.sh" not in tmux_block._tmux("show-options", "-gv", "status-right").stdout:
+                beyond.append("tmux saves nothing, because its status-right does not call continuum_save.sh. A status-right "
+                              f"below walter-worker's block in {conf} replaces the one that saves: take such a line out, "
+                              f"then run: tmux source-file {conf}")
+            elif unsaved := _unsaved_sessions(home):
+                beyond.append(f"not in the last save of tmux: {', '.join(unsaved)}")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        beyond.append(str(e))
+    if wrong:
+        wrong[-1] += ". To put it right: coworker setup"
+    if wrong or beyond:
+        return False, "; ".join(wrong + beyond)
+    return True, f"tmux {version}, its plugins and the block are in place"
+
+
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
     "session data": check_session_data,
     "claude state": check_claude_state,
+    "tmux": check_tmux,
 }
 
 

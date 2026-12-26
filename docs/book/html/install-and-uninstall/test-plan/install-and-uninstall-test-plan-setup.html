@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Test Plan: setup of the terminal · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-setup.html" aria-current="page">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>test-plan</span> / <span>Install and Uninstall — Test Plan: setup of the terminal</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/test-plan/install-and-uninstall-test-plan-setup">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Test Plan: setup of the terminal</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-setup.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--test-plan-setup-of-the-terminal">Install and Uninstall — Test Plan: setup of the terminal</h2>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. Cases go on from <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a>.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Test</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a></td>
+<td>tmux missing, too old, or in place; the right command for brew, apt, dnf and pacman; <code>sudo</code> only after a yes of its own; with <code>--yes</code> or without a terminal it is printed and not run; an install that brings an old version is reported</td>
+<td><a href="../../../../../tests/python/test_setup.py"><code>tests/python/test_setup.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AR">PRD-AR</a></td>
+<td>A plugin is fetched at its commit; another commit or a failed download leaves the old one in place; a second run fetches nothing</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a></td>
+<td><code>--dry-run</code> and a no change nothing; without <code>cargo</code> setup still succeeds</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AR">PRD-AR</a></td>
+<td>The block goes to the top of an existing file, into a new one, into the target of a link, and into <code>~/.config/tmux/tmux.conf</code> when only that is there; the text of the user stays byte for byte; a second run changes nothing; <code>coworker restore setup</code> brings the old file back; the saves are for the user only; a running server keeps the user&#x27;s own values</td>
+<td><a href="../../../../../tests/python/test_tmux_block.py"><code>tests/python/test_tmux_block.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a></td>
+<td>The lines the shipped file replaces are found in the owner&#x27;s file of 2026-12-26 (a copy without paths of a person is the fixture), its <code>status-right</code> and <code>@continuum-restore on</code> among them, and only on a yes are they taken out; lines of the user&#x27;s own stay</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a></td>
+<td><code>--remove</code> gives back the file as it was before setup, byte for byte, also when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AU">PRD-AU</a></td>
+<td>The check fails without a plugin, without the block and without the call in <code>status-right</code>; it is skipped where setup never ran</td>
+<td><a href="../../../../../tests/python/test_cli_check.py"><code>tests/python/test_cli_check.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a></td>
+<td>A fresh session without tmux shows the line once a day; a changed shipped file is copied again; purge stops while the block is there</td>
+<td><a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>, <a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p>In the order of the table.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case passes.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>After the spec review: cases for what is kept and put back</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-test-plan-settings.html"><span class="label">Previous</span>Install and Uninstall — Test Plan: settings and switches</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

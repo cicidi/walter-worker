@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmux — Implementation Plan · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/tmux-prd.html"><span class="tree-ord">1</span>tmux — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/tmux-decision-history.html"><span class="tree-ord">2</span>tmux — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/tmux-design.html"><span class="tree-ord">3</span>tmux — Design</a></li><li class="tree-leaf"><a class="tree-link" href="tmux-impl-plan.html" aria-current="page"><span class="tree-ord">4</span>tmux — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/tmux-test-plan.html"><span class="tree-ord">5</span>tmux — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>tmux</span> / <span>impl-plan</span> / <span>tmux — Implementation Plan</span></nav>
+    <article class="doc" data-doc="tmux/impl-plan/tmux-impl-plan">
+      <header class="doc-head">
+        <p class="eyebrow">tmux</p>
+        <h1>tmux — Implementation Plan</h1>
+        <p class="source">Canonical: docs/features/tmux/impl-plan/tmux-impl-plan.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="tmux--implementation-plan">tmux — Implementation Plan</h2>
+<p>Builds the <a href="../design/tmux-design.html">design</a>. The tasks that put it onto a machine are <a href="../../install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-04-setup.html">install-and-uninstall IMPL-AB to IMPL-AE</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>No test and no command of this plan touches the tmux server of the person who runs it: tests set <code>TMUX_TMPDIR</code> and <code>HOME</code> to folders of their own, unset <code>TMUX</code>, and use the server name <code>default</code> there; <code>-L</code> only for the cases with a server of another name.</li>
+<li>Shell code runs with the <code>bash</code> 3.2 of macOS and uses no option that only GNU tools have.</li>
+<li>New code goes under <code>src/coworker/</code> with tests under <code>tests/</code>, and passes <code>ruff</code>, <code>shellcheck</code> and <code>pytest</code>.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<ul>
+<li>Every case of the <a href="../test-plan/tmux-test-plan.html">test plan</a> passes.</li>
+<li>The owner&#x27;s machine runs on the shipped configuration and looks as before.</li>
+</ul>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> share no file and can be done side by side. <a class="id-ref" href="#IMPL-C">IMPL-C</a> needs the names of <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-D">IMPL-D</a> needs all, and setup.</p>
+<a id="impl-a--the-shipped-configuration-and-the-restore-script"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — The shipped configuration and the restore script</h3>
+<p>Status: done 2026-12-26 (commits <code>b26e11bb</code> to <code>6b1c9a97</code>)</p>
+<p><a href="../../../../../src/coworker/tmux/tmux.conf"><code>src/coworker/tmux/tmux.conf</code></a> and <code>restore_on_start.sh</code>, and both in the package data of <code>pyproject.toml</code> (<a class="id-ref" href="../design/tmux-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-E">DSGN-E</a>).</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-A">TST-A</a> to <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-E">TST-E</a> pass.</p>
+<a id="impl-b--coworker-tmux-open"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — <code>coworker tmux open</code></h3>
+<p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
+<p><a href="../../../../../src/coworker/cli_tmux.py"><code>src/coworker/cli_tmux.py</code></a> with the command <code>open</code>, and the rule for the name in one function (<a class="id-ref" href="../design/tmux-design.html#DSGN-C">DSGN-C</a>).</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-F">TST-F</a> passes.</p>
+<a id="impl-c--noting-and-resuming-claude-code-sessions"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Noting and resuming Claude Code sessions</h3>
+<p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
+<p><code>coworker tmux note</code> and <code>coworker tmux resume</code> in <a href="../../../../../src/coworker/tmux_sessions.py"><code>src/coworker/tmux_sessions.py</code></a>, and the two hooks of tmux-resurrect in the shipped configuration (<a class="id-ref" href="../design/tmux-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-G">DSGN-G</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-G">TST-G</a> and <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-H">TST-H</a> pass.</p>
+<a id="impl-d--the-owners-machine-changes-over"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — The owner&#x27;s machine changes over</h3>
+<p>Status: todo</p>
+<p>Run <code>coworker setup</code> there: the block goes into <code>~/.tmux.conf</code>, the lines that the shipped file replaces come out, after a backup. The running server reads the user&#x27;s whole file and no session is closed.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, and install-and-uninstall IMPL-AC</p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-J">TST-J</a> passes. <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-K">TST-K</a> waits for the next restart of the machine.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>How the tests get a server of their own</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../design/tmux-design.html"><span class="label">Previous</span>tmux — Design</a><a class="next" href="../test-plan/tmux-test-plan.html"><span class="label">Next</span>tmux — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

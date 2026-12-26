@@ -38,10 +38,12 @@ from .cli_options import register_options
 from .cli_self_install import register_self_install
 from .cli_tracker import register_tracker
 from .cli_service import register_service
+from .cli_setup import register_setup
 from .cli_llm_queue import register_llm_queue
 from .cli_purge import register_purge
 from .cli_migrate import register_migrate
 from .cli_search import register_search
+from .cli_tmux import register_tmux
 from .cli_tui import register_tui
 
 console = Console()
@@ -613,11 +615,11 @@ def status():
     if config.created:
         itable.add_row("Created", config.created)
     if config.goal:
-        itable.add_row("Goal", config.goal[:120])
+        itable.add_row("Goal", escape(config.goal[:120]))
     elif config.description:
-        itable.add_row("Description", config.description[:120])
+        itable.add_row("Description", escape(config.description[:120]))
     if config.approach:
-        itable.add_row("Approach", config.approach[:120])
+        itable.add_row("Approach", escape(config.approach[:120]))
     console.print(itable)
 
     # Work artifacts
@@ -694,7 +696,7 @@ def status():
                 if kw:
                     all_kw.add(kw)
         if all_kw:
-            console.print(f"  [dim]Recent topics:[/dim] {', '.join(sorted(all_kw)[:20])}")
+            console.print(f"  [dim]Recent topics:[/dim] {escape(', '.join(sorted(all_kw)[:20]))}")
 
     # Remaining work
     remaining = progress.get("remaining", [])
@@ -704,7 +706,7 @@ def status():
         rtable.add_column("#", style="dim")
         rtable.add_column("Item")
         for i, item in enumerate(remaining, 1):
-            rtable.add_row(str(i), item)
+            rtable.add_row(str(i), escape(item))
         console.print(rtable)
     elif progress["commits"] > 0 or progress["sessions"] > 0:
         console.print("\n[dim]No remaining work items defined. Use /feature edit to add.[/dim]")
@@ -1705,8 +1707,10 @@ register_lead(main)
 register_self_install(main)
 register_tracker(main)
 register_service(main)
+register_setup(main)
 register_llm_queue(main)
 register_purge(main)
 register_migrate(main)
 register_search(main)
+register_tmux(main)
 register_tui(main)

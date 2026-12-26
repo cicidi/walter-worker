@@ -50,13 +50,14 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-K** | `state-update` appends a progress note to the managed project's state file, and does nothing outside a managed project. |
 | **PRD-L** | A catalog entry also says who owns a project, who is on call, its Slack channels and where it runs. `project edit` records them. |
 | **PRD-M** | `skill import` brings the skills of a folder on this machine into Claude Code, called as `/coworker:<skill>`. It looks for a checkout of skill-factory, the older harness, and otherwise takes a folder the user names. It only reads that folder, sends nothing, and does not overwrite a skill the user has edited since. |
-| **PRD-N** | walter-worker ships a status line, the text Claude Code shows under the prompt. It looks the same on Linux and on a Mac. The user switches it on and off, and a status line of the user's own is not replaced unless the user says so. It is off until the user switches it on, and the README says how. It names the version of walter-worker that is installed (ARD-O). |
+| **PRD-N** | Moved on 2026-12-26: the status line is [claude-status-bar](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md) PRD-A to PRD-G. |
 | **PRD-Z** | A deploy fact that looks like a key or a password is refused and not written into the catalog. |
-| **PRD-AA** | Owners, on-call names or deploy facts written by hand in another form do not stop the rest of the catalog from being read. |
+| **PRD-AA** | A project written wrongly in the catalog costs only itself: the others are read, and the user is told which project and field are wrong. The wrong entry stays in the file. When the file is no YAML, the message names the line. |
 | **PRD-AB** | `project add` and `project edit` store the full path of a project, also when the user types `.` or `~`. |
 | **PRD-AC** | A new backup never replaces an older one, also when two are made in the same second. |
 | **PRD-AD** | `restore` by label takes only a label that is exactly the same, and the newest backup with it. |
 | **PRD-AE** | With an active feature, `status` counts the stored sessions of that feature in the repository and in its worktrees under `<repo>-worktrees`. |
+| **PRD-AG** | The name of a skill holds lower-case letters, digits and dashes only; no name writes a file outside its folder. |
 
 PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
 
@@ -80,5 +81,7 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.6 | 2026-12-25 | Part on the settings file added: PRD-O to PRD-Q, moved from install-and-uninstall |
 | 0.7 | 2026-12-25 | Part on the shipped skills added: PRD-R to PRD-Y |
 | 0.8 | 2026-12-25 | PRD-B, PRD-G, PRD-I: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); Python 3.11 |
-| 0.9 | 2026-12-26 | PRD-N: off by default, and the installed version |
-| 0.10 | 2026-12-26 | PRD-Z to PRD-AE added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); PRD-B: what exists is kept (design QUES-B) |
+| 0.9 | 2026-12-26 | PRD-N moved to claude-status-bar (ui ARD-A) |
+| 0.10 | 2026-12-26 | PRD-N: off by default, and the installed version |
+| 0.11 | 2026-12-26 | PRD-Z to PRD-AE added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); PRD-B: what exists is kept (design QUES-B) |
+| 0.12 | 2026-12-26 | PRD-AA: every field; PRD-AG added |

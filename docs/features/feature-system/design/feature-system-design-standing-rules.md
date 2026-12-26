@@ -54,7 +54,7 @@ Activation reads the rules file after it has removed the previous feature's bloc
 
 ### DSGN-N The Rules page and the switch
 
-This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../analytics-dashboard/design/analytics-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/coworker/dashboard/app.py` and `src/coworker/dashboard/static/app/pages-rules.js`.
+This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../ui/features/web-dashboard/design/web-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/coworker/dashboard/app.py` and `src/coworker/dashboard/static/app/pages-rules.js`.
 
 `GET /api/v2/rules` answers with the file's path, the number of rules, the number enabled, and every rule with its six fields in the order of the file.
 
@@ -63,6 +63,8 @@ This implements PRD-X and PRD-Y. The addresses, the header that every write requ
 Saving writes the whole file anew: a fixed comment of five lines, then every rule with all six fields. The user's comments and other keys are lost, and no backup is taken (QUES-M). The save goes through a temporary file and a rename, so a reader never sees half a file. Switching a rule to the value it already has also saves the file and writes the folders.
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
+
+**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A folder whose block has a start marker and no end marker is skipped, and the command names it. The text of a rule is inserted as it stands.
 
 ### DSGN-O The folders that take the rules
 
@@ -111,3 +113,4 @@ Switching a rule back writes the same folders again. Switching every rule off ta
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Written from the code at `07fe388`, starting from the draft in walter-worker PR #141 |
+| 0.2 | 2026-12-26 | DSGN-N: nothing is lost when the rules are written (PRD-AX) |

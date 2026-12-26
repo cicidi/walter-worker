@@ -18,7 +18,7 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-A** | PRD-A | Install, update, and uninstall behave as specified | [install-and-uninstall test plan](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan.md) |
 | **TST-B** | PRD-B | Configuration commands and sync behave as specified | [core-cli test plan](../../core-cli/test-plan/core-cli-test-plan.md) |
 | **TST-C** | PRD-C | Feature commands and activation behave as specified | [feature-system test plan](../../feature-system/test-plan/feature-system-test-plan.md) |
-| **TST-D** | PRD-D | Session capture, import, and the dashboard behave as specified | [analytics-listener test plan](../../analytics-listener/test-plan/analytics-listener-test-plan.md), [analytics-dashboard test plan](../../analytics-dashboard/test-plan/analytics-dashboard-test-plan.md) |
+| **TST-D** | PRD-D | Session capture, import, and the dashboard behave as specified | [analytics-listener test plan](../../analytics-listener/test-plan/analytics-listener-test-plan.md), [analytics-dashboard test plan](../../ui/features/web-dashboard/test-plan/web-dashboard-test-plan.md) |
 | **TST-E** | PRD-E | Memory capture, merge, curation, and snapshots behave as specified | [memory-platform test plan](../../memory-platform/test-plan/memory-platform-test-plan.md) |
 | **TST-F** | PRD-F | The review loop and `find-issues` behave as specified | [autoworker test plan](../../autoworker/test-plan/autoworker-test-plan.md) |
 | **TST-G** | PRD-G | No hook stops a session through its own failure | The hook cases in the analytics-listener and memory-platform test plans |
@@ -30,6 +30,8 @@ This case belongs to no area:
 | ID | Covers | Case | Where | Result |
 |---|---|---|---|---|
 | **TST-V** | PRD-X | `ww` and `coworker` start the same program | by hand: `ww --help` and `coworker --help` | pass 2026-12-26 |
+| **TST-X** | PRD-J | With keys in the environment a plain run sees none and leaves out the tests marked `real`; the seed script leaves the default database as it was | `tests/python`, new | not run |
+| **TST-Y** | PRD-J | After the whole suite an empty home folder is still empty; the hook names the skill whose text changed without a new version, reads the staged file, and lets a deleted skill pass | `tests/python`, new | not run |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -67,3 +69,5 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | 0.4 | 2026-12-26 | The older test plan is deleted (ARD-L) |
 | 0.5 | 2026-12-26 | The areas are features at the top level (ARD-M) |
 | 0.6 | 2026-12-26 | Traceability of PRD-X; TST-V added |
+| 0.7 | 2026-12-26 | TST-X added |
+| 0.8 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |

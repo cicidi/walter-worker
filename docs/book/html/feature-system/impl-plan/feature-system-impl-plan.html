@@ -39,70 +39,82 @@
 <p>The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> are blocking; both are about the standing rules (part 02).</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because every command reads and writes records through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on all of them. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> each depend on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="#IMPL-I">IMPL-I</a>, the only task not built, depends on <a class="id-ref" href="#IMPL-H">IMPL-H</a>. <a class="id-ref" href="#IMPL-J">IMPL-J</a> depends on <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
-<h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Records and names</h3>
+<a id="impl-a--records-and-names"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Records and names</h3>
 <p>Store records as YAML under <code>~/.coworker/features/</code>, enforce the name rule on every access, and keep unknown keys (<a class="id-ref" href="../design/feature-system-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/feature-system-design.html#DSGN-B">DSGN-B</a>). Depends on nothing. Blocks <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Verify: <code>tests/python/test_features_manager.py::test_create_invalid_name</code> and <a href="../../../../../tests/python/test_config.py"><code>tests/python/test_config.py</code></a> <code>test_load_save_preserves_unknown_keys</code> pass.</p>
-<h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Block injection</h3>
+<a id="impl-b--block-injection"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Block injection</h3>
 <p>Build the delimited block, remove every existing feature block, and place the new one at the placeholder or the end of <code>CLAUDE.local.md</code> (<a class="id-ref" href="../design/feature-system-design.html#DSGN-D">DSGN-D</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-O">IMPL-O</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_local_claude_md.py"><code>tests/python/test_local_claude_md.py</code></a> <code>test_inject_feature_replaces_previous</code> and <code>test_remove_feature_only_removes_specified</code> pass.</p>
-<h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Commands</h3>
+<a id="impl-c--commands"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Commands</h3>
 <p>The nine subcommands with their options and exit statuses (<a class="id-ref" href="../design/feature-system-design.html#DSGN-C">DSGN-C</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks <a class="id-ref" href="#IMPL-E">IMPL-E</a> and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_features_manager.py"><code>tests/python/test_features_manager.py</code></a> <code>test_create_duplicate</code> and <code>test_activate_deactivates_previous_first</code> pass, and the <code>TestFeature*</code> classes in <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> pass. Those classes include the two removal classes named under <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
-<h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Removal across projects</h3>
+<a id="impl-d--removal-across-projects"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Removal across projects</h3>
 <p>Deactivate in the current project, delete the record, and clear the block from other catalog projects after backing each file up (<a class="id-ref" href="../design/feature-system-design.html#DSGN-E">DSGN-E</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
 <p>Verify: <code>tests/python/test_features_manager.py::test_remove_deactivates_if_active</code> passes, and <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestFeatureRemoveSweepsOtherProjects</code> and <code>TestFeatureRemoveReportsKeptDocs</code> pass. The backup taken before the sweep has no test yet (<a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-K">TST-K</a> in the test plan).</p>
-<h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Old &quot;initiative&quot; name</h3>
+<a id="impl-e--old-initiative-name"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Old &quot;initiative&quot; name</h3>
 <p>Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden <code>initiative</code> command group (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>). <code>coworker upgrade</code> migrates old markers in the known files (<a href="../../../../../src/coworker/marker_migration.py"><code>src/coworker/marker_migration.py</code></a>). All of it is removed after 0.2.0 (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-F">ARD-F</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks nothing.</p>
 <p>Verify: <a href="../../../../../tests/python/test_local_claude_md.py"><code>tests/python/test_local_claude_md.py</code></a> <code>test_legacy_placeholder_is_read_and_upgraded</code>, <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_alias_mirrors_every_feature_subcommand</code>, and <a href="../../../../../tests/python/test_marker_migration.py"><code>tests/python/test_marker_migration.py</code></a> pass.</p>
-<h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — The feature gate and the handoff</h3>
+<a id="impl-f--the-feature-gate-and-the-handoff"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — The feature gate and the handoff</h3>
 <p>Status: done 2026-12-14 (branch feat/feature-context-handoff)</p>
 <p>The gate, the handoff commands, the hooks that call them, and the filter for keys (<a class="id-ref" href="../design/feature-system-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../design/feature-system-design.html#DSGN-H">DSGN-H</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_feature_gate.py"><code>tests/python/test_feature_gate.py</code></a>, <a href="../../../../../tests/python/test_handoff.py"><code>tests/python/test_handoff.py</code></a>, <a href="../../../../../tests/python/test_feature_worktree.py"><code>tests/python/test_feature_worktree.py</code></a> and <code>bats tests/hooks/</code> pass.</p>
-<h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The fixed facts</h3>
+<a id="impl-g--the-fixed-facts"></a><h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The fixed facts</h3>
 <p>Status: done 2026-12-14 (branch feat/session-start-facts)</p>
 <p><code>facts.py</code>, the two record fields, the hook and the name for notes (<a class="id-ref" href="../design/feature-system-design.html#DSGN-I">DSGN-I</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-J">IMPL-J</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_facts.py"><code>tests/python/test_facts.py</code></a> and <code>bats tests/hooks/on-session-start.bats</code> pass.</p>
-<h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Readers of the own marker</h3>
+<a id="impl-h--readers-of-the-own-marker"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Readers of the own marker</h3>
 <p>Status: done 2026-12-25 (walter-worker PR #145)</p>
 <p>Every reader of the feature block also knows <code>WW-FEATURE</code>, and its block counts before a <code>FEATURE</code> block in the same file (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-I">ARD-I</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> passes.</p>
-<h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Writers of the own marker</h3>
+<a id="impl-i--writers-of-the-own-marker"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Writers of the own marker</h3>
 <p>Status: done 2026-12-25 (commits <code>772b102</code>, <code>05b378d</code>); taken back by <a class="id-ref" href="#IMPL-N">IMPL-N</a></p>
 <p><code>coworker feature activate</code> writes <code>WW-FEATURE</code>. An older block that is walter-worker&#x27;s is replaced at the next activation in that checkout; until then it is read as before (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-J">ARD-J</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-N">IMPL-N</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> passes.</p>
-<h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The context of each project in scope</h3>
+<a id="impl-j--the-context-of-each-project-in-scope"></a><h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The context of each project in scope</h3>
 <p>Status: done 2026-12-25 (commits <code>0033511</code>, <code>c4e6f85</code>)</p>
 <p>One <code>Context of</code> line per project in the fixed facts, and the step of the feature skill that reads them (<a class="id-ref" href="../design/feature-system-design.html#DSGN-I">DSGN-I</a>). The catalog fields it reads are built by <a class="id-ref" href="#IMPL-J">IMPL-J</a> of the core CLI. <code>feature start</code> adds a folder under its catalog name, so that its line is found.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-V">TST-V</a> passes.</p>
-<h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> Switches of the edit gate</h3>
+<a id="impl-k-switches-of-the-edit-gate"></a><h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> Switches of the edit gate</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>9814763</code>；后续修正提交 <code>aa83cd1</code>）</p>
 <p><a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a> reads <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code> and <code>hooks.sdd_scope</code> from the settings file. A catalog project&#x27;s own file is asked before the user&#x27;s, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not asked. The folders of the skip list need no feature whenever the gate is on, also when a settings file says <code>hooks.feature_gate: true</code>; until commit <code>aa83cd1</code> such a line made the gate pass over the list (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-W">TST-W</a> passes.</p>
-<h3 id="IMPL-L"><a id="impl-l"></a><a class="id-ref" href="#IMPL-L">IMPL-L</a> Skill order rules</h3>
+<a id="impl-l-skill-order-rules"></a><h3 id="IMPL-L"><a id="impl-l"></a><a class="id-ref" href="#IMPL-L">IMPL-L</a> Skill order rules</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>1f98d60</code>）</p>
 <p><a href="../../../../../src/coworker/analytics/hooks/skill_gate.py"><code>src/coworker/analytics/hooks/skill_gate.py</code></a> reads the skill-order file, the file that <code>skills.rules_file</code> names. For a skill, the file lists the skills that must have run earlier in the same session. The gate refuses the call until they have, and the refusal names the missing skills. A skill has run when it was called and not refused, or when the user typed it. Only a call that the model makes is checked; a skill the user types always runs. With no skill-order file, or one that cannot be read, nothing is refused (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-Y">TST-Y</a> passes.</p>
-<h3 id="IMPL-M"><a id="impl-m"></a><a class="id-ref" href="#IMPL-M">IMPL-M</a> Skills kept on in every session</h3>
+<a id="impl-m-skills-kept-on-in-every-session"></a><h3 id="IMPL-M"><a id="impl-m"></a><a class="id-ref" href="#IMPL-M">IMPL-M</a> Skills kept on in every session</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>be93d4c</code> 和 <code>cc289af</code>）</p>
 <p><a href="../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a> reads <code>skills.auto_apply</code> and tells the model, at every session start, to load each skill of the list. In a catalog project that has a list of its own, that list is used in place of the user&#x27;s; the two are not joined. Outside the catalog the user&#x27;s list is the only thing the model is told. The hook also reads <code>memory.feature_notes</code> from the settings file, a catalog project&#x27;s own file first (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-X">TST-X</a> passes.</p>
-<h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> <code>FEATURE</code> written again</h3>
+<a id="impl-n-feature-written-again"></a><h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> <code>FEATURE</code> written again</h3>
 <p>Status: done 2026-12-25 (commit <code>b434f87</code>)</p>
 <p><code>coworker feature activate</code> and the migration in <code>coworker upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>coworker purge</code> no longer ask whose a <code>FEATURE</code> block is. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> pass.</p>
 <p><a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-P">IMPL-P</a> are in <a href="feature-system-impl-plan-02-standing-rules.html">part 02, the standing rules</a>. <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-Q">IMPL-Q</a> and <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-R">IMPL-R</a> are in <a href="feature-system-impl-plan-03-pr-mode.html">part 03, the PR mode</a>.</p>
+<a id="impl-s--writing-the-rules-loses-nothing"></a><h3 id="IMPL-S"><a id="impl-s"></a><a class="id-ref" href="#IMPL-S">IMPL-S</a> — Writing the rules loses nothing</h3>
+<p><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>: comments and other keys, a missing end marker, a backslash.</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-U">IMPL-U</a>.</p>
+<p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BE">TST-BE</a> passes.</p>
+<p>Status: todo</p>
+<a id="impl-u--a-wrong-rules-file-stops-nothing-halfway"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — A wrong rules file stops nothing halfway</h3>
+<p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the page and the comment in the file say what happens.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-S">IMPL-S</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>, the page Rules</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BG">TST-BG</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -157,7 +169,7 @@
 <tr>
 <td>0.10</td>
 <td>2026-12-25</td>
-<td><a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-M">IMPL-M</a> moved here from install-and-uninstall (IMPL-S to IMPL-U)</td>
+<td><a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-M">IMPL-M</a> moved here from install-and-uninstall (<a class="id-ref" href="#IMPL-S">IMPL-S</a> to <a class="id-ref" href="#IMPL-U">IMPL-U</a>)</td>
 </tr>
 <tr>
 <td>0.11</td>
@@ -173,6 +185,16 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-Q">IMPL-Q</a> and <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-R">IMPL-R</a> (done): the PR mode, in part 03</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-S">IMPL-S</a> added</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-U">IMPL-U</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

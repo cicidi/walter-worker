@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — PRD: answer a waiting session from the page · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-prd-live-answers.html" aria-current="page"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>prd</span> / <span>Web Dashboard — PRD: answer a waiting session from the page</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/prd/web-dashboard-prd-live-answers">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — PRD: answer a waiting session from the page</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/prd/web-dashboard-prd-live-answers.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--prd-answer-a-waiting-session-from-the-page">Web Dashboard — PRD: answer a waiting session from the page</h2>
+<p>This is a part of the <a href="web-dashboard-prd-live-sessions.html">live sessions PRD</a>. It holds what the owner asked for on 2026-12-16: a card of the Live page that waits for the owner says what it waits for, offers the answers with the recommended one marked, and sends the answer the owner picks or types to the session. Tracker ticket cicidi/agent-job-tracker#76.</p>
+<p>The behavior is in the <a href="../design/web-dashboard-design-live-answers.html">design part</a>, and the decisions are in the <a href="../decision-history/web-dashboard-decision-history-04-live-answers.html">decision history part</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>A card of the Live page says &quot;waiting for you&quot; when a Claude Code session waits on the owner. Until now the page showed the question, and the owner had to find the session&#x27;s tmux window and answer there (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CB">ARD-CB</a>). With many sessions open, that walk is most of the work of answering. The owner now wants to read the question on the card, see the answers and which one Claude recommends, and answer with one click or a line of text; the answer reaches the session as if it had been typed in its terminal.</p>
+<p>A session waits in four ways. A <strong>choice dialog</strong> is a list of numbered answers that Claude Code draws when Claude asks a question with its question tool. A <strong>permission prompt</strong> is the same kind of list that Claude Code draws when a tool needs the owner&#x27;s leave to run. A <strong>text question</strong> is a reply of Claude that ends with a question, sometimes with lettered or numbered answers in its text. And a session that waits at its prompt takes <strong>free text</strong>.</p>
+<p>Typing into a session is the most powerful thing the dashboard can do, and the dashboard can be reached from other machines with a password. So an answer is taken only from a browser on the machine the sessions run on.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>Success metric</th>
+</tr></thead><tbody>
+<tr>
+<td>Answer without finding the terminal</td>
+<td>For each of the four ways of waiting, a session in tmux is answered from its card, and the session goes on as if the answer had been typed in its terminal</td>
+</tr>
+<tr>
+<td>Know the recommended answer</td>
+<td>When Claude marks an answer as recommended, the card marks the same answer</td>
+</tr>
+<tr>
+<td>Never answer the wrong question</td>
+<td>An answer sent after the session has moved on to another question is refused, and nothing reaches the session</td>
+</tr>
+<tr>
+<td>Only from this machine</td>
+<td>From any other machine the card shows the question and the answers, and no request can send an answer</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, when a card waits for me, I read what it asks and the answers it offers, so that I can decide without opening its terminal.</li>
+<li>As the owner, I click the answer I want, or the recommended one, so that the session goes on at once.</li>
+<li>As the owner, I type a short answer when none of the offered ones fits, so that I can say what I want instead.</li>
+<li>As the owner, when I look at the board from my phone, I still see what every session waits for, and I know I must answer on my computer.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-DD"><a id="prd-dd"></a><a class="id-ref" href="#PRD-DD">PRD-DD</a></strong></td>
+<td>A waiting card shows what the session waits for: the question of a choice dialog or of a text question, or the tool and the purpose of a permission prompt, on this machine with the command it asks to run (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-DE"><a id="prd-de"></a><a class="id-ref" href="#PRD-DE">PRD-DE</a></strong></td>
+<td>The card lists the answers the session offers, in its order, and marks the one Claude marked as recommended.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DF"><a id="prd-df"></a><a class="id-ref" href="#PRD-DF">PRD-DF</a></strong></td>
+<td>A click on an answer gives that answer in the session; a waiting card also takes a line of free text as the answer.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DG"><a id="prd-dg"></a><a class="id-ref" href="#PRD-DG">PRD-DG</a></strong></td>
+<td>An answer is taken only from a browser on the machine the sessions run on. Elsewhere the card shows the question and the answers without a way to send, and without the command of a permission prompt (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-DH"><a id="prd-dh"></a><a class="id-ref" href="#PRD-DH">PRD-DH</a></strong></td>
+<td>An answer is sent only while the session still waits on the question the owner saw; otherwise it is refused and the card says so.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DI"><a id="prd-di"></a><a class="id-ref" href="#PRD-DI">PRD-DI</a></strong></td>
+<td>A reply that ends by asking the owner to pick, such as &quot;Reply with A or B&quot;, counts as waiting, like one that ends with a question mark.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DK"><a id="prd-dk"></a><a class="id-ref" href="#PRD-DK">PRD-DK</a></strong></td>
+<td>A card whose session sits at its empty prompt, waiting or not, takes a new prompt from this machine, and shows the prompt Claude Code suggests there; a click puts that suggestion in the box to send or change (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DE">ARD-DE</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-DL"><a id="prd-dl"></a><a class="id-ref" href="#PRD-DL">PRD-DL</a></strong></td>
+<td>The state of a card is marked by a small moving figure: a person typing for working, a farmer at work for idle, a raised hand for waiting, a person making OK for ready (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DH">ARD-DH</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-DJ"><a id="prd-dj"></a><a class="id-ref" href="#PRD-DJ">PRD-DJ</a></strong></td>
+<td>Text the owner types is sent as text and never run; neither the dashboard nor its logs keep it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EW"><a id="prd-ew"></a><a class="id-ref" href="#PRD-EW">PRD-EW</a></strong></td>
+<td>A permission prompt after another question takes no answer for a moment, on the page and in the terminal dashboard. So no key meant for the first question approves it.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>A session that does not run in tmux cannot be answered from the page; the card shows the question only. A dialog whose answers have no numbers, such as Claude Code&#x27;s question whether to trust a folder, and a question that takes several answers at once, are answered in the terminal. Sessions of tools other than Claude Code are not answered.</p>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> the sessions run in tmux on the machine of the dashboard; Claude Code draws its dialogs with numbered answers, as measured on version 2.1.348 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DB">ARD-DB</a>).</li>
+<li><strong>Preferences:</strong> which ways of waiting are answered, where the answers come from, and who may send are the owner&#x27;s choices of 2026-12-16 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DB">ARD-DB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DC">ARD-DC</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DD">ARD-DD</a>).</li>
+<li><strong>Time:</strong> not apply.</li>
+<li><strong>Resources:</strong> not apply.</li>
+<li><strong>Tools:</strong> tmux, which reads a pane&#x27;s screen and presses keys in it.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-16</td>
+<td>Created with <a class="id-ref" href="#PRD-DD">PRD-DD</a> to <a class="id-ref" href="#PRD-DJ">PRD-DJ</a>, from tracker ticket 76</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#PRD-DK">PRD-DK</a>, the suggested prompt, and <a class="id-ref" href="#PRD-DL">PRD-DL</a>, the moving figures (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DE">ARD-DE</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a>, the wave of a skill&#x27;s use, asked the same night</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#PRD-DL">PRD-DL</a> adds working (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DH">ARD-DH</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-DD">PRD-DD</a> and <a class="id-ref" href="#PRD-DG">PRD-DG</a>: the command of a permission prompt, on this machine only (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td>Moved from a part of the analytics-dashboard PRD (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a>, the wave of a skill&#x27;s use, is in usage-graphs</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-26</td>
+<td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-EW">PRD-EW</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="label">Previous</span>Terminal Dashboard — Decision History</a><a class="next" href="web-dashboard-prd-live-sessions.html"><span class="label">Next</span>Web Dashboard — PRD: live sessions</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

@@ -77,6 +77,8 @@ A `--deploy` value without a name is refused and nothing is saved. A deploy fact
 
 The path of a project is stored in full, also when the user types `.` or `~` (PRD-AB).
 
+Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged when the catalog is saved.
+
 This clause covers PRD-Z, PRD-AA.
 
 ### DSGN-F — `skill`
@@ -126,33 +128,7 @@ Once `~/.coworker/` exists (`init --global` creates it), the walk from any folde
 
 ### DSGN-J — `statusline`
 
-Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, after a backup of `settings.json`. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. Nothing switches it on by itself. This implements PRD-N.
-
-`draw` (`src/coworker/analytics/draw_status.py`) prints four rows: the path of the project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; the name of the session and its ID with six spaces between, the folder when the session works in one below the project's path, and the version of walter-worker. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.
-
-Two figures differ from what Claude Code reports, for a session whose model was put in Claude's place by a router. The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
-
-The version is the first seven characters of the commit that the installed `coworker` was built from, and the day of the build, both from `~/.coworker/build.json`. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.
-
-Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner's theme.
-
-| Row | Items, each with the color of its value |
-|---|---|
-| 1 | 📁 project path teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
-| 2 | 🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api |
-| 3 | 🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
-| 4 | 🪪 session name and session ID silver 250, with six spaces between; 📂 folder orange 172, only when the session works in a folder below the project path; 🧰 walter-worker gold 214, its day gray 243 |
-
-| Value | Calm | Yellow 220 | Red 131 |
-|---|---|---|---|
-| ctx | green 71, below 50% | from 50% | from 80% |
-| cost | soft green 108, up to $1 | over $1 | over $3 |
-| elapsed | soft green 108, up to 30 minutes | over 30 minutes | over 1 hour |
-| avg_api | soft green 108, up to 3 s | over 3 s | over 8 s |
-| turns | soft green 108, up to 100 | over 100 | never |
-| effort | low: soft green 108 | medium | high; max is rose 211 |
-
-`draw` also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
+Moved on 2026-12-26 to [claude-status-bar DSGN-A](../../ui/features/claude-status-bar/design/claude-status-bar-design.md#dsgn-a).
 
 ### DSGN-K — The settings file
 
@@ -218,25 +194,25 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | **QUES-N** | Before PR #20, the protected-span check compared spans by line number, so a change in line count above an untouched span is reported as a violation and `upgrade` exits 1. Compare span text instead? | Reproduced by the 2026-11-24 review (I1); fixed in PR #20 (`8e3b48c`). | cicidi | no |
 | **QUES-O** | `sync` deletes a `mcpServers` block from Claude Code's `settings.json` and does not move its servers to `~/.claude.json`. Migrate them, or keep the block? | Reproduced by the 2026-11-24 review (I3). A `json-sync` backup is taken, but the action list does not mention the removal. | cicidi | yes |
 | **QUES-P** | Keys in the `gemini` and `opencode` sections outside `extra` are dropped, and the `claude` section is never written to any file. Accept these keys, or remove the `claude` section from the template? | Reproduced by the 2026-11-24 review (I4). | cicidi | no |
-| **QUES-Q** | `skill approve` promotes an item that was rejected earlier. This contradicts PRD-H. Refuse to approve a rejected item? | Reproduced by the 2026-11-24 review (I5). | cicidi | no |
+| **QUES-Q** | `skill approve` promotes an item that was rejected earlier. This contradicts PRD-H. Refuse to approve a rejected item? | Reproduced by the 2026-11-24 review (I5). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, refuse; `skill new` is the way back. | cicidi | no |
 | **QUES-R** | `skill pending --approve-all` counts items that failed the safety check as approved, and `--type` filters on a field staged items never have. Count only promotions, and remove or fix `--type`? | Found by the 2026-11-24 review (I6) and confirmed in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-S** | `project sync` deletes everything after a START marker that has no END marker, with no backup. Refuse, or stop at the next heading? | Reproduced by the 2026-11-24 review (I7). The test `test_replace_or_append_truncated_block_appends_after_start` pins today's behavior. | cicidi | yes |
 | **QUES-T** | `project add`, `edit`, and `remove` rewrite `~/.coworker/project.yaml` with no backup, dropping comments and unknown keys. Back it up and keep them? | Found by the 2026-11-24 review (W2) and confirmed in the code at `a0f4ce0`. | cicidi | yes |
-| **QUES-U** | `sync --project` resolves global skill paths against the project folder, so they are not found. Resolve each skill against the file that declared it? | Found by the 2026-11-24 review (W4) and confirmed in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-V** | `restore` accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to `~/.coworker/backups/`? | Found by the 2026-11-24 review (W5) and confirmed in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-U** | `sync --project` resolves global skill paths against the project folder, so they are not found. Resolve each skill against the file that declared it? | Found by the 2026-11-24 review (W4) and confirmed in the code at `a0f4ce0`. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
+| **QUES-V** | `restore` accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to `~/.coworker/backups/`? | Found by the 2026-11-24 review (W5) and confirmed in the code at `a0f4ce0`. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, `restore` takes only a folder under the backups. | cicidi | no |
 | **QUES-W** | The safety check allows `/` and `..` in a skill name, so promotion can write outside `~/.coworker/skills/`. Reject them? | Found by the 2026-11-24 review (minor) and confirmed by reading the code at `a0f4ce0`; not reproduced. | cicidi | no |
 | **QUES-X** | Some tests use the real home folder; one overwrote the owner's `~/.coworker/project.yaml` on 2026-11-24. Give every test a temporary HOME? | `test_cli.py` `test_the_block_is_cleared_elsewhere_too` calls `save_project_catalog`, which writes `config.py:185` at `634adf1`; `test_status` reads the real config. | cicidi | yes |
-| QUES-Y | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since install-and-uninstall ARD-X (IMPL-N) | cicidi | no |
-| QUES-Z | Two skills (`status`, `worktree-lead`) have the frontmatter field `user-invocable: true`, and `skills/SCHEMA.md` permits no other fields. Add it to the schema, or take it out of the skills? | No test looks for unknown fields. | cicidi | no |
-| QUES-AA | All ten shipped skills write `compatibility` as text such as `claude-code,opencode`; the schema asks for a list. Which is the rule? | No code reads the field. | cicidi | no |
-| QUES-AB | The schema's rules for the form of the name, unique names, the form of the version, lower-case triggers and unknown fields have no test. Add them? | The shipped skills keep the first four; the last is QUES-Z. | cicidi | no |
-| QUES-AC | A skill's text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule? | From `aee499f` (2026-12-12) to `07fe388` the texts of `feature`, `knowledge`, `project` and `walter-worker-fix` changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall ARD-I). | cicidi | no |
-| QUES-AD | The `SKILL.md` of an approved skill has only `name` and `description`, so it does not meet the schema. Does the schema apply to it? | The quoting that was missing came with commit `e8e2575`; the other three required fields are still absent. | cicidi | no |
-| QUES-AE | `skill new` takes any NAME, and a proposal takes any name a model gives. Accept only lower case with dashes? | Tried on 2026-12-25 in a temporary home folder: `skill new` with `a/../../../escaped` writes outside `~/.coworker/`, and with `foo: bar` it writes frontmatter that is not valid YAML. A proposal named `ab/cd` is written to a subfolder that `skill pending` never lists, and one named `../../out` lands outside the queue. Approval has the same gap (QUES-W). An offer kept from a session's page is cleaned first. | cicidi | no |
-| QUES-AF | The test of commands in skills looks at the first word only, so `coworker analytics` with a subcommand that does not exist passes. Check the whole command? | No shipped skill has such a mistake today. | cicidi | no |
-| QUES-AG | The tests of the-super-lab's skills look for a checkout in `$THE_SUPER_LAB_DIR` or `~/project/the-super-lab` only. Look also in `~/project/the-super-lab-worktrees/the-super-lab`, the layout `coworker feature start` makes? | On a machine with that layout, and on GitHub, they are skipped, so PRD-Y is checked only where someone sets the variable. | cicidi | no |
-| QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. | cicidi | no |
-| QUES-AI | `usage.json` says `state: pending` right after the user approved the skill. Write `active`? | The Evolution page counts only `active` skills, so an approved one is not counted until its state is changed there (`src/coworker/dashboard/queries_evolution.py`). | cicidi | no |
+| QUES-Y | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since install-and-uninstall ARD-X (IMPL-N) **Answer (2026-12-26, the lead, on the owner's order to decide):** drop them. | cicidi | no |
+| QUES-Z | Two skills (`status`, `worktree-lead`) have the frontmatter field `user-invocable: true`, and `skills/SCHEMA.md` permits no other fields. Add it to the schema, or take it out of the skills? | No test looks for unknown fields. **Answer (2026-12-26, the lead, on the owner's order to decide):** the schema gets the field. | cicidi | no |
+| QUES-AA | All ten shipped skills write `compatibility` as text such as `claude-code,opencode`; the schema asks for a list. Which is the rule? | No code reads the field. **Answer (2026-12-26, the lead, on the owner's order to decide):** text with commas, as every skill has it; the schema says so. | cicidi | no |
+| QUES-AB | The schema's rules for the form of the name, unique names, the form of the version, lower-case triggers and unknown fields have no test. Add them? | The shipped skills keep the first four; the last is QUES-Z. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
+| QUES-AC | A skill's text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule? | From `aee499f` (2026-12-12) to `07fe388` the texts of `feature`, `knowledge`, `project` and `walter-worker-fix` changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall ARD-I). **Answer (2026-12-26, the lead, on the owner's order to decide):** check it in every pull request. | cicidi | no |
+| QUES-AD | The `SKILL.md` of an approved skill has only `name` and `description`, so it does not meet the schema. Does the schema apply to it? | The quoting that was missing came with commit `e8e2575`; the other three required fields are still absent. **Answer (2026-12-26, the lead, on the owner's order to decide):** no; the schema is for shipped skills, and it says so. | cicidi | no |
+| QUES-AE | `skill new` takes any NAME, and a proposal takes any name a model gives. Accept only lower case with dashes? | Yes: small letters, digits and dashes, for `skill new`, a proposal and an approval alike (PRD-AG). Tried on 2026-12-25 in a temporary home folder: `skill new` with `a/../../../escaped` writes outside `~/.coworker/`, and with `foo: bar` it writes frontmatter that is not valid YAML. A proposal named `ab/cd` is written to a subfolder that `skill pending` never lists, and one named `../../out` lands outside the queue. Approval has the same gap (QUES-W). An offer kept from a session's page is cleaned first. | cicidi | no |
+| QUES-AF | The test of commands in skills looks at the first word only, so `coworker analytics` with a subcommand that does not exist passes. Check the whole command? | No shipped skill has such a mistake today. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
+| QUES-AG | The tests of the-super-lab's skills look for a checkout in `$THE_SUPER_LAB_DIR` or `~/project/the-super-lab` only. Look also in `~/project/the-super-lab-worktrees/the-super-lab`, the layout `coworker feature start` makes? | On a machine with that layout, and on GitHub, they are skipped, so PRD-Y is checked only where someone sets the variable. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
+| QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** drop the option. | cicidi | no |
+| QUES-AI | `usage.json` says `state: pending` right after the user approved the skill. Write `active`? | The Evolution page counts only `active` skills, so an approved one is not counted until its state is changed there (`src/coworker/dashboard/queries_evolution.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
 
 ## Reversibility
 
@@ -268,7 +244,10 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.11 | 2026-12-25 | `upgrade` rewrites old markers as `FEATURE` (feature-system ARD-K) |
 | 0.12 | 2026-12-25 | DSGN-L to DSGN-P (part on the shipped skills) and QUES-Z to QUES-AI added; DSGN-F: an approved skill goes to OpenCode only when it is switched on |
 | 0.13 | 2026-12-25 | DSGN-A, DSGN-G: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); QUES-M closed |
-| 0.14 | 2026-12-26 | DSGN-H: a backup never replaces an older copy of the same second, a label matches exactly, and `restore` copies what it overwrites first; QUES-I answered |
-| 0.15 | 2026-12-26 | DSGN-J: the signs and colors, the installed version (ARD-O), the project's path, and the session's name and ID apart |
-| 0.16 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |
-| 0.17 | 2026-12-26 | The clauses name the new requirements PRD-Z to PRD-AF; QUES-B is confirmed |
+| 0.14 | 2026-12-26 | DSGN-J moved to claude-status-bar (ui ARD-A) |
+| 0.15 | 2026-12-26 | DSGN-H: a backup never replaces an older copy of the same second, a label matches exactly, and `restore` copies what it overwrites first; QUES-I answered |
+| 0.16 | 2026-12-26 | DSGN-J: the signs and colors, the installed version (ARD-O), the project's path, and the session's name and ID apart |
+| 0.17 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |
+| 0.18 | 2026-12-26 | The clauses name the new requirements PRD-Z to PRD-AF; QUES-B is confirmed |
+| 0.19 | 2026-12-26 | DSGN-E: each entry is read by itself (PRD-AA); QUES-AE answered |
+| 0.20 | 2026-12-26 | Answered: QUES-Q, QUES-U, QUES-V, QUES-Y, QUES-Z, QUES-AA, QUES-AB, QUES-AC, QUES-AD, QUES-AF, QUES-AG, QUES-AH, QUES-AI |

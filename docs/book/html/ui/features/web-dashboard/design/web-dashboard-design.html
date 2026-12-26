@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Design · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design.html" aria-current="page">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>design</span> / <span>Web Dashboard — Design</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/design/web-dashboard-design">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Design</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/design/web-dashboard-design.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--design">Web Dashboard — Design</h2>
+<p>Requirements are in the <a href="../prd/web-dashboard-prd.html">PRD</a>. Decisions are in the <a href="../decision-history/web-dashboard-decision-history.html">decision history</a>. Behavior below was read from the code at commit <code>a0f4ce0</code>, except <a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-D">DSGN-D</a>, and the login, which were read again at <code>ac18924</code> on 2026-12-13; where it does not meet a requirement, the gap is an Open Question.</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p>The analytics database holds months of sessions, but SQL is not how a developer wants to look at last week. Some state also needs a person&#x27;s decision, such as whether a proposed skill should be promoted, and that decision is easier to make while looking at the evidence.</p>
+<h3 id="solution">Solution</h3>
+<p>A small FastAPI server (FastAPI is a Python web framework; uvicorn is the server that runs it) serves a static single-page front end and a JSON interface over the local analytics database and stores. The front end is plain HTML, JavaScript, and CSS. Write actions sit behind a header that only the page&#x27;s own script sends.</p>
+<h3 id="user-stories">User Stories</h3>
+<p>The user stories are in the <a href="../prd/web-dashboard-prd.html#user-stories">PRD</a>.</p>
+<h3 id="implementation-decisions">Implementation Decisions</h3>
+<p>The default bind is <code>127.0.0.1</code> because the data includes full prompts (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A cross-site write is blocked by requiring the header <code>X-Coworker-Dashboard: 1</code> on every write request, which a page on another site cannot send without the browser asking this server first (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-C">ARD-C</a>). The header protects only against a page whose origin differs from the dashboard&#x27;s. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard&#x27;s own origin. Against that the server, when it has no password, answers only requests addressed to <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code>. With a password set any name is answered, because the browser has no login for the foreign name. The server offers no WebSocket, since browsers let any site open one.</p>
+<h3 id="design">Design</h3>
+<a id="dsgn-a--starting-the-server"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
+<p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). Without a password a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FT">PRD-FT</a>.</p>
+<a id="dsgn-b"></a>
+<a id="dsgn-b--pages"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
+<p>The groups and pages of the left column are in <a href="#dsgn-cn">DSGN-CN</a>. Five filters, an agent (the AI tool), a model, a project, a time range and &quot;Only mine&quot;, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states and says since when they are old, why, and offers the same button; without any answer yet it says that instead of &quot;no session runs&quot;. Every page sets text as text, never as markup (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a>. The line on the memory store is read once per visit. The Live page follows the sessions (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>).</p>
+<p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
+<p>The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column&#x27;s head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.</p>
+<p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-G">PRD-G</a>.</p>
+<p>In a table of sessions a long model name is cut, and the pointer shows it whole (<a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EX">PRD-EX</a>).</p>
+<p>The edge of a column of the session table can be dragged, and the browser keeps the width (<a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EY">PRD-EY</a>).</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FB">PRD-FB</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FC">PRD-FC</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FD">PRD-FD</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a>.</p>
+<a id="dsgn-c"></a>
+<a id="dsgn-c--read-interface"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, and <code>mine</code>, the filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran with <code>mine=true</code> (<a href="#dsgn-cs">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Page</th>
+<th>Returns</th>
+</tr></thead><tbody>
+<tr>
+<td><code>/api/v2/filters</code></td>
+<td>the filter bar</td>
+<td>The agents, models, and projects there are, with their number of sessions</td>
+</tr>
+<tr>
+<td><code>/api/v2/pulse</code> (filters)</td>
+<td>Overview</td>
+<td>Totals, sessions, prompts and tool calls per day, the hours of the week, and the latest sessions</td>
+</tr>
+<tr>
+<td><code>/api/v2/friction</code> (filters), <code>/api/v2/friction/tool?tool=</code> (filters)</td>
+<td>Overview, Insights, Tools and skills</td>
+<td>Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls</td>
+</tr>
+<tr>
+<td><code>/api/v2/adoption</code> (filters), <code>/api/v2/adoption/sessions?key=</code> (filters)</td>
+<td>Overview, Insights</td>
+<td>How often each feature of the agent is used, and the sessions that used one</td>
+</tr>
+<tr>
+<td><code>/api/v2/prompts</code>, <code>/api/v2/shape</code>, <code>/api/v2/cost</code> (filters)</td>
+<td>Insights</td>
+<td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=&amp;mine=</code> (filters)</td>
+<td>Session history</td>
+<td>Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; <code>mine=true</code> leaves out what a script ran (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions/live</code></td>
+<td>Live, Session history</td>
+<td>The running sessions and their states (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions/{id}/resume</code></td>
+<td>an opened session</td>
+<td>The command that resumes it, or the reason there is none (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/tools</code>, <code>/api/v2/files</code>, <code>/api/v2/projects</code> (filters)</td>
+<td>Tools and skills, Files, Projects</td>
+<td>Use of each tool and skill; reads and writes of each file; totals of each project</td>
+</tr>
+<tr>
+<td><code>/api/v2/tools/sessions?tool=</code> (filters)</td>
+<td>Tools and skills</td>
+<td>The latest sessions that used one tool</td>
+</tr>
+<tr>
+<td><code>/api/v2/usage</code> (filters, without the time range)</td>
+<td>Overview</td>
+<td>What happened today, in 7 days, in 30 days and in all time (<a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/projects/graph</code></td>
+<td>Projects</td>
+<td>Which project of the catalog is upstream of which (<a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/skills/order</code></td>
+<td>Tools and skills</td>
+<td>Which skill has to run before which, from the skill-order file (<a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/memory-roi</code>, <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code></td>
+<td>Memory</td>
+<td>What the memory work stores and whether it is used; the stored lessons</td>
+</tr>
+<tr>
+<td><code>/api/v2/memory/graph-answer?q=</code></td>
+<td>Memory</td>
+<td>What the knowledge graph holds on a question the lessons had no answer to</td>
+</tr>
+<tr>
+<td><code>/api/v2/rules</code></td>
+<td>Rules</td>
+<td>The standing rules and the path of their file</td>
+</tr>
+<tr>
+<td><code>/api/v2/flags</code></td>
+<td>Flags</td>
+<td>The feature flags and installed skills, each on or off, and the path of their file (SDD <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/health</code></td>
+<td>Data health</td>
+<td>For how many sessions or tool calls each field is recorded, over the last 30 days and over all time</td>
+</tr>
+<tr>
+<td><code>/api/v2/site</code></td>
+<td>the left column</td>
+<td>Whether there are spec pages to link to</td>
+</tr>
+</tbody></table></div>
+<p>A prompt, on every page, is a message in the user&#x27;s own words. A transcript files more than that under <code>user</code>, so one rule in <a href="../../../../../../../src/coworker/analytics/prompts.py"><code>src/coworker/analytics/prompts.py</code></a> decides, and every count, opening prompt, and list of prompts uses it:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Message</th>
+<th>Prompt?</th>
+</tr></thead><tbody>
+<tr>
+<td>Typed text, also when it was sent while Claude was working</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A skill started with a request, shown as it was typed: <code>/loop 15 min check the dashboard</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Text the user pasted, shown without the marks Claude Code puts around it</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A skill without a request, or a setting such as <code>/model</code></td>
+<td>no; Insights counts commands on their own</td>
+</tr>
+<tr>
+<td>The summary after a compaction, notices of finished tasks, output of local commands</td>
+<td>no</td>
+</tr>
+<tr>
+<td>A model&#x27;s name as the very first message, such as <code>deepseek</code></td>
+<td>no; the owner&#x27;s launcher <code>claude-proxy</code> hands its own argument on to <code>claude</code>. On 2026-12-14 this was the opening of 67 sessions</td>
+</tr>
+</tbody></table></div>
+<p>In an opened session&#x27;s timeline the messages that are no prompts carry the mark &quot;system&quot;, the user&#x27;s words &quot;you&quot;, and Claude&#x27;s &quot;agent&quot;.</p>
+<p>The endpoints below are older. The page reads all of them but <code>/api/sessions/{id}</code> and <code>/api/sessions/{id}/messages</code>, which only tests call (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Returns</th>
+</tr></thead><tbody>
+<tr>
+<td><code>/api/sessions/{id}</code></td>
+<td>One session&#x27;s messages, tool calls, file operations, summary, and statistics</td>
+</tr>
+<tr>
+<td><code>/api/sessions/{id}/summary</code></td>
+<td>What the session did, with any offers, the time, and the model; <code>POST</code> writes it again (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>)</td>
+</tr>
+<tr>
+<td><code>POST /api/sessions/{id}/offers?name=</code></td>
+<td>Puts an offered method with the skills that wait for approval (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td><code>/api/sessions/{id}/timeline</code></td>
+<td>Messages, tool calls, and file operations merged in time order; <code>prompt</code> holds the user&#x27;s own words and is null for every other event</td>
+</tr>
+<tr>
+<td><code>/api/sessions/{id}/messages</code></td>
+<td>One session&#x27;s messages</td>
+</tr>
+<tr>
+<td><code>/api/graph</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, <code>/api/evolution/skills/{name}</code>, <code>/api/evolution/pending</code></td>
+<td>The memory graph and the skill evolution views</td>
+</tr>
+</tbody></table></div>
+<p>Every WebSocket connection is refused. There was one at <code>/ws</code> until 2026-12-14, which no page used and any website could read (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
+<p>The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on <code>/api/evolution/skills/{name}</code> returns 404. A malformed number in a query parameter gets the framework&#x27;s automatic 422 response. A limit below 1 gets 422, because in SQLite <code>LIMIT -1</code> means no limit; <code>/api/v2/sessions</code> takes it for 1 and gives at most 10,000 rows. These rules implement <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-C">PRD-C</a>. The two session endpoints, <code>/api/sessions/{id}</code> and <code>/api/sessions/{id}/timeline</code>, implement <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-G">PRD-G</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FA">PRD-FA</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a>.</p>
+<a id="dsgn-d--write-interface"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Write interface</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Effect</th>
+</tr></thead><tbody>
+<tr>
+<td><code>POST /api/evolution/approve/{id}</code></td>
+<td>Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check</td>
+</tr>
+<tr>
+<td><code>POST /api/evolution/reject/{id}</code></td>
+<td>Rejects a proposed skill; 404 when unknown</td>
+</tr>
+<tr>
+<td><code>POST /api/evolution/skills/{name}/status?status=active|pending|inactive</code></td>
+<td>Rewrites that skill&#x27;s usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written</td>
+</tr>
+<tr>
+<td><code>POST /api/v2/sessions/{id}/answer</code></td>
+<td>Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (<a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a>)</td>
+</tr>
+<tr>
+<td><code>POST /api/v2/rules/{id}?enabled=true|false</code></td>
+<td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
+</tr>
+<tr>
+<td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
+<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name</td>
+</tr>
+</tbody></table></div>
+<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-D">PRD-D</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FX">PRD-FX</a>.</p>
+<a id="dsgn-e--figures-without-data"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user&#x27;s approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-E">PRD-E</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Figure</th>
+<th>&quot;–&quot; means</th>
+<th>A number means</th>
+</tr></thead><tbody>
+<tr>
+<td>Tokens, cost</td>
+<td>No session in the total has the figure; a total of 0 is given as null</td>
+<td>The sum of those that have it. Every page adds how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
+</tr>
+<tr>
+<td>Failures of a session</td>
+<td>It made no tool call, or the outcome of none is known</td>
+<td>The failures among the calls whose outcome is known; 0 is a real 0</td>
+</tr>
+<tr>
+<td>Active time</td>
+<td>No time is recorded</td>
+<td>The time; a session of less than a minute shows &quot;&lt; 1 min&quot; and counts in the averages and in &quot;under 5 min&quot;</td>
+</tr>
+<tr>
+<td>Prompts and tool calls on the board</td>
+<td>The session runs, but no hook and no import has seen it</td>
+<td>What was counted</td>
+</tr>
+</tbody></table></div>
+<p>The average number of tool calls per model is over the sessions that made one. The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FM">PRD-FM</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>.</p>
+<p>A made-up model name is replaced at the import (analytics-listener <a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
+<a id="dsgn-ca--one-site"></a><h4 id="DSGN-CA"><a id="dsgn-ca"></a><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h4>
+<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>). The file pages of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a> get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. The links to the projects&#x27; pages are kept in <code>web/</code> of the checkout, or in <code>~/.coworker/web</code> when the server runs from an installed package; the setting <code>dashboard.web_dir</code> names another folder (<a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_the_website_folder_of_an_installed_package</code>). An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FR">PRD-FR</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FS">PRD-FS</a>.</p>
+<p>The home page of the specs is made at each opening, so a link to a project that is gone is not there.</p>
+<a id="dsgn-cn"></a>
+<a id="dsgn-cn--the-look-and-the-left-column"></a><h4 id="DSGN-CN"><a class="id-ref" href="#DSGN-CN">DSGN-CN</a> — The look and the left column</h4>
+<p>The colors are Benjamin Blue, the owner&#x27;s own theme: a deep ocean blue ground, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Group</th>
+<th>Pages</th>
+</tr></thead><tbody>
+<tr>
+<td>(none)</td>
+<td>Overview</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>Live, Session history</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td>Memory, Tools and skills, Files, Projects, Rules, Flags, Data health</td>
+</tr>
+<tr>
+<td>Insight</td>
+<td>Insights, Evolution</td>
+</tr>
+<tr>
+<td>at the bottom</td>
+<td>Spec</td>
+</tr>
+</tbody></table></div>
+<p>The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. The open page has a lighter ground and an orange edge. A group cannot be folded, because all eleven pages fit into the window. In a narrow window the column becomes one row, without the lines.</p>
+<p>Live has the address <code>#/live</code>. Session history keeps <code>#/sessions</code>, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a> and <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CR">PRD-CR</a>.</p>
+<a id="dsgn-cp"></a>
+<a id="dsgn-cp--how-the-pages-are-tested"></a><h4 id="DSGN-CP"><a class="id-ref" href="#DSGN-CP">DSGN-CP</a> — How the pages are tested</h4>
+<p>Until 2026-12-13 no test opened a page. The server&#x27;s answers were tested and the pages were looked at by hand, so a change could break what a page shows without any test failing. Three kinds of tests now share the work.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind</th>
+<th>What it proves</th>
+<th>When it runs</th>
+</tr></thead><tbody>
+<tr>
+<td>Server tests</td>
+<td>The numbers are right for known records</td>
+<td>With every change, in CI</td>
+</tr>
+<tr>
+<td>Browser tests, <code>tests/browser/</code></td>
+<td>The page shows those numbers, and each control does what it says</td>
+<td>With every change, in CI in a job of its own, where a missing browser is a failure</td>
+</tr>
+<tr>
+<td>The same pages on a copy of the real data</td>
+<td>Every page opens, and the totals at its head equal a plain count in the database</td>
+<td>By hand before a release, with <code>COWORKER_CHECK_DB</code></td>
+</tr>
+</tbody></table></div>
+<p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CT">PRD-CT</a>.</p>
+<p>No test touches the developer&#x27;s own files. <a href="../../../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer&#x27;s open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.</p>
+<a id="dsgn-cs"></a>
+<a id="dsgn-cs--what-a-script-ran"></a><h4 id="DSGN-CS"><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran</h4>
+<p>Scripts and tests start many short sessions. All figures count them (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>): Overview, Session history, search, Insights, Tools and skills, Files, Projects, Memory, Data health and Evolution.</p>
+<p>The filter &quot;Only mine&quot; stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script&#x27;s. It is off at first. A page says how many sessions it leaves out.</p>
+<p>The Live board is no figure: it leaves such sessions out and says under it how many there are, with a button that shows them.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>A session is</th>
+<th>When</th>
+</tr></thead><tbody>
+<tr>
+<td>A trial</td>
+<td>Its folder is <code>/tmp</code>, the system&#x27;s temporary folder, or below one</td>
+</tr>
+<tr>
+<td>A script&#x27;s</td>
+<td>Claude Code marks it as started by a program (<code>entrypoint</code> is <code>sdk-cli</code> on the first and on the last marked line of the transcript), and it holds at most one prompt</td>
+</tr>
+<tr>
+<td>The user&#x27;s</td>
+<td>In every other case, also when the transcript is gone or the mark cannot be found</td>
+</tr>
+</tbody></table></div>
+<p>The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner&#x27;s data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user&#x27;s, by its last mark. On that day the rule set 47 of 503 sessions apart.</p>
+<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>dashboard/scripted.py</code>. The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> and <code>/api/v2/pulse</code> also give their number. The endpoints with filters take <code>mine=true</code> to leave them out (<code>Filters</code> in <code>queries_v2.py</code>). Finding them costs about 8 ms for 519 sessions.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>.</p>
+<a id="dsgn-dw"></a>
+<a id="dsgn-dw--the-parts"></a><h4 id="DSGN-DW"><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> — The parts</h4>
+<p>Identifiers are shared by the whole dashboard and did not change when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>). The feature was called <code>analytics-dashboard</code> until 2026-12-26, and the code still says so. A name such as &quot;analytics-dashboard <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a>&quot; in the code or in another specification is found with this table.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Part</th>
+<th>Requirements</th>
+<th>Clauses</th>
+<th>Decisions</th>
+</tr></thead><tbody>
+<tr>
+<td>the entry documents</td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CR">PRD-CR</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CT">PRD-CT</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a></td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a> to <a class="id-ref" href="#DSGN-E">DSGN-E</a>, <a class="id-ref" href="#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="#DSGN-CN">DSGN-CN</a>, <a class="id-ref" href="#DSGN-CP">DSGN-CP</a>, <a class="id-ref" href="#DSGN-CS">DSGN-CS</a>, <a class="id-ref" href="#DSGN-DW">DSGN-DW</a>, <a class="id-ref" href="#DSGN-EE">DSGN-EE</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CF">ARD-CF</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CI">ARD-CI</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CL">ARD-CL</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a></td>
+</tr>
+<tr>
+<td><a href="web-dashboard-design-live-sessions.html">live sessions</a>, with <a href="web-dashboard-design-live-board.html">board</a>, <a href="web-dashboard-design-live-cards.html">cards</a> and <a href="web-dashboard-design-live-answers.html">answers</a></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EL">PRD-EL</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a></td>
+<td><a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-J">DSGN-J</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a> to <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CM">DSGN-CM</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CQ">DSGN-CQ</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>, <a class="id-ref" href="web-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a> to <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>, <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-EF">DSGN-EF</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-G">ARD-G</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-J">ARD-J</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CA">ARD-CA</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CE">ARD-CE</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CJ">ARD-CJ</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CK">ARD-CK</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CQ">ARD-CQ</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CZ">ARD-CZ</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DH">ARD-DH</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a></td>
+</tr>
+<tr>
+<td><a href="web-dashboard-design-session-history.html">session history</a>, with <a href="web-dashboard-design-session-page.html">an opened session</a> and <a href="web-dashboard-design-session-search.html">search</a></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-G">PRD-G</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-M">PRD-M</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DN">PRD-DN</a> to <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DU">PRD-DU</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a> to <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-EA">PRD-EA</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EX">PRD-EX</a> to <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-FF">PRD-FF</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FZ">PRD-FZ</a></td>
+<td><a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-K">DSGN-K</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-CY">DSGN-CY</a>, <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DM">DSGN-DM</a> to <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a>, <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a>, <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DX">DSGN-DX</a>, <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DY">DSGN-DY</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-H">ARD-H</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-I">ARD-I</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-K">ARD-K</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-M">ARD-M</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DI">ARD-DI</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DK">ARD-DK</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DP">ARD-DP</a></td>
+</tr>
+<tr>
+<td><a href="web-dashboard-design-usage-graphs.html">usage and graphs</a>, with <a href="web-dashboard-design-usage-pages.html">pages</a> and <a href="web-dashboard-design-usage-periods.html">usage by period</a></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DV">PRD-DV</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FM">PRD-FM</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FO">PRD-FO</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FP">PRD-FP</a></td>
+<td><a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CT">DSGN-CT</a> to <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CW">DSGN-CW</a>, <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-CM">ARD-CM</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-CS">ARD-CS</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-DG">ARD-DG</a></td>
+</tr>
+<tr>
+<td>the sub-feature <a href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></td>
+<td>PRD-EB to PRD-EK</td>
+<td>DSGN-EA to DSGN-ED</td>
+<td>ARD-DQ to ARD-DU</td>
+</tr>
+</tbody></table></div>
+<h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Whether the dashboard should ever be reachable from another machine, and with what login</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a></td>
+</tr>
+<tr>
+<td>Where cost and token figures should come from</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="#QUES-C">QUES-C</a>; the analytics listener&#x27;s <a class="id-ref" href="#QUES-H">QUES-H</a></td>
+</tr>
+<tr>
+<td>How to keep other websites from reading session data (Host and Origin checks)</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="#QUES-G">QUES-G</a>, <a class="id-ref" href="#QUES-H">QUES-H</a>; built as proposed there</td>
+</tr>
+<tr>
+<td>Whether the page should offer approve, reject, snapshot, and circuit actions</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="testing-decisions">Testing Decisions</h3>
+<p>Every function of every page is tested in a real browser against known data (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CH">ARD-CH</a>, <a href="#dsgn-cp">DSGN-CP</a>). The server is also tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (<code>~/.coworker</code>), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the <a href="../test-plan/web-dashboard-test-plan.html">test plan</a>.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>Session recording and import, and the memory graph&#x27;s own logic, are specified elsewhere, as listed in the <a href="../prd/web-dashboard-prd.html#out-of-scope">PRD</a>.</p>
+<h3 id="further-notes">Further Notes</h3>
+<p>The <code>dashboard</code> skill in walter-worker&#x27;s <code>skills/</code> folder tells agents how to use the commands of <a class="id-ref" href="#DSGN-A">DSGN-A</a>.</p>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<p>A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for the loopback-only default; a password can be set, and has to be set beyond it (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>).</p>
+<h3 id="drawbacks">Drawbacks</h3>
+<p>The interface has 40 endpoints in two families: 26 under <code>/api/v2/</code> and 14 older ones beside them (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The page reads everything through the server, so nothing works when the server is stopped.</p>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>Prompts become visible to others on the network</td>
+<td>Loopback by default; beyond it the server needs a password (<a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). The password travels over plain HTTP, so someone who can read the network&#x27;s traffic can read it</td>
+</tr>
+<tr>
+<td>A spec page from a branch carries a script that reads sessions or sends a write</td>
+<td>The server gives every spec page an origin of its own, which gets no data and no write (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CK">DSGN-CK</a>)</td>
+</tr>
+<tr>
+<td>Another website triggers a write</td>
+<td>The required header (<a class="id-ref" href="#DSGN-D">DSGN-D</a>), which works only while the other site&#x27;s origin differs from the dashboard&#x27;s</td>
+</tr>
+<tr>
+<td>DNS rebinding: a foreign site makes the browser treat it as the dashboard&#x27;s origin, then reads every endpoint, full prompts and the last words of running sessions included, and sends the header on writes</td>
+<td>A password stops it. Without one the server answers only local names (<a class="id-ref" href="#DSGN-A">DSGN-A</a>)</td>
+</tr>
+<tr>
+<td>Another website reads the overview through the WebSocket</td>
+<td>The server offers no WebSocket (<a class="id-ref" href="#DSGN-C">DSGN-C</a>)</td>
+</tr>
+<tr>
+<td>A figure misleads</td>
+<td>Not mitigated where data is missing (<a class="id-ref" href="#QUES-C">QUES-C</a>)</td>
+</tr>
+</tbody></table></div>
+<a id="dsgn-ee"></a>
+<a id="dsgn-ee--one-page-for-all-switches"></a><h4 id="DSGN-EE"><a class="id-ref" href="#DSGN-EE">DSGN-EE</a> — One page for all switches</h4>
+<p>The page Flags shows two groups: the flags of <code>flags.py</code>, and the settings of <code>settings.py</code> and other places that switch a behavior: the edit gate, skills kept on, old notes at the start, desktop notices, OpenCode, the cloud model and the status line.</p>
+<p>A switch on the page changes the same place its command changes, after a backup where the command makes one. Nothing is stored twice.</p>
+<p>A feature gets a switch when it costs money, sends content out, or interrupts the user. Those without one today are the handoff written at the end, the notes taken from a session, and the list of peers at the start.</p>
+<p>The PR mode is shown and not switched there: only the user&#x27;s typed <code>/pr-mode</code> changes it (feature-system DSGN-R). This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a>.</p>
+<h3 id="open-questions">Open Questions</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Question</th>
+<th>Answer so far</th>
+<th>Owner</th>
+<th>Blocking</th>
+</tr></thead><tbody>
+<tr>
+<td id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></td>
+<td>Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token?</td>
+<td>Decided: beyond loopback a password is required (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
+<td>The older skill-detail endpoint requires the tool to be <code>Skill</code> and equal to the name at once, so with a name it matches nothing. The skill-timeline endpoint filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore <code>days</code>. The page calls skill-detail. Fix the queries?</td>
+<td>Closed 2026-12-14: both read the name from the call&#x27;s arguments. No page called them, and both were removed on 2026-12-25 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). Found in <code>queries.py:382-410</code> at <code>a0f4ce0</code> and by the 2026-11-24 review (W6).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
+<td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
+<td>Closed 2026-12-14: the importer fills them where the agent reports them, fractions are kept, and the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
+<td>Negative <code>limit</code> values reach the database unchecked, and <code>LIMIT -1</code> returns every row. Validate them?</td>
+<td>Closed 2026-12-14: a limit below 1 gets 422. Found in the code at <code>a0f4ce0</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
+<td>The <code>dashboard</code> skill documents options the command does not have. Update the skill?</td>
+<td>Closed 2026-12-14: the skill names the commands there are. Found in <a href="../../../../../../../skills/dashboard/SKILL.md"><code>skills/dashboard/SKILL.md</code></a> at <code>a0f4ce0</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
+<td>The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-D">PRD-D</a> and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements?</td>
+<td>Answered by the owner on 2026-12-14: approve and reject stay on the Evolution page; the other two get no control and leave <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-D">PRD-D</a> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></td>
+<td>The server checks no <code>Host</code> header, so a DNS rebinding attack lets a foreign page read every endpoint, confidential prompts included, and send the write header. Add a host allow-list, for example Starlette&#x27;s <code>TrustedHostMiddleware</code> limited to <code>localhost</code> and <code>127.0.0.1</code>?</td>
+<td>Closed 2026-12-14: without a password only local names are answered (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). Found in <code>app.py</code> at <code>a0f4ce0</code>; a request with <code>Host: evil.example:8080</code> gets 200 on reads and writes (2026-11-24 review, I1).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></td>
+<td>The WebSocket at <code>/ws</code> accepts any <code>Origin</code>, so any website can read the overview with recent session details. Check <code>Origin</code>, or remove <code>/ws</code>, which the page does not use?</td>
+<td>Closed 2026-12-14: <code>/ws</code> is removed. Found in <code>app.py:378-387</code> at <code>a0f4ce0</code>; a connection with <code>Origin: http://evil.example</code> received the overview (2026-11-24 review, I2).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
+<td>The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended?</td>
+<td>Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in <code>queries.py:139-142</code> at <code>a0f4ce0</code>, in the older overview endpoint, which no page read and which was removed on 2026-12-25 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></td>
+<td>Approve answers 404 &quot;not found&quot; when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed?</td>
+<td>Closed 2026-12-14: 409 with the reasons. Found in <code>memory/pending.py</code> and <code>app.py</code> at <code>a0f4ce0</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></td>
+<td>This design was read at <code>a0f4ce0</code>; login and front-end files changed by <code>a9ea197</code>. Refresh it?</td>
+<td>Answered: <a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-D">DSGN-D</a>, and the login were read again at <code>ac18924</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CF"><a id="ques-cf"></a><a class="id-ref" href="#QUES-CF">QUES-CF</a></td>
+<td>The parts of tracker ticket 30, in the block <code>BA</code>, are not committed. Which lands first?</td>
+<td>Closed: either; the identifiers do not clash.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
+<td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
+<td>Changed by the owner on 2026-12-26: they count in all figures and in the memory; &quot;Only mine&quot; leaves them out (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>). Before: Yes: left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>). No lessons are captured from them either (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-A</a>). Told to the owner on 2026-12-14, who did not object.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CJ"><a id="ques-cj"></a><a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
+<td>Should the Overview refresh itself, as <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a> asks?</td>
+<td>Closed 2026-12-14: built as <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a> asks, once a minute (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></td>
+<td>The status line script is outside walter-worker. Who writes the snapshot of its fields?</td>
+<td>Answered by the owner on 2026-12-14: the figures go to the dashboard in real time (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a>). The owner&#x27;s script hands them to <code>status_line.py</code> (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></td>
+<td>After how long without a hook event is a state shown as unknown, and how often does the page refresh states?</td>
+<td>Answered: after 30 minutes, and every three seconds (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CC">DSGN-CC</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
+<td>The status line and the database can give different costs for one session. Which does the page show?</td>
+<td>Answered by the owner on 2026-12-14: the status line&#x27;s; the database&#x27;s is the older one (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CA"><a id="ques-ca"></a><a class="id-ref" href="#QUES-CA">QUES-CA</a></td>
+<td>Does the spec a session edited last name its feature, before the folder&#x27;s marker?</td>
+<td>Yes (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CH">DSGN-CH</a>). Told to the owner on 2026-12-14, who did not object.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CB"><a id="ques-cb"></a><a class="id-ref" href="#QUES-CB">QUES-CB</a></td>
+<td>Are the words that make a session ready the right ones?</td>
+<td>Yes, until a wrong one is seen (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CD">DSGN-CD</a>). Told to the owner on 2026-12-14, who did not object.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CC"><a id="ques-cc"></a><a class="id-ref" href="#QUES-CC">QUES-CC</a></td>
+<td>Should the context share count to the point of compaction, not to the full window?</td>
+<td>No, as in the status line (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CG">DSGN-CG</a>). Told to the owner on 2026-12-14, who did not object.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CD"><a id="ques-cd"></a><a class="id-ref" href="#QUES-CD">QUES-CD</a></td>
+<td>How large is the context window of models other than Opus 5 and Fable 5?</td>
+<td>Closed 2026-12-14: the status line gives the window of every model (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>). UNKNOWN only for a session without its figures; tokens are shown there (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CG">DSGN-CG</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CE"><a id="ques-ce"></a><a class="id-ref" href="#QUES-CE">QUES-CE</a></td>
+<td>Does the spec standard take the status line and the Result column of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CL">DSGN-CL</a>?</td>
+<td>Closed 2026-12-14: the standard has both (<code>skills/spec-organize/SPEC-STANDARD.md</code> in <code>the-super-lab</code>, its <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>), and <code>spec-write</code>, <code>implement</code>, and <code>auto-tdd</code> follow it. Every form it names was read right by the dashboard.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CH"><a id="ques-ch"></a><a class="id-ref" href="#QUES-CH">QUES-CH</a></td>
+<td>Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads?</td>
+<td>Answered by the owner on 2026-12-14: only the <code>CLAUDE.local.md</code> of the checkout counts (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CQ">ARD-CQ</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CK"><a id="ques-ck"></a><a class="id-ref" href="#QUES-CK">QUES-CK</a></td>
+<td>Is the glide of <a class="id-ref" href="web-dashboard-design-live-cards.html#DSGN-DA">DSGN-DA</a> right: 1.4 s, an arc, three fading outlines?</td>
+<td>Yes, the owner, 2026-12-26. Built so in PR #124 by the AI&#x27;s choice.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CL"><a id="ques-cl"></a><a class="id-ref" href="#QUES-CL">QUES-CL</a></td>
+<td>Does the file panel of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a> come in the right way? The owner said &quot;from left to right&quot;; it drifts in from the right edge.</td>
+<td>Yes, it stays: the owner, 2026-12-26. Built so by the AI&#x27;s reading (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-DA">ARD-DA</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CM"><a id="ques-cm"></a><a class="id-ref" href="#QUES-CM">QUES-CM</a></td>
+<td>Should the card read a dialog from the pane&#x27;s screen, as <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a> does, rather than from the hooks only?</td>
+<td>Yes, the owner, 2026-12-26. Yes, by the AI&#x27;s choice: a permission prompt is in no hook.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></td>
+<td>Is an outcome summary generated automatically when a session ends, or only on request?</td>
+<td>Answered by the owner on 2026-12-14: automatically, by DeepSeek (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-CY">DSGN-CY</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
+<td>Does Regenerate also store knowledge cards, as <code>summarize_session</code> does today?</td>
+<td>No (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>). Told to the owner on 2026-12-14, who did not object.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
+<td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
+<td>Decided: one paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-L">ARD-L</a>), in the language of the prompts (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-CP">ARD-CP</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
+<td>The summary prompt keeps only a session&#x27;s first 12,000 characters. How are long sessions summarised?</td>
+<td>Answered: prompts and each reply&#x27;s first sentence are sent; tool calls are not (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-K">ARD-K</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
+<td>When the user accepts an offered method, what does the page do?</td>
+<td>Answered by the owner on 2026-12-14: it goes to the proposed skills that wait for approval (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CN"><a id="ques-cn"></a><a class="id-ref" href="#QUES-CN">QUES-CN</a></td>
+<td>Is <code>coworker analytics search</code> the right name for the search command (<a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a>)?</td>
+<td>Answered by the owner on 2026-12-25: no, the command is <code>ww search</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DK">ARD-DK</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CO"><a id="ques-co"></a><a class="id-ref" href="#QUES-CO">QUES-CO</a></td>
+<td>Should the first version of the session search have a full-text index? Reading every message answers in 7 to 13 ms on the owner&#x27;s database; an index would answer in under 1 ms and give a score for the order, at 50 MB and with the costs <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DN">DSGN-DN</a> lists.</td>
+<td>Answered by the owner on 2026-12-25: no index (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>). One can be added later behind the same command.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CP"><a id="ques-cp"></a><a class="id-ref" href="#QUES-CP">QUES-CP</a></td>
+<td>Should a session&#x27;s opening note send Claude to the session search, beside or instead of the memory search?</td>
+<td>Answered by the owner on 2026-12-25: the note names <code>ww search</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>, <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a>). The memory search was removed from it the same day.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CQ"><a id="ques-cq"></a><a class="id-ref" href="#QUES-CQ">QUES-CQ</a></td>
+<td>Must all terms of a query stand in one message, or may they be spread over a session (<a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DP">DSGN-DP</a>)?</td>
+<td>Answered by the owner on 2026-12-25: one message (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CR"><a id="ques-cr"></a><a class="id-ref" href="#QUES-CR">QUES-CR</a></td>
+<td>Is redaction by fixed patterns enough for text of other sessions that Claude reads through <code>ww search</code> (<a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DO">DSGN-DO</a>)?</td>
+<td>Answered by the owner on 2026-12-25: yes for the first version (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>). It is what the handoff and the outcome summary use.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CG"><a id="ques-cg"></a><a class="id-ref" href="#QUES-CG">QUES-CG</a></td>
+<td>Should the import read the transcripts of subagents, so that their tool calls and skills count?</td>
+<td>Answered by the owner on 2026-12-14: yes (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-CS">ARD-CS</a>; analytics listener, <a class="id-ref" href="#DSGN-C">DSGN-C</a>). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CS"><a id="ques-cs"></a><a class="id-ref" href="#QUES-CS">QUES-CS</a></td>
+<td>Do the usage table and the two graphs show what the owner used in the older skill-factory dashboard (<a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a>, <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>)?</td>
+<td>UNKNOWN: that dashboard is not on this machine. A first version stands, built from the words of the owner&#x27;s list.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-CT"><a id="ques-ct"></a><a class="id-ref" href="#QUES-CT">QUES-CT</a></td>
+<td>Should a session that runs over several days count as active on each day it did something (<a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a>)?</td>
+<td>Yes, by the AI&#x27;s choice: otherwise today&#x27;s work in a session begun yesterday would not show.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+</tbody></table></div>
+<h3 id="reversibility">Reversibility</h3>
+<p>Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the <a href="../../../../memory-platform/prd/memory-platform-prd.html">memory platform</a>, a pending skill can be marked rejected with <code>coworker skill reject</code>. Whether a promoted skill can be taken back by a command is UNKNOWN.</p>
+<h3 id="terms">Terms</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Loopback address</td>
+<td><code>127.0.0.1</code>, reachable only from the same machine</td>
+</tr>
+<tr>
+<td>Endpoint</td>
+<td>One URL path and method the server answers</td>
+</tr>
+<tr>
+<td>403, 404, 422, 500</td>
+<td>HTTP status codes: refused, not found, invalid input, server error</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>A connection that stays open so the server can answer repeated requests quickly</td>
+</tr>
+<tr>
+<td>DNS rebinding</td>
+<td>An attack in which a foreign website changes what its domain name points to, so the browser sends that site&#x27;s requests to the dashboard and treats the answers as same-origin</td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>A counter in <code>~/.coworker/safety/circuit_state.json</code> that allows at most three skill proposals per 24-hour window; resetting it sets the count to zero</td>
+</tr>
+<tr>
+<td>Memory snapshot</td>
+<td>The block of the current project&#x27;s memories that the memory platform writes between markers in <code>~/CLAUDE.local.md</code>, so the next session starts with them</td>
+</tr>
+<tr>
+<td>Memory loop</td>
+<td>The memory platform&#x27;s process that, at the end of each session, extracts lessons and candidate skills and stages the skills in <code>~/.coworker/pending/skills/</code> for approval</td>
+</tr>
+<tr>
+<td>Knowledge cards</td>
+<td>Entries in the analytics database&#x27;s <code>knowledge</code> table that <code>coworker knowledge</code> derives from recorded sessions</td>
+</tr>
+<tr>
+<td>Hook directories</td>
+<td>The per-session folders under <code>~/.coworker/analytics/sessions/</code> that the analytics listener&#x27;s hook scripts write while a session runs</td>
+</tr>
+<tr>
+<td>Full-text index</td>
+<td>A table that lists, for each piece of text, the rows that hold it, so that a search does not read every row (<a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DN">DSGN-DN</a>)</td>
+</tr>
+<tr>
+<td>Trigram</td>
+<td>A run of three characters. A full-text index can cut text into trigrams, so that it needs no spaces between words (<a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DN">DSGN-DN</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-11-04</td>
+<td>Draft (never committed)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-11-24</td>
+<td>Rewritten from the code at <code>a0f4ce0</code> with the 13 required sections; gaps recorded as <a class="id-ref" href="#QUES-A">QUES-A</a> to <a class="id-ref" href="#QUES-E">QUES-E</a> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-A">ARD-A</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-D">ARD-D</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-11-24</td>
+<td>Review fixes: the page&#x27;s reachable writes, polling refresh, the 14-day rule, zero for missing figures, public <code>/docs</code>, <code>/redoc</code>, and <code>/openapi.json</code>, and write error cases corrected; <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-G">PRD-G</a> anchored; terms defined; memory platform linked; <a class="id-ref" href="#QUES-F">QUES-F</a> to <a class="id-ref" href="#QUES-J">QUES-J</a> added, <a class="id-ref" href="#QUES-G">QUES-G</a> and <a class="id-ref" href="#QUES-H">QUES-H</a> blocking (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-E">ARD-E</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-12</td>
+<td>Session page part linked (<a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-F">DSGN-F</a> to <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>); <a class="id-ref" href="#QUES-K">QUES-K</a> to <a class="id-ref" href="#QUES-S">QUES-S</a> added, <a class="id-ref" href="#QUES-K">QUES-K</a> blocking (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-G">ARD-G</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-13</td>
+<td>Linked the part on live sessions; <a class="id-ref" href="#QUES-O">QUES-O</a> answered; <a class="id-ref" href="#QUES-CA">QUES-CA</a> to <a class="id-ref" href="#QUES-CG">QUES-CG</a> added</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-13</td>
+<td>Review fixes: pages, write actions, and login described as they are now; <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-P">QUES-P</a>, and <a class="id-ref" href="#QUES-R">QUES-R</a> closed; <a class="id-ref" href="#QUES-CH">QUES-CH</a> to <a class="id-ref" href="#QUES-CJ">QUES-CJ</a> added (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CH">ARD-CH</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td>Read against the code at <code>422f3af</code>: <a class="id-ref" href="#QUES-B">QUES-B</a>, D, E, G, H, and J settled; no WebSocket, local names only without a password</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a> says which messages are prompts</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a model&#x27;s name sent by a launcher is no prompt</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: lists of sessions show the session&#x27;s name</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a> and <a class="id-ref" href="#DSGN-C">DSGN-C</a>: the Session history reaches every session</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-14</td>
+<td>The summary endpoint added; <a class="id-ref" href="#QUES-M">QUES-M</a> and <a class="id-ref" href="#QUES-N">QUES-N</a> carry a proposal</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the Overview refreshes itself, which closes the gap of <a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: what a dash and a 0 mean on each page; <a class="id-ref" href="#QUES-C">QUES-C</a> closed</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-14</td>
+<td><code>scripted</code> added to the session list; <a class="id-ref" href="#QUES-CI">QUES-CI</a> points to what was built</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>/api/v2/tools/sessions</code>; the filters leave out what a script ran</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#QUES-CI">QUES-CI</a>: capture leaves such sessions out too</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-14</td>
+<td>The endpoint for what the graph holds on a question</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-14</td>
+<td>Data health: the last 30 days, the user&#x27;s sessions; the median time of a tool</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-14</td>
+<td>Tokens and cost stand under the model that gave the reply</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#QUES-CG">QUES-CG</a> carries a proposal</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-14</td>
+<td>The owner&#x27;s answers to <a class="id-ref" href="#QUES-F">QUES-F</a>, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer</td>
+</tr>
+<tr>
+<td>0.24</td>
+<td>2026-12-15</td>
+<td>The live cards part is linked; <a class="id-ref" href="#QUES-CK">QUES-CK</a> added</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>2026-12-16</td>
+<td>The live answers part is linked; <a class="id-ref" href="#QUES-CM">QUES-CM</a> added</td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-16</td>
+<td>The Flags page and its two endpoints (SDD <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>)</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#QUES-CG">QUES-CG</a>: the tokens of a sub-agent stand under its own model; <a class="id-ref" href="#QUES-CE">QUES-CE</a> closed</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-25</td>
+<td>Open Questions: six settled ones are marked closed; five wait for the owner&#x27;s word</td>
+</tr>
+<tr>
+<td>0.29</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: the Overview too says how many sessions its tokens and cost come from</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>2026-12-25</td>
+<td>The session search part is linked; <a class="id-ref" href="#QUES-CN">QUES-CN</a> to <a class="id-ref" href="#QUES-CR">QUES-CR</a> and two terms added</td>
+</tr>
+<tr>
+<td>0.31</td>
+<td>2026-12-25</td>
+<td>The 35 older endpoints no page calls are removed (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>)</td>
+</tr>
+<tr>
+<td>0.32</td>
+<td>2026-12-25</td>
+<td>The part on usage by period and two graphs is linked; three routes in <a class="id-ref" href="#DSGN-C">DSGN-C</a>; <a class="id-ref" href="#QUES-CS">QUES-CS</a> and <a class="id-ref" href="#QUES-CT">QUES-CT</a></td>
+</tr>
+<tr>
+<td>0.33</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#QUES-CO">QUES-CO</a> to <a class="id-ref" href="#QUES-CR">QUES-CR</a> are answered (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>); <a class="id-ref" href="web-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a> is in the session search part</td>
+</tr>
+<tr>
+<td>0.34</td>
+<td>2026-12-26</td>
+<td>Three sub-features (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>): <a class="id-ref" href="#DSGN-DW">DSGN-DW</a> says where each identifier is; <a class="id-ref" href="#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="#DSGN-CN">DSGN-CN</a>, <a class="id-ref" href="#DSGN-CP">DSGN-CP</a> and <a class="id-ref" href="#DSGN-CS">DSGN-CS</a> came from the part on live sessions; the open questions of a sub-feature moved to its design</td>
+</tr>
+<tr>
+<td>0.35</td>
+<td>2026-12-26</td>
+<td>The part on the terminal is linked; QUES-CU and QUES-CV</td>
+</tr>
+<tr>
+<td>0.36</td>
+<td>2026-12-26</td>
+<td>QUES-CU and QUES-CV are answered (ARD-DR)</td>
+</tr>
+<tr>
+<td>0.37</td>
+<td>2026-12-26</td>
+<td>Moved from <code>docs/features/analytics-dashboard/</code>; the former sub-features are parts, and the terminal is a sub-feature of <code>ui</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>); the open questions of the parts are here</td>
+</tr>
+<tr>
+<td>0.38</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-DW">DSGN-DW</a>: PRD-EI to PRD-EK, ARD-DS to ARD-DU</td>
+</tr>
+<tr>
+<td>0.39</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EX">PRD-EX</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a>; <a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-CS">DSGN-CS</a> and the limit of the list say what is built</td>
+</tr>
+<tr>
+<td>0.40</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the reason and the button on the Live page and the search (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a>); <a class="id-ref" href="#DSGN-E">DSGN-E</a>: every page with a total (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>); <a class="id-ref" href="#DSGN-CS">DSGN-CS</a>: totals count what a script ran; the filter &quot;Only mine&quot; (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>); <a class="id-ref" href="#DSGN-EE">DSGN-EE</a> added: one page for all switches (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a>); <a class="id-ref" href="#QUES-CI">QUES-CI</a>, <a class="id-ref" href="#QUES-CK">QUES-CK</a>, <a class="id-ref" href="#QUES-CL">QUES-CL</a>, <a class="id-ref" href="#QUES-CM">QUES-CM</a> answered by the owner</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-design-usage-periods.html"><span class="label">Previous</span>Web Dashboard — Design: usage by period, and two graphs</a><a class="next" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="label">Next</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

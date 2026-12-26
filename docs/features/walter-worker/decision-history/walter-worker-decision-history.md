@@ -15,6 +15,8 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-P | 2026-12-26 | The name `coworker` is given up; everything says `ww`. The owner. |
+| ARD-O | 2026-12-26 | tmux and the Claude status bar belong to walter-worker. Two features are new: `tmux`, and `ui` with the sub-features claude-status-bar, web-dashboard and terminal-dashboard. |
 | ARD-N | 2026-12-26 | Tests run on the system the work is done on: Linux for work done on Linux, the Mac for work done on a Mac. GitHub checks on Linux only, and nothing waits for a Mac. |
 | ARD-M | 2026-12-26 | The specifications have two levels and the order of a book. Every area of walter-worker is a feature at the top level again, and this feature keeps the overview, the shared rules and the glossary. A feature has at most three sub-features, and a sub-feature has none. `docs/INDEX.md` gives the order. |
 | ARD-L | 2026-12-26 | Documents that newer specifications replaced, or that are not walter-worker's, are deleted and not kept as history. Git keeps them at commit `07fe388`. The wrong-history folder stays. |
@@ -32,15 +34,29 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 ## Evidence Appendix
 
+### ARD-P
+
+The owner, 2026-12-26: take the name `coworker` away and use `ww` for all. The work is one ticket (cicidi/agent-job-tracker#157), because installed hooks, timers and the data folder hold the old name and have to be moved without a break.
+
+Rejected: keeping both names for good.
+
 ### ARD-N
 
 The owner decided it on 2026-12-26, so that a pull request no longer waits for another system. On that day the checks of pull request 171 waited for a free Mac at GitHub each time; two jobs were cancelled after 15 minutes, before a single test ran, and showed as failed (run 51927366214). walter-worker still has to work on macOS (install-and-uninstall PRD-A). What is given up: a change made on Linux that breaks on a Mac is not seen until somebody works on a Mac. Changes the systems of ARD-D's and ARD-H's jobs, and the macOS jobs of commit `45d7045`.
 
+### ARD-O
+
+The owner, 2026-12-26: a team lead is part of walter-worker, so tmux is needed on every machine, and what the user sees gets one feature. The reasons and the rejected options are in [tmux ARD-A](../../tmux/decision-history/tmux-decision-history.md) and [ui ARD-A](../../ui/decision-history/ui-decision-history.md).
+
+Changes ARD-M in one point: the chapter of the dashboard is the chapter `ui`, and the dashboard has no sub-features any more. The rest holds: two levels, at most three sub-features.
+
 ### ARD-M
+
+**后来的修改。** ARD-O (2026-12-26) replaces the sentence that splits analytics-dashboard into live-sessions, session-history and usage-graphs.
 
 The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; one that has more gives them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.
 
-The eight move to `docs/features/<name>/`. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs ([ARD-DO](../../analytics-dashboard/decision-history/analytics-dashboard-decision-history.md#ard-do)). No other feature is split.
+The eight move to `docs/features/<name>/`. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs ([ARD-DO](../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md#ard-do)). No other feature is split.
 
 Changes ARD-C and walter-worker-swarm ARD-AE in one point, the place. The owner was told that this takes back a move of the day before, and agreed again. The rest of ARD-C holds: a requirement stands with the feature that owns its code, and no new feature is made for an area.
 
@@ -121,4 +137,6 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.5 | 2026-12-25 | ARD-K: the five areas of pull request 141 go into existing features |
 | 0.6 | 2026-12-26 | ARD-L: older documents are deleted; the list of daily decision records is removed |
 | 0.7 | 2026-12-26 | ARD-M: two levels, in the order of a book; the areas are at the top level again |
-| 0.8 | 2026-12-26 | ARD-N: tests run on the system the work is done on |
+| 0.8 | 2026-12-26 | ARD-O added (tmux and ui) |
+| 0.9 | 2026-12-26 | ARD-N: tests run on the system the work is done on |
+| 0.10 | 2026-12-26 | ARD-P added |

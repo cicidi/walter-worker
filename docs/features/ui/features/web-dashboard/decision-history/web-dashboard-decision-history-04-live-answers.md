@@ -1,0 +1,86 @@
+---
+feature: web-dashboard
+type: decision-history
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-16
+---
+
+# Web Dashboard — Decision History, part 04 (answer a waiting session from the page)
+
+This is a part of the [decision history](web-dashboard-decision-history-02-live-sessions.md). It holds the owner's decisions since 2026-12-16 about answering a waiting session from the Live page. The behavior is in the [design part on answers](../design/web-dashboard-design-live-answers.md). Choices the AI made and the owner has not confirmed are open questions in the [entry design](../design/web-dashboard-design-live-sessions.md#open-questions).
+
+## Decision Log
+
+| ID | Date | Decision |
+|---|---|---|
+| ARD-DM | 2026-12-25 | A permission prompt is read with the command in its box. The mark covers the command, and the card shows it to a browser on this machine only. |
+| ARD-DH | 2026-12-16 | Working is marked by a moving figure too: 🧑‍💻, typing. |
+| ARD-DF | 2026-12-16 | Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆. |
+| ARD-DE | 2026-12-16 | Every session at its empty prompt takes a new prompt from this machine, with the prompt Claude Code suggests; a click fills the box. |
+| ARD-DD | 2026-12-16 | An answer is taken only from a browser on the machine the sessions run on, checked on each request of the one port; other machines see the question without a way to send. |
+| ARD-DC | 2026-12-16 | The answers of a text question are read from the text of the reply, on this machine, with no model. |
+| ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
+
+## Evidence Appendix
+
+### ARD-DM
+
+The owner, 2026-12-25, in the feature walter-worker-swarm (its ARD-AC), where the reason and the rejected options are written in full.
+
+Until now the card left the command out, because it can hold a secret (DSGN-DF). So the owner allowed a command unseen, and two like prompts in a row had the same mark.
+
+Answered for the owner: the command goes only to this machine and is kept nowhere; a prompt whose whole command the reader cannot be sure to show is answered in the terminal; a new prompt on the page takes no click for a moment; another machine gets no mark of it.
+
+Rejected: showing the command to every machine that opens the page. Evidence: the owner's answer of 2026-12-25 in session f6a4fba2.
+
+### ARD-DH
+
+The owner saw that working was the one state without a figure and asked for one. A person at a laptop, 🧑‍💻, rocks a little as if typing. It changes ARD-DF's list of states; closed and unknown keep their dot.
+
+Rejected: 👷 and 🏃, which do not say the work is at a keyboard. Evidence: the owner's message of 2026-12-16 in session 6aa508bf.
+
+### ARD-DF
+
+The owner asked for a farmer at work for idle, then picked 🙋 for waiting and 🙆 for ready from the AI's proposals, and asked for figures that move, best as GIFs. Google's animated Noto emoji (881 icons, CC BY 4.0) have no animated 🧑‍🌾, 🙋 or 🙆, so the emoji themselves move by CSS: the farmer hoes, the hand waves, OK bounces. Under reduced motion they stand still.
+
+**后来的修改。** ARD-DH adds working, 🧑‍💻.
+
+Rejected: GIFs of other figures (🌱, 👋, 🙌), which are not the ones chosen; 🤷 or 🛎️ for waiting; 💁 or 🧑‍🍳 for ready. Evidence: the owner's messages and answers of 2026-12-16 in session 6aa508bf; https://googlefonts.github.io/noto-emoji-animation/data/api.json read 2026-12-16.
+
+### ARD-DE
+
+Claude Code shows a suggested prompt, dim, in an empty prompt line, and → takes it. The owner wants it on the card too. It appears mostly on sessions that are idle or ready, so the owner chose that every session at its empty prompt takes a new prompt from the page, with the checks of ARD-DD, and that a click on the suggestion puts it in the box rather than sending it. This widens ARD-DB, which answered only a waiting session.
+
+Rejected: the suggestion on waiting cards only; sending the suggestion with one click. Evidence: the owner's message and answers of 2026-12-16 in session 6aa508bf.
+
+### ARD-DD
+
+The owner first chose "logged in, with the page's header" and then, the same day, said that answering is for this machine only, and asked whether the server can tell that a request comes from this machine or proposed a second port for it. The server can tell, from the address the request came from and the name it was sent to, so one port does it (DSGN-DI). PR #80 of 2026-12-13 used the same checks.
+
+Rejected: any logged-in browser with the page's header; a second dashboard that listens only on this machine, because it is one more service to run and gives the same protection; port 5432, which PostgreSQL already uses here. Evidence: the owner's answers of 2026-12-16 in session 6aa508bf; `ss -ltn` showed `127.0.0.1:5432` in use.
+
+### ARD-DC
+
+For a reply that ends with a question, the answers and the recommended one are taken from the reply's own text: numbered or lettered lines, and words such as "recommend" or "推荐". When none are found the card offers only free text.
+
+Rejected: asking a model to find the answers, which costs money and sends the text off the machine; making every Claude session write a fixed block of answers, which needs every session to follow it. Evidence: the owner's answer of 2026-12-16 in session 6aa508bf.
+
+### ARD-DB
+
+The owner wants a waiting card to say what it waits for, offer the answers and a recommendation, and send the answer the owner clicks back to the session, for all four ways of waiting: choice dialogs, text questions, permission prompts, and a box of free text. On 2026-12-13 the owner had removed the answer buttons of PR #80 (ARD-CB), because seeing the answers was enough and no request of the dashboard should act on a session; this decision turns that round, with the limits of ARD-DD. The keys that answer each kind were measured first (DSGN-DE).
+
+Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's message and answers of 2026-12-16 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#76; PRs #80 and #81.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-16 | Created with ARD-DB to ARD-DD |
+| 0.2 | 2026-12-16 | Added ARD-DE and ARD-DF |
+| 0.3 | 2026-12-16 | Added ARD-DG |
+| 0.4 | 2026-12-16 | Added ARD-DH |
+| 0.5 | 2026-12-25 | Added ARD-DM: the command of a permission prompt is read and shown on this machine |
+| 0.6 | 2026-12-26 | Moved from part 05 of the analytics-dashboard decision history (ARD-DO); ARD-DG, the wave of a skill's use, is in usage-graphs |
+| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — PRD: search the text of recorded sessions · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-session-search.html" aria-current="page">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>prd</span> / <span>Web Dashboard — PRD: search the text of recorded sessions</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/prd/web-dashboard-prd-session-search">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — PRD: search the text of recorded sessions</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/prd/web-dashboard-prd-session-search.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--prd-search-the-text-of-recorded-sessions">Web Dashboard — PRD: search the text of recorded sessions</h2>
+<p>This is a part of the <a href="web-dashboard-prd-session-history.html">session history PRD</a>. It holds what the owner asked for on 2026-12-25: a command that finds earlier sessions by words that were said in them, and that gives with each session found the command that resumes it. Tracker tickets cicidi/agent-job-tracker#95 and, for the search bar, cicidi/agent-job-tracker#98.</p>
+<p>The behavior is in the <a href="../design/web-dashboard-design-session-search.html">design part</a>, and the decisions are in the <a href="../decision-history/web-dashboard-decision-history-06-session-search.html">decision history part</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>The analytics database holds the prompts and replies of every recorded session: 27,721 messages in 571 sessions on 2026-12-25 (design part, <a class="id-ref" href="../design/web-dashboard-design-session-search.html#DSGN-DM">DSGN-DM</a>). Nothing searches their text. The owner often asks Claude what was done or decided earlier, and Claude then has two ways to look.</p>
+<p>The first way is the memory search, <code>coworker memory search</code>. It searches notes that a model wrote from sessions, such as lessons and preferences. A note says what rule was learned. It does not say what happened in a session, and the search returns its nearest notes even when none fits: on 2026-12-25 a search for &quot;orca&quot; returned ten notes, none of them about it (session <code>dcaf382f</code>).</p>
+<p>The second way is to open the transcript files and read them with a script written on the spot. In December 2026 about 27 sessions did that, and about 18 of them had run the memory search first. These two counts come from matching the text of recorded commands, so they are approximate (session <code>dcaf382f</code>).</p>
+<p>The owner wants the second way to be one command. It searches the words themselves, so it finds what was said and says plainly when nothing was said. A session that is found can be resumed with the command that the Session history already gives (<a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-K">PRD-K</a>).</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>Success metric</th>
+</tr></thead><tbody>
+<tr>
+<td>Find an earlier session by words I remember</td>
+<td>On the owner&#x27;s database, a phrase from the first prompt of a known session finds that session</td>
+</tr>
+<tr>
+<td>Fast enough to use without thinking</td>
+<td>The command answers in under one second on the owner&#x27;s database</td>
+</tr>
+<tr>
+<td>Go back into the session that was found</td>
+<td>The command printed with a session resumes that session when it is pasted into a terminal</td>
+</tr>
+<tr>
+<td>No false finds</td>
+<td>A search for words that no message holds lists no session and says so</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, I type a few words I remember from an earlier session, so that I find the session without knowing its date or its project.</li>
+<li>As the owner, I search in Chinese or in English, because my sessions hold both.</li>
+<li>As the owner, I copy the command printed with a session, so that I am back in that session in its folder.</li>
+<li>As the owner on the dashboard, I type words above the Session history, see what each session found was about, and copy the command that resumes it.</li>
+<li>As Claude in a session, when the owner asks what was done before, I run one command and read the matching text, so that I do not write a script to read transcript files.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-DN"><a id="prd-dn"></a><a class="id-ref" href="#PRD-DN">PRD-DN</a></strong></td>
+<td>A command searches the text of every recorded user prompt and assistant reply, and lists the sessions that hold the words asked for.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DO"><a id="prd-do"></a><a class="id-ref" href="#PRD-DO">PRD-DO</a></strong></td>
+<td>Chinese and English text are both found, whatever the length of a word. What is typed is searched as text and is never read as an instruction to the search.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DP"><a id="prd-dp"></a><a class="id-ref" href="#PRD-DP">PRD-DP</a></strong></td>
+<td>Each session found shows when it ran, its project, a piece of the matching text, and the command that resumes it (<a class="id-ref" href="web-dashboard-prd-session-history.html#PRD-K">PRD-K</a>), with the note or the reason the Session history gives when a folder or a transcript is gone.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DQ"><a id="prd-dq"></a><a class="id-ref" href="#PRD-DQ">PRD-DQ</a></strong></td>
+<td>The list can be limited to one project and to messages since a date, cut to a number of sessions, and given as JSON for a program to read. The session found most recently comes first.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DR"><a id="prd-dr"></a><a class="id-ref" href="#PRD-DR">PRD-DR</a></strong></td>
+<td>A message is found as soon as the import that stored it has ended. A message that was replaced or removed is no longer found.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DS"><a id="prd-ds"></a><a class="id-ref" href="#PRD-DS">PRD-DS</a></strong></td>
+<td>When no message holds the words, the command says so and lists nothing. It never lists a session that does not hold them.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DT"><a id="prd-dt"></a><a class="id-ref" href="#PRD-DT">PRD-DT</a></strong></td>
+<td>The search stores nothing. It reads the analytics database on this machine and, for the resume command, the names of the transcript folders and OpenCode&#x27;s list of sessions. It runs none of the commands it shows, and it replaces keys, tokens, and passwords in the text it prints.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DU"><a id="prd-du"></a><a class="id-ref" href="#PRD-DU">PRD-DU</a></strong></td>
+<td>The command is typed as <code>ww search</code>. <code>ww</code> is a second, short name of the program beside <code>coworker</code>, installed and removed with it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DY"><a id="prd-dy"></a><a class="id-ref" href="#PRD-DY">PRD-DY</a></strong></td>
+<td>At the start of a session in a project of the catalog, Claude is told that <code>ww search</code> finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DZ"><a id="prd-dz"></a><a class="id-ref" href="#PRD-DZ">PRD-DZ</a></strong></td>
+<td>The Session history has a search bar. It uses the search of <code>ww search</code> and lists the sessions found, the newest find first, in these columns: the time to the second, the name, what the session did, its first prompt, its directory, and a button that copies the command that goes to that folder and resumes the session.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EA"><a id="prd-ea"></a><a class="id-ref" href="#PRD-EA">PRD-EA</a></strong></td>
+<td>The search bar obeys the filters above the page, &quot;Only mine&quot; among them. A session that runs now is not offered to be resumed a second time.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FF"><a id="prd-ff"></a><a class="id-ref" href="#PRD-FF">PRD-FF</a></strong></td>
+<td>The note at the start of a session does not tell Claude to look for earlier sessions with the memory search.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>A search box on any page other than the Session history is not asked for (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DP">ARD-DP</a>). The memory search is not changed, and whether it stays is not decided here. Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.</p>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> not apply; SQLite is already used, and no module of it is added (design part, <a class="id-ref" href="../design/web-dashboard-design-session-search.html#DSGN-DN">DSGN-DN</a>).</li>
+<li><strong>Preferences:</strong> that the search is a command, that the resume command is given with it, and that the Session history has a search bar too are the owner&#x27;s choices of 2026-12-25 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DI">ARD-DI</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DP">ARD-DP</a>). So is the command&#x27;s name, <code>ww search</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DK">ARD-DK</a>).</li>
+<li><strong>Time:</strong> not apply.</li>
+<li><strong>Resources:</strong> not apply; nothing is stored for the search.</li>
+<li><strong>Tools:</strong> not apply; SQLite is already used.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created with <a class="id-ref" href="#PRD-DN">PRD-DN</a> to <a class="id-ref" href="#PRD-DT">PRD-DT</a>, from tracker ticket 95</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>After the review: <a class="id-ref" href="#PRD-DP">PRD-DP</a>, <a class="id-ref" href="#PRD-DQ">PRD-DQ</a>, <a class="id-ref" href="#PRD-DT">PRD-DT</a> reworded, <a class="id-ref" href="#PRD-DU">PRD-DU</a> added, no index is needed</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-DY">PRD-DY</a>, the note at the start of a session (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>Moved from a part of the analytics-dashboard PRD (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-DZ">PRD-DZ</a> and <a class="id-ref" href="#PRD-EA">PRD-EA</a>, the search bar of the Session history (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DP">ARD-DP</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-FF">PRD-FF</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); the sentence on the note left Out of Scope</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-EA">PRD-EA</a>: a script&#x27;s sessions are found unless &quot;Only mine&quot; is on (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-prd-session-history.html"><span class="label">Previous</span>Web Dashboard — PRD: session history</a><a class="next" href="web-dashboard-prd-usage-graphs.html"><span class="label">Next</span>Web Dashboard — PRD: usage and graphs</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>
