@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
-from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
@@ -142,11 +141,8 @@ class TestUsageByPeriod:
         assert (beta["all"]["sessions"], beta["all"]["prompts"], beta["all"]["tool_calls"]) == (1, 3, 2)
         assert v2.usage(Filters(days=7)) == v2.usage(Filters())
 
-    def test_the_page_can_ask_for_it(self, today, monkeypatch):
-        from coworker.dashboard import app as dashboard
-
-        monkeypatch.setattr(dashboard.queries_v2, "ran_by_script", lambda: ())
-        found = TestClient(dashboard.app).get("/api/v2/usage", params={"project": "alpha"})
+    def test_the_page_can_ask_for_it(self, today):
+        found = TestClient(app).get("/api/v2/usage", params={"project": "alpha"})
         assert found.status_code == 200
         assert found.json()["periods"][0] == {"key": "today", "label": "Today", "sessions": 1, "prompts": 1,
                                               "tool_calls": 2, "skill_uses": 1, "mcp_calls": 1}
@@ -169,23 +165,71 @@ class TestFriction:
         assert [t["tool"] for t in v2.friction(Filters(ide="opencode"))["tools"]] == ["WebFetch"]
 
 
+def _count(rows, key="count", **where) -> int:
+    return sum(r[key] or 0 for r in rows if all(r[k] == v for k, v in where.items()))
+
+
+#: Each route with figures: one figure of its answer, over all sessions and without session a.
+FIGURES = [
+    ("filters", lambda d: (_count(d["projects"]), d["left_out"]), (3, 0), (2, 1)),
+    ("pulse", lambda d: (d["kpis"]["sessions"], d["kpis"]["prompts"], len(d["recent"])), (3, 5, 3), (2, 3, 2)),
+    ("friction", lambda d: [t["tool"] for t in d["tools"]], ["Edit", "WebFetch"], ["WebFetch"]),
+    ("friction/tool?tool=Edit", lambda d: d["failed"], 2, 0),
+    ("adoption", lambda d: d["total_sessions"], 3, 2),
+    ("adoption/sessions?key=plan", len, 1, 0),
+    ("prompts", lambda d: d["total"], 5, 3),
+    ("shape", lambda d: _count(d["durations"], "sessions"), 2, 1),
+    ("cost", lambda d: (d["sessions"], d["sessions_with_tokens"]), (3, 2), (2, 1)),
+    ("sessions", lambda d: (d["total"], len(d["rows"])), (3, 3), (2, 2)),
+    ("usage", lambda d: d["periods"][-1]["sessions"], 3, 2),
+    ("tools", lambda d: _count(d["tools"], "calls"), 8, 3),
+    ("tools/sessions?tool=Edit", len, 1, 0),
+    ("files", lambda d: d["totals"]["files"], 2, 1),
+    ("projects", lambda d: _count(d, "sessions", project="alpha"), 2, 1),
+    ("health", lambda d: d["checks"][0]["total"], 3, 2),
+    ("memory-roi", lambda d: (d["funnel"][0]["value"], d["recall"]["of"], d["capture"]["attempts"], d["store"]["total"],
+                              d["summaries"]["notes"]), (3, 3, 3, 2, 1), (2, 2, 1, 1, 0)),
+    ("memories", lambda d: d["total"], 2, 1),
+    ("../evolution/overview", lambda d: (d["skill_reuse_rate"], d["auto_trained_experiences"]), (0.3333, 2), (0, 1)),
+    ("../evolution/skills", lambda d: (d[0]["total_calls"], d[0]["sessions_invoked"]), (1, 1), (0, 0)),
+]
+
+
 class TestWhatAScriptRan:
-    """The figures are the user's: a session of a script counts only where it is asked for."""
+    """TST-HH: every figure counts it, and "Only mine" leaves it out everywhere."""
 
-    OWN = Filters(ran=("a", "gone"))
+    @pytest.fixture
+    def client(self, db, memory_home, monkeypatch):
+        from coworker.dashboard import queries_evolution
+        from coworker.memory.mem0_client import Mem0Client
 
-    def test_every_figure_leaves_it_out(self, db):
-        p = v2.pulse(self.OWN)
-        assert p["kpis"]["sessions"] == 2 and p["kpis"]["prompts"] == 3 and p["by_script"] == 1
-        assert [r["id"] for r in p["recent"]] == ["c", "b"]
-        assert "Edit" not in [t["tool"] for t in v2.friction(self.OWN)["tools"]]
-        assert {o["value"]: o["count"] for o in v2.filter_options(self.OWN)["projects"]} == {"alpha": 1, "beta": 1}
-        assert v2.tool_sessions("Edit", self.OWN) == []
+        skill = memory_home / ".coworker" / "skills" / "made"
+        skill.mkdir(parents=True)
+        (skill / "usage.json").write_text('{"provenance": "agent", "state": "active"}')
+        conn = db()
+        conn.execute("UPDATE tool_calls SET tool = 'Skill', args = '{\"skill\": \"made\"}' WHERE call_id = '4'")
+        conn.commit()
+        conn.close()
+        store = FakeMem0([_lesson(1), _lesson(2, source_session="b")])
+        monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls, **kw: store))
+        monkeypatch.setattr(queries_evolution, "get_db", db)
+        monkeypatch.setenv("HOME", str(memory_home))
+        return TestClient(app)
 
-    def test_it_counts_when_asked_for(self, db):
-        asked = replace(self.OWN, scripted=True)
-        assert v2.pulse(asked)["kpis"]["sessions"] == 3
-        assert v2.sessions(replace(self.OWN, ide="opencode"))["by_script"] == 0  # none among the matching ones
+    @pytest.mark.parametrize("route,figure,every,mine", FIGURES, ids=[f[0] for f in FIGURES])
+    def test_a_figure_counts_it_and_only_mine_leaves_it_out(self, client, monkeypatch, route, figure, every, mine):
+        def not_needed():
+            raise AssertionError("the transcripts are read only for \"Only mine\"")
+
+        url = f"/api/v2/{route}".replace("/v2/../", "/")
+        monkeypatch.setattr(v2, "ran_by_script", not_needed)
+        assert figure(client.get(url).json()) == every
+        monkeypatch.setattr(v2, "ran_by_script", lambda: ("a", "gone"))
+        assert figure(client.get(url + ("&" if "?" in url else "?") + "mine=true").json()) == mine
+
+    def test_the_number_left_out_follows_the_other_filters(self, db):
+        assert v2.filter_options(Filters(ran=("a", "gone")))["left_out"] == 1
+        assert v2.filter_options(Filters(ran=("a", "gone"), ide="opencode"))["left_out"] == 0
 
     def test_the_sessions_of_a_tool_follow_the_filters(self, db):
         assert [(r["id"], r["invocations"]) for r in v2.tool_sessions("Edit", Filters(project="alpha"))] == [("a", 3)]
@@ -292,7 +336,7 @@ class TestOtherPages:
         models = {m["model"]: m for m in v2.cost(Filters())["models"]}
         assert models["claude-x"]["cache_share"] == 0.9
         assert models["unknown"]["sessions_with_tokens"] is None  # no stats row: not recorded, not zero
-        assert v2.cost(Filters())["without_tokens"] == 1
+        assert models["deepseek"]["sessions_with_cost"] == 1 and models["claude-x"]["sessions_with_cost"] is None
         assert sum(d["sessions"] for d in v2.shape(Filters())["durations"]) == 2
 
     def test_tokens_stand_under_the_model_that_used_them(self, db):
@@ -304,7 +348,7 @@ class TestOtherPages:
         models = {m["model"]: m for m in v2.cost(Filters())["models"]}
         assert [(models[m]["output"], models[m]["sessions"], models[m]["cost"]) for m in ("claude-x", "other")] == [(30, 1, None), (20, 1, 0.5)]
         b = next(m for m in models.values() if m["output"] == 400)  # its replies are not stored, so its totals count
-        assert b["cost"] == 1.5 and v2.cost(Filters())["without_tokens"] == 1
+        assert b["cost"] == 1.5 and v2.cost(Filters())["sessions_with_tokens"] == 2
 
     def test_health_reports_coverage(self, db):
         checks = {c["name"]: c for c in v2.health()["checks"]}
@@ -400,7 +444,7 @@ class TestMemoryRoi:
         lessons = FakeMem0([_lesson(1), _lesson(2, source_session="b"), _lesson(3, source_session="never-recorded")])
         r = roi.memory_roi(mem0_client=lessons, memory_dir=memory_home, home=memory_home, ran=("b",))
         assert [s["value"] for s in r["funnel"]][:2] == [2, 1] and r["recall"]["of"] == 2
-        assert r["verdicts"][0]["text"] == "3 lessons are stored. 1 of 2 sessions produced some."
+        assert r["verdicts"][0]["text"] == "2 lessons are stored. 1 of 2 sessions produced some."
 
     def test_what_followed_a_lookup(self, db, memory_home, monkeypatch):
         """Found and enough, found and then read anyway, found nothing; a script's lookups stay out."""

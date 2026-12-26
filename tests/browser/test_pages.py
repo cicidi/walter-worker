@@ -74,7 +74,7 @@ def test_a_page_is_drawn_once(page, board):
     page.wait_for_load_state("networkidle")
     assert len([a for a in asked if a.startswith("/app/main.js")]) == 1
     assert sorted(a for a in asked if a.startswith("/api/")) == [
-        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=10000&sort=recent&scripted=false", "/api/v2/site"]
+        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=10000&sort=recent", "/api/v2/site"]
 
 
 def test_the_left_column_leads_to_every_page(page, board):
@@ -250,8 +250,21 @@ def test_a_total_that_only_some_sessions_have_says_so(page, board):
     go(page, board)
     for figure, says in (("Output tokens", "from 2 of 19 sessions"), ("Cost", "from 1 of 19 sessions")):
         expect(page.locator(".ledger > div").filter(has=page.get_by_text(figure, exact=True))).to_contain_text(says)
-    page.get_by_label("Project", exact=True).select_option("beta")
-    expect(page.locator(".ledger > div").filter(has_text="Cost")).not_to_contain_text("sessions")  # all of them have one
+    page.locator("#nav").get_by_role("link", name="Insights", exact=True).click()
+    cost = section(page, "tokens-cache-and-cost")
+    expect(cost.locator(".lead")).to_contain_text("Token counts are from 2 of 19 sessions.")
+    assert (cells(row(cost, "claude-x"))[1], cells(row(cost, "deepseek"))[1]) == ("1 of 17", "1")
+    with sqlite3.connect(board.database) as conn:
+        conn.execute("UPDATE session_stats SET cost = 0.5 WHERE session_id = 'alpha-1'")
+    page.reload()
+    expect(row(cost, "claude-x")).to_contain_text("1 of 17 sessions")
+    page.get_by_label("Project", exact=True).select_option("beta")  # all of them have both
+    expect(cost.locator("tbody tr:not(.detail)")).to_have_count(1)
+    expect(cost).not_to_contain_text(" of 1")
+    expect(cost.locator(".lead")).not_to_contain_text("Token counts")
+    page.locator("#nav").get_by_role("link", name="Overview", exact=True).click()
+    for figure in ("Output tokens", "Cost"):
+        expect(page.locator(".ledger > div").filter(has=page.get_by_text(figure, exact=True))).not_to_contain_text("sessions")
 
 
 def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):
@@ -778,7 +791,7 @@ def test_a_search_that_fails_says_why_and_is_tried_again(page, board):
     page.errors.clear()
 
 
-def test_a_search_leaves_out_what_a_script_ran_and_hides_the_command_of_a_running_session(page, board, tmp_path):
+def test_a_search_finds_what_a_script_ran_and_hides_the_command_of_a_running_session(page, board, tmp_path):
     """TST-GA"""
     place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
     place.mkdir(parents=True)
@@ -787,9 +800,10 @@ def test_a_search_leaves_out_what_a_script_ran_and_hides_the_command_of_a_runnin
         conn.execute("UPDATE sessions SET cwd = '/trials/x' WHERE id = 'beta-1'")
     board.live.put("alpha-1", "idle")
     go(page, board, "sessions?q=ok")
-    expect(page.locator("#main table tbody > tr:not(.detail)")).to_have_count(1)
-    page.get_by_role("link", name="Search them too").click()
     expect(page.locator("#main table tbody > tr:not(.detail)")).to_have_count(2)
+    page.get_by_role("button", name="Only mine").click()
+    expect(page.locator("#main table tbody > tr:not(.detail)")).to_have_count(1)
+    expect(page.get_by_role("searchbox", name="Search the sessions")).to_have_value("ok")
     go(page, board, "sessions?q=login")
     line = row(page.locator("#main"), "Fix the login bug")
     expect(line.locator("[data-live=state]")).to_contain_text("idle")
@@ -1123,7 +1137,7 @@ def test_a_tile_says_the_state_of_its_document(page, board):
     expect(tiles.nth(2).locator(".tile-state")).to_have_count(0)
 
 
-def test_what_a_script_ran_stands_apart(page, board):
+def test_the_board_sets_what_a_script_ran_apart(page, board):
     """Scripts start many short sessions; among them the user's own are hard to find."""
     place = board.home / ".claude" / "projects" / "-p-alpha"
     place.mkdir(parents=True)
@@ -1141,21 +1155,53 @@ def test_what_a_script_ran_stands_apart(page, board):
     expect(page.locator(".live-item")).to_have_count(2)
     aside.get_by_role("button", name="Hide").click()
     expect(page.locator(".live-item")).to_have_count(1)
+    expect(page.get_by_role("button", name="Only mine")).to_have_count(0)  # the board is no figure
 
-    go(page, board, "sessions", "Session history")
-    rows = page.locator("#main tbody > tr").filter(has_text="alpha")
-    expect(rows).to_have_count(1)
-    page.get_by_role("link", name="Show them").click()
-    expect(rows).to_have_count(2)
-    page.get_by_role("button", name=re.compile("longest", re.I)).click()  # another order keeps the choice
-    expect(page.get_by_role("link", name="Leave them out")).to_be_visible()
-    expect(rows).to_have_count(2)
 
-    go(page, board, title=re.compile("^18 sessions"))
-    expect(page.get_by_text("1 more run by a script")).to_be_visible()
-    page.get_by_role("link", name="Show them").click()
-    expect(page.locator("#main h1")).to_have_text("Session history")
-    expect(page.locator(".lead")).to_contain_text("19 sessions match.")
+#: Each page with figures: what it says with the trial beta-1, and with "Only mine".
+WITH_AND_WITHOUT = [("Overview", "19 sessions, 6 prompts, 55 tool calls", "18 sessions, 3 prompts, 53 tool calls"),
+                    ("Session history", "19 sessions match.", "18 sessions match."),
+                    ("Memory", "1 lookups in 1 of 19 sessions.", "0 lookups in 0 of 18 sessions."),
+                    ("Tools and skills", "6 built-in tools, 49 calls", "4 built-in tools, 47 calls"),
+                    ("Files", "3 files touched", "2 files touched"),
+                    ("Projects", "3 projects have recorded sessions.", "2 projects have recorded sessions."),
+                    ("Data health", "52 of 55", "50 of 53"),
+                    ("Insights", "6 prompts", "3 prompts"),
+                    ("Evolution", "5.3%", "0%")]
+
+
+def test_every_page_counts_what_a_script_ran_and_only_mine_leaves_it_out(page, board):
+    """TST-HH: one switch for all pages, off at first, kept in the address and on the way to another page."""
+    with sqlite3.connect(board.database) as conn:
+        conn.execute("UPDATE sessions SET cwd = '/trials/x' WHERE id = 'beta-1'")
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('beta-1', 90, 'user', "
+                     "'<command-message>tidy-imports</command-message>\n<command-name>/tidy-imports</command-name>', '2026-01-01T00:00:00.000Z')")
+    main, only, left = page.locator("#main"), page.get_by_role("button", name="Only mine"), page.locator("#filters")
+
+    def every_page(at, pressed):
+        for label, *says in WITH_AND_WITHOUT:
+            page.locator("#nav").get_by_role("link", name=label, exact=True).click()
+            expect(page.locator("#nav [aria-current=page]")).to_have_text(label)
+            expect(main).to_contain_text(says[at])
+            expect(only).to_have_attribute("aria-pressed", pressed)
+            expect(left.get_by_text("Leaves out 1 session run by a script or in a temporary folder.")).to_have_count(at)
+
+    go(page, board)
+    every_page(0, "false")
+    only.click()
+    every_page(1, "true")
+    assert "mine=true" in page.url
+    page.reload()
+    expect(main).to_contain_text("0%")
+    expect(only).to_have_attribute("aria-pressed", "true")
+
+    go(page, board, "?project=alpha&mine=true", re.compile("^2 sessions"))
+    expect(left).to_contain_text("Leaves out 0 sessions")  # none of them is of this project
+    page.get_by_label("Project", exact=True).select_option("")
+    expect(left).to_contain_text("Leaves out 1 session ")
+    page.get_by_role("button", name="Clear filters").click()
+    expect(page.locator("#main h1")).to_have_text(re.compile("^19 sessions"))
+    assert "mine" not in page.url
 
 
 def test_the_command_is_copied_without_a_clipboard_object(page, board):

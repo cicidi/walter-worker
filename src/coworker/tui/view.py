@@ -491,8 +491,7 @@ class SearchBar(Horizontal):
     @on(Input.Submitted)
     def _submitted(self, event: Input.Submitted) -> None:
         event.stop()
-        kept = {"scripts": True} if self.app.extra.get("scripts") else {}
-        self.app.search_for(event.value.strip(), **kept)
+        self.app.search_for(event.value.strip())
 
 
 class Lessons(Vertical):

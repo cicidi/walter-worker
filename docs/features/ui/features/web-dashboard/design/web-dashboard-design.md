@@ -41,7 +41,7 @@ The page also works when it is opened with the login in its address. The browser
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Five filters, an agent (the AI tool), a model, a project, a time range and "Only mine", stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still, and says since when they are old, why, and offers the same button; it goes on asking every three seconds, and the first answer takes the notice away. Without any answer yet it says that instead of "no session runs". When a browser gets no answer at all it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). There are five filters: an agent (the AI tool), a model, a project, a time range and "Only mine". All five stand above Overview, Session history, Tools and skills, Files, Projects and Insights. Memory, Data health and Evolution cover every agent, model and project over all time, so only "Only mine" stands above them. Live, Rules and Flags have no filter. The filters are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still, and says since when they are old, why, and offers the same button; it goes on asking every three seconds, and the first answer takes the notice away. Without any answer yet it says that instead of "no session runs". When a browser gets no answer at all it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
 
 The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -61,16 +61,16 @@ This clause covers PRD-FB, PRD-FC, PRD-FD, PRD-FW.
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, and `mine`, the filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran with `mine=true` ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, `days`, and `mine`, the filters of DSGN-B; `days=0` means all time. Those marked "mine" take only `mine`. With `mine=true` both leave out the sessions a script ran ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
 
 | Endpoint | Page | Returns |
 |---|---|---|
-| `/api/v2/filters` | the filter bar | The agents, models, and projects there are, with their number of sessions |
+| `/api/v2/filters` (filters) | the filter bar | The agents, models, and projects there are, with their number of sessions, which only `mine` narrows; `left_out`, how many sessions `mine` leaves out under the other filters |
 | `/api/v2/pulse` (filters) | Overview | Totals, sessions, prompts and tool calls per day, the hours of the week, and the latest sessions |
 | `/api/v2/friction` (filters), `/api/v2/friction/tool?tool=` (filters) | Overview, Insights, Tools and skills | Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls |
 | `/api/v2/adoption` (filters), `/api/v2/adoption/sessions?key=` (filters) | Overview, Insights | How often each feature of the agent is used, and the sessions that used one |
 | `/api/v2/prompts`, `/api/v2/shape`, `/api/v2/cost` (filters) | Insights | The user's prompts and corrections; the length of sessions; tokens and cost per model and day |
-| `/api/v2/sessions?limit=&offset=&sort=&mine=` (filters) | Session history | Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; `mine=true` leaves out what a script ran (DSGN-CS) |
+| `/api/v2/sessions?limit=&offset=&sort=` (filters) | Session history | Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once |
 | `/api/v2/sessions/live` | Live, Session history | The running sessions and their states (DSGN-CB) |
 | `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
@@ -78,9 +78,11 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/usage` (filters, without the time range) | Overview | What happened today, in 7 days, in 30 days and in all time (DSGN-DS) |
 | `/api/v2/projects/graph` | Projects | Which project of the catalog is upstream of which (DSGN-DT) |
 | `/api/v2/skills/order` | Tools and skills | Which skill has to run before which, from the skill-order file (DSGN-DT) |
-| `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
+| `/api/v2/memory-roi` (mine), `/api/v2/memories?q=&project=&type=&state=` (mine) | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
+| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF) |
+| `/api/v2/health` (mine) | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF); the settings that switch a behavior, the cloud model, the skills kept on, and the PR mode ([DSGN-EE](#dsgn-ee)) |
 | `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
@@ -107,7 +109,7 @@ The endpoints below are older. The page reads all of them but `/api/sessions/{id
 | `POST /api/sessions/{id}/offers?name=` | Puts an offered method with the skills that wait for approval (DSGN-L) |
 | `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order; `prompt` holds the user's own words and is null for every other event |
 | `/api/sessions/{id}/messages` | One session's messages |
-| `/api/graph`, `/api/evolution/overview`, `/api/evolution/skills`, `/api/evolution/skills/{name}`, `/api/evolution/pending` | The memory graph and the skill evolution views |
+| `/api/graph`, `/api/evolution/overview` (mine), `/api/evolution/skills` (mine), `/api/evolution/skills/{name}`, `/api/evolution/pending` | The memory graph and the skill evolution views |
 
 Every WebSocket connection is refused. There was one at `/ws` until 2026-12-14, which no page used and any website could read (QUES-H).
 
@@ -137,7 +139,7 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 
 | Figure | "–" means | A number means |
 |---|---|---|
-| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. Every page adds how many that is, when it is not all: "1 of 29 sessions" |
+| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. Every page adds how many that is, when it is not all: "from 1 of 29 sessions" on the Overview and above the table of Insights, "1 of 29 sessions" in a column |
 | Failures of a session | It made no tool call, or the outcome of none is known | The failures among the calls whose outcome is known; 0 is a real 0 |
 | Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
 | Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
@@ -196,7 +198,9 @@ No test touches the developer's own files. `tests/conftest.py` gives each test i
 
 Scripts and tests start many short sessions. All figures count them (PRD-GA, ARD-DW): Overview, Session history, search, Insights, Tools and skills, Files, Projects, Memory, Data health and Evolution.
 
-The filter "Only mine" stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script's. It is off at first. A page says how many sessions it leaves out.
+The filter "Only mine" stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script's. It is off at first. While it is on, the filter bar says how many sessions it leaves out under the other filters.
+
+On two pages it leaves out more than sessions. Memory leaves out the lessons, notes and summaries that came from them, and the attempts to capture a lesson. Evolution leaves out the uses of a skill in them and their lessons. On Tools and skills, the list of skills never used covers every session on record, whatever the filters say.
 
 The Live board is no figure: it leaves such sessions out and says under it how many there are, with a button that shows them.
 
@@ -208,7 +212,7 @@ The Live board is no figure: it leaves such sessions out and says under it how m
 
 The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
 
-Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `analytics/scripted.py`; memory capture and the outcome summary do not ask it (memory-platform DSGN-A). The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `mine=true` to leave them out (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `analytics/scripted.py`; memory capture and the outcome summary do not ask it (memory-platform DSGN-A). `/api/v2/sessions/live` gives `by_script` for each session. The other endpoints read transcripts only with `mine=true` (`_ran` in `app.py`). Finding the sessions cost about 8 ms for 519 sessions; on 2026-12-26 it cost 10 to 18 ms for the 729 of the owner's database, of which 188 were left out.
 
 This clause covers PRD-FQ, PRD-GA.
 
@@ -401,4 +405,5 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.40 | 2026-12-26 | DSGN-B: the reason and the button on the Live page and the search (PRD-FW); DSGN-E: every page with a total (PRD-FN); DSGN-CS: totals count what a script ran; the filter "Only mine" (ARD-DW); DSGN-EE added: one page for all switches (PRD-GB); QUES-CI, QUES-CK, QUES-CL, QUES-CM answered by the owner |
 | 0.41 | 2026-12-26 | DSGN-CS: where the code is, and what does not ask it |
 | 0.42 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A says when an address is locked out (PRD-GD) |
-| 0.43 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint `/api/v2/switches/{name}` in DSGN-D |
+| 0.43 | 2026-12-26 | As built (IMPL-EH): DSGN-B, which filters stand above which page; DSGN-C, `mine` and `left_out`; DSGN-CS, what "Only mine" leaves out and when transcripts are read |
+| 0.44 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint `/api/v2/switches/{name}` in DSGN-D |

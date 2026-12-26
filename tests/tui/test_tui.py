@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from textual import events
-from textual.widgets import Button, Input, Select, Static, Switch, Tree
+from textual.widgets import Button, Checkbox, Input, Select, Static, Switch, Tree
 
 from coworker.dashboard import app as web
 from coworker.dashboard import live
@@ -115,9 +115,9 @@ def test_every_page_shows_its_data(board, size):
 def test_the_pages_are_those_of_the_web():
     """TST-GC: the same pages in the same order, under the same names and groups, with the filters on the same ones."""
     script = (Path(web.__file__).parent / "static" / "app" / "main.js").read_text()
-    theirs = re.findall(r'{ path: "(.*?)", label: "(.*?)", render: \w+, filtered: (true|false)(?:, group: "(.*?)")? }', script)
+    theirs = re.findall(r'{ path: "(.*?)", label: "(.*?)", render: \w+, filtered: (true|false|"mine")(?:, group: "(.*?)")? }', script)
     assert len(theirs) == 12
-    assert [(p, label, str(filtered).lower(), group or "") for p, label, _, filtered, group in PAGES if p != "spec"] == theirs
+    assert [(p, label, json.dumps(filtered), group or "") for p, label, _, filtered, group in PAGES if p != "spec"] == theirs
 
 
 def can_be_resumed(board, sid="alpha-1"):
@@ -234,6 +234,73 @@ def test_the_filters_narrow_the_pages(board):
         await settle(app, pilot)
         assert not app.screen.query_one("#filters").display and app.screen.query_one("#unfiltered").display
     drive(steps, start="sessions")
+
+
+WITH_AND_WITHOUT = {  # page → what it says with the trial beta-1, and with "Only mine"
+    "": ("19 sessions, 6 prompts, 55 tool calls", "18 sessions, 3 prompts, 53 tool calls"), "sessions": ("19 sessions match.", "18 sessions match."),
+    "memory": ("1 lookups in 1 of 19 sessions.", "0 lookups in 0 of 18 sessions."), "tools": ("6 built-in tools, 49 calls", "4 built-in tools, 47 calls"),
+    "files": ("3 files touched", "2 files touched"), "projects": ("3 projects have recorded sessions.", "2 projects have recorded sessions."),
+    "health": ("52 of 55", "50 of 53"), "insights": ("6 prompts", "3 prompts"), "evolution": ("5.3%", "0%"),
+}
+
+
+@pytest.mark.parametrize("size", [(160, 50), (80, 24)], ids=["wide", "80x24"])
+def test_every_page_counts_what_a_script_ran_and_only_mine_leaves_it_out(board, size):
+    """TST-HH in the terminal: one switch for all pages with figures, off at first."""
+    with sqlite3.connect(board.database) as conn:
+        conn.execute("UPDATE sessions SET cwd = '/trials/x' WHERE id = 'beta-1'")
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('beta-1', 90, 'user', "
+                     "'<command-message>tidy-imports</command-message>\n<command-name>/tidy-imports</command-name>', '2026-01-01T00:00:00.000Z')")
+
+    async def steps(app, pilot):
+        only = app.screen.query_one("#only-mine", Checkbox)
+        for at in (0, 1):
+            for path, says in WITH_AND_WITHOUT.items():
+                app.go(path)
+                await settle(app, pilot)
+                assert only.display and only.region.right <= size[0] and says[at] in flat(app), (path, at)
+                assert ("Leaves out 1 session run by a script or in a temporary folder." in flat(app)) == bool(at), path
+            app.go("live")
+            await settle(app, pilot)
+            assert not app.screen.query_one("#filters").display and "Leaves out" not in flat(app)
+            app.go("sessions", q="ok")
+            await settle(app, pilot)
+            assert len(grid(app, "First prompt").order) == 2 - at
+            app.go("health")
+            await settle(app, pilot)
+            await pilot.press("f", "space")  # the one filter of this page
+            await settle(app, pilot)
+            app.go("sessions", q="ok")
+            await settle(app, pilot)
+        assert not only.value and len(grid(app, "First prompt").order) == 2
+        app.screen.set_focus(only)
+        await pilot.press("space")
+        await settle(app, pilot)
+        assert len(grid(app, "First prompt").order) == 1 and app.focused is only
+        app.screen.query_one("#filter-project", Select).value = "alpha"
+        await settle(app, pilot)
+        assert "Leaves out 0 sessions" in flat(app)  # none of them is of this project
+        await pilot.click("#clear")
+        await settle(app, pilot)
+        assert not only.value and "Leaves out" not in flat(app)
+    drive(steps, size=size)
+
+
+def test_a_total_that_only_some_sessions_have_says_so(board):
+    """TST-HI in the terminal."""
+    async def steps(app, pilot):
+        assert "from 2 of 19 sessions" in flat(app) and "from 1 of 19 sessions" in flat(app)
+        app.go("projects")
+        await settle(app, pilot)
+        assert "50k 1 of 2" in seen(app)
+        app.go("insights")
+        await settle(app, pilot)
+        assert "Token counts are from 2 of 19 sessions." in flat(app) and "1 of 17" in seen(app)
+        app.filter_to(project="beta")
+        app.go("insights")
+        await settle(app, pilot)
+        assert "Token counts are" not in flat(app)
+    drive(steps)
 
 
 def test_a_project_row_filters_every_page(board):

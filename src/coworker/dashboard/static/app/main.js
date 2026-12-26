@@ -1,5 +1,5 @@
 // Shell: navigation, the global filter bar, routing and data access.
-import { h, failed } from "./ui.js";
+import { h, fmt, failed } from "./ui.js";
 import { sign, overview, livePage, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
@@ -7,30 +7,33 @@ import { rulesPage } from "./pages-rules.js";
 import { flagsPage } from "./pages-flags.js";
 
 // In the order of the left column. Pages of one group stand under its name.
+// `filtered`: whether all filters apply; "mine" when only "Only mine" does.
 const PAGES = [
   { path: "", label: "Overview", render: overview, filtered: true },
   { path: "live", label: "Live", render: livePage, filtered: false, group: "Session" },
   { path: "sessions", label: "Session history", render: sessionsPage, filtered: true, group: "Session" },
-  { path: "memory", label: "Memory", render: memoryPage, filtered: false, group: "Analysis" },
+  { path: "memory", label: "Memory", render: memoryPage, filtered: "mine", group: "Analysis" },
   { path: "tools", label: "Tools and skills", render: toolsPage, filtered: true, group: "Analysis" },
   { path: "files", label: "Files", render: filesPage, filtered: true, group: "Analysis" },
   { path: "projects", label: "Projects", render: projectsPage, filtered: true, group: "Analysis" },
   { path: "rules", label: "Rules", render: rulesPage, filtered: false, group: "Analysis" },
   { path: "flags", label: "Flags", render: flagsPage, filtered: false, group: "Analysis" },
-  { path: "health", label: "Data health", render: healthPage, filtered: false, group: "Analysis" },
+  { path: "health", label: "Data health", render: healthPage, filtered: "mine", group: "Analysis" },
   { path: "insights", label: "Insights", render: insightsPage, filtered: true, group: "Insight" },
-  { path: "evolution", label: "Evolution", render: evolutionPage, filtered: false, group: "Insight" },
+  { path: "evolution", label: "Evolution", render: evolutionPage, filtered: "mine", group: "Insight" },
 ];
 const RANGES = [[0, "All time"], [7, "7 days"], [30, "30 days"], [90, "90 days"]];
-const FILTER_KEYS = ["ide", "model", "project", "days"];
+const FILTER_KEYS = ["ide", "model", "project", "days", "mine"];
 
-export const state = { filters: { ide: "", model: "", project: "", days: 0 } };
+const NO_FILTERS = { ide: "", model: "", project: "", days: 0, mine: false };
+
+export const state = { filters: NO_FILTERS };
 
 // ── Data access ──────────────────────────────────────────────────────────────
 
 function query(params) {
   const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(params || {})) if (v !== "" && v != null && v !== 0) q.set(k, v);
+  for (const [k, v] of Object.entries(params || {})) if (v !== "" && v != null && v !== 0 && v !== false) q.set(k, v);
   const s = q.toString();
   return s ? "?" + s : "";
 }
@@ -55,9 +58,9 @@ const API = location.origin + "/api/";
 const ask = (path, options) => fetch(API + path, options)
   .catch(() => { throw new Error("The dashboard's server does not answer."); }).then(read);
 
-// GET /api/<path>. `filtered` adds the global filters; `params` can override them.
+// GET /api/<path>. `filtered` adds the global filters, or "mine" only that one; `params` can override them.
 export function api(path, params = {}, { filtered = false } = {}) {
-  const all = filtered ? { ...state.filters, ...params } : params;
+  const all = !filtered ? params : { ...(filtered === "mine" ? { mine: state.filters.mine } : state.filters), ...params };
   return ask(path + query(all));
 }
 
@@ -74,7 +77,7 @@ function parseHash() {
   const raw = location.hash.replace(/^#\/?/, "");
   const [path, qs] = raw.split("?");
   const q = new URLSearchParams(qs || "");
-  const filters = { ide: q.get("ide") || "", model: q.get("model") || "", project: q.get("project") || "", days: Number(q.get("days")) || 0 };
+  const filters = { ide: q.get("ide") || "", model: q.get("model") || "", project: q.get("project") || "", days: Number(q.get("days")) || 0, mine: q.get("mine") === "true" };
   const extra = {};
   for (const [k, v] of q) if (!FILTER_KEYS.includes(k)) extra[k] = v;
   return { path: path || "", filters, extra };
@@ -98,7 +101,7 @@ async function render() {
   const page = PAGES.find((p) => p.path === path) || PAGES[0];
   const token = ++renderToken;
   drawNav(page);
-  drawFilters(page);
+  drawFilters(page, token);
   const main = document.getElementById("main");
   main.replaceChildren(h("p", { class: "note loading" }, "Loading…"));
   document.title = `${page.label} · Coworker`;
@@ -140,7 +143,7 @@ function drawNav(current) {
   }
 }
 
-let options = null;
+const options = {}; // with "Only mine" on and off: the values each filter can take
 
 function select(label, key, items) {
   const el = h("select", { "aria-label": label, onchange: (e) => setFilters({ [key]: e.target.value }) },
@@ -149,23 +152,43 @@ function select(label, key, items) {
   return h("label", { class: "filter" }, h("span", null, label), el);
 }
 
-async function drawFilters(page) {
+// A session of a script or a trial counts everywhere; this leaves them out and says how many (DSGN-CS).
+function onlyMine(page) {
+  const { mine } = state.filters, left = h("p", { class: "note" });
+  if (mine) api("v2/filters", {}, { filtered: page.filtered }).then(({ left_out: n }) => {
+    left.textContent = `Leaves out ${fmt.n(n)} ${n === 1 ? "session" : "sessions"} run by a script or in a temporary folder.`;
+  }, () => {});
+  return [h("div", { class: "seg" }, h("button", { type: "button", "aria-pressed": String(mine),
+    title: "Leaves out the sessions a script ran, and those in a temporary folder", onclick: () => setFilters({ mine: !mine }) }, "Only mine")),
+  mine ? left : null];
+}
+
+async function drawFilters(page, token) {
   const bar = document.getElementById("filters");
   if (!page.filtered) {
     bar.replaceChildren(h("p", { class: "note" }, "This page always shows everything; the filters apply to the other pages."));
     return;
   }
-  if (!options) {
-    try { options = await api("v2/filters"); } catch { options = { ides: [], models: [], projects: [] }; }
+  if (page.filtered === "mine") {
+    bar.replaceChildren(...onlyMine(page).filter(Boolean),
+      h("p", { class: "note" }, "Every agent, model and project over all time: no other filter applies here."));
+    return;
   }
+  const { mine } = state.filters;
+  if (!options[mine]) {
+    try { options[mine] = await api("v2/filters", { mine }); } catch { /* the filters stand without values; the next page asks again */ }
+    if (token !== renderToken) return; // the user moved on while this loaded
+  }
+  const { ides = [], models = [], projects = [] } = options[mine] || {};
   const active = FILTER_KEYS.some((k) => state.filters[k]);
   bar.replaceChildren(...[
-    select("Agent", "ide", options.ides),
-    select("Model", "model", options.models),
-    select("Project", "project", options.projects),
+    select("Agent", "ide", ides),
+    select("Model", "model", models),
+    select("Project", "project", projects),
     h("div", { class: "seg", role: "group", "aria-label": "Time range" }, RANGES.map(([d, label]) =>
       h("button", { type: "button", "aria-pressed": String(state.filters.days === d), onclick: () => setFilters({ days: d }) }, label))),
-    active ? h("button", { type: "button", class: "clear", onclick: () => setFilters({ ide: "", model: "", project: "", days: 0 }) }, "Clear filters") : null].filter(Boolean));
+    ...onlyMine(page),
+    active ? h("button", { type: "button", class: "clear", onclick: () => setFilters(NO_FILTERS) }, "Clear filters") : null].filter(Boolean));
 }
 
 window.addEventListener("hashchange", render);

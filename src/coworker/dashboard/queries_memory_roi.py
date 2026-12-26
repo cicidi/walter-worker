@@ -38,7 +38,7 @@ IDLE_SECONDS = 1800
 MIN_TURNS = 5  # fewer turns with a lookup say nothing about a model
 
 
-def _capture(memory_dir: Path) -> dict:
+def _capture(memory_dir: Path, ran: tuple[str, ...] = ()) -> dict:
     """Capture attempts from the audit log: volume, failures, and why they failed."""
     path = memory_dir / "audit.log"
     if not path.is_file():
@@ -51,6 +51,8 @@ def _capture(memory_dir: Path) -> dict:
         m = _AUDIT_RE.match(line.strip())
         if not m:
             unparsed += bool(line.strip())
+            continue
+        if m["session"] in ran:
             continue
         d = days.setdefault(m["ts"][:10], {"day": m["ts"][:10], "ok": 0, "error": 0, "lessons": 0})
         d[m["status"]] += 1
@@ -83,8 +85,13 @@ def _capture(memory_dir: Path) -> dict:
     }
 
 
+def _own(entries: list[dict], ran: tuple[str, ...]) -> list[dict]:
+    """The lessons without those that came from a session in `ran`."""
+    return [e for e in entries if (e.get("metadata") or {}).get("source_session") not in ran]
+
+
 def _store(entries: list[dict], counted: set[str]) -> dict:
-    """`counted`: the sessions the pages count, without what a script ran. A lesson can come from another one."""
+    """`counted`: the sessions the page counts. A lesson can come from one that is not recorded."""
     meta = [e.get("metadata") or {} for e in entries]
     uses = sorted(int(m.get("use_count") or 0) for m in meta)
     per_day = Counter((e.get("created_at") or "")[:10] for e in entries)
@@ -109,7 +116,7 @@ def _store(entries: list[dict], counted: set[str]) -> dict:
 
 
 def _recall(conn, ran: tuple[str, ...] = ()) -> dict:
-    """Explicit lookups: the agent asked memory a question during a session. Sessions in `ran`, run by a script, stay out."""
+    """Explicit lookups: the agent asked memory a question during a session. Sessions in `ran` stay out: those of a script, with "Only mine"."""
     out = "s.id NOT IN (SELECT value FROM json_each(?))"
     rows = [dict(r) for r in register(conn).execute(f"""
         SELECT tc.id, tc.session_id, s.project, {MODEL_SQL} AS model, tc.tool, tc.ts, tc.args, tc.result
@@ -253,7 +260,7 @@ def _summaries(conn, ran: tuple[str, ...] = ()) -> dict:
     n, first, last = conn.execute("""SELECT COUNT(*), MIN(outcome_at), MAX(outcome_at) FROM session_summaries
         WHERE COALESCE(outcome, '') != '' AND session_id NOT IN (SELECT value FROM json_each(?))""", (json.dumps(ran),)).fetchone()
     notes, noted = conn.execute("""SELECT COUNT(*), MAX(generated_at) FROM session_summaries
-        WHERE COALESCE(context_to_remember, '') != ''""").fetchone()
+        WHERE COALESCE(context_to_remember, '') != '' AND session_id NOT IN (SELECT value FROM json_each(?))""", (json.dumps(ran),)).fetchone()
     return {"count": n, "first": first, "last": last, "notes": notes, "notes_last": noted}
 
 
@@ -298,7 +305,7 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
                ran: tuple[str, ...] = ()) -> dict:
     memory_dir = Path(memory_dir) if memory_dir else Path.home() / ".coworker" / "memory"
     home = Path(home) if home else Path.home()
-    cap = _capture(memory_dir)
+    cap = _capture(memory_dir, ran)
     inject = _inject(memory_dir, home)
     conn = get_db()
     try:
@@ -314,7 +321,7 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
             from coworker.memory.mem0_client import Mem0Client
             mem0_client = Mem0Client.from_config()
         entries = mem0_client.list_entries(top_k=100_000)
-        store = _store(entries, counted)
+        store = _store(_own(entries, ran), counted)
         named = {(e.get("metadata") or {}).get("project") for e in entries}
         for r in recall["missed"]:  # the question was never really asked: there is nothing under that name
             r["no_notes"] = [name for name in r["searched_in"] if name not in named]
@@ -343,7 +350,7 @@ def graph_answer(q: str, limit: int = 8) -> list[dict]:
 
 
 def memories(q: str = "", project: str = "", type_: str = "", state: str = "", limit: int = 200,
-             mem0_client=None) -> dict:
+             mem0_client=None, ran: tuple[str, ...] = ()) -> dict:
     """Browse stored lessons, newest first. Reads with list_entries: no use_count bump."""
     try:
         if mem0_client is None:
@@ -354,7 +361,7 @@ def memories(q: str = "", project: str = "", type_: str = "", state: str = "", l
         return {"total": 0, "rows": [], "error": str(exc)[:200]}
     needle = q.strip().lower()
     rows = []
-    for e in entries:
+    for e in _own(entries, ran):
         m = e.get("metadata") or {}
         if project and m.get("project") != project:
             continue

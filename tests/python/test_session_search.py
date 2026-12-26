@@ -552,13 +552,13 @@ def test_a_line_is_read_as_the_shell_reads_it():
     assert terms_of("don't %") == ["don't", "%"]
 
 
-def test_the_page_search_answers_with_every_column(words):
+def test_the_page_search_answers_with_every_column(words, monkeypatch):
     conn = get_db()
     conn.execute("INSERT INTO session_summaries (session_id, outcome, generated_at) VALUES ('english', 'Compared the two.', '')")
     conn.commit()
     conn.close()
     with TestClient(app, base_url="http://localhost") as client:
-        found = client.get("/api/v2/sessions/search", params={"q": "orca", "scripted": "true"}).json()
+        found = client.get("/api/v2/sessions/search", params={"q": "orca"}).json()
         assert [r["id"] for r in found["rows"]] == ["apart", "english"]
         assert found["terms"] == ["orca"] and found["most"] == 100
         row = found["rows"][1]
@@ -567,12 +567,20 @@ def test_the_page_search_answers_with_every_column(words):
         assert row["matched_at"] == "2026-12-20T10:01:00.000Z" and row["matches"] == 2
 
         def ids(**params):
-            return [r["id"] for r in client.get("/api/v2/sessions/search", params={"scripted": "true", **params}).json()["rows"]]
+            return [r["id"] for r in client.get("/api/v2/sessions/search", params=params).json()["rows"]]
         assert ids(q="orca", project="alpha") == ["english"]
         assert ids(q="orca", ide="opencode") == ["apart"]
         assert ids(q="orca", model="none") == []
         assert ids(q="前缀") == ["chinese"]
+        monkeypatch.setattr("coworker.dashboard.queries_v2.ran_by_script", lambda: ("apart",))
+        assert ids(q="orca") == ["apart", "english"] and ids(q="orca", mine="true") == ["english"]
         assert ids(q="") == ids(q="   ") == ids(q="' OR 1=1 --") == []
+
+
+def test_a_page_search_on_a_new_install_finds_nothing():
+    with TestClient(app, base_url="http://localhost") as client:
+        assert not _db_path().exists()
+        assert client.get("/api/v2/sessions/search", params={"q": "x"}).json()["rows"] == []
 
 
 def test_a_page_search_the_database_refuses_says_so():
