@@ -73,7 +73,7 @@
 </tr></thead><tbody>
 <tr>
 <td id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></td>
-<td><code>coworker check</code> runs the quick checks and prints one line per check: the time, the verdict, the check&#x27;s name and one short sentence. A check that does not apply on this machine is skipped; it neither passes nor fails. The exit status is 1 when a check failed, and 0 otherwise.</td>
+<td><code>coworker check</code> runs the quick checks and prints one line per check: the time, the verdict, the check&#x27;s name and one short sentence. A check that does not apply on this machine is skipped and named as skipped; it neither passes nor fails. A check that breaks is a failed check. The exit status is 1 when a check failed, and 0 otherwise.</td>
 </tr>
 <tr>
 <td id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></td>
@@ -101,15 +101,15 @@
 </tr>
 <tr>
 <td id="PRD-AI"><a id="prd-ai"></a><a class="id-ref" href="#PRD-AI">PRD-AI</a></td>
-<td>At session start, when every recent result passed, the user sees one line and the model gets nothing. When no check ever ran, nothing is shown.</td>
+<td>At session start, when every recent result passed, the user sees one line and the model gets nothing. When no check ever ran, nothing is shown. A run in which every check was skipped is not called passed.</td>
 </tr>
 <tr>
 <td id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></td>
-<td>At session start, a failure names the failed checks to the user and to the model. The model is told that it concerns this machine&#x27;s installation and not the session&#x27;s project, and not to investigate or fix it unless the user asks.</td>
+<td>At session start, a failure names the failed checks, with the time of their own run, to the user and to the model. The model is told that it concerns this machine&#x27;s installation and not the session&#x27;s project, and not to investigate or fix it unless the user asks.</td>
 </tr>
 <tr>
 <td id="PRD-AK"><a id="prd-ak"></a><a class="id-ref" href="#PRD-AK">PRD-AK</a></td>
-<td>A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep is no such case. A result that cannot be read is reported, and the rest of the session-start message stays.</td>
+<td>A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep is no such case. A result that cannot be read is reported, and the rest of the session-start message stays. The user is told both in every folder, not only in a catalog project.</td>
 </tr>
 <tr>
 <td id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></td>
@@ -154,6 +154,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AY">PRD-AY</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-AB">PRD-AB</a>, <a class="id-ref" href="#PRD-AI">PRD-AI</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="#PRD-AK">PRD-AK</a> say what the answers to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-M">QUES-M</a> decided</td>
 </tr>
 </tbody></table></div>
       </div>

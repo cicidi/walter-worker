@@ -14,6 +14,8 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+# It names the developer's own folder, whatever HOME a test has.
+os.environ.pop("CLAUDE_CONFIG_DIR", None)
 _SRC = _REPO_ROOT / "src"
 # Make both `import coworker` (src on path) and `from src.coworker...` work.
 for _p in (str(_SRC), str(_REPO_ROOT)):

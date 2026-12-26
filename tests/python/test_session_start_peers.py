@@ -49,6 +49,16 @@ def test_with_none_it_adds_nothing(monkeypatch, tmp_path):
     assert "Other sessions" not in text and text.splitlines()[1] == f"- This checkout: {HERE}"
 
 
+def test_switched_off_it_says_nothing_at_the_start_and_nothing_at_a_message(monkeypatch, tmp_path):
+    """TST-HK: without the second half the list would only come one message later."""
+    from coworker import facts, settings
+
+    settings.set_user("hooks.peers", False)
+    text = _facts(monkeypatch, tmp_path, LIVE)
+    assert "Other sessions" not in text and text.splitlines()[1] == f"- This checkout: {HERE}"
+    assert facts.told_again(HERE, ME) == ""
+
+
 ME = "eeeeeeee-5"
 
 

@@ -68,11 +68,11 @@
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AO">TST-AO</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> pass.</p>
 <a id="impl-af--the-health-check-tells-every-failure"></a><h3 id="IMPL-AF"><a id="impl-af"></a><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> — The health check tells every failure</h3>
-<p><a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and <code>CLAUDE_CONFIG_DIR</code> is followed.</p>
+<p><a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and <code>CLAUDE_CONFIG_DIR</code> is followed. The same pull request makes <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> copy opencode&#x27;s <code>config.json</code> before it changes it, and replace it in one step (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
-<p>Files: <a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a>, <code>src/coworker/analytics/hooks/</code>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a></p>
-<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FN">TST-FN</a> passes.</p>
-<p>Status: todo</p>
+<p>Files: <a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a>, <a href="../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a>, <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FN">TST-FN</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-FO">TST-FO</a> pass.</p>
+<p>Status: done 2026-12-26 (PR #197)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -88,6 +88,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> added</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> done</td>
 </tr>
 </tbody></table></div>
       </div>

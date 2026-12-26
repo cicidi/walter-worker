@@ -107,7 +107,7 @@
 <tr>
 <td><strong id="TST-FX"><a id="tst-fx"></a><a class="id-ref" href="#TST-FX">TST-FX</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DZ">PRD-DZ</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-EA">PRD-EA</a></td>
-<td>The line of the bar is divided as <a class="id-ref" href="../design/web-dashboard-design-session-search.html#DSGN-DY">DSGN-DY</a> says; the route gives the finds of <code>ww search</code> with the summary, the first prompt, and the resume command of each session; the filters and the switch for scripts narrow it; a key in the text found is replaced; a database that does not answer gives 503 with the reason</td>
+<td>The line of the bar is divided as <a class="id-ref" href="../design/web-dashboard-design-session-search.html#DSGN-DY">DSGN-DY</a> says; the route gives the finds of <code>ww search</code> with the summary, the first prompt, and the resume command of each session; the filters, &quot;Only mine&quot; among them, narrow it; a key in the text found is replaced; a database that does not answer gives 503 with the reason</td>
 <td><a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -129,8 +129,8 @@
 <td><strong id="TST-GA"><a id="tst-ga"></a><a class="id-ref" href="#TST-GA">TST-GA</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-EA">PRD-EA</a></td>
 <td>Sessions of a script are found, and not with &quot;Only mine&quot;; a session that runs now has no button</td>
-<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a></td>
-<td>not run since <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan.html#IMPL-EH">IMPL-EH</a></td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_search_finds_what_a_script_ran_and_hides_the_command_of_a_running_session</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -241,6 +241,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-EA">PRD-EA</a>: <a class="id-ref" href="web-dashboard-test-plan.html#TST-HH">TST-HH</a></td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-GA">TST-GA</a> names its test and passed; <a class="id-ref" href="#TST-FX">TST-FX</a>: &quot;Only mine&quot;</td>
 </tr>
 </tbody></table></div>
       </div>

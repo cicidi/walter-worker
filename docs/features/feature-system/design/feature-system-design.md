@@ -144,7 +144,7 @@ This clause covers PRD-AQ, PRD-AR.
 
 ### DSGN-J — Feature flags
 
-The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
+The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
 
@@ -156,9 +156,11 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **The gate and the skills kept on.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 
+**The handoff written at the end.** With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. One that was killed meanwhile is still found by the next sweep.
+
 **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
-This clause covers PRD-AK.
+This clause covers PRD-AK and PRD-AW.
 
 ### DSGN-L to DSGN-P — The standing rules
 
@@ -229,14 +231,14 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-P | A switch overwrites `CLAUDE.local.md` in other projects in place, without the backup that PRD-J asks for and without a lock, so two writers of one file can overwrite each other. Add the backup, in one folder for the whole switch (compare QUES-J), and write through a temporary file? | The missing backup was reproduced on 2026-12-25 at `07fe388`; the clash of two writers is inference from the code. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, one backup folder for the whole switch, and a write through a temporary file. | cicidi | no |
 | QUES-Q | Deactivating leaves the rules block, and the folder keeps getting switches until every rule is off; after that a switch no longer reaches it. The Rules page says that a switch reaches folders "that have an active feature". Should deactivation remove the block, or is it meant to outlive the feature? | Reproduced on 2026-12-25 at `07fe388`. PR #42 says "an active feature or a rules block" and gives no reason for the second half. **Answer (2026-12-26, the lead, on the owner's order to decide):** the block stays, because the rules hold in every session; the page says so. | cicidi | no |
 | QUES-R | The comment on top of the rules file tells the user to edit `enabled` there, but such an edit reaches no folder until the next activation or switch, and no command creates the file, adds a rule, switches one, or writes the blocks. Is a `coworker rules` command wanted? | `src/coworker/cli.py` has no such command at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** no command; the comment says when an edit takes effect. | cicidi | no |
-| QUES-S | A backslash in a rule's text is read as a pattern code when an existing rules block is replaced. A rule with `\d` stops the second activation with a Python error and leaves the folder with no active feature; `C:\new` is written with a line break in the middle. Insert the text as it is? | Yes (PRD-AX). Built by IMPL-S. Reproduced on 2026-12-25 at `07fe388` (`pattern.sub(block_text, content)` in `_replace_or_append_block`, `src/coworker/adapters/claude.py`). `coworker project sync` uses the same function for its block. | cicidi | no |
-| QUES-T | Calls by `curl`, Python or `hub`, and some script forms, are not found (DSGN-T). Cover them? | Read the likely forms too: `source`, a script without `.sh` or behind another program, a shell option with a value, a command in a variable. What other programs send stays unfound (ARD-T). Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
-| QUES-U | When the PR mode's script cannot start or read its input, the call goes on (DSGN-S). Should it ask? | It asks. Tried on 2026-12-26 with a broken payload. | cicidi | no |
-| QUES-V | Two sessions that set a repository's PR mode at once can lose one setting. Add a lock? | Yes, hold a lock. Inferred from `switch` in `pr_mode.py`; not reproduced. | cicidi | no |
-| QUES-W | The PR mode's shortcut and `refreshInterval` are set by hand on each machine (DSGN-R, DSGN-U). Should `coworker` write them? | `coworker statusline on` writes `refreshInterval: 5`. The shortcut stays the user's own to add, because the file is theirs; the skill shows it. UNKNOWN | cicidi | no |
-| QUES-X | After a subshell, `popd` or `cd -`, and in a fork, a call can be judged by the wrong repository (DSGN-S, DSGN-T). Fix? | Follow `popd`, `cd -` and the end of a subshell, take only the origin for the repository's own, and read `GH_REPO`. Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
-| QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | They ask. Tried on the gate on 2026-12-26, not live. | cicidi | no |
-| QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Read such a file as if it were not there, and show the note together with the question. Tried on 2026-12-26. | cicidi | no |
+| QUES-S | A backslash in a rule's text is read as a pattern code when an existing rules block is replaced. A rule with `\d` stops the second activation with a Python error and leaves the folder with no active feature; `C:\new` is written with a line break in the middle. Insert the text as it is? | Yes (PRD-AX). Reproduced on 2026-12-25 at `07fe388` (`pattern.sub(block_text, content)` in `_replace_or_append_block`, `src/coworker/adapters/claude.py`). `coworker project sync` uses the same function for its block. | cicidi | no |
+| QUES-T | Calls by `curl`, Python or `hub`, and some script forms, are not found (DSGN-T). Cover them? | Read the likely forms too: `source`, a script without `.sh` or behind another program, a shell option with a value, a command in a variable. What other programs send stays unfound (ARD-T). Built by IMPL-T. Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
+| QUES-U | When the PR mode's script cannot start or read its input, the call goes on (DSGN-S). Should it ask? | It asks, for a call that has the words the hook looks for. Built by IMPL-T. Tried on 2026-12-26 with a broken payload. | cicidi | no |
+| QUES-V | Two sessions that set a repository's PR mode at once can lose one setting. Add a lock? | Yes, hold a lock. Built by IMPL-T; its test showed the lost settings first. | cicidi | no |
+| QUES-W | The PR mode's shortcut and `refreshInterval` are set by hand on each machine (DSGN-R, DSGN-U). Should `coworker` write them? | `coworker statusline on` writes `refreshInterval: 5`. The shortcut stays the user's own to add, because the file is theirs; the skill shows it. Built by IMPL-T. | cicidi | no |
+| QUES-X | After a subshell, `popd` or `cd -`, and in a fork, a call can be judged by the wrong repository (DSGN-S, DSGN-T). Fix? | Follow `popd`, `cd -` and the end of a subshell, take only the origin for the repository's own, and read `GH_REPO`. Built by IMPL-T. Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
+| QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | They ask. Built by IMPL-T. Tried on the gate on 2026-12-26, not live. | cicidi | no |
+| QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Read such a file as if it were not there, and show the note together with the question. Built by IMPL-T. Tried on 2026-12-26. | cicidi | no |
 | QUES-AA | `remove` leaves the feature's worktree, its branch and the block in the worktree's `CLAUDE.local.md`. Should it clear the block, or name what is left? | Open. Tried on 2026-12-26. | cicidi | no |
 
 ## Reversibility
@@ -271,5 +273,7 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.12 | 2026-12-26 | The clauses name the new requirements PRD-AK to PRD-AW |
 | 1.13 | 2026-12-26 | QUES-M, QUES-N and QUES-S answered (PRD-AX); QUES-T to QUES-Z decided (IMPL-T) |
 | 1.14 | 2026-12-26 | Answered: QUES-O, QUES-P, QUES-Q, QUES-R |
-| 1.15 | 2026-12-26 | QUES-M, QUES-N and QUES-S are built (IMPL-S) |
-| 1.16 | 2026-12-26 | From the backfill of 2026-12-12: the worktree and the branch of `start` in DSGN-C (PRD-AY, PRD-AZ); QUES-AA added; QUES-F answered |
+| 1.15 | 2026-12-26 | QUES-T to QUES-Z built (IMPL-T); QUES-U names the calls that ask |
+| 1.16 | 2026-12-26 | QUES-M, QUES-N and QUES-S are built (IMPL-S) |
+| 1.17 | 2026-12-26 | From the backfill of 2026-12-12: the worktree and the branch of `start` in DSGN-C (PRD-AY, PRD-AZ); QUES-AA added; QUES-F answered |
+| 1.18 | 2026-12-26 | DSGN-J: the Flags page has the other switches too; DSGN-K: the setting `hooks.auto_handoff` |

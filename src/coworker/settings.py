@@ -138,6 +138,8 @@ KEYS: tuple[Key, ...] = (
         env="COWORKER_SKILL_THRESHOLD"),
     Key("memory.feature_notes", True, "Whether earlier notes of a feature are looked up at session start.",
         old=_marker("memory", "feature-notes", "off")),
+    Key("memory.capture", True, "Whether notes are taken from a session when it ends. The text of the session goes to "
+        "the model for it, which costs tokens.", user_only=True),
     Key("skills.auto_apply", [], "Skills whose text is put before the model at every session start."),
     Key("skills.rules_file", "", "A file that says which skills must have run in a session before a skill may "
         "(the skill gate refuses the call otherwise).", user_only=True),
@@ -147,12 +149,17 @@ KEYS: tuple[Key, ...] = (
         env="COWORKER_FLAGS_FILE", user_only=True),
     Key("hooks.sdd_scope", "catalog", "Where walter-worker steers the model: catalog (the projects of the "
         "coworker catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope),
-    Key("hooks.feature_gate", True, "Whether an edit in such a project needs an active feature. "
+    Key("hooks.feature_gate", True, "Whether an edit in a project of the coworker catalog needs an active feature. "
         "A project's own file can switch it off for that project.", env="COWORKER_FEATURE_GATE"),
     Key("hooks.feature_gate_skip", [], "Folders in which an edit needs no feature, such as a notes folder.",
         user_only=True),
     Key("hooks.notify", True, "Desktop notice when Claude Code waits for the user.", env="COWORKER_NOTIFY",
         user_only=True, old=_marker("notify-off")),
+    Key("hooks.auto_handoff", True, "Whether a session that changed files and left no handoff gets one written when it "
+        "ends. The text of the session goes to the model for it, which costs tokens, and the handoff goes to the tracker.",
+        user_only=True),
+    Key("hooks.peers", True, "Whether a session is told which other sessions run in its checkout: at its start, and "
+        "at a message when they changed.", user_only=True),
     Key("hooks.rules_file", "~/.coworker/rules.yaml", "The standing rules written into CLAUDE.local.md.",
         env="COWORKER_RULES_FILE", user_only=True),
     Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="COWORKER_DASHBOARD_USER",

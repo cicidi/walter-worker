@@ -33,10 +33,10 @@ def _link(label: str, path: str, **extra) -> Act:
     return Act(label, then=lambda app: app.go(path, **extra))
 
 
-def _or_nothing(ask, *args):
+def _or_nothing(ask, *args, **kw):
     """A part that has data of its own: when it fails, the rest of the page still stands."""
     try:
-        return ask(*args)
+        return ask(*args, **kw)
     except Exception:
         return None
 
@@ -160,7 +160,7 @@ def _usage(us) -> Section:
 def overview(src: Source, extra: dict) -> list:
     f = src.scope()
     p, fr, ad = (src.ask(part, f) for part in ("v2_pulse", "v2_friction", "v2_adoption"))
-    us, memory = _or_nothing(src.ask, "v2_usage", f), _or_nothing(src.ask, "v2_memory_roi")
+    us, memory = _or_nothing(src.ask, "v2_usage", f), _or_nothing(src.ask, "v2_memory_roi", mine=src.filters["mine"])
     k = p["kpis"]
     if not k["sessions"]:
         used = us and any(r["sessions"] or r["skill_uses"] for r in us["periods"])
@@ -194,7 +194,7 @@ def overview(src: Source, extra: dict) -> list:
     daily = [(d["day"], [(by_day.get(d["day"], {}).get(i, 0), AGENT.get(i, "muted"), i) for i in ides]) for d in p["daily"]]
     legend = rich(*[part for i in ides for part in (Text("■ ", style=pill("", AGENT.get(i, "muted")).style), i + "   ")])
     win = _busiest(p["heatmap"])
-    blocks = [
+    return [
         Head(f"{fmt.n(k['sessions'])} sessions, {fmt.n(k['prompts'])} prompts, {fmt.n(k['tool_calls'])} tool calls",
              f"Across {fmt.n(k['projects'])} projects. Showing {src.words()}."
              + (f" {k['active']} active in the last 30 minutes." if k["active"] else "")),
@@ -215,10 +215,6 @@ def overview(src: Source, extra: dict) -> list:
         Section("Latest sessions", None, [_sessions(src, p["recent"], WHAT, _n("prompts", "Prompts", spare=2), _n("tool_count", "Tool calls", spare=3),
                 Col("duration_min", "Active", lambda r: fmt.mins(r["duration_min"]), num=True)), Acts([_link("All sessions", "sessions")])]),
     ]
-    if p["by_script"]:
-        blocks += [Note(f"{fmt.n(p['by_script'])} more run by a script or in a temporary folder are not counted, here and on every page with these filters."),
-                   Acts([_link("Show them", "sessions", scripts=True)])]
-    return blocks
 
 
 def running(src: Source, extra: dict) -> list:
@@ -249,19 +245,13 @@ def runs_now(sid: str) -> bool:
 
 
 def sessions(src: Source, extra: dict) -> list:
-    scripts, sort, q = bool(extra.get("scripts")), extra.get("sort") or "recent", (extra.get("q") or "").strip()
+    sort, q = extra.get("sort") or "recent", (extra.get("q") or "").strip()
     if q:
-        return _search(src, q, scripts)
-    d = src.ask("v2_sessions", limit=10000, offset=0, sort=sort, f=src.scope(scripts))
+        return _search(src, q)
+    d = src.ask("v2_sessions", limit=10000, offset=0, sort=sort, f=src.scope())
     state, states = _state_col()
-    keep = {"scripts": scripts} if scripts else {}
-    aside = []
-    if d["by_script"]:
-        aside = [Note(f"{fmt.n(d['by_script'])} run by a script or in a temporary folder{'' if scripts else ' are not listed'}."),
-                 Acts([_link("Leave scripts out" if scripts else "Show scripts", "sessions", sort=sort, **({} if scripts else {"scripts": True}))])]
     return [Head("Session history", f"{fmt.n(d['total'])} sessions match."), SearchBar(),
-            Acts([_link(("● " if key == sort else "") + label, "sessions", **keep, sort=key) for key, label in SORTS]),
-            *aside,
+            Acts([_link(("● " if key == sort else "") + label, "sessions", sort=key) for key, label in SORTS]),
             Table([state, *_session_cols(WHAT_IT_DID, _n("prompts", "Prompts", spare=3), _n("tool_count", "Tool calls", spare=2), _n("errors", "Failures", spare=6),
                    Col("duration_min", "Active", lambda r: fmt.mins(r["duration_min"]), num=True, spare=1),
                    Col("cost", "Cost", lambda r: fmt.money(r["cost"]), num=True))],
@@ -275,9 +265,9 @@ def _folder(path: str | None) -> str:
     return path if len(path) <= 34 else "…" + path[-33:]
 
 
-def _search(src: Source, q: str, scripts: bool) -> list:
+def _search(src: Source, q: str) -> list:
     try:
-        d = src.ask("v2_sessions_search", q=q, f=src.scope(scripts))
+        d = src.ask("v2_sessions_search", q=q, f=src.scope())
     except Refused as e:
         return [Head("Session history"), SearchBar(q), Say(str(e), "bad")]
     words, count = " and ".join(f"“{t}”" for t in d["terms"]), len(d["rows"])
@@ -286,8 +276,7 @@ def _search(src: Source, q: str, scripts: bool) -> list:
             else f"The {fmt.n(count)} newest sessions that hold {words} in one message. Add a word to find fewer.")
     state, states = _state_col()
     return [Head("Session history", lead), SearchBar(q),
-            Acts([_link("Clear search", "sessions", **({"scripts": True} if scripts else {}))]
-                 + ([] if scripts else [_link("Search the scripts' sessions too", "sessions", q=q, scripts=True)])),
+            Acts([_link("Clear search", "sessions")]),
             Table([Col("matched_at", "Time", lambda r: fmt.second(r["matched_at"])),
                    Col("name", "Name", lambda r: rich(strong(r["name"])) if r["name"] else None, grow=2),
                    Col("outcome", "Description", lambda r: rich(_one_line(r["outcome"]) + "\n" if r["outcome"] else None, dim(_one_line(r["snippet"]))),
@@ -420,6 +409,11 @@ def files(src: Source, extra: dict) -> list:
 
 # ── Projects ─────────────────────────────────────────────────────────────────
 
+def _partly(r: dict, having: int | None, text: str):
+    """A total of tokens or cost, and from how many sessions it comes when that is not all of them."""
+    return rich(text, dim(f" {fmt.n(having)} of {fmt.n(r['sessions'])}") if having and having < r["sessions"] else None)
+
+
 def _project(src: Source, r: dict) -> list:
     if r["project"] == "(none)":
         return [Head("(none)", "These sessions carry no project name.")]
@@ -431,9 +425,6 @@ def _project(src: Source, r: dict) -> list:
 def projects(src: Source, extra: dict) -> list:
     rows, graph = src.ask("v2_projects", src.scope()), _or_nothing(src.ask, "v2_project_graph")
     top = max([r["sessions"] for r in rows] + [1])
-
-    def partly(r, having, text):
-        return rich(text, dim(f" {fmt.n(having)} of {fmt.n(r['sessions'])}") if having and having < r["sessions"] else None)
 
     count = {r["project"]: r["sessions"] for r in rows}
     if not graph:
@@ -454,8 +445,8 @@ def projects(src: Source, extra: dict) -> list:
             Table([Col("project", "Project", grow=1), Col("sessions", "Sessions", lambda r: meter(r["sessions"], top, fmt.n(r["sessions"])), num=True),
                    Col("ides", "Agents", lambda r: rich(*[pill(i + " ", AGENT.get(i)) for i in (r["ides"] or "").split(",") if i])),
                    _n("tools", "Tool calls"), Col("minutes", "Active time", lambda r: fmt.mins(r["minutes"]), num=True),
-                   Col("tokens_output", "Output tokens", lambda r: partly(r, r["sessions_with_tokens"], fmt.compact(r["tokens_output"])), num=True),
-                   Col("cost", "Cost", lambda r: partly(r, r["sessions_with_cost"], fmt.money(r["cost"])), num=True),
+                   Col("tokens_output", "Output tokens", lambda r: _partly(r, r["sessions_with_tokens"], fmt.compact(r["tokens_output"])), num=True),
+                   Col("cost", "Cost", lambda r: _partly(r, r["sessions_with_cost"], fmt.money(r["cost"])), num=True),
                    Col("last_active", "Last session", lambda r: fmt.ago(r["last_active"]))],
                   rows, expand=partial(_project, src), title=lambda r: r["project"], fill=True)]
 
@@ -463,13 +454,13 @@ def projects(src: Source, extra: dict) -> list:
 # ── Data health ──────────────────────────────────────────────────────────────
 
 def health(src: Source, extra: dict) -> list:
-    checks = src.ask("v2_health")["checks"]
+    checks = src.ask("v2_health", mine=src.filters["mine"])["checks"]
     weak = [c["name"] for c in checks if c["recent_share"] is not None and c["recent_share"] < 0.6]
 
     def share(part, whole, of):
         return None if of is None else meter(of, 1, f"{fmt.pct(of, 0)} ({fmt.n(part)} of {fmt.n(whole)})", "red" if of < 0.6 else "green")
 
-    return [Head("Data health", "How much of each field is actually recorded, over your own sessions. A low share in the last 30 days is a gap that is "
+    return [Head("Data health", "How much of each field is actually recorded. A low share in the last 30 days is a gap that is "
                  "still open; one over all time only is old."),
             Say(f"In the last 30 days {len(weak)} of {len(checks)} fields were recorded for less than 60%: {', '.join(weak)}.", "warn") if weak
             else Say("In the last 30 days every field was recorded for at least 60%.", "good"),
@@ -567,13 +558,16 @@ def _shape(src: Source, sh: dict) -> Section:
 def _cost(co: dict) -> Section:
     rows = [m for m in co["models"] if m["sessions_with_tokens"]]
     top = max([m["output"] or 0 for m in rows] + [1])
-    return Section("Tokens, cache and cost", "Cache share is the part of input tokens served from the prompt cache. Higher is cheaper and faster.", [
-        Table([Col("model", "Model", lambda m: "not recorded" if m["model"] == "unknown" else m["model"], grow=1), _n("sessions_with_tokens", "Sessions"),
+    some = f" Token counts are from {fmt.n(co['sessions_with_tokens'])} of {fmt.n(co['sessions'])} sessions." if 0 < co["sessions_with_tokens"] < co["sessions"] else ""
+    return Section("Tokens, cache and cost", "Cache share is the part of input tokens served from the prompt cache. Higher is cheaper and faster." + some, [
+        Table([Col("model", "Model", lambda m: "not recorded" if m["model"] == "unknown" else m["model"], grow=1),
+               Col("sessions_with_tokens", "Sessions with tokens", lambda m: fmt.n(m["sessions_with_tokens"])
+                   + (f" of {fmt.n(m['sessions'])}" if m["sessions_with_tokens"] < m["sessions"] else ""), num=True),
                Col("output", "Output tokens", lambda m: meter(m["output"], top, fmt.compact(m["output"])), num=True),
                Col("input", "Input tokens", lambda m: fmt.compact(m["input"]), num=True), Col("cache_read", "Read from cache", lambda m: fmt.compact(m["cache_read"]), num=True),
-               Col("cache_share", "Cache share", lambda m: fmt.pct(m["cache_share"]), num=True), Col("cost", "Cost", lambda m: fmt.money(m["cost"]), num=True)],
+               Col("cache_share", "Cache share", lambda m: fmt.pct(m["cache_share"]), num=True), Col("cost", "Cost", lambda m: _partly(m, m["sessions_with_cost"], fmt.money(m["cost"])), num=True)],
               rows, empty="No token counts are recorded for this filter."),
-        Note(f"A session that used two models counts for both. {fmt.n(co['without_tokens'])} sessions carry no token counts and are left out. The cost of a Claude Code "
+        Note("A session that used two models counts for both. The cost of a Claude Code "
              "session is known only as a whole, from its status line, so it stands on the Overview and in the Session history and not here."),
         *([Sub("Output tokens, by the day the session started"),
            Chart(Columns([(d["day"], [(d["output"], "accent", "")]) for d in co["daily"]], height=5, format=fmt.compact))] if co["daily"] else [])])
@@ -635,14 +629,41 @@ def flags(src: Source, extra: dict) -> list:
         return [(f["on"], f["name"], [x for x in (f["what"], f["where"], None if f["on"] == f["default"] else f"Default is {'on' if f['default'] else 'off'}") if x], put(f))
                 for f in d["flags"] if f["kind"] == kind]
 
+    def change(name, value) -> str:
+        return src.ask("v2_switch_set", name, value)["said"] or "Saved"
+
+    def origin(row) -> list[str]:
+        return [f"Not set. Kept in {row['where']}" if row["source"] == "default" else f"Set by {row['source']}",
+                *([row["locked"]] if row["locked"] else []), *(f"{o['says']} in {o['where']}" for o in row["overrides"])]
+
     features, skills = rows("feature"), rows("skill")
-    return [Head("Flags", "New behaviours and installed skills. Each one is on or off."),
-            SwitchedOn(sum(1 for f in d["flags"] if f["on"]), len(d["flags"])), Note(f"Flags file: {d['path']}"),
+    own = [(r["on"], r["name"], [r["what"], *origin(r)], lambda on, name=r["name"]: change(name, "true" if on else "false")) for r in d["switches"]]
+    cloud, kept, mode = d["cloud"], d["kept"], d["pr_mode"]
+    every = [*d["flags"], *d["switches"]]
+    return [Head("Flags", "Every switch of walter-worker: its settings, its new behaviours and the installed skills."),
+            SwitchedOn(sum(1 for f in every if f["on"]), len(every)), Note(f"Flags file: {d['path']}"),
+            *(Say(problem, "warn") for problem in d["problems"]),
             Say("A switch takes effect at the next call that reads it; nothing needs a restart."),
             Say(rich("A skill switched ", strong("off"), " is refused when Claude tries to run it, in every session.")),
+            Section("Settings", "What costs money, sends content out or interrupts you, and what steers a session. The projects of the catalog where "
+                    "something else holds are named.", [Switches(own)]),
+            Section("Cloud model", cloud["what"], [
+                Say(rich("Now: ", strong(cloud["on"]))), *([Say(cloud["note"], "warn")] if cloud.get("note") else []),
+                Acts([Act(f"Choose {c}", partial(change, cloud["name"], c), again="here") for c in cloud["choices"] if c != cloud["on"]]),
+                *map(Note, origin(cloud))]),
+            Section("Skills kept on", kept["what"], [
+                Acts([Act(f"Do not keep on: {s}", partial(change, "keep:" + s, "false"), again="here") for s in kept["on"]]) if kept["on"]
+                else Note("No skill is kept on."),
+                *([Fold("Keep another skill on", lambda: [Acts([Act(f"Keep on: {s}", partial(change, "keep:" + s, "true"), again="here")
+                                                               for s in kept["installed"]])])] if kept["installed"] else []),
+                *map(Note, origin(kept))]),
+            Section("PR mode", "Whether Claude stops for your yes before it opens or merges a pull request. Only you change it, by typing /pr-mode in a session.", [
+                Say(rich(strong(mode["default"]), " in every project of the catalog that has no mode of its own")),
+                *(Say(rich(strong(r["mode"]), f" in {r['repo']}")) for r in mode["repos"]),
+                *(Say(rich(strong(s["mode"]), f" in the session {s['id'][:8]}, in {s['cwd']}")) for s in mode["sessions"])]),
             *([Section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", [Switches(features)])] if features else []),
             Section("Skills", "Every skill installed in ~/.claude/skills.", [Switches(skills)]) if skills else Note("No skills found. Install them with setup/update.sh."),
-            Note("The same switches from a shell: coworker flag list | on | off | is <name>.")]
+            Note("The same switches from a shell: coworker flag list | on | off | is <name>, and coworker config show | set <name> <value>.")]
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────
@@ -721,7 +742,7 @@ def _recall(src: Source, r: dict) -> Section:
     if r["recent"]:
         blocks += [Sub("Most recent lookups"), Table([*lookups, Col("answer", "Answer", lambda x: pill(*ANSWER[x["answer"]])), opened], r["recent"], expand=partial(session, src))]
     return Section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or on the command line. Found means that "
-                   "something came back, not that it fitted the question. Sessions a script ran are left out.", blocks)
+                   "something came back, not that it fitted the question.", blocks)
 
 
 def _inject(i: dict) -> Section:
@@ -747,7 +768,7 @@ def lesson(src: Source, m: dict) -> list:
 
 
 def lessons(src: Source, asked: dict) -> list:
-    d = src.ask("v2_memories", **asked, limit=300)
+    d = src.ask("v2_memories", **asked, limit=300, mine=src.filters["mine"])
     more = f"; the newest {len(d['rows'])} are listed" if d["total"] > len(d["rows"]) else ""
     return [Note(f"The lesson store could not be read: {d['error']}" if d.get("error") else f"{fmt.n(d['total'])} lessons match{more}."),
             Table([Col("created_at", "Written", lambda m: fmt.day(m["created_at"])), Col("type", "Kind", lambda m: m["type"] or "unknown"), Col("project", "Project"),
@@ -756,7 +777,7 @@ def lessons(src: Source, asked: dict) -> list:
 
 
 def memory(src: Source, extra: dict) -> list:
-    m = src.ask("v2_memory_roi")
+    m = src.ask("v2_memory_roi", mine=src.filters["mine"])
     s, r = m["summaries"], m["recall"]
     ratio = round(m["store"]["total"] / r["calls"]) if m["store"] and r["calls"] else None
     return [Head("Is the memory work paying off?", "Memory is a pipeline: sessions are captured into lessons, lessons are stored, and stored lessons should come back in "
@@ -817,8 +838,8 @@ def _graph(src: Source) -> list:
 
 
 def evolution(src: Source, extra: dict) -> list:
-    ov, pending = src.ask("evolution_overview"), src.ask("evolution_pending")
-    skills = src.ask("evolution_skills", auto_train=True, project="", status="all")
+    ov, pending = src.ask("evolution_overview", mine=src.filters["mine"]), src.ask("evolution_pending")
+    skills = src.ask("evolution_skills", auto_train=True, project="", status="all", mine=src.filters["mine"])
     waiting, expired = ([p for p in pending if p["status"] == s] for s in ("pending", "expired"))
     away = sum(1 for s in skills if s["state"] == "active" and not s["installed"])
     cols = [Col("name", "Draft", most=36), Col("description", "What it does", lambda p: _one_line(p["description"]), grow=1), _n("tool_call_count", "Steps"),

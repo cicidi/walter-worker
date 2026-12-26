@@ -19,11 +19,11 @@ This is a part of the [implementation plan](feature-system-impl-plan.md). It rec
 
 ## Acceptance Criteria
 
-Both tasks are done, and every case of the [test plan part](../test-plan/feature-system-test-plan-pr-mode.md) passes. The open questions QUES-T to QUES-Z are not blocking.
+All three tasks are done, and every case of the [test plan part](../test-plan/feature-system-test-plan-pr-mode.md) passes. QUES-T to QUES-Z are answered and built.
 
 ## Execution order
 
-IMPL-Q came first. IMPL-R widened what its gate finds.
+IMPL-Q came first. IMPL-R widened what its gate finds, and IMPL-T closed the gaps known after that.
 
 ## IMPL-Q The PR mode
 
@@ -51,7 +51,7 @@ Verify: TST-AO, TST-AP, TST-AQ and TST-AU pass.
 
 ## IMPL-T The known gaps of the PR mode
 
-Status: todo
+Status: done 2026-12-26 (PR #198)
 
 What the answers of QUES-T to QUES-Z in the [design](../design/feature-system-design.md#open-questions) say (cicidi/agent-job-tracker#135 to #142).
 
@@ -67,3 +67,4 @@ Verify: TST-BF passes.
 |---|---|---|
 | 0.1 | 2026-12-26 | Record of the shipped work of PRs #177 and #180 |
 | 0.2 | 2026-12-26 | IMPL-T added |
+| 0.3 | 2026-12-26 | IMPL-T is done |

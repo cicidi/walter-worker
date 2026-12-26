@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from . import config
+from . import config, settings
 
 MAX_ATTEMPTS = 3
 
@@ -61,6 +61,8 @@ def count() -> int:
 
 
 def _capture(payload: dict) -> None:
+    if not settings.get("memory.capture"):
+        return  # switched off while the job waited
     from .memory.capture import capture_session
 
     result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "")

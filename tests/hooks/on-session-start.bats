@@ -219,15 +219,15 @@ _up_for() {  # how long the machine has been on, in seconds; AWAKE: how much of 
   export COWORKER_AWAKE="${AWAKE:-$1}"
 }
 
-_result() {  # _result <file> <age in seconds> <json body without ts/time>
+_result() {  # _result <file> <age in seconds> <json body without ts/time>; AT: the time it was written, as text
   mkdir -p "$HOME/.coworker/status"
   _up_for "${UP:-900000}"
   python3 -c "
 import json, sys, time
 body = json.loads(sys.argv[3])
-body.update(ts=int(time.time()) - int(sys.argv[2]), time='2026-12-05 18:30')
+body.update(ts=int(time.time()) - int(sys.argv[2]), time=sys.argv[4])
 json.dump(body, open(sys.argv[1], 'w'))
-" "$HOME/.coworker/status/$1" "$2" "$3"
+" "$HOME/.coworker/status/$1" "$2" "$3" "${AT:-2026-12-05 18:30}"
 }
 
 _system() {
@@ -250,21 +250,69 @@ _system() {
 
 @test "a failing harness check names the checks and says it is not about this project" {
   _result harness-check.json 60 '{"ok": false, "checks": [{"name": "hooks", "ok": true, "detail": "x"}, {"name": "dashboard", "ok": false, "detail": "no answer"}]}'
-  _result harness-tests.json 3600 '{"ok": false, "detail": "1 failed"}'
+  AT="2026-12-05 06:15" _result harness-tests.json 3600 '{"ok": false, "detail": "1 failed"}'
   _run_hook "$PROJ"
   ctx="$(_context)"
-  [[ "$ctx" == *"Harness check 2026-12-05 18:30 failed: dashboard, tests."* ]]
+  [[ "$ctx" == *"Harness check 2026-12-05 18:30 failed: dashboard. Harness check 2026-12-05 06:15 failed: tests."* ]]
   [[ "$ctx" == *"not this project"* ]]
   [[ "$ctx" == *"Do not investigate or fix it unless the user asks."* ]]
   [[ "$ctx" != *"hooks"* ]]
-  [ "$(_system)" = "Harness check 2026-12-05 18:30 failed: dashboard, tests." ]
+  [ "$(_system)" = "Harness check 2026-12-05 18:30 failed: dashboard. Harness check 2026-12-05 06:15 failed: tests." ]
+}
+
+# TST-FN: the faults of the review of 2026-12-25.
+@test "a failed test run has its own time, not that of the quick checks" {
+  _result harness-check.json 60 '{"ok": true, "checks": [{"name": "hooks", "ok": true, "detail": "x"}]}'
+  AT="2026-12-05 06:15" _result harness-tests.json 3600 '{"ok": false, "detail": "1 failed"}'
+  _run_hook "$PROJ"
+  [ "$(_system)" = "Harness check 2026-12-05 06:15 failed: tests." ]
+}
+
+@test "a result that cannot be read does not hide a failure in the other one" {
+  _result harness-tests.json 3600 '{"ok": false, "detail": "1 failed"}'
+  echo '{ half' > "$HOME/.coworker/status/harness-check.json"
+  _run_hook "$PROJ"
+  for told in "$(_context)" "$(_system)"; do
+    [[ "$told" == *"Harness check 2026-12-05 18:30 failed: tests."* ]]
+    [[ "$told" == *"harness-check.json could not be read"* ]]
+  done
+  _result harness-check.json 60 '{"ok": false, "checks": [{"name": "hooks", "ok": false, "detail": "x"}]}'
+  echo '[]' > "$HOME/.coworker/status/harness-tests.json"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"failed: hooks."*"harness-tests.json could not be read"* ]]
+}
+
+@test "a run in which nothing was checked is not called passed" {
+  _result harness-check.json 60 '{"ok": null, "checks": [], "skipped": ["dashboard", "hooks"]}'
+  _run_hook "$PROJ"
+  [ "$(_system)" = "Harness check 2026-12-05 18:30: nothing was checked." ]
+  [[ "$(_context)" != *"arness check"* ]]
+}
+
+@test "a stopped check and an unreadable result are told to the user outside the catalog too" {
+  other="$HOME/theirs"
+  mkdir -p "$other"
+  _result harness-check.json 10800 '{"ok": true, "checks": [{"name": "hooks", "ok": true, "detail": "x"}]}'
+  echo '{ half' > "$HOME/.coworker/status/harness-tests.json"
+  _run_hook "$other"
+  [ "$status" -eq 0 ]
+  [[ "$(_system)" == *"The scheduled harness check has not run since 2026-12-05 18:30"* ]]
+  [[ "$(_system)" == *"harness-tests.json could not be read"* ]]
+  echo "$output" | python3 -c "import sys,json; assert 'additionalContext' not in json.load(sys.stdin)['hookSpecificOutput']"
+}
+
+@test "a test run that stopped is named as such, with its own time" {
+  _result harness-check.json 60 '{"ok": true, "checks": [{"name": "hooks", "ok": true, "detail": "x"}]}'
+  AT="2026-12-03 06:15" _result harness-tests.json 200000 '{"ok": true, "detail": "9 passed"}'
+  _run_hook "$PROJ"
+  [ "$(_system)" = "The scheduled harness test run has not run since 2026-12-03 06:15. It may have stopped." ]
 }
 
 @test "a harness check that stopped running is reported as stopped, not as passed" {
   _result harness-check.json 10800 '{"ok": true, "checks": []}'
   _run_hook "$PROJ"
   [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
-  [ -z "$(_system)" ]
+  [ "$(_system)" = "The scheduled harness check has not run since 2026-12-05 18:30. It may have stopped." ]
 }
 
 @test "a machine that was off is no harness check that stopped, and an old result is not news" {
@@ -481,6 +529,18 @@ _built_ww() {
   [[ "$ctx" == *"LAST HANDOFF OF demo-feature"* ]]
   [[ "$ctx" == *"<!-- session:sess1 -->"* ]]
   grep -q "handoff show demo-feature -p $PROJ --session sess1" "$TEST_TMP/calls"
+}
+
+@test "with hooks.auto_handoff off no automatic handoff is promised" {
+  _mock_coworker
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"gets an automatic one when it closes."* ]]
+  printf '{"hooks": {"auto_handoff": false}}' > "$HOME/.coworker/walter-worker.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"<!-- session:sess1 -->."* ]]
+  [[ "$(_context)" != *"automatic one"* ]]
 }
 
 @test "a folder with no feature asks for no handoff, and killed sessions are still looked for" {

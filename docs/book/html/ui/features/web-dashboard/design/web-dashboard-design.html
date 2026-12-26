@@ -48,7 +48,7 @@
 <p>The page also works when it is opened with the login in its address. The browser asks for each file of the page anew (<code>Cache-Control: no-cache</code>), so old and new files never mix.</p>
 <a id="dsgn-b"></a>
 <a id="dsgn-b--pages"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
-<p>The groups and pages of the left column are in <a href="#dsgn-cn">DSGN-CN</a>. Five filters, an agent (the AI tool), a model, a project, a time range and &quot;Only mine&quot;, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states and says since when they are old, why, and offers the same button; without any answer yet it says that instead of &quot;no session runs&quot;. Every page sets text as text, never as markup (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>The groups and pages of the left column are in <a href="#dsgn-cn">DSGN-CN</a>. There are five filters: an agent (the AI tool), a model, a project, a time range and &quot;Only mine&quot;. All five stand above Overview, Session history, Tools and skills, Files, Projects and Insights. Memory, Data health and Evolution cover every agent, model and project over all time, so only &quot;Only mine&quot; stands above them. Live, Rules and Flags have no filter. The filters are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still, and says since when they are old, why, and offers the same button; it goes on asking every three seconds, and the first answer takes the notice away. Without any answer yet it says that instead of &quot;no session runs&quot;. When a browser gets no answer at all it gives no reason of its own, so the page says that the dashboard&#x27;s server does not answer. Every page sets text as text, never as markup (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a>. The line on the memory store is read once per visit. The Live page follows the sessions (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>).</p>
 <p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
 <p>The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column&#x27;s head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.</p>
@@ -58,16 +58,16 @@
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FB">PRD-FB</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FC">PRD-FC</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FD">PRD-FD</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a>.</p>
 <a id="dsgn-c"></a>
 <a id="dsgn-c--read-interface"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, and <code>mine</code>, the filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran with <code>mine=true</code> (<a href="#dsgn-cs">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, <code>days</code>, and <code>mine</code>, the filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. Those marked &quot;mine&quot; take only <code>mine</code>. With <code>mine=true</code> both leave out the sessions a script ran (<a href="#dsgn-cs">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Page</th>
 <th>Returns</th>
 </tr></thead><tbody>
 <tr>
-<td><code>/api/v2/filters</code></td>
+<td><code>/api/v2/filters</code> (filters)</td>
 <td>the filter bar</td>
-<td>The agents, models, and projects there are, with their number of sessions</td>
+<td>The agents, models, and projects there are, with their number of sessions, which only <code>mine</code> narrows; <code>left_out</code>, how many sessions <code>mine</code> leaves out under the other filters</td>
 </tr>
 <tr>
 <td><code>/api/v2/pulse</code> (filters)</td>
@@ -90,9 +90,9 @@
 <td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
 </tr>
 <tr>
-<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=&amp;mine=</code> (filters)</td>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=</code> (filters)</td>
 <td>Session history</td>
-<td>Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; <code>mine=true</code> leaves out what a script ran (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>)</td>
+<td>Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once</td>
 </tr>
 <tr>
 <td><code>/api/v2/sessions/live</code></td>
@@ -130,7 +130,7 @@
 <td>Which skill has to run before which, from the skill-order file (<a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>)</td>
 </tr>
 <tr>
-<td><code>/api/v2/memory-roi</code>, <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code></td>
+<td><code>/api/v2/memory-roi</code> (mine), <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code> (mine)</td>
 <td>Memory</td>
 <td>What the memory work stores and whether it is used; the stored lessons</td>
 </tr>
@@ -148,6 +148,16 @@
 <td><code>/api/v2/flags</code></td>
 <td>Flags</td>
 <td>The feature flags and installed skills, each on or off, and the path of their file (SDD <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/health</code> (mine)</td>
+<td>Data health</td>
+<td>For how many sessions or tool calls each field is recorded, over the last 30 days and over all time</td>
+</tr>
+<tr>
+<td><code>/api/v2/flags</code></td>
+<td>Flags</td>
+<td>The feature flags and installed skills, each on or off, and the path of their file (SDD <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>); the settings that switch a behavior, the cloud model, the skills kept on, and the PR mode (<a href="#dsgn-ee">DSGN-EE</a>)</td>
 </tr>
 <tr>
 <td><code>/api/v2/health</code></td>
@@ -217,7 +227,7 @@
 <td>One session&#x27;s messages</td>
 </tr>
 <tr>
-<td><code>/api/graph</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, <code>/api/evolution/skills/{name}</code>, <code>/api/evolution/pending</code></td>
+<td><code>/api/graph</code>, <code>/api/evolution/overview</code> (mine), <code>/api/evolution/skills</code> (mine), <code>/api/evolution/skills/{name}</code>, <code>/api/evolution/pending</code></td>
 <td>The memory graph and the skill evolution views</td>
 </tr>
 </tbody></table></div>
@@ -253,6 +263,10 @@
 <td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
 <td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name</td>
 </tr>
+<tr>
+<td><code>POST /api/v2/switches/{name}?value=</code></td>
+<td>Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is no switch, 409 with the reason when nothing was changed</td>
+</tr>
 </tbody></table></div>
 <p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-D">PRD-D</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FX">PRD-FX</a>.</p>
@@ -266,7 +280,7 @@
 <tr>
 <td>Tokens, cost</td>
 <td>No session in the total has the figure; a total of 0 is given as null</td>
-<td>The sum of those that have it. Every page adds how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
+<td>The sum of those that have it. Every page adds how many that is, when it is not all: &quot;from 1 of 29 sessions&quot; on the Overview and above the table of Insights, &quot;1 of 29 sessions&quot; in a column</td>
 </tr>
 <tr>
 <td>Failures of a session</td>
@@ -350,7 +364,8 @@
 <a id="dsgn-cs"></a>
 <a id="dsgn-cs--what-a-script-ran"></a><h4 id="DSGN-CS"><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran</h4>
 <p>Scripts and tests start many short sessions. All figures count them (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>): Overview, Session history, search, Insights, Tools and skills, Files, Projects, Memory, Data health and Evolution.</p>
-<p>The filter &quot;Only mine&quot; stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script&#x27;s. It is off at first. A page says how many sessions it leaves out.</p>
+<p>The filter &quot;Only mine&quot; stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script&#x27;s. It is off at first. While it is on, the filter bar says how many sessions it leaves out under the other filters.</p>
+<p>On two pages it leaves out more than sessions. Memory leaves out the lessons, notes and summaries that came from them, and the attempts to capture a lesson. Evolution leaves out the uses of a skill in them and their lessons. On Tools and skills, the list of skills never used covers every session on record, whatever the filters say.</p>
 <p>The Live board is no figure: it leaves such sessions out and says under it how many there are, with a button that shows them.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>A session is</th>
@@ -370,7 +385,7 @@
 </tr>
 </tbody></table></div>
 <p>The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner&#x27;s data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user&#x27;s, by its last mark. On that day the rule set 47 of 503 sessions apart.</p>
-<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>analytics/scripted.py</code>; memory capture and the outcome summary do not ask it (memory-platform <a class="id-ref" href="#DSGN-A">DSGN-A</a>). The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> and <code>/api/v2/pulse</code> also give their number. The endpoints with filters take <code>mine=true</code> to leave them out (<code>Filters</code> in <code>queries_v2.py</code>). Finding them costs about 8 ms for 519 sessions.</p>
+<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>analytics/scripted.py</code>; memory capture and the outcome summary do not ask it (memory-platform <a class="id-ref" href="#DSGN-A">DSGN-A</a>). <code>/api/v2/sessions/live</code> gives <code>by_script</code> for each session. The other endpoints read transcripts only with <code>mine=true</code> (<code>_ran</code> in <code>app.py</code>). Finding the sessions cost about 8 ms for 519 sessions; on 2026-12-26 it cost 10 to 18 ms for the 729 of the owner&#x27;s database, of which 188 were left out.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>.</p>
 <a id="dsgn-dw"></a>
 <a id="dsgn-dw--the-parts"></a><h4 id="DSGN-DW"><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> — The parts</h4>
@@ -481,10 +496,43 @@
 </tbody></table></div>
 <a id="dsgn-ee"></a>
 <a id="dsgn-ee--one-page-for-all-switches"></a><h4 id="DSGN-EE"><a class="id-ref" href="#DSGN-EE">DSGN-EE</a> — One page for all switches</h4>
-<p>The page Flags shows two groups: the flags of <code>flags.py</code>, and the settings of <code>settings.py</code> and other places that switch a behavior: the edit gate, skills kept on, old notes at the start, desktop notices, OpenCode, the cloud model and the status line.</p>
-<p>A switch on the page changes the same place its command changes, after a backup where the command makes one. Nothing is stored twice.</p>
-<p>A feature gets a switch when it costs money, sends content out, or interrupts the user. Those without one today are the handoff written at the end, the notes taken from a session, and the list of peers at the start.</p>
-<p>The PR mode is shown and not switched there: only the user&#x27;s typed <code>/pr-mode</code> changes it (feature-system DSGN-R). This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a>.</p>
+<p>The page Flags shows the flags of <code>flags.py</code>, and besides them every switch that is kept elsewhere (<code>switches.py</code>):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Switch</th>
+<th>Kept in</th>
+<th>Its command</th>
+</tr></thead><tbody>
+<tr>
+<td>The edit gate (<code>hooks.feature_gate</code>), old notes at the start (<code>memory.feature_notes</code>), notes taken from a session (<code>memory.capture</code>), the handoff written at the end (<code>hooks.auto_handoff</code>), being told of the other sessions in the checkout (<code>hooks.peers</code>), desktop notices (<code>hooks.notify</code>)</td>
+<td><code>~/.coworker/walter-worker.json</code></td>
+<td><code>coworker config set</code></td>
+</tr>
+<tr>
+<td>The cloud model (<code>llm.fallback</code>), a choice of <code>off</code> and the models there are</td>
+<td>the same file</td>
+<td><code>coworker config set</code></td>
+</tr>
+<tr>
+<td>The skills kept on (<code>skills.auto_apply</code>), one switch for each installed skill and each name in the list</td>
+<td>the same file</td>
+<td><code>coworker config set</code></td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td><code>opencode.enabled</code> in <code>~/.coworker/coworker.yaml</code></td>
+<td><a href="../../../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></td>
+</tr>
+<tr>
+<td>The status line</td>
+<td><code>statusLine</code> in Claude Code&#x27;s <code>settings.json</code></td>
+<td><code>coworker statusline on</code> and <code>off</code></td>
+</tr>
+</tbody></table></div>
+<p>A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one: only the status line has one. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.</p>
+<p><strong>What the page says of a switch.</strong> It shows what holds for this machine and which file or variable said so. It names every checkout of the catalog&#x27;s projects where something else holds: in the project&#x27;s own <code>walter-worker.json</code>, for the settings a project may set; and in the project&#x27;s <code>.claude/settings.json</code> or <code>settings.local.json</code>, for the status line and for a variable under <code>env</code>, which reaches the hooks before any file is read. When a variable decides for the whole machine, or the user has a status line of their own, the switch cannot be pressed and the page says why.</p>
+<p>A feature gets a switch when it costs money, sends content out, or interrupts the user. Three had none and got one on 2026-12-26, all on by default: <code>memory.capture</code>, <code>hooks.auto_handoff</code> and <code>hooks.peers</code>. Only the user&#x27;s own file may set them.</p>
+<p>The dashboard in the terminal has the same switches (<code>tui/pages.py</code>).</p>
+<p>The PR mode is shown, for the machine, each repository and each running session, and not switched there: only the user&#x27;s typed <code>/pr-mode</code> changes it (feature-system DSGN-R). This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a>.</p>
 <h3 id="open-questions">Open Questions</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -1038,6 +1086,16 @@
 <td>0.42</td>
 <td>2026-12-26</td>
 <td>From the backfill of 2026-12-12: <a class="id-ref" href="#DSGN-A">DSGN-A</a> says when an address is locked out (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a>)</td>
+</tr>
+<tr>
+<td>0.43</td>
+<td>2026-12-26</td>
+<td>As built (<a class="id-ref" href="../impl-plan/web-dashboard-impl-plan.html#IMPL-EH">IMPL-EH</a>): <a class="id-ref" href="#DSGN-B">DSGN-B</a>, which filters stand above which page; <a class="id-ref" href="#DSGN-C">DSGN-C</a>, <code>mine</code> and <code>left_out</code>; <a class="id-ref" href="#DSGN-CS">DSGN-CS</a>, what &quot;Only mine&quot; leaves out and when transcripts are read</td>
+</tr>
+<tr>
+<td>0.44</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a> as built: times stand still, the reason when no answer comes; <a class="id-ref" href="#DSGN-EE">DSGN-EE</a> as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint <code>/api/v2/switches/{name}</code> in <a class="id-ref" href="#DSGN-D">DSGN-D</a></td>
 </tr>
 </tbody></table></div>
       </div>

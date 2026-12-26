@@ -39,6 +39,8 @@ The installer registers `on-session-end.sh` as a SessionEnd hook, and removes ea
 
 OpenCode has no SessionEnd event. The OpenCode plugin (`.opencode/coworker-analytics/`, which the installer registers) does the same work from its `dispose` hook. In OpenCode 1.19.5 that hook fires once when OpenCode quits: at the end of `opencode run`, on `/exit`, on ctrl+c, and when the terminal closes. On quit the plugin summarises each session that finished a turn (`session.idle`) in that process. It skips subagent sessions and deleted ones. For each session it writes a payload with `session_id`, `transcript_path` and `cwd`, then starts a detached shell. That shell writes the transcript with `opencode export <session id>`, then runs capture and close as above (`session-end.ts`). An exported transcript is one JSON document, and no line in it carries a working folder, so capture takes the project from the payload's `cwd` instead (`tests/hooks/opencode-session-end.bats`).
 
+With the setting `memory.capture: false` capture says so and does nothing, and a capture that waits in the queue of DSGN-J is dropped at its next turn.
+
 Capture reads the hook payload from standard input. It needs a session id and a transcript path. Empty or malformed input, or a missing field, is an error with exit status 1. Capture then sets up the vector store. Before that, capture returns quietly with status 0 when no model may be asked: there is no `claude` command, and no cloud model is allowed with its key set. If mem0 is not installed, capture exits with status 1 and writes no audit line, because a machine without the `memory` extra is not broken (QUES-E). Every other failure to open the store exits with status 1 and leaves an audit line. One of them is a local Qdrant store that another process holds open. It happens when two sessions end at once, or when a curator run opens the store at the same time (QUES-K).
 
 Capture takes a session that a script ran, or that ran in a temporary folder, like any other (PRD-Z, the owner, 2026-12-26). The summary on the session's page does the same.
@@ -318,6 +320,7 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.19 | 2026-12-26 | DSGN-A: sessions of scripts, and the model fetched in the background (PRD-Z, PRD-AD); QUES-X and QUES-W answered (PRD-AE) |
 | 0.20 | 2026-12-26 | Answered: QUES-K, QUES-L, QUES-O, QUES-T, QUES-U, QUES-V, QUES-Y, QUES-Z, QUES-AA, QUES-AB |
 | 0.21 | 2026-12-26 | DSGN-A: how the model is fetched, as built; its size is 66 MB, not 129; the curator stays due and does not go into the queue; why walter-worker's own calls are not captured. DSGN-D, DSGN-J, QUES-W and QUES-X follow (IMPL-X) |
-| 0.22 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
-| 0.23 | 2026-12-26 | DSGN-A: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (IMPL-Z). QUES-K, QUES-L, QUES-O, QUES-T to QUES-V and QUES-Y to QUES-AB are built (IMPL-Y, IMPL-Z) |
-| 0.24 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |
+| 0.22 | 2026-12-26 | DSGN-A: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (IMPL-Z). QUES-K, QUES-L, QUES-O, QUES-T to QUES-V and QUES-Y to QUES-AB are built (IMPL-Y, IMPL-Z) |
+| 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
+| 0.24 | 2026-12-26 | DSGN-A: the setting `memory.capture` |
+| 0.25 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |

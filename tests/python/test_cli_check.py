@@ -323,6 +323,66 @@ def test_check_exits_0_when_nothing_applies_or_all_pass(tmp_path, monkeypatch):
     assert result.exit_code == 0
 
 
+# ── TST-FN ───────────────────────────────────────────────────────────────────
+
+
+def test_a_skipped_check_is_named_and_nothing_checked_is_no_pass(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
+    result = CliRunner().invoke(main, ["check"])
+    saved = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())
+    assert (result.exit_code, saved["ok"], saved["checks"]) == (0, None, [])
+    assert saved["skipped"] == list(cc.QUICK)
+    assert "skipped: dashboard, hooks, session data, claude state, tmux" in result.output
+
+    _write(tmp_path / ".claude.json", json.dumps({"projects": {}}))
+    CliRunner().invoke(main, ["check"])
+    saved = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())
+    assert saved["ok"] is True and "claude state" not in saved["skipped"]
+
+
+def test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run(tmp_path, monkeypatch):
+    """A settings.json that may not be read ended the command with a Python error and no result."""
+    monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
+    _write(tmp_path / ".claude.json", json.dumps({"projects": {}}))
+    settings = tmp_path / ".claude" / "settings.json"
+    _settings(tmp_path, [])
+    read = cc.Path.read_text
+
+    def denied(self, *args, **kwargs):      # chmod 000 stops nobody who runs the tests as root
+        if self == settings:
+            raise PermissionError(13, "Permission denied", str(self))
+        return read(self, *args, **kwargs)
+    monkeypatch.setattr(cc.Path, "read_text", denied)
+
+    result = CliRunner().invoke(main, ["check"])
+
+    assert result.exit_code == 1
+    monkeypatch.setattr(cc.Path, "read_text", read)
+    checks = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())["checks"]
+    assert [(c["name"], c["ok"]) for c in checks] == [("hooks", False), ("claude state", True)]
+    assert checks[0]["detail"] == f"the check itself broke: PermissionError ({settings})"
+
+
+def test_the_checks_follow_claude_config_dir(tmp_path, monkeypatch):
+    other = tmp_path / "other"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(other))
+    # ~/.claude is another configuration's: nothing in it counts.
+    _settings(tmp_path, [str(tmp_path / ".coworker" / "analytics" / "hooks" / "gone.sh")])
+    _transcript(tmp_path, time.time() - 5 * 3600)
+    _write(tmp_path / ".claude.json", json.dumps({"mcpServers": {}}))
+    assert cc.check_hooks(tmp_path) is None
+    assert cc.check_session_data(tmp_path) is None
+    assert cc.check_claude_state(tmp_path) is None
+
+    (tmp_path / ".claude").rename(other)
+    (tmp_path / ".claude.json").rename(other / ".claude.json")
+    ok, detail = cc.check_hooks(tmp_path)
+    assert not ok and "gone.sh" in detail
+    assert cc.check_session_data(tmp_path) == (False, "analytics.db is missing")
+    ok, detail = cc.check_claude_state(tmp_path)
+    assert not ok and "~/other/.claude.json" in detail
+
+
 def test_test_run_records_counts_and_never_the_output(tmp_path, monkeypatch):
     outputs = iter([(0, "abc1234\n"), (0, "All checks passed!\n"),
                     (1, "FAILED tests/x.py::t - secret=hunter2\n1 failed, 9 passed, 2 skipped in 3.2s\n")])
@@ -354,6 +414,32 @@ def test_test_run_that_times_out_is_a_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(cc, "_python_for", lambda repo: (["py"], ["py"]))
     result = cc.run_tests(tmp_path)
     assert result["ok"] is False and "timed out" in result["detail"]
+
+
+@pytest.mark.parametrize("ruff, said", [
+    ((1, "Found 2 errors."), "ruff reports findings"),
+    ((-1, ""), "ruff timed out after 600 s"),
+    ((127, ""), "ruff could not be started"),
+    ((2, "error: bad config"), "ruff ended with exit status 2")])
+def test_test_run_says_what_happened_to_ruff(tmp_path, monkeypatch, ruff, said):
+    outputs = iter([(0, "abc1234\n"), ruff, (0, "9 passed in 3.2s\n")])
+    monkeypatch.setattr(cc, "_run", lambda cmd, repo, timeout: next(outputs))
+    monkeypatch.setattr(cc, "_python_for", lambda repo: (["py"], ["py"]))
+    result = cc.run_tests(tmp_path)
+    assert result["ok"] is False and result["detail"] == f"9 passed; {said}"
+
+
+def test_test_run_keeps_no_error_text_of_git_as_the_commit(tmp_path, monkeypatch):
+    outputs = iter([(128, "fatal: not a git repository\n"), (0, ""), (0, "9 passed in 3.2s\n")])
+    monkeypatch.setattr(cc, "_run", lambda cmd, repo, timeout: next(outputs))
+    monkeypatch.setattr(cc, "_python_for", lambda repo: (["py"], ["py"]))
+    result = cc.run_tests(tmp_path)
+    assert (result["ok"], result["commit"]) == (True, "unknown")
+    assert result["detail"] == "9 passed; git ended with exit status 128"
+
+
+def test_a_tool_that_is_missing_is_no_python_error(tmp_path):
+    assert cc._run([str(tmp_path / "no-such-tool")], tmp_path, 5) == (127, "")
 
 
 # An installed package has no test suite and no pytest: the checkout is named by a
