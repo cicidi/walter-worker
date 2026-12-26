@@ -211,7 +211,7 @@ Files: `src/coworker/dashboard/queries*.py`, `app.py`, the pages in `static/app/
 
 Verify: TST-HH and TST-HI pass.
 
-Status: todo
+Status: done 2026-12-26 (PR #199)
 
 ## IMPL-EI — Reason and retry, and one page for all switches
 
@@ -255,3 +255,4 @@ Status: todo
 | 0.24 | 2026-12-26 | IMPL-EG to IMPL-EI added |
 | 0.25 | 2026-12-26 | IMPL-DI is done |
 | 0.26 | 2026-12-26 | IMPL-EG is done |
+| 0.27 | 2026-12-26 | IMPL-EH is done |
