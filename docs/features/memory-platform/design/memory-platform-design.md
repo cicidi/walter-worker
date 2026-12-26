@@ -77,6 +77,8 @@ Capture runs once per SessionEnd event (ARD-H). Whether a resumed session fires 
 
 When a cloud model is allowed and no model answers, capture leaves the same line and does not queue the job.
 
+A reply that breaks off in the middle is no failure when it holds a whole lesson: the whole ones are kept, the rest is lost (PRD-AG).
+
 **The limit.** One run may take ten minutes in all, from opening the store to the last write (`RUN_LIMIT_SECONDS` in `src/coworker/memory/capture.py`). A `claude` process that is still answering then is stopped. What was stored before stays. A capture from the queue has the same limit, and a run that hits it counts as one failed attempt (QUES-L).
 
 The owner reported on 2026-11-24 that about 40% of the runs logged an error. Those lines name no cause, so the cause stays UNKNOWN. In December 2026, up to the 26th, 2 of 246 runs in the owner's log failed, both because the reply broke off (QUES-O).

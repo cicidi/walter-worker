@@ -40,9 +40,10 @@
 # has the model that finds notes by meaning downloaded when it is missing (coworker memory fetch-model).
 #
 # It also reports the scheduled harness check (coworker check, run from cron).
-# A pass is one line for the user and costs the model nothing. A failure or a
-# check that stopped running is told to the model too, with the reminder that
-# it concerns this machine, not the project the session is in.
+# A pass is one line for the user and costs the model nothing. A failure, a check
+# that stopped running and a result that cannot be read are told to the user in
+# every folder, and to the model too; of a failure it is reminded that it
+# concerns this machine, not the project the session is in.
 #
 # First of all it copies the plugin options (tracker_repo, cloud_llm) into
 # ~/.coworker/coworker.yaml with coworker options sync, which also gives the
@@ -369,12 +370,12 @@ except (OSError, ValueError, IndexError):
         uptime = time.time() - int(re.search(r"sec = (\d+)", boot).group(1))
     except (OSError, AttributeError, ValueError, subprocess.TimeoutExpired):
         uptime = float("inf")  # neither on this system
-try:
-    failed, stale, when = [], "", ""
-    for fname, max_hours in (("harness-check.json", 2), ("harness-tests.json", 36)):
-        path = os.path.join(status, fname)
-        if not os.path.isfile(path):
-            continue
+failures, trouble, when, empty = [], [], "", ""
+for fname, what, max_hours in (("harness-check.json", "check", 2), ("harness-tests.json", "test run", 36)):
+    path = os.path.join(status, fname)
+    if not os.path.isfile(path):
+        continue
+    try:
         with open(path, encoding="utf-8") as f:
             res = json.load(f)
         age = time.time() - res["ts"]
@@ -388,27 +389,33 @@ try:
             else:
                 idle = min(awake, uptime)
             if idle > max_hours * 3600:
-                stale = stale or res["time"]
+                trouble.append("The scheduled harness {} has not run since {}. It may have stopped.".format(what, res["time"]))
             continue  # an old result says nothing of today
-        when = when or res["time"]
         if fname == "harness-check.json":
-            failed += [c["name"] for c in res["checks"] if not c["ok"]]
-        elif not res["ok"]:
-            failed.append("tests")
-    if failed:
-        failure = "Harness check {} failed: {}.".format(when, ", ".join(failed))
-        tell_user(failure)
-        msg += (" " + failure + " This concerns the walter-worker installation "
-                "on this machine, not this project. Tell the user in one line. Do not "
-                "investigate or fix it unless the user asks.")
-    if stale:
-        msg += (f" The scheduled harness check has not run since {stale}. Tell the user in "
-                "one line that it may have stopped.")
-    if when and not failed and not stale:
+            failed = [c["name"] for c in res["checks"] if not c["ok"]]
+            if not res["checks"]:
+                empty = res["time"]
+                continue
+        else:
+            failed = [] if res["ok"] else ["tests"]
+        if failed:
+            failures.append("Harness check {} failed: {}.".format(res["time"], ", ".join(failed)))
+        when = when or res["time"]
+    except Exception:  # the session start never fails because of a result
+        trouble.append(f"The harness check result {path} could not be read.")
+if failures:
+    tell_user(" ".join(failures))
+    msg += (" " + " ".join(failures) + " This concerns the walter-worker installation "
+            "on this machine, not this project. Tell the user in one line. Do not "
+            "investigate or fix it unless the user asks.")
+for sentence in trouble:
+    tell_user(sentence)
+    msg += f" {sentence} Tell the user in one line."
+if not failures and not trouble:
+    if when:
         tell_user(f"Harness check {when}: all passed.")
-except (OSError, ValueError, KeyError, TypeError):
-    msg += (f" The harness check result in {status} could not be read. Tell the user in "
-            "one line.")
+    elif empty:
+        tell_user(f"Harness check {empty}: nothing was checked.")
 # Skills the user keeps on in every session: skills.auto_apply in walter-worker.json,
 # the file of a catalog project before the user file (PRD 2026-12-23 P2-1). The
 # user wrote the list, so it holds in every folder, in the catalog or not. A name

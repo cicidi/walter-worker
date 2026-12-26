@@ -38,7 +38,7 @@ CHECK_EVERY_MINUTES = 30
 #: When the test run starts each day, as (hour, minute): the times of the cron line it replaces.
 TESTS_AT = ((6, 15), (18, 15))
 #: Variables of the installing shell the services get; secrets are never written into these files.
-PASSED_ENV = ("PATH", "COWORKER_QDRANT_URL")
+PASSED_ENV = ("PATH", "COWORKER_QDRANT_URL", "CLAUDE_CONFIG_DIR")
 
 SD_DASHBOARD = "walter-worker-dashboard.service"
 SD_CHECK = "walter-worker-check.service"
