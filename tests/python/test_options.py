@@ -243,7 +243,7 @@ def test_first_session_message_shows_once(tmp_path):
 def test_first_session_message_says_what_the_options_do(tmp_path):
     text = first_session_message({"CLAUDE_PLUGIN_ROOT": "/plugin"}, tmp_path)
     for words in ("tracker_repo", "cloud_llm", "/plugin configure walter-worker@walter-worker",
-                  "private", "local folder", "deepseek", "gemini", "Haiku is unavailable"):
+                  "private", "local folder", "DeepSeek", "Gemini", "Haiku is unavailable"):
         assert words in text, words
 
 

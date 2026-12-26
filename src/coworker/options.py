@@ -40,7 +40,7 @@ FIRST_SESSION_MESSAGE = (
     "tracker_repo: owner/repo of your GitHub tracker. It must be a private repository; "
     "without one the tracker stays in a local folder (~/.coworker/tracker/). "
     "cloud_llm: off (the default), deepseek or gemini. Turning it on sends session "
-    "content to that service whenever Haiku is unavailable. "
+    "content to DeepSeek or Gemini whenever Haiku is unavailable. "
     "Memory works without a server; to run the Qdrant server instead, see: ww memory qdrant-steps."
 )
 
