@@ -101,6 +101,8 @@
 <p>One property of the owner&#x27;s sessions matters here. The owner&#x27;s global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session <code>b433a4a3</code>. Counting each piece as a reply is what keeps the answers in the input.</p>
 <p>The outcome is stored with the session&#x27;s existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other. A session with no outcome shows &quot;No summary yet&quot; and the Regenerate button (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); it never shows an empty outcome as if the session did nothing.</p>
 <p>The model is Claude Haiku; DeepSeek or Gemini is asked only when the user allowed that model as a fallback (<a href="../../../../memory-platform/design/memory-platform-design.html">memory-platform DSGN-H</a>). Before that it was <code>deepseek-flash</code>, the name DeepSeek gave its newest Flash model, V4.1 on 2026-12-14 (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-CP">ARD-CP</a>). Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.</p>
+<p>This clause covers <a class="id-ref" href="../prd/session-history-prd.html#PRD-FZ">PRD-FZ</a>.</p>
+<p>The timeline marks the tool calls that a sub-agent made (<a class="id-ref" href="../prd/session-history-prd.html#PRD-FE">PRD-FE</a>).</p>
 <h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Regenerate</h4>
 <p>The page shows a Regenerate button beside a session&#x27;s summary (<a class="id-ref" href="../prd/session-history-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-H">ARD-H</a>). Pressing it sends <code>POST /api/sessions/{id}/summary</code>; <code>GET</code> on the same address returns the stored summary, or null. A session without a summary has the same button with the label &quot;Write a summary&quot;. This is a write action, so it follows the write interface&#x27;s rule in the entry design&#x27;s <a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>: a request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -160,6 +162,7 @@
 </tbody></table></div>
 <p><code>opencode --help</code> lists <code>-s</code> as &quot;session id to continue&quot; (version 1.19.5, 2026-12-14). On a copy of its database it opened a session from its own folder and from another one, and one whose folder was gone; for an unknown id it ends with &quot;Session not found&quot;. What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from <code>~/.local/share/opencode/opencode.db</code>. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.</p>
 <p>A session from any other tool shows no command.</p>
+<p>This clause covers <a class="id-ref" href="../prd/session-history-prd.html#PRD-EZ">PRD-EZ</a>.</p>
 <h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Placement on the page</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Place</th>
@@ -317,6 +320,11 @@
 <td>0.11</td>
 <td>2026-12-26</td>
 <td>Moved from the part on the session page of the analytics-dashboard design (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="#DSGN-CY">DSGN-CY</a> came from the part on live sessions, and DSGN-F and DSGN-J went to live-sessions</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/session-history-prd.html#PRD-EZ">PRD-EZ</a>, <a class="id-ref" href="../prd/session-history-prd.html#PRD-FZ">PRD-FZ</a></td>
 </tr>
 </tbody></table></div>
       </div>

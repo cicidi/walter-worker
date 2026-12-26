@@ -140,6 +140,34 @@
 <td><a href="../../../../../tests/python/test_import_data.py"><code>tests/python/test_import_data.py</code></a> <code>test_import_session_counts_every_skill_call</code>, <code>test_import_session_again_adds_only_new_skill_calls</code></td>
 <td>pass 2026-12-25</td>
 </tr>
+<tr>
+<td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a></td>
+<td>The state follows the events</td>
+<td><a href="../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_follows_the_events</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-P"><a id="tst-p"></a><a class="id-ref" href="#TST-P">TST-P</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-J">PRD-J</a></td>
+<td>The project of a folder</td>
+<td><code>test_analytics_normalize.py</code> <code>test_project_from_cwd</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-M">PRD-M</a></td>
+<td>A repair keeps what it cannot import again</td>
+<td><code>test_analytics_normalize.py</code> <code>test_repair_removes_seed_and_duplicates_and_keeps_orphans</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-P">PRD-P</a></td>
+<td>The cost comes from the status line</td>
+<td><code>test_status_line.py</code> <code>test_the_cost_of_a_session_comes_from_the_status_line</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -190,6 +218,42 @@
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-H">PRD-H</a></td>
 <td><a class="id-ref" href="#TST-H">TST-H</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a></td>
+<td><a class="id-ref" href="#TST-O">TST-O</a>; no test that a command is left out</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-J">PRD-J</a></td>
+<td><a class="id-ref" href="#TST-P">TST-P</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-K">PRD-K</a></td>
+<td><a class="id-ref" href="#TST-K">TST-K</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-L">PRD-L</a></td>
+<td><a class="id-ref" href="#TST-K">TST-K</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-M">PRD-M</a></td>
+<td><a class="id-ref" href="#TST-Q">TST-Q</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-N">PRD-N</a></td>
+<td><a class="id-ref" href="#TST-L">TST-L</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a></td>
+<td><a class="id-ref" href="#TST-M">TST-M</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-P">PRD-P</a></td>
+<td><a class="id-ref" href="#TST-R">TST-R</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-Q">PRD-Q</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -252,6 +316,11 @@
 <td>1.1</td>
 <td>2026-12-25</td>
 <td>One table with a Result for every case, each run on that day; <a class="id-ref" href="#TST-F">TST-F</a> passes (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-G">QUES-G</a> answered); <a class="id-ref" href="#TST-D">TST-D</a> names a renamed test</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a> to <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-Q">PRD-Q</a>; <a class="id-ref" href="#TST-O">TST-O</a> to <a class="id-ref" href="#TST-R">TST-R</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

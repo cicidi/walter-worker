@@ -117,6 +117,7 @@
 </ol>
 <p>A candidate that is not a duplicate is stored in the table <code>knowledge</code>. The printed number of cards counts the candidates, including the duplicates that were skipped (<a class="id-ref" href="memory-platform-design.html#QUES-AB">QUES-AB</a>). Nothing compares sessions with each other (<a class="id-ref" href="memory-platform-design.html#QUES-U">QUES-U</a>), and nothing writes the table <code>knowledge_sessions</code>, which should link a card to its sessions (<a class="id-ref" href="memory-platform-design.html#QUES-V">QUES-V</a>).</p>
 <p><strong>Who reads it.</strong> <code>coworker status</code> counts a feature&#x27;s rows in <code>session_summaries</code>, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through <code>knowledge_sessions</code>, so it finds none of those stored here. The dashboard&#x27;s Memory page counts the notes apart from the outcome summaries. <a href="../../../../../scripts/bridge_to_obsidian.py"><code>scripts/bridge_to_obsidian.py</code></a> exports both tables.</p>
+<p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a>.</p>
 <h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — What is sent to the model</h4>
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-Q">PRD-Q</a>, except for <a class="id-ref" href="memory-platform-design.html#QUES-X">QUES-X</a>. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the <a href="memory-platform-design.html#dsgn-h--privacy-and-keys">privacy table</a> and <a href="memory-platform-design.html#dsgn-j--the-model-switch-and-the-redaction">DSGN-J</a> say how.</p>
 <p><strong>The summary request</strong> is one message per session, built in this order:</p>
@@ -191,6 +192,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Created from the backfilled session-knowledge design (<a class="id-ref" href="memory-platform-design.html#DSGN-A">DSGN-A</a> to <a class="id-ref" href="memory-platform-design.html#DSGN-E">DSGN-E</a> there), checked against the code at <code>07fe388</code>. New since the backfill: the model client asks Claude Haiku, the duplicate question goes through it too, and the row is shared with the outcome summary</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a></td>
 </tr>
 </tbody></table></div>
       </div>

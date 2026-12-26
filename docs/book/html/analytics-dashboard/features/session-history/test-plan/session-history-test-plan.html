@@ -119,6 +119,27 @@
 <td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_session_that_ends_gets_its_summary_once</code>, <code>test_no_summary_for_what_a_script_ran_or_nobody_wrote_in</code>, <code>test_without_a_key_the_end_of_a_session_only_says_so</code>, <code>test_the_chosen_model_is_asked</code>, <code>test_a_killed_session_gets_its_summary_when_another_ends</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-HB"><a id="tst-hb"></a><a class="id-ref" href="#TST-HB">TST-HB</a></strong></td>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-EX">PRD-EX</a></td>
+<td>A long model name does not widen the tables</td>
+<td><code>test_dashboard_v2.py</code> <code>test_a_long_model_id_cannot_widen_the_session_tables</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-HC"><a id="tst-hc"></a><a class="id-ref" href="#TST-HC">TST-HC</a></strong></td>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FE">PRD-FE</a></td>
+<td>The timeline marks calls of a sub-agent</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_lists_sorts_and_opens_sessions</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-HD"><a id="tst-hd"></a><a class="id-ref" href="#TST-HD">TST-HD</a></strong></td>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FZ">PRD-FZ</a></td>
+<td>What is the first sentence of a reply</td>
+<td><code>test_outcome.py</code> <code>test_the_first_sentence_of_a_reply</code>, <code>test_the_model_reads_every_prompt_whole_and_one_sentence_of_each_reply</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> and <a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a> first, then <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> and <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a>, then <code>tests/browser</code>.</p>
@@ -149,6 +170,42 @@
 <td><a class="id-ref" href="../prd/session-history-prd.html#PRD-M">PRD-M</a></td>
 <td><a class="id-ref" href="#TST-M">TST-M</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-EX">PRD-EX</a></td>
+<td><a class="id-ref" href="#TST-HB">TST-HB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-EY">PRD-EY</a></td>
+<td><a class="id-ref" href="#TST-DE">TST-DE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-EZ">PRD-EZ</a></td>
+<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FA">PRD-FA</a></td>
+<td><a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-K">TST-K</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FB">PRD-FB</a></td>
+<td><a class="id-ref" href="#TST-Q">TST-Q</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FC">PRD-FC</a></td>
+<td><a class="id-ref" href="#TST-R">TST-R</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FD">PRD-FD</a></td>
+<td><a class="id-ref" href="#TST-R">TST-R</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FE">PRD-FE</a></td>
+<td><a class="id-ref" href="#TST-HC">TST-HC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/session-history-prd.html#PRD-FZ">PRD-FZ</a></td>
+<td><a class="id-ref" href="#TST-HD">TST-HD</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -160,6 +217,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>Created with the cases for <a class="id-ref" href="../prd/session-history-prd.html#PRD-G">PRD-G</a>, <a class="id-ref" href="../prd/session-history-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/session-history-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/session-history-prd.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/session-history-prd.html#PRD-M">PRD-M</a>, moved from the analytics-dashboard test plan (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/session-history-prd.html#PRD-EX">PRD-EX</a> to <a class="id-ref" href="../prd/session-history-prd.html#PRD-FZ">PRD-FZ</a>; <a class="id-ref" href="#TST-HB">TST-HB</a>, <a class="id-ref" href="#TST-HC">TST-HC</a>, <a class="id-ref" href="#TST-HD">TST-HD</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

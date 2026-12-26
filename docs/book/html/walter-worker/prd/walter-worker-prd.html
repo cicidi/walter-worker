@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="walter-worker--prd">walter-worker — PRD</h2>
 <h3 id="overview">Overview</h3>
-<p>walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer&#x27;s machine. Its command-line tool is <code>coworker</code>. It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.</p>
+<p>walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer&#x27;s machine. Its command-line tool is <code>coworker</code>, with the second name <code>ww</code> (<a class="id-ref" href="#PRD-X">PRD-X</a>). It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.</p>
 <p>This is the parent document: each area has its own specification, listed in Functional Requirements, and this page states only the requirements that span them. The <a href="../design/walter-worker-design.html">parent design</a> holds the module map and the glossary used by every area. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
 <p>The older product documents were deleted on 2026-12-26; their last version is at <code>07fe388</code> (<a href="../decision-history/walter-worker-decision-history.html#ard-l">ARD-L</a>).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
@@ -98,6 +98,10 @@
 <td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
 <td>One session leads each feature: it knows where the feature stands, and a team of sessions can work on it in its checkout; see <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</td>
 </tr>
+<tr>
+<td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
+<td>The product is called walter-worker. Its program has two names, <code>ww</code> and <code>coworker</code>, and both work. Whether <code>coworker</code> is given up is not decided.</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a> to <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>, about the repository&#x27;s own checks, tests and scripts, are in the part <a href="walter-worker-prd-dev-tooling.html">developer tooling</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -139,6 +143,11 @@
 <td>0.6</td>
 <td>2026-12-26</td>
 <td>The areas are features at the top level (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-X">PRD-X</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

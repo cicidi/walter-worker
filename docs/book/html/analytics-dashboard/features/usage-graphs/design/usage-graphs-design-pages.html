@@ -41,6 +41,7 @@
 <p>A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls <code>MCP:search_code</code> stand under MCP, as &quot;server not recorded&quot;.</p>
 <p>A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads or calls counts in the session that started it (<a class="id-ref" href="usage-graphs-design.html#QUES-CG">QUES-CG</a>), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-CS">PRD-CS</a>.</p>
 <p><strong>The Files page</strong> folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.</p>
+<p>This clause covers <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FG">PRD-FG</a>, <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FH">PRD-FH</a>, <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FI">PRD-FI</a>.</p>
 <h3 id="DSGN-CT"><a id="dsgn-ct"></a><a class="id-ref" href="#DSGN-CT">DSGN-CT</a> — What the Memory page judges</h3>
 <p>A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Four of them did not (found 2026-12-14):</p>
 <ul>
@@ -50,6 +51,7 @@
 <li><strong>The total of sessions.</strong> One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (<a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-CS">DSGN-CS</a>), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.</li>
 </ul>
 <p>This implements <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FO">PRD-FO</a>, <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FP">PRD-FP</a>.</p>
 <h3 id="DSGN-CU"><a id="dsgn-cu"></a><a class="id-ref" href="#DSGN-CU">DSGN-CU</a> — What the Evolution page counts</h3>
 <p>The page answers whether the skills that agents wrote are of use. Until 2026-12-14 four of its figures said something else:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -80,6 +82,7 @@
 </tbody></table></div>
 <p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command that gives a session the description of the draft, which is all a draft holds (<a href="../../../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
 <p>The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FJ">PRD-FJ</a>, <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FK">PRD-FK</a>.</p>
 <h3 id="DSGN-CV"><a id="dsgn-cv"></a><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> — The knowledge graph</h3>
 <p><code>graph.html</code> draws <code>GET /api/graph</code> on a canvas, without a library. The Evolution page opens it in a frame.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -108,6 +111,7 @@
 </tr>
 </tbody></table></div>
 <p>Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-CW">PRD-CW</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FL">PRD-FL</a>.</p>
 <h3 id="DSGN-CW"><a id="dsgn-cw"></a><a class="id-ref" href="#DSGN-CW">DSGN-CW</a> — Whether asking memory helps</h3>
 <p>The owner asked on 2026-07-28 (session <code>0af535af</code>, 01:35) to judge the memory by three things: what is found and what is not, the tokens it saves, and the time of a turn by model. The older graph spec (<code>docs/features/self-evolving-agent/spec/memory-graph-spec.md</code> at <code>07fe388</code>, since deleted) §9 let the model that writes the lessons report this into the table <code>graph_queries</code>; nothing ever wrote to it. The figures now come from the calls themselves, so no model judges its own work.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -160,6 +164,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>Created with <a class="id-ref" href="#DSGN-CO">DSGN-CO</a> and <a class="id-ref" href="#DSGN-CT">DSGN-CT</a> to <a class="id-ref" href="#DSGN-CW">DSGN-CW</a>, moved from the part on live sessions of the analytics-dashboard design (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FG">PRD-FG</a> to <a class="id-ref" href="../prd/usage-graphs-prd.html#PRD-FP">PRD-FP</a></td>
 </tr>
 </tbody></table></div>
       </div>

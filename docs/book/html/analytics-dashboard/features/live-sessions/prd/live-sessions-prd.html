@@ -163,6 +163,50 @@
 <td><strong id="PRD-DC"><a id="prd-dc"></a><a class="id-ref" href="#PRD-DC">PRD-DC</a></strong></td>
 <td>A card is folded to what tells where to go next. Hover, keyboard focus, or a tap opens it with a movement; it folds when left (<a class="id-ref" href="../decision-history/live-sessions-decision-history-02-cards.html#ARD-CV">ARD-CV</a>).</td>
 </tr>
+<tr>
+<td><strong id="PRD-EL"><a id="prd-el"></a><a class="id-ref" href="#PRD-EL">PRD-EL</a></strong></td>
+<td>By project, a session that has just closed turns grey, is marked closed, and leaves the board after ten minutes; by state it leaves at once.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EM"><a id="prd-em"></a><a class="id-ref" href="#PRD-EM">PRD-EM</a></strong></td>
+<td>When a tmux session has several panes, the card says which pane the session is in, and names the window when it is not the first.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EN"><a id="prd-en"></a><a class="id-ref" href="#PRD-EN">PRD-EN</a></strong></td>
+<td>The name of a tmux session is a colored label. The same tmux session always has the same color.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EO"><a id="prd-eo"></a><a class="id-ref" href="#PRD-EO">PRD-EO</a></strong></td>
+<td>A task or a test that carries no mark is shown as unmarked. It is not counted as not done.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EP"><a id="prd-ep"></a><a class="id-ref" href="#PRD-EP">PRD-EP</a></strong></td>
+<td>The progress of the tasks and of the tests is drawn as a bar with one stretch for each state.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EQ"><a id="prd-eq"></a><a class="id-ref" href="#PRD-EQ">PRD-EQ</a></strong></td>
+<td>A file opened from a card shows in a panel over the board. Esc or a click beside the panel closes it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-ER"><a id="prd-er"></a><a class="id-ref" href="#PRD-ER">PRD-ER</a></strong></td>
+<td>When a turn has ended but a program it started still runs, the session waits or is ready if its reply says so, else it is working, and the card says that a program runs.</td>
+</tr>
+<tr>
+<td><strong id="PRD-ES"><a id="prd-es"></a><a class="id-ref" href="#PRD-ES">PRD-ES</a></strong></td>
+<td>The spec a session edited last names its feature, then its last change of a file; the folder it runs in decides only when neither does.</td>
+</tr>
+<tr>
+<td><strong id="PRD-ET"><a id="prd-et"></a><a class="id-ref" href="#PRD-ET">PRD-ET</a></strong></td>
+<td>What Claude said is shown without the Markdown signs for headings, bold text and code, and a Markdown link shows only its text.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EU"><a id="prd-eu"></a><a class="id-ref" href="#PRD-EU">PRD-EU</a></strong></td>
+<td>Right after the context was compacted, when there is no new percentage yet, the card says that it was just compacted.</td>
+</tr>
+<tr>
+<td><strong id="PRD-EV"><a id="prd-ev"></a><a class="id-ref" href="#PRD-EV">PRD-EV</a></strong></td>
+<td>While the Live page is open, the title of the browser tab shows how many of the sessions on it wait for the user.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>Typing a prompt into a session that is working is excluded by <a class="id-ref" href="#PRD-CH">PRD-CH</a>. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other. Sessions of tools other than Claude Code have no live state.</p>
@@ -244,6 +288,11 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td>Moved from a part of the analytics-dashboard PRD (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>): <a class="id-ref" href="#PRD-H">PRD-H</a> and <a class="id-ref" href="#PRD-L">PRD-L</a> came from its entry; <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-CA">PRD-CA</a>, <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-CQ">PRD-CQ</a>, <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-CR">PRD-CR</a> and <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-CT">PRD-CT</a> went to it, and PRD-CS, PRD-CW and PRD-CX to usage-graphs</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-EL">PRD-EL</a> to <a class="id-ref" href="#PRD-EV">PRD-EV</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>
