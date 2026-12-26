@@ -207,6 +207,47 @@ class TestProjectEdit:
         assert result.exit_code == 0
         assert "Updated project" in result.output
 
+    def test_project_edit_records_who_owns_it_and_where_it_runs(self, temp_coworker_dir):
+        """Team, owners, on-call, Slack channels and deploy facts (PRD 2026-12-23 P2-7)."""
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="pay", local_path="/tmp/pay")]))
+        result = runner.invoke(main, [
+            "project", "edit", "pay", "--team", "payments", "--add-owner", "ann", "--add-owner", "bob",
+            "--add-owner", "ann", "--oncall", "pay-oncall", "--add-slack", "#pay", "--add-slack", "#pay",
+            "--deploy", "env=prod", "--deploy", "url=https://pay.example.test/health?x=1"])
+        assert result.exit_code == 0, result.output
+        (entry,) = load_project_catalog().projects
+        assert (entry.team, entry.owners, entry.oncall) == ("payments", ["ann", "bob"], "pay-oncall")
+        assert [s.channel for s in entry.refs.slack] == ["#pay"]
+        assert entry.deploy == {"env": "prod", "url": "https://pay.example.test/health?x=1"}
+        shown = runner.invoke(main, ["project", "show", "pay"]).output
+        assert "pay-oncall" in shown and "ann" in shown and "#pay" in shown and "prod" in shown
+
+    def test_project_edit_takes_a_deploy_fact_away_and_refuses_one_without_a_name(self, temp_coworker_dir):
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[
+            ProjectEntry(name="pay", local_path="/tmp/pay", deploy={"env": "prod", "region": "west"})]))
+        refused = runner.invoke(main, ["project", "edit", "pay", "--team", "payments", "--deploy", "prod"])
+        assert refused.exit_code != 0 and "KEY=VALUE" in refused.output
+        assert load_project_catalog().projects[0].team == "", "nothing of a refused command is saved"
+        assert runner.invoke(main, ["project", "edit", "pay", "--deploy", "region="]).exit_code == 0
+        assert load_project_catalog().projects[0].deploy == {"env": "prod"}
+
+    def test_owners_on_call_and_deploy_facts_are_not_written_into_claude_md(self):
+        """`project sync` writes the catalog into a file that is committed; these stay on the machine."""
+        from coworker.adapters.claude import _build_static_block
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        block = _build_static_block(ProjectCatalog(projects=[ProjectEntry(
+            name="pay", local_path="/tmp/pay", owners=["ann-the-owner"], oncall="pay-oncall",
+            deploy={"env": "prod-west"})]))
+        assert "pay" in block
+        assert "ann-the-owner" not in block and "pay-oncall" not in block and "prod-west" not in block
+
     def test_project_edit_add_upstream_downstream(self, temp_coworker_dir):
         """Add upstream and downstream references."""
         from coworker.config import save_project_catalog

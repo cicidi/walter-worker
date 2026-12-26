@@ -145,6 +145,30 @@ def decisions(config, folder: Path | None) -> list[str]:
     return [" ".join(text.split())[:220] for _, text in rows[:DECISIONS]]
 
 
+def context(entry, path: str) -> str:
+    """What the catalog says of a project and the stack found in its folder, on one line; "" when that is nothing."""
+    known = [f"{label} {value}" for label, value in (
+        ("team", entry.team if entry else ""),
+        ("owners", ", ".join(entry.owners) if entry else ""),
+        ("on-call", entry.oncall if entry else ""),
+        ("Slack", ", ".join(s.channel for s in entry.refs.slack) if entry else ""),
+        ("upstream", ", ".join(p.name for p in entry.upstream) if entry else ""),
+        ("downstream", ", ".join(p.name for p in entry.downstream) if entry else ""),
+        ("deploy", ", ".join(f"{k}={v}" for k, v in entry.deploy.items()) if entry else ""),
+    ) if value]
+    if path:
+        from .cli import _scan_project  # the scan `coworker init` shows
+
+        stack = _scan_project(path)
+        if stack["language"] != "unknown":
+            frameworks = f" ({', '.join(stack['framework'])})" if stack["framework"] else ""
+            known.append(", ".join(part for part in (
+                f"stack {stack['language']}{frameworks}",
+                f"tests {stack['test_command']}" if stack["test_command"] else "",
+                f"lint {stack['lint_command']}" if stack["lint_command"] else "") if part))
+    return "; ".join(known)
+
+
 def running_here(root: str, session: str) -> list[str]:
     """The other sessions that run now in this checkout (walter-worker-swarm DSGN-J); nothing when there is none."""
     from . import lead
@@ -160,9 +184,10 @@ def running_here(root: str, session: str) -> list[str]:
 def facts(feature: str, root: str, session: str = "") -> str:
     config = load_feature(feature)
     try:
-        catalog = {p.name: p.local_path for p in load_project_catalog().projects}
-    except Exception:  # a catalog that cannot be read only costs the paths it holds
-        catalog = {}
+        entries = {p.name: p for p in load_project_catalog().projects}
+    except Exception:  # a catalog that cannot be read only costs what it holds
+        entries = {}
+    catalog = {name: p.local_path for name, p in entries.items()}
     lines = [f"Fixed facts of the feature {feature}, read just now from git, the feature record and the documents:"]
     lines += checkout(root)
     lines += running_here(root, session)
@@ -173,9 +198,13 @@ def facts(feature: str, root: str, session: str = "") -> str:
         lines.append("- Projects: " + "; ".join(
             f"{p.name} ({p.role}) at {project_path(p.name, root, catalog) or 'a place that is not known'}"
             for p in config.projects))
+        for p in config.projects:  # so that the first session need not ask who owns a project or what it is built with
+            about = context(entries.get(p.name), project_path(p.name, root, catalog))
+            if about:
+                lines.append(f"- Context of {p.name}: {about}")
     if config:
-        for label, entries in (("People", config.people), ("Depends on", config.dependencies)):
-            text = "; ".join(f"{e.name} ({e.note})" if e.note else e.name for e in entries)
+        for label, noted in (("People", config.people), ("Depends on", config.dependencies)):
+            text = "; ".join(f"{e.name} ({e.note})" if e.note else e.name for e in noted)
             option = "--add-person \"name|role\"" if label == "People" else "--add-dependency \"name|what for\""
             lines.append(f"- {label}: " + (text or f"none recorded. When you learn of one: coworker feature edit {feature} {option}"))
     folder = docs_folder(feature, root)

@@ -92,6 +92,10 @@ class ProjectEntry(BaseModel):
     local_path: str
     repo: str = ""
     team: str = ""
+    # Who to ask and where it runs; given to a feature's sessions, never written into CLAUDE.md.
+    owners: list[str] = Field(default_factory=list)
+    oncall: str = ""
+    deploy: dict[str, str] = Field(default_factory=dict)
     env: dict[str, str] = Field(default_factory=dict)
     upstream: list[ProjectRef] = Field(default_factory=list)
     downstream: list[ProjectRef] = Field(default_factory=list)

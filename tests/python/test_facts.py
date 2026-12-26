@@ -8,7 +8,7 @@ from click.testing import CliRunner
 from coworker import facts as f
 from coworker.cli import main
 from coworker.memory.capture import resolve_project
-from coworker.models import FeatureConfig
+from coworker.models import FeatureConfig, ProjectCatalog, ProjectEntry
 
 
 def git(cwd, *args):
@@ -30,7 +30,7 @@ def box(tmp_path, monkeypatch):
         name="pay", projects=[{"name": "app"}, {"name": "lib"}, {"name": "gone"}, {"name": "listed"}],
         people=[{"name": "Ann", "note": "owner"}], decisions=[{"date": "2026-01-01", "decision": "old one"}]))
     (tmp_path / "elsewhere").mkdir()
-    catalog = SimpleNamespace(projects=[SimpleNamespace(name="listed", local_path=str(tmp_path / "elsewhere"))])
+    catalog = ProjectCatalog(projects=[ProjectEntry(name="listed", local_path=str(tmp_path / "elsewhere"))])
     monkeypatch.setattr(f, "load_feature", lambda name: b.config)
     monkeypatch.setattr(f, "load_project_catalog", lambda: catalog)
     return b
@@ -47,6 +47,26 @@ def test_places_people_and_the_state_of_the_checkout(box):
     assert "gone (peer) at a place that is not known" in text
     assert "People: Ann (owner)" in text
     assert "Depends on: none recorded" in text and "--add-dependency" in text
+
+
+def test_each_project_in_scope_comes_with_its_context_and_its_stack(box, monkeypatch):
+    """A feature's first session can name team, channels, upstream and downstream without asking (P2-7)."""
+    there = box.home / "elsewhere"
+    (there / "pyproject.toml").write_text('[project]\ndependencies = ["fastapi"]\n')
+    catalog = ProjectCatalog(projects=[
+        ProjectEntry(name="listed", local_path=str(there), team="payments", owners=["ann", "bob"], oncall="pay-oncall",
+                     refs={"slack": [{"channel": "#pay"}, {"channel": "#pay-alerts"}]},
+                     upstream=[{"name": "ledger"}], downstream=[{"name": "shop"}, {"name": "mail"}],
+                     deploy={"env": "prod", "region": "west"}),
+        ProjectEntry(name="app", local_path=str(box.repo))])
+    monkeypatch.setattr(f, "load_project_catalog", lambda: catalog)
+    text = f.facts("pay", str(box.tree))
+    assert ("- Context of listed: team payments; owners ann, bob; on-call pay-oncall; Slack #pay, #pay-alerts; "
+            "upstream ledger; downstream shop, mail; deploy env=prod, region=west; "
+            "stack Python (FastAPI), tests pytest, lint ruff") in text
+    assert "Context of app" not in text, "a project of which nothing is known gets no line"
+    assert "Context of lib" not in text and "Context of gone" not in text, "nor one that is not in the catalog"
+    assert text.index("- Projects:") < text.index("- Context of listed") < text.index("- People:")
 
 
 def test_documents_and_the_latest_decisions(box):

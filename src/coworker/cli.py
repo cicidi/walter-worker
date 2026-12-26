@@ -16,7 +16,7 @@ from .config import (
 )
 from .models import (
     ProjectEntry, ProjectRef, FeatureProjectRef, LinkRef, Decision, Named, ReferenceDoc,
-    KnowledgePoolEntry,
+    KnowledgePoolEntry, SlackRef,
 )
 from .adapters import ADAPTERS
 from .constants import STATE_DIR
@@ -103,8 +103,8 @@ def main():
     pass
 
 
-def _scan_project() -> dict:
-    cwd = Path.cwd()
+def _scan_project(cwd: str | Path | None = None) -> dict:
+    cwd = Path(cwd) if cwd else Path.cwd()
     info = {
         "project_name": cwd.name,
         "language": "unknown",
@@ -962,10 +962,19 @@ def project_add(name, local_path, repo, team):
 )
 @click.option("--add-kp-url", "kp_url", default=None)
 @click.option("--add-kp-type", "kp_type", default="other")
+@click.option("--team", default=None, help="Owning team")
+@click.option("--add-owner", "owners", multiple=True, help="Add a person who owns the project")
+@click.option("--oncall", default=None, help="Who is on call for it: a rotation, a group or a person")
+@click.option("--add-slack", "channels", multiple=True, help="Add a Slack channel of the project")
+@click.option("--deploy", "deploy", multiple=True,
+              help="A fact about where it runs, KEY=VALUE (env=prod); KEY= takes one away. Never a secret")
 def project_edit(
-    name, local_path, repo, add_upstream, add_downstream, kp_url, kp_type
+    name, local_path, repo, add_upstream, add_downstream, kp_url, kp_type, team, owners, oncall, channels, deploy
 ):
     """Edit a project entry."""
+    facts = [fact.partition("=") for fact in deploy]
+    if any(not key.strip() or not sign for key, sign, _ in facts):
+        raise click.ClickException("--deploy takes KEY=VALUE, for example env=prod")
     catalog = load_project_catalog()
     for p in catalog.projects:
         if p.name == name:
@@ -983,6 +992,18 @@ def project_edit(
                 p.knowledge_pool.append(
                     KnowledgePoolEntry(url=kp_url, type=kp_type)
                 )
+            if team:
+                p.team = team
+            if oncall:
+                p.oncall = oncall
+            p.owners += [o for o in dict.fromkeys(owners) if o not in p.owners]
+            known = {s.channel for s in p.refs.slack}
+            p.refs.slack += [SlackRef(channel=c) for c in dict.fromkeys(channels) if c not in known]
+            for key, _, value in facts:
+                if value:
+                    p.deploy[key.strip()] = value
+                else:
+                    p.deploy.pop(key.strip(), None)
             save_project_catalog(catalog)
             console.print(f"[green]Updated project '{name}'.[/green]")
             return
