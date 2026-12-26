@@ -39,35 +39,35 @@
 <p>The six jobs report success on a pull request, and <a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a> of the <a href="../design/walter-worker-design.html#open-questions">design</a>, about <code>seed_dashboard.py</code>, is fixed or accepted by the owner. It is still open.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-C">IMPL-C</a> came first and gave the other checks a place to run. <a class="id-ref" href="#IMPL-A">IMPL-A</a> made its test job able to pass. The rest came in any order.</p>
-<h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — A suite that passes on a clean machine</h3>
+<a id="impl-a--a-suite-that-passes-on-a-clean-machine"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — A suite that passes on a clean machine</h3>
 <p><strong>Status:</strong> done 2026-09-25 (commits <code>f2086ae</code>, <code>663d189</code>, <code>f437a10</code>)</p>
 <p>The <code>test</code> extra gets what loading the suite needs, and tests that need something optional skip without it (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-C">IMPL-C</a> <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-L">TST-L</a> passes.</p>
-<h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Tests kept away from real data</h3>
+<a id="impl-b--tests-kept-away-from-real-data"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Tests kept away from real data</h3>
 <p><strong>Status:</strong> done 2026-12-25 (commits <code>c924024</code>, <code>67434cf</code>, <code>3bb302a</code>, <code>8915f6d</code>; what is left is <a class="id-ref" href="../design/walter-worker-design.html#QUES-F">QUES-F</a>)</p>
 <p>Fixtures replace the paths of the developer&#x27;s own files (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</p>
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-N">TST-N</a> passes.</p>
-<h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — The workflow</h3>
+<a id="impl-c--the-workflow"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — The workflow</h3>
 <p><strong>Status:</strong> done 2026-07-07 (commit <code>96b5e46</code>); the job <code>browser</code> was added 2026-12-13 (commit <code>89daae0</code>), macOS 2026-12-16 (commit <code>45d7045</code>)</p>
 <p>The Python tests, the build of the package and the shell lint run on every pull request (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-E">DSGN-E</a>).</p>
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a> <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> passes.</p>
-<h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Lint job</h3>
+<a id="impl-d--lint-job"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Lint job</h3>
 <p><strong>Status:</strong> done 2026-12-05 (PR #51, commit <code>78f0335</code>)</p>
 <p><code>ruff check src tests</code> runs with a fixed version, after 73 findings in the tests were cleared (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-G">DSGN-G</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-C">IMPL-C</a> <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-O">TST-O</a> passes.</p>
-<h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Shell tests in CI</h3>
+<a id="impl-e--shell-tests-in-ci"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Shell tests in CI</h3>
 <p><strong>Status:</strong> done 2026-09-25 (commits <code>543c7c2</code>, <code>84458f9</code>)</p>
 <p>The <code>bats</code> files run as a job, and the hooks get their first tests (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-E">DSGN-E</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-C">IMPL-C</a> <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-K">TST-K</a> passes.</p>
-<h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Guard tests</h3>
+<a id="impl-f--guard-tests"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Guard tests</h3>
 <p><strong>Status:</strong> done 2026-09-25 (commits <code>d64f86e</code>, <code>99c6442</code>, <code>6da17ab</code>)</p>
 <p><code>test_reference_integrity.py</code> and <code>test_repo_hygiene.py</code> (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-H">DSGN-H</a>).</p>
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-P">TST-P</a> passes.</p>
-<h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The commit hook and the scripts</h3>
+<a id="impl-g--the-commit-hook-and-the-scripts"></a><h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The commit hook and the scripts</h3>
 <p><strong>Status:</strong> done 2026-11-25 (hook: commit <code>758fdd8</code>; last script added: PR #28, commit <code>8ddabcf</code>)</p>
 <p>The files are in the repository as <a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-I">DSGN-I</a> and <a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a> describe them. Installing the hook is not part of this task.</p>
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a>, <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-R">TST-R</a> and <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-S">TST-S</a> pass; <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a> does not today (<a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a>).</p>
-<h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Tests and a script that cannot do harm</h3>
+<a id="impl-h--tests-and-a-script-that-cannot-do-harm"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Tests and a script that cannot do harm</h3>
 <p><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> refuses the default database. A plain test run holds no key and sends nothing.</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
 <p>Files: <a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <code>pyproject.toml</code></p>
