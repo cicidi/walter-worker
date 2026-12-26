@@ -33,7 +33,11 @@ from pathlib import Path
 import pytest
 
 PLUGINS_VARIABLE = "COWORKER_TEST_TMUX_PLUGINS"
-DROPPED = ("TMUX", "TMUX_PANE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "ENV", "BASH_ENV")
+DROPPED = (
+    "TMUX", "TMUX_PANE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "ENV", "BASH_ENV",
+    # tmux-continuum runs `systemctl --user disable tmux.service` when it is loaded.
+    "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
+)
 
 
 def wait_for(condition, timeout: float = 10, what: str = "the condition"):
