@@ -1005,7 +1005,7 @@ def test_a_card_says_things_in_one_order(page, board):
         page.get_by_role("button", name=view).click()
         card = item(page, "build search")
         expect(card.locator("[data-live=tab]")).to_have_text("my tab")
-        tops = [card.locator(at).first.bounding_box()["y"] for at in ("[data-live=tab]", "[data-live=place]", "[data-live=name]", ".live-talk", "[data-live=doing]", "[data-live=model]")]
+        tops = [card.locator(at).first.bounding_box()["y"] for at in ("[data-live=tab]", "[data-live=place]", "[data-live=name]", ".live-talk", "[data-live=doing]", "[data-live=prompts]")]
         assert tops == sorted(tops) and len(set(tops)) == len(tops), view
         assert card.locator("[data-live=state]").bounding_box()["y"] < tops[1]  # beside the tab
 
