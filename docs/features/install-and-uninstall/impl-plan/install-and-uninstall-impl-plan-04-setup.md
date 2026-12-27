@@ -63,9 +63,9 @@ Verify: TST-BE and TST-BF pass.
 
 ## IMPL-AE — README and CI
 
-Status: in progress
+Status: done 2026-12-26 (PR #187; the CI job `test` of PR #205 ran them with `COWORKER_TMUX_TESTS=required`)
 
-The README names `ww setup` as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.
+The README names `ww setup` as the second step of an install. CI installs tmux, so that the tests that need it run.
 
 Depends on: IMPL-AB, IMPL-AC, IMPL-AD
 
@@ -74,9 +74,22 @@ Blocks: none
 Verify: the CI job `test` runs the tmux tests and skips none of them.
 
 
+## IMPL-AG — The versions of a machine
+
+`ww status --versions` (DSGN-G, PRD-BA).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/cli.py`, `src/coworker/installer.py`, `tests/python/test_cli.py`
+
+Verify: TST-BJ passes.
+
+Status: done 2026-12-26 (PR #207)
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | The CI job runs on Linux only (walter-worker ARD-N) |
+| 0.3 | 2026-12-26 | IMPL-AE done; IMPL-AG added and done |

@@ -81,7 +81,7 @@ class Result:
 
 
 def no_uv_message() -> str:
-    return ("walter-worker needs uv to build coworker. Install uv with "
+    return ("walter-worker needs uv to build its program. Install uv with "
             f"`{UV_INSTALL_COMMAND}`, then start a new session.")
 
 
@@ -119,18 +119,26 @@ def is_source(path: Path | None) -> bool:
     return bool(path) and (path / "pyproject.toml").is_file() and (path / "src").is_dir()
 
 
-def installed_plugin(home: Path) -> tuple[Path | None, str | None]:
-    """installPath and commit of the walter-worker plugin Claude Code has installed."""
+def _plugin_entries(home: Path) -> dict[str, list[dict]]:
+    """Every installed plugin of Claude Code by its key (name@marketplace), the user's installs first."""
     config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
     try:
-        data = json.loads((config / "plugins" / "installed_plugins.json").read_text())
-        plugins = data.get("plugins", {})
-        entries = [e for name, value in plugins.items() if name.split("@")[0] == PLUGIN
-                   for e in (value if isinstance(value, list) else [value])]
+        plugins = json.loads((config / "plugins" / "installed_plugins.json").read_text()).get("plugins", {})
+        return {name: sorted((value if isinstance(value, list) else [value]), key=lambda e: e.get("scope") != "user")
+                for name, value in plugins.items()}
     except (OSError, ValueError, AttributeError):
-        return None, None
-    entries.sort(key=lambda e: e.get("scope") != "user")
-    for entry in entries:
+        return {}
+
+
+def installed_plugins(home: Path) -> dict[str, dict]:
+    """The installed plugins that come from the marketplace walter-worker, by name."""
+    return {name.split("@")[0]: entries[0] for name, entries in _plugin_entries(home).items()
+            if name.endswith(f"@{PLUGIN}") and entries}
+
+
+def installed_plugin(home: Path) -> tuple[Path | None, str | None]:
+    """installPath and commit of the walter-worker plugin Claude Code has installed."""
+    for entry in [e for name, entries in _plugin_entries(home).items() if name.split("@")[0] == PLUGIN for e in entries]:
         path = Path(entry.get("installPath") or "")
         if is_source(path):
             return path, entry.get("gitCommitSha")

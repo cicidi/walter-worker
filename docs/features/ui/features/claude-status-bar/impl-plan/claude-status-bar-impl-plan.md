@@ -47,7 +47,7 @@ Verify: TST-C passes.
 
 ## IMPL-C — The owner's machine changes over
 
-Status: todo
+Status: done 2026-12-26 (the setting was changed over on the owner's machine; the old script stays)
 
 Run `ww setup` on the owner's machine and take walter-worker's bar in place of the script. The script stays where it is.
 
@@ -63,3 +63,4 @@ Verify: TST-B and TST-D pass.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | IMPL-C done |

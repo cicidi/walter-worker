@@ -568,9 +568,24 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
     return result
 
 
+def _show_versions() -> None:
+    """The build in use, then the installed plugins of walter-worker, each with its version."""
+    from .installer import installed_plugins, read_build
+
+    build = read_build(Path.home())
+    commit = (build.get("commit") or "commit unknown")[:12]
+    click.echo(f"ww: {commit}, build {build['build_key'][:16]}{', editable' if build.get('editable') else ''}"
+               if build.get("build_key") else "ww: not built by the installer")
+    for name, entry in sorted(installed_plugins(Path.home()).items()):
+        click.echo(f"{name}: {entry.get('version') or 'version unknown'}")
+
+
 @main.command()
-def status():
+@click.option("--versions", is_flag=True, help="Only the build of ww and the installed plugins, to compare two machines.")
+def status(versions):
     """Show current config status and active feature progress."""
+    if versions:
+        return _show_versions()
     table = Table(title="walter-worker: what is configured")
     table.add_column("Scope", style="cyan")
     table.add_column("Path")

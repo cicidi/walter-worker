@@ -31,6 +31,20 @@ class TestStatus:
         result = runner.invoke(main, ["status"])
         assert result.exit_code == 0
 
+    def test_the_versions_to_compare_two_machines(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+        assert runner.invoke(main, ["status", "--versions"]).output == "ww: not built by the installer\n"
+        (tmp_path / ".coworker").mkdir()
+        (tmp_path / ".coworker/build.json").write_text(json.dumps({"build_key": "a" * 64, "commit": "c" * 40}))
+        plugins = tmp_path / ".claude/plugins/installed_plugins.json"
+        plugins.parent.mkdir(parents=True)
+        plugins.write_text(json.dumps({"plugins": {
+            "walter-worker@walter-worker": [{"scope": "project", "version": "old"}, {"scope": "user", "version": "new"}],
+            "the-super-lab@walter-worker": [{"scope": "user"}], "other@elsewhere": [{"version": "9"}]}}))
+        result = runner.invoke(main, ["status", "--versions"])
+        assert result.output == f"ww: {'c' * 12}, build {'a' * 16}\nthe-super-lab: version unknown\nwalter-worker: new\n"
+
 
 class TestInitHelp:
     def test_init_help(self):

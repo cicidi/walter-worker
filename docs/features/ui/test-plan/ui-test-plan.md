@@ -16,8 +16,8 @@ last_verified: 2026-12-26
 | **TST-A** | PRD-A | Every identifier that the dashboard's documents defined before the move is defined once after it | By program: the identifiers of both states are compared | pass 2026-12-26 |
 | **TST-B** | PRD-A | The links between the documents and between the pages work as before the move | By program: the list of dead links before and after | pass 2026-12-26 |
 | **TST-C** | PRD-B | The dashboard shows the cost and the size of the context that the status bar kept | `tests/python/test_status_line.py` | pass 2026-12-25 |
-| **TST-D** | PRD-B | The terminal dashboard shows the figures of the web dashboard's functions | `tests/tui/test_tui.py`, which comes with pull request 174 | not run |
-| **TST-E** | PRD-C, PRD-D | The colors in use are those of the palette, and nothing is sent | By reading the code | not run |
+| **TST-D** | PRD-B | The terminal dashboard shows the figures of the web dashboard's functions | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-E** | PRD-C, PRD-D | The colors in use are those of the palette, and nothing is sent | By reading the code | pass 2026-12-26: the five colors are in the terminal dashboard and tmux, their nearest ones in `COLORS` of `draw_status.py`, beside shades of them; only the summary the user asks for leaves the machine |
 
 ## Test Execution Order
 
@@ -42,3 +42,4 @@ Every case passes.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | TST-D and TST-E pass |

@@ -64,11 +64,17 @@
 <p>Blocks: <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BE">TST-BE</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> pass.</p>
 <a id="impl-ae--readme-and-ci"></a><h3 id="IMPL-AE"><a id="impl-ae"></a><a class="id-ref" href="#IMPL-AE">IMPL-AE</a> — README and CI</h3>
-<p>Status: in progress</p>
-<p>The README names <code>ww setup</code> as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.</p>
+<p>Status: done 2026-12-26 (PR #187; the CI job <code>test</code> of PR #205 ran them with <code>COWORKER_TMUX_TESTS=required</code>)</p>
+<p>The README names <code>ww setup</code> as the second step of an install. CI installs tmux, so that the tests that need it run.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></p>
 <p>Blocks: none</p>
 <p>Verify: the CI job <code>test</code> runs the tmux tests and skips none of them.</p>
+<a id="impl-ag--the-versions-of-a-machine"></a><h3 id="IMPL-AG"><a id="impl-ag"></a><a class="id-ref" href="#IMPL-AG">IMPL-AG</a> — The versions of a machine</h3>
+<p><code>ww status --versions</code> (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-BA">PRD-BA</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a>, <a href="../../../../../src/coworker/installer.py"><code>src/coworker/installer.py</code></a>, <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-BJ">TST-BJ</a> passes.</p>
+<p>Status: done 2026-12-26 (PR #207)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -84,6 +90,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>The CI job runs on Linux only (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-N">ARD-N</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-AE">IMPL-AE</a> done; <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

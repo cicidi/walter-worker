@@ -15,7 +15,7 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 
 | ID | Covers | Case | How it runs | Result |
 |---|---|---|---|---|
-| **TST-J** | PRD-J | A pull request starts the six jobs, and each reports a result | by hand: look at the checks of a pull request; no test reads the workflow file | not run |
+| **TST-J** | PRD-J | A pull request starts the six jobs, and each reports a result | by hand: look at the checks of a pull request; no test reads the workflow file | pass 2026-12-26 (pull request 205) |
 | **TST-K** | PRD-J | The shell tests of the uninstall script, the hooks and the OpenCode plugin pass | `bats tests/setup/ tests/hooks/`, 91 tests | pass 2026-12-25 |
 | **TST-L** | PRD-K | With only the `test` extra and no key, the suite has no failure | CI job `test`. By hand: the whole suite but `test_llm.py`, with `-m "not real"`, no keys and a temporary home folder | pass 2026-12-26: by hand without `tests/browser`, without keys and started with an empty home folder: 3,023 passed, 33 skipped, none failed |
 | **TST-M** | PRD-K | A test that needs a key has the marker `real`, so that `-m "not real"` leaves it out | by hand: read the tests that check for a key | pass 2026-12-26: `TestExtractAndStore` and `TestReconcile` in `test_engine.py` and `TestSDKSubagent` got it; a test without it sees no key (TST-X) |
@@ -58,3 +58,4 @@ Every case must pass. A skipped test counts as not run.
 | 0.2 | 2026-12-26 | TST-W added, with the traceability of PRD-W |
 | 0.3 | 2026-12-26 | TST-M and TST-U pass; the execution order without the command that avoided the keys (IMPL-H) |
 | 0.4 | 2026-12-26 | TST-L, TST-N, TST-O and TST-Q pass; TST-T without the scripts that are gone (IMPL-I) |
+| 0.5 | 2026-12-26 | TST-J passes |

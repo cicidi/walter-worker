@@ -32,7 +32,7 @@ walter-worker shows its user what happens in three places: the status bar under 
 | **PRD-A** | The Claude status bar comes first: its requirements are met before new work on the dashboards ([claude-status-bar](../features/claude-status-bar/prd/claude-status-bar-prd.md)). |
 | **PRD-B** | A figure that more than one of the three shows is worked out in one place, and the others read it. |
 | **PRD-C** | All three use the colors the owner calls Benjamin Blue: deep blue `#102D46` as the ground, yellow `#F2C94C` for what is active, green `#5F8D4E`, orange `#D98A3A` and red `#B95547`. |
-| **PRD-D** | None of the three sends anything off the machine. |
+| **PRD-D** | None of the three sends anything off the machine by itself. Only when the user asks for the summary of a session does the text of that session go to the model that [install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-D allows. |
 
 ## Out of Scope
 
@@ -54,3 +54,4 @@ walter-worker shows its user what happens in three places: the status bar under 
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | Resources: a Mac instead of macOS runners (walter-worker ARD-N) |
+| 0.3 | 2026-12-26 | PRD-D names the one exception, the summary that the user asks for |
