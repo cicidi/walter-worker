@@ -262,6 +262,13 @@
 <td><code>test_claude_adapter.py</code> <code>test_sync_copies_an_edited_skill_before_it_replaces_it</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
+<td>A skill <code>sync</code> installed is removed, with a backup, when it is dropped, switched off or gone from its source; a personal one, one of another project, one whose source is away, a link, and files the user added stay. Servers in <code>settings.json</code> move to <code>~/.claude.json</code>, and stay while that file cannot be read</td>
+<td><code>test_adapter_sync_safety.py</code>, the six tests that use <code>sync_home</code></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a> are in the part <a href="core-cli-test-plan-settings.html">the settings file</a>.</p>
 <p><a class="id-ref" href="core-cli-test-plan-skills.html#TST-AB">TST-AB</a> to <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AM">TST-AM</a> are in the part <a href="core-cli-test-plan-skills.html">the shipped skills</a>.</p>
@@ -289,7 +296,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-AZ">TST-AZ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a></td>
@@ -501,6 +508,11 @@
 <td>0.22.2</td>
 <td>2026-12-27</td>
 <td>A skill folder with a subfolder is no longer listed as untested: <code>test_adapter_sync_safety.py</code> tests it (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>). Nor are the commands <code>skill pending</code>, <code>approve</code> and <code>reject</code>: <code>test_pending.py</code> runs them</td>
+</tr>
+<tr>
+<td>0.23.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a> added: dropped skills and servers in <code>settings.json</code> (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

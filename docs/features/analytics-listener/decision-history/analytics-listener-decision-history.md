@@ -15,7 +15,7 @@ Decisions about session capture and import. Newest first. Each decision has an e
 
 | ID | Date | Decision |
 |---|---|---|
-| **ARD-G** | 2026-12-27 | What the user undid in OpenCode leaves the database at the next import; the tokens it used stay. Decided by the agent; the owner has not confirmed it. |
+| **ARD-G** | 2026-12-27 | What the user undid in OpenCode leaves the database at the next import; the tokens it used stay. Decided by the agent; the owner confirmed it on 2026-12-27. |
 | **ARD-F** | 2026-11-24 | Messages are stored whole in the database. Tool results stay cut at 10,000 characters in the hook record. |
 | **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
@@ -68,3 +68,4 @@ Reason: UNKNOWN, because commit `2d6924d` states none. Inferred, not confirmed: 
 | 0.5 | 2026-12-27 | Added ARD-G (undone parts of an OpenCode session) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | ARD-C: a note that durations are taken from transcripts since 2026-12-14 |
+| 0.5.3 | 2026-12-27 | ARD-G confirmed by the owner |
