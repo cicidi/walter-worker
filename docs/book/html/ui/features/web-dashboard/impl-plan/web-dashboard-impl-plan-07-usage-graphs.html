@@ -32,12 +32,12 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--implementation-plan-part-07-usage-and-graphs">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</h2>
-<p>It builds the <a href="../design/web-dashboard-design-usage-periods.html">part on graphs</a>, <a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>, for tracker ticket cicidi/agent-job-tracker#100, and the <a href="../design/web-dashboard-design-usage-pages.html">part on the pages</a>. <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>, <a class="id-ref" href="#IMPL-CX">IMPL-CX</a> to <a class="id-ref" href="#IMPL-DA">IMPL-DA</a> and <a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> were done before, with the board of live sessions; tasks they name that are not here are in the plan of <a href="web-dashboard-impl-plan-02-live-sessions.html">live-sessions</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p>This part of the plan builds the <a href="../design/web-dashboard-design-usage-periods.html">part on graphs</a>, <a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>, for tracker ticket cicidi/agent-job-tracker#100, and the <a href="../design/web-dashboard-design-usage-pages.html">part on the pages</a>. <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>, <a class="id-ref" href="#IMPL-CX">IMPL-CX</a> to <a class="id-ref" href="#IMPL-DA">IMPL-DA</a> and <a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> were done before, with the board of live sessions; tasks they name that are not here are in the plan of <a href="web-dashboard-impl-plan-02-live-sessions.html">live-sessions</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <p>Nothing is stored and no file of the user is written. The figures of a period use the counting rules the other pages use, by calling the same code, so that two pages never give two answers. No library is added to the page.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The three sections show on the Overview, the Projects page and the page Tools and skills in a real browser; the figures of &quot;all time&quot; agree with the Overview and with the page Tools and skills on the owner&#x27;s database (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a>); the design and the code name the same endpoints.</p>
+<p>The three sections appear on the Overview, the Projects page and the page Tools and skills in a real browser; the figures of &quot;all time&quot; agree with the Overview and with the page Tools and skills on the owner&#x27;s database (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a>); the design and the code name the same endpoints.</p>
 <h3 id="execution-order">Execution Order</h3>
 <p><a class="id-ref" href="#IMPL-DW">IMPL-DW</a> and <a class="id-ref" href="#IMPL-DX">IMPL-DX</a> depend on nothing and can be built in either order. <a class="id-ref" href="#IMPL-DY">IMPL-DY</a> shows what they answer, so it comes last.</p>
 <a id="impl-dw--the-counts-of-four-periods"></a><h3 id="IMPL-DW"><a id="impl-dw"></a><a class="id-ref" href="#IMPL-DW">IMPL-DW</a> — The counts of four periods</h3>
@@ -64,7 +64,7 @@
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code> passes, and the counts of the skills typed most equal a count in the transcripts.</p>
 <p>Status: done 2026-12-13 (PR #82); the skills never used, the average time, and the folders of the Files page done 2026-12-14</p>
 <a id="impl-cx--the-memory-page-judges-what-is-true-now"></a><h3 id="IMPL-CX"><a id="impl-cx"></a><a class="id-ref" href="#IMPL-CX">IMPL-CX</a> — The Memory page judges what is true now</h3>
-<p>Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CT">DSGN-CT</a>).</p>
+<p>Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from the place where the hook reads them (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CT">DSGN-CT</a>).</p>
 <p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: <a class="id-ref" href="#IMPL-DA">IMPL-DA</a>.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-DX">TST-DX</a> pass.</p>
 <p>Status: done 2026-12-14 (81c90e8)</p>
@@ -85,7 +85,7 @@
 <p>Status: done 2026-12-14 (f2d8456)</p>
 <a id="impl-dq--the-wave-of-a-skills-use"></a><h3 id="IMPL-DQ"><a id="impl-dq"></a><a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> — The wave of a skill&#x27;s use</h3>
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #132）</p>
-<p>The skills of <code>/api/v2/tools</code> carry <code>trend</code>, the uses in each 7 days of the last 13 weeks, and the skills table draws it after Last used (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-DG">ARD-DG</a>).</p>
+<p>The skills of <code>/api/v2/tools</code> carry <code>trend</code>, the uses in each 7-day period of the last 13 weeks, and the skills table draws it after the Last used column (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-DG">ARD-DG</a>).</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FI">TST-FI</a> passes, and the change is deployed on port 8099.</p>
@@ -114,6 +114,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

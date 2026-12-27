@@ -39,13 +39,13 @@ QUES-CP: the note names the search. The same day the owner had the memory search
 
 QUES-CO, QUES-CQ, and QUES-CR: the owner took the AI's recommendation to keep what was built and to look again after some use. On the owner's database a search takes about 0.15 seconds (TST-FQ).
 
-Rejected: a note that says nothing of the search, so that Claude searches only when told to. Evidence: the owner's messages of 2026-12-25 in session `dcaf382f`; tracker ticket 126.
+Rejected: a note that says nothing about the search, so that Claude searches only when told to. Evidence: the owner's messages of 2026-12-25 in session `dcaf382f`; tracker ticket 126.
 
 ### ARD-DK
 
 The first draft named the command `coworker analytics search`. The owner found that too long and asked for `ww search`, with `ww`, the first letters of walter-worker, as the prefix on the command line in place of `coworker`. No program named `ww` was on the owner's machine on 2026-12-25.
 
-The owner wants the name `coworker` gone in the end: the short name is to be `ww` and the full name walter-worker. The word stands 6,613 times in 462 files of the repository at commit `f4fde25`, of which 2,227 are in generated HTML pages, and 398 times in the-super-lab. A data folder, a service, and scheduled jobs on the owner's machine carry the name too. Renaming all of it would touch almost every file and collide with six open pull requests.
+The owner wants the name `coworker` gone in the end: the short name is to be `ww` and the full name walter-worker. The word appears 6,613 times in 462 files of the repository at commit `f4fde25`, of which 2,227 are in generated HTML pages, and 398 times in the-super-lab. A data folder, a service, and scheduled jobs on the owner's machine carry the name too. Renaming all of it would touch almost every file and collide with six open pull requests.
 
 So the owner decided that for now `ww` and `coworker` are both names of the same program, and that the full renaming is a separate change for later. The installer links the name `coworker` into two folders, and the feature install-and-uninstall owns those links. The name `ww` is linked and removed the same way (IMPL-DS).
 
@@ -53,7 +53,7 @@ Rejected: `coworker analytics search`, too long to type and to remember. Rejecte
 
 ### ARD-DJ
 
-The owner said that the conversation with Claude and tmux are enough as an interface, and that an interface is not what is missing. The search is therefore a command that the owner and Claude both run. The function behind it can serve a page later without a change of this decision's reason; a page would need a new decision.
+The owner said that the conversation with Claude and tmux are enough as an interface, and that an interface is not what is missing. The search is therefore a command that the owner and Claude both run. The function behind it can serve a page later without changing the reason for this decision; a page would need a new decision.
 
 Rejected: a search box on the Session history, which is what Orca offers beside its command. It would be built for a place the owner does not look. Evidence: the owner's message of 2026-12-25 in session `dcaf382f`.
 
@@ -76,3 +76,4 @@ Rejected: improving the memory search instead. The owner does not yet know wheth
 | 0.5 | 2026-12-26 | Moved from part 06 of the analytics-dashboard decision history (ARD-DO) |
 | 0.6 | 2026-12-26 | ARD-DP replaces ARD-DJ |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

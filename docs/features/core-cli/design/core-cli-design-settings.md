@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — Design: the settings file
 
-This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses go on from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25.
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses continue from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25.
 
 ## Design
 
@@ -17,7 +17,7 @@ This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD p
 
 This implements PRD-O, PRD-P and PRD-Q.
 
-Every setting can be written in `~/.coworker/walter-worker.json` (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value of its older place. `COWORKER_CONFIG` names another file, which the tests use. The code is `src/coworker/settings.py`.
+Every setting can be written in `~/.coworker/walter-worker.json` (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value set in its older place. `COWORKER_CONFIG` names another file, which the tests use. The code is `src/coworker/settings.py`.
 
 For one setting, the first place that has a value wins:
 
@@ -47,13 +47,13 @@ The sections, with the settings a project's file may also set in bold:
 
 **Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
 
-**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A file that is a link stays one.
+**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.
 
-**Forms.** A setting stands in its section, or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either. A list may be text with commas between the names. A setting that is on or off takes true, on, yes, 1, false, off, no and 0; another word is refused, except in an environment variable, where it means on.
+**Forms.** A setting can stand in its section or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.
 
-**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They take every form the package takes (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
+**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They accept every form the package accepts (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
 
-**Who reads the settings.** What a setting changes is written with the feature that reads it:
+**Who reads the settings.** What a setting changes is described with the feature that reads it:
 
 | Setting | Written in |
 |---|---|
@@ -66,7 +66,7 @@ The sections, with the settings a project's file may also set in bold:
 
 ## Open Questions
 
-The feature has one table of open questions, in the [entry file](core-cli-design.md#open-questions). QUES-Y there is about the settings file; it is answered. A file that still holds `tracker.url` or `tracker.auth` works, and `ww config show` names them as no setting.
+The feature has one table of open questions, in the [entry file](core-cli-design.md#open-questions). QUES-Y there is about the settings file; it is answered. A file that still holds `tracker.url` or `tracker.auth` still works, and `ww config show` says that they are not settings.
 
 ## Change Log
 
@@ -77,3 +77,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.3 | 2026-12-26 | The settings `memory.capture`, `hooks.auto_handoff` and `hooks.peers` |
 | 0.4 | 2026-12-26 | DSGN-K: `tracker.url` and `tracker.auth` are gone (QUES-Y) |
 | 0.5 | 2026-12-26 | DSGN-K: the forms a value may have; what `config set` refuses and keeps |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

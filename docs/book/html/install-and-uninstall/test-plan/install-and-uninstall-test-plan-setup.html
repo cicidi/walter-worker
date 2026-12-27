@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="install-and-uninstall--test-plan-setup-of-the-terminal">Install and Uninstall — Test Plan: setup of the terminal</h2>
-<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. Cases go on from <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a>.</p>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. Case identifiers continue from <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a>.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -44,7 +44,7 @@
 <tr>
 <td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a></td>
-<td>tmux missing, too old, or in place; the right command for brew, apt, dnf and pacman; <code>sudo</code> only after a yes of its own; with <code>--yes</code> or without a terminal it is printed and not run; an install that brings an old version is reported</td>
+<td>tmux missing, too old, or in place; the right command for brew, apt, dnf and pacman; <code>sudo</code> only after a separate yes; with <code>--yes</code> or without a terminal the command is printed and not run; an install that brings an old version is reported</td>
 <td><a href="../../../../../tests/python/test_setup.py"><code>tests/python/test_setup.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -58,28 +58,28 @@
 <tr>
 <td><strong id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a></td>
-<td><code>--dry-run</code> and a no change nothing; without <code>cargo</code> setup still succeeds</td>
+<td>With <code>--dry-run</code>, or when the answer is no, nothing changes; without <code>cargo</code> setup still succeeds</td>
 <td>the same file</td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AR">PRD-AR</a></td>
-<td>The block goes to the top of an existing file, into a new one, into the target of a link, and into <code>~/.config/tmux/tmux.conf</code> when only that is there; the text of the user stays byte for byte; a second run changes nothing; <code>ww restore setup</code> brings the old file back; the saves are for the user only; a running server keeps the user&#x27;s own values; the file <code>XDG_CONFIG_HOME</code> names is found, also by a program that does not know it; the server reads every file of the user&#x27;s; a file that cannot be read is named</td>
+<td>The block goes to the top of an existing file, into a new one, into the target of a link, and into <code>~/.config/tmux/tmux.conf</code> when only that is there; the user&#x27;s text stays the same, byte for byte; a second run changes nothing; <code>ww restore setup</code> brings the old file back; the saves are for the user only; a running server keeps the user&#x27;s own values; the file that <code>XDG_CONFIG_HOME</code> names is found, even by a program that does not know the variable; the server reads all of the user&#x27;s files; a file that cannot be read is named</td>
 <td><a href="../../../../../tests/python/test_tmux_block.py"><code>tests/python/test_tmux_block.py</code></a></td>
 <td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a></td>
-<td>The lines the shipped file replaces are found in the owner&#x27;s file of 2026-12-26 (a copy without paths of a person is the fixture), its <code>status-right</code> and <code>@continuum-restore on</code> among them, and only on a yes are they taken out; lines of the user&#x27;s own stay</td>
+<td>The lines the shipped file replaces are found in the owner&#x27;s file of 2026-12-26 (the fixture is a copy without a person&#x27;s paths), including its <code>status-right</code> and <code>@continuum-restore on</code>, and they are taken out only after a yes; the user&#x27;s own lines stay</td>
 <td>the same file</td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a></td>
-<td><code>--remove</code> gives back the file as it was before setup, byte for byte, also when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes; after a restore no line is there twice; a status bar setup could not switch on stays when the user does</td>
+<td><code>--remove</code> gives back the file as it was before setup, byte for byte, even when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes; after a restore no line is there twice; a status bar that setup could not switch on stays when the user switches it on</td>
 <td>the same file, <a href="../../../../../tests/python/test_setup.py"><code>tests/python/test_setup.py</code></a></td>
 <td>pass 2026-12-27</td>
 </tr>
@@ -122,6 +122,11 @@
 <td>0.3</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-BB">TST-BB</a> and <a class="id-ref" href="#TST-BD">TST-BD</a>: more than one file, a restore before <code>--remove</code>, a file that cannot be read</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

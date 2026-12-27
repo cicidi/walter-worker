@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Feature System — PRD: the standing rules
 
-This is a part of the [feature system PRD](feature-system-prd.md). The behavior is in the [design part](../design/feature-system-design-standing-rules.md). Identifiers go on from the entry file, which ends at PRD-T.
+This is a part of the [feature system PRD](feature-system-prd.md). The behavior is in the [design part](../design/feature-system-design-standing-rules.md). Identifiers continue from the entry file, which ends at PRD-T.
 
 ## Overview
 
@@ -60,3 +60,4 @@ The dashboard for the Rules page, and `git` for listing a project's worktrees. O
 |---|---|---|
 | 0.1 | 2026-12-25 | Written from the code at `07fe388`, starting from the draft in walter-worker PR #141 |
 | 0.2 | 2026-12-26 | Nothing of the user's is lost: met (feature-system IMPL-S) |
+| 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

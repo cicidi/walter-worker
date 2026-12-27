@@ -24,7 +24,7 @@ last_verified: 2026-12-26
 
 ### ARD-F
 
-The license of `claude-tmux` is AGPL-3.0-only (crates.io, version 0.4.0, read on 2026-12-26), while walter-worker is given out under its own license. Answered for the owner. Rejected: putting the program into the package.
+The license of `claude-tmux` is AGPL-3.0-only (crates.io, version 0.4.0, read on 2026-12-26), while walter-worker is distributed under its own license. Answered for the owner. Rejected: putting the program into the package.
 
 ### ARD-E
 
@@ -32,11 +32,11 @@ The owner asked on 2026-12-26 that sessions come back. Answered for the owner: t
 
 ### ARD-D
 
-The commits are those on the owner's machine, which are also the newest of both repositories on 2026-12-26: tmux-resurrect `cff343cf9e81983d3da0c8562b01616f12e8d548`, tmux-continuum `0698e8f4b17d6454c71bf5212895ec055c578da0`. Both are MIT. The owner's script was made after sessions were lost (session `73d979e7`, 2026-12-12), and got its rule about other servers on 2026-12-25 (walter-worker-swarm ARD-I). Rejected: writing the saving anew.
+The commits are those on the owner's machine, which are also the newest of both repositories on 2026-12-26: tmux-resurrect `cff343cf9e81983d3da0c8562b01616f12e8d548`, tmux-continuum `0698e8f4b17d6454c71bf5212895ec055c578da0`. Both are MIT. The owner's script was made after sessions were lost (session `73d979e7`, 2026-12-12), and got its rule about other servers on 2026-12-25 (walter-worker-swarm ARD-I). Rejected: writing the saving part from scratch.
 
 ### ARD-C
 
-Answered for the owner. walter-worker is public and other people have a `~/.tmux.conf`. It was the same worry that took tmux out of walter-worker in the summer (ARD-A): the old installer wrote its own look for everyone. Rejected: a whole file, and a block at the end.
+Answered for the owner. walter-worker is public and other people have a `~/.tmux.conf`. The same worry took tmux out of walter-worker in the summer (ARD-A): the old installer wrote its own look for everyone. Rejected: a whole file, and a block at the end.
 
 ### ARD-B
 
@@ -56,3 +56,4 @@ Rejected: a fourth sub-feature of `ui` (ui ARD-A).
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

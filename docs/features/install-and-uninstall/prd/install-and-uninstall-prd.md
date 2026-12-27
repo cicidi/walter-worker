@@ -17,7 +17,7 @@ PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-unin
 
 walter-worker is two things: the `ww` command-line tool with the hooks that call it (together, the harness; see the [glossary](../../walter-worker/design/walter-worker-design.md#glossary)), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running `bash setup/install.sh --global`, a 1,079-line script that merges hooks into `~/.claude/settings.json` and copies skills into several folders (`setup/install.sh` at `44112ad`).
 
-The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one, and later other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine's data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.
+The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one. Later, other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine's data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.
 
 ## Goals and Success Metrics
 
@@ -52,7 +52,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-H | Every language-model call uses Claude Haiku through `claude -p` by default and calls no other API. DeepSeek or Gemini is used only when the user switched it on; an API key in the environment alone does not switch it on. This holds for hooks, commands, the dashboard and the helper scripts in `scripts/`. |
 | PRD-I | The tracker (where handoffs, tickets and planning maps go) is configurable. The user may name their own GitHub repository, which must be private; a public one is refused and the local folder is used. Each machine's items are told apart by machine name. With no repository named, the tracker is a local folder on the machine. |
 | PRD-J | A machine has exactly one copy of the program `ww`, whichever tools are installed. |
-| PRD-K | opencode and cursor stay supported, also on machines without Claude Code. |
+| PRD-K | opencode and cursor stay supported, including on machines without Claude Code. |
 | PRD-L | walter-worker writes no `CLAUDE.md` file, neither `~/.claude/CLAUDE.md` nor a project's. It writes only marked blocks inside each project's `CLAUDE.local.md`. |
 | PRD-M | The owner's personal skills are not installed unless the user installs them separately. |
 | PRD-N | A machine that was set up with the old `install.sh` can move to the new install without running hooks twice or showing the same skill twice. |
@@ -95,3 +95,4 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | 0.3 | 2026-12-25 | Part on settings and switches added: PRD-Q to PRD-AA |
 | 0.2 | 2026-12-15 | After the spec review: PRD-P added; PRD-A, D, H, I, L, O rewritten; Out of Scope extended; line counts corrected |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
+| 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

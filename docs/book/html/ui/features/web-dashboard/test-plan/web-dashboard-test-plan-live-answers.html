@@ -72,7 +72,7 @@
 <tr>
 <td><strong id="TST-FA"><a id="tst-fa"></a><a class="id-ref" href="#TST-FA">TST-FA</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DG">PRD-DG</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DH">PRD-DH</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a></td>
-<td>The answer route refuses without the header (403), from another machine (403), to a moved-on question (409), and an over-long text (422); it sends the right keys for each kind; its log holds no text</td>
+<td>The answer route refuses a request without the header (403), one from another machine (403), an answer to a question that has moved on (409), and a text that is too long (422); it sends the right keys for each kind; its log holds no text</td>
 <td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new, with a stand-in for tmux</td>
 <td>pass 2026-12-16</td>
 </tr>
@@ -93,7 +93,7 @@
 <tr>
 <td><strong id="TST-FD"><a id="tst-fd"></a><a class="id-ref" href="#TST-FD">TST-FD</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DD">PRD-DD</a></td>
-<td>The box stays open on a folded card and goes when the session moves on</td>
+<td>The box stays open on a folded card and disappears when the session moves on</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, new</td>
 <td>pass 2026-12-16</td>
 </tr>
@@ -226,6 +226,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a></td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -85,7 +85,7 @@
 <tr>
 <td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-G">PRD-G</a></td>
-<td><code>list</code> and <code>show</code> print without writing, and the text as it is stored</td>
+<td><code>list</code> and <code>show</code> write nothing and print the text as it is stored</td>
 <td><code>test_cli.py</code> <code>TestFeatureList</code>, <code>TestFeatureShow</code></td>
 </tr>
 <tr>
@@ -159,7 +159,7 @@
 <tr>
 <td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a></td>
-<td>Flags keep their default, save at once, also several at one moment, refuse an off skill; a damaged file is said and kept; a skill without a folder can be switched on again; an unknown name ends with 2; the start hook says a handoff was not loaded</td>
+<td>Flags keep their default, are saved at once, even several at one moment, and refuse a skill that is off; a damaged file is reported and kept; a skill without a folder can be switched on again; an unknown name ends with 2; the start hook says a handoff was not loaded</td>
 <td><code>test_flags.py</code>; <code>on-session-start.bats</code></td>
 <td>pass 2026-12-27</td>
 </tr>
@@ -194,7 +194,7 @@
 <tr>
 <td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-R">PRD-R</a>, install-and-uninstall <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a></td>
-<td>Given the edit gate switched off for the machine; for one catalog project; kept on by a project on a machine that has it off; folders in the skip list, also with the gate said to be on; the file of a repository outside the catalog; a scope in the file and another in <code>coworker.yaml</code>; a file that cannot be read: an edit without a feature is let through exactly where the gate is off; the file outside the catalog is not asked; the scope in the settings file wins; an unreadable file changes nothing</td>
+<td>Given the edit gate switched off for the machine; for one catalog project; kept on by a project on a machine that has it off; folders in the skip list, even with the gate said to be on; the file of a repository outside the catalog; a scope in the file and another in <code>coworker.yaml</code>; a file that cannot be read: an edit without a feature is let through exactly where the gate is off; the file outside the catalog is not consulted; the scope in the settings file wins; an unreadable file changes nothing</td>
 <td><a href="../../../../../tests/python/test_feature_gate.py"><code>tests/python/test_feature_gate.py</code></a>: <code>test_the_gate_can_be_switched_off_for_the_machine</code>, <code>test_a_catalog_project_can_switch_the_gate_off_for_itself</code>, <code>test_a_projects_own_file_can_also_keep_the_gate_when_the_machine_has_it_off</code>, <code>test_folders_named_in_the_skip_list_need_no_feature</code>, <code>test_the_skip_list_counts_when_the_gate_is_said_to_be_on</code>, <code>test_the_file_of_a_repo_outside_the_catalog_is_not_asked</code>, <code>test_the_scope_in_the_settings_file_wins_over_coworker_yaml</code>, <code>test_a_settings_file_that_cannot_be_read_changes_nothing</code></td>
 </tr>
 <tr>
@@ -598,6 +598,11 @@
 <td>1.20</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-M">TST-M</a>: commits told from text that names one, each in its own folder</td>
+</tr>
+<tr>
+<td>1.20.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

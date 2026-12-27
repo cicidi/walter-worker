@@ -30,7 +30,7 @@ IMPL-DE is built. IMPL-DF fixes a fault the owner saw and goes first. IMPL-DG an
 
 **状态：** 已完成 2026-12-15（PR #124）
 
-The cards glide to a new place (DSGN-DA) and are ordered by name (DSGN-CZ). Each card ends with a status block of the items of DSGN-DB, in an earlier order: project, feature, tmux place, and start on the first line, and tool calls outside the block. The status line hook keeps the two times, and the live sessions endpoint gives each session's folder and branch.
+The cards glide to a new place (DSGN-DA) and are ordered by name (DSGN-CZ). Each card ends with a status block of the items of DSGN-DB, in an earlier order, with project, feature, tmux place, and start on the first line and tool calls outside the block. The status line hook keeps the two times, and the live sessions endpoint gives each session's folder and branch.
 
 **依赖：** 无
 
@@ -54,7 +54,7 @@ An item of the status block may wrap and break inside a word, so that no folder 
 
 **状态：** 已完成 2026-12-15（PR #125）
 
-The prompt and the reply each get a box with its own ground and an inner shadow (DSGN-DC).
+The prompt and the reply each get a box with its own background and an inner shadow (DSGN-DC).
 
 **依赖：** IMPL-DE
 
@@ -80,7 +80,7 @@ The folded card hides the files of a card, so these existing browser tests open 
 
 **状态：** 已完成 2026-12-26（PR #144）
 
-The card shows the tmux session's name as a label whose ground color is worked out from the name (DSGN-DB, ARD-CZ); the window and screen follow as plain text. The tests that read "tmux main" read the label instead.
+The card shows the tmux session's name as a label whose background color is worked out from the name (DSGN-DB, ARD-CZ); the window and screen follow as plain text. The tests that read "tmux main" read the label instead.
 
 **依赖：** 无
 
@@ -92,7 +92,7 @@ The card shows the tmux session's name as a label whose ground color is worked o
 
 **状态：** 已完成 2026-12-26（PR #144）
 
-A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame that may run nothing; the server leaves the bar of DSGN-CA out of a file page asked for the panel. The tests that waited for a new window look in the panel.
+A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame that may run nothing; the server leaves the bar of DSGN-CA out of a file page that is requested for the panel. The tests that waited for a new window look in the panel.
 
 **依赖：** IMPL-DI
 
@@ -111,3 +111,4 @@ A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame 
 | 0.5 | 2026-12-26 | Moved from part 04 of the analytics-dashboard implementation plan (ARD-DO); IMPL-DI is in the plan of the site |
 | 0.6 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.7 | 2026-12-26 | IMPL-DH, IMPL-DJ and IMPL-DK are done |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

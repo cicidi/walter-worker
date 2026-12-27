@@ -29,7 +29,7 @@ The feature is done when every task below is 已完成, every case in the test-p
 
 ## Execution order
 
-Shared pieces come first: the dependencies (IMPL-A) and the option mirror (IMPL-B) can start in parallel. The single `coworker` (IMPL-C) follows. Then the parts that change data flow (IMPL-D, IMPL-E), the `CLAUDE.md` change (IMPL-N), services (IMPL-M) and purge (IMPL-I). Packaging (IMPL-F) waits for IMPL-B and IMPL-C. The macOS fixes (IMPL-L), the opencode/cursor script (IMPL-H), migration (IMPL-G) and the-super-lab changes (IMPL-J) follow. Removing the old installer (IMPL-K) is last.
+Shared pieces come first: the dependencies (IMPL-A) and the option mirror (IMPL-B) can start in parallel. The single `coworker` (IMPL-C) follows. Then come the parts that change data flow (IMPL-D, IMPL-E), the `CLAUDE.md` change (IMPL-N), services (IMPL-M) and purge (IMPL-I). Packaging (IMPL-F) waits for IMPL-B and IMPL-C. The macOS fixes (IMPL-L), the opencode/cursor script (IMPL-H), migration (IMPL-G) and the-super-lab changes (IMPL-J) follow. Removing the old installer (IMPL-K) is last.
 
 ## IMPL-A Complete the memory dependencies and model cache
 
@@ -65,7 +65,7 @@ One installer program that both the plugin and the opencode/cursor script call. 
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-`LLMClient` stops falling back to DeepSeek or Gemini because a key is set; it uses the provider named by `cloud_llm` and nothing else. The same rule covers mem0's model setting, the session summary (`src/coworker/analytics/outcome.py:219`), the handoff summary, the dashboard button, `knowledge`, `memory train`, `scripts/decision_extractor.py` and `scripts/gap_filler.py`; `scripts/polish-loop-driver.sh` stops unless `cloud_llm` is `zai`. `autoworker` and `memory validate` remove the routing variables before calling `claude`. When Haiku fails and `cloud_llm` is `off`, the job is queued in `~/.coworker/llm-queue/`, retried at the next session start or end, and dropped with one log line after three failures; the dashboard shows the queue length. Without the `claude` command, model features switch off instead (DSGN-D).
+`LLMClient` stops falling back to DeepSeek or Gemini just because a key is set. It uses the provider named by `cloud_llm` and nothing else. The same rule covers mem0's model setting, the session summary (`src/coworker/analytics/outcome.py:219`), the handoff summary, the dashboard button, `knowledge`, `memory train`, `scripts/decision_extractor.py` and `scripts/gap_filler.py`; `scripts/polish-loop-driver.sh` stops unless `cloud_llm` is `zai`. `autoworker` and `memory validate` remove the routing variables before calling `claude`. When Haiku fails and `cloud_llm` is `off`, the job is queued in `~/.coworker/llm-queue/`, retried at the next session start or end, and dropped with one log line after three failures; the dashboard shows the queue length. Without the `claude` command, model features switch off instead (DSGN-D).
 
 **依赖：** IMPL-B
 **挡住：** 无
@@ -115,7 +115,7 @@ One script with `install`, `update` and `uninstall`. Install clones both reposit
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-`ww purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of `~/.coworker/`, the `~/.local/bin/coworker` link and the `ww` link (analytics-dashboard IMPL-DS), the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
+`ww purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists, with sizes, all of `~/.coworker/`, the `~/.local/bin/coworker` link and the `ww` link (analytics-dashboard IMPL-DS), the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`. It deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
 
 **依赖：** IMPL-C, IMPL-M
 **挡住：** 无
@@ -182,3 +182,4 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 | 0.3 | 2026-12-25 | IMPL-F and IMPL-J: four plugins, the imported skills in `mattpocock-skills` (ARD-W) |
 | 0.2 | 2026-12-15 | After the spec review: IMPL-M and IMPL-N added; IMPL-B, C, D, E, F, G, H, I, J rewritten to the revised design |
 | 0.1 | 2026-12-15 | First draft: IMPL-A to IMPL-L |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

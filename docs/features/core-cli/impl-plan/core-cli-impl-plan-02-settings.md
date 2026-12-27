@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — Implementation Plan, part 02 (the settings file)
 
-This is a part of the [implementation plan](core-cli-impl-plan.md). It records the tasks that built the [PRD part on the settings file](../prd/core-cli-prd-settings.md). They were merged in walter-worker PR #144 (merge commit `c33edfc`) and were IMPL-O and IMPL-P of install-and-uninstall until 2026-12-25. Identifiers go on from the entry file, which ends at IMPL-L.
+This is a part of the [implementation plan](core-cli-impl-plan.md). It records the tasks that built the [PRD part on the settings file](../prd/core-cli-prd-settings.md). They were merged in walter-worker PR #144 (merge commit `c33edfc`) and were IMPL-O and IMPL-P of install-and-uninstall until 2026-12-25. Identifiers continue from the entry file, which ends at IMPL-L.
 
 ## Global Constraints
 
@@ -51,3 +51,4 @@ The parts of walter-worker that read a setting ask the settings module: the trac
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | Moved from install-and-uninstall, where these were IMPL-O and IMPL-P (parent ARD-C) |
+| 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

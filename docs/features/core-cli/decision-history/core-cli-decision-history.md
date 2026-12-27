@@ -37,13 +37,13 @@ Decisions about the configuration commands. Newest first. Each decision has an e
 
 **后来的修改。** claude-status-bar ARD-C (2026-12-26): `coworker setup` switches the status line on.
 
-The owner asked for the version in the status line, for the status line's code to be in walter-worker, and for it not to be installed by default, with a plain word on how to install it (session `fc763524`, 2026-12-26). The code has been here since 2026-12-25 and was off by default already; the version, the colors in the design, and the plain word are new. To show the commit and the day is the AI's choice, because the package's version number does not change.
+The owner asked for the version in the status line, for the status line's code to be in walter-worker, and for it not to be installed by default, with a plain statement of how to install it (session `fc763524`, 2026-12-26). The code has been here since 2026-12-25 and was off by default already; the version, the colors in the design, and the plain statement are new. Showing the commit and the day is the AI's choice, because the package's version number does not change.
 
-On the same day the owner asked for the project's path in the first place instead of its name, and for the session's name and ID as two items with some space between. The folder is then the same as the project's path in most sessions, so it is shown only when it differs (the AI's choice).
+On the same day the owner asked for the first place to show the project's path instead of its name, and for the session's name and ID as two items with some space between them. The folder is then the same as the project's path in most sessions, so it is shown only when it differs (the AI's choice).
 
 ### ARD-N
 
-An AI tool puts the words the user typed after a skill's name in the place of `$1`, `$2` and so on. A shell snippet in the skill `walter-worker-upgrade` used them as shell variables, so calling the skill with words after its name changed the snippet. The rule outlived that skill, which was taken out on 2026-12-16. Rejected: UNKNOWN; the commit names no alternative. Evidence: walter-worker commit `271e684` (issue #58).
+An AI tool replaces `$1`, `$2` and so on with the words the user typed after a skill's name. A shell snippet in the skill `walter-worker-upgrade` used them as shell variables, so calling the skill with words after its name changed the snippet. The rule outlived that skill, which was removed on 2026-12-16. Rejected: UNKNOWN; the commit names no alternative. Evidence: walter-worker commit `271e684` (issue #58).
 
 ### ARD-H
 
@@ -69,11 +69,11 @@ The drafts claimed a Cursor adapter and secret references through environment va
 
 ### ARD-M
 
-The check of commands first covered only the setup scripts. It left skills out on purpose, because their prose gives false matches. So nobody saw that the skill `knowledge` named `coworker knowledge summarize` while that command did not exist. A code block is where a skill tells someone to run something, so reading only those keeps the false matches out. Rejected: leaving skills out, and reading the prose as well. Evidence: walter-worker commit `6da17ab`.
+At first the check of commands covered only the setup scripts. It left skills out on purpose, because their prose gives false matches. So nobody saw that the skill `knowledge` named `coworker knowledge summarize` while that command did not exist. A code block is where a skill tells someone to run something, so reading only code blocks keeps the false matches out. Rejected: leaving skills out, and reading the prose as well. Evidence: walter-worker commit `6da17ab`.
 
 ### ARD-L
 
-A clean-up (`e964925`) dropped `init`, which the installer of that time copied on every run, and `walter-worker-fix` and `walter-worker-upgrade`, which the template tells the agent to use. They were left only on the author's machine. Rejected: treating them as general skills for the-super-lab, because they are walter-worker's own. The installer went away in December 2026 and `walter-worker-upgrade` with it (`695b0da`, `b40eaa4`); the test of the template stays. Evidence: walter-worker commits `cffd203` and `170f530`.
+A clean-up (`e964925`) dropped `init`, which the installer of that time copied on every run, and `walter-worker-fix` and `walter-worker-upgrade`, which the template tells the agent to use. After that they existed only on the author's machine. Rejected: treating them as general skills for the-super-lab, because they are walter-worker's own. The installer went away in December 2026 and `walter-worker-upgrade` with it (`695b0da`, `b40eaa4`); the test of the template stays. Evidence: walter-worker commits `cffd203` and `170f530`.
 
 ### ARD-E
 
@@ -110,3 +110,4 @@ The thirty skills of that time gave the same facts in different places: the trig
 | 0.5 | 2026-12-25 | ARD-H marked as replaced by install-and-uninstall ARD-K |
 | 0.6 | 2026-12-26 | ARD-O |
 | 0.7 | 2026-12-26 | ARD-O: "off by default" changed by claude-status-bar ARD-C |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

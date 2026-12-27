@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Install and Uninstall — PRD: settings and switches
 
-This is a part of the [install and uninstall PRD](install-and-uninstall-prd.md). It holds what the owner asked for on 2026-12-23, in a list of fixes whose goal was that walter-worker runs the same on a personal and a company computer and replaces an older harness. The list itself is not kept in this repository. An agent session received it on 2026-12-25; comments in the code and in the tests name its items (for example `PRD 2026-12-23 P1-8`), and tracker issue cicidi/agent-job-tracker#100 holds that session's handoffs. This part was written on 2026-12-25, after the code was merged (walter-worker PR #144), so it records requirements that are already met.
+This is a part of the [install and uninstall PRD](install-and-uninstall-prd.md). It holds what the owner asked for on 2026-12-23, in a list of fixes. The goal of the list was that walter-worker runs the same on a personal and a company computer and replaces an older harness. The list itself is not kept in this repository. An agent session received it on 2026-12-25; comments in the code and in the tests name its items (for example `PRD 2026-12-23 P1-8`), and tracker issue cicidi/agent-job-tracker#100 holds that session's handoffs. This part was written on 2026-12-25, after the code was merged (walter-worker PR #144), so it records requirements that are already met.
 
 **Identifiers go on from the entry file,** which ends at PRD-P. This part now holds PRD-V, PRD-Z and PRD-AA.
 
@@ -19,9 +19,9 @@ The behavior is in the [design](../design/install-and-uninstall-design.md): DSGN
 
 The entry file asks that the same harness runs on every machine and that a machine's data stays on it (PRD-A, PRD-C). The owner's list named gaps in the settings, the model calls, the hooks and the install. This part holds the gaps of the install; the others moved to the features they belong to ([Moved requirements](#moved-requirements)).
 
-Whether a machine got the owner's personal skills from the opencode and cursor script was decided by an option typed at install, and remembered only by the links that install left behind. The owner's list asked that the machine's profile, work or personal, decides it.
+An option typed at install decided whether a machine got the owner's personal skills from the opencode and cursor script, and only the links that install left behind recorded the choice. The owner's list asked that the machine's profile, work or personal, decides it.
 
-A hook, a script that Claude Code runs at a fixed moment such as the start of a session, did nothing and said nothing when it found no `ww` program. The old uninstall script offered to restore a saved copy of the Claude Code settings, and that copy was not safe to restore.
+A hook (a script that Claude Code runs at a fixed moment, such as the start of a session) did nothing and said nothing when it found no `ww` program. The old uninstall script offered to restore a saved copy of the Claude Code settings, and that copy was not safe to restore.
 
 ## Goals and Success Metrics
 
@@ -33,14 +33,14 @@ A hook, a script that Claude Code runs at a fixed moment such as the start of a 
 ## User Stories
 
 - As the owner, I install the same way on my work computer and on my personal one, and my personal skills appear only on the second.
-- As a user whose `ww` program is missing, I am told so when I come back to a session, in place of hooks that silently do nothing.
+- As a user whose `ww` program is missing, I am told so when I come back to a session, instead of having hooks that silently do nothing.
 
 ## Functional Requirements
 
 | ID | Item of the list | Requirement |
 |---|---|---|
 | PRD-V | P0-2 | The opencode and cursor script links the owner's personal skills only on a machine whose profile is `personal`. The profile is `work` unless the user sets it. |
-| PRD-Z | P1-3 | When no `ww` program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so; a new session builds the program instead, and the other hooks still do nothing. No hook ever runs a `coworker` program that it finds on the `PATH`, the list of folders the shell searches for programs. |
+| PRD-Z | P1-3 | When no `ww` program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so. A new session builds the program instead, and the other hooks still do nothing. No hook ever runs a `coworker` program that it finds on the `PATH`, the list of folders the shell searches for programs. |
 | PRD-AA | P1-6, P3-3 | The old uninstall script restores no saved copy of the Claude Code settings. Files of the old install that walter-worker cannot safely delete are listed for the user to delete by hand. |
 
 The second column names the item of the owner's list, as the comments in the code and the tests do.
@@ -82,3 +82,4 @@ The settings file and its commands, the model switch, the edit gate and the skil
 | 0.2 | 2026-12-25 | PRD-T: `off` stops cloud models only, by the owner's decision (QUES-F) |
 | 0.3 | 2026-12-25 | PRD-Q to PRD-U and PRD-W to PRD-Y moved to core-cli, memory-platform and feature-system (parent ARD-C) |
 | 0.4 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Feature System — Implementation Plan, part 02 (the standing rules)
 
-This is a part of the [implementation plan](feature-system-impl-plan.md). It records the tasks that built the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Identifiers go on from the entry file, which ends at IMPL-N.
+This is a part of the [implementation plan](feature-system-impl-plan.md). It records the tasks that built the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Identifiers continue from the entry file, which ends at IMPL-N.
 
 ## Global Constraints
 
@@ -56,3 +56,4 @@ Verify: TST-AG and TST-AH pass.
 | 0.1 | 2026-12-25 | Record of the shipped work of PRs #35 and #42, starting from the draft in PR #141 |
 | 0.2 | 2026-12-26 | IMPL-S closed QUES-M, QUES-N and QUES-S |
 | 0.3 | 2026-12-26 | IMPL-U closed QUES-O to QUES-R |
+| 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

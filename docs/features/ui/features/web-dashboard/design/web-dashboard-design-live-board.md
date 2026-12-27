@@ -48,7 +48,7 @@ This clause covers PRD-EL.
 
 ## DSGN-CC — The states
 
-The state follows from the events, then is corrected by the running list, then by how the last reply ended. The first row that applies decides.
+The state follows from the events. It is then corrected by the running list, and after that by how the last reply ended. The first row that applies decides.
 
 | State | When |
 |---|---|
@@ -63,7 +63,7 @@ The state follows from the events, then is corrected by the running list, then b
 
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
 
-The running list calls a session busy in two cases: a turn runs, or the turn has ended and a program it started in the background still runs. Until 2026-12-14 both stood as working, so a session that asked for a merge while such a program ran looked busy for over an hour. Claude Code tells the two apart in the file it keeps of each of its processes, `~/.claude/sessions/<process id>.json`, where the second case has the status `shell`. That file is not documented (seen with version 2.1.346). When it is missing, cannot be read, or names another session, the list's word stands. The row says "a program still runs in the background", and the time the program takes does not count as active time.
+The running list calls a session busy in two cases: a turn runs, or the turn has ended and a program it started in the background still runs. Until 2026-12-14 both were shown as working, so a session that asked for a merge while such a program ran looked busy for over an hour. Claude Code tells the two apart in the file it keeps for each of its processes, `~/.claude/sessions/<process id>.json`, where the second case has the status `shell`. That file is not documented (seen with version 2.1.346). When it is missing, cannot be read, or names another session, what the list says stands. The row says "a program still runs in the background", and the time the program takes does not count as active time.
 
 This clause covers PRD-ER.
 
@@ -78,19 +78,19 @@ The hook that runs at the end of a turn receives the last reply. It reads only h
 | A question that asks to commit or push | ready to commit |
 | A question that asks to review, or a statement that it is the user's turn to review | ready for review |
 | No question, and the reply holds 🎉, or its first line is marked 🟢 and says the work is done | ready |
-| Several questions, of which one is not for a last step | not ready: waiting |
+| Several questions, one of which is not for a last step | not ready: waiting |
 | Any other question | not ready: waiting |
 | A statement that waits for the user's word, such as 「你确认后我就开始」, 「回复「可以」」, 「还等你决定」, "tell me which variant you want" | not ready: waiting |
 
 A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored, and so is a merge of "these" or "two" things, the "release notes", and the "commit hook", which are questions about the code. Only the sentences that ask are read; the rest of the paragraph tells what was done. A word for something merged already, such as 「合并后的版本」 or 「已合并的分支」, describes a thing and is ignored.
 
-A statement waits when it names an answer to give (「回复「…」」) or says that the user has to decide, confirm, or answer. One that only offers something, with 「如果」, 「的话」, 「随时」, or "if", does not, unless it names the answer to give. Before 2026-12-14 a statement never waited, and a session that had stopped for the user's word stood as idle.
+A statement waits when it names an answer to give (「回复「…」」) or says that the user has to decide, confirm, or answer. One that only offers something, with 「如果」, 「的话」, 「随时」, or "if", does not wait, unless it names the answer to give. Before 2026-12-14 a statement never waited, and a session that had stopped for the user's word was shown as idle.
 
-The rules were set against 110 real replies on 2026-12-13, and the reading by sentence and the statements against 1,220 on 2026-12-14: 70 of them went from idle to waiting. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
+The rules were set against 110 real replies on 2026-12-13. The reading by sentence and the rules for statements were set against 1,220 on 2026-12-14, and 70 of those went from idle to waiting. The rules can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the cards of a group are ordered as [DSGN-CZ](web-dashboard-design-live-cards.md#dsgn-cz) says (ARD-CT). A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `ww feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in alphabetical order, and the cards of a group are ordered as [DSGN-CZ](web-dashboard-design-live-cards.md#dsgn-cz) says (ARD-CT). A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `ww feature start` makes them. A session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
 
 "By state" has four columns: idle, working, waiting, ready. A column is ordered by DSGN-CZ too, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
@@ -104,7 +104,7 @@ The board has two views, chosen with two buttons above it and remembered in the 
 | What the user said last | white |
 | Context, turn, tool calls, and the rest of the status line | [DSGN-DB](web-dashboard-design-live-cards.md#dsgn-db) |
 
-A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, a session that closes fades, and a card that changes place glides there (DSGN-DA). None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
+A session that opens comes in with a movement, and one that closes fades. A change of state is marked by a short flash, and a count that rises is marked too. A card that changes place glides there (DSGN-DA). None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
 
 While the Live page is open, the title of the browser tab shows how many of its sessions wait for the user (PRD-EV).
 
@@ -112,9 +112,9 @@ This clause covers PRD-EL (by state), PRD-EM.
 
 ## DSGN-CF — What was said last
 
-The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. The Markdown marks of a reply, such as `##` and `**`, are left out. An answer the user gives in a choice dialog counts as the user's last words.
+The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Any other reply is cut to three lines and a prompt to two. The Markdown marks of a reply, such as `##` and `**`, are left out. An answer the user gives in a choice dialog counts as the user's last words.
 
-Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
+Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret. For the same reason, the part of a web address after the question mark is left out. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
 A waiting card offers the answers to click, as [DSGN-DG](web-dashboard-design-live-answers.md#dsgn-dg) says (ARD-DB). This implements PRD-CG.
 
@@ -124,9 +124,9 @@ This clause covers PRD-ET.
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "just compacted" and shows the size before it on hover. Only the end of the transcript is read, and more of it when neither a reply nor a compaction is there: one session had written 600 KB after its compaction, and its row showed nothing.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure takes precedence (DSGN-CX). For any other model without that figure, the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "just compacted" and shows the size before it on hover. Only the end of the transcript is read, and more of it when neither a reply nor a compaction is there: one session had written 600 KB after its compaction, and its row showed nothing.
 
-The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (QUES-CC). This implements PRD-CI.
+The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%. The row keeps this figure, as the status line does (QUES-CC). This implements PRD-CI.
 
 This clause covers PRD-EU.
 
@@ -135,7 +135,7 @@ This clause covers PRD-EU.
 A session names its feature by what it edits. The first rule that gives an answer is used.
 
 1. **The spec it edited last.** When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database's list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session's own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.
-2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.coworker/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts, which rule 1 does not see.
+2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.coworker/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts here, although rule 1 does not see it.
 3. **The marker of its folder.** `ww feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
 4. **None.** The row says "no feature".
 
@@ -143,7 +143,7 @@ For rule 1, only an edit made with Claude Code's own editing tools is seen. A do
 
 The folder comes last because it follows every `cd`: on 2026-12-14 a session that had worked on one feature all day was shown with another, because it had looked into the main checkout.
 
-The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. The order is the answer of QUES-CA. This implements PRD-CJ.
+The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. The order is the answer to QUES-CA. This implements PRD-CJ.
 
 This clause covers PRD-ES.
 
@@ -191,7 +191,7 @@ This clause covers PRD-EO.
 
 The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The tiles of the files do not link to these pages but to the files themselves (DSGN-CR). The pages at `/specs/` stay as they are: they show each project's main checkout.
 
-A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every file under `/checkouts/` and `/specs/`, pictures included because an SVG can hold a script, with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
+A spec page can come from any branch, including one that somebody else wrote, and it may run scripts. The server therefore sends every file under `/checkouts/` and `/specs/` with the header `Content-Security-Policy: sandbox`, with scripts allowed. This includes pictures, because an SVG can hold a script. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
 When a document was changed after its page was built, the row says "pages out of date". In a checkout with no built pages the name links to the first document's file. This implements PRD-CO and the last part of PRD-CP.
 
@@ -237,7 +237,7 @@ Times are in seconds since 1970. The request reads the documents and needs the d
 
 ## DSGN-CQ — Files as tiles, progress as bars
 
-A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule file, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
+A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom, the row has the rule file, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
 
 | Kind of file | Color | Sign |
 |---|---|---|
@@ -248,7 +248,7 @@ A row shows the files of a session as tiles, in the way a game shows its items: 
 | test plan, verification | green | flask |
 | decision log, judgment log | orange | signpost |
 
-How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has, and a `spec` document has a tile of its own with the look of the design.
+The state of a file is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has, and a `spec` document has a tile of its own with the look of the design.
 
 Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
 
@@ -256,9 +256,9 @@ This clause covers PRD-EP.
 
 ## DSGN-CR — The tiles open the files on the disk
 
-A tile opens the Markdown file itself in a side panel over the right half of the window, as it is on the disk at that moment (ARD-DA): `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+A tile opens the Markdown file itself in a side panel over the right half of the window, as it is on the disk at that moment (ARD-DA). This applies to `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
 
-The panel drifts in from the right edge, has a half see-through ground, takes the height of the window and half its width (nearly all of a narrow one), and scrolls the file inside it. Escape, its close button, or a click beside it closes it, and the focus goes back to the tile. A click with a key held, or a middle click, still opens the file in a window of its own; there the page has the bar of DSGN-CA, and in the panel it has none.
+The panel drifts in from the right edge, has a half-transparent background, takes the height of the window and half its width (nearly all of a narrow one), and scrolls the file inside it. Escape, the panel's close button, or a click beside the panel closes it, and the focus goes back to the tile. A click with a key held, or a middle click, still opens the file in a window of its own; there the page has the bar of DSGN-CA, and in the panel it has none.
 
 A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
 
@@ -287,7 +287,7 @@ The script is the owner's and not part of walter-worker, so the installer does n
 
 One file per session, `~/.coworker/analytics/status/<session>.json`, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.
 
-Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in `~/.claude.json`, which hold the cost of one session per project; no resume was watched. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.
+Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in `~/.claude.json`, which hold the cost of one session per project; no resume was observed. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.
 
 | What comes in | What happens |
 |---|---|
@@ -298,9 +298,9 @@ Claude Code counts the cost and the lines for one run of its process. When a ses
 
 The file also keeps the first cost shown for the session as `first`: a session that goes on from another under a new id starts with the cost of that one ([DSGN-CO](web-dashboard-design-usage-pages.md)).
 
-A run is told by the process that the `SessionStart` hook records. A run that begins anew and passes the last figure of the run before in its first drawing would be taken for one that went on; its first figure is near zero, so this is not expected.
+A run is recognized by the process that the `SessionStart` hook records. If a run that begins anew passed the last figure of the run before in its first drawing, it would be taken for one that went on. The first figure of such a run is near zero, so this is not expected.
 
-The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line's stand in.
+The tokens in the context still come from the transcript, which also shows a compaction. The status line's figure is used only where the transcript has none yet.
 
 Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. The Live page reads the branch from the folder itself (DSGN-DB). This implements PRD-H.
 
@@ -353,3 +353,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.43 | 2026-12-26 | Terms: the running list leaves out teammates in panes, and the server adds them (0da6bd21, 9e246e2e, walter-worker-swarm) |
 | 0.44 | 2026-12-26 | The clauses name the new requirements PRD-EL to PRD-FU |
 | 0.45 | 2026-12-26 | DSGN-CX: the first cost shown is kept (PRD-FG) |
+| 0.45.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

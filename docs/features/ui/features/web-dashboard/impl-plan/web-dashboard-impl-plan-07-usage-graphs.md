@@ -9,9 +9,9 @@ last_verified: 2026-12-25
 
 # Web Dashboard — Implementation Plan, part 07 (usage and graphs)
 
-It builds the [part on graphs](../design/web-dashboard-design-usage-periods.md), DSGN-DS to DSGN-DU, for tracker ticket cicidi/agent-job-tracker#100, and the [part on the pages](../design/web-dashboard-design-usage-pages.md). IMPL-CM, IMPL-CX to IMPL-DA and IMPL-DQ were done before, with the board of live sessions; tasks they name that are not here are in the plan of [live-sessions](web-dashboard-impl-plan-02-live-sessions.md).
+This part of the plan builds the [part on graphs](../design/web-dashboard-design-usage-periods.md), DSGN-DS to DSGN-DU, for tracker ticket cicidi/agent-job-tracker#100, and the [part on the pages](../design/web-dashboard-design-usage-pages.md). IMPL-CM, IMPL-CX to IMPL-DA and IMPL-DQ were done before, with the board of live sessions; tasks they name that are not here are in the plan of [live-sessions](web-dashboard-impl-plan-02-live-sessions.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Global Constraints
 
@@ -19,7 +19,7 @@ Nothing is stored and no file of the user is written. The figures of a period us
 
 ## Acceptance Criteria
 
-The three sections show on the Overview, the Projects page and the page Tools and skills in a real browser; the figures of "all time" agree with the Overview and with the page Tools and skills on the owner's database (TST-FV); the design and the code name the same endpoints.
+The three sections appear on the Overview, the Projects page and the page Tools and skills in a real browser; the figures of "all time" agree with the Overview and with the page Tools and skills on the owner's database (TST-FV); the design and the code name the same endpoints.
 
 ## Execution Order
 
@@ -73,7 +73,7 @@ Status: done 2026-12-13 (PR #82); the skills never used, the average time, and t
 
 ## IMPL-CX — The Memory page judges what is true now
 
-Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (DSGN-CT).
+Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from the place where the hook reads them (DSGN-CT).
 
 Depends on: IMPL-CQ. Blocks: IMPL-DA.
 
@@ -115,7 +115,7 @@ Status: done 2026-12-14 (f2d8456)
 
 **状态：** 已完成 2026-12-16（PR #132）
 
-The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last 13 weeks, and the skills table draws it after Last used (DSGN-CO, ARD-DG).
+The skills of `/api/v2/tools` carry `trend`, the uses in each 7-day period of the last 13 weeks, and the skills table draws it after the Last used column (DSGN-CO, ARD-DG).
 
 **依赖：** 无
 
@@ -131,3 +131,4 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last
 | 0.2 | 2026-12-25 | The corrections after review (commit `5e7ca44`) |
 | 0.3 | 2026-12-26 | Moved from part 08 of the analytics-dashboard implementation plan (ARD-DO); IMPL-CM, IMPL-CX to IMPL-DA and IMPL-DQ came from the parts on live sessions and live answers |
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

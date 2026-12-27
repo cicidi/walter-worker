@@ -109,7 +109,7 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a></td>
-<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, one run is restored as one also over the end of a second, and a restore can be undone at once</td>
+<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, the backups of one run are restored together even when the second changes during the run, and a restore can be undone at once</td>
 <td><code>test_backup.py</code>; <code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
 </tr>
 <tr>
@@ -167,7 +167,7 @@
 <tr>
 <td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a></td>
-<td><code>project edit</code> drops spaces and empty items, takes an owner, a channel and the on-call name away, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads</td>
+<td><code>project edit</code> drops spaces and empty items, removes an owner, a channel and the on-call name, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_project_edit_cleans_what_it_is_given</code>, <code>test_project_edit_takes_a_person_a_channel_and_the_on_call_away</code>, <code>test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret</code>, <code>test_a_catalog_written_by_hand_still_loads</code></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -202,7 +202,7 @@
 <tr>
 <td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a></td>
-<td>Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line</td>
+<td>Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; for a file that is not YAML, the message names the line</td>
 <td><a href="../../../../../tests/python/test_catalog.py"><code>tests/python/test_catalog.py</code></a>, all tests</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -251,14 +251,14 @@
 <tr>
 <td><strong id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a></td>
-<td>Other keys stay; a file that is no JSON object stays as it is</td>
+<td>Other keys stay; a file that is not a JSON object stays as it is</td>
 <td><code>test_claude_adapter.py</code> <code>test_sync_mcp_keeps_the_other_keys_of_the_file</code>, <code>test_sync_mcp_leaves_an_unreadable_file_untouched</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
-<td>In a checkout, a copy of a shipped skill that the user edited is in a backup folder after <code>sync</code>, and only the file that differs; a second <code>sync</code> makes no backup</td>
+<td>In a checkout, after <code>sync</code>, a backup folder holds the user&#x27;s edited copy of a shipped skill, and only the file that differs; a second <code>sync</code> makes no backup</td>
 <td><code>test_claude_adapter.py</code> <code>test_sync_copies_an_edited_skill_before_it_replaces_it</code></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -491,6 +491,11 @@
 <td>0.22</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-L">TST-L</a>: a run over the end of a second</td>
+</tr>
+<tr>
+<td>0.22.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

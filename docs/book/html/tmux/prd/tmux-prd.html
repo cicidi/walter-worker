@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="tmux--prd">tmux — PRD</h2>
 <h3 id="overview">Overview</h3>
-<p>tmux is a program that keeps several terminals open in one window and keeps them running when the window closes. walter-worker needs it: a team of sessions works in tmux panes (<a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a> <a class="id-ref" href="#PRD-I">PRD-I</a>), and the dashboards answer a waiting session by typing into its pane. Until now the owner&#x27;s machine had a tmux configuration made by hand, and every other machine had none. This feature holds what walter-worker brings for tmux: how sessions are named, how they are saved and come back after a restart, how their names are shown, and the status bar of tmux. Installing tmux and its plugins is in <a href="../../install-and-uninstall/prd/install-and-uninstall-prd-setup.html">install-and-uninstall</a>.</p>
+<p>tmux is a program that keeps several terminals open in one window and keeps them running when the window closes. walter-worker needs it: a team of sessions works in tmux panes (<a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a> <a class="id-ref" href="#PRD-I">PRD-I</a>), and the dashboards answer a waiting session by typing into its pane. Until now the owner&#x27;s machine had a tmux configuration made by hand, and every other machine had none. This feature covers what walter-worker provides for tmux: how sessions are named, how they are saved and come back after a restart, how their names are shown, and the status bar of tmux. Installing tmux and its plugins is in <a href="../../install-and-uninstall/prd/install-and-uninstall-prd-setup.html">install-and-uninstall</a>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -77,7 +77,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
-<td>The status bar of tmux is one line. On the left stands the name of the session, on the right the folder of the current pane, with <code>~</code> for the home folder. The current window is marked.</td>
+<td>The status bar of tmux is one line. The name of the session is on the left, and the folder of the current pane is on the right, with <code>~</code> for the home folder. The current window is marked.</td>
 </tr>
 <tr>
 <td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
-<td>When the tmux server starts, the last save comes back once, also when several terminals connect at the same moment. A second tmux server that another program starts restores nothing and overwrites no save.</td>
+<td>When the tmux server starts, the last save comes back once, even when several terminals connect at the same moment. A second tmux server that another program starts restores nothing and overwrites no save.</td>
 </tr>
 <tr>
 <td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
@@ -134,6 +134,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-I">PRD-I</a>: who can read the saves</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

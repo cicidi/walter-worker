@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 IMPL-A to IMPL-D were written after the code shipped: each records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/web-dashboard-design.md).
 
-This plan holds the tasks of the site as a whole. The other tasks are in its parts: [live sessions](web-dashboard-impl-plan-02-live-sessions.md), [live cards](web-dashboard-impl-plan-03-live-cards.md), [answers](web-dashboard-impl-plan-04-live-answers.md), [session history](web-dashboard-impl-plan-05-session-history.md), [search](web-dashboard-impl-plan-06-session-search.md) and [usage and graphs](web-dashboard-impl-plan-07-usage-graphs.md). A task named under Depends on or Blocks can stand in another of them. IMPL-EB to IMPL-ED are in the plan of [terminal-dashboard](../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.md).
+This plan holds the tasks of the site as a whole. The other tasks are in its parts: [live sessions](web-dashboard-impl-plan-02-live-sessions.md), [live cards](web-dashboard-impl-plan-03-live-cards.md), [answers](web-dashboard-impl-plan-04-live-answers.md), [session history](web-dashboard-impl-plan-05-session-history.md), [search](web-dashboard-impl-plan-06-session-search.md) and [usage and graphs](web-dashboard-impl-plan-07-usage-graphs.md). A task named under Depends on or Blocks can be in another of these parts. IMPL-EB to IMPL-ED are in the plan of [terminal-dashboard](../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.md).
 
 ## Global Constraints
 
@@ -127,7 +127,7 @@ Status: done 2026-12-13 (PR #83)
 
 ## IMPL-CO — What the review and the browser tests of 2026-12-13 found in the code
 
-Give spec pages an origin of their own (DSGN-CK), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (DSGN-CJ), leave the question part of web addresses out (DSGN-CF), tell questions about code from questions about the last step (DSGN-CD), keep a hook's newer event (DSGN-CB), and raise the contrast of the spec panel (DSGN-CN). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.
+Give spec pages an origin of their own (DSGN-CK), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (DSGN-CJ), leave the question part of web addresses out (DSGN-CF), tell questions about code from questions about the last step (DSGN-CD), keep a hook's newer event (DSGN-CB), and raise the contrast of the spec panel (DSGN-CN). The browser tests showed that every page was loaded and drawn twice, because its main script had two addresses; it now has one.
 
 Depends on: IMPL-CN. Blocks: IMPL-CP, IMPL-CS.
 
@@ -137,7 +137,7 @@ Status: done 2026-12-13 (PR #83)
 
 ## IMPL-CR — The left column as a tree
 
-Draw the groups as folders with a band and the pages below them on a line, smaller and moved in (DSGN-CN).
+Draw the groups as folders with a band and the pages below them on a line, smaller and indented (DSGN-CN).
 
 Depends on: IMPL-CQ. Blocks: nothing.
 
@@ -147,7 +147,7 @@ Status: done 2026-12-14 (PR #87)
 
 ## IMPL-CT — One project per repository
 
-Name a session's project by its repository also when it runs in `<repo>-worktrees`, rename the sessions and files recorded under that folder's name, and keep each checkout's folder in the file tree (DSGN-CE).
+Name a session's project by its repository even when it runs in `<repo>-worktrees`, rename the sessions and files recorded under that folder's name, and keep each checkout's folder in the file tree (DSGN-CE).
 
 Depends on: IMPL-CQ. Blocks: nothing.
 
@@ -169,7 +169,7 @@ Status: done 2026-12-14 (45ac979)
 
 **状态：** 已完成 2026-12-26（PR #144）
 
-The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `src/coworker/dashboard/link_specs.py` (in `web/` until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.
+The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `src/coworker/dashboard/link_specs.py` (in `web/` until walter-worker PR #144), so the list is current even after a project got pages, moved, or went away.
 
 **依赖：** 无
 
@@ -257,3 +257,4 @@ Status: done 2026-12-26 (PR #195)
 | 0.26 | 2026-12-26 | IMPL-EG is done |
 | 0.27 | 2026-12-26 | IMPL-EH is done |
 | 0.28 | 2026-12-26 | IMPL-EI is done |
+| 0.28.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

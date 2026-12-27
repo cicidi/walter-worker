@@ -27,7 +27,7 @@ This is a sub-feature of [ui](../../../design/ui-design.md). It was a part of th
 
 ### ARD-DU
 
-The owner asked whether the sequence diagrams in a document need an engine, and that walter-worker installs it by default if so (session `fc763524`, 2026-12-26). They do. The choice of the engine is the AI's.
+The owner asked whether the sequence diagrams in a document need an engine, and asked that walter-worker install it by default if so (session `fc763524`, 2026-12-26). They do. The choice of the engine is the AI's.
 
 | Package | Why, or why not |
 |---|---|
@@ -50,7 +50,7 @@ The AI had chosen both on 2026-12-26 and asked the owner about them as QUES-CU a
 
 ### ARD-DQ
 
-The owner wrote: "另外 dashboard 還要做一個terminal 版本的 樣子,或者功能儘量接近網頁版" (session `fc763524`, 2026-12-26), and left the rest to the AI for the night. It fits what the owner said in ARD-DJ: the terminal and tmux are the place the owner looks.
+The owner wrote: "另外 dashboard 還要做一個terminal 版本的 樣子,或者功能儘量接近網頁版" (session `fc763524`, 2026-12-26), and left the rest to the AI for the night. It fits what the owner said in ARD-DJ: the terminal and tmux are where the owner looks.
 
 Rejected: a program that asks the running web server for its data. It would need the server, and its password where one is set, to show what lies in a file beside it. Rejected: a text browser on the web page, because the page is built by scripts that such browsers do not run.
 
@@ -62,3 +62,4 @@ Rejected: a program that asks the running web server for its data. It would need
 | 0.2 | 2026-12-26 | ARD-DR answers QUES-CU and QUES-CV |
 | 0.3 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DV) |
 | 0.4 | 2026-12-26 | ARD-DS to ARD-DU |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

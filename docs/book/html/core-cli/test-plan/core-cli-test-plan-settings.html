@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="core-cli--test-plan-the-settings-file">Core CLI — Test Plan: the settings file</h2>
-<p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a> and <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a> of the <a href="../design/core-cli-design-settings.html">design part</a>. The cases were <a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Z">TST-Z</a> and <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AI">TST-AI</a> of install-and-uninstall until 2026-12-25. Identifiers go on from the entry file, which ends at <a class="id-ref" href="core-cli-test-plan.html#TST-V">TST-V</a>.</p>
+<p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a> and <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a> of the <a href="../design/core-cli-design-settings.html">design part</a>. The cases were <a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Z">TST-Z</a> and <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AI">TST-AI</a> of install-and-uninstall until 2026-12-25. Identifiers continue from the entry file, which ends at <a class="id-ref" href="core-cli-test-plan.html#TST-V">TST-V</a>.</p>
 <p>A result of 通过 2026-12-25 means that the tests named in the row passed on that day in a run of the whole suite on commit <code>aa83cd1</code>, on Linux: <code>pytest tests/</code> (1955 passed) and <code>bats tests/setup/ tests/hooks/</code> (78 passed). The tests that existed then also passed in the CI jobs of walter-worker PR #144 and PR #145, on Linux and macOS.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -86,7 +86,7 @@
 <tr>
 <td id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
-<td>a value under its dotted name, as an off word, as text with commas, in capitals; a settings file that is a link; a word that is neither true nor false</td>
+<td>a value under its dotted name, as a word that means off, as text with commas, in capitals; a settings file that is a link; a word that is neither true nor false</td>
 <td>the notification hook, the edit gate, the skill gate and the session-start hook do what <code>ww config show</code> says; <code>config set</code> replaces the old value, keeps the link and refuses the word</td>
 <td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>, from <code>test_the_notification_hook_agrees_with_config_show</code> on; <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
 <td>通过 2026-12-26</td>
@@ -134,6 +134,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AY">TST-AY</a> added</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>
