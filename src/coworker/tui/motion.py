@@ -5,6 +5,8 @@ With TEXTUAL_ANIMATIONS=none, Textual's own setting, nothing here moves.
 """
 from __future__ import annotations
 
+import gc
+
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Vertical
@@ -90,6 +92,8 @@ class Flight(Vertical):
 
     DEFAULT_CSS = "Flight { layer: flight; position: absolute; padding: 0 1; }"
     way = reactive(0.0, repaint=False)  # from 0, where the card stood, to 1, where it stands
+    aloft: set[Flight] = set()
+    held = False  # whether the garbage collection was switched off here, and not by somebody else
 
     def __init__(self, card: Widget, start: Offset, inside: list[Widget]):
         super().__init__()
@@ -103,6 +107,11 @@ class Flight(Vertical):
         yield from self.inside
 
     def on_mount(self) -> None:
+        self.aloft.add(self)
+        if gc.isenabled():  # a collection stops everything for 0.1 to 0.4 seconds, half of the way
+            gc.disable()
+            Flight.held = True
+        self.set_timer(GLIDE_S + 1, self.land)  # whatever becomes of the animation
         self.call_after_refresh(self.set_off)  # painting a new board takes a while, and its time is not that of the flight
 
     def set_off(self) -> None:
@@ -110,6 +119,10 @@ class Flight(Vertical):
 
     def on_unmount(self) -> None:
         self.card.styles.opacity = None  # however the flight ends, the card is seen again
+        self.aloft.discard(self)
+        if self.held and not self.aloft:
+            gc.enable()
+            Flight.held = False
 
     def offset_to(self, at: Offset) -> None:
         self.styles.offset = (at.x, at.y)

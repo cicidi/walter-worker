@@ -1,5 +1,6 @@
 """TST-I: what moves in the terminal dashboard. The signs blink, each state has its figure, and a card glides (ui DSGN-F)."""
 import asyncio
+import gc
 import time
 
 import pytest
@@ -295,14 +296,42 @@ def test_a_flight_that_is_ended_early_gives_its_card_back(board, monkeypatch):
     drive(monkeypatch, sessions, steps)
 
 
-def test_the_program_can_end_during_a_flight(board, monkeypatch):
+@pytest.mark.parametrize("ends", ["lands", "is taken away", "the program ends", "the animation never ends"])
+def test_the_garbage_collection_rests_only_during_a_flight(board, monkeypatch, ends):
+    taken, sessions = places_of(monkeypatch), [made(0, "working"), made(1, "working")]
+    if ends == "the animation never ends":
+        monkeypatch.setattr(motion.Flight, "set_off", lambda self: None)
+        monkeypatch.setattr(motion, "GLIDE_S", 0.5)
+
+    async def steps(app, pilot):
+        assert gc.isenabled()
+        sessions[0]["name"] = "card 9"
+        await until(lambda: motion.Flight.aloft)
+        assert taken and not gc.isenabled()
+        if ends == "the program ends":
+            return app.exit()
+        if ends == "is taken away":
+            await app.screen.query(motion.Flight).remove()
+        await until(lambda: not app.screen.query(motion.Flight))
+        assert gc.isenabled() and card(app, 0).opacity == 1
+    drive(monkeypatch, sessions, steps)
+    assert gc.isenabled() and not motion.Flight.aloft
+
+
+def test_a_collection_somebody_else_switched_off_stays_off(board, monkeypatch):
     taken, sessions = places_of(monkeypatch), [made(0, "working"), made(1, "working")]
 
     async def steps(app, pilot):
         sessions[0]["name"] = "card 9"
-        await until(lambda: taken)
-        app.exit()
-    drive(monkeypatch, sessions, steps)
+        await until(lambda: motion.Flight.aloft)
+        await until(lambda: not app.screen.query(motion.Flight))
+        assert taken and not gc.isenabled()
+    gc.disable()
+    try:
+        drive(monkeypatch, sessions, steps)
+        assert not gc.isenabled()
+    finally:
+        gc.enable()
 
 
 def test_a_page_left_during_a_flight_ends_nothing(board, monkeypatch):
