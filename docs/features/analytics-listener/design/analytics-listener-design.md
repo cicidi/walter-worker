@@ -71,7 +71,9 @@ The database is `$COWORKER_ANALYTICS_DB` if set, else `~/.coworker/analytics/ana
 
 The `ww analytics` commands run the importers. Only `repair` takes an option.
 
-One damaged line does not cost a session. A line of a transcript that is not a JSON object is left out, and a byte or half an emoji that is no character is stored as a replacement sign; every other line is imported.
+One damaged line does not cost a session. A line of a transcript that is not a JSON object is left out, and a byte or half an emoji that is no character is stored as a replacement sign; every other line is imported. The same holds for the records of the hooks and for the entries of `opencode.db`. An OpenCode session that still cannot be stored is left out whole, named by `once`, and tried again at the next import; the other sessions are stored.
+
+The importers look where the programs keep their files: the transcripts under `CLAUDE_CONFIG_DIR` when it is set, and `opencode.db` under `XDG_DATA_HOME` when that is set. The paths below are the usual ones.
 
 | Command | Behavior |
 |---|---|
@@ -83,6 +85,8 @@ One damaged line does not cost a session. A line of a transcript that is not a J
 | `import-session` | Imports the one transcript named in a hook payload on standard input; quiet with exit 0 when there is none. The Stop hook runs it after every reply (`cli_analytics.py:49-73` at `634adf1`) |
 
 Importing a hook session (the path `import` uses, and `once` uses for hook directories) infers the project from the working folder, the git branch, and the active feature from the project's `CLAUDE.local.md` or the branch prefix. It takes message text from the matching Claude Code transcript when one exists, keeping the user's typed prompts and the assistant's text whole (ARD-F), and falls back to the hook's `messages.jsonl` otherwise. It pairs before and after tool records by call id and records which files Read, Write, Edit, and Glob touched. OpenCode (another AI coding tool, see Terms) sessions are read from `~/.local/share/opencode/opencode.db` with their messages, tool calls, results up to 2,000 characters, durations, tokens, and cost. The tool calls and tokens of a sub-agent count in the session that started it (`import_opencode` in `auto_import.py`).
+
+OpenCode deletes the messages and tool calls that `/undo` took back when the next prompt comes, so the next import takes them out of the database too. Their token use stays, because it was paid for (ARD-G). A hook session without a working folder gets no branch and no feature: git and `CLAUDE.local.md` would answer for the folder the import runs in.
 
 The transcript importer, which the Stop hook and `once` run, stores less. Since PR #22 it stores a typed prompt, which Claude Code stores as a plain string, and skips strings Claude Code added itself (`auto_import.py:36-47` at `634adf1`). Since 2026-12-14 it also stores a prompt the user sent while Claude was working: the transcript holds it as an attachment of the type `queued_command`, and only one with the origin `human` is the user's. Sessions imported before that get these prompts with `ww analytics repair` or their next reply. It takes the project from the working folder in the transcript, and from the encoded folder name only when there is none, stores the session's name since 2026-12-14, takes the time of the last line as the closed time, leaves the branch and feature empty, and stores the time from a tool call to its result as its duration (since 2026-12-14; a duration already stored stays), and a result only when the call failed or asked the memory (analytics-dashboard, DSGN-CW) (`auto_import.py:143-147,180-184`). Because `once` then skips the hook directory with the same id, the hook's tool results never arrive (QUES-D, QUES-K). Running `import` on that directory does not fill them in, because it adds only new tool calls; reproduced in a scratch database on 2026-11-24 (QUES-I). Every typed prompt now reaches the database at the next `Stop`, which meets the PRD's first success metric for prompts; tool results stay missing on this path (QUES-I). A last turn the user interrupts fires no `Stop`, so it is imported when a session ends (`catch_up`, below). Transcript times are UTC with a `Z` suffix, unlike the hooks' local times.
 
@@ -237,3 +241,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.21 | 2026-12-26 | DSGN-C: copies of a resumed session are not stored; the table `session_relations` |
 | 0.22 | 2026-12-26 | DSGN-C: the times of hook records are stored in UTC; the OpenCode plugin writes no session folder; QUES-R and QUES-S answered |
 | 0.23 | 2026-12-27 | DSGN-C: a damaged line of a transcript no longer keeps the whole session out |
+| 0.24 | 2026-12-27 | DSGN-C: damaged hook records and OpenCode entries, `/undo` in OpenCode (ARD-G), `CLAUDE_CONFIG_DIR` and `XDG_DATA_HOME`, no branch without a folder |

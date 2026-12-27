@@ -210,6 +210,13 @@
 <td><a href="../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a> <code>test_a_damaged_line_does_not_hide_the_rest_of_the_transcript</code>, <code>test_half_an_emoji_does_not_hide_the_transcript</code></td>
 <td>pass 2026-12-27</td>
 </tr>
+<tr>
+<td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>A damaged hook record or OpenCode entry costs only itself; an OpenCode session that fails leaves nothing and is tried again; undone parts go and their tokens stay; <code>CLAUDE_CONFIG_DIR</code> and <code>XDG_DATA_HOME</code> are followed; no branch without a folder</td>
+<td><code>test_auto_import.py</code> <code>test_a_damaged_entry_of_opencode_keeps_no_session_out</code>, <code>test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again</code>, <code>test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay</code>, <code>test_the_sources_are_looked_for_where_the_programs_keep_them</code>; <code>test_import_data.py</code> <code>test_a_damaged_line_of_the_hook_records_costs_only_itself</code>, <code>test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one</code></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -391,6 +398,11 @@
 <td>1.6</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-X">TST-X</a> added: damaged lines of a transcript</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-Y">TST-Y</a> added: damaged records, undone parts, moved folders</td>
 </tr>
 </tbody></table></div>
       </div>
