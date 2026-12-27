@@ -158,9 +158,9 @@
 <tr>
 <td id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a></td>
-<td>a machine set up with the old <code>install.sh</code>; a second one whose manifest was deleted</td>
-<td>after installing the plugin, its hooks only show the migration message on both; after <code>bash setup/uninstall.sh</code> they work, no hook runs twice, and no skill is listed twice</td>
-<td>automated in temp HOMEs: <a href="../../../../../tests/python/test_migrate.py"><code>tests/python/test_migrate.py</code></a> <code>test_tst_o_a_machine_of_the_old_install_sh</code>, <code>test_tst_o_b_a_machine_whose_manifest_was_deleted</code>; then by hand on the owner&#x27;s Linux machine, the second case in a container</td>
+<td>a machine set up with the old <code>install.sh</code>; a second one whose manifest was deleted; a third whose <code>settings.json</code> cannot be read; a home folder with an apostrophe in its name</td>
+<td>after installing the plugin, its hooks only show the migration message on both; after <code>bash setup/uninstall.sh</code> they work, no hook runs twice, and no skill is listed twice; on the third it removes nothing and says so</td>
+<td>automated in temp HOMEs: <a href="../../../../../tests/python/test_migrate.py"><code>tests/python/test_migrate.py</code></a> <code>test_tst_o_a_machine_of_the_old_install_sh</code>, <code>test_tst_o_b_a_machine_whose_manifest_was_deleted</code>; <a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>; then by hand on the owner&#x27;s Linux machine, the second case in a container</td>
 <td>部分通过：pytest 两个用例；2026-12-16 临时 HOME 演练（无 manifest）14/14；2026-12-25 业主机器（有 manifest）：装 plugin 后 <code>uninstall.sh</code> 删 153 个文件和 8 个 hook，新会话没有重名的 skill，<code>ww check</code> 四项 ok；迁移提示和 hook 不重复运行没有单独看</td>
 </tr>
 <tr>
@@ -441,6 +441,11 @@
 <td>0.17.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-A">TST-A</a>: the two humanizer plugins (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>)</td>
+</tr>
+<tr>
+<td>0.17.1</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-O">TST-O</a>: a <code>settings.json</code> that cannot be read, and a home folder with an apostrophe</td>
 </tr>
 </tbody></table></div>
       </div>
