@@ -22,7 +22,7 @@ from textual.widgets import Markdown as MarkdownView
 from . import blocks as b
 from . import fmt, pages
 from .gone import while_shown
-from .hints import SearchHints
+from .hints import PromptHints, SearchHints
 
 
 def words(text, style: str = b.INK) -> Text:
@@ -33,15 +33,25 @@ def words(text, style: str = b.INK) -> Text:
 
 
 class Line(Input):
-    """An input line. It keeps every line of a pasted text, joined by spaces as a browser does, and its text is not selected when it takes the keys."""
+    """An input line. It keeps every line of a pasted text, joined by spaces as a browser does, and its text is not selected when it takes the keys.
+    Tab takes the dim rest as → does. At the start of the text ← goes on to what is left of the line."""
+
+    BINDINGS = [Binding("tab", "take", show=False)]
 
     def __init__(self, *args, **kw):
         super().__init__(*args, select_on_focus=False, compact=True, **kw)
 
     def action_cursor_left(self, select: bool = False) -> None:
-        if not self.value:
+        if not select and self.selection.is_empty and self.cursor_position == 0:
             raise SkipAction
         super().action_cursor_left(select)
+
+    def action_take(self) -> None:
+        whole = self._suggestion if self.value else self.suggester.suggested() if isinstance(self.suggester, PromptHints) else None
+        if not whole or not self.cursor_at_end:
+            raise SkipAction  # there is nothing to take, so Tab goes to the next control
+        self.value = whole
+        self.cursor_position = len(whole)
 
     def _on_paste(self, event: events.Paste) -> None:
         event.text = " ".join(event.text.splitlines())  # Textual's own handler, which runs next, takes the first line only
