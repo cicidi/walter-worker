@@ -89,6 +89,21 @@ def mkdir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
 
 
+def leads_into(link: Path, sub: str) -> bool:
+    """Whether `link` is a link to something in <our folder>/<sub>, whichever of the two names it says.
+
+    It looks at where the link points, not at what is there: ~/.local/bin/ww leads into bin/, which itself holds a
+    link into tools/. A link that says ~/.coworker is ours also when that folder is gone.
+    """
+    try:
+        said = Path(os.path.realpath(link.parent), os.readlink(link))
+    except OSError:
+        return False
+    at = Path(os.path.realpath(said.parent))
+    ours = (Path(os.path.realpath(folder() / sub)), Path(os.path.realpath(Path.home()), OLD_FOLDER, sub))
+    return any(one in (at, *at.parents) for one in ours)
+
+
 # ── the folder in a project ─────────────────────────────────────────────────
 
 
