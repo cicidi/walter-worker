@@ -17,10 +17,11 @@ Calls
   installer.py editable --source DIR    (`ww self-install --editable DIR`)
   installer.py install --source DIR     (`ww self-install DIR`)
 
-Rules: build when ~/.coworker/bin/coworker is missing; otherwise rebuild when the
+Rules: build when ~/.coworker/bin/coworker is missing or its build lost a part; otherwise rebuild when the
 build key (hash of pyproject.toml and src/) differs from build.json's, except over an
 editable install, and except when the new commit is an ancestor of the built one
-(an older version never replaces a newer build). `editable` and `install` always build.
+(an older version never replaces a newer build). `editable` and `install` build unless
+the current build is already the one asked for.
 
 Output contract (hooks and the opencode/cursor script read this)
   stdout is empty, or one line holding a JSON object:
@@ -139,9 +140,9 @@ def installed_plugins(home: Path) -> dict[str, dict]:
 def installed_plugin(home: Path) -> tuple[Path | None, str | None]:
     """installPath and commit of the walter-worker plugin Claude Code has installed."""
     for entry in [e for name, entries in _plugin_entries(home).items() if name.split("@")[0] == PLUGIN for e in entries]:
-        path = Path(entry.get("installPath") or "")
-        if is_source(path):
-            return path, entry.get("gitCommitSha")
+        path = entry.get("installPath")
+        if path and is_source(Path(path)):  # an empty path would be the folder the session is in
+            return Path(path), entry.get("gitCommitSha")
     return None, None
 
 
@@ -179,11 +180,17 @@ def read_build(home: Path) -> dict:
         return {}
 
 
+def works(home: Path) -> bool:
+    """Whether ~/.coworker/bin/coworker leads to a program whose Python is there too."""
+    program = Path(os.path.realpath(home / ".coworker" / "bin" / "coworker"))
+    return program.exists() and (program.parent / "python").exists()
+
+
 def needs_build(mode: str, home: Path, build: dict, key: str,
                 commit: str | None, source: Path) -> bool:
     if mode in ("editable", "install"):
         return True
-    if not (home / ".coworker" / "bin" / "coworker").exists():
+    if not works(home):
         return True
     if build.get("editable") or build.get("build_key") == key:
         return False
@@ -232,10 +239,16 @@ def build(home: Path, uv: str, source: Path, key: str,
           commit: str | None, editable: bool) -> Result:
     root = home / ".coworker"
     tools = root / "tools"
-    name = key[:16] + ("-e" if editable else "")
+    # An editable build runs the files of its checkout, so two checkouts with the same content are two builds.
+    name = hashlib.sha256(f"{key}\0{source}".encode()).hexdigest()[:16] + "-e" if editable else key[:16]
     current = _current_build(home)
-    if name == current and bool(read_build(home).get("editable")) == editable:
-        return Result("unchanged")
+    record = {"build_key": key, "build": name, "source": str(source), "commit": commit, "editable": editable,
+              "built_at": datetime.now(timezone.utc).isoformat()}
+    if name == current and works(home):
+        if read_build(home).get("build") == name:
+            return Result("unchanged")
+        _write_json(root / "build.json", record)  # an earlier run was stopped before this line
+        return Result("built")
     target = tools / name
     if target.exists():
         shutil.rmtree(target)
@@ -273,10 +286,7 @@ def build(home: Path, uv: str, source: Path, key: str,
     wrapper.chmod(0o755)
     _replace_link(root / "bin" / "python", wrapper)
     _replace_link(root / "bin" / "coworker", program)
-    _write_json(root / "build.json", {
-        "build_key": key, "build": name, "source": str(source), "commit": commit,
-        "editable": editable, "built_at": datetime.now(timezone.utc).isoformat(),
-    })
+    _write_json(root / "build.json", record)
     for old in tools.iterdir():
         if old.name not in (name, current):
             shutil.rmtree(old, ignore_errors=True)
@@ -322,13 +332,15 @@ def _ensure_local_link(home: Path, name: str) -> str | None:
         if name == SHORT_NAME and link.is_symlink() and os.readlink(link) == str(target):
             link.unlink()
         return None
+    # First whether something is there, then whether it is a link: another session may make the link in between.
+    is_file = link.exists() and not link.is_symlink()
     if link.is_symlink():
         if os.readlink(link) == str(target):
             return None
         return (f"{link} is a link to {os.readlink(link)}, so terminals, cron and opencode "
                 f"run that instead of {target}. Delete it (rm {link}) if it is not yours to "
                 "keep; the next fresh session links it.")
-    if link.exists():
+    if is_file:
         if name == SHORT_NAME:
             return (f"{link} is a real file of another program, so the short name {name} is "
                     f"not linked; {target} works all the same. Delete it (rm {link}) if it is "
@@ -336,7 +348,10 @@ def _ensure_local_link(home: Path, name: str) -> str | None:
         return (f"{link} is a real file, probably an old pip install, so terminals, cron "
                 f"and opencode run it instead of {target}. Delete it (rm {link}); the next "
                 "fresh session links it.")
-    _replace_link(link, target)
+    try:
+        _replace_link(link, target)
+    except OSError as exc:
+        return f"{link} could not be made ({exc.strerror}), so terminals do not find {name}; {target} works all the same."
     return None
 
 
@@ -357,6 +372,14 @@ def restart_services(home: Path) -> None:
 
 def run(mode: str, home: Path, source: Path | None = None, commit: str | None = None,
         session_source: str | None = None, self_root: Path | None = None) -> Result:
+    try:
+        return _run(mode, home, source, commit, session_source, self_root)
+    except OSError as exc:  # a full disk, a folder that cannot be written
+        return Result("failed", f"Building walter-worker failed: {exc}.")
+
+
+def _run(mode: str, home: Path, source: Path | None, commit: str | None,
+         session_source: str | None, self_root: Path | None) -> Result:
     if mode == "plugin":
         if session_source != "startup":
             return Result("unchanged")
