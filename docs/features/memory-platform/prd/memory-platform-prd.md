@@ -59,7 +59,7 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-X** | Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name. |
 | **PRD-Y** | `memory search` for a project that has no notes says so. |
 | **PRD-Z** | A session that a script ran, or that ran in a temporary folder, adds to the memory like any other. |
-| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times. |
+| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day. |
 | **PRD-AC** | The model is asked to describe a candidate skill in Simplified Chinese and, at the end of a session, to give it a short English name. |
 | **PRD-AD** | The model that finds notes by meaning is downloaded in the background. No session waits for it; until it is there, the steps that need it are put off, not lost. |
 | **PRD-AE** | Good notes are never replaced by an answer that cannot be read, and a long session is sent with its whole instruction; what is cut is the conversation. |
@@ -93,3 +93,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.9 | 2026-12-26 | PRD-V to PRD-AC added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.10 | 2026-12-26 | PRD-Z turned around by the owner; PRD-AD and PRD-AE added |
 | 0.11 | 2026-12-26 | PRD-AF to PRD-AI added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
+| 0.12 | 2026-12-27 | PRD-AB: a model that does not answer counts once a day |

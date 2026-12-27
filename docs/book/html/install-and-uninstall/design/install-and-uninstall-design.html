@@ -201,7 +201,7 @@
 <td>once, to <code>~/.coworker/models/</code>; no user data is sent</td>
 </tr>
 </tbody></table></div>
-<p><strong>When Haiku fails</strong> and <code>cloud_llm</code> is <code>off</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-F">ARD-F</a>): the job is written to <code>~/.coworker/llm-queue/</code> and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait. The same holds when no cloud model can stand in because the key of the named model is not set. Only jobs that can be redone later wait: memory extraction, the session summary and the handoff, one JSON file each (kind, payload, attempts, created). <code>ww llm-queue retry</code> does the retry; the session hooks run it in the background only when a job file exists, and it writes to <code>~/.coworker/logs/llm-queue.log</code>. The dashboard button and the <code>knowledge</code> commands say that the model is not available instead. A handoff that failed is also still picked up by the existing handoff sweep at session start, as before.</p>
+<p><strong>When Haiku fails</strong> and <code>cloud_llm</code> is <code>off</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-F">ARD-F</a>): the job is written to <code>~/.coworker/llm-queue/</code> and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. When the model itself does not answer, the run ends at that job, the job goes to the end of the line, and this counts as a failed attempt once a day at most (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AK">ARD-AK</a>). A job file that cannot be used is dropped with a line, and the next one runs. The dashboard shows how many jobs wait. The same holds when no cloud model can stand in because the key of the named model is not set. Only jobs that can be redone later wait: memory extraction, the session summary and the handoff, one JSON file each (kind, payload, attempts, created). <code>ww llm-queue retry</code> does the retry and says how many jobs still wait; the session hooks run it in the background only when a job file exists, and it writes to <code>~/.coworker/logs/llm-queue.log</code>. The dashboard button and the <code>knowledge</code> commands say that the model is not available instead. A handoff that failed is also still picked up by the existing handoff sweep at session start, as before.</p>
 <p><strong>Without the <code>claude</code> command</strong> (an opencode-only machine): Haiku is never available. When <code>cloud_llm</code> is <code>off</code> (or allows no model whose key is set), model features are switched off rather than queued, and the opencode script&#x27;s install message says so (review finding R14).</p>
 <a id="dsgn-e-tracker"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> Tracker</h4>
 <p>Where tracker items go is decided in this order (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a>):</p>
@@ -909,6 +909,11 @@
 <td>0.36</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: a comment after the <code>tracker:</code> line, and an empty one. <a class="id-ref" href="#DSGN-G">DSGN-G</a>: <code>remove</code> says when the services could not be stopped</td>
+</tr>
+<tr>
+<td>0.37</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a>: an outage does not empty the queue (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AK">ARD-AK</a>), and a damaged job file does not block it</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -95,9 +95,9 @@
 <td id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a></td>
 <td>a queued job whose Haiku call keeps failing</td>
-<td>it is retried at three later session events and then dropped with one log line</td>
+<td>it is retried on three days and then dropped with one log line; many runs on one day count once, ask the model for one job each, and drop nothing; a job that never gets an answer does not hold up the others; a job file that cannot be used is dropped and the next one runs</td>
 <td>pytest</td>
-<td>通过：pytest <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a>（2026-12-16）</td>
+<td>通过：pytest <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a>（2026-12-27）</td>
 </tr>
 <tr>
 <td id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></td>
@@ -431,6 +431,11 @@
 <td>0.15</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-J">TST-J</a>: odd <code>tracker:</code> lines; <a class="id-ref" href="#TST-U">TST-U</a>: <code>remove</code> without systemd</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-G">TST-G</a>: an outage, a job that never gets an answer, a damaged job file (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AK">ARD-AK</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
