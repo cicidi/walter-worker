@@ -359,9 +359,12 @@ class Card(Vertical, can_focus=True):
         ask, draft = self.s["ask"], self.kept.get("draft")
         for line in self.query(Line):
             if ask and line.mark == ask["mark"]:
-                hint = ("No, and tell Claude what to do instead" if ask["kind"] == "permission" else
-                        (f"{ask['suggestion']}  (→ takes it)" if ask.get("suggestion") else "Send a prompt") if ask["kind"] == "prompt" else "Type an answer")
-                line.placeholder = hint + (f"; ↑ takes: {draft['text']}" if draft and draft["mark"] != line.mark else "")
+                if ask["kind"] == "prompt" and ask.get("suggestion"):
+                    hint, how = f"{ask['suggestion']}  (→ or Tab takes it)", ""
+                else:
+                    hint = {"permission": "No, and tell Claude what to do instead", "prompt": "Send a prompt"}.get(ask["kind"], "Type an answer")
+                    how = "  (→ or Tab takes the dim rest)"
+                line.placeholder = hint + (f"; ↑ takes: {draft['text']}" if draft and draft["mark"] != line.mark else how)
 
     def interrupted(self) -> None:
         """Someone was typing in this card, and the line goes away."""

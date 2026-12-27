@@ -14,7 +14,7 @@ from coworker.tui.app import Detail
 from coworker.tui.blocks import SearchBar
 from coworker.tui.view import Line
 
-from test_tui import _asking, drive, drive_live, press, settle, type_in, until
+from test_tui import ASK, _asking, drive, drive_live, press, settle, type_in, until
 
 PROMPT = {"kind": "prompt", "question": "", "answers": [], "free": "", "mark": "p", "suggestion": None}
 
@@ -190,6 +190,23 @@ def test_left_leaves_a_search_and_an_opened_row(board):
         await pilot.press("home", "left")
         await until(pilot, lambda: not isinstance(app.screen, Detail))
     drive(steps, start="sessions")
+
+
+# ── What an empty line says ──────────────────────────────────────────────────
+
+@pytest.mark.parametrize("ask, says", [
+    ({}, "Type an answer  (→ or Tab takes the dim rest)"),
+    ({**PROMPT, "suggestion": None}, "Send a prompt  (→ or Tab takes the dim rest)"),
+    ({**PROMPT, "suggestion": "Run the tests"}, "Run the tests  (→ or Tab takes it)"),
+])
+def test_an_empty_line_says_how_a_hint_is_taken(board, monkeypatch, ask, says):
+    asks, _ = _asking(board, monkeypatch)
+    asks["one"] = {**ASK, **ask}
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: bool(app.screen.query(".ask Input")))
+        assert app.screen.query_one(".ask Input", Input).placeholder == says
+    drive_live(steps)
 
 
 # ── A line that is gone ──────────────────────────────────────────────────────
