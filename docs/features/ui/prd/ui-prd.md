@@ -31,12 +31,12 @@ walter-worker shows its user what happens in three places: the status bar under 
 |---|---|
 | **PRD-A** | The Claude status bar comes first: its requirements are met before new work on the dashboards ([claude-status-bar](../features/claude-status-bar/prd/claude-status-bar-prd.md)). |
 | **PRD-B** | A figure that more than one of the three shows is worked out in one place, and the others read it. |
-| **PRD-C** | All three use the colors the owner calls Benjamin Blue: deep blue `#102D46` as the ground, yellow `#F2C94C` for what is active, green `#5F8D4E`, orange `#D98A3A` and red `#B95547`. |
+| **PRD-C** | All three use the colors the owner calls Benjamin Blue: deep blue `#102D46` as the background, yellow `#F2C94C` for what is active, green `#5F8D4E`, orange `#D98A3A` and red `#B95547`. |
 | **PRD-D** | None of the three sends anything off the machine by itself. Only when the user asks for the summary of a session does the text of that session go to the model that [install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-D allows. |
 | **PRD-E** | The web dashboard and the terminal dashboard have one look: the same thing has the same color in both, and each color is defined in one place. A sample page in each shows every part in every state, drawn by the code that draws the pages. |
-| **PRD-F** | What the web page shows of a session, the terminal shows too. The project's name stands on a colored ground in both, so it is seen before the names of the sessions. |
+| **PRD-F** | What the web page shows of a session, the terminal shows too. The project's name stands on a colored background in both, so it is seen before the names of the sessions. |
 | **PRD-G** | The left column of both is a row of keys. The key of the open page looks pressed in, and it is plain to see when the column has the keyboard. |
-| **PRD-H** | In both, the signs of working and waiting blink, the state is marked by a small moving figure, and a card that changes its place glides there. Who does not want movement can turn it off. |
+| **PRD-H** | In both, the signs of working and waiting blink, the state is marked by a small moving figure, and a card that changes its place glides to the new one. Anyone who does not want movement can turn it off. |
 | **PRD-I** | Every card of a running session, in both and in every view, says things in the same order: the name of the terminal's tab (WezTerm or iTerm2), the project or the name of its worktree without the path, the session's name, what the user and Claude said last, and then what the Claude status bar shows. |
 | **PRD-J** | In the terminal the arrow keys lead from card to card in all four directions, and it is plain to see which card is chosen. |
 
@@ -48,7 +48,7 @@ walter-worker shows its user what happens in three places: the status bar under 
 
 ## Resources Needed
 
-- **Limits:** a terminal has cells and no pixels, so its effects are simpler than the web page's; it leaves out no data for that.
+- **Limits:** a terminal has cells and no pixels, so its effects are simpler than the web page's, but it leaves out no data because of that.
 - **Preferences:** the status bar first, then the web dashboard, then the terminal dashboard.
 - **Time:** not apply; the owner set no date.
 - **Resources:** the owner's Linux machine; a Mac, to test there.
@@ -64,3 +64,4 @@ walter-worker shows its user what happens in three places: the status bar under 
 | 0.3 | 2026-12-26 | PRD-D names the one exception, the summary that the user asks for |
 | 0.4 | 2026-12-26 | PRD-E to PRD-H: one look, the project, the keys, the movement (ARD-C) |
 | 0.5 | 2026-12-26 | PRD-I and PRD-J: the order on a card, the arrow keys (ARD-D) |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

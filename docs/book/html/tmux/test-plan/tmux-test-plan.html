@@ -109,7 +109,7 @@
 <td><a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-G">PRD-G</a></td>
 <td>On the owner&#x27;s machine the options in force before and after setup are compared, and none is lost; every session still runs</td>
 <td>By hand: <code>tmux show -g</code> before and after</td>
-<td>not run</td>
+<td>pass 2026-12-27; see the notes below</td>
 </tr>
 <tr>
 <td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
@@ -123,6 +123,7 @@
 <p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a> by hand on a Mac, <a class="id-ref" href="#TST-J">TST-J</a>, and <a class="id-ref" href="#TST-K">TST-K</a> at the next restart.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> pass before the work is called done. The result of <a class="id-ref" href="#TST-K">TST-K</a> is noted when it has been run.</p>
+<p><a class="id-ref" href="#TST-J">TST-J</a> on 2026-12-27, Linux, tmux 3.4: all 26 panes kept their processes. The options for windows and for the server are the same. Of the global options these changed, as <a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a> and <a class="id-ref" href="../design/tmux-design.html#DSGN-C">DSGN-C</a> want it: the plugins are loaded from <code>~/.coworker/tmux</code>, continuum no longer restores by itself, two hooks for the Claude sessions were added, and the folder in the status bar is worked out by tmux and not by a script. The next automatic save was made by the new plugin, and a second look with <code>ww setup --dry-run</code> found everything in place. The two lines of <code>ww lead inbox --tmux</code> stood in the owner&#x27;s file, so the count stood there twice; they were taken out by hand after a backup.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -200,6 +201,11 @@
 <td>0.4.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-B">TST-B</a>: the count and the key</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a> passed on the owner&#x27;s machine</td>
 </tr>
 </tbody></table></div>
       </div>
