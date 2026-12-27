@@ -38,7 +38,7 @@ def register_purge(main_group: click.Group) -> None:
     @main_group.command("purge")
     @click.option("--dry-run", is_flag=True, help="Only list what purge would delete.")
     def purge_cmd(dry_run: bool):
-        """Delete all walter-worker data on this machine: ~/.coworker/, the links to the program, the services and the blocks in CLAUDE.local.md files. Asks first."""
+        """Delete all walter-worker data on this machine: ~/.ww/ with the link to it, the links to the program, the services and the blocks in CLAUDE.local.md files. Asks first."""
         home = Path.home()
         try:
             blocking = purge.blockers(home)
@@ -68,7 +68,7 @@ def register_purge(main_group: click.Group) -> None:
         if not _confirmed():
             click.echo("Nothing was deleted.")
             sys.exit(1)
-        # Worked out before ~/.coworker goes: nothing below may import a module.
+        # Worked out before our folder goes: nothing below may import a module.
         notes = purge.closing_notes(home)
         problems = purge.execute(plan, home)
         out = ["", "Purged." if not problems else "Purged, except:"]

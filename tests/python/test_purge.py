@@ -198,7 +198,7 @@ def test_refuses_while_the_block_is_in_the_tmux_configuration(env):
     """TST-BF. setup --remove comes before statusline off: only then the status line from before is put back."""
     conf = env.home / ".tmux.conf"
     conf.write_text(tmux_block.BLOCK + "set -g mouse on\n")
-    (env.home / ".claude" / "settings.json").write_text(json.dumps({"statusLine": {"type": "command", "command": migrate.DRAW}}))
+    (env.home / ".claude" / "settings.json").write_text(json.dumps({"statusLine": {"type": "command", "command": migrate.draw_command()}}))
     assert purge.blockers(env.home) == ["ww setup --remove", "ww statusline off"]
     (env.home / ".claude" / "settings.json").unlink()
     before = snapshot(env.root)
