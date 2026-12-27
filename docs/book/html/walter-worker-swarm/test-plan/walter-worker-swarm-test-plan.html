@@ -366,6 +366,13 @@
 <td><a href="../../../../../tests/python/test_team_panes.py"><code>tests/python/test_team_panes.py</code></a>; the name: <code>test_lead_start.py::test_the_teammates_session_names_the_project_once</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
+<td>Two to seven panes share a window evenly, in rows, and in columns when it is upright. The rest share it again when a teammate ends or is closed, also when another comes in the same moment; a size set by hand stays meanwhile; the lead&#x27;s window gets no hook</td>
+<td><a href="../../../../../tests/python/test_team_panes.py"><code>tests/python/test_team_panes.py</code></a></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p>The result of <a class="id-ref" href="#TST-O">TST-O</a> was obtained with the panes in the lead&#x27;s window, before <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of <a class="id-ref" href="#TST-O">TST-O</a> on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).</p>
 <p>In these trials a lead that had asked two teammates at once to shut down often kept waiting for one of them to end although its pane was already gone. The moved panes are not the cause: with the panes left beside the lead, this happened in 5 of the 6 runs in which both panes closed. The skill therefore says to ask them one after the other and to treat a teammate whose pane is gone as ended; that advice itself was not tried.</p>
@@ -439,7 +446,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
-<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AS">TST-AS</a></td>
+<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AT">TST-AT</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a></td>
@@ -649,6 +656,11 @@
 <td>1.11.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AD">TST-AD</a>: a database that cannot be read</td>
+</tr>
+<tr>
+<td>1.13.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>: the even layout</td>
 </tr>
 </tbody></table></div>
       </div>
