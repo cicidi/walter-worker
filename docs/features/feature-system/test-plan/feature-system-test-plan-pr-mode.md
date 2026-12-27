@@ -23,12 +23,15 @@ Unless another file is named, the tests are in `tests/python/test_pr_mode.py`. T
 | TST-AR | PRD-AI | The GitHub tools of an MCP server that create or merge ask; those that read or review go on | `test_the_github_tools_ask` | pass 2026-12-26 |
 | TST-AS | PRD-AD, PRD-AF | The session wins over the repository and the repository over the default; `reset` drops a setting; the bare command switches to the other mode; a wrong word changes nothing | `test_the_session_wins_over_the_repo_and_the_repo_over_the_default`, `test_with_no_word_it_switches_to_the_other_mode`, `test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing` | pass 2026-12-26 |
 | TST-AT | PRD-AD, PRD-AE | A repository's setting holds in its worktrees and nowhere else; a call is judged by the repository it runs in; an unknown repository asks; one outside the catalog is left alone until it is set | `test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else`, `test_the_command_is_judged_by_the_repo_it_runs_in`, `test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set` | pass 2026-12-26 |
-| TST-AU | PRD-AG | A call that would switch the mode asks, also in `auto`; reading the files or writing about them goes on | `test_claude_cannot_switch_the_mode_without_the_user`, `test_reading_the_modes_or_writing_about_them_goes_on` | pass 2026-12-26 |
-| TST-AV | PRD-AC, PRD-AF | A prompt that only mentions the command is left alone. Through the real hooks: the command starts no turn, another prompt is recorded, and one reply is printed for a call | `test_other_prompts_are_not_touched`; `tests/hooks/on-user-prompt.bats` "/pr-mode is carried out and starts no turn", "a prompt that only mentions it is recorded as any other"; `tests/hooks/on-pre-tool.bats` "opening a pull request asks, and one reply is printed for a call" | pass 2026-12-26 |
-| TST-AW | PRD-AH, PRD-AJ | The status line shows the mode and what set it, for the default and a session; a broken repository settings file counts as no setting | `tests/python/test_draw_status.py` `test_it_shows_the_pr_mode_and_what_set_it`; `test_a_broken_file_counts_as_no_setting` | pass 2026-12-26 |
+| TST-AU | PRD-AC | A call that names or would change the mode is not stopped, in either mode (ARD-W) | `test_a_call_that_names_or_changes_the_mode_is_not_stopped` | pass 2026-12-27 |
+| TST-AV | PRD-AC, PRD-AF | A prompt that only mentions the command is left alone. Through the real hooks: the command starts no turn, another prompt is recorded, and one reply is printed for a call | `test_other_prompts_are_not_touched`; `tests/hooks/on-user-prompt.bats` "/pr-mode is carried out and starts no turn", "a prompt that only mentions it is recorded as any other"; `tests/hooks/on-pre-tool.bats` "in ask, opening a pull request asks, and one reply is printed for a call" | pass 2026-12-26 |
+| TST-AW | PRD-AH, PRD-AJ | The status line shows the mode and what set it, for the default and a session; a broken repository settings file asks until the repository is set again | `tests/python/test_draw_status.py` `test_it_shows_the_pr_mode_and_what_set_it`; `test_a_broken_file_asks_until_it_is_set_again` | pass 2026-12-26 |
 | TST-AX | PRD-AC, PRD-AF, PRD-AH | In a live Claude Code session the question appears in the default, auto and bypassPermissions modes, both shortcuts switch the mode, and the status line follows | by hand: put a harmless program named `gh` first in the `PATH`, start Claude Code in `tmux`, let it run `gh pr create` in each permission mode, then press the shortcuts and watch the status line | pass 2026-12-26 |
-| **TST-BF** | PRD-AC, PRD-AE, PRD-AG, PRD-AH, PRD-AI, PRD-AJ | Each form named in QUES-T, QUES-X and QUES-Y asks, and harmless commands beside them go on; a gate that fails asks; switches at the same moment are all kept; a file that is not text stops nothing; the edit gate's note is shown with the question; `ww statusline on` writes `refreshInterval` | `test_the_forms_that_went_through_unseen_ask`, `test_harmless_commands_beside_those_forms_go_on`, `test_the_text_of_a_quoted_variable_is_no_option`, `test_a_script_that_calls_itself_ends`, `test_a_call_is_judged_by_the_folder_it_runs_in`, `test_only_the_origin_is_the_repositorys_own`, `test_the_repo_named_in_gh_repo_counts`, `test_the_other_ways_to_switch_the_mode_ask`, `test_harmless_commands_beside_those_ways_go_on`, `test_running_the_hook_by_hand_asks_only_with_the_command_in_it`, `test_repos_set_at_the_same_moment_are_all_kept`, `test_a_session_file_that_is_no_text_counts_as_no_setting`, `test_the_note_of_the_edit_gate_is_kept_with_the_question`; `tests/hooks/on-pre-tool.bats` "each form of the call reaches the gate, and commands beside them print nothing", "a gate that cannot start or read its input asks; for other commands nothing is said", "the note of the edit gate is shown together with the question"; `tests/python/test_draw_status.py` `test_on_has_the_line_drawn_again_every_five_seconds` | pass 2026-12-26 |
+| **TST-BF** | PRD-AC, PRD-AE, PRD-AH, PRD-AI, PRD-AJ | Each form named in QUES-T and QUES-X asks, and harmless commands beside them go on; a gate that fails asks; switches at the same moment are all kept; a file that is not text stops nothing; the edit gate's note is shown with the question; `ww statusline on` writes `refreshInterval` | `test_the_forms_that_went_through_unseen_ask`, `test_harmless_commands_beside_those_forms_go_on`, `test_the_text_of_a_quoted_variable_is_no_option`, `test_a_script_that_calls_itself_ends`, `test_a_call_is_judged_by_the_folder_it_runs_in`, `test_only_the_origin_is_the_repositorys_own`, `test_the_repo_named_in_gh_repo_counts`, `test_repos_set_at_the_same_moment_are_all_kept`, `test_a_session_file_that_is_no_text_asks`, `test_the_note_of_the_edit_gate_is_kept_with_the_question`; `tests/hooks/on-pre-tool.bats` "each form of the call reaches the gate, and commands beside them print nothing", "a gate that cannot start or read its input asks; for other commands nothing is said", "the note of the edit gate is shown together with the question"; `tests/python/test_draw_status.py` `test_on_has_the_line_drawn_again_every_five_seconds` | pass 2026-12-26 |
 | **TST-BK** | PRD-AC, PRD-AE, PRD-AI | `$'…'` with a quote in it, `<<` in arithmetic, a variable in the path of `gh api`, `gh pr revert`, the merge queue, `tmux` and `noglob` hide no call. Another repository is seen behind `-r` and `-m` of `gh pr merge`. Harmless commands beside them go on | `test_more_forms_that_went_through_unseen_ask`, `test_harmless_commands_beside_these_go_on`, `test_another_repo_is_seen_behind_the_options_of_each_command` | pass 2026-12-26 |
+| **TST-BL** | PRD-AE, PRD-AJ | With nothing set, the mode is `auto` in a project of the catalog and a pull request goes on; where no repository can be told, and while a settings file cannot be read, it asks | `test_the_session_wins_over_the_repo_and_the_repo_over_the_default`, `test_where_no_repo_can_be_told_it_asks`, `test_a_session_file_that_is_no_text_asks`, `test_a_broken_file_asks_until_it_is_set_again`; `tests/hooks/on-pre-tool.bats` "with no mode set, opening a pull request goes on" | pass 2026-12-27 |
+
+The cases that judge a call run in a project set to `ask`; in `auto` a call that was missed would look like one that may go on.
 
 No test covers:
 
@@ -50,14 +53,13 @@ Every case must pass.
 
 | Requirement | Test cases |
 |---|---|
-| PRD-AC | TST-AO, TST-AV, TST-AX, TST-BF, TST-BK |
+| PRD-AC | TST-AO, TST-AU, TST-AV, TST-AX, TST-BF, TST-BK |
 | PRD-AD | TST-AS, TST-AT |
-| PRD-AE | TST-AT, TST-BF, TST-BK |
+| PRD-AE | TST-AT, TST-BF, TST-BK, TST-BL |
 | PRD-AF | TST-AS, TST-AV, TST-AX |
-| PRD-AG | TST-AU, TST-BF |
 | PRD-AH | TST-AW, TST-AX, TST-BF |
 | PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR, TST-BF, TST-BK |
-| PRD-AJ | TST-AW, TST-BF |
+| PRD-AJ | TST-AW, TST-BF, TST-BL |
 
 ## Change Log
 
@@ -68,3 +70,5 @@ Every case must pass.
 | 0.3 | 2026-12-26 | TST-BF names its tests and passes |
 | 0.4 | 2026-12-26 | TST-BK added |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-27 | TST-BL added; TST-AW and TST-BF name the tests of the new default (ARD-V) |
+| 0.6.0 | 2026-12-27 | TST-AU turned round and TST-BF without the ways to switch the mode (ARD-W) |

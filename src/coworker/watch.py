@@ -1,0 +1,130 @@
+"""`ww lead watch` — the issues of a GitHub repository that wait for a lead, one line each (walter-worker-swarm DSGN-P).
+
+A lead runs it under Claude Code's Monitor tool, which gives it each line as a
+message. What waits is read from the issues themselves, so nothing is missed or
+kept while no lead runs: an issue nobody claimed, or a person's comment after
+the lead's last one. The lead and the owner write with one GitHub account, so
+the lead signs its comments with a mark that GitHub does not show.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import time
+
+import click
+
+EVERY_S = 60
+MACHINE = re.compile(r"\s*(?:claimed-by|released|handed-off|done):|.*<!-- (?:session|ww-lead):", re.S)  # no person's words
+GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
+QUERY = """query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){
+issues(first:50,after:$endCursor,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){pageInfo{hasNextPage endCursor}
+nodes{number title url author{login} viewerDidAuthor labels(first:50){nodes{name}}
+comments(last:50){nodes{id body author{login} viewerDidAuthor}}}}}}"""
+
+
+def mark(name: str) -> str:
+    """What the lead `name` puts at the end of each comment it writes."""
+    return f"<!-- ww-lead:{name} -->"
+
+
+def issues(repo: str) -> list[dict]:
+    """The open issues of owner/name, the oldest first, with their last 50 comments. RuntimeError when GitHub does not give them."""
+    owner, name = repo.split("/")
+    try:
+        done = subprocess.run(["gh", "api", "graphql", "--paginate", "--slurp", "-f", f"owner={owner}", "-f", f"name={name}",
+                               "-f", f"query={QUERY}"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as why:
+        raise RuntimeError(str(why)) from why
+    if done.returncode:
+        raise RuntimeError(done.stderr.strip() or f"gh ended with {done.returncode}")
+    try:
+        return [issue for page in json.loads(done.stdout) for issue in page["data"]["repository"]["issues"]["nodes"]]
+    except (ValueError, KeyError, TypeError) as why:
+        raise RuntimeError(f"gh gave an answer that cannot be read: {why!r}") from why
+
+
+def _by(written: dict) -> str:
+    """Who wrote it, and whether that is the account `gh` is signed in with, which is the owner's."""
+    who = (written["author"] or {}).get("login", "a deleted account")
+    return f"{who} ({'owner' if written['viewerDidAuthor'] else 'NOT THE OWNER'})"
+
+
+def _pr_mode() -> str:
+    """The mode that /pr-mode set for this session or its repository, or its default."""
+    from .analytics.hooks import pr_mode
+
+    found = pr_mode.mode_at(os.environ.get("CLAUDE_CODE_SESSION_ID", ""), os.getcwd())
+    return found[0] if found else pr_mode.DEFAULT
+
+
+def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[str, str]:
+    """What waits for the lead `name` among issues that carry all `labels`: a key that changes with it, and its line."""
+    lines = {}
+    for issue in found:
+        has = {label["name"] for label in issue["labels"]["nodes"]}
+        if not has.issuperset(labels):
+            continue
+        comments = issue["comments"]["nodes"]
+        own = [n for n, c in enumerate(comments) if mark(name) in c["body"]]
+        after = [c for c in comments[own[-1] + 1:] if not MACHINE.match(c["body"])] if own else []
+        if after:
+            key, what = after[-1]["id"], f"answer on #{issue['number']} by {_by(after[-1])}"
+        elif "claimed" not in has and (not own or GIVEN_BACK.match(comments[own[-1]]["body"])):
+            key, what = f"new {issue['number']}", f"new #{issue['number']} by {_by(issue)}"
+        else:
+            continue
+        title = "".join(c if c.isprintable() else " " for c in issue["title"])[:200]
+        lines[key] = f"{what}: {title} {issue['url']}"
+    return lines
+
+
+def _repo(_ctx, _param, value: str) -> str:
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", value):
+        raise click.BadParameter("a repository is written owner/name")
+    return value
+
+
+@click.command("watch")
+@click.argument("repo", callback=_repo)
+@click.option("--label", "labels", multiple=True, help="Only issues with this label; given twice, with both")
+@click.option("--every", type=click.IntRange(min=30), default=EVERY_S, show_default=True, help="Seconds between two readings")
+@click.option("--once", is_flag=True, help="Read once, print what waits and end")
+def watch_cmd(repo, labels, every, once):
+    """Print a line for each issue of REPO (owner/name) that waits for this checkout's lead. Reads only.
+
+    An issue waits when nobody claimed it, or when a person commented after the lead's
+    last comment. It runs until it is stopped; what still waits is printed again at the next start.
+    The first line is the mode of /pr-mode, and so is one more when the mode changes.
+    """
+    from pathlib import Path
+
+    from . import lead
+
+    name = Path(lead._checkout(Path.cwd())).name
+    known, trouble, mode = set(), "", ""
+    while True:
+        if mode != (mode := _pr_mode()):
+            click.echo(f"PR mode: {mode}")
+        try:
+            now = waiting(issues(repo), name, labels)
+        except RuntimeError as why:
+            said = " ".join(str(why).split())[:300]
+            if once:
+                raise click.ClickException(said) from why
+            if said != trouble:  # said once, not at each reading
+                click.echo(f"cannot read {repo}, still trying: {said}")
+            trouble = said
+        else:
+            if trouble:
+                click.echo(f"{repo} can be read again")
+            trouble = ""
+            for key, line in now.items():
+                if key not in known:
+                    click.echo(line)
+            known = set(now)
+        if once:
+            return
+        time.sleep(every)

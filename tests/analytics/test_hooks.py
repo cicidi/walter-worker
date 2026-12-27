@@ -747,6 +747,7 @@ def _a_session(home: Path, kind: str) -> tuple[dict, dict]:
         "edited": _hook(home, "on-post-tool.sh", **call, tool_name="Edit", tool_input={}, tool_response="ok"),
         "skill off": _hook(home, "on-pre-tool.sh", **call, tool_name="Skill", tool_input={"skill": "switched-off"}),
         "skill order": _hook(home, "on-pre-tool.sh", **call, tool_name="Skill", tool_input={"skill": "implement"}),
+        "ask mode": _hook(home, "on-user-prompt.sh", **here, prompt="/pr-mode ask"),
         "ask": _hook(home, "on-pre-tool.sh", **call, tool_name="Bash", tool_input={"command": "gh pr create"}),
         "mode": _hook(home, "on-user-prompt.sh", **here, prompt="/pr-mode auto"),
         "repo's mode": _hook(home, "on-user-prompt.sh", **here, prompt="/pr-mode ask --repo"),

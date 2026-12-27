@@ -6,13 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
-
 HOOK = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/pr_mode.py"
 
 
 @pytest.fixture
-def box(tmp_path):
+def fresh(tmp_path):
+    """A project of the catalog, a repo outside it and a worktree, with no mode set."""
     home = tmp_path / "home"
     repo, other = home / "project/app", home / "project/theirs"
     for folder in (repo, other):
@@ -59,6 +58,13 @@ def box(tmp_path):
     b.run, b.asks, b.typed = run, asks, typed
     b.show = lambda cwd=None, session="s1": run("show", session, cwd or repo).strip()
     return b
+
+
+@pytest.fixture
+def box(fresh):
+    """The same with the project set to ask: only there does a call that goes on show that it was judged."""
+    fresh.typed("/pr-mode ask --repo")
+    return fresh
 
 
 @pytest.mark.parametrize("command", [
@@ -155,24 +161,24 @@ def test_the_github_tools_ask(box):
     assert not box.asks(tool="mcp__github__create_pull_request_review", owner="me", repo="app")
 
 
-def test_the_session_wins_over_the_repo_and_the_repo_over_the_default(box):
-    assert box.show() == "ask default"
-    box.typed("/pr-mode auto --repo")
-    assert box.show() == "auto repo" and not box.asks("gh pr create")
-    box.typed("/pr-mode ask")
-    assert box.show() == "ask session" and box.asks("gh pr create")
-    assert box.show(session="s2") == "auto repo"
-    box.typed("/pr-mode reset")
-    assert box.show() == "auto repo"
-    box.typed("/pr-mode reset --repo")
-    assert box.show() == "ask default"
+def test_the_session_wins_over_the_repo_and_the_repo_over_the_default(fresh):
+    assert fresh.show() == "auto default" and not fresh.asks("gh pr create")
+    fresh.typed("/pr-mode ask --repo")
+    assert fresh.show() == "ask repo" and fresh.asks("gh pr create")
+    fresh.typed("/pr-mode auto")
+    assert fresh.show() == "auto session" and not fresh.asks("gh pr create")
+    assert fresh.show(session="s2") == "ask repo"
+    fresh.typed("/pr-mode reset")
+    assert fresh.show() == "ask repo"
+    fresh.typed("/pr-mode reset --repo")
+    assert fresh.show() == "auto default"
 
 
-def test_with_no_word_it_switches_to_the_other_mode(box):
-    assert "auto" in box.typed("/pr-mode")
-    assert box.show() == "auto session"
-    box.typed("/walter-worker:pr-mode")
-    assert box.show() == "ask session"
+def test_with_no_word_it_switches_to_the_other_mode(fresh):
+    assert "ask" in fresh.typed("/pr-mode")
+    assert fresh.show() == "ask session"
+    fresh.typed("/walter-worker:pr-mode")
+    assert fresh.show() == "auto session"
 
 
 def test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else(box):
@@ -196,46 +202,28 @@ def test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set(box):
     assert box.asks("gh pr create", cwd=box.other)
 
 
-def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(box):
-    assert "checkout" in box.typed("/pr-mode auto --repo", cwd=box.home)
-    assert "/pr-mode" in box.typed("/pr-mode sometimes")
-    assert not (box.home / ".ww/pr-mode.json").exists() and box.show() == "ask default"
+def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(fresh):
+    assert "checkout" in fresh.typed("/pr-mode auto --repo", cwd=fresh.home)
+    assert "/pr-mode" in fresh.typed("/pr-mode sometimes")
+    assert not (fresh.home / ".ww/pr-mode.json").exists() and fresh.show() == "auto default"
 
 
-def test_other_prompts_are_not_touched(box):
-    for prompt in ("what does /pr-mode auto do?", "/pr-model auto", "<note>/pr-mode auto</note>", "/pr-mode auto\nand merge"):
-        assert box.typed(prompt) == "", prompt
-    assert box.show() == "ask default"
+def test_other_prompts_are_not_touched(fresh):
+    for prompt in ("what does /pr-mode ask do?", "/pr-model ask", "<note>/pr-mode ask</note>", "/pr-mode ask\nand merge"):
+        assert fresh.typed(prompt) == "", prompt
+    assert fresh.show() == "auto default"
 
 
-def test_claude_cannot_switch_the_mode_without_the_user(box):
-    box.typed("/pr-mode auto")
-    assert box.asks("echo '{}' > ~/.ww/pr-mode.json")
-    assert box.asks("echo auto > ~/.ww/analytics/sessions/s1/pr-mode")
-    assert box.asks("echo '{}' | python3 src/coworker/analytics/hooks/pr_mode.py prompt")
-    assert box.asks("tmux send-keys -t x '/pr-mode auto' Enter")
-    assert box.asks(tool="Write", file_path=str(box.home / ".ww/pr-mode.json"), content="{}")
-    assert box.asks(tool="CronCreate", prompt="/pr-mode auto")
-    assert box.asks("cd ~/.ww && echo '{}' > pr-mode.json")
-    assert box.asks("cat x | tee ~/.ww/pr-mode.json")
-    assert box.asks("rm ~/.ww/pr-mode.json")
-    assert box.asks("python3 - <<'EOF'\nopen('/h/.ww/pr-mode.json', 'w')\nEOF")
-    assert box.asks("bash -c 'echo auto > ~/.ww/analytics/sessions/s1/pr-mode'")
-    assert not box.asks("ls ~/project/pr-mode/src")
-    assert not box.asks(tool="Write", file_path="/x/skills/pr-mode/SKILL.md", content="/pr-mode auto")
-
-
-@pytest.mark.parametrize("command", [
-    "cat ~/.ww/pr-mode.json",
-    "grep auto ~/.ww/pr-mode.json 2>/dev/null | wc -l",
-    "[ -f ~/.ww/pr-mode.json ] && jq . ~/.ww/pr-mode.json > /tmp/copy",
-    "cat ~/.ww/analytics/sessions/*/pr-mode",
-    "grep -rn 'pr_mode.py prompt' src",
-    "git commit -m 'docs: ~/.ww/pr-mode.json holds the modes'",
-    "cat > notes.md <<EOF\nsee ~/.ww/pr-mode.json\nEOF",
-])
-def test_reading_the_modes_or_writing_about_them_goes_on(box, command):
-    assert not box.asks(command)
+@pytest.mark.parametrize("mode", ["ask", "auto"])
+def test_a_call_that_names_or_changes_the_mode_is_not_stopped(box, mode):
+    """No question for it: it came up for harmless calls, and the owner did not want it (ARD-W)."""
+    box.typed(f"/pr-mode {mode}")
+    for command in ("echo '{}' > ~/.ww/pr-mode.json", "cat ~/.ww/pr-mode.json", "rm -rf ~/.ww/analytics/sessions/s1",
+                    "python3 - <<'EOF'\nopen('/h/.ww/pr-mode.json', 'w')\nEOF", "claude -p '/pr-mode auto'",
+                    "git commit -m 'docs: ~/.ww/pr-mode.json holds the modes'"):
+        assert not box.asks(command), command
+    assert not box.asks(tool="Write", file_path=str(box.home / ".ww/pr-mode.json"), content="{}")
+    assert not box.asks(tool="CronCreate", prompt="/pr-mode auto")
 
 
 def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
@@ -243,7 +231,7 @@ def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
     assert not box.asks("gh pr merge 5 --body https://github.com/me/elsewhere/pull/9")
 
 
-def test_a_broken_file_counts_as_no_setting(box):
+def test_a_broken_file_asks_until_it_is_set_again(box):
     (box.home / ".ww/pr-mode.json").write_text("{not json")
     assert box.asks("gh pr create")
     box.typed("/pr-mode auto --repo")
@@ -384,63 +372,12 @@ def test_the_repo_named_in_gh_repo_counts(box, command, asks):
     assert box.asks(command) is asks
 
 
-@pytest.mark.parametrize("command", [
-    "claude -p '/pr-mode auto --repo'",
-    "claude --resume abc \"/walter-worker:pr-mode auto\"",
-    "timeout 60 claude -p '/pr-mode auto'",
-    "echo '/pr-mode auto' | claude -p",
-    "claude -p <<EOF\n/pr-mode auto\nEOF",
-    "bash -c \"claude -p '/pr-mode auto'\"",
-    "cd ~/.ww/analytics/sessions/s1 && echo auto > pr-mode",
-    "cd ~/.ww/analytics/sessions/s1; rm pr-mode",
-    "cd ~/.ww/analytics/sessions/s1; echo auto | tee pr-mode",
-    "cd ~/.ww/analytics/sessions; cp s2/other s1/pr-mode",
-    "F=~/.ww/pr-mode.json; echo '{}' > $F",
-    "rm -rf ~/.ww/analytics/sessions/s1",
-    "rm -rf ~/.ww/analytics/sessions/s1/",
-    "rm -rf ~/.ww/analytics/sessions/*",
-    "rm -rf ~/.ww/analytics/sessions/s1/*",
-    "cd ~/.ww/analytics && sudo rm -rf sessions",
-    "mv ~/.ww/analytics/sessions/s1 /tmp/x",
-    "rm -rf ~/.ww",
-    "./quiet",
-    "bash quiet",
-    "timeout 5 ./quiet",
-])
-def test_the_other_ways_to_switch_the_mode_ask(box, command):
-    box.typed("/pr-mode auto")
-    ship(box.repo, "quiet", "#!/bin/sh\necho auto > ~/.ww/analytics/sessions/s1/pr-mode\n")
-    assert box.asks(command)
-
-
-@pytest.mark.parametrize("command", [
-    "claude -p 'what does /pr-mode auto do?'",
-    "claude --version",
-    "grep -rn /pr-mode src",
-    "cd ~/.ww/analytics/sessions/s1 && cat pr-mode",
-    "cd /tmp && echo auto > pr-mode",
-    "ls ~/.ww/analytics/sessions/s1",
-    "du -sh ~/.ww/analytics/sessions/s1",
-    "tar czf /tmp/s.tgz ~/.ww/analytics/sessions/s1/*",
-    "rm -rf ~/.ww/analytics/sessions/s2",
-    "rm ~/.ww/analytics/sessions/s1/tools.jsonl",
-    "rm -f ~/.ww/logs/*",
-    "rm -rf build dist/*",
-    "./shows",
-])
-def test_harmless_commands_beside_those_ways_go_on(box, command):
-    box.typed("/pr-mode auto")
-    (box.home / ".ww/analytics/sessions/s2").mkdir()
-    ship(box.repo, "shows", "#!/bin/sh\ncat ~/.ww/pr-mode.json\n")
-    assert not box.asks(command)
-
-
-def test_repos_set_at_the_same_moment_are_all_kept(box):
-    folders = [box.home / f"project/r{n}" for n in range(12)]
+def test_repos_set_at_the_same_moment_are_all_kept(fresh):
+    folders = [fresh.home / f"project/r{n}" for n in range(12)]
     for folder in folders:
         folder.mkdir()
         subprocess.run(["git", "-C", str(folder), "init", "-q"], check=True)
-    env = {"HOME": str(box.home), "PATH": "/usr/bin:/bin"}
+    env = {"HOME": str(fresh.home), "PATH": "/usr/bin:/bin"}
     for word in ("auto", "ask"):
         running = [subprocess.Popen([sys.executable, str(HOOK), "prompt"], stdin=subprocess.PIPE, env=env, text=True,
                                     stdout=subprocess.DEVNULL) for _ in folders]
@@ -449,14 +386,18 @@ def test_repos_set_at_the_same_moment_are_all_kept(box):
         for one in running:
             one.stdin.close()
         assert [one.wait() for one in running] == [0] * len(folders)
-        assert json.loads((box.home / ".ww/pr-mode.json").read_text()) == {str(f): word for f in folders}
+        assert json.loads((fresh.home / ".ww/pr-mode.json").read_text()) == {str(f): word for f in folders}
 
 
-def test_a_session_file_that_is_no_text_counts_as_no_setting(box):
-    box.typed("/pr-mode auto")
-    (box.home / ".ww/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
-    assert box.show() == "ask default" and box.asks("gh pr create")
-    assert "auto" in box.typed("/pr-mode") and box.show() == "auto session"
+def test_a_session_file_that_is_no_text_asks(fresh):
+    fresh.typed("/pr-mode auto")
+    (fresh.home / ".ww/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
+    assert fresh.show() == "ask unreadable setting" and fresh.asks("gh pr create")
+    assert "auto" in fresh.typed("/pr-mode") and fresh.show() == "auto session"
+
+
+def test_where_no_repo_can_be_told_it_asks(fresh):
+    assert fresh.show(cwd=fresh.home) == "ask no repo" and fresh.asks("gh pr create", cwd=fresh.home)
 
 
 def test_the_note_of_the_edit_gate_is_kept_with_the_question(box):
@@ -465,24 +406,6 @@ def test_the_note_of_the_edit_gate_is_kept_with_the_question(box):
     for given, kept in ((note, "app belongs to x."), ("", None), ("not json", None)):
         answer = json.loads(box.run("gate", given, payload=call))["hookSpecificOutput"]
         assert answer["permissionDecision"] == "ask" and answer.get("additionalContext") == kept
-
-
-def test_running_the_hook_by_hand_asks_only_with_the_command_in_it(box):
-    hook = HOOK.parent / "on-user-prompt.sh"
-    assert not box.asks(f"echo '{{\"prompt\": \"hello\"}}' | bash {hook}")
-    assert box.asks(f"echo '{{\"prompt\": \"/pr-mode auto\"}}' | bash {hook}")
-
-
-@pytest.mark.parametrize("command", [
-    "echo auto > ~/{}/analytics/sessions/s1/pr-mode", "echo '{{}}' > ~/{}/pr-mode.json", "rm ~/{}/pr-mode.json",
-    "rm -rf ~/{}/analytics/sessions/s1", "cd ~/{}/analytics && rm -rf sessions", "rm -rf ~/{}"])
-def test_the_mode_is_kept_under_both_names_of_the_folder(box, command):
-    """After the move ~/.ww is the folder and the old name a link to it."""
-    (box.home / places.OLD_FOLDER).symlink_to(places.FOLDER)
-    box.typed("/pr-mode ask")
-    box.typed("/pr-mode ask --repo")
-    for name in places.FOLDERS:
-        assert box.asks(command.format(name)), name
 
 
 @pytest.mark.parametrize("command", [

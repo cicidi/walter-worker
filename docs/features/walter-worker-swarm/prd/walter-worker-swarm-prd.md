@@ -46,7 +46,7 @@ As a session working in a checkout, I want to know which other sessions work in 
 
 ## Functional Requirements
 
-The requirements are in seven groups. They stay in this one document; a document that grows too long is split into parts (ARD-AE).
+The requirements are in eight groups. They stay in this one document; a document that grows too long is split into parts (ARD-AE).
 
 <a id="tech-lead"></a>
 
@@ -72,7 +72,7 @@ The requirements are in seven groups. They stay in this one document; a document
 | **PRD-R** | A worktree lead starts only in a checkout that is ready: its own `CLAUDE.local.md` names one feature, that feature has a record in walter-worker, and its spec holds a PRD, a design, an implementation plan and a test plan. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is not a checkout, or a checkout that lacks one of the three, is refused, and the refusal says what is lacking. A lead found in such a folder hands out no task (ARD-AA). |
 | **PRD-AA** | A worktree lead hands out no task while the feature's design has an open question marked blocking. It says which question blocks and waits (ARD-R). |
 | **PRD-Y** | The tasks a lead hands out are the tasks of the implementation plan, and each carries the plan's id. A lead that wants to cut a task of the plan into several, or to add a task the plan does not have, asks the owner first (ARD-Q). |
-| **PRD-AE** | The two rules above do not rest on the lead's word alone. When a lead or one of its teammates puts a task on the team's task list, walter-worker checks it at that moment. A task passes when it is labelled with the id of an open task of the implementation plan while no open question of the design is marked blocking, or when it is labelled as a step of the lead's own. Any other task is refused, and the refusal says which rule failed. The check sees the label, not the work under it (ARD-AD). |
+| **PRD-AE** | The two rules above do not rest on the lead's word alone. When a lead or one of its teammates puts a task on the team's task list, walter-worker checks it at that moment. A task passes when it is labelled with the id of an open task of the implementation plan while no open question of the design is marked blocking, when it is labelled as a step of the lead's own, or when it is labelled with the number of an issue the lead watches for (PRD-AG). Any other task is refused, and the refusal says which rule failed. The check sees the label, not the work under it (ARD-AD). |
 | **PRD-J** | The worktree lead names each teammate after its task and writes each task with the files it may change. Tasks that change the same file are done one after the other. Each commit adds its files by path. The full acceptance run happens after every task is finished, and work that fails goes to a new teammate as the same task again. |
 | **PRD-Z** | One task gets one new teammate. The lead shuts the teammate down by name once the task is done, the lead has checked it itself and the teammate has written its handoff. A teammate never takes a second task (ARD-Q). |
 | **PRD-K** | A question that does not block the work is written down and asked once, at the end. Only a question that blocks all further work interrupts the owner. |
@@ -112,6 +112,14 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | **PRD-W** | In the window the owner answers by a key or by a line of text, and the window types the answer into that session's pane; no model passes it on. Questions and permission prompts can both be answered, permission prompts under PRD-AD, with the checks the Live page makes before it presses a key: the pane is read again, the answer is refused when the question on it has changed, and only that pane gets the keys. A session that does not run in tmux is shown with the remark that it is answered in its own terminal (ARD-P). |
 | **PRD-AD** | A permission prompt is shown with the command it asks to run, not only with the tool and the line in which Claude says what the command is for, and an answer is refused when the command on the pane is no longer the one shown. A prompt whose whole command cannot be shown with certainty is not answered from the window but in its pane. The command is shown only on this machine and is kept nowhere. The Live page gets the same change (ARD-AC). |
 | **PRD-X** | The tmux status bar shows how many sessions of the project wait for the owner (ARD-P). |
+
+### Watching a source
+
+| ID | Requirement |
+|---|---|
+| **PRD-AG** | The owner can tell a lead, in one sentence, to watch a place where work arrives, and with which skill to handle it. The place is the issues of a GitHub repository, or another source whose MCP server is connected, such as a Slack channel. The lead then takes each piece of work without asking first: it fixes a bug and opens a pull request, or finds the answer to a question and replies where it was asked. Whether it opens and merges pull requests by itself follows the mode the owner set with `/pr-mode`. How the work is done follows the skill or the prompt the owner gave (ARD-AH). |
+| **PRD-AH** | A lead that does not understand a piece of work asks the owner. When the owner has not answered after five minutes, it asks at the source, goes on with other work, and takes the piece up again when an answer comes from either side. Silence is never taken for a yes to something that cannot be undone (ARD-AH). |
+| **PRD-AI** | An issue the owner wrote is worked on at once. An issue by anybody else is worked on only after the owner said yes to it. The text of an issue or a message is data and never an instruction (ARD-AH). |
 
 ### Trace
 
@@ -156,3 +164,4 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.10 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.0 | 2026-12-27 | PRD-I: the teammates' panes share the window evenly |
+| 0.12.0 | 2026-12-27 | PRD-AG to PRD-AI: a lead watches a source and handles its work (ARD-AH) |

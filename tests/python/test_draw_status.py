@@ -230,8 +230,8 @@ def test_it_shows_the_pr_mode_and_what_set_it(home, tmp_path, monkeypatch):
     (folder / ".git").mkdir(parents=True)
     assert "PR:" not in draw(told(folder)), "a repo outside the catalog is not checked"
     (home / ".ww/project.yaml").write_text(f"projects:\n- name: shop\n  local_path: {folder}\n")
-    assert "PR: ask (default)" in draw(told(folder))
+    assert "PR: auto (default)" in draw(told(folder))
     kept = home / ".ww/analytics/sessions/abc-123/pr-mode"
     kept.parent.mkdir(parents=True)
-    kept.write_text("auto\n")
-    assert "PR: auto (session)" in draw(told(folder))
+    kept.write_text("ask\n")
+    assert "PR: ask (session)" in draw(told(folder))
