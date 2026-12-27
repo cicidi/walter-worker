@@ -3,7 +3,7 @@
 Meant for a timer (`ww service install`). The quick checks run every half
 hour. The test run, twice a day, exists only on a machine that names a source
 checkout in the setting check.tests_checkout: an installed package has no test
-suite of its own. Each writes a small result file under ~/.coworker/status/,
+suite of its own. Each writes a small result file under ~/.ww/status/,
 and the SessionStart hook reads those files, so a failure is seen at the start
 of the next session instead of in a log nobody opens.
 
@@ -36,10 +36,10 @@ from pathlib import Path
 
 import click
 
-from . import settings
+from . import places, settings
+from .migrate import OLD_HOOK_PATH as HOOKS_MARK
 from .migrate import claude_dir
 
-HOOKS_MARK = "/.coworker/analytics/hooks/"
 #: A finished reply is stored within seconds; one still missing after this long will not come.
 MAX_LAG_HOURS = 2
 TEST_TIMEOUT = 600
@@ -50,7 +50,7 @@ Result = tuple[bool, str] | None  # None: the check does not apply here
 
 
 def status_dir(home: Path) -> Path:
-    return home / ".coworker" / "status"
+    return places.folder() / "status"
 
 
 def _shown(path: Path, home: Path) -> str:
@@ -119,7 +119,7 @@ def plugin_hooks(home: Path) -> tuple[int, list[str]] | None:
 def check_hooks(home: Path) -> Result:
     """The plugin's hooks (installed_plugins.json) and the old install's hooks in settings.json."""
     settings = claude_dir(home) / "settings.json"
-    installed = (home / ".coworker" / "install-manifest.json").is_file()
+    installed = (places.folder() / "install-manifest.json").is_file()
     plugin = plugin_hooks(home)
     ours: list[str] = []
     missing: list[str] = []
@@ -177,7 +177,7 @@ def check_session_data(home: Path) -> Result:
     transcripts = list((claude_dir(home) / "projects").glob("*/*.jsonl"))
     if not transcripts:
         return None
-    db = settings.chosen_path("session.storage.path") or home / ".coworker" / "analytics" / "analytics.db"
+    db = settings.chosen_path("session.storage.path") or places.folder() / "analytics" / "analytics.db"
     if not db.is_file():
         return False, "analytics.db is missing"
     try:
@@ -280,12 +280,101 @@ def check_tmux(home: Path) -> Result:
     return True, f"tmux {version}, its plugins and the block are in place"
 
 
+# ── the names from before (walter-worker DSGN-L) ─────────────────────────────
+
+#: The folder, a variable, the program or the Python package under its older name.
+_OLD_NAME = re.compile(rf"{re.escape(places.OLD_FOLDER)}\b|\bCOWORKER_[A-Z]\w*|\bcoworker-(?:qdrant|dashboard)\b"
+                       r"|(?<![\w.-])coworker(?=\.[a-z]|\s|\"|'|<|$)")
+
+
+def _old_names(text: str) -> str:
+    """The older names in a text, without the text around them: that can hold a password."""
+    return ", ".join(dict.fromkeys(_OLD_NAME.findall(text)))
+
+
+def _in_lines(what: str, lines: list[str]) -> list[str]:
+    """One line for what holds these lines, or none."""
+    found = {number: names for number, line in enumerate(lines, 1)
+             if not line.lstrip().startswith(("#", ";")) and (names := _old_names(line))}
+    return [f"{what}, line {', '.join(map(str, found))}: {_old_names(' '.join(found.values()))}"] if found else []
+
+
+def _in_services(home: Path) -> list[str]:
+    """Units, their drop-ins and LaunchAgents. One that `ww service install` wrote counts when `ww migrate names` would change it."""
+    from . import migrate, service
+    units, agents = service.systemd_dir(home), service.launchd_dir(home)
+    own = {folder / name for folder in (units, agents) for name in
+           (service.SD_DASHBOARD, service.SD_CHECK, service.SD_TIMER, service.SD_TESTS, service.SD_TESTS_TIMER,
+            *(f"{label}.plist" for label in (service.LD_DASHBOARD, service.LD_CHECK, service.LD_TESTS)))}
+    found = []
+    for file in sorted([*units.glob("*.service"), *units.glob("*.timer"), *units.glob("*.d/*.conf"), *agents.glob("*.plist")]):
+        if not file.is_file():
+            continue
+        text = file.read_bytes()
+        if file not in own:
+            found += _in_lines(_shown(file, home), text.decode("utf-8", "replace").splitlines())
+        elif migrate.in_the_new_name(text) != text:
+            found.append(f"{_shown(file, home)}, which this renews: ww migrate names")
+    return found
+
+
+def _in_tmux(home: Path) -> list[str]:
+    """The user's own lines. The block and the shipped file are walter-worker's, and change with it."""
+    from . import tmux_block
+    found = []
+    for file in (home / ".tmux.conf", home / ".config" / "tmux" / "tmux.conf"):
+        if file.is_file():
+            text = tmux_block._BLOCK.sub(lambda block: "\n" * block[0].count("\n"), tmux_block._read(file))
+            found += _in_lines(_shown(file, home), text.splitlines())
+    return found
+
+
+def _in_memory_servers(home: Path) -> list[str]:
+    path = (claude_dir(home) if os.environ.get("CLAUDE_CONFIG_DIR") else home) / ".claude.json"
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # the check "claude state" says so
+        return []
+    projects = state.get("projects") if isinstance(state, dict) else None
+    held = [state, *(projects.values() if isinstance(projects, dict) else [])]
+    servers = [(name, entry) for one in held if isinstance(one, dict) and isinstance(one.get("mcpServers"), dict)
+               for name, entry in one["mcpServers"].items()]
+    return list(dict.fromkeys(f"{_shown(path, home)}, MCP server {name}: {found}" for name, entry in servers
+                              if (found := _old_names(json.dumps(entry)))))
+
+
+def check_old_names(home: Path) -> Result:
+    """What still uses a name from before, so the owner sees when the old names can go. It changes nothing.
+
+    Only two folders with data fail: one of them is not read.
+    """
+    from . import service
+    new, old = home / places.FOLDER, home / places.OLD_FOLDER
+    if places.folder() == new and old.is_dir() and new.is_dir() and not old.samefile(new):
+        return False, (f"{_shown(new, home)} is used, and {_shown(old, home)} is a second folder that is not read. "
+                       "To put them together: ww migrate names --folder")
+    said = [places.why_old() or f"the folder {_shown(old, home)}; ww migrate names --folder moves it to {_shown(new, home)}"
+            ] if places.folder() == old and old.exists() else []
+    qdrant = service.qdrant_units(home)
+    if len(qdrant) == 2:
+        said.append("the Qdrant service is there under both names, on one port and one store. Disable and delete "
+                    f"the older one: systemctl --user disable --now {qdrant[1].stem} && rm {qdrant[1]}")
+    elif qdrant and qdrant[0].stem == service.QDRANT_NAMES[1]:
+        said.append(f"{_shown(qdrant[0], home)} has the older name; setup/qdrant/README.md says how to replace it")
+    said += [f"the variable {name} is set" for name in places.old_variables()]
+    said += _in_services(home) + _in_tmux(home) + _in_lines("crontab", service.crontab()) + _in_memory_servers(home)
+    if not said:
+        return None
+    return True, "these are still in use, and a later version ends them:" + "".join(f"\n    {line}" for line in said)
+
+
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
     "session data": check_session_data,
     "claude state": check_claude_state,
     "tmux": check_tmux,
+    "old names": check_old_names,
 }
 
 
@@ -390,7 +479,7 @@ def run_tests(repo: Path) -> dict:
 
 
 def write_result(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -409,7 +498,7 @@ def register_check(main_group: click.Group) -> None:
     def check(tests: bool):
         """Check that this machine's walter-worker installation works.
 
-        Writes the result under ~/.coworker/status/ for the SessionStart hook.
+        Writes the result under ~/.ww/status/ for the SessionStart hook.
         Exit status 1 when a check failed.
         """
         home = Path.home()

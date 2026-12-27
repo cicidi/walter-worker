@@ -11,7 +11,7 @@ import pytest
 from click.testing import CliRunner
 from tmux_server import tmux_server
 
-from coworker import backup, setup_steps, tmux_block
+from coworker import backup, places, service, setup_steps, tmux_block
 from coworker import cli_check as cc
 from coworker.cli import main
 
@@ -20,6 +20,15 @@ def _write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
+
+
+@pytest.fixture(autouse=True)
+def _home(tmp_path, monkeypatch):
+    """No test reads the machine's crontab; places.py finds the folder by HOME."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(service, "crontab", lambda: [])
+    for name in places.old_variables():
+        monkeypatch.delenv(name)
 
 
 # ── dashboard ────────────────────────────────────────────────────────────────
@@ -116,7 +125,7 @@ def _db(home, stored_epoch, monkeypatch):
     con.execute("insert into messages values (?)", (ts,))
     con.commit()
     con.close()
-    monkeypatch.delenv("COWORKER_ANALYTICS_DB", raising=False)
+    monkeypatch.delenv("WW_ANALYTICS_DB", raising=False)
 
 
 def _transcript(home, replied, finished=True, entrypoint="cli", touched=None):
@@ -159,7 +168,7 @@ def test_session_data_fails_when_a_finished_reply_is_not_stored(tmp_path, monkey
 
 
 def test_session_data_fails_without_a_database(tmp_path, monkeypatch):
-    monkeypatch.delenv("COWORKER_ANALYTICS_DB", raising=False)
+    monkeypatch.delenv("WW_ANALYTICS_DB", raising=False)
     _transcript(tmp_path, time.time())
     assert cc.check_session_data(tmp_path)[0] is False
 
@@ -193,7 +202,8 @@ def test_claude_state_is_skipped_without_the_file(tmp_path):
 
 def _set_up(home, monkeypatch, plugins=None):
     """A machine where `ww setup` did its work; the server that runs is not asked unless a test says so."""
-    monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".coworker" / "backups")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setattr(backup, "BACKUP_ROOT", places.make_folder() / "backups")
     monkeypatch.setattr(setup_steps, "tmux_version", lambda: "3.4")
     monkeypatch.setattr(tmux_block, "server_runs", lambda: False)
     for name, commit in setup_steps.PLUGINS.items():
@@ -310,7 +320,7 @@ def test_check_writes_the_result_and_exits_1_on_a_failure(tmp_path, monkeypatch)
 
     assert result.exit_code == 1
     assert "FAILED claude state" in result.output
-    saved = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())
+    saved = json.loads((places.folder() / "status" / "harness-check.json").read_text())
     assert saved["ok"] is False
     assert [c["name"] for c in saved["checks"]] == ["claude state"]
     assert abs(saved["ts"] - time.time()) < 60
@@ -329,14 +339,14 @@ def test_check_exits_0_when_nothing_applies_or_all_pass(tmp_path, monkeypatch):
 def test_a_skipped_check_is_named_and_nothing_checked_is_no_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
     result = CliRunner().invoke(main, ["check"])
-    saved = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())
+    saved = json.loads((places.folder() / "status" / "harness-check.json").read_text())
     assert (result.exit_code, saved["ok"], saved["checks"]) == (0, None, [])
     assert saved["skipped"] == list(cc.QUICK)
-    assert "skipped: dashboard, hooks, session data, claude state, tmux" in result.output
+    assert "skipped: dashboard, hooks, session data, claude state, tmux, old names" in result.output
 
     _write(tmp_path / ".claude.json", json.dumps({"projects": {}}))
     CliRunner().invoke(main, ["check"])
-    saved = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())
+    saved = json.loads((places.folder() / "status" / "harness-check.json").read_text())
     assert saved["ok"] is True and "claude state" not in saved["skipped"]
 
 
@@ -358,7 +368,7 @@ def test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run(tmp_path
 
     assert result.exit_code == 1
     monkeypatch.setattr(cc.Path, "read_text", read)
-    checks = json.loads((tmp_path / ".coworker" / "status" / "harness-check.json").read_text())["checks"]
+    checks = json.loads((places.folder() / "status" / "harness-check.json").read_text())["checks"]
     assert [(c["name"], c["ok"]) for c in checks] == [("hooks", False), ("claude state", True)]
     assert checks[0]["detail"] == f"the check itself broke: PermissionError ({settings})"
 
@@ -451,7 +461,7 @@ def _installed_package(tmp_path, monkeypatch):
     site.mkdir(parents=True)
     monkeypatch.setattr(cc, "__file__", str(site / "cli_check.py"))
     monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "walter-worker.json"))
+    monkeypatch.setenv("WW_CONFIG", str(tmp_path / "walter-worker.json"))
 
 
 def test_an_installed_package_tests_the_checkout_the_setting_names(tmp_path, monkeypatch):
@@ -467,7 +477,7 @@ def test_an_installed_package_tests_the_checkout_the_setting_names(tmp_path, mon
 
     assert result.exit_code == 0, result.output
     assert seen == [checkout]
-    assert json.loads((tmp_path / ".coworker" / "status" / "harness-tests.json").read_text())["ok"] is True
+    assert json.loads((places.folder() / "status" / "harness-tests.json").read_text())["ok"] is True
 
 
 def test_an_installed_package_without_the_setting_says_how_to_name_a_checkout(tmp_path, monkeypatch):
@@ -477,7 +487,7 @@ def test_an_installed_package_without_the_setting_says_how_to_name_a_checkout(tm
 
     assert result.exit_code == 1
     assert "ww config set check.tests_checkout" in result.output
-    assert not (tmp_path / ".coworker" / "status" / "harness-tests.json").exists()
+    assert not (places.folder() / "status" / "harness-tests.json").exists()
 
 
 def test_a_named_folder_without_tests_is_no_checkout(tmp_path, monkeypatch):
@@ -506,3 +516,73 @@ def test_without_pytest_and_without_uv_the_test_run_is_a_failure_that_says_why(t
     result = cc.run_tests(tmp_path)
 
     assert result["ok"] is False and "uv is not on PATH" in result["detail"]
+
+
+# ── the names from before (walter-worker DSGN-L) ─────────────────────────────
+
+
+def test_a_machine_with_today_names_has_nothing_to_say(tmp_path):
+    assert cc.check_old_names(tmp_path) is None  # no folder yet
+    places.make_folder()
+    assert cc.check_old_names(tmp_path) is None
+
+
+def test_every_stored_use_of_an_old_name_is_listed_and_none_of_its_values(tmp_path, monkeypatch):
+    secret = "sk-very-secret"
+    (tmp_path / ".coworker").mkdir()
+    monkeypatch.setenv("COWORKER_SOMETHING", secret)
+    units = service.systemd_dir(tmp_path)
+    _write(units / "walter-worker-check.service", f"[Service]\nExecStart={tmp_path}/.coworker/bin/ww check\n")  # ours, as it should be
+    _write(units / "walter-worker-dashboard.service", f"[Service]\nExecStart={tmp_path}/.coworker/bin/coworker analytics\n")
+    _write(units / "walter-worker-dashboard.service.d/public.conf",
+           f"[Unit]\n# .coworker in a comment\nWants=coworker-qdrant.service\n[Service]\nEnvironment=COWORKER_DASHBOARD_PASSWORD={secret}\n"
+           "ExecStart=%h/.coworker/bin/coworker analytics dashboard\n")
+    _write(units / "coworker-qdrant.service", "[Service]\nWorkingDirectory=%h/.coworker/memory/qdrant-server\n")
+    _write(units / "other.service", "[Service]\nExecStart=/usr/bin/my-coworkers --all\n")
+    _write(tmp_path / ".tmux.conf", "set -g mouse on\n" + tmux_block.BLOCK + "bind a run '~/.coworker/bin/coworker lead inbox'\n")
+    monkeypatch.setattr(service, "crontab", lambda: ["# coworker", f"0 1 * * * COWORKER_KEY={secret} coworker memory curate"])
+    _write(tmp_path / ".claude.json", json.dumps({
+        "mcpServers": {"coworker-memory": {"command": "python", "args": ["-m", "coworker.memory.mcp_server"],
+                                           "env": {"COWORKER_QDRANT_URL": secret}}, "other": {"command": "x"}},
+        "projects": {"/p": {"mcpServers": {"m": {"command": "/h/.coworker/bin/python"}}}}}))
+
+    ok, detail = cc.check_old_names(tmp_path)
+
+    assert ok is True and secret not in detail
+    lines = [line.strip() for line in detail.splitlines()[1:]]
+    assert lines[0] == "the folder ~/.coworker; ww migrate names --folder moves it to ~/.ww"
+    assert "the variable COWORKER_SOMETHING is set" in lines
+    said = "\n".join(lines)
+    assert "walter-worker-check.service" not in said and "other" not in said
+    assert "walter-worker-dashboard.service, which this renews: ww migrate names" in said
+    assert "public.conf, line 3, 5, 6: coworker-qdrant, COWORKER_DASHBOARD_PASSWORD, .coworker, coworker" in said
+    assert "coworker-qdrant.service has the older name; setup/qdrant/README.md" in said
+    assert f"~/.tmux.conf, line {2 + tmux_block.BLOCK.count(chr(10))}: .coworker, coworker" in said
+    assert "crontab, line 2: COWORKER_KEY, coworker" in said
+    assert "~/.claude.json, MCP server coworker-memory: " in said and "MCP server m: .coworker" in said
+
+
+def test_the_qdrant_unit_under_both_names_is_named(tmp_path):
+    places.make_folder()
+    for name in service.QDRANT_NAMES:
+        _write(service.systemd_dir(tmp_path) / f"{name}.service", "[Service]\nExecStart=qdrant\n")
+    ok, detail = cc.check_old_names(tmp_path)
+    assert ok is True and "under both names" in detail
+    assert "systemctl --user disable --now coworker-qdrant && rm" in detail
+
+
+def test_two_folders_with_data_fail_the_check_and_the_fix_works(tmp_path):
+    places.make_folder()
+    (tmp_path / ".coworker").unlink()
+    _write(tmp_path / ".coworker/logs/a.log", "a")
+    ok, detail = cc.check_old_names(tmp_path)
+    assert ok is False and "~/.coworker is a second folder" in detail and "ww migrate names --folder" in detail
+    assert CliRunner().invoke(main, ["migrate", "names", "--folder"]).exit_code == 0
+    assert cc.check_old_names(tmp_path) is None and (tmp_path / ".ww/logs/a.log").read_text() == "a"
+
+
+def test_a_tilde_ww_that_is_not_ours_is_named(tmp_path):
+    (tmp_path / ".coworker").mkdir()
+    (tmp_path / ".ww").mkdir()
+    ok, detail = cc.check_old_names(tmp_path)
+    assert ok is True and places.why_old() and places.why_old() in detail

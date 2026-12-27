@@ -1,13 +1,15 @@
-# Qdrant server for coworker memory (mem0).
+# Qdrant server for walter-worker's memory (mem0).
 #
 # Embedded Qdrant locks ~/.coworker/memory/vector to one process; this server
 # lets the dashboard, Stop hook and memory MCP servers share one store.
-# Bound to loopback only. See setup/qdrant/README.md.
+# Bound to loopback only. See setup/qdrant/README.md: the unit coworker-qdrant from
+# before has to go first. The paths keep the folder's older name, which leads to
+# the folder on every machine.
 #
-#   install -Dm644 setup/qdrant/coworker-qdrant.service ~/.config/systemd/user/
-#   systemctl --user daemon-reload && systemctl --user enable --now coworker-qdrant
+#   install -Dm644 setup/qdrant/walter-worker-qdrant.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now walter-worker-qdrant
 [Unit]
-Description=Qdrant vector store for coworker memory (mem0)
+Description=Qdrant vector store for walter-worker's memory (mem0)
 After=network.target
 
 [Service]
