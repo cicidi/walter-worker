@@ -7,20 +7,6 @@ health: active
 
 # walter-worker Implementation Plan
 
-## Change Log
-
-| Date | Version | Description |
-|------|---------|-------------|
-| 2026-03-30 | v0.1 | Initial commit – unified walter-worker dev environment |
-| 2026-05-06 | v0.2 | Skill restructuring – coworker-{category} naming, public skills/ directory |
-| 2026-06-12 | v0.3 | Analytics listener + dashboard – MVP with 36 tests |
-| 2026-06-12 | v0.4 | Initiative migration – global to project-level storage |
-| 2026-06-23 | v0.5 | Major cleanup – skill consolidation, CLI commands, docs reorganization |
-| 2026-07-10 | v0.6 | CLAUDE.md optimization – three-layer architecture, 95→60 lines |
-| 2026-07-25 | v0.7 | Self-evolving agent – PRD, design docs, memory substrate, auto-worker |
-| 2026-07-25 | v0.8 | Dashboard expansion – 10+ views, 96% test coverage |
-| 2026-12-25 | v0.9 | Part 02 added: [developer tooling](walter-worker-impl-plan-02-dev-tooling.md), IMPL-A to IMPL-G |
-
 ## Introduction
 
 This implementation plan reconstructs the development order of the walter-worker project based on all recorded decisions (git commits and Claude Code actions). The project evolved from a monolithic dev environment into a modular context‑management system with analytics, memory, and autonomous‑agent capabilities. Each milestone describes the build order, dependencies, key deliverables, and the commits that mark the transition.
@@ -321,4 +307,19 @@ The dashboard gained new views (session monitor, file ops, skill usage, unified 
 - Milestone 3 (existing dashboard), Milestone 7 (test fixes)
 
 ### Key Commits
-- `554b4285` –
+- `554b4285` – session monitor, file ops, skill usage, and unified timeline
+
+## Change Log
+
+| Date | Version | Description |
+|------|---------|-------------|
+| 2026-03-30 | v0.1 | Initial commit – unified walter-worker dev environment |
+| 2026-05-06 | v0.2 | Skill restructuring – coworker-{category} naming, public skills/ directory |
+| 2026-06-12 | v0.3 | Analytics listener + dashboard – MVP with 36 tests |
+| 2026-06-12 | v0.4 | Initiative migration – global to project-level storage |
+| 2026-06-23 | v0.5 | Major cleanup – skill consolidation, CLI commands, docs reorganization |
+| 2026-07-10 | v0.6 | CLAUDE.md optimization – three-layer architecture, 95→60 lines |
+| 2026-07-25 | v0.7 | Self-evolving agent – PRD, design docs, memory substrate, auto-worker |
+| 2026-07-25 | v0.8 | Dashboard expansion – 10+ views, 96% test coverage |
+| 2026-12-25 | v0.9 | Part 02 added: [developer tooling](walter-worker-impl-plan-02-dev-tooling.md), IMPL-A to IMPL-G |
+| 2026-12-27 | v0.9.1 | The Change Log is at the end of the document; the last commit of Milestone 8 says what it did |

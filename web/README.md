@@ -42,6 +42,8 @@ that) and skips linked git worktrees, so each project appears once.
 
 The script does not build a project's pages. A project with specs but no pages
 is listed at the foot of `/specs/`.
+Pages are marked out of date when a spec was changed more than 5 seconds after
+them: git writes the two in any order, so a smaller gap means nothing.
 
 ## Where the server looks
 

@@ -17,6 +17,8 @@ import shlex
 import sqlite3
 from pathlib import Path
 
+from ..migrate import claude_dir
+
 
 def _slug(path: str) -> str:
     return re.sub(r"[^A-Za-z0-9]", "-", path)
@@ -25,7 +27,7 @@ def _slug(path: str) -> str:
 def _transcripts() -> dict[str, str]:
     """Session id → the name of the folder its transcript is in; the newest one when there are copies."""
     found: dict[str, tuple[float, str]] = {}
-    for path in (Path.home() / ".claude" / "projects").glob("*/*.jsonl"):
+    for path in (claude_dir(Path.home()) / "projects").glob("*/*.jsonl"):
         try:
             at = path.stat().st_mtime
         except OSError:  # removed since it was listed
@@ -52,7 +54,7 @@ def _folder(name: str, parent: str = "/") -> str | None:
 
 def _in_opencode() -> set[str]:
     """The ids of the sessions OpenCode still holds."""
-    path = Path.home() / ".local" / "share" / "opencode" / "opencode.db"
+    path = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "opencode" / "opencode.db"
     try:
         conn = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
         try:
@@ -72,6 +74,22 @@ def _opencode(sid: str, cwd: str, held: set[str]) -> dict:
     return {"command": command, "reason": "The folder it ran in no longer exists. The chat opens all the same."}
 
 
+def place(sid: str, cwd: str, where: dict[str, str] | None = None, folders: dict | None = None) -> tuple[str | None, str]:
+    """The folder to resume a session of Claude Code in, or None and the reason there is none.
+
+    `where` is what _transcripts gives, and `folders` keeps what was looked up, for a caller with many sessions.
+    """
+    name = (_transcripts() if where is None else where).get(sid)
+    if name is None:
+        return None, "Its transcript is no longer on this machine, so it cannot be resumed."
+    if _slug(cwd) == name and os.path.isdir(cwd):
+        return cwd, ""
+    folders = {} if folders is None else folders
+    if name not in folders:
+        folders[name] = _folder(name)
+    return folders[name], "" if folders[name] else "The folder it ran in no longer exists, so it cannot be resumed there."
+
+
 def commands(sessions: list[dict]) -> dict[str, dict]:
     """For each session of Claude Code and OpenCode its command, or the reason there is none.
 
@@ -84,18 +102,9 @@ def commands(sessions: list[dict]) -> dict[str, dict]:
             out[s["id"]] = _opencode(s["id"], s["cwd"] or "", held)
         if s["ide"] != "claude-code":
             continue
-        name, cwd = where.get(s["id"]), s["cwd"] or ""
-        if name is None:
-            out[s["id"]] = {"command": None, "reason": "Its transcript is no longer on this machine, so it cannot be resumed."}
-            continue
-        if _slug(cwd) == name and os.path.isdir(cwd):
-            folder = cwd
-        else:
-            if name not in folders:
-                folders[name] = _folder(name)
-            folder = folders[name]
+        folder, reason = place(s["id"], s["cwd"] or "", where, folders)
         if folder is None:
-            out[s["id"]] = {"command": None, "reason": "The folder it ran in no longer exists, so it cannot be resumed there."}
+            out[s["id"]] = {"command": None, "reason": reason}
         else:
             out[s["id"]] = {"command": f"cd {shlex.quote(folder)} && claude --resume {shlex.quote(s['id'])}", "reason": None}
     return out

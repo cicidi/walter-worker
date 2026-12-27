@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="walter-worker--test-plan-developer-tooling">walter-worker — Test Plan: developer tooling</h2>
-<p>This is a part of the <a href="walter-worker-test-plan.html">parent test plan</a>, which ends at <a class="id-ref" href="walter-worker-test-plan.html#TST-I">TST-I</a>. It tests the <a href="../prd/walter-worker-prd-dev-tooling.html">PRD part on developer tooling</a>. Test files without a folder are in <code>tests/python/</code>. &quot;Pass 2026-12-25&quot; means that the case was run that day on Linux at <code>07fe388</code>. The CI jobs were not looked at for this document, so <a class="id-ref" href="#TST-J">TST-J</a> is &quot;not run&quot;.</p>
+<p>This is a part of the <a href="walter-worker-test-plan.html">parent test plan</a>, which ends at <a class="id-ref" href="walter-worker-test-plan.html#TST-I">TST-I</a>. It tests the <a href="../prd/walter-worker-prd-dev-tooling.html">PRD part on developer tooling</a>. Test files without a folder are in <code>tests/python/</code>. &quot;Pass 2026-12-25&quot; means that the case was run that day on Linux at <code>07fe388</code>. The CI jobs were looked at on 2026-12-26, in the checks of pull request 205 (<a class="id-ref" href="#TST-J">TST-J</a>).</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -59,7 +59,7 @@
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a></td>
 <td>With only the <code>test</code> extra and no key, the suite has no failure</td>
-<td>CI job <code>test</code>. By hand: the whole suite but <code>test_llm.py</code>, with <code>-m &quot;not real&quot;</code>, no keys and a temporary home folder</td>
+<td>CI job <code>test</code>. By hand: the whole suite apart from <code>test_llm.py</code>, with <code>-m &quot;not real&quot;</code>, no keys and a temporary home folder</td>
 <td>pass 2026-12-26: by hand without <code>tests/browser</code>, without keys and started with an empty home folder: 3,023 passed, 33 skipped, none failed</td>
 </tr>
 <tr>
@@ -67,7 +67,7 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a></td>
 <td>A test that needs a key has the marker <code>real</code>, so that <code>-m &quot;not real&quot;</code> leaves it out</td>
 <td>by hand: read the tests that check for a key</td>
-<td>pass 2026-12-26: <code>TestExtractAndStore</code> and <code>TestReconcile</code> in <code>test_engine.py</code> and <code>TestSDKSubagent</code> got it; a test without it sees no key (<a class="id-ref" href="walter-worker-test-plan.html#TST-X">TST-X</a>)</td>
+<td>pass 2026-12-26: <code>TestExtractAndStore</code> and <code>TestReconcile</code> in <code>test_engine.py</code> and <code>TestSDKSubagent</code> got the marker; a test without it sees no key (<a class="id-ref" href="walter-worker-test-plan.html#TST-X">TST-X</a>)</td>
 </tr>
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
@@ -107,7 +107,7 @@
 <tr>
 <td><strong id="TST-S"><a id="tst-s"></a><a class="id-ref" href="#TST-S">TST-S</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a></td>
-<td>Every file in <code>scripts/</code> stands in <a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a> with its purpose and caller</td>
+<td>Every file in <code>scripts/</code> is listed in <a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a> with its purpose and caller</td>
 <td>by hand</td>
 <td>pass 2026-12-26, five files</td>
 </tr>
@@ -121,7 +121,7 @@
 <tr>
 <td><strong id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a></td>
-<td><code>seed_dashboard.py</code> refuses to empty the default database unless asked to</td>
+<td><code>seed_dashboard.py</code> refuses to empty the database in use, also when <code>COWORKER_ANALYTICS_DB</code> names it</td>
 <td><code>test_no_harm.py</code> <code>test_the_seed_script_refuses_the_database_in_use</code>, <code>test_the_seed_script_refuses_the_database_the_settings_file_names</code>, <code>test_the_seed_script_fills_a_database_named_for_it</code>, in a temporary home folder</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -205,6 +205,16 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-J">TST-J</a> passes</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.2</td>
+<td>2026-12-27</td>
+<td>The introduction says when <a class="id-ref" href="#TST-J">TST-J</a> was looked at; <a class="id-ref" href="#TST-U">TST-U</a>: the script always refuses the database in use (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

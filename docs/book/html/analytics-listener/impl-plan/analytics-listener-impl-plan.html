@@ -36,7 +36,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>A hook must not stop or noticeably slow a session; its writes ignore failure. Nothing leaves the machine. The database schema is created and migrated on every connection, so readers never handle a missing database.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is not done while any blocking open question is open: <a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a> (secret redaction), <a class="id-ref" href="../design/analytics-listener-design.html#QUES-I">QUES-I</a> (hook tool results never reach the database), <a class="id-ref" href="../design/analytics-listener-design.html#QUES-P">QUES-P</a> (<code>import</code> stores messages twice), and <a class="id-ref" href="../design/analytics-listener-design.html#QUES-K">QUES-K</a> (pruning hook data that was never imported). Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
+<p>The feature is not done while any blocking open question is open: <a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a> (secret redaction), <a class="id-ref" href="../design/analytics-listener-design.html#QUES-I">QUES-I</a> (hook tool results never reach the database), and <a class="id-ref" href="../design/analytics-listener-design.html#QUES-K">QUES-K</a> (pruning hook data that was never imported). Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, and <a class="id-ref" href="#IMPL-E">IMPL-E</a> depend on nothing and can proceed in parallel; <a class="id-ref" href="#IMPL-A">IMPL-A</a> goes first among the hook work, because every hook writes through it. <a class="id-ref" href="#IMPL-D">IMPL-D</a> comes next, because it depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>: it reads what the hooks wrote into the schema <a class="id-ref" href="#IMPL-C">IMPL-C</a> defines. <a class="id-ref" href="#IMPL-C">IMPL-C</a> does not use the hook files, so it does not wait for <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-B">IMPL-B</a> comes last: it depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>, and its stop hook runs the importer from <a class="id-ref" href="#IMPL-D">IMPL-D</a>. <a class="id-ref" href="#IMPL-F">IMPL-F</a> and <a class="id-ref" href="#IMPL-G">IMPL-G</a>, later fixes, depend on <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
 <a id="impl-a--session-files"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Session files</h3>
@@ -108,6 +108,11 @@
 <td>0.8</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-G">IMPL-G</a> added and done</td>
+</tr>
+<tr>
+<td>0.8.1</td>
+<td>2026-12-27</td>
+<td>Acceptance Criteria: <a class="id-ref" href="../design/analytics-listener-design.html#QUES-P">QUES-P</a> is closed and no longer blocks</td>
 </tr>
 </tbody></table></div>
       </div>

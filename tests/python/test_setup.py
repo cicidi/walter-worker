@@ -357,6 +357,16 @@ def test_without_the_program_the_bar_is_not_switched_on(machine):
     assert machine.settings == {}
 
 
+def test_a_bar_that_setup_could_not_switch_on_is_the_users_when_they_do(machine):
+    program = machine.home / ".ww" / "bin" / "ww"
+    program.chmod(0o644)
+    assert machine.run("--yes").exit_code == 1
+    program.chmod(0o755)
+    machine.settings = {"statusLine": {"type": "command", "command": migrate.draw_command()}}
+    machine.run("--remove", "--yes")
+    assert migrate.draws_status_line(machine.settings)
+
+
 def test_when_a_step_of_remove_fails_nothing_kept_is_lost(machine):
     conf = machine.home / ".tmux.conf"
     conf.write_text("set -g mouse on\nset -g base-index 1\n")

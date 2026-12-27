@@ -32,8 +32,8 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--test-plan-usage-and-graphs">Web Dashboard — Test Plan: usage and graphs</h2>
-<p>It holds the cases for the <a href="../prd/web-dashboard-prd-usage-graphs.html">PRD</a>, whose behavior is in the <a href="../design/web-dashboard-design-usage-graphs.html">design</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p>This test plan holds the cases for the <a href="../prd/web-dashboard-prd-usage-graphs.html">PRD</a>, whose behavior is in the <a href="../design/web-dashboard-design-usage-graphs.html">design</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. The <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a> says which part holds which.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -45,7 +45,7 @@
 <tr>
 <td><strong id="TST-CS"><a id="tst-cs"></a><a class="id-ref" href="#TST-CS">TST-CS</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a></td>
-<td>A typed skill and a loaded one are added, a command that is no skill is left out, and a resumed session&#x27;s copy counts once</td>
+<td>A typed skill and a loaded one are added, a command that is not a skill is left out, and a resumed session&#x27;s copy counts once</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -73,14 +73,14 @@
 <tr>
 <td><strong id="TST-DZ"><a id="tst-dz"></a><a class="id-ref" href="#TST-DZ">TST-DZ</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a></td>
-<td>The graph turns in space and does not take a drag for a click, counts its kinds, says of when the code is, lists what a point is linked to and the session it comes from, shows faded links on request, writes a name with a tag as text, and says when it is empty</td>
+<td>The graph turns in space and does not take a drag for a click, counts its kinds, says when the code is from, lists what a point is linked to and the session it comes from, shows faded links on request, writes a name with a tag as text, and says when it is empty</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to</code>, <code>test_an_empty_graph_says_so</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
 <td><strong id="TST-EB"><a id="tst-eb"></a><a class="id-ref" href="#TST-EB">TST-EB</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a></td>
-<td>A mention of the command is no lookup. The answer is kept on import, found or nothing is told apart, and a file opened after it is counted. A script&#x27;s lookups and idle time stay out. The tokens of a turn are the sum of its replies, and an OpenCode call is in the turn of its time. The page shows the questions without an answer, marks a project name that has no notes, and opens their session with what the graph holds. A prompt shows how long it was worked on</td>
+<td>A mention of the command is not a lookup. The answer is kept on import, an answer that found something is told apart from one that found nothing, and a file opened after it is counted. A script&#x27;s lookups and idle time stay out. The tokens of a turn are the sum of its replies, and an OpenCode call is in the turn of its time. The page shows the questions without an answer, marks a project name that has no notes, and opens their session with what the graph holds. A prompt shows how long it was worked on</td>
 <td><a href="../../../../../../../tests/python/test_lookups.py"><code>tests/python/test_lookups.py</code></a>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_answer_of_a_lookup_in_memory_is_kept</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_what_followed_a_lookup</code>, <code>test_a_prompt_says_how_long_it_was_worked_on</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_shows_its_stages_and_finds_a_lesson</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -101,7 +101,7 @@
 <tr>
 <td><strong id="TST-FS"><a id="tst-fs"></a><a class="id-ref" href="#TST-FS">TST-FS</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DW">PRD-DW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a></td>
-<td>A dependency stated from both sides of the catalog is one edge, a project is not upstream of itself, and a name the catalog does not hold is marked; a catalog that cannot be read says so. The skill-order file gives its edges as YAML and as JSON, with and without the <code>rules</code> key, and names are compared without <code>/</code> and without the plugin; no file set, a file that is missing and a file that cannot be parsed each say so and give no edge, also a file that makes the parser fail in an unusual way; the edges are those the skill gate uses; both routes answer</td>
+<td>A dependency stated from both sides of the catalog is one edge, a project is not upstream of itself, and a name the catalog does not hold is marked; a catalog that cannot be read says so. The skill-order file gives its edges as YAML and as JSON, with and without the <code>rules</code> key, and names are compared without <code>/</code> and without the plugin; no file set, a file that is missing and a file that cannot be parsed each say so and give no edge, and so does a file that makes the parser fail in an unusual way; the edges are those the skill gate uses; both routes answer</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_graphs.py"><code>tests/python/test_dashboard_graphs.py</code></a>, all tests</td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -115,7 +115,7 @@
 <tr>
 <td><strong id="TST-FU"><a id="tst-fu"></a><a class="id-ref" href="#TST-FU">TST-FU</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DW">PRD-DW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a></td>
-<td>In a real browser: with nothing recorded each page says what is missing and draws nothing. With a catalog and a skill-order file each graph is drawn with what comes first on the left, the figure or the note under each name, and one arrow for each edge; a project with no arrow is named under the drawing; skills that need each other in a circle are drawn from the left with a visible arrow back, and named; a file that cannot be parsed is said. An arrow that passes a column does not run through the box of a project it does not belong to, nor does one to the next column. A route that fails leaves the rest of its page</td>
+<td>In a real browser: with nothing recorded each page says what is missing and draws nothing. With a catalog and a skill-order file each graph is drawn with what comes first on the left, the figure or the note under each name, and one arrow for each edge; a project with no arrow is named under the drawing; skills that need each other in a circle are drawn from the left with a visible arrow back, and named; a file that cannot be parsed is reported. An arrow that passes a column does not run through the box of a project it does not belong to, nor does an arrow to the next column. A route that fails leaves the rest of its page in place</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_skill_order_file_is_drawn_first_skill_on_the_left</code>, <code>test_the_projects_are_drawn_upstream_on_the_left</code>, <code>test_an_arrow_that_passes_a_column_runs_between_the_rows</code>, <code>test_an_arrow_to_the_next_column_does_not_cross_a_wider_box</code>, <code>test_a_part_that_fails_does_not_take_its_page_down</code>, <code>test_a_catalog_that_cannot_be_read_is_not_called_empty</code>, and <code>test_skills_come_first_then_mcp_then_tools</code> for the order of the sections</td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -129,8 +129,8 @@
 </tbody></table></div>
 <p><strong><a class="id-ref" href="#TST-FV">TST-FV</a>, the steps and what was found on 2026-12-25.</strong> The functions behind the three routes were called on the owner&#x27;s machine against <code>~/.coworker/analytics/analytics.db</code>, <code>~/.coworker/project.yaml</code> and the owner&#x27;s settings. The dashboard on that machine has a password, which was not used; the page itself was looked at in a real browser with the test data of <a class="id-ref" href="#TST-FT">TST-FT</a> and <a class="id-ref" href="#TST-FU">TST-FU</a>.</p>
 <ul>
-<li>With what a script ran counted too, the tool calls of today were 5,917 and of all time 93,282. A direct count in the table <code>tool_calls</code> gave the same two numbers.</li>
-<li>With what a script ran left out, as the pages show it, &quot;all time&quot; gave 4,621 prompts and 92,333 tool calls, the totals of the Overview; and 457 skill uses and 2,282 MCP calls, the sums of the page Tools and skills.</li>
+<li>When what a script ran is counted too, the tool calls were 5,917 for today and 93,282 for all time. A direct count in the table <code>tool_calls</code> gave the same two numbers.</li>
+<li>When what a script ran is left out, as the pages show it, &quot;all time&quot; gave 4,621 prompts and 92,333 tool calls, the totals of the Overview. It also gave 457 skill uses and 2,282 MCP calls, the sums of the page Tools and skills.</li>
 <li>Today and 7 days gave the same figures. The database holds no tool call between 2026-12-18 and 2026-12-24, so this is what the data says.</li>
 <li>The answer took 0.35 seconds.</li>
 <li>The catalog held 14 projects and no upstream or downstream line, and no skill-order file was set, so both pages show their sentence and no drawing.</li>
@@ -244,6 +244,11 @@
 <td>0.6</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a>: <a class="id-ref" href="web-dashboard-test-plan.html#TST-HF">TST-HF</a></td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

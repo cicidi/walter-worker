@@ -15,6 +15,9 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AM | 2026-12-27 | Each repository the-super-lab imports skills from is a plugin of its own; they share the folder `import-skills/`, and each names its own skill folders. |
+| ARD-AL | 2026-12-27 | A health check passes only on what it names: Claude Code's own replies, the dashboard itself without a proxy, and hooks that Claude Code really runs. |
+| ARD-AK | 2026-12-27 | When the model itself does not answer, the retry run ends there, and the job is charged with a failed attempt once a day at most; the limit stays three. |
 | ARD-AJ | 2026-12-26 | Installing the plugin and preparing the terminal are two steps. The second is one command that the user runs, `coworker setup`; the plugin only says that it is needed. |
 | ARD-AI | 2026-12-26 | tmux 3.2 or later is a prerequisite, like `uv`. Without it walter-worker still records sessions and shows the dashboards, and tells the user. |
 | ARD-AH | 2026-12-25 | A scheduled check counts as stopped only when the machine was awake for longer than the check may be late since the last result; time off or asleep does not count. |
@@ -54,6 +57,29 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 ## Evidence Appendix
 
+### ARD-AM
+
+The owner asked on 2026-12-27 to import `blader/humanizer` and `op7418/Humanizer-zh`, and that an imported skill shows where it comes from (tracker `cicidi/agent-job-tracker#181`). With one plugin for the whole folder both would be called `mattpocock-skills:`, a wrong source. The names follow the-super-lab's skill-factory DSGN-BE.
+Tried the same day with the real `claude plugin` commands in a throwaway home: the three plugins hold four, one and one skill, and none is in two. Rejected: a folder for each source repository (the skills would move for nothing), and one common name such as `imported` (it names no source).
+
+**Depends on:** ARD-W
+
+### ARD-AL
+
+Runs of `ww check` in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code's replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in `http_proxy` answered with its error page. The plugin was turned off, or `disableAllHooks` was set, so no hook ran. The PRD's first goal is that a check passes only when it looked.
+
+A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner confirmed on 2026-12-27 that the check fails for a plugin turned off.
+
+**Depends on:** ARD-AG, ARD-AC
+
+### ARD-AK
+
+ARD-F set the limit at three because "three session events usually fall within a day". They do not on this machine: between 2026-12-13 and 2026-12-27, any three starts or ends of a session in a row took 0.4 minutes in the median, and less than an hour in 94% of the cases (680 events in `~/.coworker/analytics/analytics.db`). An outage or a used-up limit therefore emptied the queue within minutes, which is the silent loss the queue was made against. The agent of the test loop chose this rule on 2026-12-27; the owner has not confirmed it. The limit of three stands, and the queue still cannot grow without bound: a job that gets no answer goes on its third such day.
+
+A run ends at the first job that gets no answer, because the next one would ask the same model, and each may wait minutes before the session that just ended is imported. The job tried last goes to the end of the line, so one that is too long for the model holds up nobody. Rejected: dropping by age alone (it gives up the owner's limit), and a waiting time between runs (a model that is back would not be asked at the next session).
+
+**Depends on:** ARD-F
+
 ### ARD-AJ
 
 The owner asked on 2026-12-26 that installing also brings tmux and its plugins, and that everything works. Answered for the owner how. A Claude Code plugin runs only hooks: they have no terminal to ask on, and on Linux a system package needs the password of the administrator. Rejected: installing from the session-start hook, and a separate shell script, which would have to be fetched and kept up to date by itself.
@@ -91,6 +117,8 @@ Tested the same day with the real `claude plugin` commands in a throwaway home: 
 Rooted at `import-skills/` it holds exactly the four imported skills. the-super-lab's skills call wayfinder and implement, so the plugin is a dependency of `walter-worker`, and `--prune` removes it too.
 Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name `the-super-lab-import`.
 Known risk: `mattpocock/skills` publishes a plugin of its own that is also named `mattpocock-skills` (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.
+
+Later change: [ARD-AM](#ard-am): the folder now holds skills of three repositories, so this plugin names its four skills instead of taking the whole folder.
 
 ### ARD-V
 
@@ -162,6 +190,8 @@ A GitHub issue tracker has no folders, so the owner chose a label per machine, a
 
 The owner chose queue-and-retry over skipping, which silently loses memory when the network is unreliable, and over reporting the error, which interrupts the user and is not seen at session end. The owner set the limit at three; three session events usually fall within a day, so a job that still fails is unlikely to succeed later and the queue cannot grow without bound.
 
+Later change: [ARD-AK](#ard-ak): a model that does not answer counts once a day.
+
 ### ARD-E
 
 At `44112ad` memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly ([outbound research](../raw/research/outbound-data-paths.md)). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in `~/.coworker/coworker.yaml` (design DSGN-C). Rejected: a setting edited only in `coworker.yaml` and two independent switches. This changes the model chain the memory platform records in memory-platform ARD-B (design QUES-B).
@@ -226,6 +256,10 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.1 | 2026-12-27 | ARD-AL confirmed by the owner |
+| 0.13.0 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |
+| 0.12 | 2026-12-27 | ARD-AL added: a check passes only on what it names |
+| 0.11 | 2026-12-27 | ARD-AK added: an outage counts once a day |
 | 0.10 | 2026-12-26 | ARD-AI and ARD-AJ added (tmux is required; `coworker setup`) |
 | 0.9 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.8 | 2026-12-25 | ARD-Z to ARD-AH added (the health check, from the draft in walter-worker PR #141) |

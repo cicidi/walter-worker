@@ -483,3 +483,59 @@ def test_the_mode_is_kept_under_both_names_of_the_folder(box, command):
     box.typed("/pr-mode ask --repo")
     for name in places.FOLDERS:
         assert box.asks(command.format(name)), name
+
+
+@pytest.mark.parametrize("command", [
+    r"git commit -m $'don\'t stop' && gh pr create --fill",
+    r"printf $'it\'s'; gh pr merge 5",
+    r"bash -c $'cd /tmp\ngh pr merge 5'",
+    "(( n = 1 << 4 ))\ngh pr merge 5",
+    "for ((i = 1 << 2; i > 0; i--)); do\ngh pr merge $i\ndone",
+    "gh api -X PUT repos/$REPO/pulls/5/merge",
+    "gh api -X POST \"repos/${REPO}/pulls\" -f title=x",
+    "R=$(gh repo view --json nameWithOwner -q .nameWithOwner)\ngh api -X PUT \"repos/$R/pulls/5/merge\"",
+    "for r in me/app; do gh api -X PUT repos/$r/pulls/5/merge; done",
+    "gh pr revert 5",
+    "gh api graphql -f query='mutation { revertPullRequest(input: {}) { clientMutationId } }'",
+    "gh api graphql -f query='mutation { enqueuePullRequest(input: {}) { clientMutationId } }'",
+    "noglob gh pr merge 5",
+    "builtin command gh pr merge 5",
+    "tmux new-window 'gh pr merge 5'",
+    "tmux send-keys -t app 'gh pr merge 5' Enter",
+])
+def test_more_forms_that_went_through_unseen_ask(box, command):
+    assert box.asks(command)
+
+
+@pytest.mark.parametrize("command", [
+    r"git commit -m $'don\'t run gh pr merge 5; gh pr create'",
+    "echo $((1 << 4))\ngh pr view 5",
+    "gh api repos/$REPO/pulls",
+    "gh api -X POST repos/$REPO/pulls/5/comments -f body=x",
+    "gh api graphql -f query='query { repository { mergeQueue { url } } }'",
+    "tmux new-window 'gh pr view 5'",
+    "tmux ls",
+])
+def test_harmless_commands_beside_these_go_on(box, command):
+    assert not box.asks(command)
+
+
+@pytest.mark.parametrize("command, asks", [
+    ("gh pr merge -r https://github.com/them/app/pull/5", True),
+    ("gh pr merge -m https://github.com/them/app/pull/5", True),
+    ("gh pr merge -rd https://github.com/them/app/pull/5", True),
+    ("gh pr merge 5 -r -R them/app", True),
+    ("gh pr merge 5 -m -R them/app", True),
+    ("gh pr merge -r https://github.com/me/app/pull/5", False),
+    ("gh pr merge 5 -m -R me/app", False),
+    ("gh pr merge 5 -t https://github.com/them/app/pull/6", False),
+    ("gh pr create --fill -r bob -m v1", False),
+    ("gh api -X PUT repos/$R/pulls/5/merge", True),
+    ("gh api -X PUT repos/them/$R/pulls/5/merge", True),
+    ("gh api -X PUT repos/{owner}/{repo}/pulls/5/merge", False),
+    ("R=me/app; gh api -X PUT repos/$R/pulls/5/merge", False),
+])
+def test_another_repo_is_seen_behind_the_options_of_each_command(box, command, asks):
+    """-r and -m take a value in `gh pr create` and none in `gh pr merge`. A repo that cannot be told is another one."""
+    box.typed("/pr-mode auto --repo")
+    assert box.asks(command) is asks

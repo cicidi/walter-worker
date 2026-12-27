@@ -14,11 +14,11 @@ import termaid
 from rich.cells import cell_len
 from rich.text import Text
 
-from .. import settings
+from .. import look, settings
 from ..dashboard import link_specs, live, local_files
-from . import fmt
-from .blocks import (Act, Acts, Bars, Chart, Col, Columns, DocRoot, Docs, Drawing, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Raw,
-                     Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, circles, dim, flow, meter, pill, rich, spark, strong)
+from . import fmt, motion
+from .blocks import (Act, Acts, INK2, Bars, Chart, Col, Columns, DocRoot, Docs, Drawing, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Own, Raw,
+                     Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, chip, circles, dim, flow, meter, pill, rich, spark, strong)
 from .source import Refused, Source, clean
 
 AGENT = {"claude-code": "accent", "opencode": "blue"}
@@ -104,7 +104,7 @@ def session(src: Source, row: dict) -> list:
 
 
 def _name_and_prompt(r: dict) -> Text:
-    return rich((r["name"] + "  ", "bold") if r.get("name") else None, (_one_line(r.get("first_prompt")) or "–", "#a9bdd0"))
+    return rich((r["name"] + "  ", "bold") if r.get("name") else None, (_one_line(r.get("first_prompt")) or "–", INK2))
 
 
 WHAT = Col("first_prompt", "Name and opening prompt", _name_and_prompt, grow=1)
@@ -112,7 +112,7 @@ WHAT = Col("first_prompt", "Name and opening prompt", _name_and_prompt, grow=1)
 
 WHAT_IT_DID = Col("first_prompt", "Name, what it did, opening prompt", lambda r: rich(
     (r["name"] + "  ", "bold") if r.get("name") else None, _one_line(r["outcome"]) + "  " if r.get("outcome") else None,
-    (_one_line(r.get("first_prompt")) or "–", "#a9bdd0")), grow=1)
+    (_one_line(r.get("first_prompt")) or "–", INK2)), grow=1)
 
 
 def _session_cols(*extra: Col, model: bool = True) -> list[Col]:
@@ -229,11 +229,18 @@ SORTS = [("recent", "Newest"), ("longest", "Longest"), ("tools", "Most tool call
 def _state_col() -> tuple[Col, dict]:
     """The state of the sessions that run now, and the record it is read from, which the table keeps up to date."""
     open_ = _or_nothing(live_states) or {}
-    return Col("state", "State", lambda r: pill(*STATE_PILL.get(open_.get(r["id"]), ("–", None))), sort=lambda r: open_.get(r["id"])), open_
+    return Col("state", "State", lambda r: state_label(open_.get(r["id"])), sort=lambda r: open_.get(r["id"])), open_
 
 
-STATE_PILL = {"working": ("● working", "blue"), "waiting": ("▲ waiting", "yellow"), "idle": ("○ idle", "muted"),
-              "ready": ("✔ ready", "green"), "unknown": ("? unknown", "muted"), "ended": ("closed", "muted")}
+STATE = {"working": "● working", "waiting": "▲ waiting", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
+
+
+def state_label(state: str | None, dark: str | None = None) -> Text:
+    """`dark`: the color of the sign while it blinks."""
+    label = chip(STATE[state], look.STATE[state]) if state in STATE else pill("–")
+    if dark:
+        label.stylize(dark, 1, 2)
+    return label
 
 
 def live_states() -> dict[str, str]:
@@ -256,7 +263,8 @@ def sessions(src: Source, extra: dict) -> list:
                    Col("duration_min", "Active", lambda r: fmt.mins(r["duration_min"]), num=True, spare=1),
                    Col("cost", "Cost", lambda r: fmt.money(r["cost"]), num=True))],
                   d["rows"], expand=partial(session, src),
-                  title=lambda r: r.get("name") or "session " + r["id"][:8], fill=True, id="sessions", states=states)]
+                  title=lambda r: r.get("name") or "session " + r["id"][:8], fill=True, id="sessions", states=states),
+            Own(partial(motion.Signs, states, state_label))]
 
 
 def _folder(path: str | None) -> str:
@@ -285,7 +293,8 @@ def _search(src: Source, q: str) -> list:
                    Col("cwd", "Directory", lambda r: _folder(r["cwd"]), most=34, spare=1), state],
                   d["rows"], expand=partial(session, src), lines=2, fill=True, id="sessions", states=states,
                   title=lambda r: r.get("name") or "session " + r["id"][:8],
-                  empty="Nothing was found. All words must stand in one message, and the filters above apply.")]
+                  empty="Nothing was found. All words must stand in one message, and the filters above apply."),
+            Own(partial(motion.Signs, states, state_label))]
 
 
 # ── Tools and skills ─────────────────────────────────────────────────────────

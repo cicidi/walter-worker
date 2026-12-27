@@ -21,7 +21,7 @@ The feature is done when the tasks below are done, the pytest suites listed in e
 
 ## Execution order
 
-IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I, the only task not built, depends on IMPL-H. IMPL-J depends on IMPL-G.
+IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I depends on IMPL-H. IMPL-J depends on IMPL-G.
 
 ## IMPL-A — Records and names
 
@@ -81,7 +81,7 @@ Verify: `tests/python/test_facts.py` and `bats tests/hooks/on-session-start.bats
 
 Status: done 2026-12-25 (walter-worker PR #145)
 
-Every reader of the feature block also knows `WW-FEATURE`, and its block counts before a `FEATURE` block in the same file (DSGN-F, ARD-I).
+Every reader of the feature block also knows `WW-FEATURE`, and its block takes precedence over a `FEATURE` block in the same file (DSGN-F, ARD-I).
 
 Depends on: IMPL-F.
 
@@ -117,7 +117,7 @@ Verify: TST-V passes.
 
 **状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `9814763`；后续修正提交 `aa83cd1`）
 
-`src/coworker/analytics/hooks/feature_gate.py` reads `hooks.feature_gate`, `hooks.feature_gate_skip` and `hooks.sdd_scope` from the settings file. A catalog project's own file is asked before the user's, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not asked. The folders of the skip list need no feature whenever the gate is on, also when a settings file says `hooks.feature_gate: true`; until commit `aa83cd1` such a line made the gate pass over the list (core-cli DSGN-K, install-and-uninstall DSGN-L).
+`src/coworker/analytics/hooks/feature_gate.py` reads `hooks.feature_gate`, `hooks.feature_gate_skip` and `hooks.sdd_scope` from the settings file. A catalog project's own file is consulted before the user's, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not consulted. The folders of the skip list need no feature whenever the gate is on, even when a settings file says `hooks.feature_gate: true`; until commit `aa83cd1` such a line made the gate ignore the list (core-cli DSGN-K, install-and-uninstall DSGN-L).
 
 **依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
 **挡住：** 无
@@ -147,7 +147,7 @@ Verify: TST-V passes.
 
 Status: done 2026-12-25 (commit `b434f87`)
 
-`ww feature activate` and the migration in `ww upgrade` write `FEATURE`. Activation, deactivation and `ww purge` no longer ask whose a `FEATURE` block is. The readers stay as they are (DSGN-F, ARD-K).
+`ww feature activate` and the migration in `ww upgrade` write `FEATURE`. Activation, deactivation and `ww purge` no longer ask who owns a `FEATURE` block. The readers stay as they are (DSGN-F, ARD-K).
 
 Depends on: IMPL-I.
 
@@ -155,7 +155,7 @@ Blocks: none.
 
 Verify: TST-S and TST-T pass.
 
-IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md). IMPL-Q and IMPL-R are in [part 03, the PR mode](feature-system-impl-plan-03-pr-mode.md).
+IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md). IMPL-Q, IMPL-R and IMPL-T are in [part 03, the PR mode](feature-system-impl-plan-03-pr-mode.md).
 
 ## IMPL-S — Writing the rules loses nothing
 
@@ -171,7 +171,7 @@ Status: done 2026-12-26 (PR #192)
 
 ## IMPL-U — A wrong rules file stops nothing halfway
 
-QUES-O to QUES-R: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the Rules page says where a switch goes and when an edit made by hand counts.
+QUES-O to QUES-R: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the Rules page says where a switch goes and when an edit made by hand takes effect.
 
 Depends on: IMPL-S. Blocks: nothing.
 
@@ -216,3 +216,5 @@ Status: done 2026-12-26 (PR #201)
 | 0.17 | 2026-12-26 | IMPL-S is done |
 | 0.18 | 2026-12-26 | IMPL-V added and done |
 | 0.19 | 2026-12-26 | IMPL-U is done |
+| 0.19.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.19.2 | 2026-12-27 | Execution order: IMPL-I is built; IMPL-T is named among the tasks of part 03 |

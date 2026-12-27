@@ -728,13 +728,17 @@ def _unfinished(root: str, github: bool = True) -> str:
     if dirty:
         found.append(f"{len(dirty)} 个文件没提交")
     branch = _git(root, "branch", "--show-current")
-    if branch:
-        if _git(root, "rev-parse", "--abbrev-ref", "@{u}"):
-            ahead = _git(root, "rev-list", "--count", "@{u}..HEAD")
-            if ahead not in ("", "0"):
-                found.append(f"{ahead} 个提交没推送")
+    # Not counted from the upstream: a branch pushed without -u has none, and a merged one lost it.
+    ahead = _git(root, "rev-list", "--count", "HEAD", "--not", "--remotes")
+    if ahead not in ("", "0"):
+        if not branch:
+            found.append(f"{ahead} 个提交没推送，当前不在任何分支上")
+        elif _git(root, "for-each-ref", f"refs/remotes/*/{branch}"):
+            found.append(f"{ahead} 个提交没推送")
+        elif _git(root, "config", f"branch.{branch}.merge") == f"refs/heads/{branch}":
+            found.append(f"{ahead} 个提交不在远端，分支 {branch} 在远端已经删掉")
         else:
-            found.append(f"分支 {branch} 没有推送过")
+            found.append(f"分支 {branch} 没有推送过，有 {ahead} 个提交")
     if branch and github:
         try:
             r = subprocess.run(["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "url"],

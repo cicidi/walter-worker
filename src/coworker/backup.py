@@ -33,6 +33,8 @@ def _mirror(p: Path) -> Path:
 
 
 _STAMP, _STAMP_LEN = "%Y%m%d-%H%M%S", 15
+RUN_S = 5  # copies of one label that this program makes this close together belong to one run
+_made: dict[str, tuple[str, float]] = {}  # label -> the stamp of the folder this program used last, and when
 
 
 def _labelled(label: str) -> list[Path]:
@@ -50,16 +52,20 @@ def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     """
     label = _safe_label(label or "snapshot")
     found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
-    # Snapshots of one label and second share a folder, so a run that changes several
-    # files is restored as one. A copy already there is the older state, the one the
+    # Snapshots of one label and run share a folder, so a run that changes several files
+    # is restored as one, also when the second changes under it. A copy already there is the older state, the one the
     # user wants back: it is never written over, a folder one second later is made.
     # Never one before the label's newest: prune() would take it for the oldest.
-    stamp = max([datetime.now().strftime(_STAMP), *(d.name[:_STAMP_LEN] for d in _labelled(label))])
+    now = time.time()
+    newest = max((d.name[:_STAMP_LEN] for d in _labelled(label)), default="")
+    last, at = _made.get(label, ("", 0.0))
+    stamp = newest if newest and newest == last and now - at < RUN_S else max(time.strftime(_STAMP, time.localtime(now)), newest)
     dest = BACKUP_ROOT / f"{stamp}-{label}"
     if any(os.path.lexists(dest / _mirror(p)) for p in found):
         stamp = (datetime.strptime(stamp, _STAMP) + timedelta(seconds=1)).strftime(_STAMP)
         dest = BACKUP_ROOT / f"{stamp}-{label}"
     places.mkdir(dest)
+    _made[label] = stamp, now
 
     n = 0
     for p in found:

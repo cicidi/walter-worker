@@ -226,7 +226,7 @@ def _peers(root: str, session: str) -> tuple[dict[str, tuple[str, str]], set[str
     sessions = live.live_sessions()["sessions"]
     me = next((s for s in sessions if s["id"] == session), {})
     teams = {me.get("team") or PREFIX + session[:8], PREFIX + session[:8]}
-    own = {s["id"] for s in sessions if s.get("team") in teams or s["id"] == me.get("lead_session")}
+    own = {s["id"] for s in sessions if s.get("team") in teams or s["id"] == me.get("lead_session") or s.get("lead_session") == session}
     return {s["id"]: (f"{' '.join((s.get('name') or s['id'][:8]).split())[:40]} (id {s['id'][:8]})", line)
             for s in sessions for line in lead.peers([s], root, session)}, own
 

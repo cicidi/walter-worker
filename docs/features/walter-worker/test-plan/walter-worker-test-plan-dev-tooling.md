@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # walter-worker — Test Plan: developer tooling
 
-This is a part of the [parent test plan](walter-worker-test-plan.md), which ends at TST-I. It tests the [PRD part on developer tooling](../prd/walter-worker-prd-dev-tooling.md). Test files without a folder are in `tests/python/`. "Pass 2026-12-25" means that the case was run that day on Linux at `07fe388`. The CI jobs were not looked at for this document, so TST-J is "not run".
+This is a part of the [parent test plan](walter-worker-test-plan.md), which ends at TST-I. It tests the [PRD part on developer tooling](../prd/walter-worker-prd-dev-tooling.md). Test files without a folder are in `tests/python/`. "Pass 2026-12-25" means that the case was run that day on Linux at `07fe388`. The CI jobs were looked at on 2026-12-26, in the checks of pull request 205 (TST-J).
 
 ## Test Cases
 
@@ -17,16 +17,16 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 |---|---|---|---|---|
 | **TST-J** | PRD-J | A pull request starts the six jobs, and each reports a result | by hand: look at the checks of a pull request; no test reads the workflow file | pass 2026-12-26 (pull request 205) |
 | **TST-K** | PRD-J | The shell tests of the uninstall script, the hooks and the OpenCode plugin pass | `bats tests/setup/ tests/hooks/`, 91 tests | pass 2026-12-25 |
-| **TST-L** | PRD-K | With only the `test` extra and no key, the suite has no failure | CI job `test`. By hand: the whole suite but `test_llm.py`, with `-m "not real"`, no keys and a temporary home folder | pass 2026-12-26: by hand without `tests/browser`, without keys and started with an empty home folder: 3,023 passed, 33 skipped, none failed |
-| **TST-M** | PRD-K | A test that needs a key has the marker `real`, so that `-m "not real"` leaves it out | by hand: read the tests that check for a key | pass 2026-12-26: `TestExtractAndStore` and `TestReconcile` in `test_engine.py` and `TestSDKSubagent` got it; a test without it sees no key (TST-X) |
+| **TST-L** | PRD-K | With only the `test` extra and no key, the suite has no failure | CI job `test`. By hand: the whole suite apart from `test_llm.py`, with `-m "not real"`, no keys and a temporary home folder | pass 2026-12-26: by hand without `tests/browser`, without keys and started with an empty home folder: 3,023 passed, 33 skipped, none failed |
+| **TST-M** | PRD-K | A test that needs a key has the marker `real`, so that `-m "not real"` leaves it out | by hand: read the tests that check for a key | pass 2026-12-26: `TestExtractAndStore` and `TestReconcile` in `test_engine.py` and `TestSDKSubagent` got the marker; a test without it sees no key (TST-X) |
 | **TST-N** | PRD-L | After the suite has run with an empty temporary home folder, that folder is still empty | CI job `test`, which fails when something is left; `test_no_harm.py` `test_each_test_has_an_empty_home_folder_of_its_own`; by hand with an empty home folder | pass 2026-12-26 |
 | **TST-O** | PRD-M | `ruff check src tests` reports nothing with ruff 0.15.21 | CI job `lint` | pass 2026-12-26 |
 | **TST-P** | PRD-N | Each mistake in the table of DSGN-H makes a test fail | the tests named in DSGN-H, on the repository as it is; the mistakes were not made again | pass 2026-12-25 |
 | **TST-Q** | core-cli PRD-V | A changed skill without a new version is refused with a message; a new skill and a new version pass; a deleted skill passes; an unstaged version does not count | `test_skill_versions.py`, in a throwaway repository | pass 2026-12-26 |
 | **TST-R** | PRD-O | The Qdrant migration copies every vector with its data, and a second run adds what is new and keeps what only the server has | `test_migrate_mem0_to_qdrant_server.py` `test_copies_every_point_with_vectors_and_payload`, `test_rerun_adds_new_local_points_and_keeps_server_only_ones`; both skip without `qdrant_client`, which the `test` extra does not hold | not run |
-| **TST-S** | PRD-O | Every file in `scripts/` stands in DSGN-J with its purpose and caller | by hand | pass 2026-12-26, five files |
+| **TST-S** | PRD-O | Every file in `scripts/` is listed in DSGN-J with its purpose and caller | by hand | pass 2026-12-26, five files |
 | **TST-T** | PRD-P | The scripts that ask a model ask only the one the settings allow | no script asks a model since 2026-12-26; also TST-H of [install-and-uninstall](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan.md) | pass 2026-12-25 |
-| **TST-U** | PRD-P | `seed_dashboard.py` refuses to empty the default database unless asked to | `test_no_harm.py` `test_the_seed_script_refuses_the_database_in_use`, `test_the_seed_script_refuses_the_database_the_settings_file_names`, `test_the_seed_script_fills_a_database_named_for_it`, in a temporary home folder | pass 2026-12-26 |
+| **TST-U** | PRD-P | `seed_dashboard.py` refuses to empty the database in use, also when `COWORKER_ANALYTICS_DB` names it | `test_no_harm.py` `test_the_seed_script_refuses_the_database_in_use`, `test_the_seed_script_refuses_the_database_the_settings_file_names`, `test_the_seed_script_fills_a_database_named_for_it`, in a temporary home folder | pass 2026-12-26 |
 | **TST-W** | PRD-W | No file names a personal folder or an address | by hand: `git grep` for the home folder and the mail address | pass 2026-12-26 |
 
 ## Test Execution Order
@@ -59,3 +59,5 @@ Every case must pass. A skipped test counts as not run.
 | 0.3 | 2026-12-26 | TST-M and TST-U pass; the execution order without the command that avoided the keys (IMPL-H) |
 | 0.4 | 2026-12-26 | TST-L, TST-N, TST-O and TST-Q pass; TST-T without the scripts that are gone (IMPL-I) |
 | 0.5 | 2026-12-26 | TST-J passes |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.2 | 2026-12-27 | The introduction says when TST-J was looked at; TST-U: the script always refuses the database in use (DSGN-J) |

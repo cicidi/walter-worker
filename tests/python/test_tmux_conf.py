@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 import time
 from pathlib import Path
 
@@ -129,6 +130,36 @@ def test_the_bar_shows_the_session_and_the_folder(server, folder, shown):
     )
     assert bar(server, "status-left") == "main ● "
     assert bar(server, "status-right") == f"📂 {shown or path} "
+
+
+def test_the_bar_counts_the_waiting_sessions_and_a_key_opens_them(server):
+    folder = server.root / "a shop"
+    folder.mkdir()
+    server.start(folder=folder)
+    wait_for(lambda: server.tmux("display", "-p", "-t", "=main:", "#{pane_current_path}") == str(folder), what="the folder")
+    job = re.search(r"#\((\[ [^)]*)\)", server.tmux("show", "-gv", "status-right"))[1]
+    shell = server.tmux("display", "-p", "-t", "=main:", job)
+
+    def shown() -> tuple[str, str]:
+        done = subprocess.run(["sh", "-c", shell], env=server.env, capture_output=True, text=True)
+        return done.stdout, done.stderr
+
+    assert shown() == ("", "")  # no program
+
+    program = server.home / ".ww" / "bin" / "ww"
+    program.parent.mkdir()
+    program.write_text('#!/bin/sh\nprintf "%s|" "$@" >> ~/called\necho 3\n')
+    program.chmod(0o755)
+    assert shown() == ("❓3\n", "")
+    called = server.home / "called"
+    assert called.read_text() == f"lead|inbox|--count|--folder|{folder}|"
+
+    called.unlink()
+    server.attach()
+    client = server.tmux("list-clients", "-F", "#{client_name}")
+    server.tmux("send-keys", "-K", "-c", client, "C-b")
+    server.tmux("send-keys", "-K", "-c", client, "a")
+    wait_for(lambda: called.exists() and f"lead|inbox|--client|{client}|--folder|.|" in called.read_text(), what="the pop-up of the key")
 
 
 # ---- TST-C ----

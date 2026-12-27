@@ -313,12 +313,14 @@ def test_tst_f_gemini_alone_when_it_is_chosen(machine):
 # ── TST-G: the queue ─────────────────────────────────────────────────────────
 
 
-def test_tst_g_a_job_is_retried_at_three_session_events_then_dropped_with_one_line(machine, session):
+def test_tst_g_a_job_is_retried_on_three_days_without_an_answer_then_dropped_with_one_line(machine, session, monkeypatch):
     outcome.after_end("s1", session)
     assert len(machine.asked_claude()) == 1
     for attempt in (1, 2):
+        _day(monkeypatch, attempt)
         assert llm_queue.retry() == []
         assert machine.queued()["summary-s1"]["attempts"] == attempt
+    _day(monkeypatch, 3)
     result = CliRunner().invoke(main, ["llm-queue", "retry"])
     assert result.exit_code == 0
     lines = result.output.splitlines()
@@ -326,6 +328,61 @@ def test_tst_g_a_job_is_retried_at_three_session_events_then_dropped_with_one_li
     assert machine.queued() == {} and len(machine.asked_claude()) == 4
     assert llm_queue.retry() == [], "a dropped job is not tried again"
     assert machine.cloud_requests == []
+
+
+def _day(monkeypatch, day: int) -> None:
+    monkeypatch.setattr(llm_queue, "_today", lambda: f"2026-12-{day:02}")
+
+
+def _wait(machine, *sessions: str, **more) -> Path:
+    folder = config.GLOBAL_DIR / "llm-queue"
+    folder.mkdir(parents=True, exist_ok=True)
+    for age, sid in enumerate(sessions):
+        file = folder / f"summary-{sid}.json"
+        file.write_text(json.dumps({"kind": "summary", "payload": {"session_id": sid, "transcript": "/t"}, "attempts": 0, **more}))
+        os.utime(file, (1_000_000 + age, 1_000_000 + age))
+    return folder
+
+
+def test_tst_g_an_outage_of_one_day_drops_nothing_and_asks_once_a_run(machine, session, tracker, monkeypatch):
+    outcome.after_end("s1", session)
+    handoff.auto("s1", str(session))
+    _day(monkeypatch, 1)
+    for _ in range(4):
+        asked = len(machine.asked_claude())
+        result = CliRunner().invoke(main, ["llm-queue", "retry"])
+        assert "2 jobs still wait." in result.output and "dropped" not in result.output
+        assert len(machine.asked_claude()) - asked in (1, 3), "one job, with the tries it makes itself"
+    assert {job["attempts"] for job in machine.queued().values()} == {1}
+    machine.claude({**SUMMARY, "done": ["fixed"]})
+    assert len(llm_queue.retry()) == 2 and machine.queued() == {}
+
+
+def test_tst_g_a_job_the_model_never_answers_does_not_hold_up_the_others(machine, monkeypatch):
+    from coworker.memory.llm import ModelUnavailable
+
+    _wait(machine, "too-long", "b", "c")
+    asked = []
+
+    def summary(payload):
+        asked.append(payload["session_id"])
+        if payload["session_id"] == "too-long":
+            raise ModelUnavailable("the prompt is too long")
+
+    monkeypatch.setitem(llm_queue.HANDLERS, "summary", summary)
+    assert llm_queue.retry() == [] and asked == ["too-long"]
+    assert len(llm_queue.retry()) == 2 and asked == ["too-long", "b", "c", "too-long"]
+
+
+@pytest.mark.parametrize("bad", ['{"kind": "summary", "payload": {}, "attempts": "x"}', '{"kind": "gone", "payload": {}}',
+                                 '{"kind": "summary"}', "[1]", "null", '{"kind": "summary", "payload": 3}', "{"])
+def test_tst_g_a_job_file_that_cannot_be_used_is_dropped_and_the_next_one_runs(machine, monkeypatch, bad):
+    folder = _wait(machine, "a", "b")
+    (folder / "summary-a.json").write_text(bad)
+    monkeypatch.setitem(llm_queue.HANDLERS, "summary", lambda payload: None)
+    lines = " ".join(llm_queue.retry())
+    assert "dropped summary-a: the job file cannot be read" in lines and "done summary-b" in lines
+    assert machine.queued() == {}
 
 
 def test_tst_g_a_job_that_works_on_retry_is_done_and_removed(machine, session, tracker):

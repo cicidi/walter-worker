@@ -1807,6 +1807,9 @@ class TestKnowledgeCommands:
             "coworker.analytics.cli_knowledge.summarize_session", summarize
         )
         monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+        # These sessions are names only; what the database holds of them is tested in test_knowledge.py.
+        monkeypatch.setattr("coworker.analytics.cli_knowledge.sessions_with_content",
+                            lambda: {"ok1", "broken", "ok2", "noted", "new"})
         if sessions is not None:
             monkeypatch.setattr(
                 "coworker.analytics.cli_knowledge.get_all_sessions_since",
@@ -2258,6 +2261,31 @@ class TestFindIssuesReportsFailure:
 
         assert result.exit_code != 0
         assert "nonsense" in result.output
+
+    @pytest.mark.parametrize("phases", ["", " , "])
+    def test_no_phase_at_all_is_an_error(self, phases, tmp_path):
+        out = tmp_path / "f.md"
+        result = runner.invoke(main, ["find-issues", "run", "--phases", phases, "--output", str(out)])
+
+        assert result.exit_code == 1
+        assert "No phase given" in result.output
+        assert not out.exists()
+
+    def test_tests_that_do_not_end_are_reported(self, monkeypatch, tmp_path):
+        import subprocess
+
+        def fake_run(argv, **kw):
+            if argv[0] == "python3":
+                raise subprocess.TimeoutExpired(argv, kw["timeout"])
+            return subprocess.CompletedProcess(argv, 0, "", "")
+
+        monkeypatch.setattr("subprocess.run", fake_run)
+        result = runner.invoke(
+            main, ["find-issues", "run", "--phases", "code", "--output", str(tmp_path / "f.md")]
+        )
+
+        assert result.exit_code == 1 and "Traceback" not in result.output
+        assert "not finished after 600 seconds" in (tmp_path / "f.md").read_text()
 
     def test_failing_tests_exit_non_zero(self, monkeypatch, tmp_path):
         class _R:

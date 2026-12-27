@@ -52,12 +52,14 @@ def register_autoworker(main_group: click.Group) -> None:
         console.print(f"  Output: {out_path}")
 
         findings = []
-        phases_list = [p.strip() for p in phases.split(",")]
+        phases_list = [p.strip() for p in phases.split(",") if p.strip()]
 
         # A typo used to produce an empty findings file and exit 0, which is
         # indistinguishable from a clean bill of health.
         _valid_phases = ("prd", "spec", "web", "code", "all")
-        _unknown = [p for p in phases_list if p and p not in _valid_phases]
+        _unknown = [p for p in phases_list if p not in _valid_phases]
+        if not phases_list:
+            raise click.ClickException(f"No phase given. Valid: {', '.join(_valid_phases)}.")
         if _unknown:
             raise click.ClickException(
                 f"Unknown phase(s): {', '.join(_unknown)}. "
@@ -120,12 +122,12 @@ def register_autoworker(main_group: click.Group) -> None:
         if "all" in phases_list or "code" in phases_list:
             import subprocess
 
-            r = subprocess.run(
-                ["python3", "-m", "pytest", "tests/python/", "-q", "--tb=no"],
-                capture_output=True,
-                text=True,
-                timeout=600,  # full suite takes ~5-6 min
-            )
+            argv = ["python3", "-m", "pytest", "tests/python/", "-q", "--tb=no"]
+            limit = 600  # full suite takes ~5-6 min
+            try:
+                r = subprocess.run(argv, capture_output=True, text=True, timeout=limit)
+            except subprocess.TimeoutExpired:
+                r = subprocess.CompletedProcess(argv, 1, "", f"not finished after {limit} seconds")
             test_status = "PASS" if r.returncode == 0 else "FAIL"
             # Extract pass/fail counts from pytest output. When pytest cannot
             # even start it writes nothing to stdout and the reason goes to
@@ -197,5 +199,7 @@ def register_autoworker(main_group: click.Group) -> None:
         )
         console.print(
             f"[green]Auto-worker complete: {stats['rounds']} rounds, "
-            f"{stats['fixed']} fixed, {stats['elapsed_minutes']} min[/green]"
+            f"{stats['fixed']} fixed, {stats['failed']} failed, {stats['elapsed_minutes']} min[/green]"
         )
+        if stats["rounds"] and stats["failed"] == stats["rounds"]:
+            raise click.ClickException(f"Every round failed. The last one: {stats['last_failure']}")

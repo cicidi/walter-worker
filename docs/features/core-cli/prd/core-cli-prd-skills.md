@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — PRD: the shipped skills
 
-This is a part of the [core CLI PRD](core-cli-prd.md). It says what must hold for the skills in this repository and for the records of proposed skills. The behavior, with its gaps, is in the [design part](../design/core-cli-design-skills.md). Identifiers go on from the part [the settings file](core-cli-prd-settings.md), which ends at PRD-Q.
+This is a part of the [core CLI PRD](core-cli-prd.md). It says what must hold for the skills in this repository and for the records of proposed skills. The behavior, with its gaps, is in the [design part](../design/core-cli-design-skills.md). Identifiers continue from the part [the settings file](core-cli-prd-settings.md), which ends at PRD-Q.
 
 ## Overview
 
@@ -36,9 +36,9 @@ What the `ww skill` commands must do is PRD-H and PRD-M of the entry file. This 
 | ID | Requirement |
 |---|---|
 | **PRD-R** | The repository ships its own skills, one folder with a `SKILL.md` for each, under `skills/`. A shipped skill works with `ww` commands or maintains walter-worker itself. General development skills live in the-super-lab. |
-| **PRD-S** | The `SKILL.md` of a shipped skill starts with frontmatter, the block of `key: value` lines between two `---` lines, that meets `skills/SCHEMA.md`: the five required fields are there, no field outside the schema is, and each value follows the rule of its field. |
+| **PRD-S** | The `SKILL.md` of a shipped skill starts with frontmatter, the block of `key: value` lines between two `---` lines, that meets `skills/SCHEMA.md`: the five required fields are present, no field outside the schema is present, and each value follows the rule of its field. |
 | **PRD-T** | A shipped skill does not send the reader to something that does not exist: each `ww` command in its code blocks is a real one, and it names no path of the-super-lab's old name. Each walter-worker skill that the global `CLAUDE.md` template names is shipped. |
-| **PRD-U** | No shipped skill holds a dollar sign followed by a digit, such as `$1`. An AI tool puts the words the user typed after the skill's name in that place, which breaks a shell command that uses it. |
+| **PRD-U** | No shipped skill holds a dollar sign followed by a digit, such as `$1`. An AI tool replaces it with the words the user typed after the skill's name, which breaks a shell command that uses it. |
 | **PRD-V** | A change to the text of a shipped skill comes with a change to its `version` field. |
 | **PRD-W** | `ww skill new` writes a `SKILL.md` whose frontmatter meets the schema. |
 | **PRD-X** | Each proposed skill is one record with its name, its description, the session it came from, when it was proposed, and its status. An approved skill keeps a record of where it came from. |
@@ -51,7 +51,7 @@ What the `ww skill` commands must do is PRD-H and PRD-M of the entry file. This 
 - Which session proposes a skill, and how many a day: [memory-platform](../../memory-platform/prd/memory-platform-prd.md).
 - The pages on which a proposal is approved: [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md).
 - Which skill must run before another: [feature-system](../../feature-system/prd/feature-system-prd.md).
-- The commit hook that compares versions: the design page on [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
+- How the versions are compared, in CI and in a commit hook: the design page on [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
 - Changing a skill automatically, or going back to an earlier text of one. Neither exists (`src/coworker/memory/pending.py`, header).
 
 ## Resources Needed
@@ -65,3 +65,5 @@ What the `ww skill` commands must do is PRD-H and PRD-M of the entry file. This 
 | 0.1 | 2026-12-25 | Written from the code at `07fe388` |
 | 0.2 | 2026-12-26 | PRD-AF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.3 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
+| 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.2 | 2026-12-27 | Out of Scope: versions are compared in CI too, not only in a commit hook |

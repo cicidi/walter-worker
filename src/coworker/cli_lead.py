@@ -61,12 +61,13 @@ def register_lead(main_group: click.Group) -> None:
     @lead_group.command("reopen")
     @click.argument("session")
     def reopen_cmd(session):
-        """Print the command that resumes SESSION (an id, its start, or a name) in a tmux pane of its checkout. Runs nothing.
+        """Print the command that resumes SESSION (an id, its start, or a name) in tmux, in its checkout. Runs nothing.
 
         A name means a session of the checkout this is run in, when that has one; the others are listed.
         """
         from . import lead
         from .analytics.db import get_db
+        from .dashboard import resume
 
         conn = get_db()
         found = lead.find_session(conn, session, Path.cwd())
@@ -85,7 +86,10 @@ def register_lead(main_group: click.Group) -> None:
             click.echo(f"{len(found)} sessions match; this is the newest, those of this checkout first. The others:", err=True)
             for other in found[1:6]:
                 click.echo(f"  {other['id']}  {other['name'] or ''}  {other['cwd'] or ''}", err=True)
-        click.echo(lead.reopen_command(found[0], live))
+        folder, why = resume.place(found[0]["id"], found[0]["cwd"] or "")
+        if folder is None:
+            raise click.ClickException(f"{found[0]['id']}, of {found[0]['cwd'] or 'an unknown folder'}: {why}")
+        click.echo(lead.reopen_command({**found[0], "cwd": folder}, live))
 
     @lead_group.command("tell")
     @click.argument("session")

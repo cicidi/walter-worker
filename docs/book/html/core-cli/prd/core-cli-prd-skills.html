@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="core-cli--prd-the-shipped-skills">Core CLI — PRD: the shipped skills</h2>
-<p>This is a part of the <a href="core-cli-prd.html">core CLI PRD</a>. It says what must hold for the skills in this repository and for the records of proposed skills. The behavior, with its gaps, is in the <a href="../design/core-cli-design-skills.html">design part</a>. Identifiers go on from the part <a href="core-cli-prd-settings.html">the settings file</a>, which ends at <a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a>.</p>
+<p>This is a part of the <a href="core-cli-prd.html">core CLI PRD</a>. It says what must hold for the skills in this repository and for the records of proposed skills. The behavior, with its gaps, is in the <a href="../design/core-cli-design-skills.html">design part</a>. Identifiers continue from the part <a href="core-cli-prd-settings.html">the settings file</a>, which ends at <a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>A skill is an instruction file, <code>SKILL.md</code>, that an AI coding tool loads when a task matches its description (<a href="../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>). Most skills come from another repository, the-super-lab. Some are in this repository&#x27;s own folder <code>skills/</code>; this part calls them shipped skills. A skill is plain text, so a mistake in it does not fail loudly: a user finds it only when an AI tool follows the text.</p>
 <p>What the <code>ww skill</code> commands must do is <a class="id-ref" href="core-cli-prd.html#PRD-H">PRD-H</a> and <a class="id-ref" href="core-cli-prd.html#PRD-M">PRD-M</a> of the entry file. This part adds what a skill&#x27;s file and a proposal&#x27;s record must hold.</p>
@@ -71,7 +71,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-S"><a id="prd-s"></a><a class="id-ref" href="#PRD-S">PRD-S</a></strong></td>
-<td>The <code>SKILL.md</code> of a shipped skill starts with frontmatter, the block of <code>key: value</code> lines between two <code>---</code> lines, that meets <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a>: the five required fields are there, no field outside the schema is, and each value follows the rule of its field.</td>
+<td>The <code>SKILL.md</code> of a shipped skill starts with frontmatter, the block of <code>key: value</code> lines between two <code>---</code> lines, that meets <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a>: the five required fields are present, no field outside the schema is present, and each value follows the rule of its field.</td>
 </tr>
 <tr>
 <td><strong id="PRD-T"><a id="prd-t"></a><a class="id-ref" href="#PRD-T">PRD-T</a></strong></td>
@@ -79,7 +79,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-U"><a id="prd-u"></a><a class="id-ref" href="#PRD-U">PRD-U</a></strong></td>
-<td>No shipped skill holds a dollar sign followed by a digit, such as <code>$1</code>. An AI tool puts the words the user typed after the skill&#x27;s name in that place, which breaks a shell command that uses it.</td>
+<td>No shipped skill holds a dollar sign followed by a digit, such as <code>$1</code>. An AI tool replaces it with the words the user typed after the skill&#x27;s name, which breaks a shell command that uses it.</td>
 </tr>
 <tr>
 <td><strong id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></strong></td>
@@ -108,7 +108,7 @@
 <li>Which session proposes a skill, and how many a day: <a href="../../memory-platform/prd/memory-platform-prd.html">memory-platform</a>.</li>
 <li>The pages on which a proposal is approved: <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics-dashboard</a>.</li>
 <li>Which skill must run before another: <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</li>
-<li>The commit hook that compares versions: the design page on <a href="../../walter-worker/design/walter-worker-design-dev-tooling.html">developer tools</a>.</li>
+<li>How the versions are compared, in CI and in a commit hook: the design page on <a href="../../walter-worker/design/walter-worker-design-dev-tooling.html">developer tools</a>.</li>
 <li>Changing a skill automatically, or going back to an earlier text of one. Neither exists (<a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a>, header).</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -133,6 +133,16 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="#PRD-X">PRD-X</a>)</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2026-12-27</td>
+<td>Out of Scope: versions are compared in CI too, not only in a commit hook</td>
 </tr>
 </tbody></table></div>
       </div>

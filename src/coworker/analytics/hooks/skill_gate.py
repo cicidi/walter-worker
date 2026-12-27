@@ -35,25 +35,30 @@ def bare(name):
 
 
 def skills_setting(name):
-    try:
-        with open(SETTINGS, encoding="utf-8") as f:
-            return (json.load(f).get("skills") or {}).get(name)
-    except (OSError, ValueError, AttributeError):
-        return None
+    from feature_gate import section_of
+
+    value = section_of(SETTINGS, "skills").get(name)
+    return value.strip() if isinstance(value, str) else ""  # as coworker/settings.py reads it
 
 
-def switched_off(skill):
-    """Why the skill is refused by its flag, or ""."""
-    path = (places.env("WW_FLAGS_FILE") or skills_setting("flags_file") or our_path("flags.json"))
+def off_flag(skill):
+    """The flag that switches the skill off, or ""."""
+    path = places.env("WW_FLAGS_FILE") or skills_setting("flags_file") or our_path("flags.json")
     try:
         with open(os.path.expanduser(path), encoding="utf-8") as f:
             flags = json.load(f)
     except (OSError, ValueError):
         return ""
-    if not any(flags.get(n) is False for n in (f"skill:{skill}", f"skill:{bare(skill)}")):
+    return next((n for n in (f"skill:{skill}", f"skill:{bare(skill)}") if flags.get(n) is False), "")
+
+
+def switched_off(skill):
+    """Why the skill is refused by its flag, or ""."""
+    flag = off_flag(skill)
+    if not flag:
         return ""
     return (f"The skill {skill} is switched off by the user (ww dashboard, Flags page; "
-            f"or `ww flag on skill:{bare(skill)}`). Do the work without it, "
+            f"or `ww flag on {flag}`). Do the work without it, "
             "or ask the user to switch it on.")
 
 
@@ -110,14 +115,18 @@ def ran(session):
 def out_of_order(skill, session):
     """Why the skill is refused by the rules file, or ""."""
     path = skills_setting("rules_file")
-    if not path or not isinstance(path, str) or not re.fullmatch(r"[\w.-]+", session or ""):
+    if not path or not re.fullmatch(r"[\w.-]+", session or ""):
         return ""
     path = os.path.expanduser(path)
     missing = [n for n in required(skill, path) if n not in ran(session)]
     if not missing:
         return ""
-    return (f"The skill {skill} needs {', '.join(missing)} to have run first in this session "
-            f"(the user's rules in {path}). Run {'it' if len(missing) == 1 else 'them'}, then call {skill} again.")
+    said = f"The skill {skill} needs {', '.join(missing)} to have run first in this session (the user's rules in {path}). "
+    off = [n for n in missing if off_flag(n)]
+    if off:  # calling it is refused too
+        return said + (f"The user has switched off {', '.join(off)}, so do not call {skill} again now: ask the user to "
+                       f"switch {'it' if len(off) == 1 else 'them'} on or to type {', '.join('/' + n for n in off)}.")
+    return said + f"Run {'it' if len(missing) == 1 else 'them'}, then call {skill} again."
 
 
 def main():

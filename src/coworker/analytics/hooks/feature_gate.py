@@ -58,9 +58,11 @@ EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
-# git, its options, then commit. An option such as -C or -c takes a value.
-COMMIT = re.compile(r"\bgit((?:\s+(?:-[cC]\s+(?:\"[^\"]*\"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*)\s+commit\b")
-CD = re.compile(r"(?:^|[;&|\n(]\s*)cd\s+(\"[^\"]*\"|'[^']*'|[^\s;&|)]+)")
+# The gitdir of a submodule, which belongs to the checkout around it.
+SUBMODULE = re.compile(r"\.git/(?:worktrees/[^/]+/)?modules/")
+PROJECT = re.compile(r"""(?m)^\s*-?\s*local_path:\s*(?:"([^"\n]*)"|'([^'\n]*)'|(.+?))\s*(?:\s#.*)?$""")
+# The options of git that stand before its command and take the next word as their value.
+GIT_VALUES = ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env")
 
 
 def inside(path, folder):
@@ -76,8 +78,7 @@ def checkout_of(path):
             return folder
         if os.path.isfile(mark):
             with open(mark, encoding="utf-8", errors="replace") as f:
-                # A submodule belongs to the checkout around it.
-                if "/modules/" not in f.read():
+                if not SUBMODULE.search(f.read()):
                     return folder
         parent = os.path.dirname(folder)
         if parent == folder:
@@ -102,27 +103,46 @@ def registered(path):
     """The folder of a catalog project that holds `path` and is no git checkout, or ""."""
     try:
         with open(our_path("project.yaml"), encoding="utf-8") as f:
-            paths = re.findall(r"(?m)^\s*-?\s*local_path:\s*(.+?)\s*$", f.read())
+            paths = ["".join(found) for found in PROJECT.findall(f.read())]
     except OSError:
         return ""
-    tops = [os.path.realpath(os.path.expanduser(p.strip("\"'"))) for p in paths]
+    tops = [os.path.realpath(os.path.expanduser(p)) for p in paths]
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
 
 
-def hooks_of(path):
-    """The hooks section of a walter-worker.json; {} when there is none."""
+def section_of(path, name):
+    """One section of a walter-worker.json; {} when there is none.
+
+    A setting may stand in its section or under its dotted name, {"hooks.notify": false}; the
+    last one counts, as in coworker/settings.py.
+    """
+    section = {}
     try:
         with open(path, encoding="utf-8") as f:
-            found = json.load(f).get("hooks")
+            for key, value in json.load(f).items():
+                if key == name and isinstance(value, dict):
+                    section.update(value)
+                elif key.startswith(name + "."):
+                    section[key[len(name) + 1:]] = value
     except (OSError, ValueError, AttributeError):
         return {}
-    return found if isinstance(found, dict) else {}
+    return section
+
+
+def hooks_of(path):
+    return section_of(path, "hooks")
+
+
+def names_in(value):
+    """A list setting: a JSON list, or text with commas between the names."""
+    items = value.split(",") if isinstance(value, str) else value if isinstance(value, list) else []
+    return [item.strip() for item in items if isinstance(item, str) and item.strip()]
 
 
 def everywhere():
     """Whether SDD steering is asked for in every git checkout: hooks.sdd_scope in walter-worker.json,
     else `sdd_scope: all` in ~/.ww/coworker.yaml."""
-    scope = hooks_of(SETTINGS).get("sdd_scope")
+    scope = str(hooks_of(SETTINGS).get("sdd_scope")).strip().lower()
     if scope in ("all", "catalog"):
         return scope == "all"
     try:
@@ -162,9 +182,9 @@ def left_alone(target, root):
             if str(said).strip().lower() in OFF_WORDS:
                 return True
             break
-    skip = ours.get("feature_gate_skip")  # with the gate on, the folders of the skip list still need no feature
+    # With the gate on, the folders of the skip list still need no feature.
     return any(inside(target, os.path.realpath(os.path.expanduser(folder)))
-               for folder in (skip if isinstance(skip, list) else []) if isinstance(folder, str) and folder)
+               for folder in names_in(ours.get("feature_gate_skip")))
 
 
 def exempt(path):
@@ -186,25 +206,34 @@ def feature_of(root):
     return names[0] if len(names) == 1 else ""
 
 
-def target_of(payload):
-    """The path the call changes, or "" when it changes nothing we can tell."""
+def commit_folder(words, folder):
+    """The folder in which `git <words>` commits, or "" when it does something else."""
+    i = 0
+    while i < len(words) and words[i].startswith("-"):
+        if words[i] == "-C" and i + 1 < len(words):
+            step = os.path.join(folder, os.path.expanduser(os.path.expandvars(words[i + 1])))
+            folder = step if os.path.isdir(step) else folder
+        i += 2 if words[i] in GIT_VALUES else 1
+    return folder if words[i:i + 1] == ["commit"] else ""
+
+
+def targets_of(payload):
+    """The paths the call changes, as far as we can tell: the file of an edit, the folder of each commit."""
     args = payload.get("tool_input") or {}
     cwd = payload.get("cwd") or os.getcwd()
     tool = payload.get("tool_name")
     if tool in EDITORS:
         path = args.get("file_path") or args.get("notebook_path") or ""
-        return os.path.realpath(os.path.join(cwd, os.path.expanduser(path))) if path else ""
-    command = args.get("command") or ""
-    found = COMMIT.search(command) if tool == "Bash" else None
-    if not found:
-        return ""
-    options = shlex.split(found[1])
-    folders = [m.strip("\"'") for m in CD.findall(command[:found.start()])]
-    folders += [options[i + 1] for i, o in enumerate(options[:-1]) if o == "-C"]
-    for folder in folders:
-        step = os.path.join(cwd, os.path.expanduser(os.path.expandvars(folder)))
-        cwd = step if os.path.isdir(step) else cwd
-    return os.path.realpath(cwd)
+        if not path or os.path.basename(path) == "CLAUDE.local.md":  # also when it is a link
+            return []
+        return [os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))]
+    if tool != "Bash":
+        return []
+    import pr_mode  # here, because it imports this file
+    # A script that was there before is not read: a test script commits in folders of its own.
+    folders = [commit_folder(run.words[1:], run.folder) for run in pr_mode.runs(args.get("command") or "", cwd, disk=False)
+               if run.name == "git"]
+    return list(dict.fromkeys(os.path.realpath(folder) for folder in folders if folder))
 
 
 def read_log(path):
@@ -221,10 +250,17 @@ def read_log(path):
     return rows
 
 
+def said_by(*command, timeout):
+    """What a program prints, or None when it fails, is not there or takes too long."""
+    try:
+        r = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
 def branch_of(root):
-    r = subprocess.run(["git", "-C", root, "branch", "--show-current"],
-                       capture_output=True, text=True, timeout=5)
-    return r.stdout.strip()
+    return said_by("git", "-C", root, "branch", "--show-current", timeout=5) or ""
 
 
 def reply(**fields):
@@ -248,55 +284,63 @@ def refusal(root, subagent):
 
 def main():
     payload = json.load(sys.stdin)
-    target = target_of(payload)
-    if not target or exempt(target):
-        return
-    root = checkout_of(target) or registered(target)
-    if not root or not catalogued(target) or left_alone(target, root):
-        return
     sid = payload.get("session_id") or ""
     folder = our_path("analytics", "sessions", sid) if sid else ""
     log = os.path.join(folder, "edits.jsonl")
     rows = read_log(log) if folder else []
-    repo = repo_of(root)
 
-    feature, filled = feature_of(root), False
-    if not feature and repo != root:
-        known = [r["feature"] for r in rows if r.get("repo") == repo]
-        if known:
-            subprocess.run([COWORKER, "feature", "activate", known[-1], "-p", root],
-                           capture_output=True, timeout=20)
-            feature = feature_of(root)
-            filled = bool(feature)
-    if not feature:
-        reply(permissionDecision="deny",
-              permissionDecisionReason=refusal(root, bool(payload.get("agent_id"))))
-        return
+    changes = []  # looked at first: a call that is refused changes nothing, so none of it is logged
+    for target in targets_of(payload):
+        root = "" if exempt(target) else checkout_of(target) or registered(target)
+        if not root or not catalogued(target) or left_alone(target, root):
+            continue
+        feature, filled, repo = feature_of(root), False, repo_of(root)
+        if not feature and repo != root:
+            known = [r["feature"] for r in rows if r.get("repo") == repo]
+            if known:
+                said_by(COWORKER, "feature", "activate", known[-1], "-p", root, timeout=20)
+                feature = feature_of(root)
+                filled = bool(feature)
+        if not feature:
+            reply(permissionDecision="deny",
+                  permissionDecisionReason=refusal(root, bool(payload.get("agent_id"))))
+            return
+        changes.append((target, root, repo, feature, filled))
 
-    if folder:
-        row = {"ts": time.time(), "checkout": root, "repo": repo, "feature": feature,
-               "branch": branch_of(root) if checkout_of(root) else "",
-               "path": target, "transcript": payload.get("transcript_path") or ""}
-        places.mkdir(Path(folder))
-        with open(log, "a", encoding="utf-8") as f:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    notes = []
+    for target, root, repo, feature, filled in changes:
+        if folder:
+            row = {"ts": time.time(), "checkout": root, "repo": repo, "feature": feature,
+                   "branch": branch_of(root) if checkout_of(root) else "",
+                   "path": target, "transcript": payload.get("transcript_path") or ""}
+            places.mkdir(Path(folder))
+            with open(log, "a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        if not any(r.get("checkout") == root and r.get("feature") == feature for r in rows):
+            notes.append(note_of(root, feature, filled, rows, folder, sid))
+        rows.append({"checkout": root, "repo": repo, "feature": feature})
+    if notes:
+        reply(additionalContext="\n".join(notes)[:9000])
 
-    if any(r.get("checkout") == root and r.get("feature") == feature for r in rows):
-        return
+
+def note_of(root, feature, filled, rows, folder, sid):
+    """What Claude is told at the session's first change of a checkout."""
     note = f"{root} belongs to the feature {feature}."
     if filled:
         note += " It had none; the hook filled in the one this session used last in the same repo."
     note += (" If this work is for another feature, stop and run ww feature activate <name> -p "
              f"{shlex.quote(root)} first.")
-    if not any(r.get("feature") == feature for r in rows):
-        # The start hook gives the handoff only when the start folder has a feature.
-        shown = os.path.join(folder, "handoff-shown") if folder else ""
-        seen = open(shown, encoding="utf-8").read().split() if shown and os.path.isfile(shown) else []
-        if feature not in seen:
-            r = subprocess.run([COWORKER, "handoff", "show", feature, "-p", root, "--session", sid],
-                               capture_output=True, text=True, timeout=8)
-            note += "\n" + r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else ""
-    reply(additionalContext=note[:9000])
+    if any(r.get("feature") == feature for r in rows):
+        return note
+    # The start hook gives the handoff only when the start folder has a feature.
+    shown = os.path.join(folder, "handoff-shown") if folder else ""
+    seen = open(shown, encoding="utf-8").read().split() if shown and os.path.isfile(shown) else []
+    if feature in seen:
+        return note
+    handoff = said_by(COWORKER, "handoff", "show", feature, "-p", root, "--session", sid, timeout=8)
+    if handoff is None:
+        return note + f" Its handoff could not be read; to read it: ww handoff show {feature} -p {shlex.quote(root)}"
+    return note + "\n" + handoff if handoff else note
 
 
 if __name__ == "__main__":

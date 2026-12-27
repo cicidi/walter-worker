@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from datetime import datetime, timedelta, timezone
+from inspect import signature
 from unittest.mock import MagicMock, patch
 
 from coworker import places
@@ -17,6 +18,7 @@ from coworker.memory.curator import (
     mark_ran,
     run_curator,
 )
+from coworker.memory.mem0_client import Mem0Client
 
 
 def _days_ago(n: int) -> str:
@@ -43,7 +45,8 @@ class FakeMem0:
     def _select(self, filters: dict | None, top_k: int) -> list[dict]:
         return [dict(e) for e in self.entries.values() if self._match(e, filters)][:top_k]
 
-    def list_entries(self, filters: dict | None = None, top_k: int = 1000, **kw) -> list[dict]:
+    def list_entries(self, filters: dict | None = None,
+                     top_k: int = signature(Mem0Client.list_entries).parameters["top_k"].default, **kw) -> list[dict]:
         return self._select(filters, top_k)
 
     def search(self, query: str = "", filters: dict | None = None, top_k: int = 200, **kw) -> list[dict]:
@@ -113,12 +116,15 @@ class TestExportMemoryMd:
         assert (tmp_path / "sub" / "MEMORY.md").exists(), "~ was not expanded"
         assert not (tmp_path / "~").exists(), "created a literal '~' directory"
 
-    def test_listing_error_handled(self, tmp_path):
-        mock_client = MagicMock()
-        mock_client.list_entries.side_effect = RuntimeError("down")
+    def test_a_store_that_does_not_answer_leaves_the_last_export(self, tmp_path):
+        """An empty list and no answer looked the same, so a file of 1000 lessons was replaced by an empty one."""
+        client = Mem0Client(MagicMock(get_all=MagicMock(side_effect=RuntimeError("down"))))
         path = tmp_path / "MEMORY.md"
-        count = export_memory_md(mock_client, str(path))
-        assert count == 0
+        path.write_text("the lessons of last week")
+        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+            stats = run_curator(client, export_path=str(path))
+        assert path.read_text() == "the lessons of last week"
+        assert any(e.startswith("export:") for e in stats["errors"]), "without an error the run is stamped as done"
 
 
 class TestGenerateReport:
@@ -196,6 +202,34 @@ class TestDecayActuallyRuns:
         assert fake.state("fresh") == "active"
 
 
+    def test_an_entry_used_again_is_active_again(self):
+        """Only active lessons go into CLAUDE.local.md and MEMORY.md."""
+        def entry(id_, state, days):
+            return {"id": id_, "memory": id_, "metadata": {"state": state, "last_used": _days_ago(days), "use_count": 2}}
+        fake = FakeMem0([entry("a", "stale", 3), entry("b", "archived", 3), entry("c", "stale", 40), entry("d", "archived", 200)])
+        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+            stats = run_curator(fake)
+        assert [fake.state(i) for i in "abcd"] == ["active", "active", "stale", "archived"]
+        assert stats["revived"] == 2
+
+    def test_every_entry_is_looked_at(self, tmp_path):
+        """The listing stopped at 1000; a real store held 2160 active lessons, and MEMORY.md named 1000."""
+        fake = FakeMem0([{"id": str(n), "memory": str(n), "metadata": {"state": "active", "last_used": _days_ago(40), "use_count": 1}}
+                         for n in range(1200)])
+        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+            assert run_curator(fake)["stale_marked"] == 1200
+
+    def test_a_score_that_did_not_change_is_not_written_again(self):
+        """Each write takes about 16 ms, and the curator runs while the user waits for the prompt."""
+        fake = FakeMem0([{"id": "a", "memory": "a", "metadata": {"state": "active", "last_used": _days_ago(3), "use_count": 4}}])
+        writes = []
+        fake.update = lambda id_, metadata=None, **kw: (writes.append(id_), FakeMem0.update(fake, id_, metadata))
+        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+            run_curator(fake)
+            assert run_curator(fake)["scored"] == 1
+        assert writes == ["a"] and fake.entries["a"]["metadata"]["score"] == 4
+
+
 class TestDueCheck:
     """Spec §4.3 schedules the curator "every 7 days"; the check is lazy."""
 
@@ -268,7 +302,8 @@ class TestPruneImportedSessions:
         d.mkdir()
         (d / "session.yaml").write_text(f'session_id: "{session_id}"\n')
         stamp = time.time() - age_days * 86400
-        os.utime(d, (stamp, stamp))
+        for p in (d / "session.yaml", d):
+            os.utime(p, (stamp, stamp))
         return curator, d
 
     def test_an_imported_old_session_is_pruned(self, tmp_path, monkeypatch):
@@ -278,6 +313,16 @@ class TestPruneImportedSessions:
 
     def test_an_imported_recent_session_is_kept(self, tmp_path, monkeypatch):
         curator, d = self._setup(tmp_path, monkeypatch, 1, "fresh", imported=True)
+        assert curator._prune_imported_sessions() == 0
+        assert d.exists()
+
+    def test_a_session_resumed_after_a_month_is_kept(self, tmp_path, monkeypatch):
+        """Writing on in a file does not change the date of its folder."""
+        import os
+        curator, d = self._setup(tmp_path, monkeypatch, 40, "resumed", imported=True)
+        folder_date = d.stat().st_mtime
+        (d / "messages.jsonl").write_text("written today")
+        os.utime(d, (folder_date, folder_date))
         assert curator._prune_imported_sessions() == 0
         assert d.exists()
 

@@ -16,7 +16,8 @@ goes through Mem0Client.list_entries(), which does not record a retrieval.
 
 Known gap: ARCHIVE_DAYS is in the spec, but the recovery command the spec
 names (§4.3, `ww memory unarchive`) does not exist anywhere in the
-codebase. Archival is therefore a one-way door.
+codebase. An archived entry comes back only by being used: a search still finds
+it, and the next run makes it active again (_revive).
 """
 
 from __future__ import annotations
@@ -78,7 +79,8 @@ def _prune_imported_sessions(keep_days: int = SESSION_KEEP_DAYS) -> int:
     """Delete raw session directories already imported into analytics.db.
 
     Returns the number removed. With no database, nothing is provably
-    imported, so nothing is deleted.
+    imported, so nothing is deleted. The newest file counts, not the folder:
+    writing on in a file of a resumed session does not change the folder's date.
     """
     import shutil
     import time
@@ -104,7 +106,7 @@ def _prune_imported_sessions(keep_days: int = SESSION_KEEP_DAYS) -> int:
         if not d.is_dir() or _parse_session_id(d) not in known:
             continue
         try:
-            if d.stat().st_mtime > cutoff:
+            if max(p.stat().st_mtime for p in (d, *d.rglob("*"))) > cutoff:
                 continue
             shutil.rmtree(d)
             removed += 1
@@ -119,6 +121,7 @@ def run_curator(mem0_client, skills_dir: str | None = None, export_path: str | N
     Returns a stats dict summarizing changes.
     """
     stats: dict = {
+        "revived": 0,
         "stale_marked": 0,
         "archived": 0,
         "merged": 0,
@@ -127,8 +130,9 @@ def run_curator(mem0_client, skills_dir: str | None = None, export_path: str | N
         "errors": [],
     }
 
-    # 1. Mark stale entries
+    # 1. Take back the entries used since, and mark stale ones
     try:
+        stats["revived"] = _revive(mem0_client)
         stats["stale_marked"] = _mark_stale(mem0_client)
     except Exception as exc:
         stats["errors"].append(f"stale: {exc}")
@@ -182,40 +186,45 @@ def run_curator(mem0_client, skills_dir: str | None = None, export_path: str | N
     return stats
 
 
+def _entries(mem0_client, state: str) -> list[dict]:
+    """Every entry in this state. A store that does not answer raises: an empty list would read as "no memories"."""
+    return mem0_client.list_entries(filters={"state": state}, strict=True)
+
+
+def _move(mem0_client, entries: list[dict], state: str, wanted) -> int:
+    """Give the entries whose `last_used` is wanted another state. One that cannot be written waits for the next run."""
+    count = 0
+    for entry in entries:
+        last_used = entry.get("metadata", {}).get("last_used", "")
+        if last_used and wanted(last_used):
+            try:
+                mem0_client.update(entry["id"], metadata={"state": state})
+                count += 1
+            except Exception as exc:
+                logger.warning("entry %s stays as it is, not %s: %s", entry["id"], state, exc)
+    if count:
+        logger.info("%d entries are now %s", count, state)
+    return count
+
+
+def _cutoff(days: int) -> str:
+    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _revive(mem0_client) -> int:
+    """Entries used within STALE_DAYS are active again, whatever they were."""
+    old = _entries(mem0_client, "stale") + _entries(mem0_client, "archived")
+    return _move(mem0_client, old, "active", lambda used: used >= _cutoff(STALE_DAYS))
+
+
 def _mark_stale(mem0_client) -> int:
     """Mark active entries as stale if unused for STALE_DAYS."""
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=STALE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    count = 0
-    try:
-        results = mem0_client.list_entries(filters={"state": "active"})
-        for entry in results:
-            last_used = entry.get("metadata", {}).get("last_used", "")
-            if last_used and last_used < cutoff:
-                mem0_client.update(entry["id"], metadata={"state": "stale"})
-                count += 1
-    except Exception as exc:
-        logger.warning("_mark_stale error: %s", exc)
-    if count:
-        logger.info("Marked %d entries as stale", count)
-    return count
+    return _move(mem0_client, _entries(mem0_client, "active"), "stale", lambda used: used < _cutoff(STALE_DAYS))
 
 
 def _archive_old(mem0_client) -> int:
     """Archive entries that have been stale beyond ARCHIVE_DAYS."""
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=ARCHIVE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    count = 0
-    try:
-        results = mem0_client.list_entries(filters={"state": "stale"})
-        for entry in results:
-            last_used = entry.get("metadata", {}).get("last_used", "")
-            if last_used and last_used < cutoff:
-                mem0_client.update(entry["id"], metadata={"state": "archived"})
-                count += 1
-    except Exception as exc:
-        logger.warning("_archive_old error: %s", exc)
-    if count:
-        logger.info("Archived %d entries", count)
-    return count
+    return _move(mem0_client, _entries(mem0_client, "stale"), "archived", lambda used: used < _cutoff(ARCHIVE_DAYS))
 
 
 def export_memory_md(mem0_client, export_path: str) -> int:
@@ -228,12 +237,7 @@ def export_memory_md(mem0_client, export_path: str) -> int:
     places.mkdir(path.parent)
 
     projects: dict[str, list[dict]] = {}
-    try:
-        # Fetch active entries for all projects
-        results = mem0_client.list_entries(filters={"state": "active"})
-    except Exception as exc:
-        logger.warning("export_memory_md listing failed: %s", exc)
-        results = []
+    results = _entries(mem0_client, "active")  # of all projects
 
     for entry in results:
         proj = entry.get("metadata", {}).get("project", "unknown")
@@ -277,12 +281,10 @@ def _score_memories(mem0_client) -> int:
 
     Uses a simple decay model: score = use_count * recency_weight.
     Recent (used <7d ago): weight 1.0, Medium (7-30d): 0.5, Old (>30d): 0.1.
-    Memories with score=0 and last_used > 60d are auto-marked stale.
+    A score that did not change is not written again: a write takes about 16 ms,
+    and the curator runs in the Stop hook.
     """
-    try:
-        results = mem0_client.list_entries(filters={"state": "active"})
-    except Exception:
-        return 0
+    results = _entries(mem0_client, "active")
 
     now = datetime.now(timezone.utc)
     scored = 0
@@ -302,11 +304,12 @@ def _score_memories(mem0_client) -> int:
                     score = use_count * 0.5
                 elif days_since < 60:
                     score = use_count * 0.1
-                # >60 days: score stays 0 → will be marked stale below
             except ValueError:
                 pass
 
-        # Update metadata with score
+        if meta.get("scored_at") and meta.get("score") == score:
+            scored += 1
+            continue
         try:
             mem0_client.update(entry["id"], metadata={
                 "score": score,

@@ -257,9 +257,9 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
     With `here`, those of the checkout that folder is in come before the others (DSGN-O); a whole id comes first of all.
     """
     rows = conn.execute(
-        "SELECT id, name, cwd, ide FROM sessions WHERE id = ? OR id LIKE ? OR name = ? OR agent_name = ? "
+        "SELECT id, name, cwd, ide FROM sessions WHERE id = ? OR LOWER(SUBSTR(id, 1, LENGTH(?))) = LOWER(?) OR name = ? OR agent_name = ? "
         "ORDER BY COALESCE(NULLIF(closed_at, ''), created_at) DESC",
-        (wanted, wanted.replace("%", "") + "%", wanted, wanted)).fetchall()
+        (wanted,) * 5).fetchall() if wanted else []  # "" is the start of every id
     found = [dict(zip(("id", "name", "cwd", "ide"), row)) for row in rows]
     if here:
         found.sort(key=lambda s: (s["id"] != wanted, not s["cwd"] or _checkout(s["cwd"]) != _checkout(here)))
@@ -275,7 +275,11 @@ def reopen_command(session: dict, live: list[dict]) -> str:
     if here:
         # The space makes shlex quote the target: zsh would take a bare =app for the path of a program.
         return f"tmux split-window -t {shlex.quote(' =' + here[0].split(':')[0] + ':').replace(' ', '', 1)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
-    return f"tmux new-session -d -s {shlex.quote(session_name(Path(cwd).name))} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+    name = session_name(Path(cwd).name)
+    then = f"-c {shlex.quote(cwd)} {shlex.quote(resume)}"
+    # A tmux session of that name is there already, more often than not, and takes the session as a new window.
+    return (f"tmux new-session -d -s {shlex.quote(name)} {then} 2>/dev/null || "
+            f"tmux new-window -t {shlex.quote(' =' + name + ':').replace(' ', '', 1)} {then}")
 
 
 def _named(s: dict) -> str:

@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Auto-worker — Design
 
-Requirements are in the [PRD](../prd/autoworker-prd.md). Decisions are in the [decision history](../decision-history/autoworker-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`; where it does not meet a requirement, the gap is an Open Question.
+Requirements are in the [PRD](../prd/autoworker-prd.md). Decisions are in the [decision history](../decision-history/autoworker-decision-history.md). Behavior below was read from the code at commit `a0f4ce0` and brought up to date on 2026-12-26 where the change log says so; where it does not meet a requirement, the gap is an Open Question.
 
 ## Problem Statement
 
@@ -33,7 +33,7 @@ The agent runs as `claude -p <prompt> --output-format json` so the supervisor ca
 
 `ww run [--loop] [--max-hours 12] [--project walter-worker]` prints a hint and exits 0 without `--loop`, which implements PRD-A. `--max-hours` accepts whole hours only. `--max-hours 0` runs no round, still writes a completed summary, and exits 0.
 
-With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module. The language-model module imports the `openai` package at load time, and `openai` is installed only with the `memory` optional extra in `pyproject.toml`. Without that extra, the command stops with `ModuleNotFoundError: No module named 'openai'` and exit status 1 before any round runs (QUES-G). When the imports succeed, the command tries to set the three up. If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.coworker/memory/vector` and the analytics database (by default `~/.coworker/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped.
+With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module, and tries to set the three up. The `openai` package need not be installed (QUES-G). If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.coworker/memory/vector` and the analytics database (by default `~/.coworker/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped.
 
 ### DSGN-B — Rounds and stopping
 
@@ -49,9 +49,9 @@ The loop checks the time budget at the top of each round, so a round can overrun
 
 ### DSGN-C — State file and result
 
-A successful round appends `## Round N Agent Output` with the first 5,000 characters of the agent's result to `docs/features/self-evolving-agent/state/auto-worker-<YYYY-MM-DD>-state.md` in the current folder, whatever `--project` says. A round is successful when `claude` exits 0. If its output is not JSON, the raw output is recorded as the result. A round counts as a fix when its output contains "fixed" in any letter case or "DONE_RIGHT", at most one per round. At the end the supervisor replaces every occurrence of the text `in_progress` in the file with `completed`, including any in the agent's own output. It then appends the rounds, fixes, asked count (always 0), and elapsed time, and prints a one-line summary. A failed round is kept only in memory: it is not written to the state file, not printed, and the command still exits 0. This does not meet PRD-D (QUES-A). The state folder is not ignored by git (QUES-D).
+A successful round appends `## Round N Agent Output` with the first 5,000 characters of the agent's result; a failed one appends `## Round N failed` with the reason. Both go to `docs/features/self-evolving-agent/state/auto-worker-<YYYY-MM-DD>-state.md` in the current folder, whatever `--project` says. A round is successful when `claude` exits 0 and its result is not marked `is_error`. The reason for a failure is the result text, because `claude` writes it there and leaves the error stream empty; when there is no result text, the reason is the error stream. If the output is not JSON, the raw output is recorded as the result. A round counts as a fix when its output contains "fixed" in any letter case or "DONE_RIGHT", at most one per round. Each run writes a header of its own with the start time and the status `in_progress`; a second run on the same day goes below the first, and both keep their rounds. At the end the supervisor appends the rounds, fixes, failures, asked count (always 0), and elapsed time, sets the status in its own header to `completed`, and prints a one-line summary with the number of failed rounds. When every round failed, the command names the last reason and exits 1 (PRD-D). The state folder is not ignored by git (QUES-D).
 
-The date in the file name is the UTC date at the moment of each write, not the date the run started. A run that crosses UTC midnight therefore splits across two files, and the default 12-hour budget makes this likely. Rounds after midnight and the final summary go to a new file with a fresh header and the status completed. The first file keeps the status `in_progress` and has no summary. The prior state read by later rounds also switches to the new file (QUES-I).
+The date in the file name is the UTC date on which the run started, so a run that goes past midnight stays in one file.
 
 ### DSGN-D — `ww find-issues run`
 
@@ -64,7 +64,7 @@ The date in the file name is the UTC date at the moment of each write, not the d
 | `web` | Writes a fixed note to search the web interactively |
 | `code` | Runs `python3 -m pytest tests/python/ -q --tb=no` with a 600-second limit and counts modified files from `git status` |
 
-Failing tests make the command write the report and then exit 1; otherwise it exits 0, including when the requirement or specification folders are missing. A test run that exceeds the limit ends the command with an uncaught error before the report is written (QUES-B). An empty `--phases` value, such as `--phases ""` or only commas, is accepted. No phase runs, the report holds only its title line, and the command exits 0 (QUES-J).
+Failing tests, and tests that are not finished after 600 seconds, make the command write the report and then exit 1; otherwise it exits 0, including when the requirement or specification folders are missing. An empty `--phases` value, such as `--phases ""` or only commas, is an error with exit status 1, and no report is written.
 
 The `prd` and `spec` phases follow conventions older than the current spec standard (QUES-E). The `prd` phase reports 0 for a PRD that uses `PRD-A`-style ids, including this feature's own PRD. The `spec` phase looks for a `spec/` folder, which the spec standard now calls `design/`. These rules implement PRD-E. No phase calls a language model.
 
@@ -78,7 +78,7 @@ The `prd` and `spec` phases follow conventions older than the current spec stand
 
 ## Testing Decisions
 
-The supervisor's agent start is tested with the subprocess replaced; `find-issues` is tested through the command line. The cases are in the [test plan](../test-plan/autoworker-test-plan.md), which notes that the loop itself has no test.
+The supervisor's agent start is tested with the subprocess replaced; `find-issues` is tested through the command line. The cases are in the [test plan](../test-plan/autoworker-test-plan.md), which names what has no test.
 
 ## Out of Scope
 
@@ -101,7 +101,7 @@ Because the audit lives in a prompt, its quality cannot be tested, and the super
 | Risk | Mitigation |
 |---|---|
 | The loop runs far longer than intended | Time budget, 50-round cap, and per-round limit (DSGN-B) |
-| Failures look like success | Not mitigated in the loop today (QUES-A). In `find-issues`, an empty `--phases` value also exits 0 (QUES-J). |
+| Failures look like success | Failed rounds are recorded and counted, and a run with no good round exits 1 (DSGN-C). `find-issues` refuses an empty `--phases` (DSGN-D) |
 | The agent makes unwanted changes | Delegated to the user's Claude Code permissions; no dry run exists |
 | The agent cannot do the work it is asked to do | Not mitigated. A headless session cannot ask for permission, so any edit or shell command that the user's settings do not already allow is refused, and the round may change nothing while still counting as successful. |
 
@@ -109,16 +109,16 @@ Because the audit lives in a prompt, its quality cannot be tested, and the super
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | Failed rounds are not recorded or printed, and the run exits 0 even when every round failed, for example when `claude` is not installed. Record failures and exit non-zero, as PRD-D requires? | Found in the code at `a0f4ce0`. | cicidi | yes |
-| **QUES-B** | A test run longer than 600 seconds ends `find-issues` with an uncaught error and no report. Catch it and report a timeout? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-A** | Failed rounds are not recorded or printed, and the run exits 0 even when every round failed, for example when `claude` is not installed. Record failures and exit non-zero, as PRD-D requires? | Fixed 2026-12-26 in the bug loop: both, as PRD-D requires (DSGN-C). | cicidi | no |
+| **QUES-B** | A test run longer than 600 seconds ends `find-issues` with an uncaught error and no report. Catch it and report a timeout? | Fixed 2026-12-26 in the bug loop: the report says that the tests did not finish, and the command exits 1 (DSGN-D). | cicidi | no |
 | **QUES-C** | The supervisor loads no specification; the agent is only told to read them. Rounds 2 and later also get no mission and no report labels. Load the project's specifications as context in every round, as PRD-C asks, or relax PRD-C? | Found in the code at `a0f4ce0`. The later-round part was added by the 2026-11-24 review. | cicidi | no |
 | **QUES-D** | State always goes to the self-evolving-agent folder in the current directory, whatever `--project` says, and that folder is not ignored by git. Write per project, and ignore it? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-E** | The `prd` phase of `find-issues` counts lines starting `- R` or containing `R1` or `R2`, and the `spec` phase looks for `spec/` and `## §` headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases? | Found in the code at `a0f4ce0`. The `prd` part was added by the 2026-11-24 review. | cicidi | no |
 | **QUES-F** | The rule classes and state helpers are tested but never called. Wire them in, or remove them? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-G** | `run --loop` imports the `openai` package before its reduced-mode error handling, so an install without the `memory` extra stops with `ModuleNotFoundError` before any round. Move the imports inside the error handling, or declare the extra required? | Found by the 2026-11-24 review. The crash is visible, not silent. The PRD lists the extra under Resources Needed. | cicidi | no |
+| **QUES-G** | `run --loop` imports the `openai` package before its reduced-mode error handling, so an install without the `memory` extra stops with `ModuleNotFoundError` before any round. Move the imports inside the error handling, or declare the extra required? | No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in `src/coworker/memory/llm.py`. | cicidi | no |
 | **QUES-H** | Wrong-history injection needs one critical entry but then writes critical and high rules. It writes to `~/CLAUDE.local.md`, which reaches the agent only when the working folder is inside the home folder, and an error is only logged. Change the trigger, the content, or the target so PRD-F holds for every project? | Found by the 2026-11-24 review. The agent's own lessons are recorded as high, so they never trigger an injection. | cicidi | no |
-| **QUES-I** | The state file name uses the UTC date at each write, so a run that crosses UTC midnight splits across two files and leaves the first one `in_progress` without a summary. Fix the date when the run starts? | Found by the 2026-11-24 review. No round output is lost. | cicidi | no |
-| **QUES-J** | `find-issues run --phases ""` runs no phase, writes a report with only its title, and exits 0. Treat an empty phase list as an error, as PRD-E requires for an unknown phase name? | Found by the 2026-11-24 review. A scheduled job with this value reports success while inspecting nothing. | cicidi | no |
+| **QUES-I** | The state file name uses the UTC date at each write, so a run that crosses UTC midnight splits across two files and leaves the first one `in_progress` without a summary. Fix the date when the run starts? | Fixed 2026-12-26 in the bug loop: the file name is fixed when the run starts (DSGN-C). | cicidi | no |
+| **QUES-J** | `find-issues run --phases ""` runs no phase, writes a report with only its title, and exits 0. Treat an empty phase list as an error, as PRD-E requires for an unknown phase name? | Fixed 2026-12-26 in the bug loop: it is an error (DSGN-D). | cicidi | no |
 
 ## Reversibility
 
@@ -140,3 +140,5 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0` with the 13 required sections; gaps recorded as QUES-A to QUES-F (ARD-A, ARD-D) |
 | 0.3 | 2026-11-24 | Review fixes: the `openai` crash, the injection rule and its limits, the `prd` phase rule, the UTC-midnight split, later-round prompts, empty `--phases`, Ctrl-C, headless permissions; QUES-G to QUES-J added, QUES-C and QUES-E widened (ARD-D, ARD-E) |
 | 0.4 | 2026-12-25 | Out of Scope no longer names the self-evolving-agent documents, which are deleted |
+| 0.5 | 2026-12-26 | DSGN-C: failed rounds are recorded and a fully failed run exits 1; one file and one header for each run; the reason `claude` gives. DSGN-D: a test timeout is reported, an empty `--phases` refused. QUES-A, B, G, I, J answered |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

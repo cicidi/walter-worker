@@ -32,9 +32,9 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--test-plan-live-sessions">Web Dashboard — Test Plan: live sessions</h2>
-<p>It holds the cases for the <a href="../prd/web-dashboard-prd-live-sessions.html">PRD</a>, whose behavior is in the <a href="../design/web-dashboard-design-live-board.html">design part on the board</a>. The cases for the cards are in the part <a href="web-dashboard-test-plan-live-cards.html">cards</a>, and those for answers in the part <a href="web-dashboard-test-plan-live-answers.html">answers</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
-<p>The Result column has the form <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CL">DSGN-CL</a> of the design gives. A result is written only after the case was run.</p>
+<p>This part holds the cases for the <a href="../prd/web-dashboard-prd-live-sessions.html">PRD</a>, whose behavior is in the <a href="../design/web-dashboard-design-live-board.html">design part on the board</a>. The cases for the cards are in the part <a href="web-dashboard-test-plan-live-cards.html">cards</a>, and those for answers in the part <a href="web-dashboard-test-plan-live-answers.html">answers</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p>The Result column has the form that <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CL">DSGN-CL</a> of the design gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -60,14 +60,14 @@
 <tr>
 <td><strong id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
-<td>Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said, <a class="id-ref" href="#TST-DS">TST-DS</a></td>
+<td>Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said</td>
 <td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_whose_work_is_finished_is_ready</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
 <td><strong id="TST-CE"><a id="tst-ce"></a><a class="id-ref" href="#TST-CE">TST-CE</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
-<td>By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. <a class="id-ref" href="#TST-CY">TST-CY</a> is the automated case, <a class="id-ref" href="#TST-DT">TST-DT</a></td>
+<td>By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. <a class="id-ref" href="#TST-CY">TST-CY</a> is the automated case</td>
 <td>By hand on a local port with real sessions</td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -145,13 +145,13 @@
 <td><strong id="TST-CP"><a id="tst-cp"></a><a class="id-ref" href="#TST-CP">TST-CP</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a></td>
 <td>In a trial run the implement skill marks a finished task done</td>
-<td>By hand, after <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html#IMPL-CJ">IMPL-CJ</a></td>
-<td>not run</td>
+<td>By hand; run as TST-X of the feature skill-factory in the-super-lab, in a repository made for it</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-CX"><a id="tst-cx"></a><a class="id-ref" href="#TST-CX">TST-CX</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a></td>
-<td>A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; no running session is said</td>
+<td>A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; when no session runs, the page says so</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_live_page_follows_the_sessions_without_a_reload</code>, <code>test_the_live_page_keeps_the_last_states_when_the_server_fails</code>, <code>test_no_running_session_is_said</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -193,7 +193,7 @@
 <tr>
 <td><strong id="TST-DK"><a id="tst-dk"></a><a class="id-ref" href="#TST-DK">TST-DK</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
-<td>Closing a session does not undo a newer event; a question about code is not ready; a web address is recorded without its question part; marks are read in every form of the standard</td>
+<td>Closing a session does not undo a newer event; a question about code is not ready; a web address is recorded without the part after the question mark; marks are read in every form of the standard</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_closing_a_session_does_not_undo_a_newer_event</code>; <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>, <code>test_the_live_state_says_what_the_session_is_doing</code>; <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_other_forms_of_a_mark</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -228,7 +228,7 @@
 <tr>
 <td><strong id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
-<td>Each tile opens its file from the disk with the full path at the top, also the rule file and also when no page is built; a missing file opens nothing</td>
+<td>Each tile opens its file from the disk with the full path at the top, including the rule file, and even when no page is built; a missing file opens nothing</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_tile_opens_the_file_on_the_disk</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -242,7 +242,7 @@
 <tr>
 <td><strong id="TST-DV"><a id="tst-dv"></a><a class="id-ref" href="#TST-DV">TST-DV</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a></td>
-<td>No file under <code>/checkouts/</code> or <code>/specs/</code> reaches the dashboard, an SVG with a script included</td>
+<td>No file under <code>/checkouts/</code> or <code>/specs/</code>, including an SVG with a script, reaches the dashboard</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_spec_page_cannot_reach_the_dashboard</code>, <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_every_file_of_a_spec_site_is_kept_apart</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -256,7 +256,7 @@
 <tr>
 <td><strong id="TST-DW"><a id="tst-dw"></a><a class="id-ref" href="#TST-DW">TST-DW</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a></td>
-<td>The last change names the feature before the folder does, also when its worktree has gone; a <code>spec</code> document has a tile and counts as a design; a reply is shown without Markdown marks</td>
+<td>The last change names the feature before the folder does, even when its worktree is gone; a <code>spec</code> document has a tile and counts as a design; a reply is shown without Markdown marks</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_last_change_names_the_feature_before_the_folder_does</code>, <code>test_a_single_spec_document_is_shown_and_stands_for_the_design</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_reads_well_and_names_the_work_by_its_last_change</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -284,7 +284,7 @@
 <tr>
 <td><strong id="TST-EC"><a id="tst-ec"></a><a class="id-ref" href="#TST-EC">TST-EC</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a></td>
-<td>What the status line hands over is kept without a word printed, whatever it is; the figures of the script come first; what is not given is no zero. A resumed session keeps the cost and lines of its earlier runs, and none is added twice. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none</td>
+<td>What the status line hands over is kept and nothing is printed, whatever it is; the figures of the script come first; what is not given is not shown as zero. A resumed session keeps the cost and lines of its earlier runs, and none is added twice. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none</td>
 <td><a href="../../../../../../../tests/python/test_status_line.py"><code>tests/python/test_status_line.py</code></a>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_shows_what_the_status_line_shows</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -327,11 +327,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
-<td><a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-HE">TST-HE</a></td>
+<td><a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DS">TST-DS</a>, <a class="id-ref" href="#TST-HE">TST-HE</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
-<td><a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CY">TST-CY</a></td>
+<td><a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CY">TST-CY</a>, <a class="id-ref" href="#TST-DT">TST-DT</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
@@ -604,6 +604,21 @@
 <td>0.33</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-DU">TST-DU</a>: the browser test covers the board only and has a new name</td>
+</tr>
+<tr>
+<td>0.33.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.33.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-DS">TST-DS</a> and <a class="id-ref" href="#TST-DT">TST-DT</a> stand in the traceability of <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a> and <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a> and no longer at the end of <a class="id-ref" href="#TST-CD">TST-CD</a> and <a class="id-ref" href="#TST-CE">TST-CE</a></td>
+</tr>
+<tr>
+<td>0.34.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-CP">TST-CP</a> was run</td>
 </tr>
 </tbody></table></div>
       </div>

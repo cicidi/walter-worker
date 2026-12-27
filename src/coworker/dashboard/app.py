@@ -19,9 +19,9 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import settings
+from .. import look, settings
 from ..analytics import outcome
-from . import link_specs, live, local_files, queries, queries_memory_roi, queries_v2
+from . import link_specs, live, local_files, look_sample, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 from .. import places
 
@@ -652,6 +652,8 @@ def api_v2_flag_set(name: str, on: bool):
         return {"name": name, "on": set_flag(name, on)}
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Flag '{name}' not found")
+    except settings.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
 
 
 @app.post("/api/v2/switches/{name}", dependencies=[RequireDashboard])
@@ -666,6 +668,17 @@ def api_v2_switch_set(name: str, value: str):
     except settings.Refused as reason:
         raise HTTPException(status_code=409, detail=str(reason))
     return {"said": said, **switches.listing()}
+
+
+@app.get("/api/v2/look")
+def api_v2_look():
+    """The made-up data of the sample page, which shows every part of the pages in every state (ui DSGN-D)."""
+    return {**look_sample.sessions(), "features": look_sample.FEATURES, **look_sample.charts()}
+
+
+@app.get("/dashboard/look", include_in_schema=False)
+def look_page():
+    return RedirectResponse(DASHBOARD_URL + "#/look")
 
 
 class RevalidatedStatic(StaticFiles):
@@ -692,12 +705,12 @@ DASHBOARD_URL = "/dashboard/"
 # The styles are the bar's own, because the page's stylesheet is the project's.
 SITE_BAR = (
     '<nav aria-label="Site" style="position:relative;z-index:2147483000;display:flex;flex-wrap:wrap;'
-    "gap:.55rem;align-items:center;margin:0;padding:.35rem 1rem;border-bottom:1px solid #2d5b86;"
-    "background:#081a2b;color:#7c97b1;font:14px/1.4 Inter,'Segoe UI',system-ui,sans-serif\">"
-    '<a href="/" style="color:#d98a3a">&larr; Home</a><span>/</span>'
-    '<a href="{specs}/" style="color:#d98a3a">All specs</a><span>/</span>'
-    '<span style="color:#eef3f8">{project}</span><span>&middot;</span>'
-    '<a href="{dashboard}" style="color:#d98a3a">Dashboard</a></nav>'
+    "gap:.55rem;align-items:center;margin:0;padding:.35rem 1rem;border-bottom:1px solid {c[line-strong]};"
+    "background:{c[ocean-900]};color:{c[ink-3]};font:14px/1.4 Inter,'Segoe UI',system-ui,sans-serif\">"
+    '<a href="/" style="color:{c[clay]}">&larr; Home</a><span>/</span>'
+    '<a href="{specs}/" style="color:{c[clay]}">All specs</a><span>/</span>'
+    '<span style="color:{c[ink]}">{project}</span><span>&middot;</span>'
+    '<a href="{dashboard}" style="color:{c[clay]}">Dashboard</a></nav>'
 )
 BODY_TAG = re.compile(r"<body\b[^>]*>", re.IGNORECASE)
 
@@ -714,7 +727,7 @@ SPEC_HEADERS = {
 
 def with_site_bar(page: str, project: str) -> str:
     """A project's spec page with the way up put in it."""
-    bar = SITE_BAR.format(specs=SPECS_URL, dashboard=DASHBOARD_URL, project=html.escape(project))
+    bar = SITE_BAR.format(c=look.PALETTE, specs=SPECS_URL, dashboard=DASHBOARD_URL, project=html.escape(project))
     body = BODY_TAG.search(page)
     return page[:body.end()] + bar + page[body.end():] if body else bar + page
 
@@ -820,7 +833,7 @@ def local_file(name: str, path: str, panel: bool = False):
     if panel:  # the panel's own glass shows through
         # A frame whose page has another color scheme than the frame gets an opaque light canvas: say dark.
         see_through = ("<style>:root { color-scheme: dark; } body { background: transparent; }"
-                       " header { background: rgba(16, 45, 70, 0.75); }</style>")
+                       f" header {{ background: color-mix(in srgb, {look.PALETTE['ocean-700']} 75%, transparent); }}</style>")
         return HTMLResponse(page.replace("</head>", see_through + "</head>", 1), headers=local_files.HEADERS)
     return HTMLResponse(with_site_bar(page, name), headers=local_files.HEADERS)
 

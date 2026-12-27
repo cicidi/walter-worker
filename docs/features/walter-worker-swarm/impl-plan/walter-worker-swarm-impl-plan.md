@@ -9,24 +9,24 @@ last_verified: 2026-12-25
 
 # walter-worker Swarm — Implementation Plan
 
-This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision history](../decision-history/walter-worker-swarm-decision-history.md). IMPL-A to IMPL-H and IMPL-J are built (pull requests 149 and 155 of walter-worker). IMPL-K to IMPL-R build the first six things of this round, and IMPL-I, the field-test script, is the seventh and comes last. IMPL-S and IMPL-T build the two things the owner added after the review: the stronger reader of a permission prompt (ARD-AC) and the hook that refuses a task (ARD-AD). IMPL-U tries, with a real session, what both rest on, and comes before them. The [design](../design/walter-worker-swarm-design.md) says how each works. A worktree lead hands out exactly the tasks of this plan that are not done, under their ids (design DSGN-I). Each task names the design clauses it implements and the test cases of the [test plan](../test-plan/walter-worker-swarm-test-plan.md) that show it is done.
+This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision history](../decision-history/walter-worker-swarm-decision-history.md). Every task of it is done. IMPL-A to IMPL-H and IMPL-J were built first (pull requests 149 and 155 of walter-worker). IMPL-K to IMPL-R built the first six things of this round, and IMPL-I, the field-test script, was the seventh and came last. IMPL-S and IMPL-T built the two things the owner added after the review: the stronger reader of a permission prompt (ARD-AC) and the hook that refuses a task (ARD-AD). IMPL-U tried, with a real session, what both rest on, and came before them. IMPL-V and IMPL-W came after that round: one lead per feature (ARD-AF), and the teammates' own tmux session (ARD-AG). IMPL-X lays their panes out evenly. The [design](../design/walter-worker-swarm-design.md) says how each works. A worktree lead hands out exactly the tasks of this plan that are not done, under their ids (design DSGN-I). Each task names the design clauses it implements and the test cases of the [test plan](../test-plan/walter-worker-swarm-test-plan.md) that show it is done.
 
 ## Global Constraints
 
-- Nothing in this plan changes `~/.claude/settings.json`. Agent teams are switched on only by the start command, for one session, and the hook of IMPL-T is given the same way. If its first step shows that a hook cannot be given so, the owner is asked before anything is installed elsewhere (design QUES-N).
-- `ww lead brief` and `ww lead reopen` read and print. `ww lead start` starts Claude Code. `ww lead inbox` reads, and types only an answer the owner gave. `ww handoff write` adds to the diary and to the tracker. None deletes or overwrites a file of the owner's.
+- Nothing in this plan changes `~/.claude/settings.json`. Agent teams are switched on only by the start command, for one session, and the hook of IMPL-T is given the same way, which works (design QUES-N).
+- `ww lead brief` and `ww lead reopen` read and print. `ww lead start` starts Claude Code. `ww lead inbox` reads, and types only an answer the owner gave. `ww handoff write` adds to the diary and to the tracker. None of them deletes or overwrites a file of the owner's.
 - Nothing in this plan writes an instruction file into a folder of checkouts, and nothing installs a line into the owner's tmux configuration: such lines are printed.
 - The command of a permission prompt is read from the pane each time. It is written to no log and no database, and is given only to the terminal window and to a browser on this machine (design DSGN-N).
 - The terminal window reads with `read` of `src/coworker/dashboard/answers.py` and sends through `answer` of `src/coworker/dashboard/live.py`, which makes the check before a key. It copies neither and never calls `answers.send` by itself.
 - New code goes under `src/coworker/` with tests under `tests/python/`, and passes `ruff` and `pytest` before it is committed.
 - A change of behavior updates the design, this plan and the test plan in the same pull request.
-- A decision that was answered for the owner may be overturned (design QUES-J). A task builds it in a way that a different answer changes one place.
+- A decision that was answered for the owner may be overturned (design QUES-J). A task builds such a decision so that a different answer means a change in one place.
 - A skill whose text changes gets a new `version:` line in the same commit; the commit hook that checks this, `.githooks/pre-commit`, runs only where someone turned it on (core-cli QUES-AC).
 
 ## Acceptance Criteria
 
 - Every automated case of the test plan passes, and every field and by-hand case has been run and passes.
-- A lead started in a feature's checkout, given only a first question, says where that feature stands and names its sessions of the last 10 days, and speaks of no other feature (TST-T).
+- A lead started in a feature's checkout, given only a first question, says where that feature stands and names its sessions of the last 10 days, and mentions no other feature (TST-T).
 - A question that a real session waits on is answered from the terminal window, and the session goes on (TST-AK).
 - A lead started in this checkout hands out the open tasks of this plan under their ids and nothing else, and a task the plan does not have is refused when the lead tries to create it (TST-Q, TST-AQ).
 - A permission prompt shows its command in the window before it can be answered there (TST-AK).
@@ -35,7 +35,7 @@ This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision 
 
 ## Execution order
 
-IMPL-A to IMPL-H and IMPL-J are built. The order of the open tasks follows the files they change, because tasks that change the same file are done one after the other (PRD-J). IMPL-K comes first: it changes the brief, the hook and the commands that the others build on. IMPL-U, the two trials, changes no code under `src/` and can be done at once, beside IMPL-K; when a trial fails, the owner is asked before IMPL-S or IMPL-T is built. IMPL-L, IMPL-M and IMPL-T follow IMPL-K in that order, all three in the start command. IMPL-Q and IMPL-S can be done beside them once IMPL-K is finished: IMPL-Q then shares no file with any other task, and IMPL-S changes only the page's reader and card, which IMPL-K changes before it. After IMPL-T, IMPL-O and IMPL-P share no file and can be done beside each other; IMPL-P also waits for IMPL-S, whose reader it shows. IMPL-R follows both, because it changes the brief after IMPL-O and the `lead` commands after IMPL-P. IMPL-N changes the skill `worktree-lead` and follows IMPL-R, whose command the skill names. IMPL-I is last, because its script runs what the others built with real sessions. A field case named in a task's Verify line is run then, with that script; it does not hold the task open, whose automated cases must pass first.
+Every task of this plan is done, and none is open. This section keeps the order that was planned. IMPL-A to IMPL-H and IMPL-J came first. The order of the other tasks follows the files they change, because tasks that change the same file are done one after the other (PRD-J). Among them IMPL-K comes first: it changes the brief, the hook and the commands that the others build on. IMPL-U, the two trials, changes no code under `src/` and can be done at once, beside IMPL-K; when a trial fails, the owner is asked before IMPL-S or IMPL-T is built. IMPL-L, IMPL-M and IMPL-T follow IMPL-K in that order; all three change the start command. IMPL-Q and IMPL-S can be done beside them once IMPL-K is finished: IMPL-Q then shares no file with any other task, and IMPL-S changes only the page's reader and card, which IMPL-K changes before it. IMPL-O and IMPL-P come after IMPL-T; they share no file and can be done beside each other. IMPL-P also waits for IMPL-S, whose reader it shows. IMPL-R follows both, because it changes the brief after IMPL-O and the `lead` commands after IMPL-P. IMPL-N changes the skill `worktree-lead` and follows IMPL-R, whose command the skill names. IMPL-I is the last of this round, because its script runs what the others built with real sessions. A field case named in a task's Verify line is run then, with that script. It does not hold the task open, but the task's automated cases must pass first. IMPL-V came after this round and follows IMPL-K, IMPL-L and IMPL-N, whose work it changes. IMPL-W follows IMPL-V, and IMPL-X follows IMPL-W.
 
 ## IMPL-A — Roster columns and importer
 
@@ -85,7 +85,7 @@ Blocks: none
 
 Verify: TST-G passed when it was built; TST-N has been run by hand.
 
-Changed later: the folder, the setting and `ww lead folder` are taken out again by IMPL-K (ARD-M). The skill and its rules stay.
+Changed later: the folder, the setting and `ww lead folder` are taken out again by IMPL-K (ARD-M). IMPL-V removed the skill as well (ARD-AF); how a lead instructs a session is now in the skill `worktree-lead`.
 
 ## IMPL-E — Start command and worktree-lead skill
 
@@ -165,11 +165,11 @@ Verify: TST-V passes.
 
 Status: done 2026-12-25 (8284084, ec6c12a, 25b3c6e)
 
-The brief covers one project: the one of the folder it is run in, or the one `--project` names; in a folder of no catalog project it prints the projects' names only (design DSGN-B). The session-start hook tells a session started in a catalog project's folder of checkouts that it is that project's tech lead and uses the skill `tech-lead`, before it looks for a feature named in that folder; a session in a checkout is not told (DSGN-D). The key `projects_root` of `~/.coworker/coworker.yaml`, the command `ww lead folder` and the step of install and upgrade that made the tech-lead folder are taken out; `dashboard.projects_root` stays. The skill `tech-lead` and its description speak of one project. The Live page puts a tech lead's card under its project, before the checkouts (DSGN-L).
+The brief covers one project: the one of the folder it is run in, or the one `--project` names; in a folder that belongs to no catalog project it prints the projects' names only (design DSGN-B). The session-start hook tells a session started in a catalog project's folder of checkouts that it is that project's tech lead and uses the skill `tech-lead`, before it looks for a feature named in that folder; a session in a checkout is not told (DSGN-D). The key `projects_root` of `~/.coworker/coworker.yaml`, the command `ww lead folder` and the step of install and upgrade that made the tech-lead folder are taken out; `dashboard.projects_root` stays. The skill `tech-lead` and its description speak of one project. The Live page puts a tech lead's card under its project, before the checkouts (DSGN-L).
 
 Depends on: none
 
-Blocks: IMPL-L, IMPL-Q and IMPL-S
+Blocks: IMPL-L, IMPL-Q, IMPL-S and IMPL-V
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/cli.py` and `src/coworker/cli_self_install.py` (the folder step of install and upgrade), `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py` and `src/coworker/dashboard/static/app/pages-core.js` (the tech lead's card), `skills/tech-lead/SKILL.md`, and the tests `tests/python/test_lead_brief.py`, `tests/python/test_facts.py`, `tests/python/test_tech_lead_folder.py` and `tests/python/test_live_teams.py`. Also changed, because they served the old folder or show the card: `tests/python/conftest.py`, `pyproject.toml` and `tests/browser/test_pages.py`.
 
@@ -183,7 +183,7 @@ Status: done 2026-12-25 (49516d6)
 
 Depends on: IMPL-K
 
-Blocks: IMPL-M
+Blocks: IMPL-M and IMPL-V
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `skills/tech-lead/SKILL.md`, `tests/python/test_lead_start.py`.
 
@@ -207,11 +207,11 @@ Verify: TST-AA passes.
 
 Status: done 2026-12-26, commit `14cff385`
 
-The skill `worktree-lead` gains the rules of design DSGN-I and the steps of DSGN-K: tasks are the open tasks of the implementation plan under their ids, and the owner is asked before one is cut or added; one new teammate per task, shut down by name after the lead checked the task and the handoff is written, and what to do when it does not shut down; failed work as the same task under `impl-k-2`; the lead sets the task's status in the plan and marks its ticket on the tracker; handoffs are written with `ww handoff write`, a teammate's with its task's id; the gate is checked before any task is cut; a task that the hook of IMPL-T refuses is passed on to the owner with the hook's message, and is not renamed to get it through; a step a teammate notes for itself begins with its task's id and a step of the lead's own with `lead:`; the lead sets a task's status in the plan to `in progress` when it hands the task out and again before a second teammate takes it; and the four steps after a lead ended, with `ww lead tell`. The steps are written as the design has them. Four of their points are untested (design QUES-K): when a field case shows that one fails, the design and the skill are changed in the pull request that records the result.
+The skill `worktree-lead` gains the rules of design DSGN-I and the steps of DSGN-K. Tasks are the open tasks of the implementation plan under their ids, and the owner is asked before one is cut or added. Each task gets one new teammate, shut down by name after the lead has checked the task and the handoff is written; the skill also says what to do when it does not shut down. Failed work is the same task under `impl-k-2`. The lead sets the task's status in the plan and marks its ticket on the tracker. Handoffs are written with `ww handoff write`, a teammate's with its task's id. The gate is checked before any task is cut. A task that the hook of IMPL-T refuses is passed on to the owner with the hook's message, and is not renamed to get it through. A step a teammate notes for itself begins with its task's id, and a step of the lead's own with `lead:`. The lead sets a task's status in the plan to `in progress` when it hands the task out and again before a second teammate takes it. The skill also gains the four steps after a lead ended, with `ww lead tell`. The steps are written as the design has them. Four of their points are untested (design QUES-K): when a field case shows that one fails, the design and the skill are changed in the pull request that records the result.
 
 Depends on: IMPL-R
 
-Blocks: IMPL-I
+Blocks: IMPL-I and IMPL-V
 
 Files: `skills/worktree-lead/SKILL.md` and a new test file that reads the skill's text.
 
@@ -221,7 +221,7 @@ Verify: TST-AH passes; TST-Q, TST-AI, TST-AJ and TST-AM are run with the script 
 
 Status: done 2026-12-26 (70a165f, 6ac41ed, bae31949, 7ee44190, 483c55c3)
 
-`ww handoff write` takes a handoff's text and puts it into the diary `docs/state/handoff.md` of the checkout and onto the tracker, under a file lock, with one time line in both copies, with secrets removed and only to a private tracker; the handoffs walter-worker writes itself go to both too, and a write sends the diary's entries that never reached a tracker. `ww handoff show` and the brief read both places as one list: the newest handoff about the feature is shown, the date of the other place is named when the two differ, handoffs about single tasks are listed, and with one place empty or out of reach the other is used and named. A reading adds to the diary the tracker's handoffs that it lacks. The line about handoffs that the session-start hook gives, and the skill `tech-lead`, name the new command (design DSGN-M).
+`ww handoff write` takes a handoff's text and puts it into the diary `docs/state/handoff.md` of the checkout and onto the tracker, under a file lock, with one time line in both copies, with secrets removed and only to a private tracker. The handoffs walter-worker writes itself go to both too, and a write sends the diary's entries that never reached a tracker. `ww handoff show` and the brief read both places as one list: the newest handoff about the feature is shown, the date of the other place is named when the two differ, handoffs about single tasks are listed, and with one place empty or out of reach the other is used and named. Reading the handoffs adds to the diary those of the tracker that it lacks. The line about handoffs that the session-start hook gives, and the skill `tech-lead`, name the new command (design DSGN-M).
 
 Depends on: IMPL-T
 
@@ -235,7 +235,7 @@ Verify: TST-AB and TST-AC pass.
 
 Status: done 2026-12-26, commits `ddfb8697`, `0382d037`
 
-`ww lead inbox`: a terminal program that lists the waiting sessions of the project, one tab each, shows the question or the permission prompt that the page's reader finds on the session's pane, a permission prompt with its command, and sends the owner's answer through the page's answer entry, which checks the pane before any key; a session outside tmux is shown with the remark that it is answered in its own terminal. The keys are those of the design's table; nothing is sent to a pane in copy mode or in a window with synchronized panes, an answer that allows something from now on needs its key twice, and a permission prompt whose command the reader marks as cut is shown without a way to answer. `--folder` names the folder whose project is shown, `--count` prints the number of waiting sessions, `--tmux` prints the two lines for the owner's tmux configuration, and `--all` covers every project (design DSGN-N). What the window shows and what it sends are computed apart from the drawing, so that they can be tested without a terminal.
+`ww lead inbox`: a terminal program that lists the waiting sessions of the project, one tab each. It shows the question or the permission prompt that the page's reader finds on the session's pane, a permission prompt together with its command, and sends the owner's answer through the page's answer entry, which checks the pane before any key. A session outside tmux is shown with the remark that it is answered in its own terminal. The keys are those of the design's table; nothing is sent to a pane in copy mode or in a window with synchronized panes, an answer that allows something from now on needs its key twice, and a permission prompt whose command the reader marks as cut is shown without a way to answer. `--folder` names the folder whose project is shown, `--count` prints the number of waiting sessions, `--tmux` prints the two lines for the owner's tmux configuration, and `--all` covers every project (design DSGN-N). What the window shows and what it sends are computed apart from the drawing, so that they can be tested without a terminal.
 
 Depends on: IMPL-T and IMPL-S
 
@@ -291,7 +291,7 @@ Verify: TST-AP passes; the cases of the analytics-dashboard test plan that read 
 
 Status: done 2026-12-26 (99e2f222)
 
-A script that Claude Code runs when a task is being created. It finds the checkout, the feature, its implementation plan in all its part files and its design from the folder it is given. It lets a task through when its title begins with the id of an open task of the plan (`impl-k`, `impl-k-2`, `impl-k: a step`; capitals ignored; open means not done and not dropped, in either spelling, or no status line) and the gate of IMPL-M is open, or when its title begins with `lead:`. Otherwise it refuses with a message that names the rule and what to do, and it refuses as well when the plan cannot be read or the script itself fails. It is built as IMPL-U found that the hook works: the settings give it `"onFailure": "block"`, because without that a hook that crashes, runs out of time or cannot be started lets the task through (design QUES-N). The start command gives a lead the hook in the settings it passes, with and without `--print`; `--no-task-hook` leaves it out (design DSGN-H).
+A script that Claude Code runs when a task is being created. It finds the checkout, the feature, its implementation plan in all its part files and its design from the folder it is given. It lets a task through when its title begins with the id of an open task of the plan (`impl-k`, `impl-k-2`, `impl-k: a step`; capitals ignored; open means not done and not dropped, in either spelling, or no status line) and the gate of IMPL-M is open, or when its title begins with `lead:`. Otherwise it refuses with a message that names the rule and what to do, and it refuses as well when the plan cannot be read or the script itself fails. It is built the way IMPL-U found the hook to work: the settings give it `"onFailure": "block"`, because without that a hook that crashes, runs out of time or cannot be started lets the task through (design QUES-N). The start command gives a lead the hook in the settings it passes, with and without `--print`; `--no-task-hook` leaves it out (design DSGN-H).
 
 Depends on: IMPL-M and IMPL-U
 
@@ -337,11 +337,25 @@ The start command gives the lead a hook that moves the pane of each new teammate
 
 Depends on: IMPL-V
 
-Blocks: nothing
+Blocks: IMPL-X
 
 Files: `src/coworker/analytics/hooks/team_panes.py`, `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `skills/worktree-lead/SKILL.md`, `tests/field/`, and their tests.
 
 Verify: TST-H and TST-AS pass; the trial with real sessions in the notes of the test plan.
+
+## IMPL-X — An even layout of the teammates' panes
+
+Status: done 2026-12-27
+
+The hook's script works out the layout itself in place of tmux's `tiled`, and sets a tmux hook on the team's window that runs it again when a pane has gone (design DSGN-H).
+
+Depends on: IMPL-W
+
+Blocks: nothing
+
+Files: `src/coworker/analytics/hooks/team_panes.py` and `tests/python/test_team_panes.py`.
+
+Verify: TST-AS and TST-AT pass.
 
 ## Change Log
 
@@ -360,3 +374,6 @@ Verify: TST-H and TST-AS pass; the trial with real sessions in the notes of the 
 | 1.1 | 2026-12-26 | IMPL-V: one lead per feature (ARD-AF) |
 | 1.2 | 2026-12-26 | IMPL-W: teammates in a tmux session of their own (ARD-AG) |
 | 1.3 | 2026-12-26 | IMPL-V names IMPL-W as the task it blocks |
+| 1.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 1.3.2 | 2026-12-27 | The introduction and the execution order say that every task is done, and name IMPL-V and IMPL-W. IMPL-K, IMPL-L and IMPL-N name IMPL-V as a task they block, as IMPL-V depends on them. IMPL-D: the skill `tech-lead` was removed by IMPL-V. Global Constraints: QUES-N is answered |
+| 1.4.0 | 2026-12-27 | IMPL-X: an even layout of the teammates' panes |

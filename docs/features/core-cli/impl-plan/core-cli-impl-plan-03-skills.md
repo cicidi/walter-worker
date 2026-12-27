@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — Implementation Plan, part 03 (the shipped skills)
 
-This is a part of the [implementation plan](core-cli-impl-plan.md). It records the work behind the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md), written after the code. Identifiers go on from [part 02](core-cli-impl-plan-02-settings.md), which ends at IMPL-N.
+This is a part of the [implementation plan](core-cli-impl-plan.md). It records the work behind the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md), written after the code. Identifiers continue from [part 02](core-cli-impl-plan-02-settings.md), which ends at IMPL-N.
 
 ## Global Constraints
 
@@ -17,7 +17,7 @@ No check runs a skill, asks a model or uses the network. A check that needs a ch
 
 ## Acceptance Criteria
 
-The four tasks are done, and the cases they name pass. No open question of this part blocks.
+The five tasks are done, and the cases they name pass. No open question of this part blocks.
 
 ## Execution order
 
@@ -47,7 +47,7 @@ Verify: TST-AB, TST-AE, TST-AG and TST-AL pass.
 
 Status: done 2026-12-14 (commits `789f005`, `363d13a`, `e8e2575`, `f87ce8b`)
 
-The fields and the changes of status of a proposal, and the files of an approved skill (DSGN-P). The commands that use them are IMPL-F.
+The fields and status changes of a proposal, and the files of an approved skill (DSGN-P). The commands that use them are IMPL-F.
 
 Depends on: nothing. Blocks: nothing.
 
@@ -85,3 +85,5 @@ Status: done 2026-12-26 (PR #201)
 | 0.2 | 2026-12-26 | IMPL-S added |
 | 0.3 | 2026-12-26 | IMPL-S is done |
 | 0.4 | 2026-12-26 | IMPL-T added and done |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.2 | 2026-12-27 | Acceptance Criteria: five tasks, with IMPL-T |

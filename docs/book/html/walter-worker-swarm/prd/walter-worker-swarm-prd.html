@@ -35,7 +35,7 @@
 <h3 id="overview">Overview</h3>
 <p>The owner works on several projects at once. Each project is a git repository, each piece of work in it (a feature) has its own checkout of the repository (a git worktree), and each checkout may have several Claude Code sessions working in it. Today the owner goes from terminal to terminal to find out which session does what, which one waits for an answer, and which one stopped halfway.</p>
 <p>This feature adds three things on top of what Claude Code already offers. The first is a <strong>lead</strong> for each feature: one Claude Code session, started in the feature&#x27;s checkout, that knows where this one feature stands and which sessions work on it, and that the owner can ask and instruct instead of visiting each of them. It looks after no other feature (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>). The second is the lead&#x27;s <strong>team</strong>: a feature often needs several sessions, each with work of its own, so the lead splits the work among a few other sessions (teammates), using Claude Code&#x27;s own agent teams. An agent team is an experimental Claude Code feature in which one session starts others, sends them messages and shares a task list with them (<a href="https://code.claude.com/docs/en/agent-teams.md">official page</a>). The third is a <strong>terminal window</strong> that shows the questions the project&#x27;s sessions wait on and lets the owner answer them there, without any model in between (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-P">ARD-P</a>).</p>
-<p>The product is an agentic development environment whose first rule is that a requirement, its design and its way of being verified are talked through and written down before code is written, and that every document can be traced afterwards. Two requirements below, the gate (<a class="id-ref" href="#PRD-AA">PRD-AA</a>) and the trace (<a class="id-ref" href="#PRD-AB">PRD-AB</a>), make that rule hold in the work of a team (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-R">ARD-R</a>). The owner went through this document again on 2026-12-25; what changed is in the decision history from <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-L">ARD-L</a> on. The terms roster, brief, project catalog, analytics database and tracker are explained in the <a href="../design/walter-worker-swarm-design.html#glossary">glossary</a> at the end of the design. This document states what the feature must do. The <a href="../design/walter-worker-swarm-design.html">design</a> states how, and holds the open questions. Decisions and the options they rejected are in the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a>. Facts about Claude Code&#x27;s behavior come from three test runs on 2026-12-25 with Claude Code 2.1.349, recorded in <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>.</p>
+<p>The product is an agentic development environment whose first rule is that a requirement, its design and the way it will be verified are talked through and written down before code is written, and that every document can be traced afterwards. Two requirements below, the gate (<a class="id-ref" href="#PRD-AA">PRD-AA</a>) and the trace (<a class="id-ref" href="#PRD-AB">PRD-AB</a>), make that rule hold in the work of a team (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-R">ARD-R</a>). The owner went through this document again on 2026-12-25; what changed is in the decision history from <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-L">ARD-L</a> on. The terms roster, brief, project catalog, analytics database and tracker are explained in the <a href="../design/walter-worker-swarm-design.html#glossary">glossary</a> at the end of the design. This document states what the feature must do. The <a href="../design/walter-worker-swarm-design.html">design</a> states how, and holds the open questions. Decisions and the options they rejected are in the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a>. Facts about Claude Code&#x27;s behavior come from three test runs on 2026-12-25 with Claude Code 2.1.349, recorded in <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -43,14 +43,14 @@
 </tr></thead><tbody>
 <tr>
 <td>One session answers &quot;where does this feature stand&quot;</td>
-<td>A lead started in an empty conversation in a feature&#x27;s checkout says what is done, what is open and which sessions of the last 10 days worked on it, without the owner naming any of them, and speaks of no other feature</td>
+<td>A lead started in an empty conversation in a feature&#x27;s checkout says what is done, what is open and which sessions of the last 10 days worked on it, without the owner naming any of them, and mentions no other feature</td>
 </tr>
 <tr>
 <td>The owner does not have to visit each session</td>
 <td>From the lead, an instruction reaches a running session of its feature and its answer comes back. A question that a session waits on is seen and answered in one terminal window, and the answer reaches the session without a model turn</td>
 </tr>
 <tr>
-<td>Work in one checkout is shared out and finished</td>
+<td>Work in one checkout is divided up and finished</td>
 <td>A lead gives named teammates the tasks of the implementation plan, every task is finished, and the acceptance run passes before the owner is asked anything that does not block</td>
 </tr>
 <tr>
@@ -84,11 +84,11 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
-<td>There is one lead per feature. It is an ordinary Claude Code session started in the feature&#x27;s checkout. It reads the records of that feature only: the checkout&#x27;s <code>CLAUDE.local.md</code>, the feature&#x27;s issue on the tracker, and what these two point to, the feature&#x27;s spec documents, its handoffs and its unfinished work. It does not read or manage another feature of the project. A new lead can replace the last at any time, because it reads all it needs at its start (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-O">ARD-O</a>).</td>
+<td>There is one lead per feature. It is an ordinary Claude Code session started in the feature&#x27;s checkout. It reads the records of that feature only: the checkout&#x27;s <code>CLAUDE.local.md</code>, the feature&#x27;s issue on the tracker, and what these two point to (the feature&#x27;s spec documents, its handoffs and its unfinished work). It does not read or manage another feature of the project. A new lead can replace the previous one at any time, because it reads all it needs when it starts (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-O">ARD-O</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
-<td>At start the lead gets a brief of its feature: the checkout with its branch, the tracker issue, where the feature stands, and the sessions that work or worked in the checkout. Run outside a checkout, the brief names no feature and says where to run it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
+<td>When it starts, the lead gets a brief of its feature: the checkout with its branch, the tracker issue, where the feature stands, and the sessions that work or worked in the checkout. When run outside a checkout, the brief names no feature and says where to run it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
@@ -108,11 +108,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
-<td>A session started in a project&#x27;s folder of checkouts, the folder <code>&lt;project&gt;-worktrees</code>, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A feature named in an instruction file of that folder is not taken for the session&#x27;s (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
+<td>A session started in a project&#x27;s folder of checkouts, the folder <code>&lt;project&gt;-worktrees</code>, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A feature named in an instruction file of that folder is not taken as the session&#x27;s own (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-S"><a id="prd-s"></a><a class="id-ref" href="#PRD-S">PRD-S</a></strong></td>
-<td>The command that starts a lead can also be printed for another checkout. It then has a step that goes to the tmux session named after the checkout&#x27;s folder. The owner runs it; no session starts a lead by itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
+<td>The command that starts a lead can also be printed for another checkout. It then includes a step that goes to the tmux session named after the checkout&#x27;s folder. The owner runs it; no session starts a lead by itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
 </tr>
 </tbody></table></div>
 <h4 id="worktree-team">Worktree team</h4>
@@ -126,11 +126,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
-<td>One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate gets a pane of its own and no second tmux server is started (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>). The panes of the teammates stand together in a second tmux session, named <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, which is used again when it is there, and the lead keeps its window to itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>). Each checkout has a tmux session of its own, named after the checkout&#x27;s folder; nothing enforces it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>).</td>
+<td>One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate gets a pane of its own and no second tmux server is started (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>). The teammates&#x27; panes stand together in a second tmux session, named <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, which is reused if it already exists, and the lead keeps its window to itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>). They share that session&#x27;s window evenly, each near the shape of the screen, and again when a teammate leaves. Each checkout has a tmux session of its own, named after the checkout&#x27;s folder; nothing enforces it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
-<td>A worktree lead starts only in a checkout that is ready: its own <code>CLAUDE.local.md</code> names one feature, that feature has a record in walter-worker, and its spec holds a PRD, a design, an implementation plan and a test plan. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is no checkout, or a checkout that lacks one of the three, is refused with what it lacks, and a lead found in such a folder hands out no task (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AA">ARD-AA</a>).</td>
+<td>A worktree lead starts only in a checkout that is ready: its own <code>CLAUDE.local.md</code> names one feature, that feature has a record in walter-worker, and its spec holds a PRD, a design, an implementation plan and a test plan. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is not a checkout, or a checkout that lacks one of the three, is refused, and the refusal says what is lacking. A lead found in such a folder hands out no task (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AA">ARD-AA</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
@@ -150,7 +150,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></strong></td>
-<td>One task gets one new teammate. When the task is done, the lead has checked it itself and the teammate has written its handoff, the lead shuts the teammate down by name. A teammate never takes a second task (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Q">ARD-Q</a>).</td>
+<td>One task gets one new teammate. The lead shuts the teammate down by name once the task is done, the lead has checked it itself and the teammate has written its handoff. A teammate never takes a second task (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Q">ARD-Q</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
@@ -172,11 +172,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
-<td>When the set of other sessions in its checkout has changed since it was last told, a session is told again, the next time the owner sends it a message. It is information: the session is not made to ask before it changes a file (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-X">ARD-X</a>).</td>
+<td>When the set of other sessions in a session&#x27;s checkout has changed since it was last told, the session is told again the next time the owner sends it a message. This is information: the session is not made to ask before it changes a file (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-X">ARD-X</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
-<td>When a lead has ended or crashed, the roster is enough for a new lead to find the old team&#x27;s members. The new lead has each member that still runs write its handoff and shuts it down, and starts a new teammate for each unfinished task, telling it the id of the session that worked on the task before. The owner may instead reopen an old teammate&#x27;s session with its history; it is then a session on its own, outside any team (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-W">ARD-W</a>).</td>
+<td>When a lead has ended or crashed, the roster is enough for a new lead to find the old team&#x27;s members. The new lead has each member that is still running write its handoff, then shuts it down, and starts a new teammate for each unfinished task, telling it the id of the session that worked on the task before. The owner may instead reopen an old teammate&#x27;s session with its history; it is then a session on its own, outside any team (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-W">ARD-W</a>).</td>
 </tr>
 </tbody></table></div>
 <h4 id="live-page">Live page</h4>
@@ -194,7 +194,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
-<td>Each feature on the page shows how far its documents are: which of PRD, design and test plan exist and which are final.</td>
+<td>Each feature on the page shows how far along its documents are: which of PRD, design and test plan exist and which are final.</td>
 </tr>
 </tbody></table></div>
 <p>How the page itself behaves, including how it answers a waiting session, is stated in the analytics-dashboard documents; the three requirements above are what this feature adds to it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Y">ARD-Y</a>).</p>
@@ -209,11 +209,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-U"><a id="prd-u"></a><a class="id-ref" href="#PRD-U">PRD-U</a></strong></td>
-<td>Whoever reads the handoff of a feature, a new session or the lead&#x27;s brief, takes the newest entry of the diary and the newest one of the tracker, uses the newer of the two, and says the date of the other. When only one place has an entry, that one is used. A teammate&#x27;s handoff about one task is listed with the feature&#x27;s handoff and never taken for it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-O">ARD-O</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AB">ARD-AB</a>).</td>
+<td>Whoever reads the handoff of a feature, a new session or the lead&#x27;s brief, takes the newest entry of the diary and the newest one of the tracker, uses the newer of the two, and says the date of the other. When only one place has an entry, that one is used. A teammate&#x27;s handoff about one task is listed with the feature&#x27;s handoff and never treated as that handoff (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-O">ARD-O</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AB">ARD-AB</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
-<td>The handoff diary is kept out of git. When git tracks it already, whoever writes a handoff is warned.</td>
+<td>The handoff diary is kept out of git. When git already tracks it, whoever writes a handoff is warned.</td>
 </tr>
 </tbody></table></div>
 <h4 id="terminal-window">Terminal window</h4>
@@ -258,7 +258,7 @@
 <li>A session that leads several features, a whole project or all projects. The Live page is where they are seen together (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</li>
 <li>Passing each session&#x27;s messages through a lead&#x27;s conversation. The terminal window shows the questions instead (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-P">ARD-P</a>).</li>
 <li>Reconnecting a restarted lead to teammates that survived it. Claude Code refuses it; <a class="id-ref" href="#PRD-N">PRD-N</a> covers what is done instead.</li>
-<li>On the Live page: reopening an ended session with one click, starting a session in a checkout, and the small additions listed in <code>../raw/research/2026-12-25-ade-ui-comparison.md</code>. They wait (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-T">ARD-T</a>).</li>
+<li>On the Live page: reopening an ended session with one click, starting a session in a checkout, and the small additions listed in <code>../raw/research/2026-12-25-ade-ui-comparison.md</code>. These are left for later (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-T">ARD-T</a>).</li>
 <li>macOS with iTerm2. It was not tested.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -324,6 +324,16 @@
 <td>0.10</td>
 <td>2026-12-26</td>
 <td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="#PRD-X">PRD-X</a>)</td>
+</tr>
+<tr>
+<td>0.10.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.11.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-I">PRD-I</a>: the teammates&#x27; panes share the window evenly</td>
 </tr>
 </tbody></table></div>
       </div>

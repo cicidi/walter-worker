@@ -44,13 +44,13 @@ The owner works in tmux. The dashboard is a web page, so looking at it means lea
 | **PRD-EF** | The Live page follows the running sessions by itself. An answer being typed is never lost, and it goes only to the question it was typed for. |
 | **PRD-EG** | It can be used from 80 columns by 24 lines up, with keys alone. A table that does not fit leaves out its least important columns or can be moved sideways. |
 | **PRD-EH** | Recorded text cannot steer the terminal: a control character in a prompt or a reply does nothing. |
-| **PRD-EI** | While the user types, the likely rest of the text stands dim behind the cursor, as in Claude Code. The right arrow takes it. It is never sent unless it was taken. |
+| **PRD-EI** | While the user types, the likely rest of the text stands dim behind the cursor, as in Claude Code. The right arrow or Tab takes it. It is never sent unless it was taken. The word being typed is completed too, also in the middle of a sentence, and after `/` a command or a skill. |
 | **PRD-EJ** | The specs are a tree: project, feature, kind of document, document. A Mermaid diagram in a document, such as a sequence diagram, is drawn, with nothing more to install. |
-| **PRD-EK** | The left arrow leads from a page to the list of pages, and the right arrow back into a page. |
+| **PRD-EK** | The left arrow leads from a page to the list of pages, and the right arrow back into a page. From a text it does so when the cursor stands at the start, and the text is kept. |
 
 ## Out of Scope
 
-The drawn picture of the knowledge graph is not provided; its points and links are listed as tables. A spec opens as its Markdown document and not as its built HTML page. The width of a column cannot be dragged. The web page stays as it is.
+The drawn picture of the knowledge graph is not provided; its points and links are listed as tables. A spec opens as its Markdown document and not as its built HTML page. The width of a column cannot be dragged. What the web page shows is decided there; the look of both is [ui](../../../prd/ui-prd.md) PRD-E to PRD-H.
 
 ## Resources Needed
 
@@ -67,3 +67,4 @@ The drawn picture of the knowledge graph is not provided; its points and links a
 | 0.1 | 2026-12-26 | Created with PRD-EB to PRD-EH, from tracker ticket 131 |
 | 0.2 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DV) |
 | 0.3 | 2026-12-26 | PRD-EI to PRD-EK: the rest of a typed text, the tree of specs and drawn diagrams, the arrow keys |
+| 0.4 | 2026-12-26 | PRD-EI: Tab, words, commands; PRD-EK: from a text; the look is in ui (ui ARD-C) |

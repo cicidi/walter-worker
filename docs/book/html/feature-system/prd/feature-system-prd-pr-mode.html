@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="feature-system--prd-the-pr-mode">Feature System — PRD: the PR mode</h2>
-<p>This is a part of the <a href="feature-system-prd.html">feature system PRD</a>. The behavior is in the <a href="../design/feature-system-design-pr-mode.html">design part</a>. Identifiers go on from the part <a href="feature-system-prd-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-prd-standing-rules.html#PRD-AB">PRD-AB</a>.</p>
+<p>This is a part of the <a href="feature-system-prd.html">feature system PRD</a>. The behavior is in the <a href="../design/feature-system-design-pr-mode.html">design part</a>. Identifiers continue from the part <a href="feature-system-prd-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-prd-standing-rules.html#PRD-AB">PRD-AB</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>A pull request (PR) asks for a branch to be merged into the main line of a repository on GitHub. The owner wants to be asked before Claude opens or merges one, but not in every session: when a piece of work has been handed over whole, each question only holds it up.</p>
 <p>The PR mode is a switch with two positions. In <code>ask</code>, Claude Code stops at such a call and waits for the user&#x27;s yes. In <code>auto</code>, the call goes on. The mode can be set for one session or for a whole repository, and the status line shows it. Before this, the wish was only a written rule, and a session could overlook it.</p>
@@ -100,9 +100,9 @@
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
-<li>Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is no security boundary (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>).</li>
+<li>Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is not a security boundary (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>).</li>
 <li>Pushes, comments, reviews and closing a pull request.</li>
-<li>Other AI tools than Claude Code.</li>
+<li>AI tools other than Claude Code.</li>
 <li>A place in the list that Shift+Tab goes through, and a mode in the status line that can be clicked (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-S">ARD-S</a>).</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -128,6 +128,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AI">PRD-AI</a> and <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> are met: the sentences about the gaps are gone (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

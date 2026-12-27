@@ -38,7 +38,7 @@ As a developer whose file was changed by mistake, I want `ww restore <label>` to
 | ID | Requirement |
 |---|---|
 | **PRD-A** | `init --global` creates `~/.coworker/coworker.yaml` from a template when it is missing and never overwrites it. |
-| **PRD-B** | `init --project` detects the project's language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, `CLAUDE.local.md`, and `.gitignore` entries. It writes no `CLAUDE.md`. What already exists stays: a configuration file is kept as it is; in `CLAUDE.local.md` only the facts on the project are renewed, after a backup; `.gitignore` only gets missing lines. |
+| **PRD-B** | `init --project` detects the project's language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, `CLAUDE.local.md`, and `.gitignore` entries. It writes no `CLAUDE.md`. What already exists stays: a configuration file is kept as it is; in `CLAUDE.local.md` only the facts about the project are renewed, after a backup; `.gitignore` only gets missing lines. |
 | **PRD-C** | The effective configuration is the global file merged with the nearest project file, with documented precedence. An invalid file is reported with a message naming the file, not a stack trace. |
 | **PRD-D** | `sync` writes the configured MCP servers, permissions, and skills into each selected tool, and adds no hook (ARD-G). It keeps every entry the user wrote, removes only entries it wrote earlier that are no longer configured, and backs up a file before changing it. A failure in one tool does not stop the others. |
 | **PRD-E** | No configuration command makes a network request. |
@@ -52,15 +52,15 @@ As a developer whose file was changed by mistake, I want `ww restore <label>` to
 | **PRD-M** | `skill import` brings the skills of a folder on this machine into Claude Code, called as `/coworker:<skill>`. It looks for a checkout of skill-factory, the older harness, and otherwise takes a folder the user names. It only reads that folder, sends nothing, and does not overwrite a skill the user has edited since. |
 | **PRD-N** | Moved on 2026-12-26: the status line is [claude-status-bar](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md) PRD-A to PRD-G. |
 | **PRD-Z** | A deploy fact that looks like a key or a password is refused and not written into the catalog. |
-| **PRD-AA** | A project written wrongly in the catalog costs only itself: the others are read, and the user is told which project and field are wrong. The wrong entry stays in the file. When the file is no YAML, the message names the line. |
-| **PRD-AB** | `project add` and `project edit` store the full path of a project, also when the user types `.` or `~`. |
-| **PRD-AC** | A new backup never replaces an older one, also when two are made in the same second. |
-| **PRD-AD** | `restore` by label takes only a label that is exactly the same, and the newest backup with it. |
+| **PRD-AA** | A project entry that is wrong in the catalog affects only itself: the others are still read, and the user is told which project and field are wrong. The wrong entry stays in the file. When the file is not YAML, the message names the line. |
+| **PRD-AB** | `project add` and `project edit` store the full path of a project, even when the user types `.` or `~`. |
+| **PRD-AC** | A new backup never replaces an older one, even when two are made in the same second. |
+| **PRD-AD** | `restore` by label accepts only an exact match of the label, and takes the newest backup with that label. |
 | **PRD-AE** | With an active feature, `status` counts the stored sessions of that feature in the repository and in its worktrees under `<repo>-worktrees`. |
 | **PRD-AG** | The name of a skill holds lower-case letters, digits and dashes only; no name writes a file outside its folder. |
 | **PRD-AH** | In a file another program owns, such as `~/.claude.json`, `sync` and `restore` change only the list of MCP servers. A file that cannot be read is left alone and named. |
-| **PRD-AI** | `sync` replaces a settings file in one step, for each tool: an interrupted run leaves the old file or the new one. The file keeps its permissions, and a link stays a link. |
-| **PRD-AJ** | `sync` writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are there, not an older copy. |
+| **PRD-AI** | For each tool, `sync` replaces the settings file in one step: an interrupted run leaves either the old file or the new one. The file keeps its permissions, and a link stays a link. |
+| **PRD-AJ** | `sync` writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are in that checkout, not an older copy. |
 | **PRD-AK** | `restore` accepts only a folder that a backup of `ww` made. Any other folder is refused, and nothing is written. |
 
 PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
@@ -91,3 +91,4 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.12 | 2026-12-26 | PRD-AA: every field; PRD-AG added |
 | 0.13 | 2026-12-26 | PRD-AH to PRD-AK added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.14 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
+| 0.14.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

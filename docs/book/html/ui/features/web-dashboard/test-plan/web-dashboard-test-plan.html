@@ -32,8 +32,8 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--test-plan">Web Dashboard — Test Plan</h2>
-<p>Each case names the requirement from the <a href="../prd/web-dashboard-prd.html">PRD</a> it covers and the test that implements it; <a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> were written at commit <code>a0f4ce0</code>. The server is tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CP">DSGN-CP</a>).</p>
-<p>This plan holds the cases of the site as a whole. The others are in its parts: <a href="web-dashboard-test-plan-live-sessions.html">live sessions</a>, <a href="web-dashboard-test-plan-live-cards.html">live cards</a>, <a href="web-dashboard-test-plan-live-answers.html">answers</a>, <a href="web-dashboard-test-plan-session-history.html">session history</a>, <a href="web-dashboard-test-plan-session-search.html">search</a> and <a href="web-dashboard-test-plan-usage-graphs.html">usage and graphs</a>. A case named under Traceability can stand in another of them. TST-GB to TST-GZ are in the plan of <a href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html">terminal-dashboard</a>.</p>
+<p>Each case names the requirement from the <a href="../prd/web-dashboard-prd.html">PRD</a> it covers and the test that implements it; <a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-F">TST-F</a> were written at commit <code>a0f4ce0</code>, and <a class="id-ref" href="#TST-J">TST-J</a> on 2026-12-14. The server is tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CP">DSGN-CP</a>).</p>
+<p>This plan holds the cases of the site as a whole. The others are in its parts: <a href="web-dashboard-test-plan-live-sessions.html">live sessions</a>, <a href="web-dashboard-test-plan-live-cards.html">live cards</a>, <a href="web-dashboard-test-plan-live-answers.html">answers</a>, <a href="web-dashboard-test-plan-session-history.html">session history</a>, <a href="web-dashboard-test-plan-session-search.html">search</a> and <a href="web-dashboard-test-plan-usage-graphs.html">usage and graphs</a>. A case named under Traceability can be in another of these plans. TST-GB to TST-GZ are in the plan of <a href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html">terminal-dashboard</a>.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -94,7 +94,7 @@
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-D">PRD-D</a></td>
-<td>Without a password only a local name is answered, for reads and writes; with one any name is, after the login; no WebSocket opens</td>
+<td>Without a password, only a local name is answered, for reads and writes; with a password, any name is answered after the login; no WebSocket opens</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_auth.py"><code>tests/python/test_dashboard_auth.py</code></a> <code>test_without_a_password_only_a_local_name_is_answered</code>, <code>test_with_a_password_any_name_is_answered_after_the_login</code>, <code>test_no_websocket_is_offered</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -220,9 +220,9 @@
 <tr>
 <td><strong id="TST-HG"><a id="tst-hg"></a><a class="id-ref" href="#TST-HG">TST-HG</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a></td>
-<td>A lead and its teammate, two sessions of one feature at one time, and a review: the three kinds are stored once each; a subagent is no session</td>
+<td>A lead and its teammate, two sessions of one feature at the same time, and a review: the three kinds are stored once each; a subagent is not a session. A review of a file is joined to the session that wrote it last, and to none when that is the reviewer or unknown</td>
 <td><a href="../../../../../../../tests/python/test_session_relations.py"><code>tests/python/test_session_relations.py</code></a></td>
-<td>pass 2026-12-26</td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-HH"><a id="tst-hh"></a><a class="id-ref" href="#TST-HH">TST-HH</a></strong></td>
@@ -234,14 +234,14 @@
 <tr>
 <td><strong id="TST-HI"><a id="tst-hi"></a><a class="id-ref" href="#TST-HI">TST-HI</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a></td>
-<td>Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all</td>
+<td>Each page with a total of tokens or cost says how many sessions the total comes from, and says nothing when it comes from all of them</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> and <a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a> <code>test_a_total_that_only_some_sessions_have_says_so</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-HJ"><a id="tst-hj"></a><a class="id-ref" href="#TST-HJ">TST-HJ</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a></td>
-<td>The server stops: the Live page and the search say why and show the button; it comes back and one press loads them</td>
+<td>The server stops: the Live page and the search say why and show the button; when the server comes back, one press loads them</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_live_page_says_why_and_since_when_it_is_old_and_loads_again</code>, <code>test_the_live_page_never_takes_a_failure_for_no_session</code>, <code>test_a_search_that_fails_says_why_and_is_tried_again</code></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -296,11 +296,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a></td>
-<td><a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-ET">TST-ET</a> (and <a class="id-ref" href="#TST-CA">TST-CA</a> in the part live sessions)</td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a></td>
-<td><a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CV">TST-CV</a></td>
+<td><a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CV">TST-CV</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-ET">TST-ET</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a></td>
@@ -537,6 +533,21 @@
 <td>0.33</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-HJ">TST-HJ</a> and <a class="id-ref" href="#TST-HK">TST-HK</a> name their tests and are run</td>
+</tr>
+<tr>
+<td>0.33.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.33.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a> has one row in the traceability; the introduction says when <a class="id-ref" href="#TST-J">TST-J</a> was written</td>
+</tr>
+<tr>
+<td>0.34.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-HG">TST-HG</a>: a review of a file</td>
 </tr>
 </tbody></table></div>
       </div>

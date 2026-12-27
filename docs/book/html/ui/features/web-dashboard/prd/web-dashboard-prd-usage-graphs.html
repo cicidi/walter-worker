@@ -33,11 +33,11 @@
       <div class="doc-body">
         <h2 id="web-dashboard--prd-usage-and-graphs">Web Dashboard — PRD: usage and graphs</h2>
 <p>This is a part of the <a href="web-dashboard-prd.html">web dashboard</a>. It holds the pages that count and draw what was used: usage by period, the Tools and skills page, the graphs of projects, skills and knowledge, and whether asking memory helps. <a class="id-ref" href="#PRD-DV">PRD-DV</a> to <a class="id-ref" href="#PRD-DX">PRD-DX</a> are item P2-4 of the owner&#x27;s list of 2026-12-23: views that the dashboard of the older harness, skill-factory, had and this one did not. Tracker ticket cicidi/agent-job-tracker#100.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. The <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a> says which part holds which.</p>
 <p>The behavior is in the <a href="../design/web-dashboard-design-usage-graphs.html">design</a>, and the decisions are in the <a href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">decision history</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>The owner&#x27;s list names four views of the older dashboard: the project constellation, which is a graph of which project is upstream and which is downstream of another; the skill dependency graph and the skill catalog; a usage trend with counts for today, 7 days, 30 days and the total; and MCP usage. MCP is the protocol through which Claude calls tools of a connected server.</p>
-<p>Two of the four were already here on 2026-12-25. The page Tools and skills lists every skill that was used and names the installed skills that never were, which is the catalog, and it groups the calls of MCP tools by server (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-B">DSGN-B</a> of the <a href="../design/web-dashboard-design.html">design</a>). What was missing is in this part: the counts by period, and the two graphs.</p>
+<p>Two of the four were already here on 2026-12-25. The page Tools and skills is the catalog: it lists every skill that was used and names the installed skills that never were. It also groups the calls of MCP tools by server (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-B">DSGN-B</a> of the <a href="../design/web-dashboard-design.html">design</a>). What was missing is in this part: the counts by period, and the two graphs.</p>
 <p>The older dashboard is not on the machine this part was written on, so how its pages looked is UNKNOWN. This part is a first version built from the words of the list (<a class="id-ref" href="../design/web-dashboard-design.html#QUES-CS">QUES-CS</a>).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -86,11 +86,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-DV"><a id="prd-dv"></a><a class="id-ref" href="#PRD-DV">PRD-DV</a></strong></td>
-<td>The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, whenever its session began.</td>
+<td>The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, regardless of when its session began.</td>
 </tr>
 <tr>
 <td><strong id="PRD-DW"><a id="prd-dw"></a><a class="id-ref" href="#PRD-DW">PRD-DW</a></strong></td>
-<td>The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so; an entry that is written wrongly is left out and named (core-cli PRD-AA).</td>
+<td>The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named under the drawing, when there is one. When the catalog cannot be read, the page says so; an entry that is written wrongly is left out and named (core-cli PRD-AA).</td>
 </tr>
 <tr>
 <td><strong id="PRD-DX"><a id="prd-dx"></a><a class="id-ref" href="#PRD-DX">PRD-DX</a></strong></td>
@@ -122,7 +122,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-FM"><a id="prd-fm"></a><a class="id-ref" href="#PRD-FM">PRD-FM</a></strong></td>
-<td>On Insights, tokens, and the cost where each reply has one, stand under the model that gave the reply. A made-up name set by a launcher is replaced by the real one.</td>
+<td>On Insights, tokens, and the cost where each reply has one, are listed under the model that gave the reply. A made-up name set by a launcher is replaced by the real one.</td>
 </tr>
 <tr>
 <td><strong id="PRD-FO"><a id="prd-fo"></a><a class="id-ref" href="#PRD-FO">PRD-FO</a></strong></td>
@@ -187,6 +187,16 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-DW">PRD-DW</a>: a wrong entry of the catalog is named</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.7.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-DW">PRD-DW</a>: a project with no arrow is named under the drawing, as built</td>
 </tr>
 </tbody></table></div>
       </div>

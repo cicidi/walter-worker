@@ -32,11 +32,11 @@
       
       <div class="doc-body">
         <h2 id="core-cli--implementation-plan-part-03-the-shipped-skills">Core CLI — Implementation Plan, part 03 (the shipped skills)</h2>
-<p>This is a part of the <a href="core-cli-impl-plan.html">implementation plan</a>. It records the work behind the <a href="../prd/core-cli-prd-skills.html">PRD part on the shipped skills</a>, written after the code. Identifiers go on from <a href="core-cli-impl-plan-02-settings.html">part 02</a>, which ends at <a class="id-ref" href="core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>.</p>
+<p>This is a part of the <a href="core-cli-impl-plan.html">implementation plan</a>. It records the work behind the <a href="../prd/core-cli-prd-skills.html">PRD part on the shipped skills</a>, written after the code. Identifiers continue from <a href="core-cli-impl-plan-02-settings.html">part 02</a>, which ends at <a class="id-ref" href="core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <p>No check runs a skill, asks a model or uses the network. A check that needs a checkout of the-super-lab is skipped without one, and does not fail.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The four tasks are done, and the cases they name pass. No open question of this part blocks.</p>
+<p>The five tasks are done, and the cases they name pass. No open question of this part blocks.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-O">IMPL-O</a> came first, because the schema decides the shape of every skill and of the file <code>skill new</code> writes. <a class="id-ref" href="#IMPL-Q">IMPL-Q</a> depends on neither of the others.</p>
 <a id="impl-o--the-schema-its-test-and-the-scaffold"></a><h3 id="IMPL-O"><a id="impl-o"></a><a class="id-ref" href="#IMPL-O">IMPL-O</a> — The schema, its test and the scaffold</h3>
@@ -51,7 +51,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AB">TST-AB</a>, <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AE">TST-AE</a>, <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AG">TST-AG</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AL">TST-AL</a> pass.</p>
 <a id="impl-q--the-record-of-a-proposed-and-of-an-approved-skill"></a><h3 id="IMPL-Q"><a id="impl-q"></a><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> — The record of a proposed and of an approved skill</h3>
 <p>Status: done 2026-12-14 (commits <code>789f005</code>, <code>363d13a</code>, <code>e8e2575</code>, <code>f87ce8b</code>)</p>
-<p>The fields and the changes of status of a proposal, and the files of an approved skill (<a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-P">DSGN-P</a>). The commands that use them are <a class="id-ref" href="core-cli-impl-plan.html#IMPL-F">IMPL-F</a>.</p>
+<p>The fields and status changes of a proposal, and the files of an approved skill (<a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-P">DSGN-P</a>). The commands that use them are <a class="id-ref" href="core-cli-impl-plan.html#IMPL-F">IMPL-F</a>.</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-J">TST-J</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AK">TST-AK</a> pass.</p>
 <a id="impl-s--the-faults-left-in-skills-sync-and-restore"></a><h3 id="IMPL-S"><a id="impl-s"></a><a class="id-ref" href="#IMPL-S">IMPL-S</a> — The faults left in skills, sync and restore</h3>
@@ -91,6 +91,16 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-T">IMPL-T</a> added and done</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.4.2</td>
+<td>2026-12-27</td>
+<td>Acceptance Criteria: five tasks, with <a class="id-ref" href="#IMPL-T">IMPL-T</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -32,8 +32,8 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--implementation-plan-part-02-live-sessions">Web Dashboard — Implementation Plan, part 02 (live sessions)</h2>
-<p>It holds the tasks for the <a href="../design/web-dashboard-design-live-board.html">board</a>. The tasks for the cards are in <a href="web-dashboard-impl-plan-03-live-cards.html">part 02</a>, and those for answers in <a href="web-dashboard-impl-plan-04-live-answers.html">part 03</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p>This document holds the tasks for the <a href="../design/web-dashboard-design-live-board.html">board</a>. The tasks for the cards are in <a href="web-dashboard-impl-plan-03-live-cards.html">part 03</a>, and those for answers in <a href="web-dashboard-impl-plan-04-live-answers.html">part 04</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
 <p>Each task has a status line in the form <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CL">DSGN-CL</a> gives. This plan is the first to use it. A task named under Depends on or Blocks, or in the order below, can stand in the plan of the <a href="web-dashboard-impl-plan.html">site</a>, of <a href="web-dashboard-impl-plan-05-session-history.html">session-history</a> or of <a href="web-dashboard-impl-plan-07-usage-graphs.html">usage-graphs</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
@@ -92,7 +92,7 @@
 <p>In the repository <code>the-super-lab</code>: the document standard names the status line and the Result column, and spec-write, implement, auto-tdd, and spec-publish write them (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CL">DSGN-CL</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
 <p>Verify: the repository&#x27;s own spec and skill checks pass, and a task finished with the implement skill is marked done in its plan.</p>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-26 (the-super-lab PR #57: its IMPL-AQ, where the finished task is IMPL-BE)</p>
 <a id="impl-ck--see-this-features-own-progress"></a><h3 id="IMPL-CK"><a id="impl-ck"></a><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> — See this feature&#x27;s own progress</h3>
 <p>Build this feature&#x27;s pages, deploy, and look at the row of the session that did the work (the acceptance criterion above).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-CL">IMPL-CL</a>, <a class="id-ref" href="web-dashboard-impl-plan-07-usage-graphs.html#IMPL-CM">IMPL-CM</a>. Blocks: <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-CN">IMPL-CN</a>.</p>
@@ -124,7 +124,7 @@
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DW">TST-DW</a> pass, and on the real data a session is shown with the feature it changed last.</p>
 <p>Status: done 2026-12-14 (ab7d8b9)</p>
 <a id="impl-db--the-figures-of-the-status-line"></a><h3 id="IMPL-DB"><a id="impl-db"></a><a class="id-ref" href="#IMPL-DB">IMPL-DB</a> — The figures of the status line</h3>
-<p>Store what the status line shows, show it on the Live page, work out the context share with its window, and take its cost into the database (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>).</p>
+<p>Store what the status line shows, show it on the Live page, work out the context share with its window, and store its cost in the database (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-EC">TST-EC</a> pass, and the owner&#x27;s script prints the same with and without the added line.</p>
 <p>Status: done 2026-12-14 (240c8fa)</p>
@@ -248,6 +248,21 @@
 <td>0.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="web-dashboard-impl-plan-03-live-cards.html#IMPL-DE">IMPL-DE</a> of this part is <a class="id-ref" href="#IMPL-EF">IMPL-EF</a>, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EE">TST-EE</a> is <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-HE">TST-HE</a>: the numbers were taken twice</td>
+</tr>
+<tr>
+<td>0.21.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.21.2</td>
+<td>2026-12-27</td>
+<td>The part numbers of live cards (03) and live answers (04) match their files</td>
+</tr>
+<tr>
+<td>0.22.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> is done: the standard and the four skills have the two marks</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -11,17 +11,19 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from rich.cells import cell_len, set_cell_size
-from rich.console import Group
+from rich.console import Console, Group
 from rich.text import Text
 
+from .. import look
 from . import fmt
 
-# The colors of the web pages (static/app.css, :root).
-INK, INK2, INK3 = "#eef3f8", "#a9bdd0", "#7c97b1"
-LINE = "#2d5b86"
-TONE = {"accent": "#d98a3a", "clay": "#d98a3a", "yellow": "#f2c94c", "green": "#86b573", "red": "#d9725f", "blue": "#8cc0ee",
-        "muted": INK3, "warn": "#f2c94c", "good": "#86b573", "bad": "#d9725f", "plain": INK3, "lilac": "#b9a8ea"}
-HEAT = ["#163a5a", "#4a4a3f", "#6d5539", "#9a6128", "#d98a3a", "#f2c94c"]
+# Every color, by its own name ("sky") and by the tone a page gives ("good"). They stand in look.py.
+TONE = {**look.PALETTE, **{tone: look.PALETTE[color] for tone, color in look.TONE.items()}}
+INK, INK2, INK3 = TONE["ink"], TONE["ink-2"], TONE["ink-3"]
+LINE = TONE["line-strong"]
+
+
+CONSOLE = Console(width=200, force_terminal=False)  # to wrap texts with
 
 
 def tone(name: str | None) -> str:
@@ -59,6 +61,27 @@ def dim(text) -> tuple[str, str]:
 
 def pill(text, color: str | None = None) -> Text:
     return Text(str(text), style=f"bold {tone(color)}" if color else INK2)
+
+
+def chip(text, color: str, share: float = 16) -> Text:
+    """A word on a ground of its own color, as the web's labels are."""
+    return Text(f" {text} ", style=f"bold {tone(color)} on {look.tint(look.TONE.get(color, color), share)}")
+
+
+def project_name(name: str) -> Text:
+    """A project's name. It stands on a ground of one color, so it is seen before the names of the sessions."""
+    return Text(f" {name} ", style=f"bold {TONE['project-ink']} on {TONE['project']}")
+
+
+def flowed(items: list[Text], width: int, gap: int = 2) -> list[Text]:
+    """Items one after the other, in as many lines as they need. An item stays whole unless a line is too short for it."""
+    lines: list[Text] = []
+    for item in items:
+        if lines and lines[-1].cell_len + gap + item.cell_len <= width:
+            lines[-1].append(" " * gap).append_text(item)
+        else:
+            lines += [Text().append_text(line) for line in item.wrap(CONSOLE, width)]  # the color behind an item ends with it
+    return lines
 
 
 # ── Blocks ───────────────────────────────────────────────────────────────────
@@ -162,7 +185,14 @@ class SwitchedOn:
 
 @dataclass
 class Live:
-    """The board of the running sessions."""
+    """The board of the running sessions. `ask` gives them; the sample page has its own."""
+    ask: Callable[[], dict] | None = None
+
+
+@dataclass
+class Own:
+    """A widget the page makes by itself."""
+    make: Callable
 
 
 @dataclass
@@ -226,7 +256,7 @@ def bar(value, top, width: int, color: str) -> Text:
     eighths = 0 if not value or top <= 0 else max(1, round(min(1, value / top) * width * 8))
     whole, part = divmod(eighths, 8)
     text = "█" * whole + (PARTS[part] if part else "")
-    return Text(text.ljust(width), style=f"{color} on #0b2034" if width else "")
+    return Text(text.ljust(width), style=f"{color} on {look.tint('sky', 9, 'ocean-800')}" if width else "")
 
 
 def spark(values, color: str = "accent") -> Text:
@@ -330,7 +360,7 @@ class Heat(Drawn):
             line = Text(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d] + " ", style=INK3)
             for v in self.grid[d]:
                 level = 0 if not v else min(5, 1 + int(v / top * 4.999))
-                line.append("■" + " " * (wide - 1) if wide < 3 else "■" * (wide - 1) + " ", style=HEAT[level])
+                line.append("■" + " " * (wide - 1) if wide < 3 else "■" * (wide - 1) + " ", style=TONE[look.HEAT[level]])
             out.append(line)
         return out
 
@@ -342,7 +372,7 @@ class Funnel(Drawn):
     def lines(self, width):
         top = max([s["value"] or 0 for s in self.stages] + [1])
         room = max(4, width // 3)
-        return [Text.assemble((fmt.n(s["value"]).rjust(9), f"bold {INK}"), "  ", bar(s["value"], top, room, tone("accent")),
+        return [Text.assemble((fmt.n(s["value"]).rjust(9), f"bold {INK}"), "  ", bar(s["value"], top, room, tone("red" if s is self.stages[-1] else "accent")),
                               "  ", (cut(s["stage"], width - room - 13), INK2)) for s in self.stages]
 
 
@@ -372,7 +402,7 @@ class Ledger(Drawn):
 
 
 class Stretch(Drawn):
-    """How far a list of tasks or tests is, as one bar in several colors. parts: (count, tone, word)."""
+    """How far a list of tasks or tests is, as one bar in several colors. parts: (count, how it stands, word); see look.PROGRESS."""
 
     def __init__(self, label, total, parts, unmarked: int = 0):
         self.label, self.total, self.unmarked = label, total, unmarked
@@ -383,14 +413,14 @@ class Stretch(Drawn):
         if not self.total:
             return [rich(self.label, dim(" none"))]
         head = rich(strong(self.label), " ", "–" if self.unmarked == self.total else f"{self.done}/{self.total}")
-        for count, color, word in self.parts:
-            head.append(f"  {count} {word}", style=tone(color))
+        for count, stands, word in self.parts:
+            head.append(f"  {count} {word}", style=TONE[look.PROGRESS.get(stands, look.PROGRESS[""])])
         line, used, room = Text(), 0, min(width, 60)
         seen = 0
-        for count, color, _ in self.parts:
+        for count, stands, _ in self.parts:
             seen += count
             end = round(seen / self.total * room)
-            line.append("━" * (end - used), style=tone(color))
+            line.append("━" * (end - used), style=TONE[look.PROGRESS_BAR.get(stands, look.PROGRESS_BAR[""])])
             used = end
         return [head, line]
 

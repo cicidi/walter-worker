@@ -1,6 +1,6 @@
 ---
 name: knowledge
-version: 0.2.1
+version: 0.2.2
 description: |
   Use when past sessions should be summarized into short notes and knowledge
   cards in the local analytics database: one session, or every session since a
@@ -62,8 +62,9 @@ ww knowledge analyze --all                # every session, also those with notes
 ```
 
 A day is a day of this machine's clock. A session that has notes already is
-skipped; `--all` summarizes it again and replaces its notes. A session that
-fails is named, and the batch goes on.
+skipped; `--all` summarizes it again and replaces its notes. A session without
+any text or tool call is never sent. A session that fails is named, and the batch
+goes on.
 
 ## What is stored
 

@@ -56,13 +56,13 @@ Rejected: a third level; changing the name `analytics-dashboard` in the comments
 
 The owner asked on 2026-12-26 for specifications in the order of a book, with at most three sub-features below a feature and no third level, and approved this split. The dashboard had 31 documents in one folder, and the documents on live sessions also held the site's left column, the knowledge graph and the tests of every page.
 
-A clause, a requirement, a task, a test and a decision stand with the sub-feature whose page they are about. Code, tests and other specifications name the identifiers, so none is changed; the [design](../design/web-dashboard-design.md#dsgn-dw) says where each one is. The part on the API cleanup held one decision and one task, and both are now in the entry documents.
+A clause, a requirement, a task, a test and a decision are kept with the sub-feature whose page they are about. Code, tests and other specifications name the identifiers, so none is changed; the [design](../design/web-dashboard-design.md#dsgn-dw) says where each one is. The part on the API cleanup held one decision and one task, and both are now in the entry documents.
 
 Rejected: one sub-feature for each former part, which makes six; new identifiers for each sub-feature, which would break the names used in the code. Evidence: the owner's instructions of 2026-12-26; walter-worker [ARD-M](../../../../walter-worker/decision-history/walter-worker-decision-history.md#ard-m).
 
 ### ARD-DL
 
-The server had two families of endpoints. The page of today reads the 26 under `/api/v2/` and calls all of them. Of the 49 older ones directly under `/api/` it calls 12. Two more are called by tests only and stay (see below). The other 35 had no caller: not the page, not a command, not a hook, and not a skill. Only their own tests called them. They still had to be listed in the design, kept correct, and swept by the tests, so they cost work and gave nothing.
+The server had two families of endpoints. Today's page reads the 26 under `/api/v2/` and calls all of them. Of the 49 older ones directly under `/api/` it calls 12. Two more are called by tests only and stay (see below). The other 35 had no caller: not the page, not a command, not a hook, and not a skill. Only their own tests called them. They still had to be listed in the design, kept correct, and swept by the tests, so they cost work and gave nothing.
 
 The 35 removed endpoints, all `GET` unless marked:
 
@@ -100,13 +100,13 @@ Rejected: a bigger pill in the same corner (the owner chose the top); changing t
 
 ### ARD-CR
 
-The owner did not know what the two were for until it was explained. The page has had neither since it was rebuilt, the snapshot can be refreshed from the command line, and the breaker counts anew after 24 hours (`memory/safety.py`).
+The owner did not know what these two controls were for until that was explained. The page has had neither of them since it was rebuilt, the snapshot can be refreshed from the command line, and the breaker counts anew after 24 hours (`memory/safety.py`).
 
 Rejected: two buttons on the Memory page. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; the entry design, DSGN-D.
 
 ### ARD-CL
 
-The name of a group was smaller and paler than its pages, and both began at the same place, so the owner could not see the levels. The owner asked for size, ground, and indent that show a tree. This adds to ARD-CG.
+The name of a group was smaller and paler than its pages, and both began at the same place, so the owner could not see the levels. The owner asked for sizes, backgrounds, and indents that show a tree. This adds to ARD-CG.
 
 Rejected: folding groups; eleven pages fit into the window, and folding would hide some. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CN.
 
@@ -124,9 +124,9 @@ Rejected: tests that search the source text of the page, which pass when the pag
 
 ### ARD-CG
 
-The owner liked CodeBurn's screenshots, asked for its black ground, looked at the result the same day, and went back to the colors of the Benjamin theme. The groups of the left column and the split into two pages stayed.
+The owner liked CodeBurn's screenshots, asked for its black background, looked at the result the same day, and went back to the colors of the Benjamin theme. The groups of the left column and the split into two pages stayed.
 
-Rejected: CodeBurn's black ground and grey panels, tried on 2026-12-13 and not merged. Evidence: the owner's three instructions of 2026-12-13 in session `7e0f5b0a`; DSGN-CN; https://github.com/getagentseal/codeburn (screenshots read 2026-12-13).
+Rejected: CodeBurn's black background and grey panels, tried on 2026-12-13 and not merged. Evidence: the owner's three instructions of 2026-12-13 in session `7e0f5b0a`; DSGN-CN; https://github.com/getagentseal/codeburn (screenshots read 2026-12-13).
 
 ### ARD-CF
 
@@ -188,3 +188,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.16 | 2026-12-26 | Part 02 on the terminal is linked |
 | 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.18 | 2026-12-26 | ARD-DW added |
+| 0.18.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

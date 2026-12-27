@@ -37,7 +37,7 @@ READ_AT_LOAD = {"@resurrect-save", "@resurrect-restore", "@continuum-boot", "@co
                 "@continuum-systemd-start-cmd"}
 
 
-class BlockError(Exception):
+class BlockError(OSError):
     """The user's file is not changed; the text says why."""
 
 
@@ -133,7 +133,10 @@ def save_kept(home: Path, kept: dict) -> None:
 
 def _read(path: Path) -> str:
     # surrogateescape: bytes that are no UTF-8 come out of _write as they went in
-    return path.read_bytes().decode("utf-8", "surrogateescape") if path.exists() else ""
+    try:
+        return path.read_bytes().decode("utf-8", "surrogateescape") if path.exists() else ""
+    except OSError as error:
+        raise BlockError(f"{path} cannot be read: {error.strerror}. Put that right and run it again.") from None
 
 
 def _write(path: Path, text: str) -> None:
@@ -152,12 +155,29 @@ def has_block(path: Path) -> bool:
     return bool(_BLOCK.search(_read(path)))
 
 
+def _places(home: Path, environ=os.environ) -> list[Path]:
+    """The user's files in the order a starting tmux reads them. It reads every one that is there."""
+    xdg = environ.get("XDG_CONFIG_HOME")
+    return list(dict.fromkeys([home / ".tmux.conf", *([Path(xdg) / "tmux" / "tmux.conf"] if xdg else []),
+                               home / ".config" / "tmux" / "tmux.conf"]))
+
+
+def conf_files(home: Path, environ=os.environ) -> list[Path]:
+    return [path for path in _places(home, environ) if path.is_file()]
+
+
 def conf_file(home: Path) -> Path:
-    """The file for the block: the one that has it, else the one the user has, else ~/.tmux.conf."""
-    places = [home / ".tmux.conf", home / ".config" / "tmux" / "tmux.conf"]
+    """The file for the block: the one that has it, else the first one the user has, else ~/.tmux.conf."""
+    places = _places(home)
     for path in places:
         if has_block(path):
             return path
+    try:        # a program that cron starts does not have the user's XDG_CONFIG_HOME
+        noted = Path(load_kept(home).get("conf", places[0]))
+    except BlockError:
+        noted = places[0]
+    if has_block(noted):
+        return noted
     return next((path for path in places if path.exists() or path.is_symlink()), places[0])
 
 
@@ -393,16 +413,21 @@ def _merge(current: list[str], marked: list[list]) -> list[list]:
     """The file as it is now, as [line, taken out?], with the lines taken out at the place where they stood.
 
     `marked` is the same list from the time they were taken. The user may have
-    changed the file since: a line whose neighbors are both gone goes to the end.
+    changed the file since: a line whose neighbors are both gone goes to the end,
+    and a line that is back, as after `ww restore setup`, is not put in again.
     """
     left = [line for line, taken in marked if not taken]
     now = {m.a + i: m.b + i for m in SequenceMatcher(None, left, current, autojunk=False).get_matching_blocks()
            for i in range(m.size)}
+    back = [line.rstrip("\n") for i, line in enumerate(current) if i not in now.values()]
     put: dict[int, list[str]] = {}
     before = 0
     for line, taken in marked:
         if not taken:
             before += 1
+            continue
+        if line.rstrip("\n") in back:
+            back.remove(line.rstrip("\n"))
             continue
         if before - 1 in now:
             place = now[before - 1] + 1
@@ -467,7 +492,7 @@ def take_block_out(home: Path) -> Path:
 def saves(home: Path, environ=os.environ) -> Path:
     """Where tmux-resurrect saves, by its own rule (scripts/helpers.sh at cff343c)."""
     try:
-        said = [one.value for c in commands(_read(conf_file(home)))
+        said = [one.value for path in conf_files(home, environ) for c in commands(_read(path))
                 if (one := setting(c.words)) and one.option == "@resurrect-dir"]
     except ValueError:
         said = []
@@ -504,11 +529,11 @@ def server_runs() -> bool:
 
 
 def reload(home: Path) -> str:
-    """Let the running server read the user's whole file, so that the user's values win there too."""
-    path = conf_file(home)
-    if not path.exists():
+    """Let the running server read all of the user's files, so that the user's values win there too."""
+    paths = conf_files(home)
+    if not paths:
         return ""
-    done = _tmux("source-file", str(path))
+    done = _tmux("source-file", *map(str, paths))
     return (done.stderr or done.stdout).strip() if done.returncode else ""
 
 
@@ -522,6 +547,8 @@ def leave_server(home: Path) -> str:
     for key in ("C-s", "C-r"):      # tmux-resurrect's; a plugin the user's file loads binds them again below
         if any(f"{at}/" in _tmux("list-keys", "-T", "prefix", key).stdout for at in shown):
             _tmux("unbind-key", "-T", "prefix", key)
+    if "/.coworker/bin/ww lead inbox" in _tmux("list-keys", "-T", "prefix", "a").stdout:
+        _tmux("unbind-key", "-T", "prefix", "a")
     return reload(home)
 
 

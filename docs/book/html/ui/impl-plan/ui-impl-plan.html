@@ -36,12 +36,14 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>Moving a document changes its place and its links, not its rules. Identifiers keep their letters.</li>
-<li>No code of the dashboards changes in this round (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-B">ARD-B</a>).</li>
+<li>The figures and the data of the pages stay as they are; only the look and the keys change (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>). The one new thing on a card is the name of the tab (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>).</li>
+<li>A teammate changes only the files of its task. <code>app.css</code> and <code>app.tcss</code> belong to <a class="id-ref" href="#IMPL-B">IMPL-B</a> and then to <a class="id-ref" href="#IMPL-C">IMPL-C</a>; <a class="id-ref" href="#IMPL-D">IMPL-D</a> and <a class="id-ref" href="#IMPL-E">IMPL-E</a> keep the style of a new widget in the widget (<code>DEFAULT_CSS</code>). New tests go into the task&#x27;s own test file.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <ul>
 <li>The three sub-features stand under <code>docs/features/ui/features/</code>, and no document stands under <code>docs/features/analytics-dashboard/</code>.</li>
 <li>No link that worked before the move is dead after it.</li>
+<li>The sample pages of both dashboards, side by side, show the same colors for the same things, and the owner has seen them.</li>
 </ul>
 <a id="impl-a--the-dashboards-documents-move"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — The dashboard&#x27;s documents move</h3>
 <p>Status: done 2026-12-26 (branch <code>feat/ui</code>)</p>
@@ -49,6 +51,41 @@
 <p>Depends on: none</p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-A">TST-A</a> and <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-B">TST-B</a> pass.</p>
+<a id="impl-b--one-look-and-the-sample-page"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — One look and the sample page</h3>
+<p>Tickets: cicidi/agent-job-tracker#167, #162. <a class="id-ref" href="../design/ui-design.html#DSGN-D">DSGN-D</a>.</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
+<p>Files: <a href="../../../../../src/coworker/look.py"><code>src/coworker/look.py</code></a> (new), <code>src/coworker/tui/</code> (all), <a href="../../../../../src/coworker/dashboard/static/app.css"><code>src/coworker/dashboard/static/app.css</code></a>, the part of the web page that draws the Live board, the route and the page of the sample (<code>app.py</code>, <code>static/app/main.js</code>, <code>look_sample.py</code>), <code>local_files.py</code> and <code>link_specs.py</code> in <code>src/coworker/dashboard/</code> for the colors they write, <a href="../../../../../src/coworker/cli_tui.py"><code>src/coworker/cli_tui.py</code></a>, <a href="../../../../../tests/tui/test_look.py"><code>tests/tui/test_look.py</code></a> (new), the existing tests that name a color</p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-F">TST-F</a> and <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-G">TST-G</a> pass.</p>
+<p>Status: done 2026-12-26 (commits <code>ffde4c66</code>, <code>8705bdd7</code>, <code>56b8fe10</code>)</p>
+<a id="impl-c--the-left-column-as-keys"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — The left column as keys</h3>
+<p>Tickets: #168, and the second fault of #165. <a class="id-ref" href="../design/ui-design.html#DSGN-E">DSGN-E</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/coworker/tui/app.py"><code>src/coworker/tui/app.py</code></a>, <a href="../../../../../src/coworker/tui/app.tcss"><code>src/coworker/tui/app.tcss</code></a>, <a href="../../../../../src/coworker/dashboard/static/app.css"><code>src/coworker/dashboard/static/app.css</code></a>, <a href="../../../../../src/coworker/look.py"><code>src/coworker/look.py</code></a> and <a href="../../../../../src/coworker/tui/look_page.py"><code>src/coworker/tui/look_page.py</code></a> for the key under the cursor, <a href="../../../../../tests/tui/test_left_column.py"><code>tests/tui/test_left_column.py</code></a> (new), <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-H">TST-H</a> passes.</p>
+<p>Status: done 2026-12-26 (commits <code>9edd5468</code>, <code>f118ecfd</code>, <code>113d8f02</code>)</p>
+<a id="impl-d--movement-in-the-terminal"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Movement in the terminal</h3>
+<p>Tickets: #166, #163, #169. <a class="id-ref" href="../design/ui-design.html#DSGN-F">DSGN-F</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/coworker/tui/motion.py"><code>src/coworker/tui/motion.py</code></a> (new), <a href="../../../../../src/coworker/tui/board.py"><code>src/coworker/tui/board.py</code></a>, <a href="../../../../../src/coworker/tui/pages.py"><code>src/coworker/tui/pages.py</code></a>, <a href="../../../../../tests/tui/test_motion.py"><code>tests/tui/test_motion.py</code></a> (new)</p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-I">TST-I</a> passes.</p>
+<p>Status: done 2026-12-26 (commits <code>ac6aec00</code>, <code>4dbdb2e0</code>, <code>40f894e3</code>, <code>a058ca3f</code>, <code>d6cc015a</code>)</p>
+<a id="impl-e--the-line-to-type-in"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — The line to type in</h3>
+<p>Tickets: #164, and the first fault of #165. terminal-dashboard PRD-EI and PRD-EK. The words of the placeholder stand in <code>board.py</code>, which belongs to <a class="id-ref" href="#IMPL-D">IMPL-D</a> until that is committed.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/coworker/tui/hints.py"><code>src/coworker/tui/hints.py</code></a>, <a href="../../../../../src/coworker/tui/view.py"><code>src/coworker/tui/view.py</code></a>, <a href="../../../../../tests/tui/test_typing.py"><code>tests/tui/test_typing.py</code></a> (new), and after <a class="id-ref" href="#IMPL-D">IMPL-D</a> the function <code>hint</code> in <a href="../../../../../src/coworker/tui/board.py"><code>src/coworker/tui/board.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-J">TST-J</a> passes.</p>
+<p>Status: done 2026-12-26 (commits <code>fd800c22</code>, <code>e3effa75</code>, <code>4cee2cef</code>, <code>cf6d9d72</code>)</p>
+<a id="impl-f--the-order-on-a-card-and-the-arrow-keys"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — The order on a card, and the arrow keys</h3>
+<p>Tickets: #180. <a class="id-ref" href="../design/ui-design.html#DSGN-G">DSGN-G</a>, and terminal-dashboard DSGN-EB for the keys.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/coworker/dashboard/tabs.py"><code>src/coworker/dashboard/tabs.py</code></a> (new), <a href="../../../../../src/coworker/dashboard/live.py"><code>src/coworker/dashboard/live.py</code></a>, <a href="../../../../../src/coworker/dashboard/look_sample.py"><code>src/coworker/dashboard/look_sample.py</code></a>, <a href="../../../../../src/coworker/dashboard/static/app/pages-core.js"><code>src/coworker/dashboard/static/app/pages-core.js</code></a>, <a href="../../../../../src/coworker/dashboard/static/app.css"><code>src/coworker/dashboard/static/app.css</code></a>, <a href="../../../../../src/coworker/tui/board.py"><code>src/coworker/tui/board.py</code></a>, <a href="../../../../../src/coworker/tui/app.py"><code>src/coworker/tui/app.py</code></a>, <a href="../../../../../tests/python/test_live_tabs.py"><code>tests/python/test_live_tabs.py</code></a> (new), <a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a> (new), and the tests that named the old order</p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-K">TST-K</a> and <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-M">TST-M</a> pass.</p>
+<p>Status: done 2026-12-26 (commits <code>0d7f6a0f</code>, <code>f1549156</code>, <code>126bb4e0</code>)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -59,6 +96,16 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-B">IMPL-B</a> to <a class="id-ref" href="#IMPL-E">IMPL-E</a>: one look (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-F">IMPL-F</a>: the order on a card, the arrow keys (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

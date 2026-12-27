@@ -11,7 +11,7 @@ last_verified: 2026-12-25
 
 Decisions about the lead of a feature and its team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session.
 
-On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown each of them on that day and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
+On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown those of ARD-M to ARD-Z on that day, accepted those of ARD-AB, ARD-AC and ARD-AD on 2026-12-26 and those of ARD-AF and ARD-AG on 2026-12-27, and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
 
 ## Decision Log
 
@@ -55,38 +55,42 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ### ARD-AG — Teammates in a tmux session of their own
 
-**Status.** The owner, 2026-12-26, who first asked for it on 2026-12-25 (cicidi/agent-job-tracker#143). The name `<project>-<folder>-swarm`, that a project's name is not said twice, and that a session of that name is used again, are the owner's too. The four details below are answered for the owner.
+**Status.** The owner, 2026-12-26, who first asked for it on 2026-12-25 (cicidi/agent-job-tracker#143). The owner also decided on the name `<project>-<folder>-swarm`, that a project's name is not repeated in it, and that an existing session of that name is reused. The four details below are answered for the owner.
 
 **Reason.** Claude Code splits every teammate off the lead's window, which the owner found too crowded; the owner wants the swarm in a tmux session of its own and the lead in the current one. It amends ARD-I, which still holds for where the lead starts.
 
 Answered for the owner:
 
-1. The session ends when its last teammate is gone, and the next team makes it again under the same name. **Rejected:** keeping an empty session (it would hold a pane without use).
+1. The session ends when its last teammate is gone, and the next team makes it again under the same name. **Rejected:** keeping an empty session (it would hold a pane that has no use).
 2. It always happens; there is no option to keep the panes beside the lead. `--no-panes` is as before.
 3. A hook of Claude Code does it. **Rejected:** a rule in the skill for the lead to follow (a lead can forget it, and it costs tokens); a tmux hook on every split (it is set for the whole tmux server and would act on the owner's own splits).
 4. The hint for a wider pane of the lead, which the start command printed, is taken out: the lead has the whole window.
+
+**后来的修改。** The owner accepted these four details on 2026-12-27. The owner also decided that the teammates' panes share the window evenly, near the shape of the screen, and never all flat or all narrow (design DSGN-H). For this a tmux hook is set on the team's window alone; the one rejected in point 3 would have acted on the whole server.
 
 ### ARD-AF — One lead per feature
 
 **Status.** The owner, 2026-12-26. The five details below are answered for the owner and marked so.
 
-**Reason.** The owner: "before, one lead managed the whole project; now I think one lead can manage one feature, because a feature often needs several Claude sessions, each doing different work", and "it only looks at the local MD and the tracker of its current feature; it does not manage the several features of a project". The lower layer, the worktree lead with its team, already worked that way: a checkout holds one feature (ARD-G, ARD-AA). So the upper layer, the tech lead of a project, is taken out, and what it could do for a project the lead does for its feature. This replaces ARD-M and ARD-N. Of ARD-H nothing is left but the messages between sessions. ARD-O holds for a lead of a feature as it did for a tech lead.
+**Reason.** The owner: "before, one lead managed the whole project; now I think one lead can manage one feature, because a feature often needs several Claude sessions, each doing different work", and "it only looks at the local MD and the tracker of its current feature; it does not manage the several features of a project". The lower layer, the worktree lead with its team, already worked that way: a checkout holds one feature (ARD-G, ARD-AA). So the upper layer, the tech lead of a project, is taken out, and the lead now does for its feature what the tech lead could do for a project. This replaces ARD-M and ARD-N. Of ARD-H nothing is left but the messages between sessions. ARD-O holds for a lead of a feature as it did for a tech lead.
 
 Answered for the owner:
 
 1. The skill `tech-lead` is removed, and the skill `worktree-lead` with the command `coworker lead start` keep their names. **Rejected:** a third name for the same session (every record of the last days uses this one).
 2. "Only the local MD and the tracker" is where the lead starts reading. It still reads what the two point to: the feature's spec, its handoffs and `docs/state/todo.md`. Without the implementation plan it would have no task to hand out (ARD-Q).
 3. `coworker lead brief` covers the checkout it is run in. Its option `--project` is taken out.
-4. A session in a folder of checkouts is told that the folder holds checkouts, as any folder of that kind. A feature named in that folder's own `CLAUDE.local.md` is still not taken for the session's (point 1 of ARD-AB, whose first half falls away).
-5. The terminal window, the count in the status bar and the Live page stay as wide as they were. They are for the owner and no session leads by them. **Rejected:** a window per feature (the owner would have to open one in each checkout to see who waits).
+4. A session in a folder of checkouts is told that the folder holds checkouts, as for any folder of that kind. A feature named in that folder's own `CLAUDE.local.md` is still not taken as the session's own (point 1 of ARD-AB, whose first half no longer applies).
+5. The terminal window, the count in the status bar and the Live page stay as wide as they were. They are for the owner, and no session uses them to lead. **Rejected:** a window per feature (the owner would have to open one in each checkout to see who waits).
 
 The owner said on the same day to do all of it in one go, the spec, the code and the merge, so the documents were changed in edits larger than the usual limit.
 
 **Rejected:** keeping the tech lead beside the leads of the features (the owner does not want a session that manages several features).
 
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the commands are now `ww lead start` and `ww lead brief`. The owner accepted the five details on 2026-12-27.
+
 ### ARD-AE
 
-**Place in the repository.** This replaces ARD-U in one point, the place; one set of documents stays. **Reason.** Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker's specifications that names this feature and moves all of them (walter-worker [ARD-C](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-c)), so that reason is gone. The feature's name, its tracker label and its checkout stay the same. **Rejected:** leaving this one feature at the top level, where the parent PRD did not list it.
+**Place in the repository.** This replaces ARD-U on one point, the place; there is still one set of documents. **Reason.** Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker's specifications that names this feature and moves all of them (walter-worker [ARD-C](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-c)), so that reason is gone. The feature's name, its tracker label and its checkout stay the same. **Rejected:** leaving this one feature at the top level, where the parent PRD did not list it.
 
 **后来的修改。** On 2026-12-26 the owner moved all areas of walter-worker back to the top level, this one too ([ARD-M](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-m)). One set of documents stays.
 
@@ -96,7 +100,7 @@ The owner said on the same day to do all of it in one go, the spec, the code and
 
 **Status.** The owner, 2026-12-25, in answer to design QUES-L. Five details below are answered for the owner and are marked so; the fifth came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
 
-**Reason.** The review of the rewritten documents found that the gate (ARD-R) and the rule that tasks come from the plan (ARD-Q) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not keep to them. The session recommended to build the rules first and to add a lock only if the field case TST-Q showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said "do both", for this question and for QUES-M. So the lock is built in this round.
+**Reason.** The review of the rewritten documents found that the gate (ARD-R) and the rule that tasks come from the plan (ARD-Q) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not follow them. The session recommended to build the rules first and to add a lock only if the field case TST-Q showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said "do both", for this question and for QUES-M. So the lock is built in this round.
 
 What it rests on: Claude Code runs a hook named `TaskCreated` when a task is being created, and the hook can refuse the task: "Exit with code 2 to prevent creation and send feedback" (<https://code.claude.com/docs/en/agent-teams.md>, read 2026-12-25). It was not tried here; what is still unknown is design QUES-N, and the trial IMPL-U answers it before the hook is built. **后来的修改。** Tried on 2026-12-25 with real sessions: the hook works for the lead and for teammates, and needs `"onFailure": "block"` so that a failing hook refuses too (design QUES-N).
 
@@ -105,10 +109,12 @@ Answered for the owner:
 1. The hook is given to a lead in the settings that the start command already passes for its switches, so only a session started with `coworker lead start` has it. **Rejected:** installing it for every session, as walter-worker's other hooks are. Every Claude session makes tasks for its own to-do list, and those have nothing to do with a plan.
 2. When the plan or the Open Questions table cannot be read, the task is refused, as the gate does at the start (ARD-AB, point 5).
 3. A second teammate of a task (`impl-k-2`) passes, because it is the same task of the plan.
-4. The owner can start a lead without the hook, with `--no-task-hook`, for the case that the hook itself is at fault. A lead cannot take the hook off itself, because it is given when the lead starts.
+4. The owner can start a lead without the hook, with `--no-task-hook`, in case the hook itself is at fault. A lead cannot take the hook off itself, because it is given when the lead starts.
 5. The hook checks how a task is labelled, because the team's task list is also where each session notes its own steps. A step of a task begins with the task's id (`impl-k: write the tests`), and a step of the lead's own begins with `lead:`. So the hook does not stop a lead that puts other work under such a label; it stops a lead that drifts, and the task names on the Live page show the rest. A task of the plan is open unless its status says done or dropped. **Rejected:** refusing every title that is not exactly a plan id (every session's own checklist would be refused, and the lead would pass each refusal on to the owner).
 
 **Rejected:** waiting for TST-Q, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner's own edits made through that session, and git shows such an edit.
+
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the command is now `ww lead start`.
 
 ### ARD-AC — The reader of a permission prompt is made stronger first
 
@@ -122,13 +128,15 @@ The reader belongs to the Live page, and its documents said until now that the c
 
 Answered for the owner:
 
-1. The command is given only to this machine: to the window, and to a browser on the machine the sessions run on. Another machine that opens the page sees the tool and the purpose line, as today. This keeps what the old rule was for. **Rejected:** showing the command to every reader of the page.
+1. The command is given only to this machine: to the window, and to a browser on the machine the sessions run on. Another machine that opens the page sees the tool and the purpose line, as today. This keeps the purpose of the old rule. **Rejected:** showing the command to every reader of the page.
 2. The command is read from the pane's screen each time and is kept nowhere: not in the database and not in a log.
-3. A prompt is answered in its pane, not from the window or the page, whenever the reader cannot be sure that it shows the whole command: the command is longer than what was read, the prompt has no box the reader knows, or a line that looks like one of Claude Code's borders stands where none should be. The last case is a command made to draw a second, harmless-looking prompt inside its own box; the review showed on a prepared screen that today's reader is taken in by it. **Rejected:** showing the part that fits, which is again approving what was not seen.
+3. A prompt is answered in its pane, not from the window or the page, whenever the reader cannot be sure that it shows the whole command: the command is longer than what was read, the prompt has no box the reader knows, or a line that looks like one of Claude Code's borders stands where none should be. The last case is a command made to draw a second, harmless-looking prompt inside its own box; the review showed on a prepared screen that today's reader is fooled by it. **Rejected:** showing the part that fits, which is again approving what was not seen.
 4. On the page, a new permission prompt under an open box takes no click for a moment, so that a click meant for the first does not land on the second.
 5. Another machine gets no mark for a permission prompt, because a mark made from the command would let it test a guess of the command.
 
 **Rejected:** leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner's answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.
+
+**后来的修改。** IMPL-S changed the reader on 2026-12-26 (7f66fcb5). Where this entry says "today's reader", it means the one before.
 
 ### ARD-AB — Details settled after the spec review
 
@@ -138,8 +146,8 @@ Answered for the owner:
 
 **Reason.** Two reviewers read the rewritten documents against the code and the official pages. These eight points had to be settled for the documents to agree with the code and with each other:
 
-1. In a project's folder of checkouts the session is the tech lead, also when the folder's own `CLAUDE.local.md` names a feature (design DSGN-D). Such a file exists on this machine, and the hook would otherwise give a tech lead one feature's facts. **Rejected:** deleting or changing that file (it is the owner's).
-2. A reading adds to the diary the tracker's handoffs that it lacks, and a handoff about one task carries the plan's id (DSGN-M). Sessions write to the tracker today as a skill of another project tells them, and with one teammate per task the newest handoff would otherwise be about one task. **Rejected:** changing that other project's skill in this plan.
+1. In a project's folder of checkouts the session is the tech lead, even when the folder's own `CLAUDE.local.md` names a feature (design DSGN-D). Such a file exists on this machine, and the hook would otherwise give a tech lead one feature's facts. **Rejected:** deleting or changing that file (it is the owner's).
+2. Reading the handoffs adds to the diary those of the tracker that it lacks, and a handoff about one task carries the plan's id (DSGN-M). Sessions write to the tracker today, as a skill of another project tells them to, and with one teammate per task the newest handoff would otherwise be about one task. **Rejected:** changing that other project's skill in this plan.
 3. A lead reaches an old teammate with `coworker lead tell`, which sends only to an empty prompt line, and addresses panes by their id (DSGN-K). **Rejected:** letting the lead type with tmux itself (a line typed into a pane that shows a question answers the question).
 4. The start command stops when a lead already runs in the checkout (DSGN-H). **Rejected:** leaving it to the owner to notice.
 5. The gate stops when the Open Questions table cannot be read, and only the owner changes its Blocking column (DSGN-H).
@@ -150,6 +158,8 @@ Answered for the owner:
 Two things the review found are left to the owner as open questions and are not settled here: whether a hook enforces the gate (design QUES-L), and whether permission prompts are made safer before the window answers them (design QUES-M).
 
 **后来的修改。** The owner answered both on the same day, with yes: ARD-AD for the hook and ARD-AC for the permission prompts.
+
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the command of point 3 is now `ww lead tell`.
 
 ### ARD-AA — A lead starts only in a ready checkout
 
@@ -173,7 +183,7 @@ Two things the review found are left to the owner as open questions and are not 
 
 **Status.** Answered for the owner (tracker issue 115).
 
-**Reason.** The owner's requirement of 2026-12-25 is that the sessions of one checkout know of each other. Told only at its start, a session that came first never learns of one that came later. Telling it again only when the set changed costs a few lines. **Rejected:** telling it at every prompt (the same lines again and again); making a session ask before it changes a file (inside a team the lead already gives each task its files, PRD-J).
+**Reason.** The owner's requirement of 2026-12-25 is that the sessions of one checkout know of each other. If a session is told only at its start, one that came first never learns of one that came later. Telling it again only when the set changed costs a few lines. **Rejected:** telling it at every prompt (the same lines again and again); making a session ask before it changes a file (inside a team the lead already gives each task its files, PRD-J).
 
 ### ARD-W — After a lead ended
 
@@ -185,7 +195,7 @@ Two things the review found are left to the owner as open questions and are not 
 
 **Status.** Answered for the owner (tracker issue 104, design QUES-B). The owner said "do it your way" on 2026-12-25 when shown this answer.
 
-**Reason.** It is what was built and tested (TST-C, TST-D), and it is one number that can be changed in one place. Since ARD-M the brief covers one project, so the window applies inside that project. **Rejected:** 7 days (the owner named both; nothing speaks for changing what is built); widening when fewer than some number were found (a second number to tune).
+**Reason.** It is what was built and tested (TST-C, TST-D), and it is one number that can be changed in one place. Since ARD-M the brief covers one project, so the window applies inside that project. **Rejected:** 7 days (the owner named both; there is no reason to change what is built); widening when fewer than some number were found (a second number to tune).
 
 ### ARD-U — Top level, one set of documents
 
@@ -215,7 +225,7 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 
 ### ARD-R — Talk first, trace afterwards
 
-**Reason.** The owner, 2026-12-25 (tracker issue 116), chose the fullest of three options. The product's first rule is that requirement, design and verification are talked through and written down before code. Until now only one requirement carried it, the document stage on the Live page (PRD-Q). Two rules are added. A task carries its id from the implementation plan, its teammate carries the task's name, its ticket is marked when it is accepted, and the handoff names the session, so a requirement can be followed to the session that built it. And a lead hands out nothing while the design has a blocking open question. **Rejected:** showing the document stage only (nothing then keeps a lead from starting on an unfinished design); the trace without the gate.
+**Reason.** The owner, 2026-12-25 (tracker issue 116), chose the fullest of three options. The product's first rule is that requirement, design and verification are talked through and written down before code. Until now only one requirement carried this rule, the document stage on the Live page (PRD-Q). Two rules are added. A task carries its id from the implementation plan, its teammate carries the task's name, its ticket is marked when it is accepted, and the handoff names the session, so a requirement can be followed to the session that built it. And a lead hands out nothing while the design has a blocking open question. **Rejected:** showing the document stage only (nothing then keeps a lead from starting on an unfinished design); the trace without the gate.
 
 **后来的修改。** ARD-AD adds a hook that applies the gate each time a task is created; this entry had the gate as a rule of the start command and the skill.
 
@@ -237,7 +247,7 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 
 **Status.** Replaced by ARD-AF on 2026-12-26.
 
-**Reason.** The owner, 2026-12-25 (tracker issue 113), chose the middle of three options. Asked to start work on a feature, a tech lead that only knows and passes on can say no more than "run the start command yourself in that checkout". Printing the command, with the tmux step of ARD-S, lets the owner copy and run it. **Rejected:** a tech lead that starts the lead itself (the lead's permission prompts would appear in a pane nobody is looking at, and the owner opens terminals by hand, ARD-C).
+**Reason.** The owner, 2026-12-25 (tracker issue 113), chose the middle of three options. When asked to start work on a feature, a tech lead that only knows where things stand and passes messages on can say no more than "run the start command yourself in that checkout". Printing the command, with the tmux step of ARD-S, lets the owner copy and run it. **Rejected:** a tech lead that starts the lead itself (the lead's permission prompts would appear in a pane nobody is looking at, and the owner opens terminals by hand, ARD-C).
 
 ### ARD-M — One tech lead per project, no folder
 
@@ -315,3 +325,6 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.8 | 2026-12-26 | ARD-AF: one lead per feature; ARD-M and ARD-N struck |
 | 0.9 | 2026-12-26 | The owner accepted the details of ARD-AB, ARD-AC and ARD-AD |
 | 0.10 | 2026-12-26 | ARD-AG: teammates in a tmux session of their own |
+| 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.2 | 2026-12-27 | The introduction says which answered decisions the owner was shown and which the owner accepted. ARD-AB, ARD-AD and ARD-AF: a line on the command's name `ww`. ARD-AC: a line on the changed reader |
+| 0.11.0 | 2026-12-27 | The owner accepted the details of ARD-AF and ARD-AG, and decided on an even layout of the panes |

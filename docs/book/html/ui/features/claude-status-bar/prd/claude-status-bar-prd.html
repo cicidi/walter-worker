@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="claude-status-bar--prd">Claude Status Bar — PRD</h2>
 <h3 id="overview">Overview</h3>
-<p>Claude Code can show the output of a command under its prompt. walter-worker ships such a command. It shows four rows about the session: where it works, how much it has used, what changed, and which session it is. The owner used a shell script of their own for this since the summer of 2026; walter-worker&#x27;s version was written from that script on 2026-12-25 with the Python standard library, so that it is the same on Linux and on a Mac. These requirements were core-cli PRD-N until 2026-12-26.</p>
+<p>Claude Code can show the output of a command under its prompt. walter-worker ships such a command. It shows four rows about the session: where it works, how much it has used, what changed, and which session it is. The owner had used a shell script of their own for this since the summer of 2026; walter-worker&#x27;s version was written from that script on 2026-12-25 with the Python standard library, so that it is the same on Linux and on a Mac. These requirements were core-cli PRD-N until 2026-12-26.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -64,11 +64,11 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
-<td>The bar shows, in four rows: the project&#x27;s path, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; session name, session ID, the folder when it is another one, and the installed version. Where the PR mode is checked, the mode is in it too.</td>
+<td>The bar shows, in four rows: the project&#x27;s path, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; session name, session ID, the folder when it is another one, and the installed version. Where the PR mode is checked, the bar shows the mode too.</td>
 </tr>
 <tr>
 <td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
-<td>It looks the same on Linux and on a Mac. In a narrow terminal a row goes on in the next line, and no item is split.</td>
+<td>It looks the same on Linux and on a Mac. In a narrow terminal a row continues on the next line, and no item is split.</td>
 </tr>
 <tr>
 <td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
@@ -119,6 +119,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-A">PRD-A</a>: the path, the PR mode and the installed version, as built on master</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

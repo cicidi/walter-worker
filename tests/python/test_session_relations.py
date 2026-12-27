@@ -94,6 +94,27 @@ def test_who_starts_a_review_writes_that_it_argues_against(box):
     assert box.pairs() == [(MATE, OTHER, "adversarial", "command")]
 
 
+def test_a_review_of_a_file_argues_against_the_session_that_wrote_it_last(box, tmp_path, monkeypatch):
+    box.load(OTHER, "10:00")
+    box.load(MATE, "10:10")
+    box.load(LEAD, "10:20")
+    plan = tmp_path / "plan.md"
+    plan.write_text("a plan")
+    for n, (sid, op) in enumerate([(LEAD, "write"), (OTHER, "edit"), (LEAD, "read")]):
+        box.conn.execute("INSERT INTO file_ops (session_id, call_id, op, path, seq, ts) VALUES (?, ?, ?, ?, ?, ?)",
+                         (sid, f"c{n}", op, str(plan), n, f"2026-12-01T10:3{n}:00.000Z"))
+    box.conn.commit()
+    monkeypatch.chdir(tmp_path)
+    before = box.pairs("adversarial")
+    for sid, file in ((OTHER, "plan.md"), (MATE, "unknown.md")):  # its own work, and nobody's
+        done = _relate(sid, "--against-writer", file)
+        assert done.exit_code == 0 and "Nothing is stored" in done.output
+    assert before == box.pairs("adversarial") == []
+    assert _relate(MATE, "--against-writer", "plan.md").exit_code == 0
+    assert box.pairs("adversarial") == [(MATE, OTHER, "adversarial", "command")]
+    assert _relate(MATE).exit_code == 2 and _relate(MATE, "--against", OTHER, "--against-writer", "plan.md").exit_code == 2
+
+
 @pytest.mark.parametrize("args, says", [
     ((MATE, "--against", MATE), "itself"),
     (("agent-1234567890", "--against", MATE), "agent-1234567890"),  # a subagent is no session

@@ -9,9 +9,9 @@ last_verified: 2026-12-26
 
 # Web Dashboard — Decision History, part 05 (session history)
 
-Decisions about the page of past sessions: the summary of a session, the methods it offers, and the command that resumes it. Decisions about the search are in [part 02](web-dashboard-decision-history-06-session-search.md). The behavior is in the [design](../design/web-dashboard-design-session-history.md).
+Decisions about the page of past sessions: the summary of a session, the methods it offers, and the command that resumes it. Decisions about the search are in [part 06](web-dashboard-decision-history-06-session-search.md). The behavior is in the [design](../design/web-dashboard-design-session-history.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Decision Log
 
@@ -28,9 +28,11 @@ Decisions about the page of past sessions: the summary of a session, the methods
 
 ### ARD-CP
 
-A summary that has to be asked for is missing when it is needed. The owner allows the prompts to be sent to DeepSeek for it and named the model as 4.1 Flash Pro. DeepSeek's list has a V4.1 Flash and a V4 Pro; the Flash model was taken and the owner told so. A skill changes how every later session works, so an accepted method is approved once more.
+A summary that has to be asked for is missing when it is needed. The owner allows the prompts to be sent to DeepSeek for this and named the model as 4.1 Flash Pro. DeepSeek's list has a V4.1 Flash and a V4 Pro; the Flash model was taken and the owner was told so. A skill changes how every later session works, so an accepted method is approved once more.
 
 Rejected: a summary only on request; a skill that is active as soon as the offer is accepted. Evidence: the owner's instructions of 2026-12-14 in session `7e0f5b0a`, and on the language in the session that reviewed the dashboard; DSGN-CY, DSGN-G, DSGN-L.
+
+**后来的修改。** Since memory-platform ARD-J (2026-12-16) Claude Haiku writes the summary; DeepSeek is asked only when the user allowed it as a fallback (DSGN-G).
 
 ### ARD-M
 
@@ -66,9 +68,13 @@ The existing summary scores efficiency but does not say what a session achieved.
 
 Rejected: keeping earlier summaries as versions; the owner chose to overwrite. Evidence: the owner's instruction in session `b433a4a3`; DSGN-G and DSGN-H.
 
+**后来的修改。** Since memory-platform ARD-J (2026-12-16) the button asks Claude Haiku; DeepSeek is asked only when the user allowed it as a fallback (DSGN-H).
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with ARD-H, ARD-I, ARD-K, ARD-L, ARD-M and ARD-CP, moved from the analytics-dashboard decision history (ARD-DO) |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.2.2 | 2026-12-27 | The part number of the search is 06; ARD-CP and ARD-H say which model is asked since memory-platform ARD-J |

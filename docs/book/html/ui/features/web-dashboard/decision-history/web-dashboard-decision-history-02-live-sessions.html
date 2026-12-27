@@ -32,8 +32,8 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--decision-history-part-02-live-sessions">Web Dashboard — Decision History, part 02 (live sessions)</h2>
-<p>It holds the owner&#x27;s decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in <a href="web-dashboard-decision-history-03-live-cards.html">part 02</a>, and those about answering a session in <a href="web-dashboard-decision-history-04-live-answers.html">part 03</a>. Choices the AI made and the owner has not confirmed are not here; they are open questions in the <a href="../design/web-dashboard-design-live-sessions.html#open-questions">design</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p>This document holds the owner&#x27;s decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in <a href="web-dashboard-decision-history-03-live-cards.html">part 03</a>, and those about answering a session in <a href="web-dashboard-decision-history-04-live-answers.html">part 04</a>. Choices the AI made and the owner has not confirmed are not here; they are open questions in the <a href="../design/web-dashboard-design-live-sessions.html#open-questions">design</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -78,7 +78,7 @@
 <tr>
 <td><del><a class="id-ref" href="#ARD-CB">ARD-CB</a></del></td>
 <td><del>2026-12-13</del></td>
-<td><del>The page shows a question and its answers and offers no way to answer.</del> Superseded by <a class="id-ref" href="web-dashboard-decision-history-04-live-answers.html#ARD-DB">ARD-DB</a> in part 05.</td>
+<td><del>The page shows a question and its answers and offers no way to answer.</del> Superseded by <a class="id-ref" href="web-dashboard-decision-history-04-live-answers.html#ARD-DB">ARD-DB</a> in part 04.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-CA">ARD-CA</a></td>
@@ -101,13 +101,13 @@
 <p>The owner looks after the <code>CLAUDE.local.md</code> of a worktree and does not care how long <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is.</p>
 <p>Rejected: counting <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and the files of the folders above. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CI">DSGN-CI</a>.</p>
 <h4 id="ARD-CN"><a id="ard-cn"></a><a class="id-ref" href="#ARD-CN">ARD-CN</a></h4>
-<p>The figures stood in each terminal only. The database follows after each reply, so its figure is the older one.</p>
+<p>The figures were shown only in each terminal. The database is updated after each reply, so its figure is the older one.</p>
 <p>Rejected: showing them in the history instead of on the Live page; showing the database&#x27;s cost. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>.</p>
 <h4 id="ARD-CK"><a id="ard-ck"></a><a class="id-ref" href="#ARD-CK">ARD-CK</a></h4>
 <p>Most changes are made in Markdown, and the HTML is built later or not at all, so a link to the HTML shows an old text or nothing. This changes <a class="id-ref" href="#ARD-CE">ARD-CE</a> only for the files; the feature&#x27;s name still links to the spec pages.</p>
 <p>Rejected: a <code>file://</code> link, which a browser does not open from a page that came over <code>http://</code>. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>.</p>
 <h4 id="ARD-CJ"><a id="ard-cj"></a><a class="id-ref" href="#ARD-CJ">ARD-CJ</a></h4>
-<p>The files stood in lines of text of one color, and the owner could not tell them apart. The owner asked for something like a game, where every item and skill looks different, and gave the order of the parts.</p>
+<p>The files were listed as lines of text in one color, and the owner could not tell them apart. The owner asked for something like a game, where every item and skill looks different, and gave the order of the parts.</p>
 <p>Rejected: tmux&#x27;s own <code>0.0</code> and <code>0.1</code>, and &quot;pane 0&quot; and &quot;pane 1&quot;, which the owner found hard to understand. Evidence: the owner&#x27;s two instructions of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>, <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CQ">DSGN-CQ</a>.</p>
 <h4 id="ARD-CE"><a id="ard-ce"></a><a class="id-ref" href="#ARD-CE">ARD-CE</a></h4>
 <p>The owner wants to see on the monitor what stage each session&#x27;s feature has reached, while the spec is still being written. Published pages are always older than that work, so progress cannot be read from them.</p>
@@ -187,6 +187,16 @@
 <td>0.10</td>
 <td>2026-12-26</td>
 <td>Moved into web-dashboard as a part (<a class="id-ref" href="web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.10.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.10.2</td>
+<td>2026-12-27</td>
+<td>The part numbers of live cards (03), live answers (04) and <a class="id-ref" href="web-dashboard-decision-history-04-live-answers.html#ARD-DB">ARD-DB</a> (04) match their files</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -34,7 +34,7 @@
         <h2 id="claude-status-bar--design">Claude Status Bar — Design</h2>
 <p>How walter-worker meets the <a href="../prd/claude-status-bar-prd.html">PRD</a>. Decisions are in the <a href="../decision-history/claude-status-bar-decision-history.html">decision history</a>. <a class="id-ref" href="#DSGN-A">DSGN-A</a> was core-cli DSGN-J until 2026-12-26.</p>
 <h3 id="problem-statement">Problem Statement</h3>
-<p>The owner&#x27;s bar was a shell script in <code>~/.claude/</code>, under no version control. It used <code>stat -c</code> and <code>date -d</code>, which a Mac does not have, and it would have to be copied to every machine by hand.</p>
+<p>The owner&#x27;s bar was a shell script in <code>~/.claude/</code>, not under version control. It used <code>stat -c</code> and <code>date -d</code>, which a Mac does not have, and it would have to be copied to every machine by hand.</p>
 <h3 id="solution">Solution</h3>
 <p>The program <code>ww</code> draws the bar itself. <code>ww setup</code> switches it on during installation.</p>
 <h3 id="user-stories">User Stories</h3>
@@ -44,9 +44,9 @@
 <h3 id="design">Design</h3>
 <a id="dsgn-a"></a>
 <a id="dsgn-a--ww-statusline"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>ww statusline</code></h4>
-<p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>ww statusline on</code> sets that to <code>~/.coworker/bin/ww statusline draw</code>, drawn again every 5 seconds (<code>refreshInterval</code>), after a backup of <code>settings.json</code>. An interval of the user&#x27;s own is kept. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-E">PRD-E</a>.</p>
-<p><code>draw</code> (<a href="../../../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints the four rows of <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-A">PRD-A</a>. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-B">PRD-B</a>).</p>
-<p>Two figures differ from what Claude Code reports, for a session whose model was put in Claude&#x27;s place by a router (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-C">PRD-C</a>). The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
+<p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. After a backup of <code>settings.json</code>, <code>ww statusline on</code> sets that setting to <code>~/.coworker/bin/ww statusline draw</code>, drawn again every 5 seconds (<code>refreshInterval</code>). An interval of the user&#x27;s own is kept. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> removes the setting again, but only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-E">PRD-E</a>.</p>
+<p><code>draw</code> (<a href="../../../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints the four rows of <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-A">PRD-A</a>. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds, and none of them writes to the repository: a refreshed index could make a commit fail that is made at the same moment. A control character in a name or a commit title is shown as a space. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-B">PRD-B</a>).</p>
+<p>For a session whose model a router put in Claude&#x27;s place, two figures differ from what Claude Code reports (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-C">PRD-C</a>). The cost is worked out from the tokens in the transcript and the price of each model, each reply counted once although the transcript repeats its tokens on several lines, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
 <p>The version is the first seven characters of the commit that the installed <code>coworker</code> was built from, and the day of the build, both from <code>~/.coworker/build.json</code>. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.</p>
 <p>Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner&#x27;s theme.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -134,10 +134,10 @@
 <td>says which, and asks whether to replace it; with <code>--yes</code> alone it is kept</td>
 </tr>
 </tbody></table></div>
-<p>Setup keeps the replaced setting, and <code>ww setup --remove</code> puts that one value back. <code>ww restore statusline-on</code> is the other way; it brings back the whole <code>settings.json</code> of that moment, with every other change made since undone. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-F">PRD-F</a>.</p>
+<p>Setup keeps the replaced setting, and <code>ww setup --remove</code> puts that one value back. <code>ww restore statusline-on</code> is the other way; it brings back the whole <code>settings.json</code> of that moment and so undoes every other change made since. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-F">PRD-F</a>.</p>
 <a id="dsgn-c"></a>
 <a id="dsgn-c--compared-with-the-owners-script"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Compared with the owner&#x27;s script</h4>
-<p>Both were given the same input on 2026-12-26, in a temporary home folder. The four rows held the same items with the same values. Two labels differ: the script says <code>github_change</code> and <code>last_commited</code>, the program says <code>local_change</code> and <code>last_commit</code>, because the lines counted are not on GitHub yet and &quot;commited&quot; is a misspelling. The script also ran <code>ccusage</code> every two minutes and used nothing of its answer; the program does not.</p>
+<p>Both were given the same input on 2026-12-26, in a temporary home folder. The four rows held the same items with the same values. Two labels differ: the script says <code>github_change</code> and <code>last_commited</code>, the program says <code>local_change</code> and <code>last_commit</code>, because the lines counted are not on GitHub yet and &quot;commited&quot; is a misspelling. The script also ran <code>ccusage</code> every two minutes and made no use of its answer; the program does not.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Sub-problem</th>
@@ -165,11 +165,11 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>As in the <a href="../prd/claude-status-bar-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p>The file <code>~/.claude/turn-counter-&lt;session&gt;.json</code> was the script&#x27;s; the program counts in <code>~/.coworker/analytics/status/&lt;session&gt;.turns</code>.</p>
+<p>The file <code>~/.claude/turn-counter-&lt;session&gt;.json</code> belonged to the script; the program counts in <code>~/.coworker/analytics/status/&lt;session&gt;.turns</code>.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Shipping the shell script as it was: rejected, because of the commands a Mac lacks and its three hard-wired paths.</p>
 <h3 id="drawbacks">Drawbacks</h3>
-<p>The prices of routed models are a table that someone has to keep.</p>
+<p>The prices of routed models are a table that someone has to maintain.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
@@ -214,6 +214,16 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td>The setting runs <code>~/.coworker/bin/ww</code>; one with the older name still counts as ours (walter-worker PRD-X)</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: a routed reply is priced once; git is only read; no control characters</td>
 </tr>
 </tbody></table></div>
       </div>

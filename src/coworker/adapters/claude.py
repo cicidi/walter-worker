@@ -1,4 +1,5 @@
 from __future__ import annotations
+import copy
 import json
 import os
 import shutil
@@ -87,6 +88,33 @@ def _replace_or_append_block(
 
 def _had_block(content: str, start: str) -> bool:
     return start in content
+
+
+class UnreadableSettings(click.ClickException):
+    """A tool's settings file that sync cannot read, and so leaves as it is."""
+
+
+def _read_settings(path: Path) -> dict:
+    """The settings in a tool's own file; {} when the file is missing or empty."""
+    if not path.exists():
+        return {}
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        data = json.loads(text) if text.strip() else {}
+    except (OSError, ValueError) as error:
+        raise UnreadableSettings(f"{path} cannot be read as JSON and was not changed: {error}") from None
+    if not isinstance(data, dict):
+        raise UnreadableSettings(f"{path} does not hold a JSON object and was not changed")
+    return data
+
+
+def _merge_extra(existing: dict, extra: dict) -> None:
+    """Set the configured keys. A map is merged, so the user's other keys inside it stay."""
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(existing.get(key), dict):
+            _merge_extra(existing[key], value)
+        else:
+            existing[key] = copy.deepcopy(value)
 
 
 def _write_json_atomic(path: Path, data: object) -> bool:
@@ -194,8 +222,11 @@ def _save_managed_mcp(mcp_path: Path, entries: dict) -> None:
         raise
 
 
-def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
+def _sync_mcp(config: CoworkerConfig, mcp_path: Path, moved: dict | None = None) -> list[str]:
     """Write MCP servers to mcp_path, and retire the ones we no longer ship.
+
+    `moved` are servers found in settings.json, where Claude Code does not read
+    them (QUES-O). One whose name mcp_path has already is not taken.
 
     Merging by name alone meant a server dropped from coworker.yaml stayed in
     the user's config for ever, because removing entries risks deleting ones
@@ -217,8 +248,8 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
         if not isinstance(doc, dict):
             return [f"  [warn] MCP sync skipped: {mcp_path} does not hold a JSON object; left untouched"]
     servers = doc.get("mcpServers")
-    existing_mcp = dict(servers) if isinstance(servers, dict) else {}
-    before = dict(existing_mcp)
+    before = dict(servers) if isinstance(servers, dict) else {}
+    existing_mcp = {**before, **{k: v for k, v in (moved or {}).items() if k not in before}}
 
     ours = {}
     for server in config.mcp:
@@ -255,7 +286,41 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
         actions.append(f"MCP servers kept: {', '.join(updated)}")
     if removed:
         actions.append(f"MCP servers removed: {', '.join(sorted(removed))}")
+    if taken := [k for k in moved or {} if k in merged and k not in before and k not in ours]:
+        actions.append(f"MCP servers moved from settings.json to {mcp_path}: {', '.join(taken)}")
+    if left := [k for k, v in (moved or {}).items() if merged.get(k, v) != v]:
+        actions.append(f"MCP servers taken out of settings.json, because {mcp_path} has others of the same name: {', '.join(left)}")
     return actions
+
+
+def _managed_skills_path() -> Path:
+    """Where we remember which skill files sync installed (ARD-P)."""
+    return places.folder() / "skills-managed.json"
+
+
+def _managed_skills() -> dict:
+    """{skills folder: {skill: [files below the skill's folder]}}"""
+    try:
+        doc = json.loads(_managed_skills_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _remove_skill(dest: Path, files: list) -> str:
+    """Take out the files sync installed, after a backup. A file somebody else put there stays, and so does its folder."""
+    ours = [dest / f for f in files if isinstance(f, str) and not leaves_folder(dest.name)
+            and (dest / f).is_file() and (dest / f).resolve().is_relative_to(dest.resolve())]
+    if ours:
+        backup.snapshot(ours, "skill-sync")
+    for file in ours:
+        file.unlink()
+    for folder in sorted({p for f in ours for p in f.parents if p.is_relative_to(dest)}, reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
+    if dest.exists():
+        return f"  removed the files of skill '{dest.name}'; others are left in {dest}"
+    return f"  removed skill '{dest.name}', which is no longer configured or no longer exists at its source"
 
 
 def _refresh_bundled_copy(name: str, central: Path) -> bool:
@@ -294,29 +359,30 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
 
     # --- settings.json ---
     settings_path.parent.mkdir(parents=True, exist_ok=True)
-    existing = {}
-    if settings_path.exists():
-        with open(settings_path, encoding="utf-8") as f:
-            existing = json.load(f)
+    existing = _read_settings(settings_path)
 
     # Permissions: union-merge — never remove user's entries
     if config.permissions.allow:
-        existing.setdefault("permissions", {})
-        user_allow = set(existing["permissions"].get("allow", []))
+        existing["permissions"] = existing.get("permissions") or {}
+        user_allow = set(existing["permissions"].get("allow") or [])
         existing["permissions"]["allow"] = sorted(user_allow | set(config.permissions.allow))
     if config.permissions.deny:
-        existing.setdefault("permissions", {})
-        user_deny = set(existing["permissions"].get("deny", []))
+        existing["permissions"] = existing.get("permissions") or {}
+        user_deny = set(existing["permissions"].get("deny") or [])
         existing["permissions"]["deny"] = sorted(user_deny | set(config.permissions.deny))
 
     # MCP servers → ~/.claude.json or .mcp.json (Claude Code reads MCP from
     # these files, NOT from settings.json).  Remove stale mcpServers from
     # settings.json if present. An empty list still runs when we wrote servers
     # there before: skipping it left the last server we shipped in place for good.
-    if config.mcp or _load_managed_mcp(mcp_path):
-        mcp_actions = _sync_mcp(config, mcp_path)
+    # The user's own servers in settings.json move there (QUES-O); while they cannot, they stay.
+    moved = existing.get("mcpServers")
+    moved = moved if isinstance(moved, dict) else {}
+    if config.mcp or moved or _load_managed_mcp(mcp_path):
+        mcp_actions = _sync_mcp(config, mcp_path, moved)
         actions.extend(mcp_actions)
-    existing.pop("mcpServers", None)
+    if not (moved and "[warn]" in actions[0]):
+        existing.pop("mcpServers", None)
     # effortLevel and skipDangerousModePermissionPrompt are deliberately not
     # touched: both are the user's own settings, and popping them made the
     # user's configuration disappear silently on every sync. mcpServers above
@@ -326,13 +392,12 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     # without --summary it only ever appended an empty "Progress checkpoint"
     # line, every turn, and from an unmanaged repo it walked up to $HOME. Sync
     # now removes it; the command still works when called by hand.
-    existing.setdefault("hooks", {})
-
     def _is_state_update(h):
         return isinstance(h, dict) and h.get("command") == "coworker state-update"
 
+    before = (existing.get("hooks") or {}).get("Stop") or []
     stop_hooks = []
-    for g in existing["hooks"].get("Stop", []):
+    for g in before:
         if _is_state_update(g) and "hooks" not in g:
             continue
         if isinstance(g, dict) and isinstance(g.get("hooks"), list):
@@ -341,13 +406,18 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 continue
             g = {**g, "hooks": kept}
         stop_hooks.append(g)
-    existing["hooks"]["Stop"] = stop_hooks
+    if stop_hooks != before:
+        existing["hooks"]["Stop"] = stop_hooks
 
     _write_json_atomic(settings_path, existing)
     actions.append(f"updated {settings_path}")
 
     # --- skills ---
     skills_dir.mkdir(parents=True, exist_ok=True)
+    record = _managed_skills()
+    old = record.get(str(skills_dir))
+    old = old if isinstance(old, dict) else {}
+    managed, wanted = {}, set()  # what sync installed and still stands for; what must not be removed
     for skill in config.skills:
         if not skill.enabled:
             continue
@@ -363,9 +433,14 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 actions.append(
                     f"  refreshed '{skill.name}' from {BUNDLED_SKILLS / skill.name}"
                 )
+        # Skills of the-super-lab's personal-skills/ are not bound to it: sync never removes one (ARD-P).
+        personal = "personal-skills" in skill_path.parts
         if not skill_path.exists():
             actions.append(f"  [warn] skill path not found: {skill_path}")
+            if personal or not skill_path.parent.is_dir():  # not deleted at its source: the whole source is away
+                wanted.add(skill.name)
             continue
+        wanted.add(skill.name)
         dest = skills_dir / skill.name
         if dest.is_symlink():
             # The installer links this folder to the skill's source. Copying
@@ -375,13 +450,42 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 f"  skill '{skill.name}' is linked to {dest.resolve()} — left alone"
             )
             continue
-        dest.mkdir(parents=True, exist_ok=True)
-        if skill_path.is_dir():
-            for f in skill_path.iterdir():
-                shutil.copy2(f, dest / f.name)
-        else:
-            shutil.copy2(skill_path, dest / skill_path.name)
+        if skill_path.resolve() in (dest.resolve(), (dest / "SKILL.md").resolve()):
+            actions.append(f"  skill '{skill.name}' is already in {dest}")
+            continue
+        if dest.resolve().is_relative_to(skill_path.resolve()):
+            actions.append(f"  [warn] skill not installed, its folder holds the folder of the skills: {skill_path}")
+            continue
+        try:
+            if skill_path.is_dir():
+                shutil.copytree(skill_path, dest, dirs_exist_ok=True, ignore_dangling_symlinks=True,
+                                ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            else:
+                dest.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(skill_path, dest / skill_path.name)
+        except OSError as error:  # shutil.Error too: the other skills are still installed
+            actions.append(f"  [warn] skill '{skill.name}' not installed completely: {error}")
+            continue
         actions.append(f"  installed skill '{skill.name}' → {dest}")
+        # A global sync also installs the skills of the project it runs in; from another folder they
+        # are not in the configuration, which does not mean that somebody dropped them.
+        if not personal and (project_dir or skill.base in (None, places.folder())):
+            files = [skill_path.name] if skill_path.is_file() else [
+                f.relative_to(skill_path).as_posix() for f in skill_path.rglob("*")
+                if f.is_file() and not {".git", "__pycache__"} & set(f.relative_to(skill_path).parts)]
+            managed[skill.name] = sorted({*files, *old.get(skill.name, [])})
+
+    for name, files in old.items():
+        dest = skills_dir / name
+        if name in managed:
+            continue
+        if name in wanted:
+            managed[name] = files
+        elif dest.is_dir() and not dest.is_symlink():
+            actions.append(_remove_skill(dest, files))
+    if managed != old:
+        places.mkdir(_managed_skills_path().parent)
+        _write_json_atomic(_managed_skills_path(), {**record, str(skills_dir): managed})
 
     return actions
 

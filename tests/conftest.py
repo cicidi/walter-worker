@@ -16,6 +16,7 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 # It names the developer's own folder, whatever HOME a test has.
 os.environ.pop("CLAUDE_CONFIG_DIR", None)
+os.environ.pop("XDG_DATA_HOME", None)
 _SRC = _REPO_ROOT / "src"
 # Make both `import coworker` (src on path) and `from src.coworker...` work.
 for _p in (str(_SRC), str(_REPO_ROOT)):
@@ -205,6 +206,7 @@ def _no_real_settings_file(tmp_path, monkeypatch):
 
     monkeypatch.delenv("WW_CONFIG", raising=False)
     monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)    # `ww setup` would find the real tmux.conf there
     search = settings.project_file
 
     def not_the_developers_own(cwd=None):

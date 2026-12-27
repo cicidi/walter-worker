@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Feature System — Test Plan: the standing rules
 
-This is a part of the [test plan](feature-system-test-plan.md). It tests the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Identifiers go on from the entry file, which ends at TST-Y.
+This is a part of the [test plan](feature-system-test-plan.md). It tests the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Identifiers continue from the entry file, which ends at TST-Y.
 
 The automated tests are in `tests/python/test_rules.py`, except the one named in TST-AD. They ran on 2026-12-25 against commit `07fe388`. The cases that say "by hand" were run on the same day with a script and scratch files in a temporary home folder.
 
@@ -19,7 +19,7 @@ The automated tests are in `tests/python/test_rules.py`, except the one named in
 |---|---|---|---|---|
 | TST-Z | PRD-U | A missing file means no rules; the rules are read with their order and flags | `test_a_missing_file_means_no_rules`, `test_the_rules_are_read_in_the_order_of_the_file` | pass 2026-12-25 |
 | TST-AA | PRD-V | The block holds only the enabled rules; activation writes it beside the feature's block and says how many; without a rules file there is no block | `test_the_block_holds_only_enabled_rules`, `test_activating_a_feature_writes_the_enabled_rules`, `test_no_rules_file_leaves_the_local_md_without_a_block` | pass 2026-12-25 |
-| TST-AB | PRD-W | Activating twice keeps one block with the same text; with every rule off the block goes and the feature's block stays | `test_activating_twice_keeps_one_block`, `test_switching_every_rule_off_removes_the_block` | pass 2026-12-25 |
+| TST-AB | PRD-W | Activating twice keeps one block with the same text; with every rule off the block is removed and the feature's block stays | `test_activating_twice_keeps_one_block`, `test_switching_every_rule_off_removes_the_block` | pass 2026-12-25 |
 | TST-AC | PRD-X | The read request gives the rules in the order of the file, the two numbers and the path | `test_the_api_lists_rules_with_counts` | pass 2026-12-25 |
 | TST-AD | PRD-X, PRD-Y | In a browser, a click on a switch changes the count and the file, and the count holds after a reload | `tests/browser/test_pages.py` `test_a_rule_is_switched_and_the_file_follows` | pass 2026-12-25 |
 | TST-AE | PRD-Y | A switch writes the flag to the file, on and off | `test_set_enabled_writes_the_file`, `test_the_api_switches_a_rule` | pass 2026-12-25 |
@@ -63,3 +63,4 @@ Every case must pass.
 | 0.1 | 2026-12-25 | Written with one or more cases per requirement, starting from the draft in walter-worker PR #141 |
 | 0.2 | 2026-12-26 | TST-AI, TST-AJ and TST-AN have tests and pass (IMPL-S) |
 | 0.3 | 2026-12-26 | TST-AK and TST-AL have tests and pass (IMPL-U) |
+| 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

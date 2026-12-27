@@ -117,6 +117,21 @@ def test_a_project_line_that_names_nothing_known_stays_local_with_a_message(home
     assert (t.kind, t.source) == ("local", "project") and "trello" in t.message
 
 
+@pytest.mark.parametrize("text, want", [
+    (b"tracker: github:me/x  # mine\n", ("github", "me/x")),
+    (b"\xef\xbb\xbftracker: jira\n", ("jira", "")),
+    (b"# Caf\xe9\ntracker: jira\n", ("jira", "")),
+])
+def test_a_line_is_found_beside_a_comment_and_odd_bytes(home, text, want):
+    (home.root / "CLAUDE.local.md").write_bytes(text)
+    assert resolved(home) == (*want, "project")
+
+
+def test_an_empty_line_names_nothing_and_takes_no_word_from_below(home):
+    (home.root / "CLAUDE.local.md").write_text("tracker:\n\nNotes\n")
+    assert resolved(home) == ("local", "", "default")
+
+
 def test_the_global_claude_md_line_comes_after_the_project_and_before_the_option(home):
     home.option("me/tracker")
     (home.path / ".claude").mkdir()

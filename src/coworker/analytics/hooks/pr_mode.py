@@ -40,25 +40,29 @@ PROMPT = re.compile(r"/(?:walter-worker:)?pr-mode((?:[ \t]+[^\s]+)*)\s*")
 SHELLS = ("sh", "bash", "zsh", "dash")
 # Programs that run the command they are given as arguments, and those that take it as one text.
 WRAPPERS = ("sudo", "doas", "env", "command", "nohup", "exec", "time", "timeout", "xargs", "nice", "ionice", "stdbuf",
-            "setsid", "unbuffer", "caffeinate", "coproc", "find", "fd", "watch", "parallel", "script", "su", "ssh", "flock")
+            "setsid", "unbuffer", "caffeinate", "coproc", "find", "fd", "watch", "parallel", "script", "su", "ssh", "flock",
+            "tmux", "noglob", "nocorrect", "builtin")
 # Which of their options take a value, and how many words stand before the program they start: timeout -k 5 60 ./ship.sh
 STARTS = {"sudo": ("CDghpRrTtUu", 0), "doas": ("Cu", 0), "env": ("CSu", 0), "command": ("", 0), "nohup": ("", 0),
           "exec": ("a", 0), "time": ("fo", 0), "timeout": ("ks", 1), "xargs": ("adEILnPs", 0), "nice": ("n", 0),
           "ionice": ("cnPpu", 0), "stdbuf": ("eio", 0), "setsid": ("", 0), "unbuffer": ("", 0), "caffeinate": ("tw", 0),
-          "watch": ("nq", 0), "flock": ("Ew", 1)}
+          "watch": ("nq", 0), "flock": ("Ew", 1), "noglob": ("", 0), "nocorrect": ("", 0), "builtin": ("", 0)}
 LONG_VALUES = ("--signal", "--kill-after", "--user", "--group", "--adjustment", "--unset", "--chdir", "--interval",
                "--max-args", "--max-procs", "--delimiter", "--timeout")
 EXECS = {"find": ("-exec", "-execdir", "-ok", "-okdir"), "fd": ("-x", "-X", "--exec", "--exec-batch")}
-TEXT_WRAPPERS = ("watch", "parallel", "script", "su", "ssh", "flock")
+TEXT_WRAPPERS = ("watch", "parallel", "script", "su", "ssh", "flock", "tmux")
 DECLARES = ("export", "declare", "typeset", "local", "readonly")
 KEYWORDS = ("then", "do", "else", "elif", "if", "while", "until", "!", "{", "time")
 # What follows these words is no argument: the target of a redirection, the text of a here-document or here-string.
 ASIDE = (">", "<<<")
-# The options of `gh pr create`, `gh pr merge` and `gh api` that take a value: what follows is no option.
+# The options of `gh pr create`, of `gh pr merge` and `revert`, and of `gh api` that take a value: what follows is no option.
+# In create -r and -m have one (reviewer, milestone); in merge they have none (rebase, merge).
 VALUES = {"pr": ("aBbFHlmprTtAR", ("assignee", "base", "body", "body-file", "head", "label", "milestone", "project", "recover",
-                                   "reviewer", "template", "title", "author-email", "match-head-commit", "subject", "repo")),
+                                   "reviewer", "template", "title", "attach", "repo")),
+          "merge": ("AbFtR", ("author-email", "body", "body-file", "match-head-commit", "subject", "title", "repo")),
           "api": ("fFHXqtpR", ("field", "raw-field", "header", "method", "jq", "template", "preview", "input", "cache",
                                "hostname", "repo"))}
+OPENERS = ("create", "new", "merge", "revert")  # what `gh pr` opens or merges a pull request with
 RUNNERS = ("Bash", "Monitor")
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 # The tools that open or merge a pull request on an MCP server for GitHub.
@@ -77,6 +81,7 @@ LATER = re.compile(r"\s*/(?:walter-worker:)?pr-mode\b")  # a prompt that a tool 
 # How Reader marks a $ that stood in double quotes, and one that is no variable: in single quotes, or $( ).
 QUOTED, PLAIN = "\0", "\1"
 VARIABLE = re.compile(r"([\0\1]?)\$(?:(\w+)|\{(\w+)\})")
+ANSI = re.compile(r"\$'((?:\\.|[^'\\])*)(?:'|\\?\Z)", re.S)  # $'don\'t': the one quoting in which \' does not end the text
 ASSIGNMENT = re.compile(r"(\w+)\+?=(.*)", re.S)
 
 
@@ -195,6 +200,7 @@ class Reader:
 
     def __init__(self, text):
         self.text, self.at, self.commands = re.sub(f"[{QUOTED}{PLAIN}]", "", text), 0, []
+        self.sum = 0  # where the last (( )) ends: << in it is no here-document
 
     def read(self, closer=""):
         text, words, word, line = self.text, [], None, len(self.commands)
@@ -222,6 +228,11 @@ class Reader:
                 if text[self.at + 1:self.at + 2] != "\n":
                     word = (word or "") + text[self.at + 1:self.at + 2].replace("$", PLAIN + "$")
                 self.at += 2
+            elif text.startswith("$'", self.at):
+                found = ANSI.match(text, self.at)
+                said = re.sub(r"(?s)\\(.)", lambda m: "\n" if m[1] == "n" else m[1], found[1])
+                word = (word or "") + said.replace("$", PLAIN + "$")
+                self.at = found.end()
             elif c == "'":
                 end = text.find("'", self.at + 1)
                 end = len(text) if end < 0 else end
@@ -241,6 +252,9 @@ class Reader:
                 end_word()
                 words.append("<<<")
                 self.at += 3
+            elif text.startswith("<<", self.at) and self.at < self.sum:
+                end_word()
+                self.at += 2
             elif text.startswith("<<", self.at):
                 end_word()
                 found = re.compile(r"<<-?[ \t]*(?:'([^']*)'|\"([^\"]*)\"|\\?([^\s;&|()<>]+))").match(text, self.at)
@@ -257,6 +271,8 @@ class Reader:
                 end_command()
                 if c in "()":
                     self.commands.append([c])
+                    if text.startswith("((", self.at):
+                        self.sum = text.find("))", self.at)
                 self.at += 1
             elif c == ">":
                 end_word()
@@ -356,7 +372,9 @@ def programs(words):
 
 def options(words):
     """The arguments of gh: those that are no option, and (option, its value or "") for each that is."""
-    kind = next((w for w in words if w in VALUES), "pr")
+    kind = next((w for w in words if w in ("pr", "api")), "pr")
+    if kind == "pr" and next((w for w in words if w in OPENERS), "") in ("merge", "revert"):
+        kind = "merge"
     short, long = VALUES[kind]
     plain, found, i = [], [], 0
     while i < len(words):
@@ -390,23 +408,24 @@ def pull_request(words):
     names = {name: value for name, value in given}
     if "help" in names or "h" in names:
         return False, ""
-    if plain[:1] == ["pr"] and plain[1:2] and plain[1] in ("create", "new", "merge"):
+    if plain[:1] == ["pr"] and plain[1:2] and plain[1] in OPENERS:
         link = next((m for w in plain[2:] if (m := re.match(r"https://[^/]+/([^/]+/[^/]+)/pull/", w))), None)
         return True, link[1] if link else names.get("R") or names.get("repo") or ""
     if plain[:1] != ["api"]:
         return False, ""
     if "graphql" in plain:
-        return bool(re.search(r"\b(?:create|merge)PullRequest\b|\benablePullRequestAutoMerge\b", " ".join(words))), ""
-    path = next((m for w in plain[1:] if (m := re.search(r"repos/([^/]+/[^/]+)/pulls(/\d+/merge|/[^/]+/merge)?/?$", w))), None)
+        return bool(re.search(r"\b(?:create|merge|revert|enqueue)PullRequest\b|\benablePullRequestAutoMerge\b", " ".join(words))), ""
+    path = next((m for w in plain[1:] if (m := re.search(r"repos/([^/]+(?:/[^/]+)?)/pulls(/\d+/merge|/[^/]+/merge)?/?$", w))), None)
     if not path:
         return False, ""
     sends = {"f", "F", "field", "raw-field", "input"} & set(names)
     method = (names.get("X") or names.get("method") or ("POST" if sends else "GET")).upper()
-    return method == ("PUT" if path[2] else "POST"), "" if "{" in path[1] or "$" in path[1] else path[1]
+    return method == ("PUT" if path[2] else "POST"), "" if path[1] == "{owner}/{repo}" else path[1]
 
 
-def script(words, folder, written):
-    """(its path, its text) of the shell script a command runs, or ("", ""). `written` holds the files the same text wrote before."""
+def script(words, folder, written, disk=True):
+    """(its path, its text) of the shell script a command runs, or ("", ""). `written` holds the files the same text wrote before.
+    Without `disk` only those are read."""
     name, plain = os.path.basename(words[0]), words[1:]
     by_path = name not in (*SHELLS, "source", ".")
     if name in SHELLS:
@@ -422,7 +441,7 @@ def script(words, folder, written):
     text = written.get(path)
     if text is None:
         try:
-            if not os.path.isfile(path):
+            if not disk or not os.path.isfile(path):
                 return "", ""
             with open(path, "rb") as f:
                 text = f.read(200_000).decode("utf-8", "replace")
@@ -478,8 +497,9 @@ class Run:
         self.name = os.path.basename(words[0])
 
 
-def runs(text, folder, known=None, depth=0, read=None, filed=False):
-    """Every program the shell text starts, also through another shell or a script."""
+def runs(text, folder, known=None, depth=0, read=None, filed=False, disk=True):
+    """Every program the shell text starts, also through another shell or a script; without `disk`, through no script
+    that was there before."""
     where, known, written, spoken = Where(folder), dict(known or {}), {}, []
     around, read = [], set() if read is None else read  # read: the scripts already read, each in its folder
     for line in Reader(text).read():
@@ -504,7 +524,7 @@ def runs(text, folder, known=None, depth=0, read=None, filed=False):
             yield one
             if one.name in ("cd", "pushd", "popd"):
                 where.step(words)
-            path, said = script(words, where.now, written)
+            path, said = script(words, where.now, written, disk)
             texts = [] if not path or (path, where.now) in read else [said]
             read.add((path, where.now))
             if one.name == "eval":
@@ -514,7 +534,7 @@ def runs(text, folder, known=None, depth=0, read=None, filed=False):
             elif one.name in TEXT_WRAPPERS:
                 texts += [b for a, b in zip(words, words[1:]) if " " in b or re.fullmatch(r"-\w*c", a)]
             for more in texts if depth < 5 else []:
-                yield from runs(more, where.now, here, depth + 1, read, filed or more is said)
+                yield from runs(more, where.now, here, depth + 1, read, filed or more is said, disk)
         first, body = os.path.basename(line[0]), [b for a, b in zip(line, line[1:]) if a == "<<<"]
         spoken = line[1:] if first in ("echo", "printf") else body if first == "cat" else []
         if ">" in line[:-1]:

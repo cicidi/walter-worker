@@ -369,7 +369,7 @@ def test_a_draft_that_fails_the_safety_check_says_so(client, monkeypatch, tmp_pa
 
     monkeypatch.setattr(pending, "_pending_dir", lambda: tmp_path)
     monkeypatch.setattr(pending, "_sandbox_check", lambda data: ["runs rm -rf"])
-    (tmp_path / "bad.json").write_text('{"status": "pending"}')
+    (tmp_path / "bad.json").write_text('{"name": "bad", "status": "pending"}')
     header = {"X-Coworker-Dashboard": "1"}
     r = client.post("/api/evolution/approve/bad", headers=header)
     assert r.status_code == 409 and "runs rm -rf" in r.json()["detail"]

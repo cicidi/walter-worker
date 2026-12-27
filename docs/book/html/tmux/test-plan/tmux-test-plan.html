@@ -51,9 +51,9 @@
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a></td>
-<td>The left of the bar holds the name of the session. The right holds the folder, with <code>~</code> for the home folder and the whole path elsewhere, also for a folder whose name begins like the home folder&#x27;s</td>
-<td>the same file</td>
-<td>pass 2026-12-26</td>
+<td>The left of the bar holds the name of the session. The right holds the folder, with <code>~</code> for the home folder and the whole path elsewhere, including for a folder whose name begins like the home folder&#x27;s. After it stand ❓ and the count of the project&#x27;s waiting sessions, and nothing without <code>ww</code>; the prefix key and <code>a</code> open them, and <code>ww setup --remove</code> takes the key back</td>
+<td>the same file; the key&#x27;s removal: <code>test_tmux_block.py::test_remove_unbinds_the_key_of_the_waiting_sessions</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
@@ -65,7 +65,7 @@
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
 <td><a class="id-ref" href="../prd/tmux-prd.html#PRD-D">PRD-D</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-H">PRD-H</a></td>
-<td>The bar calls the save also when another tmux server runs, and only once. A server of another name, with a client attached, writes no save. Without the plugins and without <code>claude-tmux</code> the server starts without a message</td>
+<td>The bar calls the save even when another tmux server runs, and only once. A server of another name, with a client attached, writes no save. Without the plugins and without <code>claude-tmux</code> the server starts without a message</td>
 <td>the same file</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -93,7 +93,7 @@
 <tr>
 <td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a></td>
-<td><code>resume</code> types the command without Enter into a pane with a shell, with a <code>cd</code> before it when the folder is another; it waits for a shell that starts slowly; it types once, also when it runs twice; it types nothing into a pane that runs a program or is gone, nor for a session that runs, nor for an id of another form, nor when Claude Code cannot be asked</td>
+<td><code>resume</code> types the command without Enter into a pane with a shell, with a <code>cd</code> before it when the pane is in another folder; it waits for a shell that starts slowly; it types once, even when it runs twice; it types nothing into a pane that runs a program or is gone, nor for a session that runs, nor for an id of another form, nor when Claude Code cannot be asked</td>
 <td>the same file</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -120,9 +120,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a> in CI, <a class="id-ref" href="#TST-J">TST-J</a>, and <a class="id-ref" href="#TST-K">TST-K</a> at the next restart.</p>
+<p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a> by hand on a Mac, <a class="id-ref" href="#TST-J">TST-J</a>, and <a class="id-ref" href="#TST-K">TST-K</a> at the next restart.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> pass before the work is called done. <a class="id-ref" href="#TST-K">TST-K</a> is noted when it was run.</p>
+<p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> pass before the work is called done. The result of <a class="id-ref" href="#TST-K">TST-K</a> is noted when it has been run.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -185,6 +185,21 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-I">TST-I</a>: by hand on a Mac, because no CI job runs on one (walter-worker ARD-N)</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2026-12-27</td>
+<td>Test Execution Order: <a class="id-ref" href="#TST-I">TST-I</a> runs by hand on a Mac, not in CI, as its row says</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-B">TST-B</a>: the count and the key</td>
 </tr>
 </tbody></table></div>
       </div>

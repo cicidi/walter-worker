@@ -32,11 +32,11 @@
       
       <div class="doc-body">
         <h2 id="core-cli--design-the-settings-file">Core CLI — Design: the settings file</h2>
-<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a>. Clauses go on from the entry file, which ends at <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a>. <a class="id-ref" href="#DSGN-K">DSGN-K</a> was <a class="id-ref" href="core-cli-design-skills.html#DSGN-M">DSGN-M</a> of install-and-uninstall until 2026-12-25.</p>
+<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a>. Clauses continue from the entry file, which ends at <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a>. <a class="id-ref" href="#DSGN-K">DSGN-K</a> was <a class="id-ref" href="core-cli-design-skills.html#DSGN-M">DSGN-M</a> of install-and-uninstall until 2026-12-25.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-k-one-settings-file"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> One settings file</h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a> and <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-Q">PRD-Q</a>.</p>
-<p>Every setting can be written in <code>~/.coworker/walter-worker.json</code> (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value of its older place. <code>COWORKER_CONFIG</code> names another file, which the tests use. The code is <a href="../../../../../src/coworker/settings.py"><code>src/coworker/settings.py</code></a>.</p>
+<p>Every setting can be written in <code>~/.coworker/walter-worker.json</code> (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value set in its older place. <code>COWORKER_CONFIG</code> names another file, which the tests use. The code is <a href="../../../../../src/coworker/settings.py"><code>src/coworker/settings.py</code></a>.</p>
 <p>For one setting, the first place that has a value wins:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Order</th>
@@ -113,9 +113,10 @@
 </tr>
 </tbody></table></div>
 <p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
-<p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used and why; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is.</p>
-<p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
-<p><strong>Who reads the settings.</strong> What a setting changes is written with the feature that reads it:</p>
+<p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.</p>
+<p><strong>Forms.</strong> A setting can stand in its section or under its dotted name, <code>{&quot;hooks.notify&quot;: false}</code>; <code>config set</code> replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.</p>
+<p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through. They accept every form the package accepts (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
+<p><strong>Who reads the settings.</strong> What a setting changes is described with the feature that reads it:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Setting</th>
 <th>Written in</th>
@@ -146,7 +147,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
-<p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a> there is about the settings file; it is answered. A file that still holds <code>tracker.url</code> or <code>tracker.auth</code> works, and <code>ww config show</code> names them as no setting.</p>
+<p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a> there is about the settings file; it is answered. A file that still holds <code>tracker.url</code> or <code>tracker.auth</code> still works, and <code>ww config show</code> says that they are not settings.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -172,6 +173,16 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>tracker.url</code> and <code>tracker.auth</code> are gone (<a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: the forms a value may have; what <code>config set</code> refuses and keeps</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

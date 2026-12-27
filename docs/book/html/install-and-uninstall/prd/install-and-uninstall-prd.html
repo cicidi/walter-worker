@@ -36,7 +36,7 @@
 <p><a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a>, <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a> and <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a> are in the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which also says where PRD-Q to PRD-Y went. <a class="id-ref" href="install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a> to <a class="id-ref" href="install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a>, about <code>ww check</code>, are in the part <a href="install-and-uninstall-prd-health-check.html">the health check</a>. <a class="id-ref" href="install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a> to <a class="id-ref" href="install-and-uninstall-prd-setup.html#PRD-AU">PRD-AU</a>, about tmux and the command <code>ww setup</code>, are in the part <a href="install-and-uninstall-prd-setup.html">setup of the terminal</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>walter-worker is two things: the <code>ww</code> command-line tool with the hooks that call it (together, the harness; see the <a href="../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running <code>bash setup/install.sh --global</code>, a 1,079-line script that merges hooks into <code>~/.claude/settings.json</code> and copies skills into several folders (<code>setup/install.sh</code> at <code>44112ad</code>).</p>
-<p>The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one, and later other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine&#x27;s data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.</p>
+<p>The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one. Later, other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine&#x27;s data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -119,7 +119,7 @@
 </tr>
 <tr>
 <td id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></td>
-<td>opencode and cursor stay supported, also on machines without Claude Code.</td>
+<td>opencode and cursor stay supported, including on machines without Claude Code.</td>
 </tr>
 <tr>
 <td id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></td>
@@ -234,6 +234,11 @@
 <td>0.1</td>
 <td>2026-12-15</td>
 <td>First draft from the planning map <code>cicidi/agent-job-tracker#62</code></td>
+</tr>
+<tr>
+<td>0.10.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

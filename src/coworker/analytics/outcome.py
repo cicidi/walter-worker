@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .. import places
 from ..memory.llm import ModelUnavailable
+from ..migrate import claude_dir
 from ..redact import redact
 from .db import get_db
 from .knowledge import _parse_summary
@@ -75,11 +76,12 @@ def record(messages) -> str:
     lines, asked = [], False
     for m in messages:
         user = m["type"] == "user"
-        text = without_paste_marks(m["content"]) if user else first_sentence(m["content"] or "")
+        # Each message alone, and before the cut: else one that names the first line of a key takes the rest along.
+        text = redact(without_paste_marks(m["content"])) if user else first_sentence(redact(m["content"] or ""))
         if text:
             asked |= user
             lines.append(f"[{'user' if user else 'agent'}] {text}")
-    return redact("\n".join(lines)) if asked else ""
+    return "\n".join(lines) if asked else ""
 
 
 def _offers(value) -> list[dict]:
@@ -161,7 +163,7 @@ def killed() -> list[tuple[str, Path]]:
     found = []
     for sid in ids:
         if is_running(places.folder() / "analytics" / "sessions" / sid) is False:  # None: not known
-            path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+            path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
             if path:
                 found.append((sid, path))
     return found

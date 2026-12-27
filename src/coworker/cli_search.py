@@ -11,7 +11,8 @@ from datetime import date, datetime, timezone
 
 import click
 
-from .analytics.search import MOST, NoDatabase, one_line, search
+from .analytics.normalize import without_container
+from .analytics.search import MOST, NoDatabase, one_line, projects, search, since_utc
 from .dashboard.resume import commands
 
 
@@ -19,9 +20,24 @@ def _day(ctx, param, value: str | None) -> date | None:
     if value is None:
         return None
     try:
-        return datetime.strptime(value, "%Y-%m-%d").date()
+        day = datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError:
         raise click.BadParameter(f"{value!r} is not a date written as YYYY-MM-DD.")
+    try:
+        since_utc(day)
+    except (ValueError, OverflowError):  # the first and the last day there is, in some time zones
+        raise click.BadParameter(f"{value!r} is too far away to count from.")
+    return day
+
+
+def _utf8(ctx, param, value):
+    """Refuse bytes that are no text: the database holds none, and asking for them ended in a Python error."""
+    for text in value if isinstance(value, tuple) else (value or "",):
+        try:
+            text.encode()
+        except UnicodeEncodeError:
+            raise click.BadParameter(f"{text!r} is not text in UTF-8.")
+    return value
 
 
 def _local(ts: str | None) -> str:
@@ -59,8 +75,8 @@ def _as_text(sessions: list[dict]) -> list[str]:
 
 def register_search(main_group: click.Group) -> None:
     @main_group.command("search")
-    @click.argument("terms", nargs=-1)
-    @click.option("--project", metavar="NAME", help="Only sessions of this project.")
+    @click.argument("terms", nargs=-1, callback=_utf8)
+    @click.option("--project", metavar="NAME", callback=_utf8, help="Only sessions of this project.")
     @click.option("--since", metavar="YYYY-MM-DD", callback=_day,
                   help="Only messages of this day and later, in local time.")
     @click.option("--limit", type=click.IntRange(1, MOST), default=10, show_default=True,
@@ -77,8 +93,11 @@ def register_search(main_group: click.Group) -> None:
         words = [t for t in terms if t.strip()]
         if not words:
             raise click.UsageError("Give at least one word to search for.")
+        if project is not None:
+            project = without_container(project)  # app-worktrees holds the checkouts of app
         try:
             found = search(words, project=project, since=since, limit=limit)
+            known = [] if found or project is None else projects()
         except NoDatabase as exc:
             click.echo(f"There is no analytics database at {exc.path}. Nothing was created.", err=True)
             raise click.exceptions.Exit(1)
@@ -88,6 +107,12 @@ def register_search(main_group: click.Group) -> None:
         resume = commands(found)
         for s in found:
             s["resume"] = resume.get(s["id"]) or {"command": None, "reason": None}
+        if known and project not in known:
+            names = ", ".join(one_line(name) for name in known[:12])
+            click.echo(f"No sessions are recorded under the project {one_line(project)}, so this says nothing about "
+                       f"the words. Search again without --project, or with one of: {names}", err=True)
+            if not as_json:
+                return
         if as_json:
             keys = ("id", "ide", "project", "feature", "name", "created_at", "matched_at",
                     "matches", "snippet", "resume")

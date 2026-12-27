@@ -109,7 +109,7 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a></td>
-<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, and a restore can be undone at once</td>
+<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, the backups of one run are restored together even when the second changes during the run, and a restore can be undone at once</td>
 <td><code>test_backup.py</code>; <code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
 </tr>
 <tr>
@@ -167,7 +167,7 @@
 <tr>
 <td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a></td>
-<td><code>project edit</code> drops spaces and empty items, takes an owner, a channel and the on-call name away, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads</td>
+<td><code>project edit</code> drops spaces and empty items, removes an owner, a channel and the on-call name, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_project_edit_cleans_what_it_is_given</code>, <code>test_project_edit_takes_a_person_a_channel_and_the_on_call_away</code>, <code>test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret</code>, <code>test_a_catalog_written_by_hand_still_loads</code></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -202,7 +202,7 @@
 <tr>
 <td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a></td>
-<td>Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line</td>
+<td>Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; for a file that is not YAML, the message names the line</td>
 <td><a href="../../../../../tests/python/test_catalog.py"><code>tests/python/test_catalog.py</code></a>, all tests</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -251,21 +251,28 @@
 <tr>
 <td><strong id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a></td>
-<td>Other keys stay; a file that is no JSON object stays as it is</td>
+<td>Other keys stay; a file that is not a JSON object stays as it is</td>
 <td><code>test_claude_adapter.py</code> <code>test_sync_mcp_keeps_the_other_keys_of_the_file</code>, <code>test_sync_mcp_leaves_an_unreadable_file_untouched</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
-<td>In a checkout, a copy of a shipped skill that the user edited is in a backup folder after <code>sync</code>, and only the file that differs; a second <code>sync</code> makes no backup</td>
+<td>In a checkout, after <code>sync</code>, a backup folder holds the user&#x27;s edited copy of a shipped skill, and only the file that differs; a second <code>sync</code> makes no backup</td>
 <td><code>test_claude_adapter.py</code> <code>test_sync_copies_an_edited_skill_before_it_replaces_it</code></td>
 <td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
+<td>A skill <code>sync</code> installed is removed, with a backup, when it is dropped, switched off or gone from its source; a personal one, one of another project, one whose source is away, a link, and files the user added stay. Servers in <code>settings.json</code> move to <code>~/.claude.json</code>, and stay while that file cannot be read</td>
+<td><code>test_adapter_sync_safety.py</code>, the six tests that use <code>sync_home</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a> are in the part <a href="core-cli-test-plan-settings.html">the settings file</a>.</p>
 <p><a class="id-ref" href="core-cli-test-plan-skills.html#TST-AB">TST-AB</a> to <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AM">TST-AM</a> are in the part <a href="core-cli-test-plan-skills.html">the shipped skills</a>.</p>
-<p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass) and a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
+<p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), and, of <code>skill pending --approve-all</code>, the printed count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_config.py</code> and <code>test_backup.py</code> first, because every command builds on them. Then the adapter suites, then <code>test_init_command.py</code>, <code>test_upgrade_command.py</code>, <code>test_state_update.py</code>, <code>test_pending.py</code>, and finally <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -289,7 +296,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-AZ">TST-AZ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a></td>
@@ -486,6 +493,26 @@
 <td>0.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AX">TST-AX</a> added (<a class="id-ref" href="../design/core-cli-design.html#QUES-AJ">QUES-AJ</a>)</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>: a run over the end of a second</td>
+</tr>
+<tr>
+<td>0.22.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.22.2</td>
+<td>2026-12-27</td>
+<td>A skill folder with a subfolder is no longer listed as untested: <code>test_adapter_sync_safety.py</code> tests it (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>). Nor are the commands <code>skill pending</code>, <code>approve</code> and <code>reject</code>: <code>test_pending.py</code> runs them</td>
+</tr>
+<tr>
+<td>0.23.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a> added: dropped skills and servers in <code>settings.json</code> (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

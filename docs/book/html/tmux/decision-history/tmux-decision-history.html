@@ -39,6 +39,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
+<td>2026-12-27</td>
+<td>The shipped configuration holds the key and the count of the waiting sessions.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-F">ARD-F</a></td>
 <td>2026-12-26</td>
 <td><code>claude-tmux</code> is not shipped. Setup installs it from crates.io with the user&#x27;s own <code>cargo</code>, and tmux works without it.</td>
@@ -70,14 +75,17 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
+<p>Answered for the owner (<a class="id-ref" href="../design/tmux-design.html#QUES-B">QUES-B</a>). The owner&#x27;s running tmux server had both on 2026-12-27, but no file did, so a restart would have lost them. Setup replaces <code>status-right</code>, so a count that was only added by hand is easily lost there too. Rejected: leaving it to <code>ww lead inbox --tmux</code>, which only prints the lines.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-A">ARD-A</a>, <a class="id-ref" href="#ARD-B">ARD-B</a>, <a class="id-ref" href="#ARD-C">ARD-C</a></p>
 <h4 id="ARD-F"><a id="ard-f"></a><a class="id-ref" href="#ARD-F">ARD-F</a></h4>
-<p>The license of <code>claude-tmux</code> is AGPL-3.0-only (crates.io, version 0.4.0, read on 2026-12-26), while walter-worker is given out under its own license. Answered for the owner. Rejected: putting the program into the package.</p>
+<p>The license of <code>claude-tmux</code> is AGPL-3.0-only (crates.io, version 0.4.0, read on 2026-12-26), while walter-worker is distributed under its own license. Answered for the owner. Rejected: putting the program into the package.</p>
 <h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
 <p>The owner asked on 2026-12-26 that sessions come back. Answered for the owner: typing without Enter keeps the user in control of what starts. Rejected: starting all of them at once; printing a list only, because the user would have to match lines and panes. Can be overturned (design <a class="id-ref" href="../design/tmux-design.html#QUES-A">QUES-A</a>).</p>
 <h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
-<p>The commits are those on the owner&#x27;s machine, which are also the newest of both repositories on 2026-12-26: tmux-resurrect <code>cff343cf9e81983d3da0c8562b01616f12e8d548</code>, tmux-continuum <code>0698e8f4b17d6454c71bf5212895ec055c578da0</code>. Both are MIT. The owner&#x27;s script was made after sessions were lost (session <code>73d979e7</code>, 2026-12-12), and got its rule about other servers on 2026-12-25 (walter-worker-swarm ARD-I). Rejected: writing the saving anew.</p>
+<p>The commits are those on the owner&#x27;s machine, which are also the newest of both repositories on 2026-12-26: tmux-resurrect <code>cff343cf9e81983d3da0c8562b01616f12e8d548</code>, tmux-continuum <code>0698e8f4b17d6454c71bf5212895ec055c578da0</code>. Both are MIT. The owner&#x27;s script was made after sessions were lost (session <code>73d979e7</code>, 2026-12-12), and got its rule about other servers on 2026-12-25 (walter-worker-swarm ARD-I). Rejected: writing the saving part from scratch.</p>
 <h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
-<p>Answered for the owner. walter-worker is public and other people have a <code>~/.tmux.conf</code>. It was the same worry that took tmux out of walter-worker in the summer (<a class="id-ref" href="#ARD-A">ARD-A</a>): the old installer wrote its own look for everyone. Rejected: a whole file, and a block at the end.</p>
+<p>Answered for the owner. walter-worker is public and other people have a <code>~/.tmux.conf</code>. The same worry took tmux out of walter-worker in the summer (<a class="id-ref" href="#ARD-A">ARD-A</a>): the old installer wrote its own look for everyone. Rejected: a whole file, and a block at the end.</p>
 <h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
 <p>The owner, 2026-12-26: &quot;I have installed many things here; you have to bring them all over&quot;, and &quot;make sure that all of this works&quot;. The files read are <code>~/.tmux.conf</code> (42 lines), <code>~/.tmux/scripts/</code> and <code>~/.tmux/plugins/</code>.</p>
 <h4 id="ARD-A"><a id="ard-a"></a><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
@@ -94,6 +102,16 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>First version</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
 </tr>
 </tbody></table></div>
       </div>

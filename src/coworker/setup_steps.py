@@ -209,18 +209,18 @@ def tmux_service_notes(home: Path) -> list[str]:
 
 def configuration_step(home: Path) -> Step:
     name = "configuration"
-    conf = tmux_block.conf_file(home)
     try:
+        conf = tmux_block.conf_file(home)
         found = tmux_block.found_in(home)
         tmux_block.load_kept(home)
         late = tmux_block.too_late(home)
         block, files = tmux_block.block_current(home), not tmux_block.shipped_differ(home)
         private = tmux_block.are_private(home)
+        saves = tmux_block.saves(home)
     except (tmux_block.BlockError, OSError) as error:
         return Step(name, str(error), failed=True)
     unread = bool(missing_plugins(home)) and tmux_block.server_runs()     # it loads the plugins when it reads the file
     ready = block and files and private and tmux_block.setup_ran(home) and not unread
-    saves = tmux_block.saves(home)
     when = "" if private else " after this"
     notes = [f"The saves are in {saves}. They hold the command line of every pane; only you can read that folder{when}."]
     notes += [f"{option} in {conf} stands below walter-worker's block, where the plugin does not see it. "
@@ -247,7 +247,7 @@ def configuration_step(home: Path) -> Step:
                        + (" The lines were taken out." if taken else ""))
             if tmux_block.server_runs():
                 wrong = tmux_block.reload(home)
-                click.echo(f"The running tmux server read {conf}" + (f", and said: {wrong}" if wrong else "."))
+                click.echo(f"The running tmux server read {', '.join(map(str, tmux_block.conf_files(home)))}" + (f", and said: {wrong}" if wrong else "."))
         except (tmux_block.BlockError, OSError, subprocess.TimeoutExpired) as error:
             click.echo(f"The configuration was not finished: {error}")
             return False
@@ -296,9 +296,14 @@ def status_bar_step(home: Path) -> Step:
             click.echo("Your status line is kept. To replace it later: ww statusline on --replace")
             return True
         try:
-            kept = tmux_block.load_kept(home)
+            ran, kept = tmux_block.setup_ran(home), tmux_block.load_kept(home)
             tmux_block.save_kept(home, kept | {"status_line": before})
-            done = switch_status_line(home, True, replace=bool(before))
+            try:
+                done = switch_status_line(home, True, replace=bool(before))
+            except (click.ClickException, OSError):
+                # Not switched on by setup: --remove must not switch off what the user turns on later.
+                tmux_block.save_kept(home, kept) if ran else tmux_block.kept_path(home).unlink()
+                raise
         except (click.ClickException, tmux_block.BlockError, OSError) as error:
             click.echo(f"The status bar was not switched on: {error}")
             return False
@@ -330,10 +335,11 @@ def _status_bar_back(home: Path, before) -> str:
 
 def remove_steps(home: Path) -> list[Step]:
     """The steps in order. When one fails the next must not run: setup.json holds what still has to be put back."""
-    conf = tmux_block.conf_file(home)
     try:
+        conf = tmux_block.conf_file(home)
         kept = tmux_block.load_kept(home)
         block = tmux_block.block_there(home)
+        saves = tmux_block.saves(home)
     except (tmux_block.BlockError, OSError) as error:
         return [Step("configuration", str(error), failed=True)]
     steps = []
@@ -376,6 +382,6 @@ def remove_steps(home: Path) -> list[Step]:
         return True
 
     if tmux_block.folder(home).exists() or tmux_block.setup_ran(home):
-        stays = f"Your saved tmux sessions stay, in {tmux_block.saves(home)}. tmux and claude-tmux stay too."
+        stays = f"Your saved tmux sessions stay, in {saves}. tmux and claude-tmux stay too."
         steps.append(Step("files", f"delete {tmux_block.folder(home)}, except the notes in it", files, notes=[stays]))
     return steps

@@ -42,7 +42,8 @@ from ..analytics import roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
 from ..lead import CONTAINER, led_project
-from . import answers, queries_v2, spec_progress
+from ..migrate import claude_dir
+from . import answers, queries_v2, spec_progress, tabs
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -126,6 +127,15 @@ def _panes() -> dict[int, tuple[str, str, str]]:
             for pid, name, at, pane, terminal in rows}
 
 
+def _shown_in() -> dict[str, list[str]]:
+    """The terminals in which each tmux session is open, by its name. One that is open nowhere is missing."""
+    shown: dict[str, list[str]] = {}
+    for line in _run("tmux", "list-clients", "-F", "#{client_tty}\t#{session_name}").splitlines():
+        terminal, _, name = line.partition("\t")
+        shown.setdefault(name, []).append(terminal.removeprefix("/dev/"))
+    return shown
+
+
 def _place(pid, panes: dict[int, tuple[str, str, str]], parents: dict[int, int]) -> tuple[str | None, str | None, str | None]:
     """The tmux pane a process runs in, its id and its terminal: the one tmux started it in, or started a process above it in."""
     for _ in range(20):  # a shell or two lie between the pane and the session
@@ -154,7 +164,7 @@ def _member(sid: str) -> tuple[str, str, float] | None:
     """The team a session was begun in, its name there and when, from its transcript. None when it names none."""
     if sid in _begun:
         return _begun[sid]
-    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
     if not path:
         return None
     count = 0
@@ -243,12 +253,18 @@ def _ask_claude() -> dict[str, dict] | None:
     processes = [p for p in processes if len(p) > 2 and p[0].isdigit() and p[1].isdigit()]
     alive.update(_teammates(processes, alive))
     panes = _panes() if alive else {}
+    parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
     if panes:
-        parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
         for entry in alive.values():
             entry["tmux"], pane, terminal = _place(entry.get("pid"), panes, parents)
             # A `claude -p` that another session started is below that session's pane, but its keys are not its own.
             entry["pane"] = pane if terminal and terminals.get(entry.get("pid")) == terminal else None
+    if named := tabs.names(_run) if alive else {}:
+        shown = _shown_in() if panes else {}
+        for entry in alive.values():
+            # tmux stands between the session and the tab; a session outside tmux runs in the tab itself.
+            at = shown.get(entry["tmux"].split(":")[0], []) if entry.get("tmux") else [terminals.get(entry.get("pid"))]
+            entry["tab"] = next((named[terminal] for terminal in at if named.get(terminal)), None)
     return alive
 
 
@@ -331,7 +347,7 @@ def _context(sid: str) -> dict | None:
     compaction the new size is not known until the next reply, so only the
     size before it is given.
     """
-    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
     try:
         size = path.stat().st_size if path else 0
         if not size:
@@ -487,8 +503,8 @@ def _tasks(team: str) -> dict[str, str]:
 def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, dict]:
     """Each session's team, its name there, its lead's session and its task, and whether it leads a team (walter-worker-swarm DSGN-L).
 
-    The database has the first three for a teammate. A session leads a team when the team its id names
-    has a member there. A lead whose row is not stored yet is looked for among the sessions given. `seen`
+    The database has the first three for a teammate. A session leads a team when a member there names it as its
+    lead, or when the team its id names has a member whose lead is not known. A lead whose row is not stored yet is looked for among the sessions given. `seen`
     has the team and the name of the teammates that run, which stand in for a row not stored yet.
     """
     if not sids:
@@ -499,7 +515,8 @@ def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, d
         stored = {row[0]: tuple(row)[1:] for row in conn.execute(
             f"SELECT id, team, agent_name, lead_session FROM sessions WHERE id IN ({marks})", sids)}
         led = {row[0] for row in conn.execute(
-            f"SELECT DISTINCT team FROM sessions WHERE team IN ({marks})", [roster.PREFIX + sid[:8] for sid in sids])}
+            f"SELECT DISTINCT team FROM sessions WHERE lead_session IS NULL AND team IN ({marks})", [roster.PREFIX + sid[:8] for sid in sids])}
+        led |= {row[0] for row in conn.execute(f"SELECT DISTINCT lead_session FROM sessions WHERE lead_session IN ({marks})", sids)}
     finally:
         conn.close()
     seen = {sid: member for sid, member in (seen or {}).items() if not stored.get(sid, (None,))[0]}
@@ -512,7 +529,7 @@ def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, d
             lead = next((other for other in sids if other != sid and other.startswith(prefix)), None)
         if team and name and team not in doing:
             doing[team] = _tasks(team)
-        found[sid] = {"team": team, "agent_name": name, "lead": roster.PREFIX + sid[:8] in led, "lead_session": lead,
+        found[sid] = {"team": team, "agent_name": name, "lead": sid in led or roster.PREFIX + sid[:8] in led, "lead_session": lead,
                       "task": doing[team].get(name) if team and name else None}
     return found
 
@@ -612,6 +629,8 @@ def live_sessions(now: float | None = None) -> dict:
             active = (active or 0) + (now - turn) / 60
         status, context = _shown(sid, _context(sid) if state != "ended" else None)
         cwd = folders[sid] or None
+        project = led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None
+        checkout = str(spec_progress.checkout_of(Path(cwd))) if cwd else None
         sessions.append({
             "id": sid,
             "state": state,
@@ -619,6 +638,8 @@ def live_sessions(now: float | None = None) -> dict:
             "last": last,
             # The pane the process is in now; for a closed session, the name its last event recorded.
             "tmux": entry.get("tmux") or record.get("tmux") or None,
+            "tab": entry.get("tab"),  # the name of the terminal program's tab it is open in
+            "place": place(project, checkout, folders[sid] in led),
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state in ("waiting", "ready") else None,
@@ -636,12 +657,12 @@ def live_sessions(now: float | None = None) -> dict:
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "background": background,  # the turn has ended, and a program it started still runs
-            "project": led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
+            "project": project,
             # The folder it runs in, and the branch there: what the status line shows.
             "cwd": cwd,
             "branch": _branch(cwd),
             # The top of the repository that folder is in: the page groups a project's sessions by it.
-            "checkout": str(spec_progress.checkout_of(Path(cwd))) if cwd else None,
+            "checkout": checkout,
             "above_checkouts": folders[sid] in led,  # it runs in its project's folder of checkouts
             **teams[sid],  # team, agent_name, lead, lead_session and task
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
@@ -653,6 +674,12 @@ def live_sessions(now: float | None = None) -> dict:
     for session in sessions:
         session["by_script"] = session["id"] in ran
     return {"now": now, "sessions": sessions}
+
+
+def place(project: str | None, checkout: str | None, above: bool = False) -> str | None:
+    """The first name of a card: its project, or the folder of the worktree when that names the project too."""
+    folder = Path(checkout).name if checkout and not above else ""
+    return folder if not project or project.casefold() in folder.casefold() else project
 
 
 def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int, str]:

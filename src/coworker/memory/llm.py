@@ -55,6 +55,9 @@ def claude_cli() -> str | None:
     return shutil.which("claude")
 
 
+EXHAUSTED = "All LLM providers exhausted"  # how the message starts when every model asked failed
+
+
 class ModelUnavailable(RuntimeError):
     """No model this machine allows gave an answer.
 
@@ -210,7 +213,7 @@ class LLMClient:
                 last_error = exc
                 continue
 
-        raise ModelUnavailable(f"All LLM providers exhausted. Last error: {last_error}",
+        raise ModelUnavailable(f"{EXHAUSTED}. Last error: {last_error}",
                                retry_later=all(p["provider"] == "claude" for p in providers)) from last_error
 
     # ------------------------------------------------------------------

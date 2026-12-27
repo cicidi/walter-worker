@@ -9,9 +9,9 @@ last_verified: 2026-12-13
 
 # Web Dashboard — Implementation Plan, part 02 (live sessions)
 
-It holds the tasks for the [board](../design/web-dashboard-design-live-board.md). The tasks for the cards are in [part 02](web-dashboard-impl-plan-03-live-cards.md), and those for answers in [part 03](web-dashboard-impl-plan-04-live-answers.md).
+This document holds the tasks for the [board](../design/web-dashboard-design-live-board.md). The tasks for the cards are in [part 03](web-dashboard-impl-plan-03-live-cards.md), and those for answers in [part 04](web-dashboard-impl-plan-04-live-answers.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 Each task has a status line in the form DSGN-CL gives. This plan is the first to use it. A task named under Depends on or Blocks, or in the order below, can stand in the plan of the [site](web-dashboard-impl-plan.md), of [session-history](web-dashboard-impl-plan-05-session-history.md) or of [usage-graphs](web-dashboard-impl-plan-07-usage-graphs.md).
 
@@ -120,7 +120,7 @@ Depends on: nothing. Blocks: nothing.
 
 Verify: the repository's own spec and skill checks pass, and a task finished with the implement skill is marked done in its plan.
 
-Status: in progress
+Status: done 2026-12-26 (the-super-lab PR #57: its IMPL-AQ, where the finished task is IMPL-BE)
 
 ## IMPL-CK — See this feature's own progress
 
@@ -184,7 +184,7 @@ Status: done 2026-12-14 (ab7d8b9)
 
 ## IMPL-DB — The figures of the status line
 
-Store what the status line shows, show it on the Live page, work out the context share with its window, and take its cost into the database (DSGN-CX).
+Store what the status line shows, show it on the Live page, work out the context share with its window, and store its cost in the database (DSGN-CX).
 
 Depends on: IMPL-CG. Blocks: nothing.
 
@@ -237,3 +237,6 @@ Status: done 2026-12-14
 | 0.19 | 2026-12-26 | Moved from part 03 of the analytics-dashboard implementation plan (ARD-DO); the tasks of the site, of the summary and of the usage pages went to their own plans |
 | 0.20 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.21 | 2026-12-26 | IMPL-DE of this part is IMPL-EF, and TST-EE is TST-HE: the numbers were taken twice |
+| 0.21.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.21.2 | 2026-12-27 | The part numbers of live cards (03) and live answers (04) match their files |
+| 0.22.0 | 2026-12-27 | IMPL-CJ is done: the standard and the four skills have the two marks |

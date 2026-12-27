@@ -16,6 +16,8 @@ import re
 import tempfile
 from pathlib import Path
 
+from ..migrate import claude_dir
+
 TEMPORARY = {"/tmp", tempfile.gettempdir().rstrip("/")}
 ENDS_BYTES = 64 * 1024  # read from the start and from the end of a transcript
 _ENTRY = re.compile(rb'"entrypoint":"([^"]*)"')
@@ -46,5 +48,5 @@ def by_script(sessions: list[dict]) -> set[str]:
     """The ids of those a script ran. `sessions` hold id, cwd and prompts, the number of prompts."""
     trials = {s["id"] for s in sessions if _temporary(s["cwd"] or "")}
     asked = {s["id"] for s in sessions if (s["prompts"] or 0) <= 1}  # None: not recorded yet - trials
-    return trials | {path.stem for path in (Path.home() / ".claude" / "projects").glob("*/*.jsonl")
+    return trials | {path.stem for path in (claude_dir(Path.home()) / "projects").glob("*/*.jsonl")
                      if path.stem in asked and _by_script(path)}

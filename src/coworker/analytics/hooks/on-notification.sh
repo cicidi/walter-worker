@@ -5,7 +5,7 @@
 # the session's folder.
 #
 # Off switches: hooks.notify false in ~/.ww/walter-worker.json, set
-# WW_NOTIFY=0, or (the older way) touch ~/.ww/notify-off.
+# WW_NOTIFY=off, or (the older way) touch ~/.ww/notify-off.
 # Never fails and never prints: a hook must not get in the way. No display or
 # no notifier (SSH, headless, cron) means nothing happens.
 
@@ -41,20 +41,18 @@ if [[ "$sid" != unknown ]]; then
   record_state notify
 fi
 
+# The setting hooks.notify (coworker/settings.py), read without the package: the
+# variable, then the file, then the older marker file.
 ww_env WW_NOTIFY
 # shellcheck disable=SC2154  # places.sh sets ww_value
-switch=$ww_value
-[[ "$switch" == "0" ]] && exit 0
-# The setting hooks.notify (coworker/settings.py), read without the package. A
-# variable that is set was asked first, above.
-ww_env WW_CONFIG "$OURS/walter-worker.json"
-settings=$ww_value
-if [[ -z "$switch" && -f "$settings" ]]; then
-  said=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1])).get("hooks", {}).get("notify"))' "$settings" 2>/dev/null)
-  [[ "$said" == False ]] && exit 0
-  [[ "$said" == True ]] && said_on=1
+said=$ww_value
+if [[ -z "$said" ]]; then
+  said=$(PYTHONPATH="${0%/*}" "$PY" -c 'import feature_gate as g; print(g.hooks_of(g.SETTINGS).get("notify", ""))' 2>/dev/null)
 fi
-[[ -z "${said_on:-}" && -e "$OURS/notify-off" ]] && exit 0
+case "$(tr '[:upper:]' '[:lower:]' <<<"$said" | tr -d '[:space:]')" in
+  0|false|off|no) exit 0 ;;
+  "") [[ -e "$OURS/notify-off" ]] && exit 0 ;;
+esac
 # These terminals raise their own alert for Claude Code; a second one is noise.
 case "${TERM_PROGRAM:-}" in ghostty|kitty|iTerm.app) exit 0 ;; esac
 if command -v notify-send >/dev/null 2>&1; then notifier=notify-send

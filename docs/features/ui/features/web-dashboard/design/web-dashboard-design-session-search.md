@@ -13,7 +13,7 @@ This is a part of the [session history design](web-dashboard-design-session-hist
 
 ## DSGN-DM — What was measured
 
-These facts were measured on 2026-12-25 on this machine, with SQLite 3.46.1 (session `dcaf382f`; tracker ticket 95). The owner's analytics database was only read. The index was built in a scratch file from its text. The design rests on these facts. Code is cited at commit `a1f5e4c`.
+These facts were measured on 2026-12-25 on this machine, with SQLite 3.46.1 (session `dcaf382f`; tracker ticket 95). The owner's analytics database was only read. The index was built from that database's text, in a scratch file. The design rests on these facts. Code is cited at commit `a1f5e4c`.
 
 | What | Result |
 |---|---|
@@ -36,9 +36,9 @@ A search reads the text of the stored messages at the moment it runs. It looks a
 
 Two things follow. A message is found as soon as the import that stored it has ended, because the search reads the table the import wrote. A message that was replaced or removed is not found, because its text is no longer there. This implements PRD-DN and PRD-DR.
 
-Reading everything is fast enough. It took 7 to 13 milliseconds (DSGN-DM), and the requirement is under one second. If text kept arriving at the rate of the fullest month, 5.2 MB a month, a search would take a second after more than ten years. This is an estimate from the two measured figures. As built, with secrets replaced, a search takes 14 to 90 milliseconds on this database (review of 2026-12-25), so a second is two years away at the earliest.
+Reading everything is fast enough. It took 7 to 13 milliseconds (DSGN-DM), and the requirement is under one second. If text kept arriving at the rate of the fullest month, 5.2 MB a month, it would be more than ten years before a search took a second. This is an estimate from the two measured figures. As built, with secrets replaced, a search takes 14 to 90 milliseconds on this database (review of 2026-12-25), so a second is two years away at the earliest.
 
-The other way is a full-text index. A full-text index is a table that lists, for each piece of text, the rows that hold it, so that a search does not read every row. SQLite builds one with its module FTS5. For text without spaces between words, such as Chinese, the index is made of trigrams, which are runs of three characters. The first version does not have one (QUES-CO), for reasons that were measured:
+The alternative is a full-text index, which is a table that lists, for each piece of text, the rows that hold it, so that a search does not read every row. SQLite builds one with its module FTS5. For text without spaces between words, such as Chinese, the index is made of trigrams, which are runs of three characters. The first version does not have one (QUES-CO), for reasons that were measured:
 
 | What an index would bring | What it would cost |
 |---|---|
@@ -66,7 +66,7 @@ Every term is searched as plain text, whatever its length. Signs that a search l
 
 The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session's best message, the one DSGN-DQ shows.
 
-`--project <name>` keeps the sessions whose recorded project is that name. `--since <YYYY-MM-DD>` keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. `--limit <n>` gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements PRD-DQ.
+`--project <name>` keeps the sessions whose recorded project is that name. The folder that holds a project's checkouts, `<name>-worktrees`, stands for the project, as in the memory search. `--since <YYYY-MM-DD>` keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. `--limit <n>` gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements PRD-DQ.
 
 ## DSGN-DQ — What a session found shows
 
@@ -75,7 +75,7 @@ Each session found is shown once, with:
 - the first eight characters of its id, the date of its best message in local time, its project, and the tool it ran in;
 - its feature and its name, when they are recorded;
 - the number of its messages that were found;
-- a piece of the text of its best message: at most 160 characters around the first place a term stands, with the term marked by square brackets, new lines turned into spaces, and secrets replaced (DSGN-DO);
+- a piece of the text of its best message: at most 160 characters around the first place where a term appears, with the term marked by square brackets, new lines turned into spaces, and secrets replaced (DSGN-DO);
 - the command that resumes it and the note that goes with it, or the reason there is none.
 
 The resume command is the one the Session history gives, from the same code ([Session page](web-dashboard-design-session-page.md#dsgn-i), DSGN-I). The search adds no rule of its own to it. DSGN-I gives a command together with a note when a session can be resumed but its folder is gone, and it gives neither for a session of a tool it has no command for. To do this, DSGN-I reads the names of the transcript folders and OpenCode's list of sessions. The search prints the command and never runs it. This implements PRD-DP and PRD-DT.
@@ -86,14 +86,15 @@ The resume command is the one the Session history gives, from the same code ([Se
 ww search <term>... [--project <name>] [--since <YYYY-MM-DD>] [--limit <n>] [--json]
 ```
 
-The command is `ww search` (ARD-DK). `ww` is the name of the program, and `coworker` its older one (walter-worker PRD-X). Both names start the same program, so `ww search` is the same command. The installer puts the name `ww` where it puts `coworker`, and removing the program removes both; the feature [install and uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) owns these links. The database is found as the listener finds it (its DSGN-C). This implements PRD-DU.
+The command is `ww search` (ARD-DK). `ww` is the name of the program, and `coworker` is its older name (walter-worker PRD-X). Both names start the same program, so `ww search` is the same command. The installer puts the name `ww` where it puts `coworker`, and removing the program removes both; the feature [install and uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) owns these links. The database is found as the listener finds it (its DSGN-C). This implements PRD-DU.
 
 | Case | What the command does |
 |---|---|
 | Sessions are found | Prints them as DSGN-DQ says and ends with exit code 0 |
 | No message holds the terms | Prints one line that says so, with the terms and with the project and the date when they were given, lists nothing, and ends with exit code 0 |
+| No session is recorded under the project given | Says on standard error that this says nothing about the words, with at most 12 names that have sessions, and ends with exit code 0. With `--json` the object with an empty list is printed as well |
 | No words are given, or every argument is empty or only spaces | Prints how the command is used and ends with exit code 2 |
-| An option has a value that is not allowed: a limit under 1 or over 100, or a date that is not `YYYY-MM-DD` | Says which value is wrong and ends with exit code 2 |
+| An option has a value that is not allowed: a limit under 1 or over 100, a date that is not `YYYY-MM-DD` or that the clock cannot count from, or bytes that are not UTF-8 | Says which value is wrong and ends with exit code 2 |
 | A term begins with `-` | It is typed after `--`, as in `ww search -- --resume`. Without `--` the command reads it as an option and ends with exit code 2 |
 | The database does not exist | Says where it looked, creates nothing, and ends with exit code 1 |
 | The database cannot be read, because another program holds it locked for more than five seconds or the file is damaged | Says so and ends with exit code 1 |
@@ -102,9 +103,9 @@ With `--json` the command prints one JSON object and nothing else: `query` with 
 
 ## DSGN-DV — The note at the start of a session
 
-At the start of a session the hook `on-session-start.sh` gives the model a note. In a project of the catalog the note names `ww search` and says what it lists. It says to use the search when CLAUDE.local.md and the tracker do not say what an earlier session decided or did. That is the order the owner set (ARD-DN). It also says that the search finds words that were said and not their meaning, that the words of a query must stand in one message, and that words in one pair of quotes are one phrase. It says that the command printed is for the user to run, and that what is found was said then and can be out of date.
+At the start of a session the hook `on-session-start.sh` gives the model a note. In a project of the catalog the note names `ww search` and says what it lists. It says to use the search when CLAUDE.local.md and the tracker do not say what an earlier session decided or did. That is the order the owner set (ARD-DN). It also says that the search finds words that were said and not their meaning, that the words of a query must appear in one message, and that words in one pair of quotes are one phrase. It says that the printed command is for the user to run, and that what is found was said at that time and can be out of date.
 
-The note says nothing of the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.coworker/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
+The note says nothing about the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.coworker/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
 
 This clause covers PRD-FF.
 
@@ -112,7 +113,7 @@ The note does not name the memory search.
 
 ## DSGN-DX — The search bar of the Session history
 
-The bar stands above the table of the [Session history](web-dashboard-design.md#dsgn-b). Enter searches, and "Clear search" brings the full list back. The words stand in the address of the page (`#/sessions?q=…`), so a reload, the back button, and a change of a filter keep them.
+The bar is above the table of the [Session history](web-dashboard-design.md#dsgn-b). Enter searches, and "Clear search" brings the full list back. The words are part of the address of the page (`#/sessions?q=…`), so a reload, the back button, and a change of a filter keep them.
 
 The page calls `GET /api/v2/sessions/search?q=…` with the filters of the page. The route uses the search of DSGN-DN and DSGN-DP, the redaction of DSGN-DO, and the resume command of DSGN-I. It has no search of its own. The answer holds `terms`, `most`, and `rows`. At most 100 sessions are listed, the limit of the command. When that many are found, the page says to add a word.
 
@@ -125,7 +126,7 @@ The page calls `GET /api/v2/sessions/search?q=…` with the filters of the page.
 | Directory | The folder the session ran in |
 | Copy | A button that copies the resume command. When there is none, "cannot be resumed" with the reason. A session that runs now shows its state and no button |
 
-A row opens the session, as in the Session history. A list without finds says which words were searched. When the database does not answer, the route gives 503 and the page shows the reason. This implements PRD-DZ and PRD-EA.
+A row opens the session, as in the Session history. When nothing is found, the list says which words were searched. When the database does not answer, the route gives 503 and the page shows the reason. This implements PRD-DZ and PRD-EA.
 
 ## DSGN-DY — How the words of the bar are divided
 
@@ -154,7 +155,7 @@ The entry design carries the required sections; these are the points this part a
 - The order is by time only. The first version has no score for how well a message fits the words.
 - All terms must stand in one message, so two words said in different messages of one session do not find it.
 - A search by words does not find a session that said the same thing in other words, or in the other language.
-- The time of a search grows with the amount of text. It is 7 to 13 milliseconds today, and the estimate of DSGN-DN says when that changes.
+- The time of a search grows with the amount of text. It is 14 to 90 milliseconds as built, and the estimate of DSGN-DN says when that changes.
 - The redaction can miss a secret of a form it does not know (DSGN-DO).
 
 ## Reversibility of this part
@@ -175,3 +176,6 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.8 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.9 | 2026-12-26 | The clauses name the new requirements PRD-FF |
 | 0.10 | 2026-12-26 | `ww` is the name of the program (walter-worker PRD-X) |
+| 0.11 | 2026-12-27 | DSGN-DP and DSGN-DR: a project without sessions is told apart from words without finds; `<name>-worktrees`; bytes that are no text, and the first and last day there is |
+| 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.11.2 | 2026-12-27 | Drawbacks: the time of a search is the one measured as built (DSGN-DN) |

@@ -6,6 +6,7 @@ and the dashboard serves that folder at /specs.
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -94,6 +95,16 @@ def test_the_home_page_lists_projects_and_names_stale_ones(link_specs, projects)
     assert 'href="alpha/index.html"' in page and '<a href="/">&larr; Home</a>' in page
     assert page.count('class="stale"') == 1
     assert "Specs with no pages built yet: gamma." in page
+
+
+@pytest.mark.parametrize(("newer_by", "stale"), [(0.02, False), (60, True), (-60, False)])
+def test_pages_are_out_of_date_only_when_a_spec_was_really_changed_later(link_specs, projects, newer_by, stale):
+    """git writes docs/book before docs/features, so after each clone or pull the Markdown is newer by milliseconds."""
+    index = projects / "alpha/docs/book/html/index.html"
+    at = index.stat().st_mtime
+    os.utime(projects / "alpha/docs/features/demo/prd/demo-prd.md", (at + newer_by, at + newer_by))
+    built, _ = link_specs.discover(projects)
+    assert [p["stale"] for p in built if p["name"] == "alpha"] == [stale]
 
 
 def test_the_server_follows_the_links(link_specs, projects, tmp_path):

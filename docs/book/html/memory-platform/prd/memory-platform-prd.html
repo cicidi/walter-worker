@@ -55,7 +55,7 @@
 </tr>
 <tr>
 <td>Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first</td>
-<td>With <code>llm.provider</code> set to <code>off</code> the model client asks no model but Claude, whatever else is set; always, a key of a known form in a session&#x27;s text is not in what the client sends</td>
+<td>With <code>llm.provider</code> set to <code>off</code> the model client asks no model but Claude, whatever else is set; in every case, a key of a known form in a session&#x27;s text is not in what the client sends</td>
 </tr>
 </tbody></table></div>
 <h3 id="user-stories">User Stories</h3>
@@ -103,11 +103,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
-<td><code>memory init</code> and <code>memory sync</code> build or extend the graph from Graphify output (a tool that maps a codebase into a graph); <code>init</code> never replaces a populated graph without <code>--force</code> and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository goes from the graph.</td>
+<td><code>memory init</code> and <code>memory sync</code> build or extend the graph from Graphify output (a tool that maps a codebase into a graph); <code>init</code> never replaces a populated graph without <code>--force</code> and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository is removed from the graph.</td>
 </tr>
 <tr>
 <td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
-<td><code>memory wrong-history record</code> writes a lesson entry and rebuilds the index; <code>index</code> rebuilds only.</td>
+<td><code>memory wrong-history record</code> writes a lesson entry and rebuilds the index; <code>index</code> only rebuilds it.</td>
 </tr>
 <tr>
 <td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
@@ -115,7 +115,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
-<td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and <code>ww memory validate</code>, are not covered.</td>
+<td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret in a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and <code>ww memory validate</code>, are not covered.</td>
 </tr>
 <tr>
 <td><strong id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></strong></td>
@@ -123,7 +123,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-W"><a id="prd-w"></a><a class="id-ref" href="#PRD-W">PRD-W</a></strong></td>
-<td><code>memory query</code> picks its starting points for facts and for code apart, so that code does not crowd out facts.</td>
+<td><code>memory query</code> picks its starting points for facts and for code separately, so that code does not crowd out facts.</td>
 </tr>
 <tr>
 <td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
@@ -139,7 +139,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
-<td>When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times.</td>
+<td>When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
@@ -155,7 +155,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
-<td>A lesson that is stored already is not stored a second time. The stored one notes the session in which it came up again.</td>
+<td>A lesson that is stored already is not stored a second time. The stored lesson records the session in which it came up again.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
@@ -235,6 +235,16 @@
 <td>0.11</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AF">PRD-AF</a> to <a class="id-ref" href="#PRD-AI">PRD-AI</a> added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-AB">PRD-AB</a>: a model that does not answer counts once a day</td>
+</tr>
+<tr>
+<td>0.12.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

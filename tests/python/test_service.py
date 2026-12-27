@@ -201,6 +201,26 @@ def test_remove_and_status_with_nothing_installed(env, monkeypatch):
     assert env.calls() == []
 
 
+@pytest.mark.parametrize("answers", [True, False])
+def test_remove_says_when_the_services_could_not_be_stopped(env, monkeypatch, answers):
+    """Over ssh there is often no way to reach systemd, and the dashboard goes on running."""
+    assert cli(monkeypatch, "linux", "install").exit_code == 0
+    folder = env.home / ".config" / "systemd" / "user"
+    wants = folder / "default.target.wants"
+    wants.mkdir()
+    (wants / "walter-worker-dashboard.service").symlink_to(folder / "walter-worker-dashboard.service")
+    systemctl = env.tmp / "fakebin" / "systemctl"
+    if answers:
+        systemctl.write_text("#!/bin/sh\necho 'Failed to connect to bus' >&2\nexit 1\n")
+    else:
+        systemctl.unlink()
+        monkeypatch.setenv("PATH", str(env.tmp / "fakebin"))
+    r = cli(monkeypatch, "linux", "remove")
+    assert r.exit_code == 1
+    assert "could not be stopped" in r.output and "until you log out" in r.output
+    assert [p for p in folder.rglob("*") if not p.is_dir()] == []
+
+
 def test_install_without_coworker_fails(env, monkeypatch):
     env.exe.unlink()
     r = cli(monkeypatch, "linux", "install")

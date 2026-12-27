@@ -169,6 +169,11 @@
 <td>the left column</td>
 <td>Whether there are spec pages to link to</td>
 </tr>
+<tr>
+<td><code>/api/v2/look</code></td>
+<td>the sample page</td>
+<td>Made-up sessions, features and figures that show every part in every state (<a href="../../../design/ui-design.html#dsgn-d--one-look">ui</a> <a class="id-ref" href="#DSGN-D">DSGN-D</a>)</td>
+</tr>
 </tbody></table></div>
 <p>A prompt, on every page, is a message in the user&#x27;s own words. A transcript files more than that under <code>user</code>, so one rule in <a href="../../../../../../../src/coworker/analytics/prompts.py"><code>src/coworker/analytics/prompts.py</code></a> decides, and every count, opening prompt, and list of prompts uses it:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -261,7 +266,7 @@
 </tr>
 <tr>
 <td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
-<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name</td>
+<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/switches/{name}?value=</code></td>
@@ -333,7 +338,7 @@
 <td>Spec</td>
 </tr>
 </tbody></table></div>
-<p>The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. The open page has a lighter ground and an orange edge. A group cannot be folded, because all eleven pages fit into the window. In a narrow window the column becomes one row, without the lines.</p>
+<p>The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. Each page is a key, and the key of the open page is pressed in (<a href="../../../design/ui-design.html#dsgn-e--the-left-column">ui</a> <a class="id-ref" href="#DSGN-E">DSGN-E</a>). A group cannot be folded, because all twelve pages fit into the window. In a narrow window the column becomes one row, without the lines.</p>
 <p>Live has the address <code>#/live</code>. Session history keeps <code>#/sessions</code>, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a> and <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CR">PRD-CR</a>.</p>
 <a id="dsgn-cp"></a>
 <a id="dsgn-cp--how-the-pages-are-tested"></a><h4 id="DSGN-CP"><a class="id-ref" href="#DSGN-CP">DSGN-CP</a> — How the pages are tested</h4>
@@ -1106,6 +1111,16 @@
 <td>0.46</td>
 <td>2026-12-26</td>
 <td><code>/api/v2/rules</code> answers 409 with the reason when the rules file is wrong (feature-system IMPL-U)</td>
+</tr>
+<tr>
+<td>0.47</td>
+<td>2026-12-27</td>
+<td><code>/api/v2/flags</code> names a flags file that cannot be read, and answers 409 to a switch (feature-system <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-J">DSGN-J</a>)</td>
+</tr>
+<tr>
+<td>0.48</td>
+<td>2026-12-27</td>
+<td><code>/api/v2/look</code>; the pages of the left column are keys (ui <a class="id-ref" href="#DSGN-D">DSGN-D</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

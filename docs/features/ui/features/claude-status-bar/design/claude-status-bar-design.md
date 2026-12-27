@@ -13,7 +13,7 @@ How walter-worker meets the [PRD](../prd/claude-status-bar-prd.md). Decisions ar
 
 ## Problem Statement
 
-The owner's bar was a shell script in `~/.claude/`, under no version control. It used `stat -c` and `date -d`, which a Mac does not have, and it would have to be copied to every machine by hand.
+The owner's bar was a shell script in `~/.claude/`, not under version control. It used `stat -c` and `date -d`, which a Mac does not have, and it would have to be copied to every machine by hand.
 
 ## Solution
 
@@ -33,11 +33,11 @@ ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-
 
 ### DSGN-A — `ww statusline`
 
-Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `ww statusline on` sets that to `~/.coworker/bin/ww statusline draw`, drawn again every 5 seconds (`refreshInterval`), after a backup of `settings.json`. An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
+Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. After a backup of `settings.json`, `ww statusline on` sets that setting to `~/.coworker/bin/ww statusline draw`, drawn again every 5 seconds (`refreshInterval`). An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` removes the setting again, but only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
 
-`draw` (`src/coworker/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
+`draw` (`src/coworker/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds, and none of them writes to the repository: a refreshed index could make a commit fail that is made at the same moment. A control character in a name or a commit title is shown as a space. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
 
-Two figures differ from what Claude Code reports, for a session whose model was put in Claude's place by a router (PRD-C). The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
+For a session whose model a router put in Claude's place, two figures differ from what Claude Code reports (PRD-C). The cost is worked out from the tokens in the transcript and the price of each model, each reply counted once although the transcript repeats its tokens on several lines, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
 
 The version is the first seven characters of the commit that the installed `coworker` was built from, and the day of the build, both from `~/.coworker/build.json`. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.
 
@@ -73,13 +73,13 @@ Each item is a sign and a name in one color, and its value in another. The numbe
 | this bar | nothing |
 | another command | says which, and asks whether to replace it; with `--yes` alone it is kept |
 
-Setup keeps the replaced setting, and `ww setup --remove` puts that one value back. `ww restore statusline-on` is the other way; it brings back the whole `settings.json` of that moment, with every other change made since undone. This meets PRD-F.
+Setup keeps the replaced setting, and `ww setup --remove` puts that one value back. `ww restore statusline-on` is the other way; it brings back the whole `settings.json` of that moment and so undoes every other change made since. This meets PRD-F.
 
 <a id="dsgn-c"></a>
 
 ### DSGN-C — Compared with the owner's script
 
-Both were given the same input on 2026-12-26, in a temporary home folder. The four rows held the same items with the same values. Two labels differ: the script says `github_change` and `last_commited`, the program says `local_change` and `last_commit`, because the lines counted are not on GitHub yet and "commited" is a misspelling. The script also ran `ccusage` every two minutes and used nothing of its answer; the program does not.
+Both were given the same input on 2026-12-26, in a temporary home folder. The four rows held the same items with the same values. Two labels differ: the script says `github_change` and `last_commited`, the program says `local_change` and `last_commit`, because the lines counted are not on GitHub yet and "commited" is a misspelling. The script also ran `ccusage` every two minutes and made no use of its answer; the program does not.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -99,7 +99,7 @@ As in the [PRD](../prd/claude-status-bar-prd.md#out-of-scope).
 
 ## Further Notes
 
-The file `~/.claude/turn-counter-<session>.json` was the script's; the program counts in `~/.coworker/analytics/status/<session>.turns`.
+The file `~/.claude/turn-counter-<session>.json` belonged to the script; the program counts in `~/.coworker/analytics/status/<session>.turns`.
 
 ## Alternatives Considered
 
@@ -107,7 +107,7 @@ Shipping the shell script as it was: rejected, because of the commands a Mac lac
 
 ## Drawbacks
 
-The prices of routed models are a table that someone has to keep.
+The prices of routed models are a table that someone has to maintain.
 
 ## Risks and Mitigations
 
@@ -133,3 +133,5 @@ None. What to improve is ui QUES-A.
 | 0.3 | 2026-12-26 | DSGN-A: the colors, the PR mode, the installed version, the path of the project, and the name and ID apart, as built on master |
 | 0.4 | 2026-12-26 | DSGN-A: `on` writes `refreshInterval` (feature-system QUES-W) |
 | 0.5 | 2026-12-26 | The setting runs `~/.coworker/bin/ww`; one with the older name still counts as ours (walter-worker PRD-X) |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.2 | 2026-12-27 | DSGN-A: a routed reply is priced once; git is only read; no control characters |

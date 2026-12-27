@@ -638,7 +638,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         if stats.get("errors"):
             console.print(f"[yellow]Curator finished with errors: {stats['errors']}[/yellow]")
         console.print(
-            f"[green]Curator:[/green] {stats['stale_marked']} stale, "
+            f"[green]Curator:[/green] {stats.get('revived', 0)} active again, {stats['stale_marked']} stale, "
             f"{stats['archived']} archived, {stats.get('scored', 0)} scored, "
             f"{stats['exported_entries']} exported"
         )

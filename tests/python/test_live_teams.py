@@ -111,6 +111,24 @@ def test_a_lead_that_is_not_stored_yet_is_found_among_the_running(box):
     assert (by_id[ONE]["lead_session"], by_id[LEAD]["lead"], by_id[ALONE]["lead"]) == (LEAD, True, False)
 
 
+def test_after_clear_the_new_session_leads_and_the_old_one_does_not(box):
+    """A lead that used /clear keeps its team; the member it started then names the new session (#170)."""
+    box.store(LEAD)
+    box.store(ALONE)
+    box.store(ONE, TEAM, "impl-1")
+    conn = box.connect()
+    roster.started(conn, ALONE, TEAM, "impl-1", "2026-12-25T09:59:59.800Z")
+    conn.commit()
+    conn.close()
+    for sid in (LEAD, ONE, ALONE):
+        box.run(sid)
+
+    by_id = box.sessions()
+
+    assert by_id[ONE]["lead_session"] == ALONE
+    assert [by_id[sid]["lead"] for sid in (LEAD, ONE, ALONE)] == [False, False, True]
+
+
 def test_a_session_outside_a_repository_is_its_own_checkout(box, tmp_path):
     (tmp_path / "loose").mkdir()
     box.run(ALONE, cwd=tmp_path / "loose")
@@ -244,7 +262,8 @@ def machine(box, monkeypatch):
     monkeypatch.setattr(live, "running", RUNNING)
     monkeypatch.setattr(live, "_begun", {})
     monkeypatch.setattr(live, "_claude", lambda: "claude")
-    monkeypatch.setattr(live, "_run", lambda *command: said[command[0]])
+    monkeypatch.setattr(live, "_run", lambda *command: said[command[0]] if "list-clients" not in command else "")
+    monkeypatch.setattr(live.tabs, "names", lambda run: {})
     monkeypatch.setattr(live.answers, "read", lambda pane, question: None)
     processes()
     return begin, processes, said

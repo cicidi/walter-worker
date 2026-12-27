@@ -34,9 +34,9 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 ### ARD-T
 
-The owner approves or rejects drafts on the Evolution page and asked for them in Chinese. The model was not told a language, and the 19 drafts that waited on 2026-12-25 were in English. Those 19 were rewritten by hand that day, outside the repository.
+The owner approves or rejects drafts on the Evolution page and asked for them in Chinese. The model was not told a language, and the 19 drafts that were waiting on 2026-12-25 were in English. Those 19 were rewritten by hand that day, outside the repository.
 
-Capture names were English before and stay so, because a name is typed as a command and the new instruction could otherwise turn it Chinese too. The name of an accepted offer is not changed: it is in the language of the prompts, and such a folder works. The owner asked for Chinese text and did not speak about names.
+Capture names were English before and stay English, because a name is typed as a command and the new instruction could otherwise make the name Chinese too. The name of an accepted offer is not changed: it is in the language of the prompts, and a folder with such a name works. The owner asked for Chinese text and did not mention names.
 
 The same sentence becomes the `description:` of the installed skill, which Claude reads to decide when to use it, so one sentence serves both readers. A trial on 2026-12-25 with an invented English session gave a Chinese description under an English name from the capture prompt, and a Chinese statement from the offer prompt (model `claude-haiku-5-5`, one run each).
 
@@ -44,15 +44,17 @@ Rejected: a language setting, since one person uses this program. Rejected: a se
 
 ### ARD-J
 
-An API key on the machine used to be enough to send session text to DeepSeek or Gemini. The install-and-uninstall feature made the cloud model an explicit, per-machine choice that is off by default ([install-and-uninstall ARD-E](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md), its design DSGN-D). Recorded here so this feature's history no longer states the old chain as current (install-and-uninstall QUES-B). Rejected: editing ARD-B in place, because the log is append-only.
+An API key on the machine used to be enough to send session text to DeepSeek or Gemini. The install-and-uninstall feature made the cloud model an explicit, per-machine choice that is off by default ([install-and-uninstall ARD-E](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md), its design DSGN-D). This entry records it here so that this feature's history no longer states the old chain as current (install-and-uninstall QUES-B). Rejected: editing ARD-B in place, because the log is append-only.
 
 ### ARD-W
 
-The `knowledge` skill told users to run both commands, and no such command group existed; the module behind it was tested and nothing called it. Making the commands work showed three faults, fixed in the same commit. The prompt held only counts, so the model was asked to summarize a session it had not been shown. A card without a title or a type stopped the rest of a batch. Any text given to `--since` was read as yesterday, so `--since 2026-07-01` quietly returned one day. An answer that is not JSON no longer stops a batch either: "the session still gets its summary row". Rejected: answering a `--since` value that is not understood with yesterday's sessions, "rather than answering a different question". Two effects of the choices are open: the total bound cuts the instruction off (QUES-X), and an unreadable answer replaces good notes (QUES-W). Evidence: walter-worker commit `9ad28ac`.
+The `knowledge` skill told users to run both commands, but no such command group existed; the module behind it was tested, but nothing called it. Making the commands work showed three faults, fixed in the same commit. The prompt held only counts, so the model was asked to summarize a session it had not been shown. A card without a title or a type stopped the rest of a batch. Any text given to `--since` was read as yesterday, so `--since 2026-07-01` quietly returned one day. An answer that is not JSON no longer stops a batch either: "the session still gets its summary row". Rejected: answering a `--since` value that is not understood with yesterday's sessions, "rather than answering a different question". Two effects of the choices are open: the total bound cuts the instruction off (QUES-X), and an unreadable answer replaces good notes (QUES-W). Evidence: walter-worker commit `9ad28ac`.
+
+**后来的修改。** Both effects were settled on 2026-12-26 (QUES-W, QUES-X, PRD-AE; built by IMPL-X): the instruction is always sent whole, and an answer that cannot be read leaves the stored notes as they are and is reported as a failure.
 
 ### ARD-I
 
-The owner asked who updates `graph.json` and how the two sources match. The answers the owner accepted ("ok"): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids ("三条线各搜各的，不强制互联"). Rejected: matching a fact to the code by name. Evidence: session `0af535af`, 2026-07-28 01:08 to 01:25; the memory graph spec (`docs/features/self-evolving-agent/spec/memory-graph-spec.md` at `07fe388`) §5.3. Neither was complete on 2026-12-14: nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths; and facts and code shared one list of starting points in a search (DSGN-C, DSGN-I).
+The owner asked who updates `graph.json` and how the two sources match. The owner accepted these answers ("ok"): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids ("三条线各搜各的，不强制互联"). Rejected: matching a fact to the code by name. Evidence: session `0af535af`, 2026-07-28 01:08 to 01:25; the memory graph spec (`docs/features/self-evolving-agent/spec/memory-graph-spec.md` at `07fe388`) §5.3. Neither was complete on 2026-12-14. Nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths. Facts and code shared one list of starting points in a search (DSGN-C, DSGN-I).
 
 ### ARD-H
 
@@ -94,7 +96,7 @@ The commit gives one reason: "preventing duplicate knowledge entries per session
 
 ### ARD-U
 
-The product document of the day before lists among its non-goals "No real-time analysis — runs offline, not during active sessions". Rejected: analysis during the session. The same document planned to run the analysis through OpenCode, started by a program; the commands call a model through the model client instead, and when and why that changed is UNKNOWN. Evidence: walter-worker commit `5aa3871`; the knowledge skill PRD (`docs/features/walter-worker/prd/2026-06-11-knowledge-skill-prd.md` at `07fe388`) of 2026-06-11.
+The product document written the day before lists among its non-goals "No real-time analysis — runs offline, not during active sessions". Rejected: analysis during the session. The same document planned to run the analysis through OpenCode, started by a program; the commands call a model through the model client instead, and when and why that changed is UNKNOWN. Evidence: walter-worker commit `5aa3871`; the knowledge skill PRD (`docs/features/walter-worker/prd/2026-06-11-knowledge-skill-prd.md` at `07fe388`) of 2026-06-11.
 
 ## Change Log
 
@@ -108,3 +110,5 @@ The product document of the day before lists among its non-goals "No real-time a
 | 0.6 | 2026-12-25 | ARD-T added: skill drafts are described in Chinese |
 | 0.7 | 2026-12-25 | ARD-U to ARD-W added: three older decisions about the knowledge commands, from the backfill of 2026-12-12 |
 | 0.8 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
+| 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.2 | 2026-12-27 | ARD-W: a note that its two open effects were settled on 2026-12-26 |

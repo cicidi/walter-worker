@@ -45,12 +45,12 @@
 <li>The owner&#x27;s machine runs on the shipped configuration and looks as before.</li>
 </ul>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> share no file and can be done side by side. <a class="id-ref" href="#IMPL-C">IMPL-C</a> needs the names of <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-D">IMPL-D</a> needs all, and setup.</p>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> share no file and can be done side by side. <a class="id-ref" href="#IMPL-C">IMPL-C</a> needs the names of <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-D">IMPL-D</a> needs all of them, and setup.</p>
 <a id="impl-a--the-shipped-configuration-and-the-restore-script"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — The shipped configuration and the restore script</h3>
 <p>Status: done 2026-12-26 (commits <code>b26e11bb</code> to <code>6b1c9a97</code>)</p>
 <p><a href="../../../../../src/coworker/tmux/tmux.conf"><code>src/coworker/tmux/tmux.conf</code></a> and <code>restore_on_start.sh</code>, and both in the package data of <code>pyproject.toml</code> (<a class="id-ref" href="../design/tmux-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: none</p>
-<p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-A">TST-A</a> to <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-E">TST-E</a> pass.</p>
 <a id="impl-b--ww-tmux-open"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — <code>ww tmux open</code></h3>
 <p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
@@ -66,10 +66,16 @@
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-G">TST-G</a> and <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-H">TST-H</a> pass.</p>
 <a id="impl-d--the-owners-machine-changes-over"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — The owner&#x27;s machine changes over</h3>
 <p>Status: todo</p>
-<p>Run <code>ww setup</code> there: the block goes into <code>~/.tmux.conf</code>, the lines that the shipped file replaces come out, after a backup. The running server reads the user&#x27;s whole file and no session is closed.</p>
+<p>Run <code>ww setup</code> there: after a backup, the block goes into <code>~/.tmux.conf</code> and the lines that the shipped file replaces come out. The running server reads the user&#x27;s whole file and no session is closed.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, and install-and-uninstall IMPL-AC</p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-J">TST-J</a> passes. <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-K">TST-K</a> waits for the next restart of the machine.</p>
+<a id="impl-e--the-waiting-sessions-in-the-bar"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — The waiting sessions in the bar</h3>
+<p>Status: done 2026-12-27 (branch feat/tmux-waiting-count)</p>
+<p>Put the key and the count of <code>ww lead inbox</code> into the shipped configuration, and let <code>ww setup --remove</code> unbind the key (<a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-G">ARD-G</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-B">TST-B</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -85,6 +91,16 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>How the tests get a server of their own</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#IMPL-E">IMPL-E</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

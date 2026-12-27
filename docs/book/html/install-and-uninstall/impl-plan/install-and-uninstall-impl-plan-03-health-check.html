@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="install-and-uninstall--implementation-plan-part-03-the-health-check">Install and Uninstall — Implementation Plan, part 03 (the health check)</h2>
-<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/install-and-uninstall-prd-health-check.html">PRD part on the health check</a>. All of them are merged. Identifiers go on from <a href="install-and-uninstall-impl-plan-02-settings.html">part 02</a>, which ends at <a class="id-ref" href="install-and-uninstall-impl-plan-02-settings.html#IMPL-W">IMPL-W</a>. That the check finds the plugin&#x27;s hooks was part of <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-G">IMPL-G</a>, and the half-hourly schedule part of <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-M">IMPL-M</a>.</p>
+<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/install-and-uninstall-prd-health-check.html">PRD part on the health check</a>. All of them are merged. Identifiers continue from <a href="install-and-uninstall-impl-plan-02-settings.html">part 02</a>, which ends at <a class="id-ref" href="install-and-uninstall-impl-plan-02-settings.html#IMPL-W">IMPL-W</a>. Making the check find the plugin&#x27;s hooks was part of <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-G">IMPL-G</a>, and the half-hourly schedule was part of <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-M">IMPL-M</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>A check reports only what it looked at, is skipped where it does not apply, and repairs nothing.</li>
@@ -42,7 +42,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The tasks are done, and the automated cases of the <a href="../test-plan/install-and-uninstall-test-plan-health-check.html">test plan part</a> pass. None of the questions <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in the <a href="../design/install-and-uninstall-design.html#open-questions">design</a> blocks.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. The other three each change what it built.</p>
+<p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> each change what it built. <a class="id-ref" href="#IMPL-AF">IMPL-AF</a> came last and depends on nothing.</p>
 <a id="impl-x-the-command-its-results-and-the-session-start-report"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> The command, its results and the session-start report</h3>
 <p>Status: done 2026-12-05 (walter-worker PR #52, commit <code>8dc4afa</code>)</p>
 <p><a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a> has the four quick checks, the test run and the two result files. The session-start hook reads the files and reports them (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-P">DSGN-P</a>).</p>
@@ -68,7 +68,7 @@
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AO">TST-AO</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> pass.</p>
 <a id="impl-af--the-health-check-tells-every-failure"></a><h3 id="IMPL-AF"><a id="impl-af"></a><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> — The health check tells every failure</h3>
-<p><a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and <code>CLAUDE_CONFIG_DIR</code> is followed. The same pull request makes <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> copy opencode&#x27;s <code>config.json</code> before it changes it, and replace it in one step (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>).</p>
+<p><a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>: each result has its own time, both failures are reported, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and <code>CLAUDE_CONFIG_DIR</code> is followed. The same pull request makes <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> copy opencode&#x27;s <code>config.json</code> before it changes it, and replace it in one step (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
 <p>Files: <a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a>, <a href="../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a>, <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FN">TST-FN</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-FO">TST-FO</a> pass.</p>
@@ -93,6 +93,16 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> done</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2026-12-27</td>
+<td>Execution order names <a class="id-ref" href="#IMPL-AF">IMPL-AF</a></td>
 </tr>
 </tbody></table></div>
       </div>

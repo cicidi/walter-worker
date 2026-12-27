@@ -11,13 +11,13 @@ A name the file does not mention has its default. There are two kinds:
 
 The hook and the-super-lab's tools read the file with the standard library, so
 it stays a flat JSON object. The dashboard's Flags page and `ww flag`
-write it.
+write it. A file that cannot be read counts as empty for a reader, so that no
+work stops, but it is never replaced: the switches in it can still be repaired.
 """
 from __future__ import annotations
 
+import fcntl
 import json
-import os
-import tempfile
 from pathlib import Path
 
 from . import places, settings
@@ -65,12 +65,34 @@ def skills() -> list[str]:
     return sorted(f"skill:{p.name}" for p in root.iterdir() if (p / "SKILL.md").is_file())
 
 
+def _read() -> dict:
+    """Everything in the file. Raises settings.Refused when it is there and cannot be read."""
+    path = flags_path()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        raise settings.Refused(f"{path} cannot be read: {exc}") from exc
+    if not isinstance(data, dict):
+        raise settings.Refused(f"{path} cannot be read: it does not hold a JSON object")
+    return data
+
+
+def problem() -> str:
+    """What is wrong with the file, or ""."""
+    try:
+        _read()
+    except settings.Refused as exc:
+        return f"{exc}. Until it is repaired every flag has its default, so a skill you switched off runs."
+    return ""
+
+
 def load() -> dict[str, bool]:
     try:
-        data = json.loads(flags_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return {k: v for k, v in _read().items() if isinstance(v, bool)}
+    except settings.Refused:
         return {}
-    return {k: v for k, v in data.items() if isinstance(v, bool)} if isinstance(data, dict) else {}
 
 
 def default(name: str) -> bool:
@@ -82,27 +104,34 @@ def is_on(name: str) -> bool:
 
 
 def known(name: str) -> bool:
-    return name in FEATURES or name in skills()
+    # A name in the file is read by the hook, also when its folder is gone: a plugin's skill of that name is refused.
+    return name in FEATURES or name in skills() or name in load()
 
 
 def set_flag(name: str, on: bool) -> bool:
-    """Switch one flag and save at once. Raises KeyError for a name nobody reads."""
-    if not known(name):
-        raise KeyError(name)
-    state = load()
-    state[name] = on
-    path = flags_path()
-    places.mkdir(path.parent)
-    # Write and rename, so a hook never reads half a file.
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".flags-")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, sort_keys=True)
-    os.replace(tmp, path)
+    """Switch one flag and save at once.
+
+    Raises KeyError for a name nobody reads, and settings.Refused when the file cannot be read or written.
+    """
+    from .options import _write_atomic
+
+    path = flags_path().resolve()  # it may be a link into the user's own dotfiles
+    try:
+        places.mkdir(flags_path().parent)  # by the path before the links: that one is known to be ours
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path.parent / f".{path.name}.lock", "w") as lock:  # two switches at once otherwise drop one
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            state = _read()
+            if not known(name):
+                raise KeyError(name)
+            _write_atomic(path, json.dumps(state | {name: on}, indent=2, sort_keys=True) + "\n")
+    except OSError as exc:
+        raise settings.Refused(f"{path} is not changed: {exc}") from exc
     return on
 
 
 def listing() -> list[dict]:
-    state = load()
+    state, installed = load(), skills()
     rows = [
         {"name": n, "kind": "feature", "on": state.get(n, d), "default": d, "what": what, "where": where}
         for n, (d, what, where) in FEATURES.items()
@@ -110,6 +139,11 @@ def listing() -> list[dict]:
     rows += [
         {"name": n, "kind": "skill", "on": state.get(n, True), "default": True,
          "what": "", "where": str(skills_dir() / n.split(":", 1)[1] / "SKILL.md")}
-        for n in skills()
+        for n in installed
+    ]
+    rows += [
+        {"name": n, "kind": "skill", "on": state[n], "default": True, "where": str(flags_path()),
+         "what": f"Not in {skills_dir()}. The switch also holds for a plugin's skill of this name."}
+        for n in sorted(state) if n.startswith("skill:") and n not in installed
     ]
     return rows

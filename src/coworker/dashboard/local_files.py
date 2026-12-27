@@ -13,27 +13,30 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
+from .. import look
+
 RULES = ("CLAUDE.md", "CLAUDE.local.md")  # at the top of a checkout; below docs/ every Markdown file can be read
 HEADERS = {"Cache-Control": "no-cache", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"}
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # HTML inside a file is shown as text, never run.
 _markdown = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
 
+# {c[…]}: a color of look.py by its name.
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{name}</title><style>
-body {{ margin: 0; background: #0b2034; color: #eef3f8; font: 15px/1.6 Inter, "Segoe UI", system-ui, "Noto Sans", "Noto Sans CJK SC", sans-serif; }}
-header {{ position: sticky; top: 0; padding: .7rem 1.5rem; background: #102d46; border-bottom: 1px solid #2d5b86; }}
-header code {{ color: #f2c94c; user-select: all; overflow-wrap: anywhere; background: none; padding: 0; }}
+body {{ margin: 0; background: {c[ocean-800]}; color: {c[ink]}; font: 15px/1.6 Inter, "Segoe UI", system-ui, "Noto Sans", "Noto Sans CJK SC", sans-serif; }}
+header {{ position: sticky; top: 0; padding: .7rem 1.5rem; background: {c[ocean-700]}; border-bottom: 1px solid {c[line-strong]}; }}
+header code {{ color: {c[crayon]}; user-select: all; overflow-wrap: anywhere; background: none; padding: 0; }}
 nav {{ display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .25rem; font-size: .9rem; }}
 main {{ max-width: 62rem; padding: 1rem 1.5rem 4rem; overflow-wrap: anywhere; }}
 h1, h2, h3, h4 {{ line-height: 1.3; margin: 1.8em 0 .5em; scroll-margin-top: 5rem; }} h1 {{ margin-top: .5em; }}
-h2 {{ border-bottom: 1px solid #1c3f5f; padding-bottom: .2em; }}
-a {{ color: #eba75f; }} s {{ color: #a9bdd0; }}
-code, pre {{ font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: .9em; background: #102d46; border-radius: 4px; }}
+h2 {{ border-bottom: 1px solid {c[line]}; padding-bottom: .2em; }}
+a {{ color: {c[apricot]}; }} s {{ color: {c[ink-2]}; }}
+code, pre {{ font-family: ui-monospace, "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: .9em; background: {c[ocean-700]}; border-radius: 4px; }}
 code {{ padding: .1em .3em; }} pre {{ padding: .8rem 1rem; overflow-x: auto; }} pre code {{ padding: 0; }}
-table {{ display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1em 0; }} th, td {{ border: 1px solid #1c3f5f; padding: .35rem .6rem; text-align: left; vertical-align: top; }}
-th {{ background: #102d46; }} blockquote {{ margin: 1em 0; padding-left: 1rem; border-left: 3px solid #d98a3a; color: #a9bdd0; }}
+table {{ display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1em 0; }} th, td {{ border: 1px solid {c[line]}; padding: .35rem .6rem; text-align: left; vertical-align: top; }}
+th {{ background: {c[ocean-700]}; }} blockquote {{ margin: 1em 0; padding-left: 1rem; border-left: 3px solid {c[clay]}; color: {c[ink-2]}; }}
 </style></head><body><header><code>{path}</code>{parts}</header><main>{body}</main></body></html>
 """
 
@@ -68,5 +71,5 @@ def page(file: Path) -> str:
     parts = [] if file.name in RULES else sorted(p.name for p in file.parent.glob("*.md"))
     links = "".join(f"<b>{html.escape(name)}</b>" if name == file.name
                     else f'<a href="{html.escape(name)}">{html.escape(name)}</a>' for name in parts)
-    return PAGE.format(name=html.escape(file.name), path=html.escape(str(file)), body=body,
+    return PAGE.format(c=look.PALETTE, name=html.escape(file.name), path=html.escape(str(file)), body=body,
                        parts=f"<nav>{links}</nav>" if len(parts) > 1 else "")

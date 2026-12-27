@@ -74,13 +74,13 @@ def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list) ->
     locked = f"The {source} decides this, so a switch here would change nothing." if value.layer == "environment" else ""
     given = _variable(users, key.env)
     if given:
-        now, source = settings._checked(key, given[1]), str(given[0])
+        now, source = settings._checked(key, given[1], env=True), str(given[0])
         locked = f"{given[2]} in {given[0]} decides this, so a switch here would change nothing."
     overrides = []
     for files, own in elsewhere:
         here = _variable(files, key.env)
         if here and not (given and given[2] == key.env != here[2]):  # a new name of the user's counts before an old one here
-            overrides.append({"where": str(here[0]), "says": _word(settings._checked(key, here[1]))})
+            overrides.append({"where": str(here[0]), "says": _word(settings._checked(key, here[1], env=True))})
         elif key.name in own and not locked:
             overrides.append({"where": own[key.name].source, "says": _word(own[key.name].value)})
     return {"name": key.name, "kind": "setting", "on": now, "default": key.default, "what": key.help,
@@ -138,6 +138,8 @@ def listing() -> dict:
     home = Path.home()
     values, problems = settings.explain(home)  # seen from the home folder, no project's file counts
     found = {v.key: v for v in values}
+    if wrong := flags.problem():
+        problems.append(wrong)
     user_path = migrate.settings_path(home)
     user = _claude(user_path)
     try:

@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Feature System — Design: the standing rules
 
-This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Clauses go on from the entry file, which ends at DSGN-K. Behavior was read from the code at commit `07fe388`, and the cases marked "reproduced" were run with scratch files on 2026-12-25.
+This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Clauses continue from the entry file, which ends at DSGN-K. Behavior was read from the code at commit `07fe388`, and the cases marked "reproduced" were run with scratch files on 2026-12-25.
 
 ## Design
 
@@ -36,7 +36,7 @@ Other keys are ignored when the file is read. The file is checked as a whole (`l
 
 This implements PRD-V and PRD-W. The code is `build_rules_block` in `src/coworker/rules.py` and `_apply_rules_block` in `src/coworker/adapters/claude.py`.
 
-The block stands between the lines `<!-- COWORKER:RULES START -->` and `<!-- COWORKER:RULES END -->`. It has the heading `## Standing Rules`, a line that asks the session to follow each rule, and one list item for each enabled rule in the order of the file: the category in bold square brackets, then the text, as in `- **[safety]** Stage files by explicit path.` The line always names `~/.coworker/rules.yaml`, also when the setting names another file.
+The block stands between the lines `<!-- COWORKER:RULES START -->` and `<!-- COWORKER:RULES END -->`. It has the heading `## Standing Rules`, a line that asks the session to follow each rule, and one list item for each enabled rule in the order of the file: the category in bold square brackets, then the text, as in `- **[safety]** Stage files by explicit path.` The line always names `~/.coworker/rules.yaml`, even when the setting names another file.
 
 Activation (DSGN-D) applies the rules block in the same write as the feature's block:
 
@@ -46,9 +46,9 @@ Activation (DSGN-D) applies the rules block in the same write as the feature's b
 | Holds no rules marker | The block is added at the end of the file | Nothing changes |
 | Holds the START marker without the END marker | The rules part of the file stays as it is, and the command names the file and the missing marker | The same |
 
-With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. The text of a rule is inserted as it stands, a backslash too.
+With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. The text of a rule is inserted as it stands, including any backslash.
 
-Deactivating a feature leaves the rules block in the file, because the rules hold in every session (QUES-Q). `ww purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
+Deactivating a feature leaves the rules block in the file, because the rules hold in every session (QUES-Q). `ww purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md`, and so with its rules block. The activation that follows writes that block again.
 
 Activation reads the rules file before it changes anything, so with a wrong rules file the folder keeps the feature it had. `ww feature start` reads it before it makes a worktree, and `activate --create` before it registers the name.
 
@@ -62,7 +62,7 @@ This implements PRD-X and PRD-Y. The addresses, the header that every write requ
 
 Saving changes the value of `enabled` in the text of the file and nothing else (`_switched` in `src/coworker/rules.py`). The parser that reads the file also says where each value stands, so no second YAML library is needed. A rule without the key gets it as a new line, or, when the rule is written on one line, as a new item in that line. The changed text is read again before it is saved: when anything but the one flag differs, for example because two rules share the value through a YAML alias, nothing is saved and the answer is 409 with the request to change the file by hand.
 
-A switch first works out every text it will write. Then it copies all those files, the rules file and each folder's `CLAUDE.local.md`, into one folder in `~/.coworker/backups/` with the label `rules`, so that `ww restore rules` undoes the whole switch. Each save goes through a temporary file and a rename, so a reader never sees half a file; access rights and a link stay, and in the rules file the line ends too. When a file cannot be written, the answer is 409 with its name and that command, and the files after it are not written. Switching a rule to the value it already has saves nothing and still writes the folders.
+A switch first works out every text it will write. Then it copies all those files, the rules file and each folder's `CLAUDE.local.md`, into one folder in `~/.coworker/backups/` with the label `rules`, so that `ww restore rules` undoes the whole switch. Each save goes through a temporary file and a rename, so a reader never sees half a file; access rights and a link are kept, and so are the line endings in the rules file. When a file cannot be written, the answer is 409 with its name and that command, and the files after it are not written. Switching a rule to the value it already has saves nothing and still writes the folders.
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says which folders a switch reaches, that the rules stay in a folder when its feature ends, that an edit made by hand waits for the next switch or activation, and that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
 
@@ -114,3 +114,4 @@ Switching a rule back writes the same folders again. Switching every rule off ta
 | 0.2 | 2026-12-26 | DSGN-N: nothing is lost when the rules are written (PRD-AX) |
 | 0.3 | 2026-12-26 | DSGN-M, DSGN-N: how a switch changes one line, when it refuses, and what is said of a missing end marker (IMPL-S) |
 | 0.4 | 2026-12-26 | DSGN-L to DSGN-O: the rules are checked before anything changes, one backup for a whole switch, what the page says (IMPL-U) |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
