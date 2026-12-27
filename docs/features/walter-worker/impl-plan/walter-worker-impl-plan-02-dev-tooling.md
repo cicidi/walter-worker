@@ -155,7 +155,7 @@ Files: `src/coworker/analytics/hooks/`, `hooks/`, `.opencode/coworker-analytics/
 
 Verify: TST-AB passes, and the hook tests pass with either folder.
 
-Status: in progress
+Status: done 2026-12-27 (commit `7b79f3b5`)
 
 ## IMPL-M — Analytics and both dashboards use it
 
@@ -177,7 +177,7 @@ Files: `src/coworker/memory/`, `src/coworker/adapters/`, `src/coworker/autoworke
 
 Verify: TST-AB passes, and their tests pass.
 
-Status: in progress
+Status: done 2026-12-27 (commits `01590c97` and `ad5ed6e1` to `cd6b4a0a`)
 
 ## IMPL-O — The move, the installer and the removal
 
