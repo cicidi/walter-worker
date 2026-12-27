@@ -59,7 +59,7 @@ None of the three opens a connection to another machine by itself: the status ba
 
 ### DSGN-D — One look
 
-`src/coworker/look.py` holds the colors by their meaning: the grounds and inks, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number. This implements PRD-E.
+`src/coworker/look.py` holds the colors by their meaning: the grounds and inks, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the ground of a tmux session's name, which is worked out from the name. This implements PRD-E.
 
 The colors of the states stay: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a ground of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
 

@@ -48,7 +48,7 @@ Files: `src/coworker/look.py` (new), `src/coworker/tui/` (all), `src/coworker/da
 
 Verify: TST-F and TST-G pass.
 
-Status: in progress
+Status: done 2026-12-26 (commits `ffde4c66`, `8705bdd7`, `56b8fe10`)
 
 ## IMPL-C — The left column as keys
 
@@ -58,11 +58,11 @@ Depends on: IMPL-B
 
 Blocks: none
 
-Files: `src/coworker/tui/app.py`, `src/coworker/tui/app.tcss`, `src/coworker/dashboard/static/app.css`, `tests/tui/test_left_column.py` (new), `tests/browser/test_pages.py`
+Files: `src/coworker/tui/app.py`, `src/coworker/tui/app.tcss`, `src/coworker/dashboard/static/app.css`, `src/coworker/look.py` and `src/coworker/tui/look_page.py` for the key under the cursor, `tests/tui/test_left_column.py` (new), `tests/browser/test_pages.py`
 
 Verify: TST-H passes.
 
-Status: todo
+Status: in progress
 
 ## IMPL-D — Movement in the terminal
 
@@ -76,7 +76,7 @@ Files: `src/coworker/tui/motion.py` (new), `src/coworker/tui/board.py`, `src/cow
 
 Verify: TST-I passes.
 
-Status: todo
+Status: in progress
 
 ## IMPL-E — The line to type in
 
@@ -90,7 +90,7 @@ Files: `src/coworker/tui/hints.py`, `src/coworker/tui/view.py`, `tests/tui/test_
 
 Verify: TST-J passes.
 
-Status: todo
+Status: in progress
 
 ## Change Log
 
