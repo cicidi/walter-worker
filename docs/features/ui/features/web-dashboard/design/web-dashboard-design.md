@@ -86,7 +86,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF); the settings that switch a behavior, the cloud model, the skills kept on, and the PR mode ([DSGN-EE](#dsgn-ee)) |
 | `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
-| `/api/v2/look` | the sample page | Made-up sessions, features and figures that show every part in every state ([ui](../../../design/ui-design.md#dsgn-d) DSGN-D) |
+| `/api/v2/look` | the sample page | Made-up sessions, features and figures that show every part in every state ([ui](../../../design/ui-design.md#dsgn-d--one-look) DSGN-D) |
 
 A prompt, on every page, is a message in the user's own words. A transcript files more than that under `user`, so one rule in `src/coworker/analytics/prompts.py` decides, and every count, opening prompt, and list of prompts uses it:
 
@@ -173,7 +173,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
-The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. Each page is a key, and the key of the open page is pressed in ([ui](../../../design/ui-design.md#dsgn-e) DSGN-E). A group cannot be folded, because all twelve pages fit into the window. In a narrow window the column becomes one row, without the lines.
+The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. Each page is a key, and the key of the open page is pressed in ([ui](../../../design/ui-design.md#dsgn-e--the-left-column) DSGN-E). A group cannot be folded, because all twelve pages fit into the window. In a narrow window the column becomes one row, without the lines.
 
 Live has the address `#/live`. Session history keeps `#/sessions`, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements PRD-CQ and PRD-CR.
 
