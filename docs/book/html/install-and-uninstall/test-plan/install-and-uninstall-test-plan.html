@@ -47,9 +47,9 @@
 <td id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-D">PRD-D</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a></td>
 <td>a clean Linux machine with Claude Code</td>
-<td><code>claude plugin marketplace add cicidi/walter-worker</code>, then <code>claude plugin install walter-worker@walter-worker</code> is the only command; after the first session start <code>~/.coworker/bin/coworker</code> and the <code>~/.local/bin/coworker</code> link exist, the-super-lab skills are listed as <code>the-super-lab:</code>, wayfinder and implement as <code>mattpocock-skills:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>), no personal skill is listed</td>
+<td><code>claude plugin marketplace add cicidi/walter-worker</code>, then <code>claude plugin install walter-worker@walter-worker</code> is the only command; after the first session start <code>~/.coworker/bin/coworker</code> and the <code>~/.local/bin/coworker</code> link exist, the-super-lab skills are listed as <code>the-super-lab:</code>, wayfinder and implement as <code>mattpocock-skills:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>), humanizer as <code>blader-humanizer:</code> and humanizer-zh as <code>op7418-humanizer-zh:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>), no personal skill is listed</td>
 <td>CI job in a container, plus by hand once</td>
-<td>部分通过：2026-12-16 临时 HOME 演练（真实 <code>claude plugin</code> 安装 + uv 构建，Linux）34/34；容器 CI 和真实会话未跑。2026-12-25 改成四个 plugin 后在临时 HOME 重跑安装和卸载：<code>the-super-lab</code> 13 个 skill，<code>mattpocock-skills</code> 4 个，<code>--prune</code> 一并删除。2026-12-25 合并后从 GitHub 的 master 在空的临时 HOME 安装：两个依赖 13 和 4 个 skill，个人包另装后 9 个</td>
+<td>部分通过：2026-12-16 临时 HOME 演练（真实 <code>claude plugin</code> 安装 + uv 构建，Linux）34/34；容器 CI 和真实会话未跑。2026-12-25 改成四个 plugin 后在临时 HOME 重跑安装和卸载：<code>the-super-lab</code> 13 个 skill，<code>mattpocock-skills</code> 4 个，<code>--prune</code> 一并删除。2026-12-25 合并后从 GitHub 的 master 在空的临时 HOME 安装：两个依赖 13 和 4 个 skill，个人包另装后 9 个。2026-12-27 用 the-super-lab PR 85 的分支在临时 HOME 装三个导入包：4、1、1 个 skill</td>
 </tr>
 <tr>
 <td id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></td>
@@ -436,6 +436,11 @@
 <td>0.16</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-G">TST-G</a>: an outage, a job that never gets an answer, a damaged job file (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AK">ARD-AK</a>)</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>: the two humanizer plugins (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AM">ARD-AM</a></td>
+<td>2026-12-27</td>
+<td>Each repository the-super-lab imports skills from is a plugin of its own; they share the folder <code>import-skills/</code>, and each names its own skill folders.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AL">ARD-AL</a></td>
 <td>2026-12-27</td>
 <td>A health check passes only on what it names: Claude Code&#x27;s own replies, the dashboard itself without a proxy, and hooks that Claude Code really runs.</td>
@@ -231,6 +236,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AM"><a id="ard-am"></a><a class="id-ref" href="#ARD-AM">ARD-AM</a></h4>
+<p>The owner asked on 2026-12-27 to import <code>blader/humanizer</code> and <code>op7418/Humanizer-zh</code>, and that an imported skill shows where it comes from (tracker <code>cicidi/agent-job-tracker#181</code>). With one plugin for the whole folder both would be called <code>mattpocock-skills:</code>, a wrong source. The names follow the-super-lab&#x27;s skill-factory DSGN-BE. Tried the same day with the real <code>claude plugin</code> commands in a throwaway home: the three plugins hold four, one and one skill, and none is in two. Rejected: a folder for each source repository (the skills would move for nothing), and one common name such as <code>imported</code> (it names no source).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a></p>
 <h4 id="ARD-AL"><a id="ard-al"></a><a class="id-ref" href="#ARD-AL">ARD-AL</a></h4>
 <p>Runs of <code>ww check</code> in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code&#x27;s replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in <code>http_proxy</code> answered with its error page. The plugin was turned off, or <code>disableAllHooks</code> was set, so no hook ran. The PRD&#x27;s first goal is that a check passes only when it looked.</p>
 <p>A plugin that the user turned off on purpose now fails, as a stopped dashboard does (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner&#x27;s machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner has not confirmed it.</p>
@@ -251,6 +259,7 @@
 <p>The owner&#x27;s PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that <code>coworker config show</code> list every value and where it came from. Before this, settings were in four kinds of place: environment variables, the <code>options:</code> section of <code>~/.coworker/coworker.yaml</code> (<a href="#ard-e">ARD-E</a>), empty marker files such as <code>~/.coworker/notify-off</code>, and a <code>tracker:</code> line in a CLAUDE.md file (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-E">DSGN-E</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> at <code>f4fde25</code>). The order, the keys and the limits on a project&#x27;s file are in design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>. A project&#x27;s file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on. This changes <a href="#ard-e">ARD-E</a> in one point: <a class="id-ref" href="#ARD-E">ARD-E</a> rejected a setting that is edited only in a file. The plugin option stays, so that is still not the only way, but the file is now asked first and can allow a cloud model by itself. Both belong to one machine, which was <a class="id-ref" href="#ARD-E">ARD-E</a>&#x27;s reason for the option. Rejected: new keys in <code>coworker.yaml</code> (the PRD names a JSON file; a hook has no YAML parser without the package and already reads <code>sdd_scope</code> there with a regular expression, <code>feature_gate.py</code> <code>everywhere()</code>), and reading a project&#x27;s file in any folder. Not built: <code>session.storage.type</code> takes only <code>sqlite</code>, <code>llm.provider</code> only <code>claude</code> and <code>off</code>, and nothing reads <code>tracker.url</code> or <code>tracker.auth</code> yet; the PRD also names postgres, jsonl and Jira. The rules file of <code>skills.rules_file</code> has a format made for this change, because the format of the earlier harness&#x27;s <code>skill-rules.yaml</code> was not at hand.</p>
 <h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
 <p>The owner wants a skill&#x27;s name to show where it comes from, as a package name does: his own skills as <code>the-super-lab:</code>, personal ones as <code>the-super-lab-personal:</code>, imported ones by their original repository (2026-12-25, session 8613cccd; the-super-lab skill-factory <a class="id-ref" href="#ARD-I">ARD-I</a>). Tested the same day with the real <code>claude plugin</code> commands in a throwaway home: a plugin rooted at the repository root also loads <code>skills/</code>, so the owner&#x27;s 13 skills appeared under <code>mattpocock-skills:</code> as well. Rooted at <code>import-skills/</code> it holds exactly the four imported skills. the-super-lab&#x27;s skills call wayfinder and implement, so the plugin is a dependency of <code>walter-worker</code>, and <code>--prune</code> removes it too. Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name <code>the-super-lab-import</code>. Known risk: <code>mattpocock/skills</code> publishes a plugin of its own that is also named <code>mattpocock-skills</code> (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.</p>
+<p>Later change: <a href="#ard-am">ARD-AM</a>: the folder now holds skills of three repositories, so this plugin names its four skills instead of taking the whole folder.</p>
 <h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
 <p>The owner&#x27;s requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner&#x27;s skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> lists each hook). The catalog is the opt-in because it already lists the owner&#x27;s projects, so his behavior stays, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner&#x27;s machine and a new user&#x27;s machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.</p>
 <h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
@@ -323,6 +332,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.13</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-AM">ARD-AM</a> added: one plugin for each source of imported skills</td>
+</tr>
 <tr>
 <td>0.12</td>
 <td>2026-12-27</td>

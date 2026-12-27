@@ -35,9 +35,9 @@ from .installer import NAMES
 from .features.worktree import _git, checkouts
 from .models import ProjectCatalog
 
-PLUGINS = ("walter-worker", "the-super-lab", "mattpocock-skills", "the-super-lab-personal")
 #: walter-worker and what `claude plugin uninstall walter-worker --prune` removes with it.
-DEPENDENCIES = ("walter-worker", "the-super-lab", "mattpocock-skills")
+DEPENDENCIES = ("walter-worker", "the-super-lab", *migrate.IMPORTED)
+PLUGINS = (*DEPENDENCIES, "the-super-lab-personal")
 SCRIPT = "~/.coworker/src/walter-worker/setup/opencode-cursor.sh"
 QDRANT_UNIT = "coworker-qdrant.service"
 
@@ -115,7 +115,7 @@ def blockers(home: Path) -> list[str]:
     if any(migrate.is_old_hook(h.get("command")) for _, _, h in migrate.hook_entries(settings)):
         cmds.append(f"{shlex.quote(sys.executable)} -m coworker.migrate strip-hooks {shlex.quote(str(path))}")
     if "walter-worker" in names.values():
-        # --prune also removes the-super-lab and mattpocock-skills, installed as its
+        # --prune also removes the-super-lab and the imported skills, installed as its
         # dependencies; were one installed on its own, the next purge names it.
         cmds.append("claude plugin uninstall walter-worker@walter-worker --prune -y")
         names = {k: n for k, n in names.items() if n not in DEPENDENCIES}

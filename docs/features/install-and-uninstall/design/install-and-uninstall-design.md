@@ -33,18 +33,20 @@ The decisions are ARD-A to ARD-T in the [decision history](../decision-history/i
 
 ### DSGN-A Marketplace and plugins
 
-The walter-worker repository holds `.claude-plugin/marketplace.json`, which lists four plugins (ARD-H, ARD-J, ARD-W, PRD-A, PRD-M):
+The walter-worker repository holds `.claude-plugin/marketplace.json`, which lists six plugins (ARD-H, ARD-J, ARD-W, ARD-AM, PRD-A, PRD-M):
 
 | Plugin | Source | Skill folders | Installed |
 |---|---|---|---|
 | `walter-worker` | the walter-worker repository root | `skills/` | by the user |
 | `the-super-lab` | the the-super-lab repository root | `skills/` | automatically, as a dependency of `walter-worker` |
 | `mattpocock-skills` | the `import-skills/` folder of the-super-lab | that folder: the skills imported from `mattpocock/skills` | automatically, as a dependency of `walter-worker` |
+| `blader-humanizer`, `op7418-humanizer-zh` | the same folder | one skill each, imported from `blader/humanizer` and `op7418/Humanizer-zh` | the same way |
 | `the-super-lab-personal` | the `personal-skills/` folder of the-super-lab | that folder | only when the user installs it |
 
 The `walter-worker` plugin also holds the hooks, the option schema and the session-start program (DSGN-B). No plugin declares a `version`, so each commit on `master` is a new plugin version (ARD-I). Skills are called with the plugin name as a prefix, for example `/the-super-lab:spec-write`. Claude Code copies only the plugin's own folder into its cache, so a skill that today points to another file of the repository by a relative path must point to it through `${CLAUDE_PLUGIN_ROOT}` instead (review finding R1).
 
 A plugin rooted at a repository root always loads that repository's `skills/` folder, whatever its `skills` list says. The imported and the personal skills are therefore each rooted at their own folder (ARD-W).
+The imported plugins share `import-skills/`, and each names its own skill folders (ARD-AM).
 An imported skill carries the name of the repository it came from, for example `/mattpocock-skills:wayfinder`. The naming rule is the-super-lab's: skill-factory design, DSGN-BE.
 A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.
 
@@ -153,9 +155,9 @@ The global rules template stays in the repository as a reference file that a use
 
 | Action | The one step | What happens |
 |---|---|---|
-| Install | `claude plugin marketplace add cicidi/walter-worker`, then `claude plugin install walter-worker@walter-worker`, or `/plugin install` in a session | `walter-worker`, `the-super-lab` and `mattpocock-skills` are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
+| Install | `claude plugin marketplace add cicidi/walter-worker`, then `claude plugin install walter-worker@walter-worker`, or `/plugin install` in a session | `walter-worker`, `the-super-lab` and the imported skills are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
 | Update | none with automatic updates on, otherwise `claude plugin update walter-worker@walter-worker` | the next fresh session rebuilds `ww` when its build key changed and restarts the dashboard service |
-| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, its `the-super-lab` and `mattpocock-skills` dependencies and the plugin's data folder; `~/.coworker/` stays |
+| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, its dependencies (`the-super-lab` and the imported skills) and the plugin's data folder; `~/.coworker/` stays |
 
 Automatic updates are off by default for third-party marketplaces and are turned on in `/plugin` under Marketplaces ([plugin research](../raw/research/plugin-capabilities.md) §4).
 
@@ -401,3 +403,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.36 | 2026-12-26 | DSGN-E: a comment after the `tracker:` line, and an empty one. DSGN-G: `remove` says when the services could not be stopped |
 | 0.37 | 2026-12-27 | DSGN-D: an outage does not empty the queue (ARD-AK), and a damaged job file does not block it |
 | 0.38 | 2026-12-27 | DSGN-G: the services get `XDG_DATA_HOME` too |
+| 0.39 | 2026-12-27 | DSGN-A: six plugins, one for each source of imported skills (ARD-AM) |

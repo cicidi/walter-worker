@@ -6,7 +6,7 @@
   },
   "repository": "https://github.com/cicidi/walter-worker",
   "license": "MIT",
-  "dependencies": ["the-super-lab", "mattpocock-skills"],
+  "dependencies": ["the-super-lab", "mattpocock-skills", "blader-humanizer", "op7418-humanizer-zh"],
   "userConfig": {
     "tracker_repo": {
       "type": "string",
