@@ -15,7 +15,7 @@ This is a part of the [implementation plan](feature-system-impl-plan.md). It rec
 
 - The hooks use only Python's standard library.
 - Nothing about the mode is written into a repository (PRD-AJ).
-- No command of walter-worker switches the mode; only the user does (PRD-AG).
+- No command of walter-worker switches the mode; only the user does (ARD-S).
 
 ## Acceptance Criteria
 

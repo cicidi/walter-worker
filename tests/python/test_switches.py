@@ -68,7 +68,7 @@ def test_with_nothing_set_each_switch_shows_its_default(home):
     assert all(r["on"] == r["default"] and r["source"] == "default" and r["what"] and not r["locked"] for r in found["switches"])
     assert found["cloud"]["on"] == "off" and found["cloud"]["choices"] == ["off", "deepseek", "gemini"]
     assert found["kept"]["on"] == [] and found["kept"]["installed"] == ["spec-write", "wayfinder"]
-    assert found["problems"] == [] and found["pr_mode"] == {"default": "ask", "repos": [], "sessions": []}
+    assert found["problems"] == [] and found["pr_mode"] == {"default": "auto", "repos": [], "sessions": []}
 
 
 @pytest.mark.parametrize("name", switches.ON_OFF)
@@ -185,7 +185,7 @@ def test_the_pr_mode_is_shown_and_has_no_switch(home):
         write(home / ".coworker" / "analytics" / "sessions" / sid / "pr-mode", "auto\n")
         write(home / ".coworker" / "analytics" / "live" / sid, f"state={state}\nlast={int(time.time())}\ncwd=/p/{sid}\n")
     assert switches.listing()["pr_mode"] == {
-        "default": "ask", "repos": [{"repo": "/p/shop", "mode": "auto"}], "sessions": [{"id": "s1", "cwd": "/p/s1", "mode": "auto"}]}
+        "default": "auto", "repos": [{"repo": "/p/shop", "mode": "auto"}], "sessions": [{"id": "s1", "cwd": "/p/s1", "mode": "auto"}]}
     before = file.read_text()
     client = TestClient(app)
     for name in ("pr_mode", "pr-mode", "hooks.pr_mode"):
@@ -199,7 +199,7 @@ def test_the_api_lists_switches_and_refuses(home):
     client = TestClient(app)
     body = client.get("/api/v2/flags").json()
     assert [r["name"] for r in body["switches"]][:2] == ["hooks.feature_gate", "memory.feature_notes"]
-    assert body["pr_mode"]["default"] == "ask" and body["cloud"]["on"] == "off"
+    assert body["pr_mode"]["default"] == "auto" and body["cloud"]["on"] == "off"
     assert client.post("/api/v2/switches/hooks.peers?value=false").status_code == 403, "a foreign page cannot send the header"
     assert settings.get("hooks.peers") is True
     answer = client.post("/api/v2/switches/hooks.peers?value=false", headers=HEADERS)

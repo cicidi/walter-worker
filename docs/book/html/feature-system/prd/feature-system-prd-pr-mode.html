@@ -47,7 +47,7 @@
 </tr>
 <tr>
 <td>No question where none is wanted</td>
-<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exceptions are <a class="id-ref" href="#PRD-AG">PRD-AG</a> and a call that names another repository (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
+<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names another repository (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
 </tr>
 <tr>
 <td>The user knows which mode holds</td>
@@ -56,9 +56,9 @@
 </tbody></table></div>
 <h3 id="user-stories">User Stories</h3>
 <ul>
-<li>As a developer who reviews every pull request, I want Claude to stop before it opens or merges one, so that nothing reaches GitHub without my yes.</li>
-<li>As a developer who handed over a whole task, I want to switch the question off for that session with two keys, so that the work is finished without me.</li>
-<li>As a developer with a small repository of my own, I want to switch it off for that repository, so that I need not do it in each session.</li>
+<li>As a developer who reviews every pull request, I want to set a repository to <code>ask</code>, so that Claude stops before it opens or merges one and nothing reaches GitHub without my yes.</li>
+<li>As a developer who handed over a whole task, I want no question by default, so that the work is finished without me.</li>
+<li>As a developer with a small repository of my own, I want to set the mode for that repository, so that I need not do it in each session.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -75,15 +75,15 @@
 </tr>
 <tr>
 <td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
-<td>With neither setting, the mode is <code>ask</code> in a project of the project catalog. Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to <code>auto</code>.</td>
+<td>With neither setting, the mode is <code>auto</code> in a project of the project catalog (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>). Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to <code>auto</code>.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
 <td>The user switches the mode by typing <code>/pr-mode</code> or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds.</td>
 </tr>
 <tr>
-<td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
-<td>Claude does not switch the mode by itself. A tool call that would change it waits for the user&#x27;s yes, in both modes. A program that hides it is not found (Out of Scope).</td>
+<td><del><strong>PRD-AG</strong></del></td>
+<td>Dropped by <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>: a tool call that would change the mode is not held back any more.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
@@ -95,7 +95,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></strong></td>
-<td>The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting.</td>
+<td>The settings stay on the machine and are never part of a repository. While a settings file that cannot be read is there, a project without a mode asks (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>).</td>
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -127,12 +127,22 @@
 <tr>
 <td>0.2</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AI">PRD-AI</a> and <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> are met: the sentences about the gaps are gone (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
+<td>PRD-AG, <a class="id-ref" href="#PRD-AI">PRD-AI</a> and <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> are met: the sentences about the gaps are gone (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
 </tr>
 <tr>
 <td>0.2.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-AE">PRD-AE</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> and the user stories: the default is <code>auto</code> (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td>PRD-AG dropped (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

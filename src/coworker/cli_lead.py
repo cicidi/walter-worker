@@ -10,6 +10,7 @@ from pathlib import Path
 import click
 
 from .inbox import inbox_cmd
+from .watch import watch_cmd
 
 
 def _catalog() -> list[dict]:
@@ -156,3 +157,4 @@ def register_lead(main_group: click.Group) -> None:
         os.execvp(argv[0], argv)
 
     lead_group.add_command(inbox_cmd)
+    lead_group.add_command(watch_cmd)
