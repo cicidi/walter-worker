@@ -48,8 +48,9 @@ async def until(true, seconds=8):
         await asyncio.sleep(0.02)
 
 
-def card(app, n) -> boards.Card:
-    return next(c for c in app.screen.query(boards.Card) if c.s["id"] == f"made-{n}")
+def card(app, n) -> boards.Card | None:
+    """None for the moment in which the board is made anew."""
+    return next((c for c in app.screen.query(boards.Card) if c.s["id"] == f"made-{n}"), None)
 
 
 def screen(app) -> list[tuple[str, list]]:
@@ -266,7 +267,7 @@ def test_a_card_in_use_is_not_moved(board, monkeypatch, use):
             assert app.focused.value == "yes"
             return
         app.screen.query_one("#views Button").focus()
-        await until(lambda: card(app, 0) is not mine and {sid for sid, *_ in taken})
+        await until(lambda: card(app, 0) not in (mine, None) and {sid for sid, *_ in taken})
         await until(lambda: not app.screen.query(motion.Flight))
         assert "made-0" not in {sid for sid, *_ in taken} and card(app, 0).kept["open"]
     drive(monkeypatch, sessions, steps)
@@ -299,7 +300,7 @@ def test_without_animations_nothing_moves(board, monkeypatch):
             assert (mark, color, picture) == (boards.LABEL[state][0], b.TONE[look.STATE[state]], motion.FIGURES[state][0][0])
         before = card(app, 0)
         sessions[0]["name"] = "card 9"
-        await until(lambda: card(app, 0) is not before)
+        await until(lambda: card(app, 0) not in (before, None))
         await pilot.pause(0.1)
         assert taken == [] and card(app, 0).opacity == 1
     drive(monkeypatch, sessions, steps, still=True)
