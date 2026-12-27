@@ -39,6 +39,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
+<td>2026-12-27</td>
+<td>The shipped configuration holds the key and the count of the waiting sessions.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-F">ARD-F</a></td>
 <td>2026-12-26</td>
 <td><code>claude-tmux</code> is not shipped. Setup installs it from crates.io with the user&#x27;s own <code>cargo</code>, and tmux works without it.</td>
@@ -70,6 +75,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
+<p>Answered for the owner (<a class="id-ref" href="../design/tmux-design.html#QUES-B">QUES-B</a>). The owner&#x27;s running tmux server had both on 2026-12-27, but no file did, so a restart would have lost them. Setup replaces <code>status-right</code>, so a count that was only added by hand is easily lost there too. Rejected: leaving it to <code>ww lead inbox --tmux</code>, which only prints the lines.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-A">ARD-A</a>, <a class="id-ref" href="#ARD-B">ARD-B</a>, <a class="id-ref" href="#ARD-C">ARD-C</a></p>
 <h4 id="ARD-F"><a id="ard-f"></a><a class="id-ref" href="#ARD-F">ARD-F</a></h4>
 <p>The license of <code>claude-tmux</code> is AGPL-3.0-only (crates.io, version 0.4.0, read on 2026-12-26), while walter-worker is distributed under its own license. Answered for the owner. Rejected: putting the program into the package.</p>
 <h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
@@ -99,6 +107,11 @@
 <td>0.1.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
 </tr>
 </tbody></table></div>
       </div>

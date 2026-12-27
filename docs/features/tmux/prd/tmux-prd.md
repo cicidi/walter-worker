@@ -34,7 +34,7 @@ tmux is a program that keeps several terminals open in one window and keeps them
 |---|---|
 | **PRD-A** | walter-worker ships one tmux configuration. It holds what the owner's configuration held on 2026-12-26: 24-bit color, pass-through, mouse, clipboard, the status bar, the pop-up of `claude-tmux`, saving and restoring. |
 | **PRD-B** | A checkout's tmux session is named after the checkout's folder (walter-worker-swarm ARD-S). One command makes or enters it. |
-| **PRD-C** | The status bar of tmux is one line. The name of the session is on the left, and the folder of the current pane is on the right, with `~` for the home folder. The current window is marked. |
+| **PRD-C** | The status bar of tmux is one line. The name of the session is on the left, and the folder of the current pane is on the right, with `~` for the home folder. After it stands how many sessions of that folder's project wait for an answer, and a key opens them in a pop-up. The current window is marked. |
 | **PRD-D** | The sessions, windows, panes and folders are saved every minute, without the user doing anything. |
 | **PRD-E** | When the tmux server starts, the last save comes back once, even when several terminals connect at the same moment. A second tmux server that another program starts restores nothing and overwrites no save. |
 | **PRD-F** | A save also records which Claude Code session ran in which pane. After a restore, each of these panes has the command that resumes its session typed in, and the user starts it with Enter. |
@@ -65,3 +65,4 @@ tmux is a program that keeps several terminals open in one window and keeps them
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | PRD-I: who can read the saves |
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.0 | 2026-12-27 | PRD-C: the count of the waiting sessions and the key that opens them |

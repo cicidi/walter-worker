@@ -544,6 +544,8 @@ def leave_server(home: Path) -> str:
     for key in ("C-s", "C-r"):      # tmux-resurrect's; a plugin the user's file loads binds them again below
         if f"{folder(home)}/" in _tmux("list-keys", "-T", "prefix", key).stdout:
             _tmux("unbind-key", "-T", "prefix", key)
+    if "/.coworker/bin/ww lead inbox" in _tmux("list-keys", "-T", "prefix", "a").stdout:
+        _tmux("unbind-key", "-T", "prefix", "a")
     return reload(home)
 
 

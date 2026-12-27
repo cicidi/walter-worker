@@ -316,7 +316,7 @@ def test_the_server_reads_the_old_setup_again_after_remove(server):
     conf.write_text("set -g status-right '#(/x/continuum_save.sh) old'\n")
     server.start()
     setup(server.home, answer=True)
-    assert "old" not in server.tmux("show", "-gv", "status-right")
+    assert not server.tmux("show", "-gv", "status-right").endswith(" old")
     remove(server.home)
     assert server.tmux("show", "-gv", "status-right") == "#(/x/continuum_save.sh) old"
 
@@ -333,6 +333,15 @@ def test_remove_unbinds_only_the_keys_that_call_walter_workers_plugin(server):
     assert ".coworker/tmux/plugins" in key(server, "C-r") and "mine" in key(server, "C-s")
     remove(server.home)
     assert not key(server, "C-r") and "mine" in key(server, "C-s")
+
+
+def test_remove_unbinds_the_key_of_the_waiting_sessions(server):
+    (server.home / ".tmux.conf").write_text("set -g mouse on\n")
+    server.start()
+    setup(server.home)
+    assert "ww lead inbox" in key(server, "a")
+    remove(server.home)
+    assert not key(server, "a")
 
 
 def test_a_plugin_the_users_file_loads_has_its_keys_after_remove(server):
