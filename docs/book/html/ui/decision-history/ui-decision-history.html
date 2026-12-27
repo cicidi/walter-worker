@@ -40,6 +40,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
+<td>2026-12-26</td>
+<td>Every card of a running session has one order: the terminal&#x27;s tab, the project or its worktree, the session&#x27;s name, what was said last, then the status bar&#x27;s items. The arrow keys choose a card.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-C">ARD-C</a></td>
+<td>2026-12-26</td>
+<td>The two dashboards get one look, described once in this feature with a sample page, and not in Figma. The four states keep their colors; no red state is added. Replaces <a class="id-ref" href="#ARD-B">ARD-B</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-B">ARD-B</a></td>
 <td>2026-12-26</td>
 <td>This round puts existing work in order and changes no look and no function of the dashboards. Improvements are discussed later.</td>
@@ -51,7 +61,16 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
+<p>The owner tried the terminal dashboard on 2026-12-26 (session <code>8fc81250</code>) and said that the arrow keys cannot choose a card. The owner also said what a card has to say first, on either dashboard: first the project or the name of the project&#x27;s worktree, without <code>~/project</code>, then the session&#x27;s name, then the last sentence of Claude or of the user, and only then the things of the Claude status bar. A minute later the owner put the name of the WezTerm or iTerm tab before all of these.</p>
+<p>Kept beside this order, as the AI&#x27;s reading: the state and its clock stay in the first line, and both last sentences are shown and not only the newer one, because they were there before and the owner did not ask to take them away.</p>
+<p>The arrow keys did move from card to card before, but one after the other and not sideways, and the chosen card differed only by a slightly lighter ground.</p>
+<h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
+<p>The owner tried <code>ww dashboard</code> on 2026-12-26 (session <code>8fc81250</code>) and said that its colors are poorer than the web page&#x27;s and should be the same, that the project does not stand out, that working and waiting should blink, that the small figures are missing, and that the chosen page in the left column should look pressed in. The effects of the terminal may be simpler, but the data has to be complete, and what matters has to stand out.</p>
+<p>The owner asked whether a drawing in Figma or something like it is needed. Rejected: Figma draws pixels and a terminal has cells, a drawing and the code go apart, and those who write the code here read text. Chosen: one table of colors and parts, and a sample page drawn by the code itself.</p>
+<p>The owner first remembered red, yellow, green and grey. Shown that the states are blue, yellow, green and grey (web-dashboard ARD-CC), the owner said: no red.</p>
 <h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
+<p><strong>Later change.</strong> <a class="id-ref" href="#ARD-C">ARD-C</a> replaces it: the look is now worked on.</p>
 <p>The owner, 2026-12-26: most of the features exist already; this is putting earlier work into specifications and some refactoring, and how to improve the UI is a later talk.</p>
 <p>Rejected: improving the pages in the same pull request, because a move and a change could then not be told apart.</p>
 <h4 id="ARD-A"><a id="ard-a"></a><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
@@ -68,6 +87,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>First version</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
 </tr>
 </tbody></table></div>
       </div>

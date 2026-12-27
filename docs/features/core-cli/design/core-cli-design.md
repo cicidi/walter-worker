@@ -59,13 +59,13 @@ No adapter writes the `claude` section: `effortLevel`, `skipDangerousModePermiss
 
 For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.coworker/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. Every adapter writes through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `ww state-update` Stop hook while keeping other hooks in the same group (ARD-G).
 
-`~/.claude.json` belongs to Claude Code, which rewrites it often. `sync` writes only its key `mcpServers` and keeps every other key. When the file holds no JSON object, `sync` leaves it and says so (PRD-AH).
+`~/.claude.json` belongs to Claude Code, which rewrites it often. `sync` writes only its key `mcpServers` and keeps every other key. When the file holds no JSON object, `sync` leaves it and says so (PRD-AH). Servers the user has in Claude Code's `settings.json`, where Claude Code does not read them, move to `~/.claude.json`, or to `.mcp.json` with `--project` (QUES-O). A name that is there already keeps its entry, and the action list says so. While that file cannot be read, the servers stay in `settings.json`.
 
 A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill's source. In a checkout, `sync` first refreshes the copies in `~/.coworker/skills/` of this repository's own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label `skill-sync`; `ww restore skill-sync` puts the newest one back (QUES-AJ).
 
 This clause covers PRD-AI, PRD-AJ.
 
-Skills removed from the configuration are never deleted from the tool. A skill folder is copied with its subfolders, without `.git` and `__pycache__`. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed (QUES-J). With `--project`, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: `~/.coworker/` for the global file, the project's folder for the project's, whichever way `sync` runs. So a skill that the project names is also found by a `sync` without `--project`, which installs it for every project, as it does the project's MCP servers. These rules implement PRD-D, except for QUES-J and QUES-O; no adapter makes a network call, which implements PRD-E.
+A skill that `sync` installed is bound to where it came from (ARD-P). `sync` removes it when it is no longer configured, is switched off there, or no longer exists in its source folder. The record `~/.coworker/skills-managed.json` lists the files `sync` installed; only these are removed, after a backup with the label `skill-sync`, so a file the user added stays. Not removed: a skill `sync` did not install or installed before this record existed, one from a `personal-skills/` folder, one that is now a link, one whose whole source folder is away, and, in a global `sync`, one that a project named. A skill folder is copied with its subfolders, without `.git` and `__pycache__`. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed. With `--project`, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: `~/.coworker/` for the global file, the project's folder for the project's, whichever way `sync` runs. So a skill that the project names is also found by a `sync` without `--project`, which installs it for every project, as it does the project's MCP servers. These rules implement PRD-D; no adapter makes a network call, which implements PRD-E.
 
 ### DSGN-D — `status`
 
@@ -155,7 +155,7 @@ In the part [the shipped skills](core-cli-design-skills.md): what `skills/` hold
 | 子问题 | 归属 | 依据 |
 |---|---|---|
 | Whether secrets in MCP environments should be expanded from the environment or `~/.coworker/.env` | 人决定 | QUES-G |
-| Whether `sync` should delete skills removed from the configuration | 人决定 | QUES-J |
+| Whether `sync` should delete skills removed from the configuration | 人决定 | QUES-J, ARD-P |
 | Whether an adapter for Cursor is wanted | 人决定 | UNKNOWN; the 2026-11-04 draft claimed one, and none exists |
 
 ## Testing Decisions
@@ -183,9 +183,8 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | Risk | Mitigation |
 |---|---|
 | Sync deletes a user's MCP server | Only servers recorded as written, and still unchanged, are removed (DSGN-C). Not mitigated for a `mcpServers` block in Claude Code's `settings.json`, which is always deleted (QUES-O) |
-| Upgrade loses user lines | Conflicts are shown and kept unless `--force`. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (ARD-H). Protected spans are checked after the merge (DSGN-G) |
-| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-E, QUES-K, QUES-T |
-| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-K, QUES-S, QUES-T |
+| Upgrade loses user lines | `upgrade` only rewrites old markers, with a backup, and no longer merges the rules template. The user copies from the template by hand (DSGN-G) |
+| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-K, QUES-T |
 
 ## Open Questions
 
@@ -200,12 +199,12 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | **QUES-G** | MCP environment values are copied literally, so a secret written in `coworker.yaml` lands in every tool's file. Expand references instead? | Not implemented; the 2026-11-04 draft claimed it was. | cicidi | no |
 | **QUES-H** | `state-update -s` is ignored when the state file is first created. Write the summary then too? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-I** | A `restore` label also matches longer labels ending in it, so `sync` can pick a `json-sync` backup. Match the label exactly? | Yes, as PRD-J says; fixed on 2026-12-26 (DSGN-H). | cicidi | no |
-| **QUES-J** | `sync` never removes a skill dropped from the configuration. A skill folder with a subfolder makes the Claude Code adapter fail with "Is a directory", so later files and later skills are not installed. Fix both? | Found in the code at `a0f4ce0`; the failure was reproduced by the 2026-11-24 review (I2). The failure is fixed (2026-12-27); the removal is still open. | cicidi | no |
+| **QUES-J** | `sync` never removes a skill dropped from the configuration. A skill folder with a subfolder makes the Claude Code adapter fail with "Is a directory", so later files and later skills are not installed. Fix both? | Found in the code at `a0f4ce0`; the failure was reproduced by the 2026-11-24 review (I2). The failure is fixed (2026-12-27); **Answer (2026-12-27, the owner):** a skill walter-worker or the-super-lab brought is bound to it and goes when it goes, except the personal ones; built (ARD-P). | cicidi | no |
 | **QUES-K** | `project sync` rewrites the project's `CLAUDE.local.md` with no backup. Back it up? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-L** | `state-update` treats the home folder as a managed project whenever `~/.coworker/` exists, so it writes `~/docs/state/` from any unmanaged repository under the home folder. Exclude the home folder, or require `.coworker/coworker.yaml`? | Reproduced by the 2026-11-24 review (C1). The existing test sets the home folder to a folder without `.coworker/`, so it does not catch this. Since PR #19 (`b03f596`, ARD-G) no hook runs it, so only a manual run writes there. | cicidi | no |
 | **QUES-M** | Before PR #21, `upgrade` overwrote a section that both the user and the template changed, discarding the user's lines without listing them. This contradicts PRD-I. List them and keep the section as a conflict, or change the requirement? | Reproduced by the 2026-11-24 review (C2). Fixed in PR #21 (`f917bbf`) by a three-way merge (ARD-H). Without a base, the section is still overwritten, but its lines are listed first. Closed: `upgrade` no longer merges (DSGN-G). | cicidi | no |
 | **QUES-N** | Before PR #20, the protected-span check compared spans by line number, so a change in line count above an untouched span is reported as a violation and `upgrade` exits 1. Compare span text instead? | Reproduced by the 2026-11-24 review (I1); fixed in PR #20 (`8e3b48c`). | cicidi | no |
-| **QUES-O** | `sync` deletes a `mcpServers` block from Claude Code's `settings.json` and does not move its servers to `~/.claude.json`. Migrate them, or keep the block? | Reproduced by the 2026-11-24 review (I3). A `json-sync` backup is taken, but the action list does not mention the removal. | cicidi | yes |
+| **QUES-O** | `sync` deletes a `mcpServers` block from Claude Code's `settings.json` and does not move its servers to `~/.claude.json`. Migrate them, or keep the block? | Reproduced by the 2026-11-24 review (I3). A `json-sync` backup is taken, but the action list does not mention the removal. **Answer (2026-12-27, the owner):** move them; built (DSGN-C). | cicidi | no |
 | **QUES-P** | Keys in the `gemini` and `opencode` sections outside `extra` are dropped, and the `claude` section is never written to any file. Accept these keys, or remove the `claude` section from the template? | Reproduced by the 2026-11-24 review (I4). | cicidi | no |
 | **QUES-Q** | `skill approve` promotes an item that was rejected earlier. This contradicts PRD-H. Refuse to approve a rejected item? | Reproduced by the 2026-11-24 review (I5). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, refuse; `skill new` is the way back. Built by IMPL-S. | cicidi | no |
 | **QUES-R** | `skill pending --approve-all` counts items that failed the safety check as approved, and `--type` filters on a field staged items never have. Count only promotions, and remove or fix `--type`? | Found by the 2026-11-24 review (I6) and confirmed in the code at `a0f4ce0`. Only promotions are counted since 2026-12-27; `--type` is still open. | cicidi | no |
@@ -230,7 +229,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 
 ## Reversibility
 
-Files backed up before a change can be restored with `ww restore <label>`: `init` for `init`, `json-sync` for the settings `sync` writes, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-K, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, unless the user has edited it. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
+Files backed up before a change can be restored with `ww restore <label>`: `init` for `init`, `json-sync` for the settings `sync` writes, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-K, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, unless the user has edited it. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A skill `sync` removed comes back with `ww restore skill-sync`.
 
 ## Terms
 
@@ -275,3 +274,5 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.28 | 2026-12-27 | DSGN-C: skills with subfolders, a skill already in place, the file OpenCode reads in a project, `extra` merged key by key, the user's own `ww *` rule, unreadable files named; QUES-J half answered |
 | 0.29 | 2026-12-27 | DSGN-F: `skill pending` shows the description and the id, a proposal never takes over a skill of the same name, only promotions are counted, unreadable records; QUES-R half answered |
 | 0.29.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.29.2 | 2026-12-27 | Risks: one row for an overwrite in place of two; the gaps left are QUES-K and QUES-T. The risk of `upgrade` follows DSGN-G: it no longer merges |
+| 0.30.0 | 2026-12-27 | DSGN-C: `sync` removes skills it installed that are dropped (ARD-P), and moves servers out of `settings.json`; QUES-J and QUES-O answered |

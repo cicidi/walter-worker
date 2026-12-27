@@ -141,7 +141,7 @@
 <p>Outside a catalog project the model is told nothing (<a class="id-ref" href="install-and-uninstall-design.html#DSGN-L">DSGN-L</a>). The user gets every sentence in the <code>systemMessage</code> column there too (<a class="id-ref" href="install-and-uninstall-design.html#QUES-M">QUES-M</a>). No result, whatever it holds, can make the start of a session fail.</p>
 <p>The sentences come before the notes picked for the feature, so that a failure is not read as part of a note.</p>
 <a id="dsgn-q-the-schedule"></a><h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="#DSGN-Q">DSGN-Q</a> The schedule</h4>
-<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a>. <code>ww service install</code> creates it (<a class="id-ref" href="install-and-uninstall-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-S">ARD-S</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-Y">ARD-Y</a>). On a machine where it was never run there is no result, and the session start says nothing about the check.</p>
+<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a>. <code>ww service install</code> creates it (<a class="id-ref" href="install-and-uninstall-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-S">ARD-S</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-Y">ARD-Y</a>). On a machine where that command was never run, no check is scheduled. As long as there is no result, the session start says nothing about the check.</p>
 <a id="dsgn-r-ownership-of-sub-problems"></a><h4 id="DSGN-R"><a id="dsgn-r"></a><a class="id-ref" href="#DSGN-R">DSGN-R</a> Ownership of sub-problems</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -203,6 +203,11 @@
 <td>0.5.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: says plainly which command was never run, and that a missing result is what keeps the session start silent</td>
 </tr>
 </tbody></table></div>
       </div>

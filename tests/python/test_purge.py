@@ -135,13 +135,14 @@ def install_plugins(home: Path, *keys: str, config: Path | None = None):
 
 def test_refuses_while_plugin_installed_and_names_command(env):
     install_plugins(env.home, "walter-worker@walter-worker", "the-super-lab@walter-worker",
-                    "mattpocock-skills@walter-worker")
+                    "mattpocock-skills@walter-worker", "blader-humanizer@walter-worker",
+                    "op7418-humanizer-zh@walter-worker")
     before = snapshot(env.root)
     r = run(input="yes\n")
     assert r.exit_code != 0
     assert "claude plugin uninstall walter-worker@walter-worker --prune -y" in r.output
     assert "the-super-lab@walter-worker" not in r.output.replace("walter-worker@walter-worker", "")
-    assert "mattpocock-skills" not in r.output
+    assert "mattpocock-skills" not in r.output and "humanizer" not in r.output
     assert "Nothing was deleted" in r.output
     assert snapshot(env.root) == before
 
@@ -168,8 +169,9 @@ def test_super_lab_installed_alone_is_named(env):
 
 
 def test_imported_skills_installed_alone_are_named(env):
-    install_plugins(env.home, "mattpocock-skills@walter-worker")
-    assert purge.blockers(env.home) == ["claude plugin uninstall mattpocock-skills@walter-worker"]
+    install_plugins(env.home, "mattpocock-skills@walter-worker", "blader-humanizer@walter-worker")
+    assert purge.blockers(env.home) == ["claude plugin uninstall blader-humanizer@walter-worker",
+                                        "claude plugin uninstall mattpocock-skills@walter-worker"]
 
 
 def test_other_plugins_do_not_block(env):

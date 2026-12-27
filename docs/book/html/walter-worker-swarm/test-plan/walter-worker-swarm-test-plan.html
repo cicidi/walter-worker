@@ -255,9 +255,23 @@
 <tr>
 <td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AE">PRD-AE</a></td>
-<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only IMPL-AA, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; <code>lead:</code> passes then too. When the script itself fails, every task is refused. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
+<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> or with <code>issue-</code> and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only IMPL-AA, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; <code>lead:</code> passes then too. When the script itself fails, every task is refused. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
 <td><a href="../../../../../tests/python/test_task_gate.py"><code>tests/python/test_task_gate.py</code></a>, <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a></td>
 <td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
+<td><code>ww lead watch</code> names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. It does not name a claimed one, one whose only later comments were written by sessions, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
+<td><a href="../../../../../tests/python/test_lead_watch.py"><code>tests/python/test_lead_watch.py</code></a></td>
+<td>pass 2026-12-27</td>
+</tr>
+<tr>
+<td><strong id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
+<td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, its mark is the one the command looks for, and the command and options it names exist; the skill <code>worktree-lead</code> leads to it</td>
+<td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
+<td>pass 2026-12-27</td>
 </tr>
 </tbody></table></div>
 <h4 id="field-tests-and-by-hand">Field tests and by hand</h4>
@@ -365,6 +379,13 @@
 <td>In a tmux server of its own the hook moves the panes of the lead&#x27;s teammates into the session <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, even when two hooks run at once or the session already exists; the lead, a pane of the owner and a teammate of another lead stay; the session ends with its last pane; a pane without room gets a window of its own; without a teammate, or with input it cannot read, nothing happens</td>
 <td><a href="../../../../../tests/python/test_team_panes.py"><code>tests/python/test_team_panes.py</code></a>; the name: <code>test_lead_start.py::test_the_teammates_session_names_the_project_once</code></td>
 <td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a></td>
+<td>A real lead is told to watch the issues of a repository with one clear bug and one issue that can be read in two ways. It opens one pull request for the first with a test that failed before, and merges it in the mode <code>auto</code> only. For the second it asks in its session, and after five minutes without an answer on the issue; an answer written there makes it go on. The same with a question in a Slack channel, once Slack is connected</td>
+<td>By hand</td>
+<td>not run</td>
 </tr>
 </tbody></table></div>
 <p>The result of <a class="id-ref" href="#TST-O">TST-O</a> was obtained with the panes in the lead&#x27;s window, before <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of <a class="id-ref" href="#TST-O">TST-O</a> on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).</p>
@@ -533,6 +554,18 @@
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AF">PRD-AF</a></td>
 <td><a class="id-ref" href="#TST-AR">TST-AR</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -649,6 +682,11 @@
 <td>1.11.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AD">TST-AD</a>: a database that cannot be read</td>
+</tr>
+<tr>
+<td>1.12.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a> and <a class="id-ref" href="#TST-AV">TST-AV</a> added; <a class="id-ref" href="#TST-AQ">TST-AQ</a>: a task named after an issue passes (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

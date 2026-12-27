@@ -15,12 +15,32 @@ Decisions about what is the same in the three places. Newest first.
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-D | 2026-12-26 | Every card of a running session has one order: the terminal's tab, the project or its worktree, the session's name, what was said last, then the status bar's items. The arrow keys choose a card. |
+| ARD-C | 2026-12-26 | The two dashboards get one look, described once in this feature with a sample page, and not in Figma. The four states keep their colors; no red state is added. Replaces ARD-B. |
 | ARD-B | 2026-12-26 | This round puts existing work in order and changes no look and no function of the dashboards. Improvements are discussed later. |
 | ARD-A | 2026-12-26 | One feature `ui` with three sub-features in this order: the Claude status bar, the web dashboard, the terminal dashboard. tmux is a feature of its own. |
 
 ## Evidence Appendix
 
+### ARD-D
+
+The owner tried the terminal dashboard on 2026-12-26 (session `8fc81250`) and said that the arrow keys cannot choose a card. The owner also said what a card has to say first, on either dashboard: first the project or the name of the project's worktree, without `~/project`, then the session's name, then the last sentence of Claude or of the user, and only then the things of the Claude status bar. A minute later the owner put the name of the WezTerm or iTerm tab before all of these.
+
+Kept beside this order, as the AI's reading: the state and its clock stay in the first line, and both last sentences are shown and not only the newer one, because they were there before and the owner did not ask to take them away.
+
+The arrow keys did move from card to card before, but one after the other and not sideways, and the chosen card differed only by a slightly lighter ground.
+
+### ARD-C
+
+The owner tried `ww dashboard` on 2026-12-26 (session `8fc81250`) and said that its colors are poorer than the web page's and should be the same, that the project does not stand out, that working and waiting should blink, that the small figures are missing, and that the chosen page in the left column should look pressed in. The effects of the terminal may be simpler, but the data has to be complete, and what matters has to stand out.
+
+The owner asked whether a drawing in Figma or something like it is needed. Rejected: Figma draws pixels and a terminal has cells, a drawing and the code go apart, and those who write the code here read text. Chosen: one table of colors and parts, and a sample page drawn by the code itself.
+
+The owner first remembered red, yellow, green and grey. Shown that the states are blue, yellow, green and grey (web-dashboard ARD-CC), the owner said: no red.
+
 ### ARD-B
+
+**Later change.** ARD-C replaces it: the look is now worked on.
 
 The owner, 2026-12-26: most of the features exist already; this is putting earlier work into specifications and some refactoring, and how to improve the UI is a later talk.
 
@@ -40,3 +60,4 @@ Rejected: tmux as a fourth sub-feature, and a third level.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.4 | 2026-12-26 | ARD-D |

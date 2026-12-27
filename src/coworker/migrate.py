@@ -186,13 +186,17 @@ def plugin_root(home: Path, environ=os.environ) -> Path | None:
     return found[0] if found else None
 
 
+#: One plugin for each repository the-super-lab imported skills from (install-and-uninstall ARD-AM).
+IMPORTED = ("mattpocock-skills", "blader-humanizer", "op7418-humanizer-zh")
+
+
 def plugin_skill_names(home: Path, root: Path | None, environ=os.environ) -> set[str]:
-    """Names of the skills the four plugins provide."""
+    """Names of the skills the plugins provide."""
     folders = [root / "skills"] if root else []
     folders += [path / "skills" for path in installed_paths(home, "the-super-lab", environ)]
-    # These two are rooted at their own skill folder (import-skills/, personal-skills/).
-    folders += installed_paths(home, "mattpocock-skills", environ)
-    folders += installed_paths(home, "the-super-lab-personal", environ)
+    # These are rooted at their own skill folder (import-skills/, personal-skills/).
+    for name in (*IMPORTED, "the-super-lab-personal"):
+        folders += installed_paths(home, name, environ)
     return {skill.parent.name for folder in folders for skill in folder.glob("*/SKILL.md")}
 
 

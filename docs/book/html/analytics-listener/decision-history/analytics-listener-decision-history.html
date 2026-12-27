@@ -42,7 +42,7 @@
 <tr>
 <td><strong><a class="id-ref" href="#ARD-G">ARD-G</a></strong></td>
 <td>2026-12-27</td>
-<td>What the user undid in OpenCode leaves the database at the next import; the tokens it used stay. Decided by the agent; the owner has not confirmed it.</td>
+<td>What the user undid in OpenCode leaves the database at the next import; the tokens it used stay. Decided by the agent; the owner confirmed it on 2026-12-27.</td>
 </tr>
 <tr>
 <td><strong><a class="id-ref" href="#ARD-F">ARD-F</a></strong></td>
@@ -89,6 +89,7 @@
 <p>The drafts described an OpenCode plugin that writes the same session files, and an <code>index.jsonl</code> that feeds dashboard queries; neither is true, and the drafts used digit IDs. Rejected: correcting them in many small edits that would keep false sentences in place. Evidence: the drafts in the shared checkout at <code>docs/features/walter-worker/features/analytics-listener/</code>; <code>src/coworker/analytics/</code> at <code>a0f4ce0</code>.</p>
 <h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
 <p>Reason: UNKNOWN, because commit <code>0b57ec3</code> states none. Inferred, not confirmed: hooks see the user&#x27;s prompts and the tool calls, but never the assistant&#x27;s replies, which are what session summaries need. Transcripts carry the full conversation. Rejected: transcripts as the only source, because they carry no tool durations. Evidence: walter-worker commit <code>0b57ec3</code>.</p>
+<p><strong>后来的修改。</strong> Since 2026-12-14 the importer works out the duration of a tool call from the times of the call and of its result in the transcript (design <a class="id-ref" href="../design/analytics-listener-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/analytics-listener-design.html#QUES-I">QUES-I</a>).</p>
 <h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
 <p>Reason: UNKNOWN, because commit <code>2d6924d</code> states none. Inferred, not confirmed: a hook runs on every prompt and tool call, so it must start fast, need no installed package, and never leave shared state damaged when interrupted. Appending a line to a file meets all three; writing to SQLite from each hook would not. Rejected: writing to the database directly from hooks. Evidence: walter-worker commit <code>2d6924d</code>.</p>
 <h3 id="change-log">Change Log</h3>
@@ -126,6 +127,16 @@
 <td>0.5.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-C">ARD-C</a>: a note that durations are taken from transcripts since 2026-12-14</td>
+</tr>
+<tr>
+<td>0.5.3</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a> confirmed by the owner</td>
 </tr>
 </tbody></table></div>
       </div>

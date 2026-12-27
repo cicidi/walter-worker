@@ -42,7 +42,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The tasks are done, and the automated cases of the <a href="../test-plan/install-and-uninstall-test-plan-health-check.html">test plan part</a> pass. None of the questions <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in the <a href="../design/install-and-uninstall-design.html#open-questions">design</a> blocks.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. The other three each change what it built.</p>
+<p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> each change what it built. <a class="id-ref" href="#IMPL-AF">IMPL-AF</a> came last and depends on nothing.</p>
 <a id="impl-x-the-command-its-results-and-the-session-start-report"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> The command, its results and the session-start report</h3>
 <p>Status: done 2026-12-05 (walter-worker PR #52, commit <code>8dc4afa</code>)</p>
 <p><a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a> has the four quick checks, the test run and the two result files. The session-start hook reads the files and reports them (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-P">DSGN-P</a>).</p>
@@ -98,6 +98,11 @@
 <td>0.3.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2026-12-27</td>
+<td>Execution order names <a class="id-ref" href="#IMPL-AF">IMPL-AF</a></td>
 </tr>
 </tbody></table></div>
       </div>

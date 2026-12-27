@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Web Dashboard — PRD: live sessions
 
-This is a part of the [web dashboard](web-dashboard-prd.md). It holds what the owner asked for since 2026-12-12: a board of the sessions that are running now, and, for each session, the feature it works on and how far that feature's spec has got. Answering a waiting session, PRD-DD to PRD-DL, is in the part [answers](web-dashboard-prd-live-answers.md).
+This is a part of the [web dashboard](web-dashboard-prd.md). It holds what the owner asked for since 2026-12-12: a board of the sessions that are running now, and, for each session, the feature it works on and how far that feature's spec has got. Answering a waiting session, PRD-DD to PRD-DL and PRD-EW, is in the part [answers](web-dashboard-prd-live-answers.md).
 
 **Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
@@ -115,3 +115,4 @@ Typing a prompt into a session that is working is excluded by PRD-CH. Three idea
 | 0.15 | 2026-12-26 | PRD-EL to PRD-EV added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.16 | 2026-12-26 | PRD-GC: relations are stored; the page that shows them stays out of scope |
 | 0.16.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.16.2 | 2026-12-27 | The introduction names PRD-EW, which is in the part on answers too |

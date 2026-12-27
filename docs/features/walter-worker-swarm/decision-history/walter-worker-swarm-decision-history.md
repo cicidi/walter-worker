@@ -11,7 +11,7 @@ last_verified: 2026-12-25
 
 Decisions about the lead of a feature and its team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session.
 
-On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown each of them on that day and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
+On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown those of ARD-M to ARD-Z on that day, accepted those of ARD-AB, ARD-AC and ARD-AD on 2026-12-26, and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
 
 ## Decision Log
 
@@ -108,6 +108,8 @@ The owner said on the same day to do all of it in one go, the spec, the code and
 
 **Rejected:** keeping the tech lead beside the leads of the features (the owner does not want a session that manages several features).
 
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the commands are now `ww lead start` and `ww lead brief`.
+
 ### ARD-AE
 
 **Place in the repository.** This replaces ARD-U on one point, the place; there is still one set of documents. **Reason.** Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker's specifications that names this feature and moves all of them (walter-worker [ARD-C](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-c)), so that reason is gone. The feature's name, its tracker label and its checkout stay the same. **Rejected:** leaving this one feature at the top level, where the parent PRD did not list it.
@@ -134,6 +136,8 @@ Answered for the owner:
 
 **Rejected:** waiting for TST-Q, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner's own edits made through that session, and git shows such an edit.
 
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the command is now `ww lead start`.
+
 ### ARD-AC — The reader of a permission prompt is made stronger first
 
 **后来的修改。** The owner accepted the details marked as answered for the owner on 2026-12-26.
@@ -153,6 +157,8 @@ Answered for the owner:
 5. Another machine gets no mark for a permission prompt, because a mark made from the command would let it test a guess of the command.
 
 **Rejected:** leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner's answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.
+
+**后来的修改。** IMPL-S changed the reader on 2026-12-26 (7f66fcb5). Where this entry says "today's reader", it means the one before.
 
 ### ARD-AB — Details settled after the spec review
 
@@ -174,6 +180,8 @@ Answered for the owner:
 Two things the review found are left to the owner as open questions and are not settled here: whether a hook enforces the gate (design QUES-L), and whether permission prompts are made safer before the window answers them (design QUES-M).
 
 **后来的修改。** The owner answered both on the same day, with yes: ARD-AD for the hook and ARD-AC for the permission prompts.
+
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the command of point 3 is now `ww lead tell`.
 
 ### ARD-AA — A lead starts only in a ready checkout
 
@@ -340,4 +348,5 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.9 | 2026-12-26 | The owner accepted the details of ARD-AB, ARD-AC and ARD-AD |
 | 0.10 | 2026-12-26 | ARD-AG: teammates in a tmux session of their own |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.2 | 2026-12-27 | The introduction says which answered decisions the owner was shown and which the owner accepted. ARD-AB, ARD-AD and ARD-AF: a line on the command's name `ww`. ARD-AC: a line on the changed reader |
 | 0.11.0 | 2026-12-27 | ARD-AH: a lead watches a source |

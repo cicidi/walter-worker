@@ -65,7 +65,7 @@ A card ends with what the session's status line shows in the terminal, with the 
 | 3 | 📂 | The session's folder, with the home folder written as `~` | The small file the hooks keep for each session |
 | 3 | 🪪 session | The name, `#`, and the first eight characters of the id | The list of running sessions that `claude agents --json` prints |
 
-The tmux place, which says in which terminal window the session runs, stands on the name line of the card and not in the block (DSGN-DD). The tmux session's name is a small label with a ground of its own color: every card of one tmux session has the same color, and another tmux session has another. The color comes from the name, so it is the same on every load (ARD-CZ).
+The tmux place, which says in which terminal window the session runs, stands beside the project on the card and not in the block (DSGN-DD). The tmux session's name is a small label with a ground of its own color: every card of one tmux session has the same color, and another tmux session has another. The color comes from the name, so it is the same on every load (ARD-CZ).
 
 The status line script hands the two times to the hook of DSGN-CX, which keeps them in the same file as the cost. Claude Code counts both for one run of its process, and a resumed session can start them again from zero. The hook therefore adds the times of the earlier runs, as DSGN-CX already does for the cost and the lines, so elapsed, start, and avg_api cover the whole session (ARD-CX). The branch is read from the session's folder at every poll, also in a worktree, which is a second checkout of the same repository. When no branch is checked out, the card shows the first eight characters of the commit instead.
 
@@ -96,8 +96,7 @@ A card is folded unless something opens it. The folded card shows only what is n
 
 | Part | Folded | Open |
 |---|---|---|
-| The state and how long the session has been in it, the name, and the tmux place | shown | shown |
-| The project, in the view by state only, where no group names it | shown | shown |
+| The terminal's tab, the state and how long the session has been in it, the project or its worktree, the tmux place, and the name, in the order of [ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card) | shown | shown |
 | The two boxes of DSGN-DC | shown | shown |
 | What the session is doing now, such as "Edit index.py" or "thinking" | shown | shown |
 | Line 1 of the status block: model, effort, context, cost, turns, tool calls | shown | shown |
@@ -146,3 +145,4 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.5 | 2026-12-26 | The clauses name the new requirements PRD-EN |
 | 0.6 | 2026-12-26 | QUES-CK answered |
+| 0.5 | 2026-12-26 | DSGN-DB, DSGN-DD: the order on a card, and the project in both views (ui IMPL-F) |

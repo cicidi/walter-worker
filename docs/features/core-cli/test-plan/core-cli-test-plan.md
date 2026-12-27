@@ -53,12 +53,13 @@ The cases below also have a result.
 | **TST-AV** | PRD-AK | A folder made by hand is refused | `test_backup.py` `test_restore_refuses_a_folder_snapshot_did_not_make`; `test_cli.py` `test_a_hand_made_folder_is_refused` | pass 2026-12-26 |
 | **TST-AW** | PRD-AH | Other keys stay; a file that is not a JSON object stays as it is | `test_claude_adapter.py` `test_sync_mcp_keeps_the_other_keys_of_the_file`, `test_sync_mcp_leaves_an_unreadable_file_untouched` | pass 2026-12-26 |
 | **TST-AX** | PRD-D | In a checkout, after `sync`, a backup folder holds the user's edited copy of a shipped skill, and only the file that differs; a second `sync` makes no backup | `test_claude_adapter.py` `test_sync_copies_an_edited_skill_before_it_replaces_it` | pass 2026-12-26 |
+| **TST-AZ** | PRD-D | A skill `sync` installed is removed, with a backup, when it is dropped, switched off or gone from its source; a personal one, one of another project, one whose source is away, a link, and files the user added stay. Servers in `settings.json` move to `~/.claude.json`, and stay while that file cannot be read | `test_adapter_sync_safety.py`, the six tests that use `sync_home` | pass 2026-12-27 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
-Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass) and a skill folder with a subfolder (QUES-J). The open questions are in the [design](../design/core-cli-design.md#open-questions).
+Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), and, of `skill pending --approve-all`, the printed count with a failing item and the `--type` filter (QUES-R). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -75,7 +76,7 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-A | TST-A |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-E, TST-F, TST-P, TST-AR, TST-AX |
+| PRD-D | TST-D, TST-E, TST-F, TST-P, TST-AR, TST-AX, TST-AZ |
 | PRD-E | TST-G |
 | PRD-F | TST-H |
 | PRD-G | TST-I, TST-Q, TST-R |
@@ -125,3 +126,5 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.21 | 2026-12-26 | TST-AX added (QUES-AJ) |
 | 0.22 | 2026-12-27 | TST-L: a run over the end of a second |
 | 0.22.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.22.2 | 2026-12-27 | A skill folder with a subfolder is no longer listed as untested: `test_adapter_sync_safety.py` tests it (QUES-J). Nor are the commands `skill pending`, `approve` and `reject`: `test_pending.py` runs them |
+| 0.23.0 | 2026-12-27 | TST-AZ added: dropped skills and servers in `settings.json` (ARD-P, QUES-O) |

@@ -5,6 +5,7 @@ import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
 import { rulesPage } from "./pages-rules.js";
 import { flagsPage } from "./pages-flags.js";
+import { lookPage } from "./pages-look.js";
 
 // In the order of the left column. Pages of one group stand under its name.
 // `filtered`: whether all filters apply; "mine" when only "Only mine" does.
@@ -22,6 +23,8 @@ const PAGES = [
   { path: "insights", label: "Insights", render: insightsPage, filtered: true, group: "Insight" },
   { path: "evolution", label: "Evolution", render: evolutionPage, filtered: "mine", group: "Insight" },
 ];
+// Every part of the pages in every state, with made-up data (ui DSGN-D). It is not in the left column; /dashboard/look leads to it.
+const SAMPLE = { path: "look", label: "Look", filtered: false, render: lookPage };
 const RANGES = [[0, "All time"], [7, "7 days"], [30, "30 days"], [90, "90 days"]];
 const FILTER_KEYS = ["ide", "model", "project", "days", "mine"];
 
@@ -98,7 +101,7 @@ let renderToken = 0;
 async function render() {
   const { path, filters, extra } = parseHash();
   state.filters = filters;
-  const page = PAGES.find((p) => p.path === path) || PAGES[0];
+  const page = [...PAGES, SAMPLE].find((p) => p.path === path) || PAGES[0];
   const token = ++renderToken;
   drawNav(page);
   drawFilters(page, token);

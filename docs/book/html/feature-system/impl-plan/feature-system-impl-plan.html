@@ -38,7 +38,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None is blocking.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because every command reads and writes records through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on all of them. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> each depend on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="#IMPL-I">IMPL-I</a>, the only task not built, depends on <a class="id-ref" href="#IMPL-H">IMPL-H</a>. <a class="id-ref" href="#IMPL-J">IMPL-J</a> depends on <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because every command reads and writes records through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on all of them. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> each depend on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="#IMPL-I">IMPL-I</a> depends on <a class="id-ref" href="#IMPL-H">IMPL-H</a>. <a class="id-ref" href="#IMPL-J">IMPL-J</a> depends on <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
 <a id="impl-a--records-and-names"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Records and names</h3>
 <p>Store records as YAML under <code>~/.coworker/features/</code>, enforce the name rule on every access, and keep unknown keys (<a class="id-ref" href="../design/feature-system-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/feature-system-design.html#DSGN-B">DSGN-B</a>). Depends on nothing. Blocks <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Verify: <code>tests/python/test_features_manager.py::test_create_invalid_name</code> and <a href="../../../../../tests/python/test_config.py"><code>tests/python/test_config.py</code></a> <code>test_load_save_preserves_unknown_keys</code> pass.</p>
@@ -102,7 +102,7 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> pass.</p>
-<p><a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-P">IMPL-P</a> are in <a href="feature-system-impl-plan-02-standing-rules.html">part 02, the standing rules</a>. <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-Q">IMPL-Q</a> and <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-R">IMPL-R</a> are in <a href="feature-system-impl-plan-03-pr-mode.html">part 03, the PR mode</a>.</p>
+<p><a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-P">IMPL-P</a> are in <a href="feature-system-impl-plan-02-standing-rules.html">part 02, the standing rules</a>. <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-Q">IMPL-Q</a>, <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-R">IMPL-R</a> and <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a> are in <a href="feature-system-impl-plan-03-pr-mode.html">part 03, the PR mode</a>.</p>
 <a id="impl-s--writing-the-rules-loses-nothing"></a><h3 id="IMPL-S"><a id="impl-s"></a><a class="id-ref" href="#IMPL-S">IMPL-S</a> — Writing the rules loses nothing</h3>
 <p><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>: comments and other keys, a missing end marker, a backslash.</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-U">IMPL-U</a>.</p>
@@ -226,6 +226,11 @@
 <td>0.19.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.19.2</td>
+<td>2026-12-27</td>
+<td>Execution order: <a class="id-ref" href="#IMPL-I">IMPL-I</a> is built; <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a> is named among the tasks of part 03</td>
 </tr>
 </tbody></table></div>
       </div>

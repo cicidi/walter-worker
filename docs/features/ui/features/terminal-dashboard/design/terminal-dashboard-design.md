@@ -63,8 +63,10 @@ The pages stand on the left in the groups of the web page, with one group more, 
 | `/` | Goes to the search of the Session history |
 | Enter | Opens the row, the button, or the card under the cursor |
 | Escape, `←` | Goes back one step from an opened row |
-| `←` | From a page to the list of pages. In a tree it first closes the branch or goes up; in a wide table it first moves back to the left edge; in a text it moves the cursor |
+| `←` | From a page to the list of pages. In a tree it first closes the branch or goes up; in a wide table it first moves back to the left edge; in a text it moves the cursor, and at the start of the text it leads to the list |
 | `→` | From the list of pages into the page it points at; opens a branch of a tree; takes the rest of a typed text |
+| `↑` `↓` `←` `→` on a card | To the nearest card on that side. From the leftmost card `←` leads to the list of pages, and `→` from there back to the card chosen last. `↑` from the top row leads to the views, `↓` back to the cards. `j` and `k` do the same as `↓` and `↑`. The chosen card has a thick border in the color of the key under the cursor |
+| Tab | Takes the rest of a typed text; without one it goes to the next control |
 | `s`, `S` | Sorts the table by the next column; turns the order around |
 | `y` | Copies the resume command of the row |
 | `r`, `?`, `q` | Loads the page again; lists the keys; quits |
@@ -79,14 +81,16 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 
 #### The rest of a typed text
 
-`hints.py` looks for a text that begins with what is typed, without regard to capitals, and Textual shows its rest dim behind the cursor.
+`hints.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, also in the middle of a sentence. Textual shows the rest dim behind the cursor.
 
 | Line | Where the rest comes from, in this order |
 |---|---|
-| Of a session on the Live page | What Claude Code itself suggests there; the user's earlier prompts in the same project; those in other projects |
+| Of a session on the Live page | What Claude Code itself suggests there; after `/` at the start, the commands and skills on this machine; the user's earlier prompts in the same project; those in other projects; then the last word, from the same places except the commands |
 | Of the search | Earlier searches since the program started; for a word in Latin letters, the words the user's prompts use most; short prompts |
 
-An empty line of a session shows the suggestion of Claude Code whole, and `→` takes that too. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
+Chinese has no spaces, so a word ends there where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
+
+An empty line of a session shows the suggestion of Claude Code whole, and `→` or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
 
 #### The specs
 
@@ -96,7 +100,7 @@ A block marked `mermaid` is drawn with characters by the package [termaid](https
 
 ### DSGN-EC — The Live page
 
-The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
+The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows, in the same order ([ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card)): the terminal's tab, the project or its worktree, the session's name, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../../web-dashboard/design/web-dashboard-design-live-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
 
@@ -184,3 +188,6 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.6 | 2026-12-26 | DSGN-EC: permission prompts and the tech lead, as on the web page since walter-worker-swarm IMPL-S |
 | 0.7 | 2026-12-26 | DSGN-EC: no tech lead any more (walter-worker-swarm ARD-AF) |
 | 0.8 | 2026-12-26 | DSGN-EB: the filter "Only mine" |
+| 0.9 | 2026-12-26 | DSGN-EB: Tab, and `←` at the start of a text (ui IMPL-E) |
+| 0.10 | 2026-12-26 | DSGN-EB: words, Chinese words and commands are completed (ui IMPL-E) |
+| 0.11 | 2026-12-26 | DSGN-EB, DSGN-EC: the arrow keys choose a card; the order on a card (ui IMPL-F) |

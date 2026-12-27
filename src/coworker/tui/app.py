@@ -6,18 +6,24 @@ import os
 import shutil
 import subprocess
 
+from rich.segment import Segment
 from textual import events, on, work
 from textual.actions import SkipAction
 from textual.app import App, ComposeResult
 from textual.binding import Binding
+from textual.color import Color
 from textual.containers import Horizontal, VerticalScroll
 from textual.content import Content
 from textual.screen import Screen
+from textual.strip import Strip
+from textual.style import Style
+from textual.visual import Visual
 from textual.widgets import Button, Checkbox, Footer, HelpPanel, Input, OptionList, Select, Static
 from textual.widgets.option_list import Option
 
+from .. import look
 from . import blocks as b
-from . import fmt, pages
+from . import fmt, look_page, pages
 from .fmt import harmless
 from .gone import while_shown
 from .hints import Known, SearchHints
@@ -30,11 +36,78 @@ PAGES = [("", "Overview", pages.overview, True, None), ("live", "Live", pages.ru
          ("files", "Files", pages.files, True, "Analysis"), ("projects", "Projects", pages.projects, True, "Analysis"), ("rules", "Rules", pages.rules, False, "Analysis"),
          ("flags", "Flags", pages.flags, False, "Analysis"), ("health", "Data health", pages.health, "mine", "Analysis"),
          ("insights", "Insights", pages.insights, True, "Insight"), ("evolution", "Evolution", pages.evolution, "mine", "Insight"), ("spec", "Spec", pages.specs, False, "Documents")]
-NAMES = [p[0] or "overview" for p in PAGES]
+SAMPLE = ("look", "Look", look_page.look, False, None)  # every part in every state; it is not in the left column
+NAMES = [p[0] or "overview" for p in (*PAGES, SAMPLE)]
 RANGES = [("All time", 0), ("7 days", 7), ("30 days", 30), ("90 days", 90)]
 REFRESH_S = 60
 ALWAYS = {False: "This page always shows everything; the filters apply to the other pages.",
           "mine": "Every agent, model and project over all time: no other filter applies here."}
+
+
+class Key(Visual):
+    """A page in the left column. It stands out by a lit edge at the left and a dark one at the right; pressed in,
+    it is three rows high and the light falls the other way (ui DSGN-E)."""
+
+    GROUND, LIGHT, DARK, DOWN, NAME = (Color.parse(look.PALETTE[c]) for c in ("key", "key-light", "key-dark", "key-down", "crayon"))
+    COLUMN, CURSOR = (Color.parse(look.PALETTE[c]) for c in ("ocean-900", "key-cursor"))  # the grounds app.tcss gives a line
+
+    def __init__(self, label: str, pressed: bool = False):
+        self.label, self.pressed = label, pressed
+
+    def render_strips(self, width, height, style, options) -> list[Strip]:
+        if self.pressed and style.background != self.CURSOR:
+            style += Style(background=self.DOWN, foreground=self.NAME, bold=True)
+        elif style.background == self.COLUMN:
+            style += Style(background=self.GROUND)
+
+        def row(*parts) -> Strip:
+            return Strip([Segment(text, (style + Style(foreground=color) if color else style).rich_style) for text, color in parts], width)
+        inner = width - 2
+        name = f" {self.label}"[:inner].ljust(inner)
+        if not self.pressed:
+            return [row(("▌", self.LIGHT), (name, None), ("▐", self.DARK))]
+        return [row(("▛" + "▀" * inner, self.DARK), ("▐", self.LIGHT)), row(("▌", self.DARK), (name, None), ("▐", self.LIGHT)), row(("▌", self.DARK), ("▄" * inner + "▟", self.LIGHT))]
+
+    def get_optimal_width(self, rules, container_width) -> int:
+        return len(self.label) + 3
+
+    def get_height(self, rules, width) -> int:
+        return 3 if self.pressed else 1
+
+
+class Keys(OptionList):
+    """The pages by group, a key for each: the left column, and its like on the sample page.
+    The key of the open page is pressed in. The cursor is seen only while the column has the keyboard."""
+
+    pressed: int | None = None
+
+    def __init__(self, **how):
+        options, group = [], None
+        for path, label, *_, of in PAGES:
+            if of != group:
+                options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
+                group = of
+            options.append(Option(Key(label), id="page-" + path))
+        super().__init__(*options, **how)
+
+    def press(self, path: str | None) -> None:
+        """Presses the key of this page in, lets the one before come up, and puts the cursor there. None: the page has no key."""
+        at = None if path is None else self.get_option_index("page-" + path)
+        if at != self.pressed:
+            for index, down in ((self.pressed, False), (at, True)):
+                if index is not None:
+                    self.replace_option_prompt_at_index(index, Key(self.get_option_at_index(index).prompt.label, down))
+            self.pressed = at
+        self.highlighted = at
+        self.scroll_to_highlight()  # also when the cursor stood there already: the key has grown
+
+    def on_resize(self) -> None:
+        self.scroll_to_highlight()
+
+    def on_blur(self) -> None:
+        """The cursor goes back to the open page, so its key is in sight; not when only another window came to the front."""
+        if self.app.app_focus:
+            self.highlighted = self.pressed
 
 
 def to_clipboard(text: str) -> bool:
@@ -89,10 +162,37 @@ class Page(VerticalScroll, can_focus=True):
             self.first()
 
     def first(self) -> None:
-        """The table or the tree that fills the page takes the keys; on a page to read, the page itself does."""
         self.scroll_home(animate=False)
-        # At once: focus() waits in a queue, and the keys may have gone elsewhere when its turn comes.
-        self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
+        self.enter()
+
+    def enter(self) -> None:
+        """The table or the tree that fills the page takes the keys, or a card; on a page to read, the page itself does."""
+        if not self.choose():
+            # At once: focus() waits in a queue, and the keys may have gone elsewhere when its turn comes.
+            self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
+
+    def choose(self) -> bool:
+        """The card that was chosen last takes the keys, else the first one. False on a page without cards."""
+        card = next((board.choice() for board in self.query("Board")), None)
+        if card:
+            self.screen.set_focus(card)
+        return bool(card)
+
+    def action_scroll_down(self) -> None:
+        if not (self.has_focus and self.choose()):  # a click beside the cards gives the keys to the page
+            super().action_scroll_down()
+
+    def action_scroll_up(self) -> None:
+        if not (self.has_focus and self.choose()):
+            super().action_scroll_up()
+
+
+class Foot(Footer):
+    """Textual's own keeps every key it ever showed, until its `compact` is set."""
+
+    def compose(self) -> ComposeResult:
+        self.mutate_reactive(Footer.compact)
+        yield from super().compose()
 
 
 class Detail(Screen):
@@ -108,7 +208,7 @@ class Detail(Screen):
         above = " › ".join(s.name_ for s in self.app.screen_stack if isinstance(s, Detail) and s is not self)
         yield Static(b.rich(b.dim(self.app.label + " › " + (above + " › " if above else "")), b.strong(self.name_)), id="crumbs")
         yield Page(id="detail")
-        yield Footer(show_command_palette=False)
+        yield Foot(show_command_palette=False)
 
     def on_mount(self) -> None:
         self.query_one(Page).fill(self.make)
@@ -139,19 +239,20 @@ class Dashboard(App):
         self.live_kept: dict[str, dict] = {}  # session → what its card keeps while the board is made anew or left
         self.live_names: dict[str, str] = {}  # a closed session keeps the name it had
 
+    def get_css_variables(self) -> dict[str, str]:
+        return {**super().get_css_variables(), **look.PALETTE}
+
+    @property
+    def page(self) -> tuple:
+        return next(p for p in (*PAGES, SAMPLE) if p[0] == self.path)
+
     @property
     def label(self) -> str:
-        return next(p[1] for p in PAGES if p[0] == self.path)
+        return self.page[1]
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="shell"):
-            options, group = [], None
-            for path, label, *_, of in PAGES:
-                if of != group:
-                    options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
-                    group = of
-                options.append(Option(("  " if of else "") + label, id="page-" + path))
-            yield OptionList(*options, id="nav")
+            yield Keys(id="nav", classes="keys")
             with Horizontal(id="right"):
                 with VerticalScroll(id="column", can_focus=False):
                     with Horizontal(id="filters"):
@@ -164,7 +265,7 @@ class Dashboard(App):
                     yield Static(id="unfiltered", classes="aside")
                     yield Line(placeholder=SEARCH_HINT, id="early", suggester=SearchHints(self.known))
                     yield Page(id="main")
-        yield Footer(show_command_palette=False)
+        yield Foot(show_command_palette=False)
 
     def on_mount(self) -> None:
         self._terminal("\x1b[22;2t")  # the window's own title comes back at the end
@@ -194,13 +295,13 @@ class Dashboard(App):
         self.show()
 
     def show(self, focus: bool = True) -> None:
-        path, label, make, filtered, _ = next(p for p in PAGES if p[0] == self.path)
+        path, label, make, filtered, _ = self.page
         self.waiting(0)
         self.screen_stack[0].query_one("#main", Page).busy = True
         base = self.screen_stack[0]
-        nav = base.query_one("#nav", OptionList)
+        nav = base.query_one("#nav", Keys)
         with nav.prevent(OptionList.OptionSelected):
-            nav.highlighted = nav.get_option_index("page-" + path)
+            nav.press(None if self.page is SAMPLE else path)
         base.query_one("#filters").display = bool(filtered)
         for pick in base.query("#filters Select"):
             pick.display = filtered is True
@@ -428,7 +529,7 @@ class Dashboard(App):
     def action_filters(self) -> None:
         if len(self.screen_stack) == 1 and self.screen.query_one("#filters").display:
             self.screen.query_one("#main", Page).take = False
-            whole = next(p[3] for p in PAGES if p[0] == self.path) is True
+            whole = self.page[3] is True
             self.screen.query_one("#filter-ide" if whole else "#only-mine").focus()
 
     def action_pages(self) -> None:
@@ -450,10 +551,10 @@ class Dashboard(App):
         elif main.busy:
             main.take = True
         else:
-            self.screen.set_focus(main.query(".fill").first() if main.query(".fill") else main, scroll_visible=False)
+            main.enter()
 
     def action_step(self, by: int) -> None:
-        at = [p[0] for p in PAGES].index(self.path)
+        at = PAGES.index(self.page) if self.page in PAGES else 0
         self.go(PAGES[(at + by) % len(PAGES)][0])
 
     def action_reload(self) -> None:

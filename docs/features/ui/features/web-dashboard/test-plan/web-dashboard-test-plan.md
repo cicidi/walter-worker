@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Web Dashboard — Test Plan
 
-Each case names the requirement from the [PRD](../prd/web-dashboard-prd.md) it covers and the test that implements it; TST-A to TST-J were written at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (DSGN-CP).
+Each case names the requirement from the [PRD](../prd/web-dashboard-prd.md) it covers and the test that implements it; TST-A to TST-F were written at commit `a0f4ce0`, and TST-J on 2026-12-14. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (DSGN-CP).
 
 This plan holds the cases of the site as a whole. The others are in its parts: [live sessions](web-dashboard-test-plan-live-sessions.md), [live cards](web-dashboard-test-plan-live-cards.md), [answers](web-dashboard-test-plan-live-answers.md), [session history](web-dashboard-test-plan-session-history.md), [search](web-dashboard-test-plan-session-search.md) and [usage and graphs](web-dashboard-test-plan-usage-graphs.md). A case named under Traceability can be in another of these plans. TST-GB to TST-GZ are in the plan of [terminal-dashboard](../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.md).
 
@@ -69,8 +69,7 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-D | TST-D, TST-N, TST-DC, TST-DH, TST-DI |
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
-| PRD-CA | TST-ES, TST-ET (and TST-CA in the part live sessions) |
-| PRD-CA | TST-CA, TST-CV |
+| PRD-CA | TST-CA, TST-CV, TST-ES, TST-ET |
 | PRD-CQ | TST-CQ, TST-DD |
 | PRD-CR | TST-CR, TST-CT, TST-DR |
 | PRD-CT | TST-CT to TST-DJ |
@@ -126,3 +125,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.32 | 2026-12-26 | TST-HH and TST-HI name their tests and passed; PRD-FQ: TST-HH |
 | 0.33 | 2026-12-26 | TST-HJ and TST-HK name their tests and are run |
 | 0.33.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.33.2 | 2026-12-27 | PRD-CA has one row in the traceability; the introduction says when TST-J was written |

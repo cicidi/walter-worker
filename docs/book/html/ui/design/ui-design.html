@@ -40,7 +40,7 @@
 <h3 id="user-stories">User Stories</h3>
 <p>The stories are in the <a href="../prd/ui-prd.html#user-stories">PRD</a>.</p>
 <h3 id="implementation-decisions">Implementation Decisions</h3>
-<p><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-A">ARD-A</a> and <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-B">ARD-B</a> in the <a href="../decision-history/ui-decision-history.html">decision history</a>.</p>
+<p><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-A">ARD-A</a> and <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a> in the <a href="../decision-history/ui-decision-history.html">decision history</a>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a"></a>
 <a id="dsgn-a--the-three-places"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — The three places</h4>
@@ -77,6 +77,66 @@
 <a id="dsgn-c--colors"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Colors</h4>
 <p>The hex values stand in <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>. A place that has only 256 colors uses the nearest one; the table for the status bar is <code>COLORS</code> in <code>draw_status.py</code>. The status bar and tmux&#x27;s bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>.</p>
 <p>None of the three opens a connection to another machine by itself: the status bar runs <code>git</code> and <code>tmux</code>, the web dashboard listens on this machine only, and the terminal dashboard has no server. The button that writes the summary of a session asks the model through <code>outcome.py</code>. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-D">PRD-D</a>.</p>
+<a id="dsgn-d"></a>
+<a id="dsgn-d--one-look"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — One look</h4>
+<p><a href="../../../../../src/coworker/look.py"><code>src/coworker/look.py</code></a> holds the colors by their meaning: the grounds and inks, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for <code>blocks.py</code> and as variables of <code>app.tcss</code>. The web page keeps its variables in <code>app.css</code>, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the ground of a tmux session&#x27;s name, which is worked out from the name. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-E">PRD-E</a>.</p>
+<p>The colors of the states stay: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project&#x27;s name stands on a ground of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-F">PRD-F</a>.</p>
+<p>The sample page is the address <code>/dashboard/#/look</code> on the web, to which <code>/dashboard/look</code> leads, and <code>ww dashboard look</code> in the terminal. Neither is in the left column. It calls the functions that draw the real pages with made-up data and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.</p>
+<a id="dsgn-e--the-left-column"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The left column</h4>
+<p>Each page is a key: a light edge at the left and a dark one at the right, so it stands out. The key of the open page is pressed in: a darker ground, dark edges above and at the left, light ones below and at the right, its name in crayon. In the terminal it is three rows high and the others one, and all stand in one line at the left. When the rows do not suffice, the column scrolls. The key of the open page stays in sight, except while the column has the keyboard: then it follows the cursor. When the keyboard leaves the column, the cursor goes back to the open page. When the column has the keyboard, the ground of the key under the cursor is clay; that holds from the first press of <code>←</code>. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-G">PRD-G</a>.</p>
+<a id="dsgn-f--movement-in-the-terminal"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Movement in the terminal</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>What</th>
+<th>How</th>
+</tr></thead><tbody>
+<tr>
+<td>The sign of a state</td>
+<td>Working blinks once a second, waiting once in two seconds, as on the web page; ready and idle stand still. On the Live page and in the Session history</td>
+</tr>
+<tr>
+<td>The figure</td>
+<td>A few pictures of characters in turn, one set for each state, with the meanings of web-dashboard PRD-DL. It is four cells wide, of characters and not of emoji, which some terminals draw with another width. The words of the card begin after it, so no text moves</td>
+</tr>
+<tr>
+<td>A card that changes its place</td>
+<td>A picture of it moves there row by row and column by column in 0.8 seconds, and the card is unseen until the picture has landed. An open card that has the keyboard holds the board still, and so does one in which someone types (web-dashboard PRD-CY). An open card without the keyboard stands at its new place at once</td>
+</tr>
+</tbody></table></div>
+<p>On the Live page one timer drives the signs and the figures, and it stops when no card is in sight. The Session history has a timer of its own for the signs. A picture that flies costs one core of the processor for as long as it lasts (measured on 2026-12-26 with 15 cards at 160 by 50); signs and figures cost less than one hundredth of a core. Python&#x27;s garbage collection rests during a flight, because a full one takes up to 0.4 seconds. The flight uses parts of Textual that are not public, so an update of Textual is checked with <a href="../../../../../tests/tui/test_motion.py"><code>tests/tui/test_motion.py</code></a>. With <code>TEXTUAL_ANIMATIONS=none</code>, which is Textual&#x27;s own setting, nothing moves and every state still has its sign and its color. The web page follows the browser&#x27;s setting for reduced motion, as before. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-H">PRD-H</a>.</p>
+<a id="dsgn-g--the-order-on-a-card"></a><h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — The order on a card</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Line</th>
+<th>What</th>
+<th>Where it comes from</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>The name of the terminal&#x27;s tab, then the state and the time in it</td>
+<td><a href="../../../../../src/coworker/dashboard/tabs.py"><code>src/coworker/dashboard/tabs.py</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The project on its ground (<a class="id-ref" href="#DSGN-D">DSGN-D</a>). When the folder of the worktree has the project&#x27;s name in it, such as <code>shop-checkout</code>, that folder&#x27;s name stands there, without its path</td>
+<td><code>place</code> in <code>live.py</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The session&#x27;s name; the mark of a lead or a teammate</td>
+<td>Claude Code&#x27;s list</td>
+</tr>
+<tr>
+<td>4</td>
+<td>What the user and what Claude said last. Who spoke last stands below</td>
+<td>web-dashboard DSGN-CF</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The task of a teammate, the question with its answers, what it does now, and the status block</td>
+<td>web-dashboard DSGN-DB, DSGN-DG</td>
+</tr>
+</tbody></table></div>
+<p>The order is the same by project and by state, folded and open. In the terminal line 1 is the upper border of the card. When the line is too short, the smaller part of the clock goes first and then the tab&#x27;s name is cut; the state never is. The place in tmux stands in the lower border there, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.</p>
+<p>The tab is found through the terminal it shows. <code>wezterm cli list</code> gives each tab&#x27;s terminal and name, and <code>tmux list-clients</code> gives the terminals in which a tmux session is open; a session outside tmux runs in the tab&#x27;s terminal itself. iTerm2 is asked with AppleScript, whose <a href="https://iterm2.com/documentation-scripting.html">sessions have a <code>tty</code> and a <code>name</code></a>. macOS asks the user once whether that is allowed. When iTerm2 gives nothing, it is left alone for five minutes. A tab without a name of its own shows the title of what runs in it, as WezTerm does. The programs are asked at most every five seconds, on this machine only; one call to WezTerm took 6 milliseconds on 2026-12-26. A session whose tmux session is open in no tab has no name in line 1, and so has one in another terminal program. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-I">PRD-I</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Sub-problem</th>
@@ -89,9 +149,24 @@
 <td><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-A">ARD-A</a></td>
 </tr>
 <tr>
-<td>Whether the looks change now</td>
+<td>Whether the looks change now, and in which way</td>
 <td>人决定</td>
-<td><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-B">ARD-B</a></td>
+<td><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a></td>
+</tr>
+<tr>
+<td>Where the colors stand, the shape of a key, the pictures of a figure</td>
+<td>AI 决定</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a> to <a class="id-ref" href="#DSGN-F">DSGN-F</a></td>
+</tr>
+<tr>
+<td>The order on a card, and the arrow keys</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a></td>
+</tr>
+<tr>
+<td>How the name of a tab is found, and what stands there when there is none</td>
+<td>AI 决定</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
 </tr>
 <tr>
 <td>Where the dashboard&#x27;s three former sub-features go</td>
@@ -133,13 +208,20 @@
 <tr>
 <td id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></td>
 <td>Which improvements of the look and the use of the three come next?</td>
-<td>The owner will discuss them later (2026-12-26).</td>
+<td>Answered by the owner on 2026-12-26: one look, the project, the keys, the movement (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>), and the line to type in (terminal-dashboard PRD-EI, PRD-EK).</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
+<td>Does the name of an iTerm2 tab arrive on a Mac? The code follows iTerm2&#x27;s description and was not run there.</td>
+<td>UNKNOWN; the owner tries it on a Mac (<a class="id-ref" href="../test-plan/ui-test-plan.html#TST-L">TST-L</a>)</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
-<p>Only documents move. Git keeps the old places.</p>
+<p>The documents that moved: Git keeps the old places. The look: nothing is stored, so taking the change back brings the old look.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -155,6 +237,21 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the summary asks a model</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a> to <a class="id-ref" href="#DSGN-F">DSGN-F</a>: one look, the left column, movement (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>); <a class="id-ref" href="#QUES-A">QUES-A</a> answered</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a> to <a class="id-ref" href="#DSGN-F">DSGN-F</a> as built (<a class="id-ref" href="../impl-plan/ui-impl-plan.html#IMPL-B">IMPL-B</a> to <a class="id-ref" href="../impl-plan/ui-impl-plan.html#IMPL-D">IMPL-D</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: the order on a card and the name of the tab (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

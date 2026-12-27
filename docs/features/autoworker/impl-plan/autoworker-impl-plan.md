@@ -17,7 +17,7 @@ A loop must stop on its time budget and its round cap. A missing or failing agen
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is done when the tasks below are done, their Verify lines pass, and every open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -49,3 +49,4 @@ Verify: `tests/python/test_cli.py` `test_unknown_phases_are_an_error`, `test_fai
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: IMPL-B has a checkable Verify line linked to QUES-A; QUES-J recorded as non-blocking; IMPL-C Verify names all five tests (ARD-E) |
 | 0.4 | 2026-12-26 | IMPL-B: its tests are written; QUES-A is answered |
+| 0.4.1 | 2026-12-27 | Acceptance Criteria: "every open question", because no question is named before it |

@@ -36,7 +36,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 | Uninstall | `ww setup --remove`, then `claude plugin uninstall walter-worker@walter-worker --prune -y` |
 
 Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it: its own as
-`/the-super-lab:<name>`, and the ones it imported from mattpocock/skills as `/mattpocock-skills:<name>`.
+`/the-super-lab:<name>`, and imported ones under the name of the
+repository they came from: `/mattpocock-skills:<name>`, `/blader-humanizer:humanizer` and
+`/op7418-humanizer-zh:humanizer-zh`.
 The owner's personal skills are a separate plugin:
 `claude plugin install the-super-lab-personal@walter-worker`.
 

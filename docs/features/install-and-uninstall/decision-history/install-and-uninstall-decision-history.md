@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AM | 2026-12-27 | Each repository the-super-lab imports skills from is a plugin of its own; they share the folder `import-skills/`, and each names its own skill folders. |
 | ARD-AL | 2026-12-27 | A health check passes only on what it names: Claude Code's own replies, the dashboard itself without a proxy, and hooks that Claude Code really runs. |
 | ARD-AK | 2026-12-27 | When the model itself does not answer, the retry run ends there, and the job is charged with a failed attempt once a day at most; the limit stays three. |
 | ARD-AJ | 2026-12-26 | Installing the plugin and preparing the terminal are two steps. The second is one command that the user runs, `coworker setup`; the plugin only says that it is needed. |
@@ -56,11 +57,18 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 ## Evidence Appendix
 
+### ARD-AM
+
+The owner asked on 2026-12-27 to import `blader/humanizer` and `op7418/Humanizer-zh`, and that an imported skill shows where it comes from (tracker `cicidi/agent-job-tracker#181`). With one plugin for the whole folder both would be called `mattpocock-skills:`, a wrong source. The names follow the-super-lab's skill-factory DSGN-BE.
+Tried the same day with the real `claude plugin` commands in a throwaway home: the three plugins hold four, one and one skill, and none is in two. Rejected: a folder for each source repository (the skills would move for nothing), and one common name such as `imported` (it names no source).
+
+**Depends on:** ARD-W
+
 ### ARD-AL
 
 Runs of `ww check` in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code's replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in `http_proxy` answered with its error page. The plugin was turned off, or `disableAllHooks` was set, so no hook ran. The PRD's first goal is that a check passes only when it looked.
 
-A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner has not confirmed it.
+A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner confirmed on 2026-12-27 that the check fails for a plugin turned off.
 
 **Depends on:** ARD-AG, ARD-AC
 
@@ -109,6 +117,8 @@ Tested the same day with the real `claude plugin` commands in a throwaway home: 
 Rooted at `import-skills/` it holds exactly the four imported skills. the-super-lab's skills call wayfinder and implement, so the plugin is a dependency of `walter-worker`, and `--prune` removes it too.
 Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name `the-super-lab-import`.
 Known risk: `mattpocock/skills` publishes a plugin of its own that is also named `mattpocock-skills` (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.
+
+Later change: [ARD-AM](#ard-am): the folder now holds skills of three repositories, so this plugin names its four skills instead of taking the whole folder.
 
 ### ARD-V
 
@@ -246,6 +256,8 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.1 | 2026-12-27 | ARD-AL confirmed by the owner |
+| 0.13.0 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |
 | 0.12 | 2026-12-27 | ARD-AL added: a check passes only on what it names |
 | 0.11 | 2026-12-27 | ARD-AK added: an outage counts once a day |
 | 0.10 | 2026-12-26 | ARD-AI and ARD-AJ added (tmux is required; `coworker setup`) |

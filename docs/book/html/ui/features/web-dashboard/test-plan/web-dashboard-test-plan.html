@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--test-plan">Web Dashboard — Test Plan</h2>
-<p>Each case names the requirement from the <a href="../prd/web-dashboard-prd.html">PRD</a> it covers and the test that implements it; <a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> were written at commit <code>a0f4ce0</code>. The server is tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CP">DSGN-CP</a>).</p>
+<p>Each case names the requirement from the <a href="../prd/web-dashboard-prd.html">PRD</a> it covers and the test that implements it; <a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-F">TST-F</a> were written at commit <code>a0f4ce0</code>, and <a class="id-ref" href="#TST-J">TST-J</a> on 2026-12-14. The server is tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CP">DSGN-CP</a>).</p>
 <p>This plan holds the cases of the site as a whole. The others are in its parts: <a href="web-dashboard-test-plan-live-sessions.html">live sessions</a>, <a href="web-dashboard-test-plan-live-cards.html">live cards</a>, <a href="web-dashboard-test-plan-live-answers.html">answers</a>, <a href="web-dashboard-test-plan-session-history.html">session history</a>, <a href="web-dashboard-test-plan-session-search.html">search</a> and <a href="web-dashboard-test-plan-usage-graphs.html">usage and graphs</a>. A case named under Traceability can be in another of these plans. TST-GB to TST-GZ are in the plan of <a href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html">terminal-dashboard</a>.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -296,11 +296,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a></td>
-<td><a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-ET">TST-ET</a> (and <a class="id-ref" href="#TST-CA">TST-CA</a> in the part live sessions)</td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a></td>
-<td><a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CV">TST-CV</a></td>
+<td><a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CV">TST-CV</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-ET">TST-ET</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a></td>
@@ -542,6 +538,11 @@
 <td>0.33.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.33.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a> has one row in the traceability; the introduction says when <a class="id-ref" href="#TST-J">TST-J</a> was written</td>
 </tr>
 </tbody></table></div>
       </div>

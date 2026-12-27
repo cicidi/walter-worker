@@ -41,7 +41,7 @@
 <li>No test reads the real <code>~/.coworker/walter-worker.json</code>. pytest points <code>COWORKER_CONFIG</code> at a file that does not exist unless a test says otherwise (<a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>); the tests of the file itself and the bats tests use a temporary home folder.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>Both tasks are done, and every case of the <a href="../test-plan/core-cli-test-plan-settings.html">test plan part</a> has passed. <a class="id-ref" href="../design/core-cli-design.html#QUES-Y">QUES-Y</a> in the design, about settings that are accepted and not yet read, does not block.</p>
+<p>Both tasks are done, and every case of the <a href="../test-plan/core-cli-test-plan-settings.html">test plan part</a> has passed. <a class="id-ref" href="../design/core-cli-design.html#QUES-Y">QUES-Y</a> in the design, about two settings that nothing read, is answered.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-M">IMPL-M</a> came first, because every reader of a setting needs what it defines. The tasks that read a setting are in the plans of the features they belong to, and each of them waited for <a class="id-ref" href="#IMPL-M">IMPL-M</a>: one in memory-platform, three in feature-system and one in install-and-uninstall.</p>
 <a id="impl-m-the-settings-module-and-the-config-commands"></a><h3 id="IMPL-M"><a id="impl-m"></a><a class="id-ref" href="#IMPL-M">IMPL-M</a> The settings module and the config commands</h3>
@@ -50,7 +50,7 @@
 <p><strong>依赖：</strong> 无 <strong>挡住：</strong> <a class="id-ref" href="#IMPL-N">IMPL-N</a> <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/core-cli-test-plan-settings.html#TST-W">TST-W</a>, <a class="id-ref" href="../test-plan/core-cli-test-plan-settings.html#TST-X">TST-X</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-settings.html#TST-Y">TST-Y</a> pass.</p>
 <a id="impl-n-the-readers-ask-the-settings-module"></a><h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> The readers ask the settings module</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>3d80853</code>；后续修正提交 <code>aa83cd1</code>）</p>
-<p>The parts of walter-worker that read a setting ask the settings module: the tracker, the database path, the dashboard&#x27;s name, password and website folder, the memory store and its telemetry switch, the file of skill switches (<code>~/.coworker/flags.json</code>), the standing-rules file (<code>~/.coworker/rules.yaml</code>, the user&#x27;s rules that are written into <code>CLAUDE.local.md</code>), the notes of a feature, and the notification hook. <code>ww memory feature-notes</code> asks <code>memory.feature_notes</code> before the older file named <code>off</code>, as the session-start hook does; until commit <code>aa83cd1</code> the file won. The tracker keeps its own order, in which a project&#x27;s places come before the machine&#x27;s (<a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>, and <a class="id-ref" href="../design/core-cli-design.html#DSGN-E">DSGN-E</a> of install-and-uninstall). Two settings are accepted and shown, and nothing reads them yet: <code>tracker.url</code> and <code>tracker.auth</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-Y">QUES-Y</a> in the design).</p>
+<p>The parts of walter-worker that read a setting ask the settings module: the tracker, the database path, the dashboard&#x27;s name, password and website folder, the memory store and its telemetry switch, the file of skill switches (<code>~/.coworker/flags.json</code>), the standing-rules file (<code>~/.coworker/rules.yaml</code>, the user&#x27;s rules that are written into <code>CLAUDE.local.md</code>), the notes of a feature, and the notification hook. <code>ww memory feature-notes</code> asks <code>memory.feature_notes</code> before the older file named <code>off</code>, as the session-start hook does; until commit <code>aa83cd1</code> the file won. The tracker keeps its own order, in which a project&#x27;s places come before the machine&#x27;s (<a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>, and <a class="id-ref" href="../design/core-cli-design.html#DSGN-E">DSGN-E</a> of install-and-uninstall). <code>tracker.url</code> and <code>tracker.auth</code>, which nothing read, are no longer settings since <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-S">IMPL-S</a> (<a class="id-ref" href="../design/core-cli-design.html#QUES-Y">QUES-Y</a> in the design).</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-M">IMPL-M</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/core-cli-test-plan-settings.html#TST-W">TST-W</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-settings.html#TST-Z">TST-Z</a> pass, and the tests that existed before still pass with no settings file.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -67,6 +67,11 @@
 <td>0.1.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.1.2</td>
+<td>2026-12-27</td>
+<td>Acceptance Criteria, <a class="id-ref" href="#IMPL-N">IMPL-N</a>: <code>tracker.url</code> and <code>tracker.auth</code> are no longer settings (<a class="id-ref" href="../design/core-cli-design.html#QUES-Y">QUES-Y</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

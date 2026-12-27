@@ -38,7 +38,7 @@
 <p>The checks read the files in <code>skills/</code> of the repository, not the copies on a machine. They prove what ships, and nothing about what is installed.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-l--the-skills-in-skills"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — The skills in <code>skills/</code></h4>
-<p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and ten skill folders, each with one file, <code>SKILL.md</code>.</p>
+<p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and eleven skill folders, each with one file, <code>SKILL.md</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Skill</th>
 <th>Version</th>
@@ -70,6 +70,12 @@
 <td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a> <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>, for the database</td>
 </tr>
 <tr>
+<td><code>lead-watch</code></td>
+<td>0.1.0</td>
+<td>Watch GitHub issues or a Slack channel as a lead, and handle what arrives</td>
+<td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a> <a class="id-ref" href="#DSGN-P">DSGN-P</a></td>
+</tr>
+<tr>
 <td><code>memory</code></td>
 <td>0.2.0</td>
 <td>Search stored memories and the knowledge graph</td>
@@ -77,7 +83,7 @@
 </tr>
 <tr>
 <td><code>pr-mode</code></td>
-<td>0.1.1</td>
+<td>0.2.0</td>
 <td>Switch whether Claude asks before it opens or merges a pull request</td>
 <td><a href="../../feature-system/design/feature-system-design-pr-mode.html">feature-system</a> DSGN-R</td>
 </tr>
@@ -101,7 +107,7 @@
 </tr>
 <tr>
 <td><code>worktree-lead</code></td>
-<td>0.3.0</td>
+<td>0.3.3</td>
 <td>Lead one feature, and the sessions that work on its plan</td>
 <td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a> <a class="id-ref" href="core-cli-design.html#DSGN-I">DSGN-I</a></td>
 </tr>
@@ -281,8 +287,8 @@
 <td>the weekly curator, 30 days after the proposal</td>
 </tr>
 </tbody></table></div>
-<p>An approval of a <code>rejected</code> record is refused (<a class="id-ref" href="core-cli-design.html#QUES-Q">QUES-Q</a>), and the curator looks only at <code>pending</code> ones. An approval writes <code>approved</code>, runs the check, and writes <code>rejected</code> over it when the check fails, so such a record has an <code>approved_at</code> and no <code>rejected_at</code>. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session&#x27;s page is refused when the name is taken.</p>
-<p>An approved skill gets a folder with two files (<a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>). <code>SKILL.md</code> is written once, and a later approval does not change it. Its frontmatter has a <code>name</code> and a <code>description</code> only; the schema does not apply to it (<a class="id-ref" href="core-cli-design.html#QUES-AD">QUES-AD</a>). <code>usage.json</code> is written again at every approval: <code>provenance</code> is <code>agent</code>, <code>total_calls</code> is the count of the proposal, <code>created_at</code> and <code>promoted_at</code> are the two times, <code>source_session</code> is copied, and <code>state</code> is <code>active</code>, so the Evolution page counts the skill at once.</p>
+<p>An approval of a <code>rejected</code> record is refused (<a class="id-ref" href="core-cli-design.html#QUES-Q">QUES-Q</a>), and the curator looks only at <code>pending</code> ones. An approval runs the check first. When it fails, the record becomes <code>rejected</code>, with the reasons, so such a record has no <code>approved_at</code> and no <code>rejected_at</code>. When it passes, the record becomes <code>approved</code> only after the skill is in its place. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session&#x27;s page is refused when the name is taken.</p>
+<p>An approved skill gets a folder with two files (<a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>). <code>SKILL.md</code> is written once, and a later approval does not change it. Its frontmatter has a <code>name</code> and a <code>description</code> only; the schema does not apply to it (<a class="id-ref" href="core-cli-design.html#QUES-AD">QUES-AD</a>). <code>usage.json</code> is written at each approval, except that of a skill that is approved already and still in its place, which changes nothing: <code>provenance</code> is <code>agent</code>, <code>total_calls</code> is the count of the proposal, <code>created_at</code> and <code>promoted_at</code> are the two times, <code>source_session</code> is copied, and <code>state</code> is <code>active</code>, so the Evolution page counts the skill at once.</p>
 <h3 id="open-questions">Open Questions</h3>
 <p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Z">QUES-Z</a> to <a class="id-ref" href="core-cli-design.html#QUES-AI">QUES-AI</a> there are about this part.</p>
 <h3 id="reversibility">Reversibility</h3>
@@ -327,6 +333,16 @@
 <td>0.6.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.6.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: the check runs before anything is recorded, and <code>approved</code> is written last, as in the code; approving an approved skill again changes nothing</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: the skill <code>lead-watch</code>; <code>pr-mode</code> 0.2.0</td>
 </tr>
 </tbody></table></div>
       </div>

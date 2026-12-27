@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Web Dashboard — Decision History, part 02 (live sessions)
 
-This document holds the owner's decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in [part 02](web-dashboard-decision-history-03-live-cards.md), and those about answering a session in [part 03](web-dashboard-decision-history-04-live-answers.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design-live-sessions.md#open-questions).
+This document holds the owner's decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in [part 03](web-dashboard-decision-history-03-live-cards.md), and those about answering a session in [part 04](web-dashboard-decision-history-04-live-answers.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design-live-sessions.md#open-questions).
 
 **Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
@@ -24,7 +24,7 @@ This document holds the owner's decisions since 2026-12-12 about the board of ru
 | ARD-CE | 2026-12-13 | Each session shows its feature, with a link to the feature's spec pages, and the progress of that feature's spec, read from the documents as they are now. The SDD skills keep the marks that make progress countable. |
 | ARD-CD | 2026-12-13 | Each session shows how full its context is and how long its `CLAUDE.md` and `CLAUDE.local.md` are. |
 | ARD-CC | 2026-12-13 | A session is idle (grey), working (blue), waiting (yellow), or ready (green). The board can be read by project or in four columns by state. |
-| ~~ARD-CB~~ | ~~2026-12-13~~ | ~~The page shows a question and its answers and offers no way to answer.~~ Superseded by ARD-DB in part 05. |
+| ~~ARD-CB~~ | ~~2026-12-13~~ | ~~The page shows a question and its answers and offers no way to answer.~~ Superseded by ARD-DB in part 04. |
 | ARD-CA | 2026-12-12 | A session open in a tmux window is on the board; one that has exited leaves it; one without activity for 48 hours counts as exited. |
 | ARD-J | 2026-12-12 | Each session shows a live state: working, waiting, or idle. |
 | ARD-G | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
@@ -116,3 +116,4 @@ Rejected: showing only what the database records, which lacks the tmux session n
 | 0.9 | 2026-12-26 | Moved from part 03 of the analytics-dashboard decision history (ARD-DO). ARD-G and ARD-J came from its entry; the decisions about the site, the summary and the usage pages went to their own documents |
 | 0.10 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.2 | 2026-12-27 | The part numbers of live cards (03), live answers (04) and ARD-DB (04) match their files |

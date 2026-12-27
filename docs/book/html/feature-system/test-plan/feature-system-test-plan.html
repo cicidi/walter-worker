@@ -196,18 +196,21 @@
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-R">PRD-R</a>, install-and-uninstall <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a></td>
 <td>Given the edit gate switched off for the machine; for one catalog project; kept on by a project on a machine that has it off; folders in the skip list, even with the gate said to be on; the file of a repository outside the catalog; a scope in the file and another in <code>coworker.yaml</code>; a file that cannot be read: an edit without a feature is let through exactly where the gate is off; the file outside the catalog is not consulted; the scope in the settings file wins; an unreadable file changes nothing</td>
 <td><a href="../../../../../tests/python/test_feature_gate.py"><code>tests/python/test_feature_gate.py</code></a>: <code>test_the_gate_can_be_switched_off_for_the_machine</code>, <code>test_a_catalog_project_can_switch_the_gate_off_for_itself</code>, <code>test_a_projects_own_file_can_also_keep_the_gate_when_the_machine_has_it_off</code>, <code>test_folders_named_in_the_skip_list_need_no_feature</code>, <code>test_the_skip_list_counts_when_the_gate_is_said_to_be_on</code>, <code>test_the_file_of_a_repo_outside_the_catalog_is_not_asked</code>, <code>test_the_scope_in_the_settings_file_wins_over_coworker_yaml</code>, <code>test_a_settings_file_that_cannot_be_read_changes_nothing</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-S">PRD-S</a></td>
 <td>Given a list in <code>skills.auto_apply</code>; no list and an empty one; a session outside the catalog; a catalog project with a list of its own; <code>memory.feature_notes</code> in the file: the skills are named to the model before the notes it is given; with no list nothing is said of skills; outside the catalog the user&#x27;s list is all the model is told; the project&#x27;s list is used in place of the user&#x27;s; the setting turns the notes off and on, in the hook and in <code>ww memory feature-notes</code> alike</td>
 <td><a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>: &quot;the skills the user keeps on are named to the model, before the picked notes&quot;, &quot;with no list, or an empty one, nothing is said of skills&quot;, &quot;outside the catalog the user&#x27;s own list is all the model is told&quot;, &quot;a catalog project&#x27;s own list comes before the user&#x27;s&quot;, &quot;the setting memory.feature_notes turns the picked notes off, and on over the file named off&quot;; <a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> <code>test_the_setting_is_asked_before_the_file_named_off</code></td>
+<td>pass 2026-12-25</td>
 </tr>
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-T">PRD-T</a></td>
 <td>Given a rules file that says a skill needs two others; the skill is called before, between and after them; a refused call; a skill the user typed; another session; a skill with no rule; rules as JSON and under <code>rules:</code>; no usable rules: the skill is refused until both have run, and a refused call does not count as a run; a typed skill counts; another session starts with nothing; a skill with no rule runs; when a needed skill is switched off, the refusal sends the session to the user; both file forms are read; without usable rules nothing is refused</td>
-<td><a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>: <code>test_a_skill_is_refused_until_what_it_needs_has_run</code>, <code>test_a_refused_call_does_not_count_as_a_run</code>, <code>test_a_skill_the_user_typed_counts</code>, <code>test_another_session_starts_with_nothing</code>, <code>test_a_skill_with_no_rule_runs</code>, <code>test_the_rules_may_be_json_or_sit_under_rules</code>, <code>test_without_usable_rules_nothing_is_refused</code></td>
+<td><a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>: <code>test_a_skill_is_refused_until_what_it_needs_has_run</code>, <code>test_a_refused_call_does_not_count_as_a_run</code>, <code>test_a_skill_the_user_typed_counts</code>, <code>test_another_session_starts_with_nothing</code>, <code>test_a_skill_with_no_rule_runs</code>, <code>test_a_needed_skill_that_is_switched_off_goes_to_the_user</code>, <code>test_the_rules_may_be_json_or_sit_under_rules</code>, <code>test_without_usable_rules_nothing_is_refused</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
@@ -287,8 +290,8 @@
 <td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
-<p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a> are in the part <a href="feature-system-test-plan-pr-mode.html">the PR mode</a>.</p>
-<p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>), an active-feature lookup on an old marker (<a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a>), and how the command line reports an invalid name (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
+<p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a>, <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-BF">TST-BF</a> and <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-BK">TST-BK</a> are in the part <a href="feature-system-test-plan-pr-mode.html">the PR mode</a>.</p>
+<p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), and the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_config.py</code> and <code>test_features_manager.py</code> first, because they check the record layer the commands build on. Then <code>test_local_claude_md.py</code>, then the feature classes in <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -608,6 +611,11 @@
 <td>1.20.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-Y">TST-Y</a>: a needed skill that is switched off</td>
+</tr>
+<tr>
+<td>1.20.3</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Y">TST-Y</a> have a result (<a class="id-ref" href="#TST-X">TST-X</a>: the run of 2026-12-25); <a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a> is covered by <a class="id-ref" href="#TST-A">TST-A</a>, and <a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a> by <code>test_own_marker.py</code>; <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-BF">TST-BF</a> and <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-BK">TST-BK</a> are named in the pointer to the PR mode</td>
 </tr>
 </tbody></table></div>
       </div>

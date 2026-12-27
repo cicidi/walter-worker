@@ -36,7 +36,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>A loop must stop on its time budget and its round cap. A missing or failing agent is never reported as success (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>). The Python code itself does not create commits, branches, or issues.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
+<p>The feature is done when the tasks below are done, their Verify lines pass, and every open question is fixed or explicitly accepted by the owner.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because the loop starts the agent through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> depends on nothing and can proceed in parallel.</p>
 <a id="impl-a--agent-start"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Agent start</h3>
@@ -73,6 +73,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-B">IMPL-B</a>: its tests are written; <a class="id-ref" href="../design/autoworker-design.html#QUES-A">QUES-A</a> is answered</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Acceptance Criteria: &quot;every open question&quot;, because no question is named before it</td>
 </tr>
 </tbody></table></div>
       </div>

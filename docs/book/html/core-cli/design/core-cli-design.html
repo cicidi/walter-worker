@@ -75,10 +75,10 @@
 </tbody></table></div>
 <p>No adapter writes the <code>claude</code> section: <code>effortLevel</code>, <code>skipDangerousModePermissionPrompt</code>, and <code>claude.extra</code> have no effect, although the global template ships the first two (<a class="id-ref" href="#QUES-P">QUES-P</a>).</p>
 <p>For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker&#x27;s record at <code>~/.coworker/mcp-managed.json</code> shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty <code>mcp</code> list too. Every adapter writes through one function, <code>_write_json_atomic</code>: a backup under the label <code>json-sync</code>, a temporary file, then a rename. Permissions are only ever added: <code>sync</code> never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the <code>ww state-update</code> Stop hook while keeping other hooks in the same group (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>).</p>
-<p><code>~/.claude.json</code> belongs to Claude Code, which rewrites it often. <code>sync</code> writes only its key <code>mcpServers</code> and keeps every other key. When the file holds no JSON object, <code>sync</code> leaves it and says so (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a>).</p>
+<p><code>~/.claude.json</code> belongs to Claude Code, which rewrites it often. <code>sync</code> writes only its key <code>mcpServers</code> and keeps every other key. When the file holds no JSON object, <code>sync</code> leaves it and says so (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a>). Servers the user has in Claude Code&#x27;s <code>settings.json</code>, where Claude Code does not read them, move to <code>~/.claude.json</code>, or to <code>.mcp.json</code> with <code>--project</code> (<a class="id-ref" href="#QUES-O">QUES-O</a>). A name that is there already keeps its entry, and the action list says so. While that file cannot be read, the servers stay in <code>settings.json</code>.</p>
 <p>A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill&#x27;s source. In a checkout, <code>sync</code> first refreshes the copies in <code>~/.coworker/skills/</code> of this repository&#x27;s own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label <code>skill-sync</code>; <code>ww restore skill-sync</code> puts the newest one back (<a class="id-ref" href="#QUES-AJ">QUES-AJ</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AJ">PRD-AJ</a>.</p>
-<p>Skills removed from the configuration are never deleted from the tool. A skill folder is copied with its subfolders, without <code>.git</code> and <code>__pycache__</code>. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed (<a class="id-ref" href="#QUES-J">QUES-J</a>). With <code>--project</code>, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: <code>~/.coworker/</code> for the global file, the project&#x27;s folder for the project&#x27;s, whichever way <code>sync</code> runs. So a skill that the project names is also found by a <code>sync</code> without <code>--project</code>, which installs it for every project, as it does the project&#x27;s MCP servers. These rules implement <a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>, except for <a class="id-ref" href="#QUES-J">QUES-J</a> and <a class="id-ref" href="#QUES-O">QUES-O</a>; no adapter makes a network call, which implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a>.</p>
+<p>A skill that <code>sync</code> installed is bound to where it came from (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a>). <code>sync</code> removes it when it is no longer configured, is switched off there, or no longer exists in its source folder. The record <code>~/.coworker/skills-managed.json</code> lists the files <code>sync</code> installed; only these are removed, after a backup with the label <code>skill-sync</code>, so a file the user added stays. Not removed: a skill <code>sync</code> did not install or installed before this record existed, one from a <code>personal-skills/</code> folder, one that is now a link, one whose whole source folder is away, and, in a global <code>sync</code>, one that a project named. A skill folder is copied with its subfolders, without <code>.git</code> and <code>__pycache__</code>. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed. With <code>--project</code>, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: <code>~/.coworker/</code> for the global file, the project&#x27;s folder for the project&#x27;s, whichever way <code>sync</code> runs. So a skill that the project names is also found by a <code>sync</code> without <code>--project</code>, which installs it for every project, as it does the project&#x27;s MCP servers. These rules implement <a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>; no adapter makes a network call, which implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a>.</p>
 <a id="dsgn-d--status"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — <code>status</code></h4>
 <p><code>status</code> prints a table of the global and project configuration files, with their paths and the number of MCP servers and skills in each. When a feature is active in the project (see the <a href="../../feature-system/design/feature-system-design.html">feature system</a>), it also prints the feature&#x27;s details, the files under <code>docs/features/&lt;name&gt;/</code>, the number of commits mentioning the feature since it was created, session and summary counts from the analytics database (sessions of the repo and all its worktrees), recent topics, and the remaining work. Because the project-file search reaches the home folder (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), the project row says &quot;found&quot; in every folder under the home folder. It writes no file; the one side effect is that reading an active feature may create the empty folder <code>~/.coworker/features/</code>. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-F">PRD-F</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AE">PRD-AE</a>.</p>
@@ -159,7 +159,7 @@
 <tr>
 <td>Whether <code>sync</code> should delete skills removed from the configuration</td>
 <td>人决定</td>
-<td><a class="id-ref" href="#QUES-J">QUES-J</a></td>
+<td><a class="id-ref" href="#QUES-J">QUES-J</a>, <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a></td>
 </tr>
 <tr>
 <td>Whether an adapter for Cursor is wanted</td>
@@ -188,15 +188,11 @@
 </tr>
 <tr>
 <td>Upgrade loses user lines</td>
-<td>Conflicts are shown and kept unless <code>--force</code>. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-H">ARD-H</a>). Protected spans are checked after the merge (<a class="id-ref" href="#DSGN-G">DSGN-G</a>)</td>
+<td><code>upgrade</code> only rewrites old markers, with a backup, and no longer merges the rules template. The user copies from the template by hand (<a class="id-ref" href="#DSGN-G">DSGN-G</a>)</td>
 </tr>
 <tr>
 <td>An overwrite cannot be undone</td>
-<td>Backups before overwriting, and <code>restore</code> (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); gaps in <a class="id-ref" href="#QUES-E">QUES-E</a>, <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-T">QUES-T</a></td>
-</tr>
-<tr>
-<td>An overwrite cannot be undone</td>
-<td>Backups before overwriting, and <code>restore</code> (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); gaps in <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-S">QUES-S</a>, <a class="id-ref" href="#QUES-T">QUES-T</a></td>
+<td>Backups before overwriting, and <code>restore</code> (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); gaps in <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-T">QUES-T</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -273,7 +269,7 @@
 <tr>
 <td><strong id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></strong></td>
 <td><code>sync</code> never removes a skill dropped from the configuration. A skill folder with a subfolder makes the Claude Code adapter fail with &quot;Is a directory&quot;, so later files and later skills are not installed. Fix both?</td>
-<td>Found in the code at <code>a0f4ce0</code>; the failure was reproduced by the 2026-11-24 review (I2). The failure is fixed (2026-12-27); the removal is still open.</td>
+<td>Found in the code at <code>a0f4ce0</code>; the failure was reproduced by the 2026-11-24 review (I2). The failure is fixed (2026-12-27); <strong>Answer (2026-12-27, the owner):</strong> a skill walter-worker or the-super-lab brought is bound to it and goes when it goes, except the personal ones; built (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -308,9 +304,9 @@
 <tr>
 <td><strong id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></strong></td>
 <td><code>sync</code> deletes a <code>mcpServers</code> block from Claude Code&#x27;s <code>settings.json</code> and does not move its servers to <code>~/.claude.json</code>. Migrate them, or keep the block?</td>
-<td>Reproduced by the 2026-11-24 review (I3). A <code>json-sync</code> backup is taken, but the action list does not mention the removal.</td>
+<td>Reproduced by the 2026-11-24 review (I3). A <code>json-sync</code> backup is taken, but the action list does not mention the removal. <strong>Answer (2026-12-27, the owner):</strong> move them; built (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td><strong id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></strong></td>
@@ -461,7 +457,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
-<p>Files backed up before a change can be restored with <code>ww restore &lt;label&gt;</code>: <code>init</code> for <code>init</code>, <code>json-sync</code> for the settings <code>sync</code> writes, <code>initiative-markers</code> for the files <code>upgrade</code> rewrites. Writes without a backup (<a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-T">QUES-T</a>, and the <code>.gitignore</code> lines <code>init</code> appends) are not reversible by the tool. Removing a server from <code>coworker.yaml</code> and syncing again prunes that server, unless the user has edited it. Permissions that <code>sync</code> adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A <code>mcpServers</code> block that <code>sync</code> deletes from <code>settings.json</code> comes back only from a <code>json-sync</code> backup (<a class="id-ref" href="#QUES-O">QUES-O</a>).</p>
+<p>Files backed up before a change can be restored with <code>ww restore &lt;label&gt;</code>: <code>init</code> for <code>init</code>, <code>json-sync</code> for the settings <code>sync</code> writes, <code>initiative-markers</code> for the files <code>upgrade</code> rewrites. Writes without a backup (<a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-T">QUES-T</a>, and the <code>.gitignore</code> lines <code>init</code> appends) are not reversible by the tool. Removing a server from <code>coworker.yaml</code> and syncing again prunes that server, unless the user has edited it. Permissions that <code>sync</code> adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A skill <code>sync</code> removed comes back with <code>ww restore skill-sync</code>.</p>
 <h3 id="terms">Terms</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Term</th>
@@ -639,6 +635,16 @@
 <td>0.29.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.29.2</td>
+<td>2026-12-27</td>
+<td>Risks: one row for an overwrite in place of two; the gaps left are <a class="id-ref" href="#QUES-K">QUES-K</a> and <a class="id-ref" href="#QUES-T">QUES-T</a>. The risk of <code>upgrade</code> follows <a class="id-ref" href="#DSGN-G">DSGN-G</a>: it no longer merges</td>
+</tr>
+<tr>
+<td>0.30.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>sync</code> removes skills it installed that are dropped (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a>), and moves servers out of <code>settings.json</code>; <a class="id-ref" href="#QUES-J">QUES-J</a> and <a class="id-ref" href="#QUES-O">QUES-O</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -13,11 +13,11 @@ This plan was written after the code shipped. Each task records a unit of work t
 
 ## Global Constraints
 
-No configuration command makes a network call. A command that overwrites a user-visible file takes a backup first (ARD-C). Settings files are merged, never replaced, and entries the user wrote are never removed (ARD-B). The code at `a0f4ce0` does not yet meet these constraints everywhere; the exceptions are open questions in the [design](../design/core-cli-design.md#open-questions), among them QUES-E, QUES-K, QUES-O, QUES-S, and QUES-T.
+No configuration command makes a network call. A command that overwrites a user-visible file takes a backup first (ARD-C). Settings files are merged, never replaced, and entries the user wrote are never removed (ARD-B). The code at `a0f4ce0` does not yet meet these constraints everywhere; the exceptions are open questions in the [design](../design/core-cli-design.md#open-questions), among them QUES-K and QUES-T.
 
 ## Acceptance Criteria
 
-The feature is not done while any blocking open question is open: QUES-O, QUES-S, QUES-T, or QUES-X. Beyond that, it is done when the tasks below are done, the pytest suites in their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while any blocking open question is open: QUES-T or QUES-X. Beyond that, it is done when the tasks below are done, the pytest suites in their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -109,13 +109,13 @@ Verify: claude-status-bar TST-A passes.
 
 IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-settings.md).
 
-IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skills.md).
+IMPL-O to IMPL-Q, IMPL-S and IMPL-T are in [part 03, the shipped skills](core-cli-impl-plan-03-skills.md).
 
 ## IMPL-R — One wrong entry, and names of skills
 
 Read each project of the catalog by itself and keep a wrong entry in the file (PRD-AA). Check the name of a skill (PRD-AG).
 
-Depends on: nothing. Blocks: nothing.
+Depends on: nothing. Blocks: IMPL-S.
 
 Files: `src/coworker/config.py`, `models.py`, the skill commands
 
@@ -140,3 +140,5 @@ Status: done 2026-12-26 (PR #190)
 | 0.12 | 2026-12-26 | IMPL-R added |
 | 0.13 | 2026-12-26 | IMPL-R is done |
 | 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.13.2 | 2026-12-27 | QUES-E and QUES-S are answered and no longer listed as open; IMPL-R blocks IMPL-S; the pointer to part 03 names IMPL-S and IMPL-T |
+| 0.13.3 | 2026-12-27 | QUES-O is answered and no longer blocks |
