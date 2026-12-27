@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="walter-worker-swarm--decision-history">walter-worker Swarm — Decision History</h2>
 <p>Decisions about the lead of a feature and its team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. &quot;The owner&quot; is the person who owns this repository; the dates are the days the owner said it in the working session.</p>
-<p>On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature&#x27;s map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner&#x27;s tickets and progress notes are kept. Midway the owner said: &quot;answer yourself what you are sure of, do not ask me&quot;. A decision that says <strong>answered for the owner</strong> was made that way by the interviewing session. The owner was shown those of <a class="id-ref" href="#ARD-M">ARD-M</a> to <a class="id-ref" href="#ARD-Z">ARD-Z</a> on that day, accepted those of <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AC">ARD-AC</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a> on 2026-12-26, and may overturn any (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>). The owner speaks Chinese; words given in quotation marks are translations.</p>
+<p>On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature&#x27;s map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner&#x27;s tickets and progress notes are kept. Midway the owner said: &quot;answer yourself what you are sure of, do not ask me&quot;. A decision that says <strong>answered for the owner</strong> was made that way by the interviewing session. The owner was shown those of <a class="id-ref" href="#ARD-M">ARD-M</a> to <a class="id-ref" href="#ARD-Z">ARD-Z</a> on that day, accepted those of <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AC">ARD-AC</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a> on 2026-12-26 and those of <a class="id-ref" href="#ARD-AF">ARD-AF</a> and <a class="id-ref" href="#ARD-AG">ARD-AG</a> on 2026-12-27, and may overturn any (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>). The owner speaks Chinese; words given in quotation marks are translations.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -217,6 +217,7 @@
 <li>A hook of Claude Code does it. <strong>Rejected:</strong> a rule in the skill for the lead to follow (a lead can forget it, and it costs tokens); a tmux hook on every split (it is set for the whole tmux server and would act on the owner&#x27;s own splits).</li>
 <li>The hint for a wider pane of the lead, which the start command printed, is taken out: the lead has the whole window.</li>
 </ol>
+<p><strong>后来的修改。</strong> The owner accepted these four details on 2026-12-27. The owner also decided that the teammates&#x27; panes share the window evenly, near the shape of the screen, and never all flat or all narrow (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>). For this a tmux hook is set on the team&#x27;s window alone; the one rejected in point 3 would have acted on the whole server.</p>
 <a id="ard-af--one-lead-per-feature"></a><h4 id="ARD-AF"><a id="ard-af"></a><a class="id-ref" href="#ARD-AF">ARD-AF</a> — One lead per feature</h4>
 <p><strong>Status.</strong> The owner, 2026-12-26. The five details below are answered for the owner and marked so.</p>
 <p><strong>Reason.</strong> The owner: &quot;before, one lead managed the whole project; now I think one lead can manage one feature, because a feature often needs several Claude sessions, each doing different work&quot;, and &quot;it only looks at the local MD and the tracker of its current feature; it does not manage the several features of a project&quot;. The lower layer, the worktree lead with its team, already worked that way: a checkout holds one feature (<a class="id-ref" href="#ARD-G">ARD-G</a>, <a class="id-ref" href="#ARD-AA">ARD-AA</a>). So the upper layer, the tech lead of a project, is taken out, and the lead now does for its feature what the tech lead could do for a project. This replaces <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-N">ARD-N</a>. Of <a class="id-ref" href="#ARD-H">ARD-H</a> nothing is left but the messages between sessions. <a class="id-ref" href="#ARD-O">ARD-O</a> holds for a lead of a feature as it did for a tech lead.</p>
@@ -230,7 +231,7 @@
 </ol>
 <p>The owner said on the same day to do all of it in one go, the spec, the code and the merge, so the documents were changed in edits larger than the usual limit.</p>
 <p><strong>Rejected:</strong> keeping the tech lead beside the leads of the features (the owner does not want a session that manages several features).</p>
-<p><strong>后来的修改。</strong> The program is called <code>ww</code> since 2026-12-26 (walter-worker <a class="id-ref" href="#ARD-P">ARD-P</a>): the commands are now <code>ww lead start</code> and <code>ww lead brief</code>.</p>
+<p><strong>后来的修改。</strong> The program is called <code>ww</code> since 2026-12-26 (walter-worker <a class="id-ref" href="#ARD-P">ARD-P</a>): the commands are now <code>ww lead start</code> and <code>ww lead brief</code>. The owner accepted the five details on 2026-12-27.</p>
 <h4 id="ARD-AE"><a id="ard-ae"></a><a class="id-ref" href="#ARD-AE">ARD-AE</a></h4>
 <p><strong>Place in the repository.</strong> This replaces <a class="id-ref" href="#ARD-U">ARD-U</a> on one point, the place; there is still one set of documents. <strong>Reason.</strong> Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker&#x27;s specifications that names this feature and moves all of them (walter-worker <a href="../../walter-worker/decision-history/walter-worker-decision-history.html#ard-c">ARD-C</a>), so that reason is gone. The feature&#x27;s name, its tracker label and its checkout stay the same. <strong>Rejected:</strong> leaving this one feature at the top level, where the parent PRD did not list it.</p>
 <p><strong>后来的修改。</strong> On 2026-12-26 the owner moved all areas of walter-worker back to the top level, this one too (<a href="../../walter-worker/decision-history/walter-worker-decision-history.html#ard-m">ARD-M</a>). One set of documents stays.</p>
@@ -426,6 +427,11 @@
 <td>0.10.2</td>
 <td>2026-12-27</td>
 <td>The introduction says which answered decisions the owner was shown and which the owner accepted. <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a> and <a class="id-ref" href="#ARD-AF">ARD-AF</a>: a line on the command&#x27;s name <code>ww</code>. <a class="id-ref" href="#ARD-AC">ARD-AC</a>: a line on the changed reader</td>
+</tr>
+<tr>
+<td>0.11.0</td>
+<td>2026-12-27</td>
+<td>The owner accepted the details of <a class="id-ref" href="#ARD-AF">ARD-AF</a> and <a class="id-ref" href="#ARD-AG">ARD-AG</a>, and decided on an even layout of the panes</td>
 </tr>
 </tbody></table></div>
       </div>
