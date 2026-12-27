@@ -11,6 +11,8 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import places
+
 logger = logging.getLogger(__name__)
 
 AUDIT_LOG_FORMAT = "{ts} sync {trigger} {session_id} tool={tool} lessons={lessons} ms={ms} {status}\n"
@@ -56,11 +58,11 @@ def write_audit_record(
     )
     if reason:
         record = record[:-1] + " reason=" + json.dumps(reason[:500], ensure_ascii=False) + "\n"
-    # capture passes "~/.coworker/memory/"; Path() does not expand the tilde,
+    # capture passed a path that began with ~; Path() does not expand the tilde,
     # so the record landed in a literal `~` directory under the cwd and was
     # committed with the repo.
     p = Path(path).expanduser()
-    p.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(p.parent)
     with open(p, "a") as f:
         f.write(record)
 

@@ -66,7 +66,7 @@ def register_memory_commands(main_group: click.Group) -> None:
     def memory_init(graphify_dir, force):
         """Initialize the memory graph from Graphify output.
 
-        Creates ~/.coworker/memory/graph.json seeded with code/document
+        Creates ~/.ww/memory/graph.json seeded with code/document
         structure from Graphify.
 
         It will not touch a graph that already holds nodes. This builds a fresh
@@ -315,7 +315,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         Exits 0 without a word when no model may be asked, so a machine that is
         not set up is quiet rather than reporting the same thing after every
         session. A genuine failure exits non-zero, says why, and leaves its
-        kind in ~/.coworker/memory/audit.log.
+        kind in ~/.ww/memory/audit.log.
         """
         import json as _json
         import sys
@@ -502,7 +502,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         """Show the stored notes that are given to sessions on FEATURE.
 
         Without --write it prints the block and writes nothing. With --write it
-        saves the block to ~/.coworker/memory/feature-notes/FEATURE.md;
+        saves the block to ~/.ww/memory/feature-notes/FEATURE.md;
         `ww feature activate` and `start` do that in the background.
         An empty file named `off` in that folder turns the notes off.
         A search that finds nothing leaves the saved file as it is, because a

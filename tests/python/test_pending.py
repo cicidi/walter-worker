@@ -17,14 +17,14 @@ def _isolate_circuit_breaker(tmp_path, monkeypatch):
     """Keep stage_skill's circuit-breaker state out of the real HOME.
 
     stage_skill consults memory.safety, whose state file lives under
-    ~/.coworker/safety/. Without this, staged test skills are recorded there -
+    ~/.ww/safety/. Without this, staged test skills are recorded there -
     and after three of them the breaker trips and every later test fails.
     """
     monkeypatch.setattr(
         safety, "_circuit_state_path", lambda: tmp_path / "circuit_state.json"
     )
     # approve() promotes into the active skills dir; without this the tests
-    # write real skills into ~/.coworker/skills/.
+    # write real skills into ~/.ww/skills/.
     monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "skills"))
     # approve() also writes the skill into the two IDE command dirs.
     monkeypatch.setattr(

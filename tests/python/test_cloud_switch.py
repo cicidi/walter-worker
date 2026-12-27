@@ -24,7 +24,7 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import config, handoff, llm_queue
+from coworker import config, handoff, llm_queue, places
 from coworker import tracker as tracker_mod
 from coworker.analytics import outcome
 from coworker.analytics.db import get_db
@@ -61,15 +61,15 @@ class Machine(SimpleNamespace):
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    (home / ".coworker").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setattr(config, "GLOBAL_DIR", home / ".coworker")
-    monkeypatch.setattr(config, "GLOBAL_CONFIG", home / ".coworker" / "coworker.yaml")
+    places.make_folder()
+    monkeypatch.setattr(config, "GLOBAL_DIR", home / ".ww")
+    monkeypatch.setattr(config, "GLOBAL_CONFIG", home / ".ww" / "coworker.yaml")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
     monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
     for name, value in ROUTING.items():
         monkeypatch.setenv(name, value)
-    monkeypatch.delenv("COWORKER_QDRANT_URL", raising=False)
+    monkeypatch.delenv("WW_QDRANT_URL", raising=False)
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
 
     # The fake `claude`: records whether a routing variable reached it, then answers.
@@ -129,7 +129,7 @@ exit $(cat "{m.claude_rc}")
 @pytest.fixture
 def session(machine, tmp_path, monkeypatch):
     """Session s1 in analytics.db, with its transcript."""
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
     conn = get_db()
     conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('s1', 'claude-code', '2026-12-01')")
     conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', ?, ?, ?, '2026-12-01')",
@@ -166,7 +166,7 @@ def tracker(machine, session, monkeypatch):
     monkeypatch.setattr(tracker_mod, "_gh", lambda *args, timeout=20, cwd=None: gh(*args, timeout=timeout))
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
     monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
-    folder = machine.home / ".coworker/analytics/sessions/s1"
+    folder = machine.home / ".ww/analytics/sessions/s1"
     folder.mkdir(parents=True)
     (folder / "edits.jsonl").write_text(json.dumps({
         "ts": 1_780_000_000, "checkout": str(root), "repo": str(root), "feature": "pay", "branch": "feat/pay",
@@ -376,4 +376,5 @@ def test_tst_h_autoworker_and_validate_call_claude_without_routing(machine, monk
     getattr(module, func)("do the task", work_dir=str(machine.home))
     assert seen["cmd"][:2] == ["claude", "-p"]
     assert not set(ROUTING) & set(seen["env"])
-    assert seen["env"]["COWORKER_FEATURE_GATE"] == "off" and seen["env"]["HOME"] == str(machine.home)
+    assert all(seen["env"][name] == "off" for name in places.both_names({"WW_FEATURE_GATE": ""})), "its hooks can be older"
+    assert seen["env"]["HOME"] == str(machine.home)

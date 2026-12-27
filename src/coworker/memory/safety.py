@@ -23,6 +23,8 @@ import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .. import places
+
 logger = logging.getLogger(__name__)
 
 CIRCUIT_BREAKER_LIMIT = 3  # max skill creations per 24h (see module docstring on patches)
@@ -30,7 +32,7 @@ CIRCUIT_BREAKER_WINDOW_HOURS = 24
 
 
 def _circuit_state_path() -> Path:
-    return Path.home() / ".coworker" / "safety" / "circuit_state.json"
+    return places.folder() / "safety" / "circuit_state.json"
 
 
 def check_circuit_breaker() -> dict:
@@ -90,7 +92,7 @@ def record_auto_evolution(action: str, skill_name: str = "", detail: str = "") -
         return False
 
     path = _circuit_state_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if path.exists():
@@ -118,6 +120,6 @@ def reset_circuit_breaker() -> None:
     path = _circuit_state_path()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data = {"count": 0, "last_reset": now, "history": []}
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     path.write_text(json.dumps(data, indent=2))
     logger.info("Circuit breaker reset")

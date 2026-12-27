@@ -1,4 +1,4 @@
-"""The fastembed model is kept under ~/.coworker/models/, never in /tmp (DSGN-D).
+"""The fastembed model is kept under ~/.ww/models/, never in /tmp (DSGN-D).
 
 fastembed's default cache is /tmp/fastembed_cache, which a reboot clears, so
 the embedding model was downloaded again after every restart.
@@ -38,7 +38,7 @@ def seen_cache(monkeypatch, tmp_path, temp_coworker_dir, no_cache_env):
             return cls()
 
     monkeypatch.setitem(sys.modules, "mem0", types.SimpleNamespace(Memory=Memory))
-    monkeypatch.delenv("COWORKER_QDRANT_URL", raising=False)
+    monkeypatch.delenv("WW_QDRANT_URL", raising=False)
     return seen
 
 

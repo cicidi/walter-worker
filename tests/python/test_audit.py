@@ -38,7 +38,7 @@ class TestWriteAuditRecord:
         assert "error" in content
 
     def test_a_tilde_path_is_expanded(self, tmp_path, monkeypatch):
-        """capture passes "~/.coworker/memory/", and Path() keeps the tilde.
+        """capture passes "~/.ww/memory/", and Path() keeps the tilde.
 
         Every record then went to a literal `~` directory under the session's
         cwd instead of the user's home, which is how that path ended up
@@ -46,9 +46,9 @@ class TestWriteAuditRecord:
         """
         monkeypatch.setenv("HOME", str(tmp_path))
         write_audit_record(
-            "~/.coworker/memory/audit.log", "stop", "sess_tilde", "session-end", 0, 1, "ok"
+            "~/.ww/memory/audit.log", "stop", "sess_tilde", "session-end", 0, 1, "ok"
         )
-        written = tmp_path / ".coworker" / "memory" / "audit.log"
+        written = tmp_path / ".ww" / "memory" / "audit.log"
         assert written.exists()
         assert "sess_tilde" in written.read_text()
 

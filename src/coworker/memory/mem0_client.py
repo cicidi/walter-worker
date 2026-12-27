@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import settings
+from .. import places, settings
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ os.environ.setdefault("MEM0_TELEMETRY", "true" if settings.get("memory.telemetry
 
 
 def models_dir() -> Path:
-    """Where the fastembed embedding model is kept: ~/.coworker/models/.
+    """Where the fastembed embedding model is kept: ~/.ww/models/.
 
     fastembed's own default is /tmp/fastembed_cache, which a reboot clears, so
     the model was downloaded again after every restart. mem0 gives no way to
@@ -38,7 +38,9 @@ def models_dir() -> Path:
 
 
 def _set_model_cache() -> None:
-    os.environ.setdefault("FASTEMBED_CACHE_PATH", str(models_dir()))
+    if "FASTEMBED_CACHE_PATH" not in os.environ:
+        places.make_folder()  # fastembed makes the rest of the path
+        os.environ["FASTEMBED_CACHE_PATH"] = str(models_dir())
 
 
 class ConfigError(Exception):
@@ -105,8 +107,8 @@ class Mem0Client:
             embedder_provider: mem0 provider key for embeddings (fastembed = local ONNX).
             embedder_model: Model ID for fastembed (BGE-small, 384-dim).
             vector_store_path: Filesystem path for the embedded Qdrant store.
-                When omitted, COWORKER_QDRANT_URL (if set) selects a Qdrant
-                server instead; otherwise ~/.coworker/memory/vector is used.
+                When omitted, WW_QDRANT_URL (if set) selects a Qdrant
+                server instead; otherwise ~/.ww/memory/vector is used.
                 Embedded Qdrant locks its folder to one process, so set the
                 URL when the dashboard, hooks and MCP servers run together.
 
@@ -141,8 +143,8 @@ class Mem0Client:
         if url:
             vector_store["url"] = url
         else:
-            path = Path(vector_store_path or "~/.coworker/memory/vector").expanduser()
-            path.mkdir(parents=True, exist_ok=True)
+            path = Path(vector_store_path or places.folder() / "memory" / "vector").expanduser()
+            places.mkdir(path)
             vector_store.update(path=str(path), on_disk=True)
 
         config = {

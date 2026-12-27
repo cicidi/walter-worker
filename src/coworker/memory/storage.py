@@ -12,10 +12,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from .. import places
 from .graph import Graph, Node, Edge
 
 # Default storage paths
-MEMORY_DIR = Path.home() / ".coworker" / "memory"
+MEMORY_DIR = places.folder() / "memory"
 GRAPH_PATH = MEMORY_DIR / "graph.json"
 PENDING_DIR = MEMORY_DIR / "pending"
 ARCHIVE_DIR = MEMORY_DIR / "archive"
@@ -24,15 +25,15 @@ ARCHIVE_PATH = ARCHIVE_DIR / "graph_archive.json"
 
 def ensure_dirs() -> None:
     """Create memory directories if they don't exist."""
-    MEMORY_DIR.mkdir(parents=True, exist_ok=True)
-    PENDING_DIR.mkdir(parents=True, exist_ok=True)
-    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+    places.mkdir(MEMORY_DIR)
+    places.mkdir(PENDING_DIR)
+    places.mkdir(ARCHIVE_DIR)
 
 
 @contextmanager
 def graph_lock() -> Iterator[None]:
     """Held from reading the graph to saving it: sessions that end together otherwise drop each other's facts."""
-    GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(GRAPH_PATH.parent)
     with open(GRAPH_PATH.parent / ".graph.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield

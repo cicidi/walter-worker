@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import config, llm_queue
+from coworker import config, llm_queue, places
 from coworker.cli import main
 from coworker.memory import capture, search_model
 from coworker.memory.mem0_client import Mem0Client, SearchModelMissing
@@ -26,9 +26,9 @@ READY = search_model.ready  # conftest replaces it
 def home(tmp_path, monkeypatch):
     """A new machine: the memory extra is installed, and the model is not there. Nothing can be downloaded."""
     home = tmp_path / "home"
-    (home / ".coworker").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setattr(config, "GLOBAL_DIR", home / ".coworker")
+    places.make_folder()
+    monkeypatch.setattr(config, "GLOBAL_DIR", home / ".ww")
     monkeypatch.delenv("FASTEMBED_CACHE_PATH", raising=False)
     monkeypatch.setattr(search_model, "ready", READY)
     monkeypatch.setattr(search_model, "installed", lambda: "0.10.0")
@@ -39,7 +39,7 @@ def home(tmp_path, monkeypatch):
 
 
 def _arrives(home: Path) -> None:
-    folder = home / ".coworker" / "models" / "models--qdrant--bge-small-en-v1.5-onnx-q" / "snapshots" / "abc"
+    folder = home / ".ww" / "models" / "models--qdrant--bge-small-en-v1.5-onnx-q" / "snapshots" / "abc"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "model_optimized.onnx").write_bytes(b"weights")
     (folder / "tokenizer.json").write_text("{}")
@@ -55,20 +55,20 @@ def test_the_stop_hooks_curator_stays_due_until_the_model_is_there(home, monkeyp
         return CliRunner().invoke(main, ["memory", "curate", "--if-due"])
 
     assert curate().exit_code == 0
-    assert not (home / ".coworker/memory/.curator_last_run").exists()
+    assert not (home / ".ww/memory/.curator_last_run").exists()
 
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: object()))
     monkeypatch.setattr("coworker.memory.curator.run_curator", lambda *a, **k: dict(
         stale_marked=0, archived=0, exported_entries=0))
     assert curate().exit_code == 0
-    assert (home / ".coworker/memory/.curator_last_run").exists()
+    assert (home / ".ww/memory/.curator_last_run").exists()
 
 
 def test_capture_waits_in_the_queue_and_is_not_dropped(home, monkeypatch, tmp_path):
     payload = {"session_id": "s1", "transcript_path": str(tmp_path / "t.jsonl"), "cwd": "/p/shop"}
     done = CliRunner().invoke(main, ["memory", "capture"], input=json.dumps(payload))
     assert done.exit_code == 0 and "Queued" in done.output
-    job = home / ".coworker/llm-queue/capture-s1.json"
+    job = home / ".ww/llm-queue/capture-s1.json"
     for _ in range(llm_queue.MAX_ATTEMPTS + 1):
         assert llm_queue.retry() == []
     assert json.loads(job.read_text())["payload"] == payload and json.loads(job.read_text())["attempts"] == 0
@@ -96,7 +96,7 @@ def test_a_fetched_model_is_not_fetched_again(home, monkeypatch):
 
 def test_without_the_memory_extra_nothing_is_fetched(home, monkeypatch):
     monkeypatch.setattr(search_model, "installed", lambda: None)
-    assert search_model.fetch() == "" and not (home / ".coworker/models").exists()
+    assert search_model.fetch() == "" and not (home / ".ww/models").exists()
     with pytest.raises(ImportError):  # as before: the caller says that mem0 is not installed
         Mem0Client.from_config()
 
@@ -134,7 +134,7 @@ def test_a_failed_download_is_tried_again_at_the_next_start(home, monkeypatch):
 
 def test_a_half_download_is_no_model(home, monkeypatch):
     """fastembed takes a folder that is there for the whole model, and then cannot load it."""
-    half = home / ".coworker/models/models--qdrant--bge-small-en-v1.5-onnx-q/snapshots/abc/tokenizer.json"
+    half = home / ".ww/models/models--qdrant--bge-small-en-v1.5-onnx-q/snapshots/abc/tokenizer.json"
     half.parent.mkdir(parents=True)
     half.write_text("{}")
     assert not search_model.ready()
@@ -149,10 +149,11 @@ def test_a_half_download_is_no_model(home, monkeypatch):
     assert not search_model.ready()
 
 
-def test_a_session_start_returns_while_the_model_is_fetched(tmp_path):
+def test_a_session_start_returns_while_the_model_is_fetched(tmp_path, monkeypatch):
     """The real hook, with a stand-in for coworker whose download takes three seconds."""
-    home, bin_dir, log = tmp_path / "home", tmp_path / "home/.coworker/bin", tmp_path / "log"
-    bin_dir.mkdir(parents=True)
+    home, bin_dir, log = tmp_path / "home", tmp_path / "home/.ww/bin", tmp_path / "log"
+    monkeypatch.setenv("HOME", str(home))
+    places.mkdir(bin_dir)
     (bin_dir / "coworker").write_text(f"""#!/bin/sh
 [ "$*" = "memory fetch-model" ] || exit 0
 echo "started $(ps -o sid= -p $$)" >> "{log}"

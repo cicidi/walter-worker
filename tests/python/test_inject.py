@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from coworker import places
 from coworker.memory.inject import (
     build_snapshot,
     inject_into_local_md,
@@ -232,7 +233,7 @@ class TestNotesFile:
         from coworker.memory.inject import write_feature_notes
         path = write_feature_notes("sdd", "old")
         write_feature_notes("sdd", "new block")
-        assert path == self.home / ".coworker/memory/feature-notes/sdd.md"
+        assert path == self.home / ".ww/memory/feature-notes/sdd.md"
         assert path.read_text(encoding="utf-8") == "new block\n"
         assert [p.name for p in path.parent.iterdir()] == ["sdd.md"]
 
@@ -251,7 +252,7 @@ class TestNotesFile:
         (argv,), kwargs = calls[0]
         assert argv == inject.refresh_argv("sdd") and argv[-4:] == ["memory", "feature-notes", "sdd", "--write"]
         assert kwargs["start_new_session"] is True
-        log = self.home / ".coworker/logs/feature-notes.log"
+        log = self.home / ".ww/logs/feature-notes.log"
         assert kwargs["stdout"].name == str(log)
         # The log says when and for which feature, so an error under it can be placed.
         assert re.fullmatch(r"\[\d{4}-\d\d-\d\d \d\d:\d\d\] sdd: looking up notes\n", log.read_text(encoding="utf-8"))
@@ -275,8 +276,8 @@ class TestNotesFile:
         calls = []
         monkeypatch.setattr(inject.subprocess, "Popen", lambda *a, **k: calls.append(a))
         assert inject.refresh_in_background("../x") is False
-        (self.home / ".coworker/memory/feature-notes").mkdir(parents=True)
-        (self.home / ".coworker/memory/feature-notes/off").touch()
+        places.mkdir(self.home / ".ww/memory/feature-notes")
+        (self.home / ".ww/memory/feature-notes/off").touch()
         assert inject.refresh_in_background("sdd") is False
         assert calls == []
 
@@ -316,12 +317,12 @@ class TestFeatureNotesCommand:
         result = self._run("sdd")
         assert result.exit_code == 0, result.output
         assert "User requires a review line" in result.output
-        assert not (self.home / ".coworker/memory/feature-notes").exists()
+        assert not (self.home / ".ww/memory/feature-notes").exists()
 
     def test_write_saves_the_block(self):
         result = self._run("sdd", "--write")
         assert result.exit_code == 0, result.output
-        saved = (self.home / ".coworker/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
+        saved = (self.home / ".ww/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
         assert saved.startswith("<!-- MEMORY:sdd START -->") and "User requires a review line" in saved
         assert "saved 1 notes" in result.output
 
@@ -330,31 +331,30 @@ class TestFeatureNotesCommand:
         self.found = []
         result = self._run("sdd", "--write")
         assert "failed or found nothing" in result.output and "left as it is" in result.output
-        assert "User requires" in (self.home / ".coworker/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
+        assert "User requires" in (self.home / ".ww/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
 
     def test_switched_off_saves_nothing(self):
-        (self.home / ".coworker/memory/feature-notes").mkdir(parents=True)
-        (self.home / ".coworker/memory/feature-notes/off").touch()
+        places.mkdir(self.home / ".ww/memory/feature-notes")
+        (self.home / ".ww/memory/feature-notes/off").touch()
         result = self._run("sdd", "--write")
         assert "switched off" in result.output
-        assert not (self.home / ".coworker/memory/feature-notes/sdd.md").exists()
+        assert not (self.home / ".ww/memory/feature-notes/sdd.md").exists()
         assert "User requires" not in result.output  # no search was made
 
     def test_the_setting_is_asked_before_the_file_named_off(self):
         """memory.feature_notes in walter-worker.json decides first, as it does in the session-start hook."""
         import json
-        import os
         from pathlib import Path
 
         from coworker.memory import inject
-        (self.home / ".coworker/memory/feature-notes").mkdir(parents=True)
-        (self.home / ".coworker/memory/feature-notes/off").touch()
+        places.mkdir(self.home / ".ww/memory/feature-notes")
+        (self.home / ".ww/memory/feature-notes/off").touch()
         assert inject.notes_switched_off() is True
-        file = Path(os.environ["COWORKER_CONFIG"])
+        file = Path(places.env("WW_CONFIG"))
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps({"memory": {"feature_notes": True}}))
         assert inject.notes_switched_off() is False
-        (self.home / ".coworker/memory/feature-notes/off").unlink()
+        (self.home / ".ww/memory/feature-notes/off").unlink()
         file.write_text(json.dumps({"memory": {"feature_notes": False}}))
         assert inject.notes_switched_off() is True
 

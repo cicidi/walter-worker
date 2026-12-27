@@ -13,6 +13,7 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import places
 from .graph import Graph, Node, Edge
 from .confidence import confidence_to_score
 from .storage import (
@@ -209,7 +210,7 @@ def write_session_pending(session_id: str, session_nodes: list[dict], session_ed
 
     Returns the path to the pending file.
     """
-    PENDING_DIR.mkdir(parents=True, exist_ok=True)
+    places.mkdir(PENDING_DIR)
     dump = {
         "session_id": session_id,
         "nodes": session_nodes,

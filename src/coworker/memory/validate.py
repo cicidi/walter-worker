@@ -33,7 +33,7 @@ def _run_agent(prompt: str, work_dir: str = ".", timeout_sec: int = 600) -> dict
             capture_output=True, text=True, cwd=work_dir, timeout=timeout_sec + 30,
             # Nobody is there to say which feature the work is for (SDD PIPE-H-I). The
             # variables that route `claude` to another provider are left out (DSGN-D).
-            env=claude_env({"COWORKER_FEATURE_GATE": "off"}),
+            env=claude_env({"WW_FEATURE_GATE": "off"}),
         )
         if result.returncode == 0:
             try:

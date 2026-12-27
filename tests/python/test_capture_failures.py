@@ -22,7 +22,7 @@ PRIVATE = "the user said a private thing"
 def run(tmp_path, monkeypatch):
     """Runs `memory capture` for a session; gives its result and the lines of the audit log."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr(config, "GLOBAL_DIR", tmp_path / ".coworker")
+    monkeypatch.setattr(config, "GLOBAL_DIR", tmp_path / ".ww")
     monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
     monkeypatch.setattr(Mem0Client, "from_config", lambda **kw: SimpleNamespace(search=lambda **k: []))
     transcript = tmp_path / "t.jsonl"
@@ -31,7 +31,7 @@ def run(tmp_path, monkeypatch):
     def go(path=transcript):
         done = CliRunner().invoke(main, ["memory", "capture"],
                                   input=json.dumps({"session_id": "s1", "transcript_path": str(path)}))
-        log = tmp_path / ".coworker/memory/audit.log"
+        log = tmp_path / ".ww/memory/audit.log"
         return done, log.read_text().splitlines() if log.exists() else []
 
     return go
@@ -115,7 +115,7 @@ def test_the_limit_holds_while_the_store_opens_and_for_a_queued_capture(run, mon
     llm_queue.retry()
     job = json.loads(next(llm_queue.queue_dir().glob("*.json")).read_text())
     assert job["attempts"] == 1
-    assert _reason((tmp_path / ".coworker/memory/audit.log").read_text().splitlines()) == "the run took longer than its limit"
+    assert _reason((tmp_path / ".ww/memory/audit.log").read_text().splitlines()) == "the run took longer than its limit"
 
 
 def test_the_limit_is_ten_minutes_for_the_whole_run():

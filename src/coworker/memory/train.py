@@ -11,7 +11,8 @@ from __future__ import annotations
 import logging
 from collections import Counter
 from datetime import datetime, timezone
-from pathlib import Path
+
+from .. import places
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ def run_training_pipeline(
     1. Read ALL past sessions from analytics.db
     2. Extract lessons + skill_candidates per session
     3. Aggregate: merge similar lessons, deduplicate, find recurring patterns
-    4. Write top N skills to ~/.coworker/pending/skills/
+    4. Write top N skills to ~/.ww/pending/skills/
     5. Write top N experiences to mem0
     6. Generate training report
 
@@ -160,8 +161,8 @@ def run_training_pipeline(
         logger.info("Staged skill: %s (frequency: %d)", name, count)
 
     # 5. Generate training report
-    report_path = Path.home() / ".coworker" / "memory" / f"training-report-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.md"
-    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path = places.folder() / "memory" / f"training-report-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.md"
+    places.mkdir(report_path.parent)
     report_lines = [
         "# Training Report",
         f"> Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC",

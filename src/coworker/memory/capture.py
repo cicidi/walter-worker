@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import settings
+from .. import places, settings
 from .llm import ModelUnavailable
 
 logger = logging.getLogger(__name__)
@@ -308,7 +308,7 @@ def process_turn(
 
 
 def capture_session(session_id: str, transcript_path: str, cwd: str = "",
-                    audit_dir: str = "~/.coworker/memory/") -> SessionEndResult:
+                    audit_dir: str | None = None) -> SessionEndResult:
     """One run of session-end capture, at most RUN_LIMIT_SECONDS long. A run that fails leaves one audit line.
 
     Raises SearchModelMissing when the search model is still to be fetched: nothing was tried then.
@@ -318,6 +318,7 @@ def capture_session(session_id: str, transcript_path: str, cwd: str = "",
     from .mem0_client import Mem0Client, SearchModelMissing
 
     start = time.time()
+    audit_dir = audit_dir or str(places.folder() / "memory")
 
     def failed(reason: str, message: str) -> SessionEndResult:
         write_audit_record(str(Path(audit_dir) / "audit.log"), "stop", session_id, "session-end", 0,
@@ -434,7 +435,7 @@ def process_session_end(
         threshold = _get_skill_threshold()
         skills_staged: list[str] = []
         for candidate in skill_candidates:
-            # The 10 here was a literal, so COWORKER_SKILL_THRESHOLD was
+            # The 10 here was a literal, so WW_SKILL_THRESHOLD was
             # documented and inert: setting it changed nothing. The prompt
             # states the same rule to the model, which is why it went unnoticed
             # — the two agreed until you tried to configure either.

@@ -1,6 +1,6 @@
 """Pending queue — staged skill review before promotion.
 
-Auto-created skills land in ~/.coworker/pending/skills/ as JSON files. The user
+Auto-created skills land in ~/.ww/pending/skills/ as JSON files. The user
 reviews and approves/rejects them. Unreviewed items expire after 30 days.
 
 Nothing stages a *patch* to an existing skill: record_patch below is named for
@@ -15,15 +15,16 @@ import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from .. import places
 from ..config import SKILL_NAME_RULE, leaves_folder, valid_skill_name
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_PENDING_DIR = "~/.coworker/pending/skills"
+DEFAULT_PENDING_DIR = f"~/{places.folder().name}/pending/skills"
 # Where approve() promotes a skill to. A module constant like the one above so
 # tests can redirect it; it was hardcoded to Path.home(), so exercising approve
-# wrote real skills into the user's ~/.coworker/skills/.
-DEFAULT_ACTIVE_DIR = "~/.coworker/skills"
+# wrote real skills into the user's own skills.
+DEFAULT_ACTIVE_DIR = f"~/{places.folder().name}/skills"
 # The IDE command directories install.sh keeps identical; a promoted skill has
 # to be written to both or the two drift apart.
 DEFAULT_IDE_COMMAND_DIRS = ("~/.claude/commands", "~/.opencode/instructions")
@@ -87,7 +88,7 @@ def _promote_to_active(data: dict) -> None:
         return
     skill_id = _skill_id(skill_name)
     active_dir = Path(DEFAULT_ACTIVE_DIR).expanduser() / skill_id
-    active_dir.mkdir(parents=True, exist_ok=True)
+    places.mkdir(active_dir)
 
     # A session that uses the skill is given the text under the header only, so the
     # description stands there too. In the header it is quoted: a colon in it would
@@ -191,7 +192,7 @@ def stage_skill(name: str, description: str, tool_call_count: int, session_id: s
         "status": "pending",
     }
     path = _pending_dir() / f"{skill_id}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     path.write_text(json.dumps(payload, indent=2))
     logger.info("Staged skill: %s", name)
     return skill_id

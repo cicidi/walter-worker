@@ -2,7 +2,7 @@
 
 Claude Haiku is reached through the `claude` command (`claude -p`), so it runs on
 the user's Claude login and needs no API key. When it fails, the only other model
-is the one named by the `cloud_llm` option in ~/.coworker/coworker.yaml
+is the one named by the `cloud_llm` option in ~/.ww/coworker.yaml
 (deepseek or gemini), reached through the OpenAI-compatible API and only when its
 key is set. With `off` (the default) no cloud model is ever asked, whatever keys
 are set; a key alone turns nothing on.
@@ -23,7 +23,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
-from .. import settings
+from .. import places, settings
 from ..redact import redact
 
 try:
@@ -42,10 +42,12 @@ _CLAUDE_ROUTING_ENV = ("ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL", "ANTHROPIC_API_K
 
 
 def claude_env(extra: dict[str, str] | None = None) -> dict[str, str]:
-    """The environment for running `claude`, without the variables that route it elsewhere."""
+    """The environment for running `claude`, without the variables that route it elsewhere.
+
+    Ours are in it under both names, because the hooks it runs can be older (walter-worker DSGN-L).
+    """
     env = {k: v for k, v in os.environ.items() if k not in _CLAUDE_ROUTING_ENV}
-    env.update(extra or {})
-    return env
+    return places.both_names(env | (extra or {}))
 
 
 def claude_cli() -> str | None:
@@ -57,7 +59,7 @@ class ModelUnavailable(RuntimeError):
     """No model this machine allows gave an answer.
 
     `retry_later` is true when Haiku was asked and failed and no cloud model was
-    allowed to stand in: the job can wait in ~/.coworker/llm-queue/. It is false
+    allowed to stand in: the job can wait in ~/.ww/llm-queue/. It is false
     when there is no model to ask at all (no `claude` command and no cloud model
     allowed): model features are then off, and nothing is queued.
     """
@@ -221,7 +223,7 @@ class LLMClient:
         Haiku when the `claude` command exists, then the cloud model `cloud_llm`
         allows when its key is set. Nothing else, whatever keys are set.
 
-        The setting llm.model (COWORKER_LLM_MODELS) replaces the primary's model,
+        The setting llm.model (WW_LLM_MODELS) replaces the primary's model,
         e.g. "sonnet".
         """
         providers: list[dict[str, str]] = []

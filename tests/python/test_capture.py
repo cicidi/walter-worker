@@ -122,7 +122,7 @@ class TestProcessTurnReal:
 
 
 class TestSkillThresholdIsConfigurable:
-    """COWORKER_SKILL_THRESHOLD was documented and inert.
+    """WW_SKILL_THRESHOLD was documented and inert.
 
     capture.process_session_end compared candidate tool counts against a
     literal 10, so setting the variable changed nothing. The prompt states the
@@ -153,7 +153,7 @@ class TestSkillThresholdIsConfigurable:
 
         def run(threshold):
             staged.clear()
-            monkeypatch.setenv("COWORKER_SKILL_THRESHOLD", str(threshold))
+            monkeypatch.setenv("WW_SKILL_THRESHOLD", str(threshold))
 
             class _LLM:
                 def chat(self, messages, **kw):
@@ -176,7 +176,7 @@ class TestSkillThresholdIsConfigurable:
     def test_the_default_is_ten(self, monkeypatch):
         from coworker.memory.capture import _get_skill_threshold
 
-        monkeypatch.delenv("COWORKER_SKILL_THRESHOLD", raising=False)
+        monkeypatch.delenv("WW_SKILL_THRESHOLD", raising=False)
         assert _get_skill_threshold() == 10
 
 

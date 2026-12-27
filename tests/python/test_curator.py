@@ -6,6 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
+from coworker import places
 from coworker.memory.curator import (
     ARCHIVE_DAYS,
     CURATOR_INTERVAL_DAYS,
@@ -102,7 +103,7 @@ class TestExportMemoryMd:
     def test_expands_a_home_relative_path(self, tmp_path, monkeypatch):
         """DEFAULT_EXPORT_PATH is a literal "~/...". Path() does not expand it,
         so the export landed in a directory actually named "~" under the cwd —
-        a real run of the Stop hook wrote into <repo>/~/.coworker/memory/.
+        a real run of the Stop hook wrote into <repo>/~/.ww/memory/.
         """
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.chdir(tmp_path)
@@ -229,7 +230,7 @@ class TestDueCheck:
 class TestPruneImportedSessions:
     """The raw session directories were never cleaned up.
 
-    The hooks stage every session under ~/.coworker/analytics/sessions/ and
+    The hooks stage every session under ~/.ww/analytics/sessions/ and
     import_data folds it into analytics.db. Nothing removed the staging copy, so
     it reached 133MB across 253 directories and kept growing — the same content
     stored twice, the second time forever. The design puts periodic cleanup in
@@ -248,10 +249,10 @@ class TestPruneImportedSessions:
         from coworker.memory import curator
 
         home = tmp_path / "home"
-        sessions = home / ".coworker" / "analytics" / "sessions"
-        sessions.mkdir(parents=True)
         monkeypatch.setenv("HOME", str(home))
-        monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+        sessions = places.folder() / "analytics" / "sessions"
+        places.mkdir(sessions)
+        monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
 
         init_db()
         if imported:

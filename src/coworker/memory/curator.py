@@ -26,18 +26,19 @@ import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from .. import places
+
 logger = logging.getLogger(__name__)
 
 STALE_DAYS = 30
 ARCHIVE_DAYS = 90
 CURATOR_INTERVAL_DAYS = 7
 
-_DEFAULT_STATE_PATH = "~/.coworker/memory/.curator_last_run"
-DEFAULT_EXPORT_PATH = "~/.coworker/memory/MEMORY.md"
+DEFAULT_EXPORT_PATH = f"~/{places.folder().name}/memory/MEMORY.md"
 
 
 def _resolve_state_path(state_path: str | Path | None = None) -> Path:
-    return Path(state_path).expanduser() if state_path else Path(_DEFAULT_STATE_PATH).expanduser()
+    return Path(state_path).expanduser() if state_path else places.folder() / "memory" / ".curator_last_run"
 
 
 def is_due(
@@ -60,12 +61,12 @@ def is_due(
 def mark_ran(state_path: str | Path | None = None, now: float | None = None) -> None:
     """Record that the curator ran, so the next check can tell."""
     path = _resolve_state_path(state_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     path.write_text(str(now if now is not None else time.time()))
 
 
 #: Days a raw session directory is kept after it has been imported. The hooks
-#: stage each session under ~/.coworker/analytics/sessions/, import_data folds
+#: stage each session under ~/.ww/analytics/sessions/, import_data folds
 #: it into analytics.db, and nothing removed the staging copy — 133MB across
 #: 253 directories on the development machine, still growing. Only directories
 #: whose session is already in the database, and untouched for this long, are
@@ -81,12 +82,11 @@ def _prune_imported_sessions(keep_days: int = SESSION_KEEP_DAYS) -> int:
     """
     import shutil
     import time
-    from pathlib import Path
 
     from ..analytics.auto_import import _parse_session_id
     from ..analytics.db import get_db
 
-    sessions = Path.home() / ".coworker" / "analytics" / "sessions"
+    sessions = places.folder() / "analytics" / "sessions"
     if not sessions.is_dir():
         return 0
 
@@ -225,7 +225,7 @@ def export_memory_md(mem0_client, export_path: str) -> int:
     Returns count of exported entries.
     """
     path = Path(export_path).expanduser()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
 
     projects: dict[str, list[dict]] = {}
     try:
@@ -323,7 +323,7 @@ def _score_memories(mem0_client) -> int:
 def generate_report(mem0_client, export_dir: str) -> Path:
     """Generate a curator REPORT.md with metrics summary."""
     report_path = Path(export_dir).expanduser() / "REPORT.md"
-    report_path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(report_path.parent)
 
     try:
         active = len(mem0_client.list_entries(filters={"state": "active"}))

@@ -3,7 +3,7 @@
 Claude Code can call query_memory_graph directly instead of running
 ww memory query as a bash command.
 
-Usage (add to ~/.coworker/coworker.yaml):
+Usage (add to ~/.ww/coworker.yaml):
   mcp:
     - name: memory-graph
       command: python3

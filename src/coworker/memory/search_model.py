@@ -3,7 +3,7 @@
 mem0 downloads it (66 MB) when it is used for the first time, which made the first
 Stop on a new machine wait. The SessionStart hook runs `ww memory fetch-model`
 in a process of its own instead, and nothing else fetches the model: until it is
-there, capture waits in ~/.coworker/llm-queue/ and the curator stays due.
+there, capture waits in ~/.ww/llm-queue/ and the curator stays due.
 """
 
 from __future__ import annotations
@@ -14,6 +14,8 @@ import os
 import shutil
 from importlib import metadata
 from pathlib import Path
+
+from .. import places
 
 NAME = "BAAI/bge-small-en-v1.5"
 SHORT = NAME.rsplit("/", 1)[1]  # part of the name of its folder, whichever source fastembed took it from
@@ -68,7 +70,7 @@ def fetch() -> str:
     if not missing():
         return ""
     here = folder()
-    here.mkdir(parents=True, exist_ok=True)
+    places.mkdir(here)
     with open(here / ".search-model.lock", "w", encoding="utf-8") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

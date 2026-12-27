@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from .. import settings
+from .. import places, settings
 
 logger = logging.getLogger(__name__)
 
@@ -253,7 +253,7 @@ def feature_block(feature: str, notes: list[dict]) -> str:
 # ── the notes file the SessionStart hook reads ───────────────────────────────
 
 def notes_dir() -> Path:
-    return Path.home() / ".coworker" / "memory" / "feature-notes"
+    return places.folder() / "memory" / "feature-notes"
 
 
 def notes_switched_off() -> bool:
@@ -281,7 +281,7 @@ def write_feature_notes(feature: str, block: str) -> Path:
     background process could undo one made in between.
     """
     path = notes_file(feature)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -317,9 +317,9 @@ def refresh_in_background(feature: str) -> bool:
 
     if notes_switched_off() or not FEATURE_NAME_RE.match(feature):
         return False
-    log = Path.home() / ".coworker" / "logs" / "feature-notes.log"
+    log = places.folder() / "logs" / "feature-notes.log"
     try:
-        log.parent.mkdir(parents=True, exist_ok=True)
+        places.mkdir(log.parent)
         with open(log, "a", encoding="utf-8") as out:
             out.write(f"[{time.strftime('%Y-%m-%d %H:%M')}] {feature}: looking up notes\n")
             out.flush()

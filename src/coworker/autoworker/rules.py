@@ -105,7 +105,7 @@ class DeadCodeDetector:
         """Check for config keys that have no code references."""
         findings: list[Finding] = []
         config_files = [
-            "pyproject.toml", ".coworker.yaml", ".claude/settings.json",
+            "pyproject.toml", ".claude/settings.json",
             ".opencode/config.json",
         ]
         for cf in config_files:

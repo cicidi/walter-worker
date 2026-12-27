@@ -1,7 +1,7 @@
-"""Mem0Client.from_config picks the Qdrant server from COWORKER_QDRANT_URL.
+"""Mem0Client.from_config picks the Qdrant server from WW_QDRANT_URL.
 
 Embedded Qdrant locks its folder to one process, so the dashboard, the Stop
-hook and every memory MCP server fought over ~/.coworker/memory/vector and
+hook and every memory MCP server fought over ~/.ww/memory/vector and
 the losers silently got nothing. A Qdrant server takes many clients at once.
 """
 
@@ -27,7 +27,7 @@ def captured(monkeypatch, tmp_path):
 
     monkeypatch.setitem(sys.modules, "mem0", types.SimpleNamespace(Memory=Memory))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
-    monkeypatch.delenv("COWORKER_QDRANT_URL", raising=False)
+    monkeypatch.delenv("WW_QDRANT_URL", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))  # never touch the real ~
     # from_config sets FASTEMBED_CACHE_PATH; this makes monkeypatch take it back.
     monkeypatch.setenv("FASTEMBED_CACHE_PATH", "")
@@ -40,7 +40,7 @@ def _vs(configs):
 
 
 def test_url_env_selects_the_server(captured, monkeypatch):
-    monkeypatch.setenv("COWORKER_QDRANT_URL", "http://localhost:6333")
+    monkeypatch.setenv("WW_QDRANT_URL", "http://localhost:6333")
     Mem0Client.from_config()
     vs = _vs(captured)
     assert vs["url"] == "http://localhost:6333"
@@ -51,12 +51,12 @@ def test_url_env_selects_the_server(captured, monkeypatch):
 def test_no_env_keeps_the_embedded_store(captured, tmp_path):
     Mem0Client.from_config()
     vs = _vs(captured)
-    assert vs["path"] == str(tmp_path / ".coworker" / "memory" / "vector")
+    assert vs["path"] == str(tmp_path / ".ww" / "memory" / "vector")
     assert "url" not in vs
 
 
 def test_explicit_path_wins_over_env(captured, monkeypatch, tmp_path):
-    monkeypatch.setenv("COWORKER_QDRANT_URL", "http://localhost:6333")
+    monkeypatch.setenv("WW_QDRANT_URL", "http://localhost:6333")
     Mem0Client.from_config(vector_store_path=str(tmp_path / "vec"))
     vs = _vs(captured)
     assert vs["path"] == str(tmp_path / "vec")
