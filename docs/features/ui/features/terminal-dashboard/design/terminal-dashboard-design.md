@@ -15,7 +15,7 @@ This is a sub-feature of [ui](../../../design/ui-design.md). It was a part of th
 
 ## Problem Statement
 
-The owner works in tmux. The dashboard is a web page, so looking at it means leaving the terminal and having a server run.
+The owner works in tmux. The dashboard is a web page, so looking at it means leaving the terminal and keeping a server running.
 
 ## Solution
 
@@ -37,9 +37,9 @@ ARD-DQ and ARD-DR in the [decision history](../decision-history/terminal-dashboa
 ww dashboard [PAGE] [--search WORDS] [--project NAME]
 ```
 
-The program calls the functions behind the web page's routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. It is also written the same way: `fmt.py` rounds halves up, as JavaScript does and Python does not. This implements PRD-EB and PRD-EC.
+The program calls the functions behind the web page's routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. Figures are also written the same way: `fmt.py` rounds halves up, as JavaScript does and Python does not. This implements PRD-EB and PRD-EC.
 
-`PAGE` is the page to start on. A name that is no page ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `ww analytics dashboard`.
+`PAGE` is the page to start on. With a name that is not a page, the command ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `ww analytics dashboard`.
 
 | Layer | File in `src/coworker/tui/` | Its work |
 |---|---|---|
@@ -50,11 +50,11 @@ The program calls the functions behind the web page's routes itself, in its own 
 | Live board | `board.py` | The cards of the running sessions |
 | Shell | `app.py`, `app.tcss` | The list of pages, the filters, the keys, the opened rows, and the colors |
 
-Data is read outside the thread that draws, so the screen answers while a page loads. A page that fails says why and offers to try again.
+Data is read outside the thread that draws, so the screen still responds while a page loads. A page that fails says why and offers to try again.
 
 ### DSGN-EB — The screen and the keys
 
-The pages stand on the left in the groups of the web page, with one group more, Documents, for the specs. The filters stand above the page, on the same pages as on the web, with "Only mine" as a box to tick (web-dashboard DSGN-CS). Where not all of them apply, a line says so. Below 110 columns the left column is hidden until `n` opens it. This implements PRD-EC, PRD-ED, and PRD-EG.
+The pages stand on the left in the groups of the web page, with one more group, Documents, for the specs. The filters stand above the page, on the same pages as on the web, with "Only mine" as a checkbox (web-dashboard DSGN-CS). Where not all of them apply, a line says so. Below 110 columns the left column is hidden until `n` opens it. This implements PRD-EC, PRD-ED, and PRD-EG.
 
 | Key | What it does |
 |---|---|
@@ -67,44 +67,44 @@ The pages stand on the left in the groups of the web page, with one group more, 
 | `→` | From the list of pages into the page it points at; opens a branch of a tree; takes the rest of a typed text |
 | `↑` `↓` `←` `→` on a card | To the nearest card on that side. From the leftmost card `←` leads to the list of pages, and `→` from there back to the card chosen last. `↑` from the top row leads to the views, `↓` back to the cards. `j` and `k` do the same as `↓` and `↑`. The chosen card has a thick border in the color of the key under the cursor |
 | Tab | Takes the rest of a typed text; without one it goes to the next control |
-| `s`, `S` | Sorts the table by the next column; turns the order around |
+| `s`, `S` | Sorts the table by the next column; reverses the order |
 | `y` | Copies the resume command of the row |
 | `r`, `?`, `q` | Loads the page again; lists the keys; quits |
 
-Words typed right after `/`, while the Session history still loads, go into a line of their own and from there into the search bar. Without it they would run as keys, and `q` quits.
+Words typed right after `/`, while the Session history still loads, go into a line of their own and from there into the search bar. Without that line they would run as keys, and `q` quits.
 
-An opened row covers the page, and what opens from it stands on top. The line above names the way back. In a table, unknown values stand last in both orders. When the screen is too narrow, a table of sessions leaves out columns in a fixed order: failures, model, agent, prompts, and so on. Any other table can be moved sideways.
+An opened row covers the page, and what opens from it stands on top. The line above names the way back. In a table, unknown values come last in both sort orders. When the screen is too narrow, a table of sessions leaves out columns in a fixed order: failures, model, agent, prompts, and so on. Any other table can be moved sideways.
 
-A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux's buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says "Copied" when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied and never run, and not copied while its session runs. The Session history follows the states of the running sessions every three seconds. When they cannot be read, the last states stay, and no command is copied. This implements PRD-EE.
+A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux's buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says "Copied" when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied, never run, and it is not copied while its session runs. The Session history follows the states of the running sessions every three seconds. When they cannot be read, the last states stay, and no command is copied. This implements PRD-EE.
 
 The Overview loads again once a minute, as on the web, but only when a figure has changed, and not while a row, a button, or a filter is in use.
 
 #### The rest of a typed text
 
-`hints.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, also in the middle of a sentence. Textual shows the rest dim behind the cursor.
+`hints.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. Textual shows the rest dim behind the cursor.
 
 | Line | Where the rest comes from, in this order |
 |---|---|
 | Of a session on the Live page | What Claude Code itself suggests there; after `/` at the start, the commands and skills on this machine; the user's earlier prompts in the same project; those in other projects; then the last word, from the same places except the commands |
 | Of the search | Earlier searches since the program started; for a word in Latin letters, the words the user's prompts use most; short prompts |
 
-Chinese has no spaces, so a word ends there where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
+Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
 
-An empty line of a session shows the suggestion of Claude Code whole, and `→` or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
+An empty line of a session shows Claude Code's whole suggestion, and `→` or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts used are the 3,000 newest ones that have one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
 
 #### The specs
 
-The Spec page is a tree of the projects that have a `docs/features` folder. A project opens to its features, and a feature to its kinds of documents in the order in which they are written: PRD, design, implementation plan, test plan, decision history. Sub-features stand beside them, without the folder `features` between. A kind with one document opens it at once. The documents of a running session are shown in the same way.
+The Spec page is a tree of the projects that have a `docs/features` folder. A project opens to its features, and a feature to its kinds of documents in the order in which they are written: PRD, design, implementation plan, test plan, decision history. Sub-features stand beside them, without the folder `features` in between. A kind with one document opens it at once. The documents of a running session are shown in the same way.
 
-A block marked `mermaid` is drawn with characters by the package [termaid](https://github.com/fasouto/termaid). It draws flowcharts, sequence, state, class and other diagrams, needs no browser and no network, and is written in Python alone. A drawing wider than 110 cells is made again with less space, and what is still wider than the screen is moved sideways. What it cannot draw is shown as its source, with a line that says so. This implements PRD-EJ.
+A block marked `mermaid` is drawn with characters by the package [termaid](https://github.com/fasouto/termaid). It draws flowcharts, sequence, state, class and other diagrams, needs no browser and no network, and is written entirely in Python. A drawing wider than 110 cells is drawn again with less space, and what is still wider than the screen is moved sideways. What it cannot draw is shown as its source, with a line that says so. This implements PRD-EJ.
 
 ### DSGN-EC — The Live page
 
-The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows, in the same order ([ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card)): the terminal's tab, the project or its worktree, the session's name, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
+Every three seconds the states come from the function the web page asks; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows, in the same order ([ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card)): the terminal's tab, the project or its worktree, the session's name, the last prompt and reply, what runs now, and the status line. Enter opens the card to show the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../../web-dashboard/design/web-dashboard-design-live-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
 
-A permission prompt shows its whole command, as the web's card does. One whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the question before does not allow a command. The card of a session that runs in the project's folder of checkouts stands first in its project.
+A permission prompt shows its whole command, as the web's card does. A prompt whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the previous question does not allow a command. The card of a session that runs in the project's folder of checkouts stands first in its project.
 
 A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.
 
@@ -149,14 +149,14 @@ The figures and their rules are in the design of the [web dashboard](../../web-d
 
 ## Alternatives Considered
 
-A program that asks the running web server, and a text browser on the web page. Both were rejected; the reasons are at ARD-DQ.
+A program that asks the running web server and a text browser on the web page were both rejected; the reasons are at ARD-DQ.
 
 ## Drawbacks
 
 - The words and the order of a page now stand in two places, the web's scripts and `pages.py`. A test compares the list of pages (TST-GC). What stands inside a page is not compared, so a change to a web page has to be made in both.
 - Textual is one more package to install, about 0.7 MB as a download ([PyPI](https://pypi.org/project/textual/8.2.8/#files)). It is loaded only by this command, so the other commands start as fast as before.
 - termaid is one more package, about 0.3 MB ([PyPI](https://pypi.org/project/termaid/0.16.0/#files)). It calls itself alpha, so its version is held to 0.16. On 2026-12-26 it drew all 266 diagrams in the specs of the-super-lab, none in more than 0.03 s; half of them were wider than 109 cells.
-- A terminal that ignores the copy sequence, without tmux and without a clipboard program, gets no copy. The opened session shows the command in full, to be marked by hand.
+- A terminal that ignores the copy sequence, without tmux and without a clipboard program, gets no copy. The opened session shows the command in full, so that it can be selected by hand.
 
 ## Risks and Mitigations
 
@@ -191,3 +191,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.9 | 2026-12-26 | DSGN-EB: Tab, and `←` at the start of a text (ui IMPL-E) |
 | 0.10 | 2026-12-26 | DSGN-EB: words, Chinese words and commands are completed (ui IMPL-E) |
 | 0.11 | 2026-12-26 | DSGN-EB, DSGN-EC: the arrow keys choose a card; the order on a card (ui IMPL-F) |
+| 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

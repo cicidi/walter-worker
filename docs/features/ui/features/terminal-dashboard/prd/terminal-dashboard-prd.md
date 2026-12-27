@@ -17,7 +17,7 @@ The behavior is in the [design part](../design/terminal-dashboard-design.md), an
 
 ## Overview
 
-The owner works in tmux. The dashboard is a web page, so looking at it means leaving the terminal and having a server run. The dashboard in the terminal shows the same pages and figures in a tmux pane, takes the same actions, and needs no server.
+The owner works in tmux. The dashboard is a web page, so looking at it means leaving the terminal and keeping a server running. The dashboard in the terminal shows the same pages and figures in a tmux pane, takes the same actions, and needs no server.
 
 ## Goals and Success Metrics
 
@@ -44,9 +44,9 @@ The owner works in tmux. The dashboard is a web page, so looking at it means lea
 | **PRD-EF** | The Live page follows the running sessions by itself. An answer being typed is never lost, and it goes only to the question it was typed for. |
 | **PRD-EG** | It can be used from 80 columns by 24 lines up, with keys alone. A table that does not fit leaves out its least important columns or can be moved sideways. |
 | **PRD-EH** | Recorded text cannot steer the terminal: a control character in a prompt or a reply does nothing. |
-| **PRD-EI** | While the user types, the likely rest of the text stands dim behind the cursor, as in Claude Code. The right arrow or Tab takes it. It is never sent unless it was taken. The word being typed is completed too, also in the middle of a sentence, and after `/` a command or a skill. |
+| **PRD-EI** | While the user types, the likely rest of the text is shown dim behind the cursor, as in Claude Code. The right arrow or Tab takes it. It is never sent unless it was taken. The word being typed is completed too, even in the middle of a sentence, and so is a command or a skill after `/`. |
 | **PRD-EJ** | The specs are a tree: project, feature, kind of document, document. A Mermaid diagram in a document, such as a sequence diagram, is drawn, with nothing more to install. |
-| **PRD-EK** | The left arrow leads from a page to the list of pages, and the right arrow back into a page. From a text it does so when the cursor stands at the start, and the text is kept. |
+| **PRD-EK** | The left arrow leads from a page to the list of pages, and the right arrow back into a page. From a text, the left arrow does so when the cursor is at the start, and the text is kept. |
 
 ## Out of Scope
 
@@ -55,7 +55,7 @@ The drawn picture of the knowledge graph is not provided; its points and links a
 ## Resources Needed
 
 - **Limits:** the Python the program itself needs, and a terminal that shows colors.
-- **Preferences:** closeness to the web page is the owner's (ARD-DQ).
+- **Preferences:** closeness to the web page is the owner's preference (ARD-DQ).
 - **Time:** not apply.
 - **Resources:** two more Python packages: Textual, which draws the screen (ARD-DR), and termaid, which draws diagrams (ARD-DU).
 - **Tools:** Textual, which is built on Rich. The program uses Rich already.
@@ -68,3 +68,4 @@ The drawn picture of the knowledge graph is not provided; its points and links a
 | 0.2 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DV) |
 | 0.3 | 2026-12-26 | PRD-EI to PRD-EK: the rest of a typed text, the tree of specs and drawn diagrams, the arrow keys |
 | 0.4 | 2026-12-26 | PRD-EI: Tab, words, commands; PRD-EK: from a text; the look is in ui (ui ARD-C) |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

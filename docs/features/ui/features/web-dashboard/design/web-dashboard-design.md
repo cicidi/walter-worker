@@ -25,13 +25,13 @@ The user stories are in the [PRD](../prd/web-dashboard-prd.md#user-stories).
 
 ## Implementation Decisions
 
-The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (ARD-N). A cross-site write is blocked by requiring the header `X-Coworker-Dashboard: 1` on every write request, which a page on another site cannot send without the browser asking this server first (ARD-C). The header protects only against a page whose origin differs from the dashboard's. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard's own origin. Against that the server, when it has no password, answers only requests addressed to `localhost`, `127.0.0.1`, or `[::1]`. With a password set any name is answered, because the browser has no login for the foreign name. The server offers no WebSocket, since browsers let any site open one.
+The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without a password (ARD-N). A cross-site write is blocked by requiring the header `X-Coworker-Dashboard: 1` on every write request, which a page on another site cannot send without the browser asking this server first (ARD-C). The header protects only against a page whose origin differs from the dashboard's. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard's own origin. Against that the server, when it has no password, answers only requests addressed to `localhost`, `127.0.0.1`, or `[::1]`. With a password set, requests to any name are answered, because the browser has no login for the foreign name. The server offers no WebSocket, since browsers let any site open one.
 
 ## Design
 
 ### DSGN-A — Starting the server
 
-`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest is five minutes old, for the right one too (ARD-N). A request without a login is no guess. Without a password a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
+`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
 
 This clause covers PRD-FT, PRD-GD.
 
@@ -41,17 +41,17 @@ The page also works when it is opened with the login in its address. The browser
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). There are five filters: an agent (the AI tool), a model, a project, a time range and "Only mine". All five stand above Overview, Session history, Tools and skills, Files, Projects and Insights. Memory, Data health and Evolution cover every agent, model and project over all time, so only "Only mine" stands above them. Live, Rules and Flags have no filter. The filters are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still, and says since when they are old, why, and offers the same button; it goes on asking every three seconds, and the first answer takes the notice away. Without any answer yet it says that instead of "no session runs". When a browser gets no answer at all it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). There are five filters: an agent (the AI tool), a model, a project, a time range and "Only mine". All five stand above Overview, Session history, Tools and skills, Files, Projects and Insights. Memory, Data health and Evolution cover every agent, model and project over all time, so only "Only mine" stands above them. Live, Rules and Flags have no filter. The filters are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still. It says since when they are old and why, and offers the same button. It goes on asking every three seconds, and the first answer takes the notice away. As long as it has had no answer yet, it says that instead of "no session runs". When a browser gets no answer at all, it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page inserts text as text, never as markup (PRD-FV). This implements PRD-B.
 
-The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
+The Overview asks for its figures again every minute and when the user comes back to its browser tab, and it is drawn again only when the figures have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
-A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (`sessions.name`): Claude Code writes it into the transcript as `custom-title` or `ai-title`, OpenCode into `session.title`. Keeping the name was the owner's decision for the Live page (session `7e0f5b0a`, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.
+Above the opening prompt, a list of sessions shows the name the session has on the Live page, so that a session seen there can be found again after it ended. This is the name the user gave the session, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (`sessions.name`): Claude Code writes it into the transcript as `custom-title` or `ai-title`, OpenCode into `session.title`. Keeping the name was the owner's decision for the Live page (session `7e0f5b0a`, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.
 
 The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column's head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.
 
 Clicking a row of the Session history opens that session's figures, prompts, and timeline (DSGN-C). This implements PRD-G.
 
-In a table of sessions a long model name is cut, and the pointer shows it whole (PRD-EX).
+In a table of sessions a long model name is cut, and pointing at it shows it whole (PRD-EX).
 
 The edge of a column of the session table can be dragged, and the browser keeps the width (PRD-EY).
 
@@ -61,7 +61,7 @@ This clause covers PRD-FB, PRD-FC, PRD-FD, PRD-FW.
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, `days`, and `mine`, the filters of DSGN-B; `days=0` means all time. Those marked "mine" take only `mine`. With `mine=true` both leave out the sessions a script ran ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+All read endpoints are `GET` under `/api/`. Today's page reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, `days`, and `mine`, the filters of DSGN-B; `days=0` means all time. Those marked "mine" take only `mine`. With `mine=true` both leave out the sessions a script ran ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
 
 | Endpoint | Page | Returns |
 |---|---|---|
@@ -92,14 +92,14 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 
 | Message | Prompt? |
 |---|---|
-| Typed text, also when it was sent while Claude was working | yes |
+| Typed text, even when it was sent while Claude was working | yes |
 | A skill started with a request, shown as it was typed: `/loop 15 min check the dashboard` | yes |
 | Text the user pasted, shown without the marks Claude Code puts around it | yes |
 | A skill without a request, or a setting such as `/model` | no; Insights counts commands on their own |
 | The summary after a compaction, notices of finished tasks, output of local commands | no |
 | A model's name as the very first message, such as `deepseek` | no; the owner's launcher `claude-proxy` hands its own argument on to `claude`. On 2026-12-14 this was the opening of 67 sessions |
 
-In an opened session's timeline the messages that are no prompts carry the mark "system", the user's words "you", and Claude's "agent".
+In an opened session's timeline the messages that are not prompts carry the mark "system", the user's words the mark "you", and Claude's words the mark "agent".
 
 The endpoints below are older. The page reads all of them but `/api/sessions/{id}` and `/api/sessions/{id}/messages`, which only tests call (ARD-DL). The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
@@ -114,7 +114,7 @@ The endpoints below are older. The page reads all of them but `/api/sessions/{id
 
 Every WebSocket connection is refused. There was one at `/ws` until 2026-12-14, which no page used and any website could read (QUES-H).
 
-The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on `/api/evolution/skills/{name}` returns 404. A malformed number in a query parameter gets the framework's automatic 422 response. A limit below 1 gets 422, because in SQLite `LIMIT -1` means no limit; `/api/v2/sessions` takes it for 1 and gives at most 10,000 rows. These rules implement PRD-C. The two session endpoints, `/api/sessions/{id}` and `/api/sessions/{id}/timeline`, implement PRD-G.
+The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on `/api/evolution/skills/{name}` returns 404. A malformed number in a query parameter gets the framework's automatic 422 response. A limit below 1 gets 422, because in SQLite `LIMIT -1` means no limit; `/api/v2/sessions` treats it as 1 and gives at most 10,000 rows. These rules implement PRD-C. The two session endpoints, `/api/sessions/{id}` and `/api/sessions/{id}/timeline`, implement PRD-G.
 
 This clause covers PRD-FA, PRD-FY.
 
@@ -122,13 +122,13 @@ This clause covers PRD-FA, PRD-FY.
 
 | Endpoint | Effect |
 |---|---|
-| `POST /api/evolution/approve/{id}` | Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check; 409 too when it was rejected before |
+| `POST /api/evolution/approve/{id}` | Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check; also 409 when it was rejected before |
 | `POST /api/evolution/reject/{id}` | Rejects a proposed skill; 404 when unknown |
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown; 409 with the reason when a file it needs is wrong or cannot be read |
 | `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written |
-| `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is no switch, 409 with the reason when nothing was changed |
+| `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is not a switch, 409 with the reason when nothing was changed |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
 
@@ -136,7 +136,7 @@ This clause covers PRD-FX.
 
 ### DSGN-E — Figures without data
 
-Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (DSGN-CX); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user's approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements PRD-E.
+Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (DSGN-CX); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user's approval is in it, and one call that waited a night would dominate an average. The pages keep missing figures apart from zero as the table says; this implements PRD-E.
 
 | Figure | "–" means | A number means |
 |---|---|---|
@@ -145,7 +145,7 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 | Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
 | Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
 
-The average number of tool calls per model is over the sessions that made one. The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.
+The average number of tool calls per model is taken over the sessions that made a tool call. The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollar amounts are not cut.
 
 This clause covers PRD-FM, PRD-FN.
 
@@ -153,17 +153,17 @@ A made-up model name is replaced at the import (analytics-listener DSGN-C).
 
 ### DSGN-CA — One site
 
-The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.coworker/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
+The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.coworker/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address that dates from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
 
 This clause covers PRD-FR, PRD-FS.
 
-The home page of the specs is made at each opening, so a link to a project that is gone is not there.
+The home page of the specs is made anew each time it opens, so it does not show a link to a project that is gone.
 
 <a id="dsgn-cn"></a>
 
 ### DSGN-CN — The look and the left column
 
-The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.
+The colors are Benjamin Blue, the owner's own theme: a deep ocean blue background, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.
 
 | Group | Pages |
 |---|---|
@@ -175,7 +175,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 
 The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. Each page is a key, and the key of the open page is pressed in ([ui](../../../design/ui-design.md#dsgn-e--the-left-column) DSGN-E). A group cannot be folded, because all twelve pages fit into the window. In a narrow window the column becomes one row, without the lines.
 
-Live has the address `#/live`. Session history keeps `#/sessions`, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements PRD-CQ and PRD-CR.
+Live has the address `#/live`. Session history keeps `#/sessions`, so that older links go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its background. This implements PRD-CQ and PRD-CR.
 
 <a id="dsgn-cp"></a>
 
@@ -191,7 +191,7 @@ Until 2026-12-13 no test opened a page. The server's answers were tested and the
 
 A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
-No test touches the developer's own files. `tests/conftest.py` gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer's open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.
+No test touches the developer's own files. `tests/conftest.py` gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, including the scheduled harness check, marked the developer's open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.
 
 <a id="dsgn-cs"></a>
 
@@ -203,17 +203,17 @@ The filter "Only mine" stands with the other filters, is kept in the address, an
 
 On two pages it leaves out more than sessions. Memory leaves out the lessons, notes and summaries that came from them, and the attempts to capture a lesson. Evolution leaves out the uses of a skill in them and their lessons. On Tools and skills, the list of skills never used covers every session on record, whatever the filters say.
 
-The Live board is no figure: it leaves such sessions out and says under it how many there are, with a button that shows them.
+The Live board is not a figure: it leaves such sessions out and says under it how many there are, with a button that shows them.
 
 | A session is | When |
 |---|---|
 | A trial | Its folder is `/tmp`, the system's temporary folder, or below one |
 | A script's | Claude Code marks it as started by a program (`entrypoint` is `sdk-cli` on the first and on the last marked line of the transcript), and it holds at most one prompt |
-| The user's | In every other case, also when the transcript is gone or the mark cannot be found |
+| The user's | In every other case, even when the transcript is gone or the mark cannot be found |
 
 The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
 
-Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `analytics/scripted.py`; memory capture and the outcome summary do not ask it (memory-platform DSGN-A). `/api/v2/sessions/live` gives `by_script` for each session. The other endpoints read transcripts only with `mine=true` (`_ran` in `app.py`). Finding the sessions cost about 8 ms for 519 sessions; on 2026-12-26 it cost 10 to 18 ms for the 729 of the owner's database, of which 188 were left out.
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `analytics/scripted.py`; memory capture and the outcome summary do not use it (memory-platform DSGN-A). `/api/v2/sessions/live` gives `by_script` for each session. The other endpoints read transcripts only with `mine=true` (`_ran` in `app.py`). Finding the sessions cost about 8 ms for 519 sessions; on 2026-12-26 it cost 10 to 18 ms for the 729 in the owner's database, of which 188 were left out.
 
 This clause covers PRD-FQ, PRD-GA.
 
@@ -221,7 +221,7 @@ This clause covers PRD-FQ, PRD-GA.
 
 ### DSGN-DW — The parts
 
-Identifiers are shared by the whole dashboard and did not change when the documents were split and moved (ARD-DO, ARD-DV). The feature was called `analytics-dashboard` until 2026-12-26, and the code still says so. A name such as "analytics-dashboard DSGN-DH" in the code or in another specification is found with this table.
+Identifiers are shared by the whole dashboard and did not change when the documents were split and moved (ARD-DO, ARD-DV). The feature was called `analytics-dashboard` until 2026-12-26, and the code still uses that name. A name such as "analytics-dashboard DSGN-DH" in the code or in another specification is found with this table.
 
 | Part | Requirements | Clauses | Decisions |
 |---|---|---|---|
@@ -254,7 +254,7 @@ The `dashboard` skill in walter-worker's `skills/` folder tells agents how to us
 
 ## Alternatives Considered
 
-A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for the loopback-only default; a password can be set, and has to be set beyond it (ARD-N).
+A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for the loopback-only default; a password can be set, and has to be set when the server listens beyond loopback (ARD-N).
 
 ## Drawbacks
 
@@ -285,11 +285,11 @@ The page Flags shows the flags of `flags.py`, and besides them every switch that
 | OpenCode | `opencode.enabled` in `~/.coworker/coworker.yaml` | `setup/opencode-cursor.sh` |
 | The status line | `statusLine` in Claude Code's `settings.json` | `ww statusline on` and `off` |
 
-A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one: only the status line has one. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
+A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one, which only the status line's command does. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
 
 **What the page says of a switch.** It shows what holds for this machine and which file or variable said so. It names every checkout of the catalog's projects where something else holds: in the project's own `walter-worker.json`, for the settings a project may set; and in the project's `.claude/settings.json` or `settings.local.json`, for the status line and for a variable under `env`, which reaches the hooks before any file is read. When a variable decides for the whole machine, or the user has a status line of their own, the switch cannot be pressed and the page says why.
 
-A feature gets a switch when it costs money, sends content out, or interrupts the user. Three had none and got one on 2026-12-26, all on by default: `memory.capture`, `hooks.auto_handoff` and `hooks.peers`. Only the user's own file may set them.
+A feature gets a switch when it costs money, sends content out, or interrupts the user. Three such features had no switch and got one on 2026-12-26, all on by default: `memory.capture`, `hooks.auto_handoff` and `hooks.peers`. Only the user's own file may set them.
 
 The dashboard in the terminal has the same switches (`tui/pages.py`).
 
@@ -413,3 +413,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.47 | 2026-12-27 | `/api/v2/flags` names a flags file that cannot be read, and answers 409 to a switch (feature-system DSGN-J) |
 | 0.48 | 2026-12-27 | `/api/v2/look`; the pages of the left column are keys (ui DSGN-D, DSGN-E) |
 | 0.48.1 | 2026-12-27 | QUES-L: Claude Haiku writes the summary since memory-platform ARD-J |
+| 0.48.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

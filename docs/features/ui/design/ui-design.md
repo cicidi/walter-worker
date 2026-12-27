@@ -13,7 +13,7 @@ Requirements are in the [PRD](../prd/ui-prd.md), decisions in the [decision hist
 
 ## Problem Statement
 
-What the user sees was specified by the code that draws it: the status bar with the configuration commands, the terminal dashboard as a part of the web dashboard. A reader who asks "what does walter-worker show me" had to know the code first.
+The specifications of what the user sees were grouped by the code that draws it: the status bar with the configuration commands, the terminal dashboard as a part of the web dashboard. A reader who asks "what does walter-worker show me" had to know the code first.
 
 ## Solution
 
@@ -51,7 +51,7 @@ The status bar receives a session's figures from Claude Code and works out the c
 
 ### DSGN-C — Colors
 
-The hex values stand in PRD-C. A place that has only 256 colors uses the nearest one; the table for the status bar is `COLORS` in `draw_status.py`. The status bar and tmux's bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets PRD-C.
+The hex values are in PRD-C. A place that has only 256 colors uses the nearest one; the table for the status bar is `COLORS` in `draw_status.py`. The status bar and tmux's bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets PRD-C.
 
 None of the three opens a connection to another machine by itself: the status bar runs `git` and `tmux`, the web dashboard listens on this machine only, and the terminal dashboard has no server. The button that writes the summary of a session asks the model through `outcome.py`. This meets PRD-D.
 
@@ -59,39 +59,39 @@ None of the three opens a connection to another machine by itself: the status ba
 
 ### DSGN-D — One look
 
-`src/coworker/look.py` holds the colors by their meaning: the grounds and inks, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the ground of a tmux session's name, which is worked out from the name. This implements PRD-E.
+`src/coworker/look.py` holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session's name, which is worked out from the name. This implements PRD-E.
 
-The colors of the states stay: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a ground of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
+The states keep their colors: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a background of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
 
-The sample page is the address `/dashboard/#/look` on the web, to which `/dashboard/look` leads, and `ww dashboard look` in the terminal. Neither is in the left column. It calls the functions that draw the real pages with made-up data and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.
+The sample page is the address `/dashboard/#/look` on the web, to which `/dashboard/look` leads, and `ww dashboard look` in the terminal. Neither is in the left column. The sample page calls the functions that draw the real pages, gives them made-up data, and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.
 
 ### DSGN-E — The left column
 
-Each page is a key: a light edge at the left and a dark one at the right, so it stands out. The key of the open page is pressed in: a darker ground, dark edges above and at the left, light ones below and at the right, its name in crayon. In the terminal it is three rows high and the others one, and all stand in one line at the left. When the rows do not suffice, the column scrolls. The key of the open page stays in sight, except while the column has the keyboard: then it follows the cursor. When the keyboard leaves the column, the cursor goes back to the open page. When the column has the keyboard, the ground of the key under the cursor is clay; that holds from the first press of `←`. This implements PRD-G.
+Each page is drawn as a key with a light edge at the left and a dark one at the right, so it stands out. The key of the open page looks pressed in: it has a darker background, dark edges above and at the left, light ones below and at the right, and its name in crayon. In the terminal this key is three rows high and the others are one row high, and all stand in one line at the left. When there are not enough rows, the column scrolls. The key of the open page stays in sight, except while the column has the keyboard: then it follows the cursor. When the keyboard leaves the column, the cursor goes back to the open page. When the column has the keyboard, the background of the key under the cursor is clay, starting with the first press of `←`. This implements PRD-G.
 
 ### DSGN-F — Movement in the terminal
 
 | What | How |
 |---|---|
-| The sign of a state | Working blinks once a second, waiting once in two seconds, as on the web page; ready and idle stand still. On the Live page and in the Session history |
-| The figure | A few pictures of characters in turn, one set for each state, with the meanings of web-dashboard PRD-DL. It is four cells wide, of characters and not of emoji, which some terminals draw with another width. The words of the card begin after it, so no text moves |
-| A card that changes its place | A picture of it moves there row by row and column by column in 0.8 seconds, and the card is unseen until the picture has landed. An open card that has the keyboard holds the board still, and so does one in which someone types (web-dashboard PRD-CY). An open card without the keyboard stands at its new place at once |
+| The sign of a state | Working blinks once a second, waiting once every two seconds, as on the web page; ready and idle stand still. This applies on the Live page and in the Session history |
+| The figure | A few pictures made of characters are shown in turn, one set for each state, with the meanings of web-dashboard PRD-DL. The figure is four cells wide and made of characters, not of emoji, which some terminals draw with another width. The words of the card begin after it, so no text moves |
+| A card that changes its place | A picture of the card moves to the new place row by row and column by column in 0.8 seconds, and the card itself is hidden until the picture has landed. An open card that has the keyboard holds the board still, and so does one in which someone types (web-dashboard PRD-CY). An open card without the keyboard stands at its new place at once |
 
-On the Live page one timer drives the signs and the figures, and it stops when no card is in sight. The Session history has a timer of its own for the signs. A picture that flies costs one core of the processor for as long as it lasts (measured on 2026-12-26 with 15 cards at 160 by 50); signs and figures cost less than one hundredth of a core. Python's garbage collection rests during a flight, because a full one takes up to 0.4 seconds. The flight uses parts of Textual that are not public, so an update of Textual is checked with `tests/tui/test_motion.py`. With `TEXTUAL_ANIMATIONS=none`, which is Textual's own setting, nothing moves and every state still has its sign and its color. The web page follows the browser's setting for reduced motion, as before. This implements PRD-H.
+On the Live page one timer drives the signs and the figures, and it stops when no card is in sight. The Session history has a timer of its own for the signs. While a picture is flying, it takes up one core of the processor (measured on 2026-12-26 with 15 cards at 160 by 50); signs and figures cost less than one hundredth of a core. Python's garbage collection is paused during a flight, because a full collection takes up to 0.4 seconds. The flight uses parts of Textual that are not public, so an update of Textual is checked with `tests/tui/test_motion.py`. With `TEXTUAL_ANIMATIONS=none`, which is Textual's own setting, nothing moves and every state still has its sign and its color. The web page follows the browser's setting for reduced motion, as before. This implements PRD-H.
 
 ### DSGN-G — The order on a card
 
 | Line | What | Where it comes from |
 |---|---|---|
 | 1 | The name of the terminal's tab, then the state and the time in it | `src/coworker/dashboard/tabs.py` |
-| 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name stands there, without its path | `place` in `live.py` |
+| 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name is shown there, without its path | `place` in `live.py` |
 | 3 | The session's name; the mark of a lead or a teammate | Claude Code's list |
-| 4 | What the user and what Claude said last. Who spoke last stands below | web-dashboard DSGN-CF |
+| 4 | What the user and what Claude said last. Whoever spoke last stands below | web-dashboard DSGN-CF |
 | 5 | The task of a teammate, the question with its answers, what it does now, and the status block | web-dashboard DSGN-DB, DSGN-DG |
 
-The order is the same by project and by state, folded and open. In the terminal line 1 is the upper border of the card. When the line is too short, the smaller part of the clock goes first and then the tab's name is cut; the state never is. The place in tmux stands in the lower border there, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.
+The order is the same whether the cards stand by project or by state, and whether a card is folded or open. In the terminal, line 1 is the upper border of the card. When the line is too short, the smaller part of the clock is dropped first, and then the tab's name is cut; the state is never cut. The place in tmux stands in the lower border in the terminal, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.
 
-The tab is found through the terminal it shows. `wezterm cli list` gives each tab's terminal and name, and `tmux list-clients` gives the terminals in which a tmux session is open; a session outside tmux runs in the tab's terminal itself. iTerm2 is asked with AppleScript, whose [sessions have a `tty` and a `name`](https://iterm2.com/documentation-scripting.html). macOS asks the user once whether that is allowed. When iTerm2 gives nothing, it is left alone for five minutes. A tab without a name of its own shows the title of what runs in it, as WezTerm does. The programs are asked at most every five seconds, on this machine only; one call to WezTerm took 6 milliseconds on 2026-12-26. A session whose tmux session is open in no tab has no name in line 1, and so has one in another terminal program. This implements PRD-I.
+The tab is found through the terminal it shows. `wezterm cli list` gives each tab's terminal and name, and `tmux list-clients` gives the terminals in which a tmux session is open; a session outside tmux runs in the tab's terminal itself. iTerm2 is asked with AppleScript, whose [sessions have a `tty` and a `name`](https://iterm2.com/documentation-scripting.html). macOS asks the user once whether that is allowed. When iTerm2 gives nothing, it is left alone for five minutes. A tab without a name of its own shows the title of what runs in it, as WezTerm does. The programs are asked at most every five seconds, on this machine only; one call to WezTerm took 6 milliseconds on 2026-12-26. A session whose tmux session is open in no tab has no name in line 1, and neither does a session in another terminal program. This implements PRD-I.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -106,7 +106,7 @@ The tab is found through the terminal it shows. `wezterm cli list` gives each ta
 
 ## Testing Decisions
 
-Each sub-feature tests what it draws. That the figures agree is tested where they are read: the dashboard's tests read the file the status bar writes.
+Each sub-feature tests what it draws. Whether the figures agree is tested where they are read: the dashboard's tests read the file the status bar writes.
 
 ## Out of Scope
 
@@ -118,7 +118,7 @@ Identifiers such as `DSGN-CX` keep their letters when a document moves here, bec
 
 ## Alternatives Considered
 
-- tmux as a fourth sub-feature. Rejected: a feature has at most three (walter-worker ARD-M), and tmux also carries names and restoring, which are not something drawn.
+- tmux as a fourth sub-feature. Rejected: a feature has at most three (walter-worker ARD-M), and tmux also covers names and restoring, which are not things that are drawn.
 - The dashboard's former sub-features as a third level below web-dashboard. Rejected: the owner wants two levels.
 
 ## Drawbacks
@@ -140,7 +140,7 @@ Older pull requests, code comments and tickets say `analytics-dashboard`. The na
 
 ## Reversibility
 
-The documents that moved: Git keeps the old places. The look: nothing is stored, so taking the change back brings the old look.
+The documents that moved: Git keeps the old places. The look: nothing is stored, so undoing the change brings back the old look.
 
 
 ## Change Log
@@ -152,3 +152,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.3 | 2026-12-26 | DSGN-D to DSGN-F: one look, the left column, movement (ARD-C); QUES-A answered |
 | 0.4 | 2026-12-26 | DSGN-D to DSGN-F as built (IMPL-B to IMPL-D) |
 | 0.5 | 2026-12-26 | DSGN-G: the order on a card and the name of the tab (ARD-D) |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

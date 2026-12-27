@@ -9,23 +9,23 @@ last_verified: 2026-12-15
 
 # Web Dashboard — Design: live cards
 
-A part of the [web dashboard design](web-dashboard-design.md). This is a part of the [live sessions design](web-dashboard-design-live-sessions.md), which holds the required sections and the open questions. It says how one card of the Live page looks, folds, and moves. The requirements are PRD-CY to PRD-DC in the [PRD](../prd/web-dashboard-prd-live-sessions.md). The decisions are in the [decision history part 03](../decision-history/web-dashboard-decision-history-03-live-cards.md), and the tasks in the [implementation plan part 03](../impl-plan/web-dashboard-impl-plan-03-live-cards.md). Terms such as card, folded card, status block, stage color, glide, and reduced motion are in the [glossary](../../../../walter-worker/design/walter-worker-design.md#glossary).
+This is a part of the [web dashboard design](web-dashboard-design.md) and, within it, of the [live sessions design](web-dashboard-design-live-sessions.md), which holds the required sections and the open questions. It says how one card of the Live page looks, folds, and moves. The requirements are PRD-CY to PRD-DC in the [PRD](../prd/web-dashboard-prd-live-sessions.md). The decisions are in the [decision history part 03](../decision-history/web-dashboard-decision-history-03-live-cards.md), and the tasks in the [implementation plan part 03](../impl-plan/web-dashboard-impl-plan-03-live-cards.md). Terms such as card, folded card, status block, stage color, glide, and reduced motion are in the [glossary](../../../../walter-worker/design/walter-worker-design.md#glossary).
 
-Where the data of a card comes from stays in the [board part](web-dashboard-design-live-board.md): the board in DSGN-CE, what was said last in DSGN-CF, and the status line figures in DSGN-CX. Where that part and this one disagree about the look of a card, this part holds.
+Where the data of a card comes from stays in the [board part](web-dashboard-design-live-board.md): the board in DSGN-CE, what was said last in DSGN-CF, and the status line figures in DSGN-CX. Where that part and this one disagree about the look of a card, this part takes precedence.
 
 <a id="dsgn-cz"></a>
 
 ## DSGN-CZ — The order of the cards
 
-In both views of the board, the cards of a group are in the order of the alphabet by the name the card shows. Upper and lower case count the same, and numbers in a name compare by value, so "session 9" stands before "session 10". A session that has no name shows, and is sorted by, "session" followed by the first eight characters of its id. Two cards with the same name are ordered by session id, so the order never flickers between two redraws.
+In both views of the board, the cards of a group are in alphabetical order by the name the card shows. Upper and lower case count the same, and numbers in a name compare by value, so "session 9" stands before "session 10". A session that has no name shows, and is sorted by, "session" followed by the first eight characters of its id. Two cards with the same name are ordered by session id, so the order never flickers between two redraws.
 
-In the view by project a closed session keeps its place among the others, so a change of state moves no card there. The view by state shows no closed session. In it a card moves when its state moves it to another column, and there it takes its place by name. A card the user has open is held in place until it is left (DSGN-DD).
+In the view by project a closed session keeps its place among the others, so a change of state moves no card there. The view by state shows no closed session. In that view a card moves when its state puts it in another column, where it takes its place by name. A card the user has open is held in place until the user leaves it (DSGN-DD).
 
-This replaces two earlier rules of DSGN-CE, closed sessions last and the newest state first in a column (ARD-CT). This implements PRD-CZ.
+This replaces two earlier rules of DSGN-CE: closed sessions last, and the newest state first in a column (ARD-CT). This implements PRD-CZ.
 
 ## DSGN-DA — A card that changes place glides
 
-The board is redrawn every second. When a redraw puts a card in another place than before, the card does not jump. It glides from where it was seen to where it now stands. Its path bows upward in an arc whose height in pixels is 20 plus one fifth of the distance, and never more than 90. The glide takes 1.4 seconds, starts slowly, and slows down before it lands. On the way the card grows by 4 percent, tilts by 1.5 degrees, and casts a larger shadow, and all three are back to nothing when it lands. Three dashed outlines in yellow follow it along the same path, each 0.11 seconds after the one before and fainter than it. Each outline is taken away when its own trip ends, so the last one goes about a third of a second after the card has landed. A new glide of the same card does not take away the outlines of the one before; they finish their trip.
+The board is redrawn every second. When a redraw puts a card in a different place, the card does not jump. It glides from where it was seen to where it now stands. Its path bows upward in an arc whose height in pixels is 20 plus one fifth of the distance, and never more than 90. The glide takes 1.4 seconds, starts slowly, and slows down before it lands. On the way the card grows by 4 percent, tilts by 1.5 degrees, and casts a larger shadow, and all three effects are gone when it lands. Three dashed yellow outlines follow it along the same path, each 0.11 seconds after the one before and fainter than that one. Each outline is taken away when its own trip ends, so the last one disappears about a third of a second after the card has landed. A new glide of the same card does not take away the outlines of the glide before it; they finish their trip.
 
 The owner asked for a movement that is not fast, that reads like a cartoon, and that leaves a trace (ARD-CW). The numbers in this clause are the AI's choice; the owner accepted them on 2026-12-26 (QUES-CK).
 
@@ -65,9 +65,9 @@ A card ends with what the session's status line shows in the terminal, with the 
 | 3 | 📂 | The session's folder, with the home folder written as `~` | The small file the hooks keep for each session |
 | 3 | 🪪 session | The name, `#`, and the first eight characters of the id | The list of running sessions that `claude agents --json` prints |
 
-The tmux place, which says in which terminal window the session runs, stands beside the project on the card and not in the block (DSGN-DD). The tmux session's name is a small label with a ground of its own color: every card of one tmux session has the same color, and another tmux session has another. The color comes from the name, so it is the same on every load (ARD-CZ).
+The tmux place, which says in which terminal window the session runs, stands beside the project on the card and not in the block (DSGN-DD). The tmux session's name is a small label with a background color of its own: every card of one tmux session has the same color, and another tmux session has a different one. The color comes from the name, so it is the same on every load (ARD-CZ).
 
-The status line script hands the two times to the hook of DSGN-CX, which keeps them in the same file as the cost. Claude Code counts both for one run of its process, and a resumed session can start them again from zero. The hook therefore adds the times of the earlier runs, as DSGN-CX already does for the cost and the lines, so elapsed, start, and avg_api cover the whole session (ARD-CX). The branch is read from the session's folder at every poll, also in a worktree, which is a second checkout of the same repository. When no branch is checked out, the card shows the first eight characters of the commit instead.
+The status line script hands the two times to the hook of DSGN-CX, which keeps them in the same file as the cost. Claude Code counts both times for one run of its process, and in a resumed session they can start again from zero. The hook therefore adds the times of the earlier runs, as DSGN-CX already does for the cost and the lines, so elapsed, start, and avg_api cover the whole session (ARD-CX). The branch is read from the session's folder at every poll, including in a worktree, which is a second checkout of the same repository. When no branch is checked out, the card shows the first eight characters of the commit instead.
 
 A value takes a stage color by its size: green, yellow, orange, or red. The thresholds of cost, effort, turns, elapsed, and avg_api are those of the owner's status line script (`~/.claude/statusline-command.sh`). The context has four colors where the script has three, because the owner asked for green, yellow, orange, and red (ARD-CU).
 
@@ -88,7 +88,7 @@ This clause covers PRD-EN.
 
 ## DSGN-DC — The two sunken boxes
 
-What the user said last and what Claude said last each stand in a small box of their own. A box has a ground darker than the card, rounded corners, and a shadow on its inner edge, so that it looks pressed into the card. The text keeps the colors of DSGN-CE, white for the user and clay for Claude, and the rules of DSGN-CF: who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of DSGN-CN. This implements PRD-DB.
+What the user said last and what Claude said last each stand in a small box of their own. A box has a background darker than the card, rounded corners, and a shadow on its inner edge, so that it looks pressed into the card. The text keeps the colors of DSGN-CE, white for the user and clay for Claude, and the rules of DSGN-CF: the one who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of DSGN-CN. This implements PRD-DB.
 
 ## DSGN-DD — The folded card and the open card
 
@@ -118,7 +118,7 @@ The card follows the disclosure pattern of the W3C (https://www.w3.org/WAI/ARIA/
 
 On a touch screen the card ignores hover, because a touch browser keeps a tapped element hovered until something else is tapped.
 
-Opening, the hidden parts grow from no height to their full height and fade in, in about half a second; folding is the same movement backwards. The cards below are pushed down and pulled up with it, and on a wide window the groups in the rows below move too. While a card is open, its text and numbers still change with every redraw, but the card is not moved to another place. When it folds, it glides to the place the order gives it (DSGN-DA). A user who asked for reduced motion sees the card open and fold at once. This implements PRD-DC.
+When a card opens, its hidden parts grow from no height to their full height and fade in, all in about half a second. Folding is the same movement backwards. The cards below are pushed down and pulled up with it, and on a wide window the groups in the rows below move too. While a card is open, its text and numbers still change with every redraw, but the card is not moved to another place. When it folds, it glides to the place the order gives it (DSGN-DA). A user who asked for reduced motion sees the card open and fold at once. This implements PRD-DC.
 
 ## 子问题归属
 
@@ -147,3 +147,4 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | 0.6 | 2026-12-26 | QUES-CK answered |
 | 0.5 | 2026-12-26 | DSGN-DB, DSGN-DD: the order on a card, and the project in both views (ui IMPL-F) |
 | 0.6.1 | 2026-12-27 | The part numbers of the decision history and the plan (03) match their files |
+| 0.6.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
