@@ -81,10 +81,8 @@ All read endpoints are `GET` under `/api/`. Today's page reads mainly the endpoi
 | `/api/v2/memory-roi` (mine), `/api/v2/memories?q=&project=&type=&state=` (mine) | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
-| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF) |
 | `/api/v2/health` (mine) | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF); the settings that switch a behavior, the cloud model, the skills kept on, and the PR mode ([DSGN-EE](#dsgn-ee)) |
-| `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 | `/api/v2/look` | the sample page | Made-up sessions, features and figures that show every part in every state ([ui](../../../design/ui-design.md#dsgn-d--one-look) DSGN-D) |
 
@@ -225,10 +223,10 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 
 | Part | Requirements | Clauses | Decisions |
 |---|---|---|---|
-| the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FN, PRD-FQ to PRD-FY, PRD-GA, PRD-GB | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EE | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV, ARD-DW |
+| the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FM, PRD-FN, PRD-FQ to PRD-FY, PRD-GA, PRD-GB, PRD-GD | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EE | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV, ARD-DW |
 | [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW, PRD-GC | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL, DSGN-EF | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
 | [session history](web-dashboard-design-session-history.md), with [an opened session](web-dashboard-design-session-page.md) and [search](web-dashboard-design-session-search.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA, PRD-EX to PRD-FF, PRD-FZ | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
-| [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FM, PRD-FO, PRD-FP | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
+| [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FL, PRD-FO, PRD-FP | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
 | the sub-feature [terminal-dashboard](../../terminal-dashboard/design/terminal-dashboard-design.md) | PRD-EB to PRD-EK | DSGN-EA to DSGN-ED | ARD-DQ to ARD-DU |
 
 ### Sub-problem ownership (子问题归属)
@@ -258,7 +256,7 @@ A server-rendered page per view was rejected in favor of one static page over a 
 
 ## Drawbacks
 
-The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
+The interface has 46 endpoints in two families: 32 under `/api/v2/` and 14 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
 
 ## Risks and Mitigations
 
@@ -414,3 +412,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.48 | 2026-12-27 | `/api/v2/look`; the pages of the left column are keys (ui DSGN-D, DSGN-E) |
 | 0.48.1 | 2026-12-27 | QUES-L: Claude Haiku writes the summary since memory-platform ARD-J |
 | 0.48.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.48.3 | 2026-12-27 | DSGN-C: `flags` and `health` stand once; 46 endpoints counted in the code; DSGN-DW places PRD-FM and PRD-GD |

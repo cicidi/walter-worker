@@ -27,7 +27,7 @@ The stories are in the [PRD](../prd/terminal-dashboard-prd.md#user-stories).
 
 ## Implementation Decisions
 
-ARD-DQ and ARD-DR in the [decision history](../decision-history/terminal-dashboard-decision-history.md).
+ARD-DQ to ARD-DU in the [decision history](../decision-history/terminal-dashboard-decision-history.md).
 
 ## Design
 
@@ -122,7 +122,7 @@ A terminal obeys certain characters inside the text it shows: they can move the 
 | A spec opens as its HTML page | The Markdown document opens |
 | Column widths can be dragged | Widths follow the screen |
 | The prompts, tool calls, and cost of a running session move in the Session history, and its tmux place stands there | Its state moves; the other figures are those of the moment the page was loaded. The place stands on the Live page |
-| A card glides to its new place (DSGN-DA) | It stands there at once |
+| A card glides to its new place (DSGN-DA) | It moves there row by row and column by column (ui DSGN-F) |
 | The upstream and downstream graphs are drawn as boxes with arrows | They are drawn as lines of names with arrows |
 
 ### Sub-problem ownership (子问题归属)
@@ -192,3 +192,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.10 | 2026-12-26 | DSGN-EB: words, Chinese words and commands are completed (ui IMPL-E) |
 | 0.11 | 2026-12-26 | DSGN-EB, DSGN-EC: the arrow keys choose a card; the order on a card (ui IMPL-F) |
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.11.2 | 2026-12-27 | A card that changes its place moves there (ui DSGN-F); the decisions named are ARD-DQ to ARD-DU |

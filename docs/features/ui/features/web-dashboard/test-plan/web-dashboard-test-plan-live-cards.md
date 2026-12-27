@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Web Dashboard — Test Plan: live cards
 
-This is a part of the [test plan](web-dashboard-test-plan-live-sessions.md). It holds the cases for PRD-CY to PRD-DC of the [PRD](../prd/web-dashboard-prd-live-sessions.md), whose behavior is in the [design part on cards](../design/web-dashboard-design-live-cards.md). A result is written only after the case was run.
+This is a part of the [test plan](web-dashboard-test-plan-live-sessions.md). It holds the cases for PRD-CV, PRD-CY to PRD-DC and PRD-EN of the [PRD](../prd/web-dashboard-prd-live-sessions.md), whose behavior is in the [design part on cards](../design/web-dashboard-design-live-cards.md). A result is written only after the case was run.
 
 ## Test Cases
 
@@ -29,7 +29,7 @@ This is a part of the [test plan](web-dashboard-test-plan-live-sessions.md). It 
 | **TST-EP** | PRD-CY to PRD-DC | On port 8099 with Playwright every rule of DSGN-DC and DSGN-DD is tried and captured in screenshots, the two delays feel right, the console has no error, and the glide and the order still work, even while a card is open | By hand, screenshots kept with the pull request | pass 2026-12-26, judged by the owner |
 | **TST-EQ** | PRD-DA | A resumed run whose times start again from zero keeps the times of the run before, and avg_api and the start stay right | `tests/python/test_status_line.py`, `test_the_times_of_earlier_runs_are_kept` | pass 2026-12-15 |
 | **TST-ER** | PRD-DC, PRD-CY | A card open by hover or focus is not moved when it is renamed or changes state; once left, it glides to its new place | `tests/browser/test_pages.py`, `test_an_open_card_holds_its_place` | pass 2026-12-15 |
-| **TST-EU** | PRD-DA | The tmux session's name is a label; the cards of one tmux session share its color, and another tmux session has a different one | `tests/browser/test_pages.py`, `test_the_tmux_place_is_said_in_words` | pass 2026-12-26 |
+| **TST-EU** | PRD-DA, PRD-EN | The tmux session's name is a label; the cards of one tmux session share its color, and another tmux session has a different one | `tests/browser/test_pages.py`, `test_the_tmux_place_is_said_in_words` | pass 2026-12-26 |
 | **TST-EV** | PRD-CV | A tile opens its file in a panel over the right half; Escape, its button, or a click beside it closes it and the focus goes back; a click with Ctrl opens a window | `tests/browser/test_pages.py`, `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-26 |
 
 ## Test Execution Order
@@ -63,3 +63,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.6 | 2026-12-26 | TST-EU and TST-EV run |
 | 0.7 | 2026-12-26 | TST-EG and TST-EP: the owner accepted the glide and the delays |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.7.2 | 2026-12-27 | The introduction and TST-EU name PRD-CV and PRD-EN |

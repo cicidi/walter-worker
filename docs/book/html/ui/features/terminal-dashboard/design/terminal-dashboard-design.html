@@ -41,7 +41,7 @@
 <h3 id="user-stories">User Stories</h3>
 <p>The stories are in the <a href="../prd/terminal-dashboard-prd.html#user-stories">PRD</a>.</p>
 <h3 id="implementation-decisions">Implementation Decisions</h3>
-<p><a class="id-ref" href="../decision-history/terminal-dashboard-decision-history.html#ARD-DQ">ARD-DQ</a> and <a class="id-ref" href="../decision-history/terminal-dashboard-decision-history.html#ARD-DR">ARD-DR</a> in the <a href="../decision-history/terminal-dashboard-decision-history.html">decision history</a>.</p>
+<p><a class="id-ref" href="../decision-history/terminal-dashboard-decision-history.html#ARD-DQ">ARD-DQ</a> to <a class="id-ref" href="../decision-history/terminal-dashboard-decision-history.html#ARD-DU">ARD-DU</a> in the <a href="../decision-history/terminal-dashboard-decision-history.html">decision history</a>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-ea--one-program-no-server"></a><h4 id="DSGN-EA"><a id="dsgn-ea"></a><a class="id-ref" href="#DSGN-EA">DSGN-EA</a> — One program, no server</h4>
 <pre><code>ww dashboard [PAGE] [--search WORDS] [--project NAME]</code></pre>
@@ -194,7 +194,7 @@
 </tr>
 <tr>
 <td>A card glides to its new place (DSGN-DA)</td>
-<td>It stands there at once</td>
+<td>It moves there row by row and column by column (ui <a class="id-ref" href="../../../design/ui-design.html#DSGN-F">DSGN-F</a>)</td>
 </tr>
 <tr>
 <td>The upstream and downstream graphs are drawn as boxes with arrows</td>
@@ -352,6 +352,11 @@
 <td>0.11.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.11.2</td>
+<td>2026-12-27</td>
+<td>A card that changes its place moves there (ui <a class="id-ref" href="../../../design/ui-design.html#DSGN-F">DSGN-F</a>); the decisions named are <a class="id-ref" href="../decision-history/terminal-dashboard-decision-history.html#ARD-DQ">ARD-DQ</a> to <a class="id-ref" href="../decision-history/terminal-dashboard-decision-history.html#ARD-DU">ARD-DU</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -25,7 +25,7 @@ The stories are in the [PRD](../prd/ui-prd.md#user-stories).
 
 ## Implementation Decisions
 
-ARD-A and ARD-C in the [decision history](../decision-history/ui-decision-history.md).
+ARD-A, ARD-C and ARD-D in the [decision history](../decision-history/ui-decision-history.md).
 
 ## Design
 
@@ -153,3 +153,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.4 | 2026-12-26 | DSGN-D to DSGN-F as built (IMPL-B to IMPL-D) |
 | 0.5 | 2026-12-26 | DSGN-G: the order on a card and the name of the tab (ARD-D) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.2 | 2026-12-27 | The decisions named include ARD-D |
