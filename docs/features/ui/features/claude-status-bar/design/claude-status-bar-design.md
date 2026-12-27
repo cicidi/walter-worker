@@ -33,7 +33,7 @@ ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-
 
 ### DSGN-A — `ww statusline`
 
-Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. After a backup of `settings.json`, `ww statusline on` sets that setting to `~/.coworker/bin/ww statusline draw`, drawn again every 5 seconds (`refreshInterval`). An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` removes the setting again, but only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
+Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. After a backup of `settings.json`, `ww statusline on` sets that setting to `~/.coworker/bin/ww statusline draw`, drawn again every 5 seconds (`refreshInterval`). An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` removes the setting again, but only when it is this one. `on` changes nothing when `~/.coworker/bin/ww` is not there. This meets PRD-D and PRD-E.
 
 `draw` (`src/coworker/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds, and none of them writes to the repository: a refreshed index could make a commit fail that is made at the same moment. A control character in a name or a commit title is shown as a space. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
 
@@ -135,3 +135,4 @@ None. What to improve is ui QUES-A.
 | 0.5 | 2026-12-26 | The setting runs `~/.coworker/bin/ww`; one with the older name still counts as ours (walter-worker PRD-X) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | DSGN-A: a routed reply is priced once; git is only read; no control characters |
+| 0.5.3 | 2026-12-27 | DSGN-A: `on` looks for `~/.coworker/bin/ww`, the program the setting runs |

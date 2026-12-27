@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Web Dashboard — Design: live cards
 
-A part of the [web dashboard design](web-dashboard-design.md). This is a part of the [live sessions design](web-dashboard-design-live-sessions.md), which holds the required sections and the open questions. It says how one card of the Live page looks, folds, and moves. The requirements are PRD-CY to PRD-DC in the [PRD](../prd/web-dashboard-prd-live-sessions.md). The decisions are in the [decision history part 02](../decision-history/web-dashboard-decision-history-03-live-cards.md), and the tasks in the [implementation plan part 02](../impl-plan/web-dashboard-impl-plan-03-live-cards.md). Terms such as card, folded card, status block, stage color, glide, and reduced motion are in the [glossary](../../../../walter-worker/design/walter-worker-design.md#glossary).
+A part of the [web dashboard design](web-dashboard-design.md). This is a part of the [live sessions design](web-dashboard-design-live-sessions.md), which holds the required sections and the open questions. It says how one card of the Live page looks, folds, and moves. The requirements are PRD-CY to PRD-DC in the [PRD](../prd/web-dashboard-prd-live-sessions.md). The decisions are in the [decision history part 03](../decision-history/web-dashboard-decision-history-03-live-cards.md), and the tasks in the [implementation plan part 03](../impl-plan/web-dashboard-impl-plan-03-live-cards.md). Terms such as card, folded card, status block, stage color, glide, and reduced motion are in the [glossary](../../../../walter-worker/design/walter-worker-design.md#glossary).
 
 Where the data of a card comes from stays in the [board part](web-dashboard-design-live-board.md): the board in DSGN-CE, what was said last in DSGN-CF, and the status line figures in DSGN-CX. Where that part and this one disagree about the look of a card, this part holds.
 
@@ -146,3 +146,4 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | 0.5 | 2026-12-26 | The clauses name the new requirements PRD-EN |
 | 0.6 | 2026-12-26 | QUES-CK answered |
 | 0.5 | 2026-12-26 | DSGN-DB, DSGN-DD: the order on a card, and the project in both views (ui IMPL-F) |
+| 0.6.1 | 2026-12-27 | The part numbers of the decision history and the plan (03) match their files |

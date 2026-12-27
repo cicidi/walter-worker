@@ -27,6 +27,8 @@ The owner, 2026-12-26: the status bar is on by default. This replaces "off until
 
 Until now nothing switched the bar on by itself (core-cli DSGN-J). The owner asked on 2026-12-26 that an install brings what the owner uses and that it works. Answered for the owner: setup is run by the user and says what it will do, so switching on is part of it; a bar someone chose is theirs.
 
+**后来的修改。** The working session gave the answer marked "for the owner", as the owner confirmed on 2026-12-27.
+
 Rejected: switching it on from the session-start hook, because a plugin must not change a user's settings unasked.
 
 ### ARD-A
@@ -42,3 +44,4 @@ Rejected: leaving them in core-cli, because the bar is something the user sees a
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | ARD-C added |
+| 0.2.1 | 2026-12-27 | ARD-B: says who answered for the owner |
