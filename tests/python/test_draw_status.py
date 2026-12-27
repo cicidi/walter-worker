@@ -1,6 +1,8 @@
 """`ww statusline draw | on | off`: the status line walter-worker ships (PRD 2026-12-23 P2-3)."""
 import json
+import os
 import re
+import subprocess
 
 import pytest
 from click.testing import CliRunner
@@ -70,6 +72,36 @@ def test_another_model_behind_the_router_is_priced_at_its_own_rate(tmp_path):
     transcript.write_text(json.dumps({"message": {"model": "claude-x", "usage": use}, "note": {"model": "glm"}}) + "\n")
     assert draw_status.real_cost(data) == 90, "only Claude answered, so Claude Code's own figure stands"
     assert draw_status.real_cost({**data, "transcript_path": str(tmp_path / "none")}) == 90
+    # One reply stands on a line for each of its parts, and each line repeats its usage.
+    said = [json.dumps({"message": {"id": reply, "model": "deepseek-v4-flash", "usage": use}}) + "\n" for reply in "aaab"]
+    transcript.write_text("".join(said))
+    assert draw_status.real_cost(data) == pytest.approx(0.84)
+
+
+def git(folder, *args):
+    subprocess.run(["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], check=True,
+                   capture_output=True)
+
+
+def test_no_control_character_of_a_name_or_a_commit_reaches_the_terminal(home, tmp_path):
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "fix \033]0;TITLE\007 \033[2J it")
+    said = draw(told(tmp_path, session_name="a\033[2Jb\nc\x9bd"))
+    assert not re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", said) and "session name: a [2Jb c d" in said
+    assert "last_commit: fix  ]0;TITLE" in said
+
+
+def test_drawing_does_not_write_the_index_of_git(home, tmp_path):
+    (tmp_path / "a").write_text("a\n")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "a")
+    git(tmp_path, "commit", "-q", "-m", "a")
+    os.utime(tmp_path / "a", (1, 1))
+    before = (tmp_path / ".git/index").read_bytes()
+    assert "local_change: clean" in draw(told(tmp_path))
+    assert (tmp_path / ".git/index").read_bytes() == before
+    (tmp_path / "a").write_text("a\nb\n")
+    assert "local_change: +1/-0" in draw(told(tmp_path))
 
 
 @pytest.mark.parametrize("model, reported, size", [
