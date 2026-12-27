@@ -51,7 +51,7 @@
 <p>Top-level fields are <code>version</code>, <code>scope</code>, <code>mcp</code> (servers, each with a name, command, arguments, environment, and an enabled flag), <code>skills</code> (name, path, description, enabled), <code>permissions</code> (allow and deny lists), and per-tool sections. The <code>claude</code> section holds <code>effortLevel</code>, <code>skipDangerousModePermissionPrompt</code>, and an <code>extra</code> map; the <code>gemini</code> and <code>opencode</code> sections hold only an <code>extra</code> map (a set of key-value pairs). Unknown keys are dropped when a file is read, at the top level and inside these sections, so a key such as <code>gemini: {theme: dark}</code> is silently ignored (<a class="id-ref" href="#QUES-P">QUES-P</a>).</p>
 <p>The merge takes the global file as the base. A project MCP server is added, replacing a global server of the same name. A project skill is added only when its name is new, so the global skill wins a clash. Non-empty project allow and deny lists replace the global ones. The per-tool sections come from the global file only. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-C">PRD-C</a>, except that an invalid file ends the command with a Python traceback and exit status 1 (<a class="id-ref" href="#QUES-C">QUES-C</a>).</p>
 <a id="dsgn-c--sync"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — <code>sync</code></h4>
-<p><code>sync [--tool claude|gemini|opencode|all] [--project]</code> runs the selected adapters, <code>all</code> by default, against the global targets or, with <code>--project</code>, the current folder&#x27;s targets. The configuration used is always the merged one. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with &quot;Done.&quot; or &quot;Finished with errors&quot; and exits 0 in both cases. <code>--global</code> is accepted and has no effect (<a class="id-ref" href="#QUES-F">QUES-F</a>).</p>
+<p><code>sync [--tool claude|gemini|opencode|all] [--project]</code> runs the selected adapters, <code>all</code> by default, against the global targets or, with <code>--project</code>, the current folder&#x27;s targets. The configuration used is always the merged one. A map in <code>extra</code> is merged into the user&#x27;s map key by key. A settings file that holds no JSON object is left alone and named. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with &quot;Done.&quot; or &quot;Finished with errors&quot; and exits 0 in both cases. <code>--global</code> is accepted and has no effect (<a class="id-ref" href="#QUES-F">QUES-F</a>).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Adapter</th>
 <th>Files (global / <code>--project</code>)</th>
@@ -69,8 +69,8 @@
 </tr>
 <tr>
 <td>OpenCode</td>
-<td><code>~/.config/opencode/config.json</code> / <code>&lt;project&gt;/.opencode/config.json</code></td>
-<td>The keys of the <code>opencode.extra</code> map, MCP servers in OpenCode&#x27;s local-server shape, and a permission allowing <code>ww *</code> and, for the older name, <code>coworker *</code> in bash</td>
+<td><code>~/.config/opencode/config.json</code> / <code>&lt;project&gt;/.opencode/opencode.json</code> (in a project OpenCode does not read <code>config.json</code>)</td>
+<td>The keys of the <code>opencode.extra</code> map, MCP servers in OpenCode&#x27;s local-server shape, and a permission allowing <code>ww *</code> and, for the older name, <code>coworker *</code> in bash, unless the user has a rule for that name</td>
 </tr>
 </tbody></table></div>
 <p>No adapter writes the <code>claude</code> section: <code>effortLevel</code>, <code>skipDangerousModePermissionPrompt</code>, and <code>claude.extra</code> have no effect, although the global template ships the first two (<a class="id-ref" href="#QUES-P">QUES-P</a>).</p>
@@ -78,7 +78,7 @@
 <p><code>~/.claude.json</code> belongs to Claude Code, which rewrites it often. <code>sync</code> writes only its key <code>mcpServers</code> and keeps every other key. When the file holds no JSON object, <code>sync</code> leaves it and says so (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a>).</p>
 <p>A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill&#x27;s source. In a checkout, <code>sync</code> first refreshes the copies in <code>~/.coworker/skills/</code> of this repository&#x27;s own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label <code>skill-sync</code>; <code>ww restore skill-sync</code> puts the newest one back (<a class="id-ref" href="#QUES-AJ">QUES-AJ</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AJ">PRD-AJ</a>.</p>
-<p>Skills removed from the configuration are never deleted from the tool. A skill folder that contains a subfolder makes the Claude Code adapter fail with an &quot;Is a directory&quot; error: the adapter is reported as failed, the files listed after the subfolder (possibly including <code>SKILL.md</code>) are not copied, and the skills after it in the configuration are not installed (<a class="id-ref" href="#QUES-J">QUES-J</a>). With <code>--project</code>, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: <code>~/.coworker/</code> for the global file, the project&#x27;s folder for the project&#x27;s, whichever way <code>sync</code> runs. So a skill that the project names is also found by a <code>sync</code> without <code>--project</code>, which installs it for every project, as it does the project&#x27;s MCP servers. These rules implement <a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>, except for <a class="id-ref" href="#QUES-J">QUES-J</a> and <a class="id-ref" href="#QUES-O">QUES-O</a>; no adapter makes a network call, which implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a>.</p>
+<p>Skills removed from the configuration are never deleted from the tool. A skill folder is copied with its subfolders, without <code>.git</code> and <code>__pycache__</code>. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed (<a class="id-ref" href="#QUES-J">QUES-J</a>). With <code>--project</code>, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: <code>~/.coworker/</code> for the global file, the project&#x27;s folder for the project&#x27;s, whichever way <code>sync</code> runs. So a skill that the project names is also found by a <code>sync</code> without <code>--project</code>, which installs it for every project, as it does the project&#x27;s MCP servers. These rules implement <a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>, except for <a class="id-ref" href="#QUES-J">QUES-J</a> and <a class="id-ref" href="#QUES-O">QUES-O</a>; no adapter makes a network call, which implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a>.</p>
 <a id="dsgn-d--status"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — <code>status</code></h4>
 <p><code>status</code> prints a table of the global and project configuration files, with their paths and the number of MCP servers and skills in each. When a feature is active in the project (see the <a href="../../feature-system/design/feature-system-design.html">feature system</a>), it also prints the feature&#x27;s details, the files under <code>docs/features/&lt;name&gt;/</code>, the number of commits mentioning the feature since it was created, session and summary counts from the analytics database (sessions of the repo and all its worktrees), recent topics, and the remaining work. Because the project-file search reaches the home folder (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), the project row says &quot;found&quot; in every folder under the home folder. It writes no file; the one side effect is that reading an active feature may create the empty folder <code>~/.coworker/features/</code>. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-F">PRD-F</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AE">PRD-AE</a>.</p>
@@ -273,7 +273,7 @@
 <tr>
 <td><strong id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></strong></td>
 <td><code>sync</code> never removes a skill dropped from the configuration. A skill folder with a subfolder makes the Claude Code adapter fail with &quot;Is a directory&quot;, so later files and later skills are not installed. Fix both?</td>
-<td>Found in the code at <code>a0f4ce0</code>; the failure was reproduced by the 2026-11-24 review (I2).</td>
+<td>Found in the code at <code>a0f4ce0</code>; the failure was reproduced by the 2026-11-24 review (I2). The failure is fixed (2026-12-27); the removal is still open.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -624,6 +624,11 @@
 <td>0.27</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: the backups of one run share a folder also when the second changes under it</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: skills with subfolders, a skill already in place, the file OpenCode reads in a project, <code>extra</code> merged key by key, the user&#x27;s own <code>ww *</code> rule, unreadable files named; <a class="id-ref" href="#QUES-J">QUES-J</a> half answered</td>
 </tr>
 </tbody></table></div>
       </div>
