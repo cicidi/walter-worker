@@ -22,7 +22,7 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | Goal | Success metric |
 |---|---|
 | No pull request without the user | In `ask`, no call of the kinds in PRD-AI runs before the user has said yes |
-| No question where none is wanted | In `auto`, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names another repository (PRD-AE) |
+| No question where none is wanted | In `auto`, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names a repository which is itself set to `ask` (PRD-AE) |
 | The user knows which mode holds | The status line shows the mode and what set it |
 
 ## User Stories
@@ -37,7 +37,7 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 |---|---|
 | **PRD-AC** | In the mode `ask`, a call that opens or merges a pull request waits for the user's yes, whatever permission mode Claude Code is in. In the mode `auto` it goes on, except as PRD-AE says. |
 | **PRD-AD** | The mode is set for one session, or for one repository with all its git worktrees. The session's setting wins over the repository's. Each can be dropped again. |
-| **PRD-AE** | With neither setting, the mode is `auto` in a project of the project catalog (ARD-V). Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to `auto`. |
+| **PRD-AE** | With neither setting, the mode is `auto` in a project of the project catalog and outside any repository (ARD-V, ARD-X). Another repository is left alone until a mode is set. When the session has no mode, a call that names another repository follows that repository's setting, and without one the mode of the folder it runs in. Outside any repository that is the folder the session is in. |
 | **PRD-AF** | The user switches the mode by typing `/pr-mode` or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds. |
 | ~~**PRD-AG**~~ | Dropped by ARD-W: a tool call that would change the mode is not held back any more. |
 | **PRD-AH** | walter-worker's status line shows the mode and whether the session, the repository or the default set it. It shows nothing where nothing is checked. |
@@ -68,3 +68,4 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.0 | 2026-12-27 | PRD-AE, PRD-AJ and the user stories: the default is `auto` (ARD-V) |
 | 0.4.0 | 2026-12-27 | PRD-AG dropped (ARD-W) |
+| 0.5.0 | 2026-12-27 | PRD-AE: in `auto` a call that names another repository, or runs outside any, goes on (ARD-X) |

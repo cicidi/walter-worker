@@ -47,7 +47,7 @@
 </tr>
 <tr>
 <td>No question where none is wanted</td>
-<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names another repository (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
+<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names a repository which is itself set to <code>ask</code> (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
 </tr>
 <tr>
 <td>The user knows which mode holds</td>
@@ -75,7 +75,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
-<td>With neither setting, the mode is <code>auto</code> in a project of the project catalog (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>). Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to <code>auto</code>.</td>
+<td>With neither setting, the mode is <code>auto</code> in a project of the project catalog and outside any repository (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a>). Another repository is left alone until a mode is set. When the session has no mode, a call that names another repository follows that repository&#x27;s setting, and without one the mode of the folder it runs in. Outside any repository that is the folder the session is in.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
@@ -143,6 +143,11 @@
 <td>0.4.0</td>
 <td>2026-12-27</td>
 <td>PRD-AG dropped (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>)</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-AE">PRD-AE</a>: in <code>auto</code> a call that names another repository, or runs outside any, goes on (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

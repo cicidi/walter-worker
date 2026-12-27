@@ -24,14 +24,13 @@ flowchart TD
   C -- yes --> S{Does the session have a mode?}
   S -- ask --> ASK[Claude Code asks the user]
   S -- auto --> GO
-  S -- none --> N{Does the call name a repository that is not the origin of its folder?}
-  N -- yes --> ASK
-  N -- no --> F{Is its folder in a git checkout?}
-  F -- no --> ASK
-  F -- yes --> R{Does the repository have a mode?}
+  S -- none --> N{Does the call name another repository that has a mode?}
+  N -- ask --> ASK
+  N -- auto --> GO
+  N -- no --> R{Does the repository of its folder have a mode?}
   R -- ask --> ASK
   R -- auto --> GO
-  R -- none --> K{Is the project in the catalog, and a settings file cannot be read?}
+  R -- none --> K{Is the folder in a catalog project or in no repository, and a settings file cannot be read?}
   K -- yes --> ASK
   K -- no --> GO
 ```
@@ -49,7 +48,7 @@ This implements PRD-AD, PRD-AE and PRD-AJ.
 
 A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on `~/.coworker/.pr-mode.lock` from reading the file until it is written (QUES-V).
 
-The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `auto` when the folder is in a project of the catalog (ARD-V), and `ask` when it is in no git checkout at all, because no repository can be told; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file and an unknown word in the repository file count as no setting. A repository file that is not valid JSON, and a session file that is not UTF-8 text or holds an unknown word, may have said `ask`: while one is there, the answer in a project of the catalog without another setting is `ask`, shown as `ask (unreadable setting)`.
+The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `auto` when the folder is in a project of the catalog (ARD-V) or in no git checkout at all (ARD-X); for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file and an unknown word in the repository file count as no setting. A repository file that is not valid JSON, and a session file that is not UTF-8 text or holds an unknown word, may have said `ask`: while one is there, the answer there without another setting is `ask`, shown as `ask (unreadable setting)`.
 
 ### DSGN-R The command `/pr-mode`
 
@@ -78,7 +77,7 @@ This implements PRD-AC.
 
 The question holds in Claude Code's default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in `claude -p` and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (ARD-Q). The reason therefore tells Claude to stop and report instead of trying another way.
 
-A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. A call that names a repository other than the `origin` of its folder's checkout asks, unless the session itself is set to `auto`. So does a `gh api` path with a variable whose value the command does not give, such as `repos/$REPO/pulls`. In a fork, the original repository therefore counts as another one (QUES-X). An error while the call is judged asks too. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
+A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. When that is not the `origin` of its folder's checkout and the session has no mode, the settings are searched for a checkout with that `origin`, and its mode holds. When there is none, the mode of the folder holds (ARD-X). A call made in a folder outside any repository, as after `cd /tmp`, is judged by the folder the session is in, so that leaving a repository set to `ask` hides nothing. The same goes for a `gh api` path with a variable whose value the command does not give, such as `repos/$REPO/pulls`. In a fork, the original repository counts as another one (QUES-X). An error while the call is judged asks. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
 
 A call that would switch the mode is not looked for since ARD-W. That Claude leaves the mode alone is written in the skills `pr-mode`, `walter-worker-fix` and `lead-watch`, and nothing enforces it.
 
@@ -155,3 +154,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.4.0 | 2026-12-27 | DSGN-Q and the flow: the default is `auto`; an unreadable file asks (ARD-V) |
 | 0.5.0 | 2026-12-27 | DSGN-S and the flow: no question for a call that would switch the mode (ARD-W) |
+| 0.6.0 | 2026-12-27 | DSGN-Q, DSGN-S and the flow: in `auto` another repository or none no longer asks (ARD-X) |
