@@ -287,10 +287,24 @@ KEEPS_THE_OLD_NAME = {
     "hooks/hooks.json": "a line of JSON cannot ask; the link ~/.coworker leads to the folder",
     ".opencode/coworker-analytics/session-end.ts": "OpenCode runs it without our Python or shell; the link",
     "setup/opencode-cursor.sh": "runs from `curl | sh` without a checkout; the link",
-    "setup/qdrant/coworker-qdrant.service": "a unit file cannot ask; the link",
+    "setup/qdrant/walter-worker-qdrant.service": "a unit file cannot ask; the link",
+    "setup/qdrant/README.md": "its commands have to work on a machine that moved and on one that did not; the link",
+    "setup/uninstall.sh": "removes what the old install wrote, which says the older name",
     "src/coworker/tmux/tmux.conf": "tmux reads it as it is; the link",
     "src/coworker/tmux/restore_on_start.sh": "tmux starts it as it was shipped; the link",
     "src/coworker/tmux_block.py": "writes the block in the user's tmux file; the link",
+    "tests/python/test_analytics_places.py": "tests both names",
+    "tests/python/test_cli_check.py": "tests both names",
+    "tests/python/test_installer.py": "tests both names",
+    "tests/python/test_migrate.py": "tests both names",
+    "tests/python/test_new_name.py": "tests both names",
+    "tests/python/test_opencode_cursor_script.py": "tests both names",
+    "tests/python/test_purge.py": "tests both names",
+    "tests/python/test_qdrant_steps.py": "tests both names",
+    "tests/python/test_repo_hygiene.py": "tests both names",
+    "tests/python/test_service.py": "tests both names",
+    "tests/python/test_upgrade_command.py": "tests both names",
+    "tests/setup/test_uninstall.bats": "tests both names",
 }
 
 #: Files that still have to change, under the task that does it. Only the lead edits this list: when a task is
@@ -327,39 +341,6 @@ WAITS_FOR = {
         tests/python/test_state_update.py
         tests/python/test_status_line.py
         tests/python/test_tst_v_non_interference.py
-    """,
-    "IMPL-M": """
-        src/coworker/analytics/auto_import.py
-        src/coworker/analytics/draw_status.py
-        src/coworker/analytics/import_data.py
-        src/coworker/analytics/outcome.py
-        src/coworker/analytics/relations.py
-        src/coworker/analytics/repair.py
-        src/coworker/analytics/status_line.py
-        src/coworker/dashboard/app.py
-        src/coworker/dashboard/link_specs.py
-        src/coworker/dashboard/live.py
-        src/coworker/dashboard/queries_evolution.py
-        src/coworker/dashboard/queries_memory_roi.py
-        src/coworker/dashboard/static/app/pages-memory.js
-        src/coworker/tui/pages.py
-        tests/analytics/test_e2e_setup.py
-        tests/analytics/test_smoke.py
-        tests/browser/conftest.py
-        tests/browser/test_pages.py
-        tests/python/test_dashboard.py
-        tests/python/test_dashboard_auth.py
-        tests/python/test_dashboard_graphs.py
-        tests/python/test_dashboard_v2.py
-        tests/python/test_draw_status.py
-        tests/python/test_forked_session.py
-        tests/python/test_live_answers.py
-        tests/python/test_live_teams.py
-        tests/python/test_outcome.py
-        tests/python/test_session_relations.py
-        tests/python/test_session_search.py
-        tests/python/test_web_site.py
-        tests/tui/test_tui.py
     """,
     "IMPL-N": """
         scripts/migrate_features.py
@@ -435,32 +416,6 @@ WAITS_FOR = {
         tests/python/test_tracker.py
         tests/python/test_tst_n_no_claude_md_writes.py
         tests/python/tmux_server.py
-    """,
-    "IMPL-O": """
-        setup/coworker-installer.sh
-        setup/qdrant/README.md
-        setup/uninstall.sh
-        src/coworker/backup.py
-        src/coworker/cli_check.py
-        src/coworker/cli_migrate.py
-        src/coworker/cli_purge.py
-        src/coworker/cli_self_install.py
-        src/coworker/installer.py
-        src/coworker/migrate.py
-        src/coworker/purge.py
-        src/coworker/qdrant_steps.py
-        src/coworker/service.py
-        tests/python/test_cli_check.py
-        tests/python/test_installer.py
-        tests/python/test_migrate.py
-        tests/python/test_new_name.py
-        tests/python/test_opencode_cursor_script.py
-        tests/python/test_purge.py
-        tests/python/test_qdrant_steps.py
-        tests/python/test_repo_hygiene.py
-        tests/python/test_service.py
-        tests/python/test_upgrade_command.py
-        tests/setup/test_uninstall.bats
     """,
     "IMPL-P": """
         .github/workflows/ci.yml
