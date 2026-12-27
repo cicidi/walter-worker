@@ -167,7 +167,7 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **The handoff written at the end.** With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. A session that was killed meanwhile is still found by the next sweep.
 
-**Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
+**Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. When one of those skills is switched off, the refusal tells the session to ask the user, who can switch it on or type it, because a call of it would be refused too. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
 This clause covers PRD-AK and PRD-AW.
 
@@ -295,3 +295,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.24 | 2026-12-27 | DSGN-J: a damaged `flags.json` is said and never replaced, switches at one moment are all kept, a skill without a folder can be switched; QUES-AB |
 | 1.25 | 2026-12-27 | DSGN-G: which commits of a shell command are checked, and where; a handoff that cannot be read |
 | 1.25.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 1.25.2 | 2026-12-27 | DSGN-K: what the skill gate says when a needed skill is switched off |
