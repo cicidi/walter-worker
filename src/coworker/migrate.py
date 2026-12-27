@@ -1,7 +1,7 @@
 """Moving a machine off the old install (install-and-uninstall DSGN-H, ARD-L, PRD-N).
 
-The old install is `setup/install.sh`: it copied hooks into ~/.coworker/analytics/hooks/,
-listed them in settings.json and wrote ~/.coworker/install-manifest.json. While it is
+The old install is `setup/install.sh`: it copied hooks into analytics/hooks/ of our folder, which
+was only known by its older name then, listed them in settings.json and wrote install-manifest.json. While it is
 on a machine, the plugin's hooks do nothing and its session start shows the message
 built here, so no hook runs twice. The user removes the old install with
 `setup/uninstall.sh`; nothing here deletes or rewrites the user's files itself.
@@ -19,28 +19,48 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-#: An old hook: its command runs a script the old install copied, or the coworker CLI.
-OLD_HOOK_PATH = "/.coworker/analytics/hooks/"
+try:
+    from . import places
+except ImportError:  # run on its own
+    from importlib import util as _util
+
+    _spec = _util.spec_from_file_location("places", Path(__file__).with_name("places.py"))
+    places = _util.module_from_spec(_spec)
+    _spec.loader.exec_module(places)
+
+#: An old hook: its command runs a script the old install copied, or the coworker CLI. The old install knew only
+#: the older name of our folder, and what it wrote says so for good.
+OLD_HOOK_PATH = f"/{places.OLD_FOLDER}/analytics/hooks/"
 OLD_HOOK_PREFIX = "coworker "
-OLD_STATUS_LINE = ".coworker/analytics/hooks/status_line.py"
-#: What the statusLine setting runs when `ww statusline on` set it. The link stays when a new version is installed.
-DRAW = "~/.coworker/bin/ww statusline draw"
-#: The same under the program's older name, as it was set until 2026-12-26.
-OLD_DRAW = "~/.coworker/bin/coworker statusline draw"
+OLD_STATUS_LINE = f"{places.OLD_FOLDER}/analytics/hooks/status_line.py"
 #: Where the old install copied skills that the plugins now provide.
 OPENCODE_SKILL_DIRS = ("walter-worker", "the-super-lab", "the-super-lab-personal")
-#: DSGN-L changed where SDD steering applies; the user decides whether to keep the old way.
-SDD_SCOPE = ("With the old install, SDD steering (feature gate, session-start context, correction "
-             "line) applied in every git checkout; with the plugin it applies only to projects in "
-             "the catalog (~/.coworker/project.yaml). To keep the old behavior, add the line "
-             "`sdd_scope: all` to ~/.coworker/coworker.yaml, or add the projects with "
-             "`ww project add`.")
+
+
+def draw_command() -> str:
+    """What the statusLine setting runs when `ww statusline on` sets it. The path stays when a new version is installed."""
+    return f"~/{places.folder().name}/bin/ww statusline draw"
+
+
+#: The same in every form it had: the folder and the program each had an older name.
+_DRAWS = {f"~/{folder}/bin/{name} statusline draw" for folder in places.FOLDERS for name in ("ww", "coworker")}
+
+
+def _sdd_scope() -> str:
+    """DSGN-L changed where SDD steering applies; the user decides whether to keep the old way."""
+    ours = f"~/{places.folder().name}"
+    return ("With the old install, SDD steering (feature gate, session-start context, correction "
+            "line) applied in every git checkout; with the plugin it applies only to projects in "
+            f"the catalog ({ours}/project.yaml). To keep the old behavior, add the line "
+            f"`sdd_scope: all` to {ours}/coworker.yaml, or add the projects with "
+            "`ww project add`.")
 
 
 def is_old_hook(command) -> bool:
@@ -57,7 +77,7 @@ def settings_path(home: Path, environ=os.environ) -> Path:
 
 
 def manifest_path(home: Path) -> Path:
-    return home / ".coworker" / "install-manifest.json"
+    return places.folder() / "install-manifest.json"
 
 
 def _read_json(path: Path):
@@ -200,14 +220,9 @@ def old_skill_copies(home: Path, names: set[str]) -> list[Path]:
     """Folders the old install copied a plugin skill into: ~/.claude/skills, cursor and opencode."""
     roots = [home / ".claude" / "skills", home / ".cursor" / "skills"]
     roots += [home / ".config" / "opencode" / "skills" / d for d in OPENCODE_SKILL_DIRS]
-    # setup/opencode-cursor.sh links skills from ~/.coworker/src/; those are the new install's.
-    src = home / ".coworker" / "src"
-
-    def new_link(path: Path) -> bool:
-        return path.is_symlink() and src in Path(os.readlink(path)).parents
-
+    # setup/opencode-cursor.sh links skills from src/ in our folder; those are the new install's.
     return [root / name for root in roots for name in sorted(names)
-            if ((root / name).is_dir() or (root / name).is_symlink()) and not new_link(root / name)]
+            if ((root / name).is_dir() or (root / name).is_symlink()) and not places.leads_into(root / name, "src")]
 
 
 def old_command_files(home: Path, names: set[str], environ=os.environ) -> list[Path]:
@@ -252,36 +267,45 @@ def status_line_file(home: Path, environ=os.environ) -> str | None:
 def draws_status_line(cfg) -> bool:
     """Whether these Claude Code settings show walter-worker's own status line."""
     line = cfg.get("statusLine") if isinstance(cfg, dict) else None
-    return isinstance(line, dict) and line.get("command") in (DRAW, OLD_DRAW)
+    return isinstance(line, dict) and isinstance(line.get("command"), str) and line["command"] in _DRAWS
+
+
+def in_the_new_name(text: bytes) -> bytes:
+    """A service file that `ww service install` wrote, as it writes it now: the program, the folder in use, the variables."""
+    names = "|".join(map(re.escape, places.FOLDERS))
+    text = re.sub(rf"/(?:{names})(?=/(?:bin|logs)\b)".encode(), f"/{places.folder().name}".encode(), text)
+    text = re.sub(rf"(/(?:{names})/bin/)coworker\b".encode(), rb"\1ww", text)
+    return re.sub(rb"\bCOWORKER_(?=[A-Z])", b"WW_", text)
 
 
 def to_the_new_name(home: Path) -> list[str]:
-    """Let what an earlier version installed run `ww` instead of `coworker` (cicidi/agent-job-tracker#157).
+    """Let what an earlier version installed use the names of today (cicidi/agent-job-tracker#157).
 
-    The status line, the services and the two tmux files. What is the user's own, and what
-    runs `ww` already, stays. Returns a line for each thing changed.
+    That is the program `ww`, the folder in use, which can still be the old one, and WW_<NAME>. It
+    changes the status line, the services, the two tmux files and the two links in ~/.local/bin. What
+    is the user's own, and what is right already, stays. Returns a line for each thing changed.
     """
-    from . import backup, service, tmux_block
+    from . import backup, installer, service, tmux_block
     from .adapters.claude import _write_json_atomic
 
-    if not os.access(home / ".coworker" / "bin" / "ww", os.X_OK):
+    if not os.access(places.folder() / "bin" / "ww", os.X_OK):
         return []
     done = []
     path = settings_path(home)
     held = _read_json(path)
-    if draws_status_line(held) and held["statusLine"]["command"] == OLD_DRAW:
-        held["statusLine"]["command"] = DRAW
+    if draws_status_line(held) and held["statusLine"]["command"] != draw_command():
+        held["statusLine"]["command"] = draw_command()
         _write_json_atomic(path, held)  # copies the file first
         done.append(f"status line in {path} (as it was: {backup.BACKUP_ROOT})")
-    old, new = b"/.coworker/bin/coworker", b"/.coworker/bin/ww"
     for unit in service.installed_units(home):
         text = unit.read_bytes()
-        if old in text:
-            unit.write_bytes(text.replace(old, new))
+        if in_the_new_name(text) != text:
+            unit.write_bytes(in_the_new_name(text))
             done.append(f"service {unit}")
     service.reload(home)
     if tmux_block.setup_ran(home):
         done += [f"tmux file {tmux_block.folder(home) / name}" for name in tmux_block.copy_shipped(home)]
+    done += [f"link {link}" for name in installer.NAMES if (link := installer.renew_local_link(home, name))]
     return done
 
 
@@ -304,7 +328,7 @@ def by_hand(home: Path, finding: Finding, root: Path | None, environ=os.environ)
     local = local_bin_file(home)
     if local:
         steps.append(f"Delete the old file {_tilde(local, home)} (rm {local}); the next fresh "
-                     "session links it to ~/.coworker/bin/coworker.")
+                     f"session links it to ~/{places.folder().name}/bin/coworker.")
     services = _handmade(home)
     if services:
         steps.append("Run `ww service install` to replace the hand-made dashboard service "
@@ -340,7 +364,7 @@ def message(home: Path, finding: Finding, root: Path | None, environ=os.environ)
     script = f"{root}/setup/uninstall.sh" if root else "${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh"
     steps = [f"Remove it: bash {script}"]
     steps += by_hand(home, finding, root, environ)
-    steps.append(SDD_SCOPE)
+    steps.append(_sdd_scope())
     lines = ["walter-worker: the old install (setup/install.sh) is still on this machine, so the "
              "plugin's hooks are off and the old hooks keep running. To move to the plugin:"]
     lines += [f"{n}. {step}" for n, step in enumerate(steps, 1)]

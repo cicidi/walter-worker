@@ -44,8 +44,9 @@ def _group(*commands):
 
 
 @pytest.fixture(autouse=True)
-def _no_handmade(monkeypatch):
+def _no_handmade(tmp_path, monkeypatch):
     """No test reads the machine's crontab, units or Claude Code folder unless it asks for them."""
+    monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(service, "handmade", lambda home, platform=None: [])
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
 
@@ -151,8 +152,9 @@ def _installed(home: Path, **paths: Path):
         f"{name}@walter-worker": [{"scope": "user", "installPath": str(p)}] for name, p in paths.items()}}))
 
 
-def test_message_names_the_uninstall_script(tmp_path):
+def test_message_names_the_uninstall_script(tmp_path, monkeypatch):
     home, root = tmp_path / "home", _plugin(tmp_path)
+    monkeypatch.setenv("HOME", str(home))
     _write(home / ".coworker" / "install-manifest.json", "{}")
     text = migrate.check(home, root, {})["message"]
     assert f"bash {root}/setup/uninstall.sh" in text
@@ -219,8 +221,9 @@ def test_status_line_of_its_own_is_not_named(tmp_path):
     assert migrate.status_line_file(tmp_path, {}) is None
 
 
-def test_skill_copies_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
+def test_skill_copies_claimed_by_the_manifest_are_left_to_uninstall(tmp_path, monkeypatch):
     home, root = tmp_path / "home", _plugin(tmp_path)
+    monkeypatch.setenv("HOME", str(home))
     lab = tmp_path / "lab"
     _write(lab / "import-skills" / "research" / "SKILL.md", "x")
     _installed(home, **{"the-super-lab": lab, "mattpocock-skills": lab / "import-skills"})
@@ -260,8 +263,9 @@ def test_command_files_of_the_old_install_are_left_to_the_user(tmp_path):
     assert old.is_file() and mine.is_file()  # named only; nothing is deleted
 
 
-def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
+def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path, monkeypatch):
     home, root = tmp_path / "home", _plugin(tmp_path, skills=("init", "dashboard"))
+    monkeypatch.setenv("HOME", str(home))
     claimed = _write(home / ".claude" / "commands" / "init.md", "old copy")
     _write(home / ".claude" / "commands" / "dashboard.md", "old copy")
     _write(home / ".coworker" / "install-manifest.json",
@@ -272,8 +276,9 @@ def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
     assert "~/.claude/commands/init.md" not in text
 
 
-def test_command_files_are_looked_for_under_claude_config_dir(tmp_path):
+def test_command_files_are_looked_for_under_claude_config_dir(tmp_path, monkeypatch):
     home, root, elsewhere = tmp_path / "home", _plugin(tmp_path, skills=("init",)), tmp_path / "cfg"
+    monkeypatch.setenv("HOME", str(home))
     _write(home / ".coworker" / "install-manifest.json", "{}")
     _write(home / ".claude" / "commands" / "init.md", "not the folder Claude Code reads")
     assert "commands" not in migrate.check(home, root, {"CLAUDE_CONFIG_DIR": str(elsewhere)})["message"]
@@ -469,9 +474,10 @@ def test_a_coworker_without_migrate_still_keeps_the_plugin_off(tmp_path):
     assert (m.home / ".coworker" / "old-install-present").is_file()
 
 
-def test_links_of_the_opencode_cursor_script_are_not_old_copies(tmp_path):
+def test_links_of_the_opencode_cursor_script_are_not_old_copies(tmp_path, monkeypatch):
     """The script links skills from ~/.coworker/src/; the by-hand list must not ask to delete them."""
     home = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(home))
     src = home / ".coworker" / "src" / "the-super-lab" / "skills" / "research"
     src.mkdir(parents=True)
     cursor = home / ".cursor" / "skills"

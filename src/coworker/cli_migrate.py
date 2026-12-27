@@ -10,9 +10,9 @@ from pathlib import Path
 
 import click
 
-from . import migrate
+from . import folder_move, migrate, places
 
-#: The status-line helper the old install copied to ~/.coworker/analytics/hooks/.
+#: The status-line helper the old install copied to analytics/hooks/ in our folder.
 STATUS_LINE = Path(__file__).parent / "analytics" / "hooks" / "status_line.py"
 
 
@@ -60,14 +60,14 @@ def switch_status_line(home: Path, on: bool, replace: bool) -> str:
                                    "To replace it: ww statusline on --replace")
     if not on and not ours:
         return "The status line is not walter-worker's. Nothing was changed."
-    if on and not os.access(home / ".coworker" / "bin" / "ww", os.X_OK):
-        raise click.ClickException("~/.coworker/bin/ww is not there, and the status line runs it. Install the "
+    if on and not os.access(places.folder() / "bin" / "ww", os.X_OK):
+        raise click.ClickException(f"~/{places.folder().name}/bin/ww is not there, and the status line runs it. Install the "
                                    "walter-worker plugin and start a new session, then try again. Nothing was changed.")
     # A label for each way, so that on and off in one second do not share a backup.
     saved = backup.snapshot([path], f"statusline-{'on' if on else 'off'}") if path.exists() else None
     if on:
         # Claude Code draws the line after a turn; every 5 seconds shows a mode another session set.
-        held["statusLine"] = {"type": "command", "command": migrate.DRAW, "padding": 0, "refreshInterval": 5,
+        held["statusLine"] = {"type": "command", "command": migrate.draw_command(), "padding": 0, "refreshInterval": 5,
                               **(held["statusLine"] if ours else {})}
     else:
         del held["statusLine"]
@@ -93,10 +93,20 @@ def register_migrate(main_group: click.Group) -> None:
         click.echo(json.dumps(migrate.check(Path.home(), plugin_root)))
 
     @migrate_group.command("names")
-    def names():
-        """Let the installed status line, services and tmux files run `ww` instead of `coworker`. Runs after each build."""
-        done = migrate.to_the_new_name(Path.home())
-        click.echo("\n".join(f"Runs ww now: {line}" for line in done) or "Nothing runs the old name.")
+    @click.option("--folder", is_flag=True,
+                  help="First move walter-worker's folder from its older name to ~/.ww. A link stays at the older name, so "
+                       "open sessions go on. Nothing else ever moves it.")
+    def names(folder: bool):
+        """Let what is installed use today's names: the status line, the services, the tmux files and the links in ~/.local/bin.
+
+        Runs after each build, without --folder.
+        """
+        try:
+            done = folder_move.move() if folder else []
+        except folder_move.MoveError as error:
+            raise click.ClickException(str(error)) from None
+        done += migrate.to_the_new_name(Path.home())
+        click.echo("\n".join(f"Now: {line}" for line in done) or "Nothing runs the old name.")
 
     @main_group.command("statusline", context_settings={"ignore_unknown_options": True})
     @click.argument("figures", nargs=-1, type=click.UNPROCESSED)

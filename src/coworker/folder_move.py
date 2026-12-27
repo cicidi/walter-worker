@@ -1,0 +1,183 @@
+"""The move of our folder from its older name to ~/.ww, with a link left at that name (walter-worker DSGN-L).
+
+Only `ww migrate names --folder` runs it, and only the owner runs that. Sessions, hooks and open databases go on
+meanwhile, so the two names are exchanged in one call: ~/.ww is first made as a link to itself, and after the
+exchange that link has the older name. Where the system or the disk has no such call the folder is renamed and the
+link is made after it, and what a hook wrote in between is moved in.
+
+A run that was stopped at any point is finished by the next one. A run that fails leaves all as it was.
+"""
+from __future__ import annotations
+
+import errno
+import fcntl
+import os
+import re
+import shutil
+import sys
+from contextlib import contextmanager, suppress
+from datetime import datetime
+from itertools import count
+from pathlib import Path
+
+from . import places
+from .places import FOLDER, MARKER, OLD_FOLDER, _leads_to_new
+
+#: How often the link is tried while a hook keeps making the old folder again.
+TRIES = 100
+
+
+class MoveError(Exception):
+    """One line that says why the folder was not moved."""
+
+
+def move() -> list[str]:
+    """Move the folder. Returns a line for each thing done; none when nothing had to change."""
+    new, old = Path.home() / FOLDER, Path.home() / OLD_FOLDER
+    with _alone(old, new):
+        if _leads_to_new(old):
+            if (new / MARKER).is_file():
+                return []
+            places.make_folder()  # making it was stopped halfway
+            return [f"{new} is walter-worker's folder now"]
+        if (new / MARKER).is_file():
+            return _finish(new, old)
+        if os.path.lexists(new) and not _leads_to_new(new):
+            raise MoveError(f"{new} is there and has no file {MARKER}, so it is not walter-worker's. Move it away and "
+                            "run this again. Nothing was changed.")
+        if not os.path.lexists(old):
+            return []
+        if not old.is_dir():
+            raise MoveError(f"{old} is no folder, or a link to one that is not there. Nothing was changed.")
+        return _move(new, old)
+
+
+def _move(new: Path, old: Path) -> list[str]:
+    marked = (old / MARKER).exists()
+    try:
+        (old / MARKER).touch()
+        if not _leads_to_new(new):
+            new.symlink_to(FOLDER)
+        try:
+            _swap(new, old)
+            kept = []
+        except (OSError, AttributeError, ImportError):  # no such call here
+            kept = _rename_then_link(new, old)
+    except OSError as error:
+        with suppress(OSError):
+            if _leads_to_new(new):
+                new.unlink()
+        if not marked:
+            with suppress(OSError):
+                (old / MARKER).unlink()
+        raise MoveError(f"{old} could not be moved: {error.strerror or error}. Nothing was changed.") from None
+    return [f"folder {new}; {old} is a link to it", *kept]
+
+
+def _swap(one: Path, other: Path) -> None:
+    """Exchange two names in one call, so that nobody finds one of them missing."""
+    import ctypes
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    names, exchange = (os.fsencode(one), os.fsencode(other)), ctypes.c_uint(2)
+    if sys.platform == "darwin":
+        failed = libc.renamex_np(*names, exchange)  # RENAME_SWAP; not tried on a Mac yet
+    else:
+        here = -100  # AT_FDCWD
+        failed = libc.renameat2(here, names[0], here, names[1], exchange)  # RENAME_EXCHANGE
+    if failed:
+        raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+
+
+def _rename_then_link(new: Path, old: Path) -> list[str]:
+    new.unlink()
+    os.rename(old, new)
+    try:
+        return _link(new, old)
+    except OSError as error:
+        try:
+            os.rename(new, old)
+        except OSError:
+            raise MoveError(f"The folder is {new} now, but {old} could not be made a link to it: "
+                            f"{error.strerror or error}. Run this again to finish it.") from None
+        raise
+
+
+def _finish(new: Path, old: Path) -> list[str]:
+    """The new folder is ours and the older name is no link to it: an earlier run was stopped, or something made the folder again."""
+    if os.path.lexists(old) and (old.is_symlink() or not old.is_dir()):
+        raise MoveError(f"{new} is used, and {old} is there too and is no folder of its own. Move it away and run this "
+                        "again. Nothing was changed.")
+    try:
+        return [f"link {old} to {new}", *_link(new, old)]
+    except OSError as error:
+        raise MoveError(f"{new} is used, but {old} could not be made a link to it: {error.strerror or error}. "
+                        "Run this again to finish it.") from None
+
+
+def _link(new: Path, old: Path) -> list[str]:
+    """Make the older name the link. A folder that a hook made there is moved in first."""
+    kept: list[str] = []
+    for _ in range(TRIES):
+        try:
+            old.symlink_to(FOLDER)
+            return kept
+        except FileExistsError:
+            if _leads_to_new(old):
+                return kept
+        try:
+            _move_in(old, new, _backup_folder(new), kept)
+        except OSError as error:
+            if error.errno not in (errno.ENOTEMPTY, errno.EEXIST, errno.ENOENT):  # these: a hook was writing just then
+                raise
+    raise OSError(errno.EBUSY, "something keeps making the folder again")
+
+
+def _backup_folder(new: Path) -> Path:
+    """A folder of its own, named as backup.snapshot() names them, so that `ww restore` takes it."""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    names = (f"{stamp}-folder-move{f'-{n}' if n > 1 else ''}" for n in count(1))
+    return next(at for name in names if not (at := new / "backups" / name).exists())
+
+
+def _of(name: str) -> str:
+    """The database a file belongs to; any other file is its own. A log beside another database would damage it."""
+    return re.sub(r"-(?:wal|shm|journal)$", "", name)
+
+
+def _move_in(source: Path, target: Path, backups: Path, kept: list[str]) -> None:
+    """Move what is in `source` into `target`, then delete `source`. What is in both goes to `backups`."""
+    taken = {_of(name) for name in os.listdir(target)}
+    for name in sorted(os.listdir(source)):
+        one, there = source / name, target / name
+        if name == MARKER:
+            one.unlink()
+        elif one.is_dir() and not one.is_symlink() and there.is_dir():
+            _move_in(one, there, backups, kept)
+        elif _of(name) not in taken:
+            shutil.move(one, there)
+        else:
+            at = backups / str(one).lstrip("/")
+            at.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(one, at)
+            kept.append(f"{one} was in both folders; that of {source} is kept as {at}")
+    source.rmdir()
+
+
+@contextmanager
+def _alone(*folders: Path):
+    """One move at a time. A disk that knows no locks gets none."""
+    for at in folders:
+        with suppress(OSError):
+            held = os.open(at, os.O_RDONLY)
+            break
+    else:
+        held = None
+    try:
+        if held is not None:
+            with suppress(OSError):
+                fcntl.flock(held, fcntl.LOCK_EX)
+        yield
+    finally:
+        if held is not None:
+            os.close(held)
