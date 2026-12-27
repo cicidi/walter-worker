@@ -62,7 +62,7 @@ Files: `src/coworker/tui/app.py`, `src/coworker/tui/app.tcss`, `src/coworker/das
 
 Verify: TST-H passes.
 
-Status: in progress
+Status: done 2026-12-26 (commits `9edd5468`, `f118ecfd`, `113d8f02`)
 
 ## IMPL-D — Movement in the terminal
 
