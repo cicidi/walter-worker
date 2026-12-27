@@ -583,7 +583,9 @@ def widget(block) -> Widget:
             return SearchBar(block.value)
         case b.Live():
             from .board import Board  # it is made of pages and blocks too
-            return Board()
+            return Board(block.ask)
+        case b.Own():
+            return block.make()
         case b.Lessons():
             return Lessons(block.store)
     raise TypeError(block)

@@ -16,8 +16,9 @@ from textual.screen import Screen
 from textual.widgets import Button, Checkbox, Footer, HelpPanel, Input, OptionList, Select, Static
 from textual.widgets.option_list import Option
 
+from .. import look
 from . import blocks as b
-from . import fmt, pages
+from . import fmt, look_page, pages
 from .fmt import harmless
 from .gone import while_shown
 from .hints import Known, SearchHints
@@ -30,11 +31,23 @@ PAGES = [("", "Overview", pages.overview, True, None), ("live", "Live", pages.ru
          ("files", "Files", pages.files, True, "Analysis"), ("projects", "Projects", pages.projects, True, "Analysis"), ("rules", "Rules", pages.rules, False, "Analysis"),
          ("flags", "Flags", pages.flags, False, "Analysis"), ("health", "Data health", pages.health, "mine", "Analysis"),
          ("insights", "Insights", pages.insights, True, "Insight"), ("evolution", "Evolution", pages.evolution, "mine", "Insight"), ("spec", "Spec", pages.specs, False, "Documents")]
-NAMES = [p[0] or "overview" for p in PAGES]
+SAMPLE = ("look", "Look", look_page.look, False, None)  # every part in every state; it is not in the left column
+NAMES = [p[0] or "overview" for p in (*PAGES, SAMPLE)]
 RANGES = [("All time", 0), ("7 days", 7), ("30 days", 30), ("90 days", 90)]
 REFRESH_S = 60
 ALWAYS = {False: "This page always shows everything; the filters apply to the other pages.",
           "mine": "Every agent, model and project over all time: no other filter applies here."}
+
+
+def keys(**how) -> OptionList:
+    """The pages by group: the left column, and its like on the sample page."""
+    options, group = [], None
+    for path, label, *_, of in PAGES:
+        if of != group:
+            options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
+            group = of
+        options.append(Option(("  " if of else "") + label, id="page-" + path))
+    return OptionList(*options, **how)
 
 
 def to_clipboard(text: str) -> bool:
@@ -139,19 +152,20 @@ class Dashboard(App):
         self.live_kept: dict[str, dict] = {}  # session → what its card keeps while the board is made anew or left
         self.live_names: dict[str, str] = {}  # a closed session keeps the name it had
 
+    def get_css_variables(self) -> dict[str, str]:
+        return {**super().get_css_variables(), **look.PALETTE}
+
+    @property
+    def page(self) -> tuple:
+        return next(p for p in (*PAGES, SAMPLE) if p[0] == self.path)
+
     @property
     def label(self) -> str:
-        return next(p[1] for p in PAGES if p[0] == self.path)
+        return self.page[1]
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="shell"):
-            options, group = [], None
-            for path, label, *_, of in PAGES:
-                if of != group:
-                    options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
-                    group = of
-                options.append(Option(("  " if of else "") + label, id="page-" + path))
-            yield OptionList(*options, id="nav")
+            yield keys(id="nav", classes="keys")
             with Horizontal(id="right"):
                 with VerticalScroll(id="column", can_focus=False):
                     with Horizontal(id="filters"):
@@ -194,13 +208,13 @@ class Dashboard(App):
         self.show()
 
     def show(self, focus: bool = True) -> None:
-        path, label, make, filtered, _ = next(p for p in PAGES if p[0] == self.path)
+        path, label, make, filtered, _ = self.page
         self.waiting(0)
         self.screen_stack[0].query_one("#main", Page).busy = True
         base = self.screen_stack[0]
         nav = base.query_one("#nav", OptionList)
         with nav.prevent(OptionList.OptionSelected):
-            nav.highlighted = nav.get_option_index("page-" + path)
+            nav.highlighted = None if self.page is SAMPLE else nav.get_option_index("page-" + path)
         base.query_one("#filters").display = bool(filtered)
         for pick in base.query("#filters Select"):
             pick.display = filtered is True
@@ -428,7 +442,7 @@ class Dashboard(App):
     def action_filters(self) -> None:
         if len(self.screen_stack) == 1 and self.screen.query_one("#filters").display:
             self.screen.query_one("#main", Page).take = False
-            whole = next(p[3] for p in PAGES if p[0] == self.path) is True
+            whole = self.page[3] is True
             self.screen.query_one("#filter-ide" if whole else "#only-mine").focus()
 
     def action_pages(self) -> None:
@@ -453,7 +467,7 @@ class Dashboard(App):
             self.screen.set_focus(main.query(".fill").first() if main.query(".fill") else main, scroll_visible=False)
 
     def action_step(self, by: int) -> None:
-        at = [p[0] for p in PAGES].index(self.path)
+        at = PAGES.index(self.page) if self.page in PAGES else 0
         self.go(PAGES[(at + by) % len(PAGES)][0])
 
     def action_reload(self) -> None:

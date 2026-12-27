@@ -14,11 +14,11 @@ import termaid
 from rich.cells import cell_len
 from rich.text import Text
 
-from .. import settings
+from .. import look, settings
 from ..dashboard import link_specs, live, local_files
 from . import fmt
-from .blocks import (Act, Acts, Bars, Chart, Col, Columns, DocRoot, Docs, Drawing, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Raw,
-                     Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, circles, dim, flow, meter, pill, rich, spark, strong)
+from .blocks import (Act, Acts, INK2, Bars, Chart, Col, Columns, DocRoot, Docs, Drawing, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Raw,
+                     Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, chip, circles, dim, flow, meter, pill, rich, spark, strong)
 from .source import Refused, Source, clean
 
 AGENT = {"claude-code": "accent", "opencode": "blue"}
@@ -104,7 +104,7 @@ def session(src: Source, row: dict) -> list:
 
 
 def _name_and_prompt(r: dict) -> Text:
-    return rich((r["name"] + "  ", "bold") if r.get("name") else None, (_one_line(r.get("first_prompt")) or "–", "#a9bdd0"))
+    return rich((r["name"] + "  ", "bold") if r.get("name") else None, (_one_line(r.get("first_prompt")) or "–", INK2))
 
 
 WHAT = Col("first_prompt", "Name and opening prompt", _name_and_prompt, grow=1)
@@ -112,7 +112,7 @@ WHAT = Col("first_prompt", "Name and opening prompt", _name_and_prompt, grow=1)
 
 WHAT_IT_DID = Col("first_prompt", "Name, what it did, opening prompt", lambda r: rich(
     (r["name"] + "  ", "bold") if r.get("name") else None, _one_line(r["outcome"]) + "  " if r.get("outcome") else None,
-    (_one_line(r.get("first_prompt")) or "–", "#a9bdd0")), grow=1)
+    (_one_line(r.get("first_prompt")) or "–", INK2)), grow=1)
 
 
 def _session_cols(*extra: Col, model: bool = True) -> list[Col]:
@@ -229,11 +229,14 @@ SORTS = [("recent", "Newest"), ("longest", "Longest"), ("tools", "Most tool call
 def _state_col() -> tuple[Col, dict]:
     """The state of the sessions that run now, and the record it is read from, which the table keeps up to date."""
     open_ = _or_nothing(live_states) or {}
-    return Col("state", "State", lambda r: pill(*STATE_PILL.get(open_.get(r["id"]), ("–", None))), sort=lambda r: open_.get(r["id"])), open_
+    return Col("state", "State", lambda r: state_label(open_.get(r["id"])), sort=lambda r: open_.get(r["id"])), open_
 
 
-STATE_PILL = {"working": ("● working", "blue"), "waiting": ("▲ waiting", "yellow"), "idle": ("○ idle", "muted"),
-              "ready": ("✔ ready", "green"), "unknown": ("? unknown", "muted"), "ended": ("closed", "muted")}
+STATE = {"working": "● working", "waiting": "▲ waiting", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
+
+
+def state_label(state: str | None) -> Text:
+    return chip(STATE[state], look.STATE[state]) if state in STATE else pill("–")
 
 
 def live_states() -> dict[str, str]:

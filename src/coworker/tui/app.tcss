@@ -1,15 +1,14 @@
-/* The colors of the web pages (dashboard/static/app.css): Deep Ocean ground, Clay Orange accent. */
-$ocean-900: #081a2b; $ocean-800: #0b2034; $ocean-700: #102d46; $ocean-500: #1f4567;
-$line: #1c3f5f; $line-strong: #2d5b86; $ink: #eef3f8; $ink-2: #a9bdd0; $ink-3: #7c97b1; $clay: #d98a3a; $crayon: #f2c94c;
+/* The colors ($ocean-900, $ink, $clay …) are those of coworker/look.py (ui DSGN-D); app.py hands them over. */
 
 Screen { background: $ocean-800; color: $ink; }
 * { scrollbar-background: $ocean-800; scrollbar-background-hover: $ocean-800; scrollbar-background-active: $ocean-800; scrollbar-corner-color: $ocean-800;
   scrollbar-color: $line-strong; scrollbar-color-hover: $clay; scrollbar-color-active: $clay; }
 #shell { height: 1fr; }
-#nav { width: 24; height: 1fr; background: $ocean-900; border: none; border-right: vkey $line; padding: 1 1; scrollbar-size-vertical: 1; }
-#nav:focus { border: none; border-right: vkey $clay; }
-#nav > .option-list--option { color: $ink-2; }
-#nav > .option-list--option-highlighted { background: $ocean-500; color: $ink; text-style: bold; }
+#nav { width: 24; height: 1fr; }
+.keys { background: $ocean-900; border: none; border-right: vkey $line; padding: 1 1; scrollbar-size-vertical: 1; }
+.keys:focus, .keys.-focus { border: none; border-right: vkey $clay; }
+.keys > .option-list--option { color: $ink-2; }
+.keys > .option-list--option-highlighted { background: $ocean-500; color: $ink; text-style: bold; }
 #right { width: 1fr; }
 #column { width: 1fr; height: 1fr; overflow: hidden; }
 Screen.-narrow #nav { display: none; }
@@ -59,13 +58,15 @@ Tree.fill { height: 1fr; min-height: 12; }
 Button { background: $ocean-700; color: $ink; }
 Button:hover { background: $ocean-500; }
 Button:focus { background: $clay; color: $ocean-900; text-style: bold; }
-Button.danger { color: #ee8f7d; }
+Button.danger { color: $rose; }
 .said { height: auto; }
 
 .switches { height: auto; }
 .switch-row { height: auto; margin-bottom: 1; }
 .switch-row Switch { border: none; height: 1; padding: 0; width: 8; margin-right: 2; background: $ocean-700; }
 .switch-row Switch:focus { background: $clay; }
+.switch-row .switch--slider { color: $ink-3; background: $ocean-600; }
+.switch-row Switch.-on .switch--slider { color: $forest; }
 .switch-text { height: auto; }
 
 #early { display: none; height: 1; margin: 1 2 0 2; }
@@ -82,7 +83,7 @@ Board { height: auto; }
 #views { margin-bottom: 1; }
 #cards { height: auto; }
 .project-name { margin-top: 1; }
-.checkout { height: auto; border: none; border-top: solid $line-strong; border-title-color: $clay; padding-top: 0; }
+.checkout { height: auto; border: none; border-top: solid $line-strong; border-title-color: $ink; padding-top: 0; }
 .cards { height: auto; }
 Grid.cards { grid-size: 1; grid-gutter: 0 1; grid-rows: auto; }
 Screen.-wide Grid.cards { grid-size: 2; }
@@ -90,13 +91,13 @@ Screen.-wide Grid.cards { grid-size: 2; }
 #columns > .checkout { width: 1fr; margin-right: 1; }
 Screen.-narrow #columns { layout: vertical; }
 Screen.-narrow #columns > .checkout { width: 100%; }
-.card { height: auto; border: round $line; background: $ocean-700; padding: 0 1; border-subtitle-color: #b98d63; }
+.card { height: auto; border: round $line; background: $ocean-700; padding: 0 1; border-subtitle-color: $bark; }
 .card:focus, .card:focus-within { background: $ocean-500; }
 .card.closed { opacity: 60%; }
 .card.teammate { margin-left: 2; }
 .face, .ask { height: auto; }
 .ask Button.answer { width: 100%; content-align: left middle; text-align: left; margin-bottom: 0; }
-.ask Button.recommended { color: $crayon; }
+.ask Button.recommended { color: $clay; background: $clay 22%; }
 
 Footer { background: $ocean-900; }
 FooterKey { background: $ocean-900; color: $ink-2; }
@@ -111,3 +112,5 @@ Moved > Vertical { width: 72; max-width: 90%; height: auto; background: $ocean-7
 Tree > .tree--cursor, Tree:focus > .tree--cursor { background: $line-strong; color: $ink; }
 Tree > .tree--guides, Tree > .tree--guides-hover, Tree > .tree--guides-selected { color: $line-strong; }
 MarkdownH1, MarkdownH2, MarkdownH3 { color: $clay; content-align: left middle; }
+.sample-keys { height: auto; margin-bottom: 1; }
+.sample-keys .keys { width: 24; height: auto; margin-right: 2; }
