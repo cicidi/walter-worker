@@ -20,8 +20,6 @@ from types import SimpleNamespace
 import pytest
 from playwright.sync_api import expect
 
-from coworker.settings import user_file
-
 PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
          "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "health": "Data health", "insights": "Insights",
          "evolution": "Evolution"}
@@ -1271,6 +1269,8 @@ def test_the_skill_order_file_is_drawn_first_skill_on_the_left(page, board):
 
     rules = board.home / "skill-order.yaml"
     rules.write_text("rules:\n  feature: [brainstorming]\n  team:ship:\n    requires: [feature, review]\n")
+    from coworker.settings import user_file
+
     settings = user_file()
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps({"skills": {"rules_file": str(rules)}}))
@@ -1313,6 +1313,8 @@ def test_an_arrow_to_the_next_column_does_not_cross_a_wider_box(page, board):
     """The boxes of a column are equally wide; an arrow from a short one ran over the text of a long one."""
     rules = board.home / "skill-order.yaml"
     rules.write_text("zeta: [ab, a-rather-long-skill-name, cd]\nyy: [ab]\nxx: [cd]\nww: [ab]\n")
+    from coworker.settings import user_file
+
     settings = user_file()
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps({"skills": {"rules_file": str(rules)}}))
