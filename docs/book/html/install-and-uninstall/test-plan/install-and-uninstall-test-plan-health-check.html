@@ -179,6 +179,14 @@
 <td>check: <code>test_a_skipped_check_is_named_and_nothing_checked_is_no_pass</code>, <code>test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run</code>, <code>test_the_checks_follow_claude_config_dir</code>, <code>test_test_run_says_what_happened_to_ruff</code>, <code>test_test_run_keeps_no_error_text_of_git_as_the_commit</code>, <code>test_a_tool_that_is_missing_is_no_python_error</code>; service: <code>test_the_services_look_in_the_claude_folder_of_the_shell_that_installed_them</code>; bats: the tests of <a class="id-ref" href="#TST-AU">TST-AU</a> to <a class="id-ref" href="#TST-AW">TST-AW</a>, &quot;a failing harness check names the checks and says it is not about this project&quot;, &quot;a run in which nothing was checked is not called passed&quot;, &quot;a test run that stopped is named as such, with its own time&quot;</td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td id="TST-FP"><a id="tst-fp"></a><a class="id-ref" href="#TST-FP">TST-FP</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
+<td>the dashboard is down and a proxy answers; the plugin is turned off, or <code>disableAllHooks</code> is set; a reply is missing and OpenCode or a prompt stored something newer; a run that is given up had started another process</td>
+<td>fail; fail; fail; no process is left</td>
+<td>check: <code>test_a_proxy_does_not_answer_for_the_dashboard</code>, <code>test_hooks_that_claude_code_does_not_run_are_no_pass</code>, <code>test_session_data_is_not_judged_by_another_tool_or_a_prompt</code>, <code>test_a_run_that_is_given_up_leaves_no_process</code></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -196,15 +204,15 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AK">TST-AK</a></td>
+<td><a class="id-ref" href="#TST-AK">TST-AK</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AD">PRD-AD</a></td>
-<td><a class="id-ref" href="#TST-AL">TST-AL</a></td>
+<td><a class="id-ref" href="#TST-AL">TST-AL</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+<td><a class="id-ref" href="#TST-AM">TST-AM</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AF">PRD-AF</a></td>
@@ -212,7 +220,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a></td>
@@ -268,6 +276,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a> and <a class="id-ref" href="#TST-FN">TST-FN</a> pass (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html#IMPL-AF">IMPL-AF</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-FP">TST-FP</a> added (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AL">ARD-AL</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

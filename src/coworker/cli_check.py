@@ -24,6 +24,7 @@ import os
 import plistlib
 import re
 import shutil
+import signal
 import sqlite3
 import subprocess
 import sys
@@ -87,7 +88,9 @@ def check_dashboard(home: Path) -> Result:
     if port is None:
         return None
     try:
-        urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5).close()
+        # Past the proxy of the environment: its error page for a dashboard that is down is a reply too.
+        direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        direct.open(f"http://127.0.0.1:{port}/", timeout=5).close()
     except urllib.error.HTTPError:
         pass  # 401 with a password set: it answered, so it is up
     except (urllib.error.URLError, OSError) as e:
@@ -116,6 +119,17 @@ def plugin_hooks(home: Path) -> tuple[int, list[str]] | None:
     return len(commands), missing
 
 
+def _hooks_off(doc: dict, plugin: bool) -> str | None:
+    """The setting in settings.json that keeps Claude Code from running our hooks, or None."""
+    if doc.get("disableAllHooks") is True:
+        return "disableAllHooks is true"
+    enabled = doc.get("enabledPlugins")
+    states = [on for name, on in enabled.items() if name.split("@")[0] == "walter-worker"] if isinstance(enabled, dict) else []
+    if plugin and states and not any(states):
+        return "the walter-worker plugin is turned off (enabledPlugins)"
+    return None
+
+
 def check_hooks(home: Path) -> Result:
     """The plugin's hooks (installed_plugins.json) and the old install's hooks in settings.json."""
     settings = claude_dir(home) / "settings.json"
@@ -123,9 +137,12 @@ def check_hooks(home: Path) -> Result:
     plugin = plugin_hooks(home)
     ours: list[str] = []
     missing: list[str] = []
+    off = None
     if settings.is_file():
         try:
-            hooks = json.loads(settings.read_text(encoding="utf-8")).get("hooks") or {}
+            doc = json.loads(settings.read_text(encoding="utf-8"))
+            off = _hooks_off(doc, plugin is not None)
+            hooks = doc.get("hooks") or {}
             commands = [h.get("command") or "" for groups in hooks.values()
                         for g in groups for h in (g.get("hooks") or [])]
         except (ValueError, AttributeError, TypeError):
@@ -142,6 +159,8 @@ def check_hooks(home: Path) -> Result:
         if installed or plugin is not None:
             return False, "no coworker hook is listed in settings.json or the plugin"
         return None
+    if off:
+        return False, f"no walter-worker hook runs: in {_shown(settings, home)}, {off}"
     if missing:
         return False, "hook file missing: " + ", ".join(Path(m).name for m in missing)
     found = ([f"{plugin[0]} plugin hooks"] if plugin and plugin[0] else []) + \
@@ -183,18 +202,20 @@ def check_session_data(home: Path) -> Result:
     try:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         try:
-            row = con.execute("select max(ts) from messages").fetchone()
+            # Claude Code's replies only: a newer message of another tool, or a prompt, says nothing about them.
+            row = con.execute("select max(m.ts) from messages m join sessions s on s.id = m.session_id "
+                              "where s.ide = 'claude-code' and m.type = 'assistant'").fetchone()
         finally:
             con.close()
         stored = datetime.fromisoformat(row[0].replace("Z", "+00:00"))
         if stored.tzinfo is None:
             stored = stored.replace(tzinfo=timezone.utc)
     except (sqlite3.Error, AttributeError, TypeError, ValueError):
-        return False, "analytics.db holds no readable message time"
+        return False, "analytics.db holds no reply of Claude Code with a readable time"
     missing = [at for t in transcripts if t.stat().st_mtime > stored.timestamp() for at in _finished_replies(t) if at > stored]
     lag = (time.time() - min(missing).timestamp()) / 3600 if missing else 0
     if lag > MAX_LAG_HOURS:
-        return False, f"no message was stored since a reply that ended {lag:.0f} hours ago"
+        return False, f"no reply was stored since one that ended {lag:.0f} hours ago"
     return True, "session messages are reaching analytics.db"
 
 
@@ -314,14 +335,24 @@ def run_quick(home: Path) -> dict:
 
 
 def _run(cmd: list[str], repo: Path, timeout: int) -> tuple[int, str]:
-    """Exit status and output; -1 when it ran out of time, 127 (as in a shell) when it could not be started."""
+    """Exit status and output; -1 when it ran out of time, 127 (as in a shell) when it could not be started.
+
+    A command that is given up is stopped with all it started: `uv run` is only the parent of
+    the pytest that does the work, which would go on for ever.
+    """
     try:
-        r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=timeout)
-        return r.returncode, r.stdout + r.stderr
-    except subprocess.TimeoutExpired:
-        return -1, ""
+        p = subprocess.Popen(cmd, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     except OSError:
         return 127, ""
+    with p:
+        try:
+            out, err = p.communicate(timeout=timeout)
+            return p.returncode, out + err
+        except BaseException as e:  # Ctrl-C too: it does not reach a process group of its own
+            os.killpg(p.pid, signal.SIGKILL)
+            if isinstance(e, subprocess.TimeoutExpired):
+                return -1, ""
+            raise
 
 
 def _trouble(tool: str, rc: int, timeout: int) -> str:
