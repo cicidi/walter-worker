@@ -113,7 +113,7 @@
 <p>A message is found when its text holds every term, anywhere in it and in any order. The letters A to Z count the same in capitals and in small letters. A session is found when one of its messages is found (<a class="id-ref" href="web-dashboard-design.html#QUES-CQ">QUES-CQ</a>).</p>
 <p>Every term is searched as plain text, whatever its length. Signs that a search language would read as instructions, such as <code>*</code>, <code>-</code>, <code>:</code>, <code>%</code>, <code>_</code>, <code>AND</code>, and a quote sign, are looked for as the characters they are. The terms reach the database as values of the query and are never written into its text. This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DO">PRD-DO</a>.</p>
 <p>The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session&#x27;s best message, the one <a class="id-ref" href="#DSGN-DQ">DSGN-DQ</a> shows.</p>
-<p><code>--project &lt;name&gt;</code> keeps the sessions whose recorded project is that name. <code>--since &lt;YYYY-MM-DD&gt;</code> keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. <code>--limit &lt;n&gt;</code> gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DQ">PRD-DQ</a>.</p>
+<p><code>--project &lt;name&gt;</code> keeps the sessions whose recorded project is that name. The folder that holds a project&#x27;s checkouts, <code>&lt;name&gt;-worktrees</code>, stands for the project, as in the memory search. <code>--since &lt;YYYY-MM-DD&gt;</code> keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. <code>--limit &lt;n&gt;</code> gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DQ">PRD-DQ</a>.</p>
 <a id="dsgn-dq--what-a-session-found-shows"></a><h3 id="DSGN-DQ"><a id="dsgn-dq"></a><a class="id-ref" href="#DSGN-DQ">DSGN-DQ</a> — What a session found shows</h3>
 <p>Each session found is shown once, with:</p>
 <ul>
@@ -140,11 +140,15 @@
 <td>Prints one line that says so, with the terms and with the project and the date when they were given, lists nothing, and ends with exit code 0</td>
 </tr>
 <tr>
+<td>No session is recorded under the project given</td>
+<td>Says on standard error that this says nothing about the words, with at most 12 names that have sessions, and ends with exit code 0. With <code>--json</code> the object with an empty list is printed as well</td>
+</tr>
+<tr>
 <td>No words are given, or every argument is empty or only spaces</td>
 <td>Prints how the command is used and ends with exit code 2</td>
 </tr>
 <tr>
-<td>An option has a value that is not allowed: a limit under 1 or over 100, or a date that is not <code>YYYY-MM-DD</code></td>
+<td>An option has a value that is not allowed: a limit under 1 or over 100, a date that is not <code>YYYY-MM-DD</code> or that the clock cannot count from, or bytes that are not UTF-8</td>
 <td>Says which value is wrong and ends with exit code 2</td>
 </tr>
 <tr>
@@ -325,6 +329,11 @@
 <td>0.10</td>
 <td>2026-12-26</td>
 <td><code>ww</code> is the name of the program (walter-worker PRD-X)</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-DP">DSGN-DP</a> and <a class="id-ref" href="#DSGN-DR">DSGN-DR</a>: a project without sessions is told apart from words without finds; <code>&lt;name&gt;-worktrees</code>; bytes that are no text, and the first and last day there is</td>
 </tr>
 </tbody></table></div>
       </div>

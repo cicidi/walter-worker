@@ -71,6 +71,8 @@ The database is `$COWORKER_ANALYTICS_DB` if set, else `~/.coworker/analytics/ana
 
 The `ww analytics` commands run the importers. Only `repair` takes an option.
 
+One damaged line does not cost a session. A line of a transcript that is not a JSON object is left out, and a byte or half an emoji that is no character is stored as a replacement sign; every other line is imported.
+
 | Command | Behavior |
 |---|---|
 | `create-db` | Creates the database with its schema |
@@ -234,3 +236,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.20 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-F (desktop alert), one stored form; QUES-R and QUES-S; QUES-P closed; `import` leaves `_unattributed` out |
 | 0.21 | 2026-12-26 | DSGN-C: copies of a resumed session are not stored; the table `session_relations` |
 | 0.22 | 2026-12-26 | DSGN-C: the times of hook records are stored in UTC; the OpenCode plugin writes no session folder; QUES-R and QUES-S answered |
+| 0.23 | 2026-12-27 | DSGN-C: a damaged line of a transcript no longer keeps the whole session out |

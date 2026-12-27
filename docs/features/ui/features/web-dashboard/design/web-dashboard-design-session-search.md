@@ -66,7 +66,7 @@ Every term is searched as plain text, whatever its length. Signs that a search l
 
 The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session's best message, the one DSGN-DQ shows.
 
-`--project <name>` keeps the sessions whose recorded project is that name. `--since <YYYY-MM-DD>` keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. `--limit <n>` gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements PRD-DQ.
+`--project <name>` keeps the sessions whose recorded project is that name. The folder that holds a project's checkouts, `<name>-worktrees`, stands for the project, as in the memory search. `--since <YYYY-MM-DD>` keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. `--limit <n>` gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements PRD-DQ.
 
 ## DSGN-DQ — What a session found shows
 
@@ -92,8 +92,9 @@ The command is `ww search` (ARD-DK). `ww` is the name of the program, and `cowor
 |---|---|
 | Sessions are found | Prints them as DSGN-DQ says and ends with exit code 0 |
 | No message holds the terms | Prints one line that says so, with the terms and with the project and the date when they were given, lists nothing, and ends with exit code 0 |
+| No session is recorded under the project given | Says on standard error that this says nothing about the words, with at most 12 names that have sessions, and ends with exit code 0. With `--json` the object with an empty list is printed as well |
 | No words are given, or every argument is empty or only spaces | Prints how the command is used and ends with exit code 2 |
-| An option has a value that is not allowed: a limit under 1 or over 100, or a date that is not `YYYY-MM-DD` | Says which value is wrong and ends with exit code 2 |
+| An option has a value that is not allowed: a limit under 1 or over 100, a date that is not `YYYY-MM-DD` or that the clock cannot count from, or bytes that are not UTF-8 | Says which value is wrong and ends with exit code 2 |
 | A term begins with `-` | It is typed after `--`, as in `ww search -- --resume`. Without `--` the command reads it as an option and ends with exit code 2 |
 | The database does not exist | Says where it looked, creates nothing, and ends with exit code 1 |
 | The database cannot be read, because another program holds it locked for more than five seconds or the file is damaged | Says so and ends with exit code 1 |
@@ -175,3 +176,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.8 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.9 | 2026-12-26 | The clauses name the new requirements PRD-FF |
 | 0.10 | 2026-12-26 | `ww` is the name of the program (walter-worker PRD-X) |
+| 0.11 | 2026-12-27 | DSGN-DP and DSGN-DR: a project without sessions is told apart from words without finds; `<name>-worktrees`; bytes that are no text, and the first and last day there is |

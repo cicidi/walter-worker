@@ -203,6 +203,13 @@
 <td><a href="../../../../../tests/hooks/opencode-record.bats"><code>tests/hooks/opencode-record.bats</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
+<td>A transcript with a line cut inside a character, a line cut short, lines that are no JSON object, or half an emoji is imported with all its other messages</td>
+<td><a href="../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a> <code>test_a_damaged_line_does_not_hide_the_rest_of_the_transcript</code>, <code>test_half_an_emoji_does_not_hide_the_transcript</code></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -240,7 +247,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
-<td><a class="id-ref" href="#TST-E">TST-E</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-X">TST-X</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-F">PRD-F</a></td>
@@ -379,6 +386,11 @@
 <td>1.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-V">TST-V</a> and <a class="id-ref" href="#TST-W">TST-W</a> added (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-R">QUES-R</a>, <a class="id-ref" href="../design/analytics-listener-design.html#QUES-S">QUES-S</a>)</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-X">TST-X</a> added: damaged lines of a transcript</td>
 </tr>
 </tbody></table></div>
       </div>
