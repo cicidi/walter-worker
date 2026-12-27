@@ -59,14 +59,14 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 ### ARD-AM
 
-The owner asked on 2026-12-27 to import `blader/humanizer` and `op7418/Humanizer-zh`, and that an imported skill shows where it comes from (tracker `cicidi/agent-job-tracker#181`). With one plugin for the whole folder both would be called `mattpocock-skills:`, a wrong source. The names follow the-super-lab's skill-factory DSGN-BE.
-Tried the same day with the real `claude plugin` commands in a throwaway home: the three plugins hold four, one and one skill, and none is in two. Rejected: a folder for each source repository (the skills would move for nothing), and one common name such as `imported` (it names no source).
+The owner asked on 2026-12-27 to import `blader/humanizer` and `op7418/Humanizer-zh`, and that an imported skill shows where it comes from (tracker `cicidi/agent-job-tracker#181`). If the whole folder were one plugin, both would be called `mattpocock-skills:`, which names the wrong source. The names follow the-super-lab's skill-factory DSGN-BE.
+Tried the same day with the real `claude plugin` commands in a throwaway home: the three plugins hold four skills, one and one, and no skill is in two of them. Rejected: a folder for each source repository (the skills would move for nothing), and one common name such as `imported` (it names no source).
 
 **Depends on:** ARD-W
 
 ### ARD-AL
 
-Runs of `ww check` in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code's replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in `http_proxy` answered with its error page. The plugin was turned off, or `disableAllHooks` was set, so no hook ran. The PRD's first goal is that a check passes only when it looked.
+Runs of `ww check` in temporary home folders on 2026-12-27 passed in four cases where the thing they checked was broken. Claude Code's replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid the loss. The dashboard was down, and the proxy named in `http_proxy` answered with its error page. The plugin was turned off, or `disableAllHooks` was set, so no hook ran. The PRD's first goal is that a check passes only when it looked.
 
 A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner confirmed on 2026-12-27 that the check fails for a plugin turned off.
 
@@ -74,15 +74,15 @@ A plugin that the user turned off on purpose now fails, as a stopped dashboard d
 
 ### ARD-AK
 
-ARD-F set the limit at three because "three session events usually fall within a day". They do not on this machine: between 2026-12-13 and 2026-12-27, any three starts or ends of a session in a row took 0.4 minutes in the median, and less than an hour in 94% of the cases (680 events in `~/.coworker/analytics/analytics.db`). An outage or a used-up limit therefore emptied the queue within minutes, which is the silent loss the queue was made against. The agent of the test loop chose this rule on 2026-12-27; the owner has not confirmed it. The limit of three stands, and the queue still cannot grow without bound: a job that gets no answer goes on its third such day.
+ARD-F set the limit at three because "three session events usually fall within a day". They do not on this machine: between 2026-12-13 and 2026-12-27, any three starts or ends of a session in a row took 0.4 minutes in the median, and less than an hour in 94% of the cases (680 events in `~/.coworker/analytics/analytics.db`). An outage or a used-up limit therefore emptied the queue within minutes, which is the silent loss the queue was made to prevent. The agent of the test loop chose this rule on 2026-12-27; the owner has not confirmed it. The limit of three stands, and the queue still cannot grow without bound: a job that gets no answer is dropped on its third such day.
 
-A run ends at the first job that gets no answer, because the next one would ask the same model, and each may wait minutes before the session that just ended is imported. The job tried last goes to the end of the line, so one that is too long for the model holds up nobody. Rejected: dropping by age alone (it gives up the owner's limit), and a waiting time between runs (a model that is back would not be asked at the next session).
+A run ends at the first job that gets no answer, because the next one would ask the same model, and each may wait minutes before the session that just ended is imported. The job tried last goes to the end of the line, so a job that is too long for the model holds up no other job. Rejected: dropping by age alone (it gives up the owner's limit), and a waiting time between runs (a model that answers again would not be asked at the next session).
 
 **Depends on:** ARD-F
 
 ### ARD-AJ
 
-The owner asked on 2026-12-26 that installing also brings tmux and its plugins, and that everything works. Answered for the owner how. A Claude Code plugin runs only hooks: they have no terminal to ask on, and on Linux a system package needs the password of the administrator. Rejected: installing from the session-start hook, and a separate shell script, which would have to be fetched and kept up to date by itself.
+The owner asked on 2026-12-26 that installing also brings tmux and its plugins, and that everything works. How to do this was answered for the owner. A Claude Code plugin runs only hooks: they have no terminal to ask on, and on Linux a system package needs the password of the administrator. Rejected: installing from the session-start hook, and a separate shell script, which would have to be fetched and kept up to date by itself.
 
 ### ARD-AI
 
@@ -106,7 +106,7 @@ Rejected: dropping the test run (CI would be the only run, and it skips the test
 The owner's PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that `coworker config show` list every value and where it came from.
 Before this, settings were in four kinds of place: environment variables, the `options:` section of `~/.coworker/coworker.yaml` ([ARD-E](#ard-e)), empty marker files such as `~/.coworker/notify-off`, and a `tracker:` line in a CLAUDE.md file (design DSGN-C, DSGN-E, DSGN-L at `f4fde25`).
 The order, the keys and the limits on a project's file are in design DSGN-M. A project's file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on.
-This changes [ARD-E](#ard-e) in one point: ARD-E rejected a setting that is edited only in a file. The plugin option stays, so that is still not the only way, but the file is now asked first and can allow a cloud model by itself. Both belong to one machine, which was ARD-E's reason for the option.
+This changes [ARD-E](#ard-e) in one point: ARD-E rejected a setting that is edited only in a file. The plugin option stays, so editing a file is still not the only way, but the file is now read first and can allow a cloud model by itself. Both the option and the file belong to one machine, which was ARD-E's reason for the option.
 Rejected: new keys in `coworker.yaml` (the PRD names a JSON file; a hook has no YAML parser without the package and already reads `sdd_scope` there with a regular expression, `feature_gate.py` `everywhere()`), and reading a project's file in any folder.
 Not built: `session.storage.type` takes only `sqlite`, `llm.provider` only `claude` and `off`, and nothing reads `tracker.url` or `tracker.auth` yet; the PRD also names postgres, jsonl and Jira. The rules file of `skills.rules_file` has a format made for this change, because the format of the earlier harness's `skill-rules.yaml` was not at hand.
 
@@ -115,14 +115,14 @@ Not built: `session.storage.type` takes only `sqlite`, `llm.provider` only `clau
 The owner wants a skill's name to show where it comes from, as a package name does: his own skills as `the-super-lab:`, personal ones as `the-super-lab-personal:`, imported ones by their original repository (2026-12-25, session 8613cccd; the-super-lab skill-factory ARD-I).
 Tested the same day with the real `claude plugin` commands in a throwaway home: a plugin rooted at the repository root also loads `skills/`, so the owner's 13 skills appeared under `mattpocock-skills:` as well.
 Rooted at `import-skills/` it holds exactly the four imported skills. the-super-lab's skills call wayfinder and implement, so the plugin is a dependency of `walter-worker`, and `--prune` removes it too.
-Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name `the-super-lab-import`.
+Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose skill it is) and the name `the-super-lab-import`.
 Known risk: `mattpocock/skills` publishes a plugin of its own that is also named `mattpocock-skills` (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.
 
 Later change: [ARD-AM](#ard-am): the folder now holds skills of three repositories, so this plugin names its four skills instead of taking the whole folder.
 
 ### ARD-V
 
-The owner's requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner's skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design DSGN-L lists each hook). The catalog is the opt-in because it already lists the owner's projects, so his behavior stays, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner's machine and a new user's machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.
+The owner's requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner's skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design DSGN-L lists each hook). The catalog is the opt-in because it already lists the owner's projects, so the behavior on them stays the same, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner's machine and a new user's machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.
 
 ### ARD-U
 
@@ -138,7 +138,7 @@ Decided by the agent. Today the dashboard's systemd unit and the cron line for `
 
 ### ARD-R
 
-The owner chose a link over editing the shell start-up file, and chose to be told rather than have an old real file replaced. `~/.coworker/bin` is on no PATH, and the plugin's own `bin/` folder comes after the user's PATH entries, so an old pip-installed `coworker` would win (review finding R7). Rejected: adding a PATH line to `~/.zshrc` or `~/.bashrc`; replacing a real file without asking.
+The owner chose a link over editing the shell start-up file, and chose to be told rather than have an old real file replaced. `~/.coworker/bin` is not on any PATH, and the plugin's own `bin/` folder comes after the user's PATH entries, so an old pip-installed `coworker` would win (review finding R7). Rejected: adding a PATH line to `~/.zshrc` or `~/.bashrc`; replacing a real file without asking.
 
 ### ARD-Q
 
@@ -216,7 +216,7 @@ The owner first chose an installer script, then switched to plugins so that main
 
 ### ARD-AG
 
-Opening a session changes the transcript file without ending a reply, so every break of more than two hours could fail: 45 of 45 failures in December 2026 were false. The check now reads when each reply ended. A reply that is still running, and a session that a script started, are left out. Rejected: comparing the time of the newest transcript file with the newest stored message, the first form of [ARD-AB](#ard-ab). Evidence: walter-worker PR #117, commit `cadf3da`; `tests/python/test_cli_check.py` `test_session_data_passes_when_nothing_was_finished_since`.
+Opening a session changes the transcript file without ending a reply, so the check could fail after every break of more than two hours: 45 of 45 failures in December 2026 were false. The check now reads when each reply ended. A reply that is still running, and a session that a script started, are left out. Rejected: comparing the time of the newest transcript file with the newest stored message, the first form of [ARD-AB](#ard-ab). Evidence: walter-worker PR #117, commit `cadf3da`; `tests/python/test_cli_check.py` `test_session_data_passes_when_nothing_was_finished_since`.
 
 ### ARD-AF
 
@@ -224,7 +224,7 @@ The old script kept the first 2000 characters of the test output. That lost the 
 
 ### ARD-AE
 
-The model reads `additionalContext`, so a pass told there costs context in every session; `systemMessage` is meant for the user and costs none. Without the reminder, an agent in an unrelated project would start to repair walter-worker. Rejected: a sentence for the model on every result, and a limit of two days, which is too loose for a check that runs every 30 minutes. No record was found, then or since, that `systemMessage` is displayed at session start (design QUES-G). Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 3; walter-worker PR #52.
+The model reads `additionalContext`, so a pass reported there costs context in every session; `systemMessage` is meant for the user and costs none. Without the reminder, an agent in an unrelated project would start to repair walter-worker. Rejected: a sentence for the model on every result, and a limit of two days, which is too loose for a check that runs every 30 minutes. No record was found, then or since, that `systemMessage` is displayed at session start (design QUES-G). Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 3; walter-worker PR #52.
 
 ### ARD-AD
 
@@ -256,6 +256,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.13.1 | 2026-12-27 | ARD-AL confirmed by the owner |
 | 0.13.0 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |
 | 0.12 | 2026-12-27 | ARD-AL added: a check passes only on what it names |
