@@ -143,7 +143,7 @@ While IMPL-L to IMPL-O run, only the lead edits the guard's list in `tests/pytho
 
 Verify: TST-AA passes.
 
-Status: in progress
+Status: done 2026-12-26 (commit `bebb7927`)
 
 ## IMPL-L — The hooks use it
 
@@ -155,7 +155,7 @@ Files: `src/coworker/analytics/hooks/`, `hooks/`, `.opencode/coworker-analytics/
 
 Verify: TST-AB passes, and the hook tests pass with either folder.
 
-Status: todo
+Status: in progress
 
 ## IMPL-M — Analytics and both dashboards use it
 
@@ -165,7 +165,7 @@ Files: `src/coworker/analytics/` without `hooks/`, `src/coworker/dashboard/`, `s
 
 Verify: TST-AB passes, and the tests of the dashboards pass.
 
-Status: todo
+Status: in progress
 
 ## IMPL-N — Memory, features and the other commands use it
 
@@ -177,7 +177,7 @@ Files: `src/coworker/memory/`, `src/coworker/adapters/`, `src/coworker/autoworke
 
 Verify: TST-AB passes, and their tests pass.
 
-Status: todo
+Status: in progress
 
 ## IMPL-O — The move, the installer and the removal
 
@@ -191,7 +191,7 @@ Files: `src/coworker/migrate.py`, `cli_migrate.py`, `installer.py`, `cli_self_in
 
 Verify: TST-AC passes. TST-AD needs the hooks and commands of IMPL-L to IMPL-N, so it is run when all four are in.
 
-Status: todo
+Status: in progress
 
 ## IMPL-P — The package `ww`
 
