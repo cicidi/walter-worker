@@ -13,6 +13,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from coworker.redact import redact
+
 logger = logging.getLogger(__name__)
 
 # Batch training has no live session, but staged skills must carry a
@@ -101,7 +103,7 @@ def run_training_pipeline(
             continue
 
         transcript_text = "\n".join(
-            f"[{m.get('role', '?')}] {m.get('content', '')}" for m in transcript
+            f"[{m.get('role', '?')}] {redact(m.get('content') or '')}" for m in transcript
         )
 
         # Skip sessions with too little content to extract meaningful lessons

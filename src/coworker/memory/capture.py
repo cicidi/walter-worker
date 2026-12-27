@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import signal
 import time
 from contextlib import contextmanager
@@ -16,9 +17,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import settings
+from ..redact import redact
 from .llm import ModelUnavailable
 
 logger = logging.getLogger(__name__)
+
+
+#: How much of a session's text the model reads: the end of it.
+TRANSCRIPT_LIMIT = 50000
+
+
+def end_of(transcript: str) -> str:
+    """The last TRANSCRIPT_LIMIT characters, with keys and passwords taken out before the cut.
+
+    A private key is known by its first line. Cut first, a key without that line
+    was sent; and the mere mention of the line took out all that came after it. A
+    transcript of JSON never breaks a text over lines, so there each line stands alone.
+    """
+    if not re.match(r"\s*(\{|\[\s*\{)", transcript):  # "[user] ..." is no JSON
+        return redact(transcript)[-TRANSCRIPT_LIMIT:]
+    kept, room = [], TRANSCRIPT_LIMIT
+    for line in reversed(transcript.splitlines()):
+        if room <= 0:
+            break
+        kept.append(redact(line)[-room:])
+        room -= len(kept[-1]) + 1
+    return "\n".join(reversed(kept))
 
 
 def project_cwd(transcript_text: str) -> str:
@@ -375,9 +399,7 @@ def process_session_end(
                                reason=f"the transcript cannot be read ({failure_kind(exc)})")
         return SessionEndResult(error=str(exc))
 
-    # Truncate if too long (model context limit)
-    if len(transcript_text) > 50000:
-        transcript_text = transcript_text[-50000:]
+    transcript_text = end_of(transcript_text)
 
     prompt = SESSION_END_PROMPT
 

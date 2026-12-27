@@ -62,8 +62,9 @@ ww knowledge analyze --all                # every session, also those with notes
 ```
 
 A day is a day of this machine's clock. A session that has notes already is
-skipped; `--all` summarizes it again and replaces its notes. A session that
-fails is named, and the batch goes on.
+skipped; `--all` summarizes it again and replaces its notes. A session without
+any text or tool call is never sent. A session that fails is named, and the batch
+goes on.
 
 ## What is stored
 

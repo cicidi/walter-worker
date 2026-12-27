@@ -5,6 +5,7 @@ import json
 import hashlib
 from datetime import date, datetime, timedelta
 
+from ..redact import redact
 from .db import get_db
 from .normalize import utc_iso
 
@@ -158,6 +159,8 @@ def build_summary_prompt(data: dict) -> str:
 
     What is over MAX_PROMPT_CHARS comes off the transcript, never off the task below
     it. Tool calls take at most half of the room, unless the conversation leaves more.
+    Keys and passwords are taken out of each part before it is cut: the model client
+    does not know a private key whose last line is gone from the task that follows it.
     """
     project = data.get("project") or data.get("cwd", "")
     feature = data.get("feature", "")
@@ -173,7 +176,7 @@ def build_summary_prompt(data: dict) -> str:
 
     said: list[str] = []
     for m in messages:
-        content = (m.get("content") or "").strip()
+        content = redact((m.get("content") or "").strip())
         if not content:
             continue
         kind = m.get("type") or m.get("role") or "?"
@@ -182,7 +185,7 @@ def build_summary_prompt(data: dict) -> str:
     called: list[str] = []
     for t in tools:
         name = t.get("tool") or "?"
-        args = (t.get("args") or "").strip()
+        args = redact((t.get("args") or "").strip())
         ms = t.get("duration_ms")
         suffix = f" ({ms}ms)" if ms else ""
         called.append(f"[tool] {name}{suffix} {_clip(args, 400)}".rstrip())
@@ -194,6 +197,22 @@ def build_summary_prompt(data: dict) -> str:
     calls = _clip(calls, max(room // 2, room - len(conversation)))
     conversation = _clip(conversation, room - len(calls))
     return header + title + "\n".join(part for part in (conversation, calls) if part) + task
+
+
+def _text(value) -> str:
+    """A value of the model's answer as text: a list, which it gives now and then, joined by commas."""
+    if isinstance(value, (list, tuple)):
+        return ", ".join(_text(v) for v in value)
+    if isinstance(value, dict):
+        return json.dumps(value, ensure_ascii=False)
+    return "" if value is None else str(value)
+
+
+def _number(value) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def write_summary(session_id: str, result: dict):
@@ -210,11 +229,11 @@ def write_summary(session_id: str, result: dict):
                last_guide_attempt = excluded.last_guide_attempt, generated_at = excluded.generated_at""",
         (
             session_id,
-            result.get("context_to_remember", ""),
-            result.get("efficiency_tip", ""),
-            result.get("memory_keywords", ""),
-            result.get("efficiency_score", 0.0),
-            result.get("last_guide_attempt", ""),
+            _text(result.get("context_to_remember")),
+            _text(result.get("efficiency_tip")),
+            _text(result.get("memory_keywords")),
+            _number(result.get("efficiency_score")),
+            _text(result.get("last_guide_attempt")),
             datetime.now().isoformat(),
         ),
     )
@@ -283,9 +302,9 @@ def _window(since: str) -> tuple[str, str]:
         return days_back(0), ""
     if lowered == "yesterday":
         return days_back(1), days_back(0)
-    if lowered.endswith(" days ago"):
+    if lowered.endswith((" days ago", " day ago")):
         try:
-            return days_back(int(lowered[: -len(" days ago")].strip())), ""
+            return days_back(int(lowered.rsplit(" ", 2)[0])), ""
         except (ValueError, OverflowError):
             raise ValueError(f"Unrecognised --since value: {since!r}") from None
 
@@ -321,6 +340,15 @@ def sessions_with_notes() -> set[str]:
     return {r["session_id"] for r in rows}
 
 
+def sessions_with_content() -> set[str]:
+    """The sessions a summary can be made of: with a text or a tool call."""
+    conn = get_db()
+    rows = conn.execute("SELECT session_id FROM messages WHERE TRIM(COALESCE(content, '')) != '' "
+                        "UNION SELECT session_id FROM tool_calls").fetchall()
+    conn.close()
+    return {r["session_id"] for r in rows}
+
+
 def _parse_summary(content: str) -> dict:
     """Read the model's JSON reply, tolerating prose wrapped around it. Empty when it cannot be read."""
     text = (content or "").strip()
@@ -351,9 +379,8 @@ def _valid_cards(cards, session_id: str, project: str) -> list[dict]:
             continue
         if not card.get("title") or not card.get("type"):
             continue
-        card.setdefault("session_id", session_id)
-        card.setdefault("project", project)
-        kept.append(card)
+        kept.append({**card, **{k: _text(card.get(k)) for k in ("title", "type", "summary")},
+                     "session_id": session_id, "project": project})
     return kept
 
 
@@ -367,6 +394,9 @@ def summarize_session(session_id: str, llm=None) -> dict | None:
     data = get_session_data(session_id)
     if data is None:
         return None
+
+    if not data["tool_calls"] and not any((m["content"] or "").strip() for m in data["messages"]):
+        raise RuntimeError("the session holds nothing to summarize; no model was asked")
 
     if llm is None:
         from ..memory.llm import LLMClient

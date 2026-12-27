@@ -44,10 +44,9 @@ def extract_and_store(
     Returns:
         ExtractionResult with lessons, skill_candidates, and stats.
     """
-    from coworker.memory.capture import SESSION_END_PROMPT, _get_skill_threshold
+    from coworker.memory.capture import SESSION_END_PROMPT, _get_skill_threshold, end_of
 
-    if len(transcript) > 50000:
-        transcript = transcript[-50000:]
+    transcript = end_of(transcript)
 
     try:
         response = llm_client.chat(
