@@ -41,6 +41,9 @@ class Line(Input):
     def __init__(self, *args, **kw):
         super().__init__(*args, select_on_focus=False, compact=True, **kw)
 
+    def on_unmount(self) -> None:
+        self.screen.text_selection_started_signal.unsubscribe(self)  # Textual does not, and the line, with its card, would stay in memory
+
     def action_cursor_left(self, select: bool = False) -> None:
         if not select and self.selection.is_empty and self.cursor_position == 0:
             raise SkipAction

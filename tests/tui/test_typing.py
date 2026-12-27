@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import json
 
 import pytest
@@ -11,8 +12,9 @@ from coworker.tui import board as boards
 from coworker.tui import hints
 from coworker.tui.app import Detail
 from coworker.tui.blocks import SearchBar
+from coworker.tui.view import Line
 
-from test_tui import _asking, drive, drive_live, settle, type_in, until
+from test_tui import _asking, drive, drive_live, press, settle, type_in, until
 
 PROMPT = {"kind": "prompt", "question": "", "answers": [], "free": "", "mark": "p", "suggestion": None}
 
@@ -188,3 +190,27 @@ def test_left_leaves_a_search_and_an_opened_row(board):
         await pilot.press("home", "left")
         await until(pilot, lambda: not isinstance(app.screen, Detail))
     drive(steps, start="sessions")
+
+
+# ── A line that is gone ──────────────────────────────────────────────────────
+
+def test_a_line_that_is_gone_leaves_the_memory(board, monkeypatch):
+    """With it goes its card, which its hints hold."""
+    _asking(board, monkeypatch)
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: bool(app.screen.query(".ask Input")))
+        for view in ("By state", "By project") * 3:
+            old = app.screen.query_one(".ask Input")
+            press(app, view)
+            await until(pilot, lambda: old not in app.screen.query(".ask Input") and bool(app.screen.query(".ask Input")))
+        app.open("A row", lambda: [SearchBar("cd")])  # and one that goes with its whole screen
+        await until(pilot, lambda: isinstance(app.screen, Detail) and bool(app.screen.query("#search")))
+        app.pop_screen()
+        old = None
+
+        def alive() -> list[str]:
+            gc.collect()
+            return sorted(type(o).__name__ for o in gc.get_objects() if isinstance(o, (Line, boards.Card)) and o.app is app)
+        await until(pilot, lambda: alive() == ["Card", "Line", "Line"])  # the card's, and the one for an early search
+    drive_live(steps)
