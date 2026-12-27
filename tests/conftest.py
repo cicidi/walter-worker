@@ -193,6 +193,7 @@ def _no_real_settings_file(tmp_path, monkeypatch):
     from coworker import settings
 
     monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)    # `ww setup` would find the real tmux.conf there
     search = settings.project_file
 
     def not_the_developers_own(cwd=None):
