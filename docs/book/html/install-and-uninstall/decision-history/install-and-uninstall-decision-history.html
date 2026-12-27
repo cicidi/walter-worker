@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AL">ARD-AL</a></td>
+<td>2026-12-27</td>
+<td>A health check passes only on what it names: Claude Code&#x27;s own replies, the dashboard itself without a proxy, and hooks that Claude Code really runs.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AK">ARD-AK</a></td>
 <td>2026-12-27</td>
 <td>When the model itself does not answer, the retry run ends there, and the job is charged with a failed attempt once a day at most; the limit stays three.</td>
@@ -226,6 +231,10 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AL"><a id="ard-al"></a><a class="id-ref" href="#ARD-AL">ARD-AL</a></h4>
+<p>Runs of <code>ww check</code> in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code&#x27;s replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in <code>http_proxy</code> answered with its error page. The plugin was turned off, or <code>disableAllHooks</code> was set, so no hook ran. The PRD&#x27;s first goal is that a check passes only when it looked.</p>
+<p>A plugin that the user turned off on purpose now fails, as a stopped dashboard does (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner&#x27;s machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner has not confirmed it.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AG">ARD-AG</a>, <a class="id-ref" href="#ARD-AC">ARD-AC</a></p>
 <h4 id="ARD-AK"><a id="ard-ak"></a><a class="id-ref" href="#ARD-AK">ARD-AK</a></h4>
 <p><a class="id-ref" href="#ARD-F">ARD-F</a> set the limit at three because &quot;three session events usually fall within a day&quot;. They do not on this machine: between 2026-12-13 and 2026-12-27, any three starts or ends of a session in a row took 0.4 minutes in the median, and less than an hour in 94% of the cases (680 events in <code>~/.coworker/analytics/analytics.db</code>). An outage or a used-up limit therefore emptied the queue within minutes, which is the silent loss the queue was made against. The agent of the test loop chose this rule on 2026-12-27; the owner has not confirmed it. The limit of three stands, and the queue still cannot grow without bound: a job that gets no answer goes on its third such day.</p>
 <p>A run ends at the first job that gets no answer, because the next one would ask the same model, and each may wait minutes before the session that just ended is imported. The job tried last goes to the end of the line, so one that is too long for the model holds up nobody. Rejected: dropping by age alone (it gives up the owner&#x27;s limit), and a waiting time between runs (a model that is back would not be asked at the next session).</p>
@@ -314,6 +323,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.12</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-AL">ARD-AL</a> added: a check passes only on what it names</td>
+</tr>
 <tr>
 <td>0.11</td>
 <td>2026-12-27</td>

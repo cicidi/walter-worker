@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AL | 2026-12-27 | A health check passes only on what it names: Claude Code's own replies, the dashboard itself without a proxy, and hooks that Claude Code really runs. |
 | ARD-AK | 2026-12-27 | When the model itself does not answer, the retry run ends there, and the job is charged with a failed attempt once a day at most; the limit stays three. |
 | ARD-AJ | 2026-12-26 | Installing the plugin and preparing the terminal are two steps. The second is one command that the user runs, `coworker setup`; the plugin only says that it is needed. |
 | ARD-AI | 2026-12-26 | tmux 3.2 or later is a prerequisite, like `uv`. Without it walter-worker still records sessions and shows the dashboards, and tells the user. |
@@ -54,6 +55,14 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-Z | 2026-12-05 | One command in the package, `coworker check`, replaces the two check scripts outside the repository. The quick checks run every half hour, the test suite twice a day, and the next session start shows the last result. |
 
 ## Evidence Appendix
+
+### ARD-AL
+
+Runs of `ww check` in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code's replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in `http_proxy` answered with its error page. The plugin was turned off, or `disableAllHooks` was set, so no hook ran. The PRD's first goal is that a check passes only when it looked.
+
+A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner has not confirmed it.
+
+**Depends on:** ARD-AG, ARD-AC
 
 ### ARD-AK
 
@@ -237,6 +246,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12 | 2026-12-27 | ARD-AL added: a check passes only on what it names |
 | 0.11 | 2026-12-27 | ARD-AK added: an outage counts once a day |
 | 0.10 | 2026-12-26 | ARD-AI and ARD-AJ added (tmux is required; `coworker setup`) |
 | 0.9 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

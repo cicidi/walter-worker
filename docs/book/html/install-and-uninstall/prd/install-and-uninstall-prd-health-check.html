@@ -81,11 +81,11 @@
 </tr>
 <tr>
 <td id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></td>
-<td>The hooks check covers the hooks of the plugin and those of the old install. It fails when a listed hook names a file that does not exist, and when an installed machine lists no walter-worker hook at all.</td>
+<td>The hooks check covers the hooks of the plugin and those of the old install. It fails when a listed hook names a file that does not exist, when an installed machine lists no walter-worker hook at all, and when the user&#x27;s settings keep Claude Code from running them.</td>
 </tr>
 <tr>
 <td id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></td>
-<td>The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Days without a session, a session that was only opened, and a reply that is still running are no failures.</td>
+<td>The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Only Claude Code&#x27;s stored replies count for this; what another tool stored does not. Days without a session, a session that was only opened, and a reply that is still running are no failures.</td>
 </tr>
 <tr>
 <td id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></td>
@@ -93,7 +93,7 @@
 </tr>
 <tr>
 <td id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></td>
-<td><code>ww check --tests</code> runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools&#x27; output. A run that takes longer than its time limit is a failure.</td>
+<td><code>ww check --tests</code> runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools&#x27; output. A run that takes longer than its time limit is a failure and is stopped with every process it started.</td>
 </tr>
 <tr>
 <td id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></td>
@@ -159,6 +159,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AB">PRD-AB</a>, <a class="id-ref" href="#PRD-AI">PRD-AI</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="#PRD-AK">PRD-AK</a> say what the answers to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-M">QUES-M</a> decided</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-AD">PRD-AD</a>, <a class="id-ref" href="#PRD-AE">PRD-AE</a>, <a class="id-ref" href="#PRD-AG">PRD-AG</a>: hooks that are turned off, replies of another tool, a run that is given up (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AL">ARD-AL</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

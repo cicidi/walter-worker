@@ -34,6 +34,7 @@ Three test files hold most automated cases: `tests/python/test_cli_check.py` (ca
 | TST-AX | PRD-AM | a named checkout; the setting cleared; a named folder without tests; `ww service remove` | the test run is scheduled at 06:15 and 18:15; it and its last result are removed; the install fails and writes nothing; every service is removed | service: `test_the_test_run_units_start_check_tests_twice_a_day`, `test_linux_install_schedules_the_test_run_when_a_checkout_is_named`, `test_linux_remove_takes_the_test_run_too`, `test_macos_install_schedules_and_removes_the_test_run`, `test_a_named_checkout_without_tests_fails_install_and_writes_nothing`. The half-hourly schedule is `test_systemd_units_run_the_absolute_coworker` and TST-U | pass 2026-12-25 |
 | TST-BH | PRD-AY | a `PATH` with the stand-in for `rm` | the services do not get it | `test_service.py` `test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path` | pass 2026-12-26 |
 | TST-FN | PRD-AB, PRD-AI, PRD-AJ, PRD-AK | each case of QUES-H to QUES-N in a temporary home folder | the sentence has the right time, both failures are named, nothing checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is told outside the catalog too | check: `test_a_skipped_check_is_named_and_nothing_checked_is_no_pass`, `test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run`, `test_the_checks_follow_claude_config_dir`, `test_test_run_says_what_happened_to_ruff`, `test_test_run_keeps_no_error_text_of_git_as_the_commit`, `test_a_tool_that_is_missing_is_no_python_error`; service: `test_the_services_look_in_the_claude_folder_of_the_shell_that_installed_them`; bats: the tests of TST-AU to TST-AW, "a failing harness check names the checks and says it is not about this project", "a run in which nothing was checked is not called passed", "a test run that stopped is named as such, with its own time" | pass 2026-12-26 |
+| TST-FP | PRD-AC, PRD-AD, PRD-AE, PRD-AG | the dashboard is down and a proxy answers; the plugin is turned off, or `disableAllHooks` is set; a reply is missing and OpenCode or a prompt stored something newer; a run that is given up had started another process | fail; fail; fail; no process is left | check: `test_a_proxy_does_not_answer_for_the_dashboard`, `test_hooks_that_claude_code_does_not_run_are_no_pass`, `test_session_data_is_not_judged_by_another_tool_or_a_prompt`, `test_a_run_that_is_given_up_leaves_no_process` | pass 2026-12-27 |
 
 Not covered: a write that is interrupted (PRD-AH, by reading only), and whether Claude Code displays the line for the user (QUES-G).
 
@@ -50,11 +51,11 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 | Requirement | Cases |
 |---|---|
 | PRD-AB | TST-AJ, TST-FN |
-| PRD-AC | TST-AK |
-| PRD-AD | TST-AL |
-| PRD-AE | TST-AM |
+| PRD-AC | TST-AK, TST-FP |
+| PRD-AD | TST-AL, TST-FP |
+| PRD-AE | TST-AM, TST-FP |
 | PRD-AF | TST-AN |
-| PRD-AG | TST-AO, TST-AP |
+| PRD-AG | TST-AO, TST-AP, TST-FP |
 | PRD-AH | TST-AJ, TST-AQ |
 | PRD-AI | TST-AR, TST-FN |
 | PRD-AJ | TST-AS, TST-AU, TST-AV, TST-FN |
@@ -71,3 +72,4 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 | 0.2 | 2026-12-26 | Traceability of PRD-AY; TST-BH added |
 | 0.3 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
 | 0.4 | 2026-12-26 | TST-AU, TST-AV, TST-AW and TST-FN pass (IMPL-AF) |
+| 0.5 | 2026-12-27 | TST-FP added (ARD-AL) |
