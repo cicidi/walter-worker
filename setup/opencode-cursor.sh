@@ -20,13 +20,13 @@ Usage: opencode-cursor.sh install [--personal] [--tracker-repo OWNER/REPO] [--cl
              Without the Claude Code walter-worker plugin it asks for the two options.
   update     Pull both clones, rebuild when walter-worker changed, refresh the skill links.
   uninstall  Remove the skill links, the opencode plugin entry and ~/.coworker/src/.
-             The rest of ~/.coworker/ (coworker, your data and settings) stays.
+             The rest of ~/.coworker/ (the program, your data and settings) stays.
 
   --personal              this is a personal machine: also link the-super-lab personal-skills/,
                           and keep "profile": "personal" in ~/.coworker/walter-worker.json.
                           Without it the profile in that file decides (default: work).
   --tracker-repo REPO     owner/repo of your private GitHub tracker (empty: local tracker)
-  --cloud-llm VALUE       off, deepseek, gemini or zai (default off)
+  --cloud-llm VALUE       off, deepseek or gemini (default off)
 
 Environment: WW_REPO_URL and TSL_REPO_URL replace the two repository URLs.
 EOF
@@ -95,7 +95,7 @@ elif cmd in ("plugin-add", "plugin-remove"):
             del cfg["plugin"]
     if "plugin" in cfg and plugins == before:
         sys.exit(0)
-    # As `coworker sync` writes it: a copy in ~/.coworker/backups/ first, then replaced in one step.
+    # As `ww sync` writes it: a copy in ~/.coworker/backups/ first, then replaced in one step.
     from coworker.adapters.claude import _write_json_atomic
     from pathlib import Path
     _write_json_atomic(Path(config), cfg)
@@ -118,7 +118,7 @@ plugin_installed() {
 tty_ok() { ( : </dev/tty ) 2>/dev/null; }
 
 valid_cloud() {
-  case "$1" in off|deepseek|gemini|zai) return 0 ;; *) return 1 ;; esac
+  case "$1" in off|deepseek|gemini) return 0 ;; *) return 1 ;; esac
 }
 
 # Clone `url` into `dir` from master, or fast-forward an existing clone.
@@ -142,9 +142,9 @@ build() {
   [ -n "$message" ] && log "$message"
   [ "$code" -eq 0 ] || die "building coworker failed${status:+ ($status)}; see $CW/install.log."
   if [ "$status" = built ]; then
-    log "coworker built at $CW/bin/coworker."
+    log "Program built at $CW/bin/ww."
   else
-    log "coworker is up to date."
+    log "walter-worker is up to date."
   fi
 }
 
@@ -259,11 +259,11 @@ set_options() {
       read -r answer </dev/tty && [ -n "$answer" ] && tracker=$answer
     fi
     while [ -z "${ARG_CLOUD+x}" ]; do
-      log "cloud_llm: off, deepseek, gemini or zai. On sends session content to that provider when Haiku is unavailable."
+      log "cloud_llm: off, deepseek or gemini. On sends session content to that provider when Haiku is unavailable."
       printf 'cloud_llm [%s]: ' "$cloud" >/dev/tty
       read -r answer </dev/tty && [ -n "$answer" ] && cloud=$answer
       valid_cloud "$cloud" && break
-      log "Not one of off, deepseek, gemini, zai."
+      log "Not one of off, deepseek, gemini."
       cloud=off
     done
   fi
@@ -322,7 +322,7 @@ do_uninstall() {
   fi
   rm -rf "$SRC" || die "could not remove $SRC."
   log "Removed $SRC."
-  log "Kept the rest of $CW (coworker, your data, memory, analytics and settings). 'coworker purge' deletes it."
+  log "Kept the rest of $CW (the program, your data, memory, analytics and settings). 'ww purge' deletes it."
 }
 
 cmd=${1:-}
@@ -341,7 +341,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ -n "${ARG_CLOUD+x}" ] && ! valid_cloud "$ARG_CLOUD"; then
-  log "--cloud-llm must be off, deepseek, gemini or zai." >&2
+  log "--cloud-llm must be off, deepseek or gemini." >&2
   exit 2
 fi
 

@@ -134,7 +134,7 @@ def test_a_second_press_is_refused_while_the_first_runs(db):
     assert outcome.read("s1")["outcome"] == "Fixed the cart."
 
 
-@pytest.mark.parametrize("cloud, asked", [("off", ["claude"]), ("zai", ["claude"]),
+@pytest.mark.parametrize("cloud, asked", [("off", ["claude"]),
                                           ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
 def test_only_claude_then_the_allowed_cloud_model_are_asked(monkeypatch, set_cloud_llm, cloud, asked):
     """Keys alone turn nothing on: the cloud_llm option names the one backup (install-and-uninstall DSGN-D)."""

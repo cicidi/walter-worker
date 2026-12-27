@@ -39,7 +39,7 @@ ww dashboard [PAGE] [--search WORDS] [--project NAME]
 
 The program calls the functions behind the web page's routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. It is also written the same way: `fmt.py` rounds halves up, as JavaScript does and Python does not. This implements PRD-EB and PRD-EC.
 
-`PAGE` is the page to start on. A name that is no page ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `coworker analytics dashboard`.
+`PAGE` is the page to start on. A name that is no page ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `ww analytics dashboard`.
 
 | Layer | File in `src/coworker/tui/` | Its work |
 |---|---|---|

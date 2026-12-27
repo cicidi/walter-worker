@@ -15,7 +15,7 @@ This is a part of the [install and uninstall design](install-and-uninstall-desig
 
 <a id="dsgn-s"></a>
 
-### DSGN-S — `coworker setup`
+### DSGN-S — `ww setup`
 
 The command goes through these steps. It first looks at all of them, prints one line for each with what is there and what it would do, and asks once (PRD-AO, PRD-AP). A step that has nothing to do says "in place" (PRD-AR).
 
@@ -55,15 +55,15 @@ tmux-continuum switches off the user service `tmux.service` of systemd when it i
 
 When the server named `default` runs, setup lets it read the user's whole file, not the shipped one alone, so that the user's values win there too. No session is closed.
 
-`--remove` takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. When setup switched the status bar on, it switches it off and puts the kept status line back; one that the user switched on by hand stays. In the running server it unsets the two hooks of tmux-resurrect and those of its two keys that call a script in `~/.coworker/tmux/`, because they would point to files that are gone, and then lets the server read the file. Then it deletes `~/.coworker/tmux/` except the notes, and `setup.json`, and names the folder of the saves, which stays (PRD-AT). `coworker purge` stops and names `coworker setup --remove` while the block is there.
+`--remove` takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. When setup switched the status bar on, it switches it off and puts the kept status line back; one that the user switched on by hand stays. In the running server it unsets the two hooks of tmux-resurrect and those of its two keys that call a script in `~/.coworker/tmux/`, because they would point to files that are gone, and then lets the server read the file. Then it deletes `~/.coworker/tmux/` except the notes, and `setup.json`, and names the folder of the saves, which stays (PRD-AT). `ww purge` stops and names `ww setup --remove` while the block is there.
 
 <a id="dsgn-u"></a>
 
 ### DSGN-U — Telling the user
 
-**At the start of a session** (PRD-AN). When tmux is missing or older than 3.2, or setup never ran, the session-start hook shows one line through `systemMessage`: what is missing, and `coworker setup`. It does so at a fresh start and at most once a day.
+**At the start of a session** (PRD-AN). When tmux is missing or older than 3.2, or setup never ran, the session-start hook shows one line through `systemMessage`: what is missing, and `ww setup`. It does so at a fresh start and at most once a day.
 
-**In `coworker check`** (PRD-AU). A fifth quick check, `tmux`, looks at the version, the two plugins and the block. When a server named `default` runs, it also looks whether its `status-right` calls the save, and whether the last save misses a session. It names each session that has been open for more than ten minutes and is not in the last save, when that save is older than ten minutes too and a terminal has been attached for that long; without a terminal tmux draws no status bar and so saves nothing. A change of windows or panes alone is not noticed, because tmux gives no time for it. On a machine where setup never ran the check is skipped, as others are when their part is not used (DSGN-O).
+**In `ww check`** (PRD-AU). A fifth quick check, `tmux`, looks at the version, the two plugins and the block. When a server named `default` runs, it also looks whether its `status-right` calls the save, and whether the last save misses a session. It names each session that has been open for more than ten minutes and is not in the last save, when that save is older than ten minutes too and a terminal has been attached for that long; without a terminal tmux draws no status bar and so saves nothing. A change of windows or panes alone is not noticed, because tmux gives no time for it. On a machine where setup never ran the check is skipped, as others are when their part is not used (DSGN-O).
 
 **After an update.** The shipped configuration can change with a new version. The installer of DSGN-B does not touch `~/.coworker/tmux/`; a fresh session start copies the two files again when setup ran before and they differ. A session that is compacted does not, because it still runs the hook of the old version and would bring the old files back. They are walter-worker's own files, so no question is asked.
 

@@ -97,7 +97,7 @@ def test_hook_commands_run_the_coworker_python_or_a_script():
         # An inline Python step: ~/.coworker/bin/python, python3 only as the fallback,
         # and nothing at all while no coworker exists.
         assert 'PY="$HOME/.coworker/bin/python"; [ -x "$PY" ] || PY=python3;' in command
-        assert '[ -x "$HOME/.coworker/bin/coworker" ] || exit 0;' in command
+        assert '[ -x "$HOME/.coworker/bin/ww" ] || [ -x "$HOME/.coworker/bin/coworker" ] || exit 0;' in command
         assert not re.search(r"(^|[;&|]\s*)(python3|coworker)\s", command), command
 
 
@@ -120,7 +120,7 @@ def test_hook_scripts_call_no_bare_coworker_or_python3(script):
         if line.startswith(("CW=", "PY=")):
             continue  # the fallback lines themselves
         assert not re.search(r"(^|[\s;&|({\[])python3\s", line), f"{script.name}:{n}: {line}"
-        # A coworker run as a command, not one named in text for the model.
+        # A ww run as a command, not one named in text for the model.
         assert not re.search(r"(^|[;&|(']\s*|nohup\s+|then\s+)coworker\s", line), f"{script.name}:{n}: {line}"
         assert '["coworker", ' not in line, f"{script.name}:{n}: {line}"
 
@@ -128,11 +128,11 @@ def test_hook_scripts_call_no_bare_coworker_or_python3(script):
 def test_the_fallback_is_set_once_in_common_sh():
     """Only the coworker the plugin built is called, never another one on the PATH (IMPL-K)."""
     text = (HOOKS_DIR / "common.sh").read_text()
-    assert 'CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=' in text
+    assert 'CW=\nfor name in ww coworker; do\n  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }\ndone\n' in text
     assert "command -v coworker" not in text
     assert "command -v coworker" not in (REPO / "hooks" / "hooks.json").read_text()
     start = (REPO / "hooks" / "session-start.sh").read_text()
-    assert 'CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=\n' in start
+    assert 'CW=\nfor name in ww coworker; do\n  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }\ndone\n' in start
     assert "command -v coworker" not in start
     assert 'PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3' in text
 
@@ -147,20 +147,20 @@ def test_hooks_other_than_session_start_stop_without_coworker(name):
 
 def test_python_hooks_call_the_coworker_the_hook_found():
     gate = (HOOKS_DIR / "feature_gate.py").read_text()
-    assert 'COWORKER = os.environ.get("CW") or "coworker"' in gate
+    assert 'COWORKER = os.environ.get("CW") or "ww"' in gate
     assert '["coworker"' not in gate
 
 
 def test_the_opencode_plugin_calls_only_the_built_coworker():
-    """As common.sh: ~/.coworker/bin/coworker when it is there, never one on the PATH."""
+    """As common.sh: ~/.coworker/bin/ww, or coworker of an older build, when it is there, never one on the PATH."""
     plugin = REPO / ".opencode" / "coworker-analytics"
     end = (plugin / "session-end.ts").read_text()
-    assert 'join(homedir(), ".coworker", "bin", "coworker")' in end
+    assert 'for (const name of ["ww", "coworker"])' in end and 'join(homedir(), ".coworker", "bin", name)' in end
     for name in ("index.ts", "session-end.ts"):
         for n, line in enumerate((plugin / name).read_text().splitlines(), 1):
             if line.lstrip().startswith("//"):
                 continue
-            # A coworker run as a command, in a shell string or a shell template.
+            # A ww run as a command, in a shell string or a shell template.
             assert not re.search(r"""(^|[;&|'"`]\s*)coworker\s""", line), f"{name}:{n}: {line}"
 
 
@@ -181,7 +181,7 @@ def test_plugin_options():
     assert "private" in tracker["description"] and "owner/repo" in tracker["description"]
     cloud = config["cloud_llm"]
     assert cloud["type"] == "string" and cloud["default"] == "off"
-    assert cloud["options"] == ["off", "deepseek", "gemini", "zai"]
+    assert cloud["options"] == ["off", "deepseek", "gemini"]
     assert "sends session content" in cloud["description"] and "Haiku" in cloud["description"]
     from coworker.options import CLOUD_LLM_VALUES, DEFAULTS
     assert tuple(cloud["options"]) == CLOUD_LLM_VALUES

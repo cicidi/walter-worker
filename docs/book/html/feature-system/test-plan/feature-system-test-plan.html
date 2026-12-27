@@ -200,7 +200,7 @@
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-S">PRD-S</a></td>
-<td>Given a list in <code>skills.auto_apply</code>; no list and an empty one; a session outside the catalog; a catalog project with a list of its own; <code>memory.feature_notes</code> in the file: the skills are named to the model before the notes it is given; with no list nothing is said of skills; outside the catalog the user&#x27;s list is all the model is told; the project&#x27;s list is used in place of the user&#x27;s; the setting turns the notes off and on, in the hook and in <code>coworker memory feature-notes</code> alike</td>
+<td>Given a list in <code>skills.auto_apply</code>; no list and an empty one; a session outside the catalog; a catalog project with a list of its own; <code>memory.feature_notes</code> in the file: the skills are named to the model before the notes it is given; with no list nothing is said of skills; outside the catalog the user&#x27;s list is all the model is told; the project&#x27;s list is used in place of the user&#x27;s; the setting turns the notes off and on, in the hook and in <code>ww memory feature-notes</code> alike</td>
 <td><a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>: &quot;the skills the user keeps on are named to the model, before the picked notes&quot;, &quot;with no list, or an empty one, nothing is said of skills&quot;, &quot;outside the catalog the user&#x27;s own list is all the model is told&quot;, &quot;a catalog project&#x27;s own list comes before the user&#x27;s&quot;, &quot;the setting memory.feature_notes turns the picked notes off, and on over the file named off&quot;; <a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> <code>test_the_setting_is_asked_before_the_file_named_off</code></td>
 </tr>
 <tr>
@@ -260,10 +260,10 @@
 </tr>
 <tr>
 <td><strong id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></strong></td>
-<td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
-<td>A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three projects leaves one backup with all three files</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
+<td>A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three folders leaves one backup with all their files; a folder keeps the rules and the switches when its feature ends</td>
+<td><a href="../../../../../tests/python/test_rules.py"><code>tests/python/test_rules.py</code></a> <code>test_an_activation_reads_the_rules_before_it_changes_anything</code>, <code>test_the_page_says_what_is_wrong_in_the_file</code>, <code>test_a_switch_makes_one_backup_of_all_it_changes</code>, <code>test_a_folder_that_cannot_be_read_stops_the_switch_before_it_changes_anything</code>, <code>test_a_folder_that_cannot_be_written_is_named_with_the_way_back</code>, <code>test_a_folder_keeps_the_rules_and_the_switches_when_its_feature_ends</code>; <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_rules_page_says_what_is_wrong_in_the_file_and_when_an_edit_counts</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-BH"><a id="tst-bh"></a><a class="id-ref" href="#TST-BH">TST-BH</a></strong></td>
@@ -573,6 +573,11 @@
 <td>1.15</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-BJ">TST-BJ</a> added (<a class="id-ref" href="../design/feature-system-design.html#QUES-AA">QUES-AA</a>)</td>
+</tr>
+<tr>
+<td>1.16</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BG">TST-BG</a> names its tests and passes</td>
 </tr>
 </tbody></table></div>
       </div>

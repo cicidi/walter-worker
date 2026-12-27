@@ -1,4 +1,4 @@
-"""`coworker tracker` — where tracker items go (DSGN-E). The skills call `resolve`."""
+"""`ww tracker` — where tracker items go (DSGN-E). The skills call `resolve`."""
 
 from __future__ import annotations
 

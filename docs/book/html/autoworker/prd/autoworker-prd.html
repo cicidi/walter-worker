@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="auto-worker--prd">Auto-worker — PRD</h2>
 <h3 id="overview">Overview</h3>
-<p>The auto-worker runs unattended review of a project. <code>coworker run --loop</code> repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round&#x27;s report is appended to a dated state file. <code>coworker find-issues run</code> is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.</p>
+<p>The auto-worker runs unattended review of a project. <code>ww run --loop</code> repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round&#x27;s report is appended to a dated state file. <code>ww find-issues run</code> is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.</p>
 <p>This document states what the auto-worker must do. The <a href="../design/autoworker-design.html">design</a> states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -63,7 +63,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
-<td><code>coworker run</code> does nothing unless <code>--loop</code> is given.</td>
+<td><code>ww run</code> does nothing unless <code>--loop</code> is given.</td>
 </tr>
 <tr>
 <td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>

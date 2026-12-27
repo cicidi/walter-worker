@@ -32,7 +32,7 @@ def plan_of(cases: list[str]) -> str:
              "Start a tmux server of its own"]
     owner, sessions = ["the folder-trust question of the new checkout: arrow keys to `Yes, I trust this folder`, Enter"], []
     if main:
-        steps.append(f"`coworker lead start` in a window ({MODELS['lead']}); it lists the tasks and waits")
+        steps.append(f"`ww lead start` in a window ({MODELS['lead']}); it lists the tasks and waits")
         sessions += ["1 lead", f"{len(letters)} teammates"]
         if "TST-AK" in main:
             steps.append("Start a session that asks a question with numbered answers, then twice for permission")
@@ -43,8 +43,8 @@ def plan_of(cases: list[str]) -> str:
         if "TST-S" in main:
             steps.append("While two teammates run: read the Live page's data and open the page in a browser without a window")
         if "TST-AK" in main:
-            steps.append("Open `coworker lead inbox` and wait for the owner; meanwhile give an old mark to the page's entry, with the keys caught before tmux")
-            owner.append("the window of `coworker lead inbox`: 2, 1, 1, right arrow, 1")
+            steps.append("Open `ww lead inbox` and wait for the owner; meanwhile give an old mark to the page's entry, with the keys caught before tmux")
+            owner.append("the window of `ww lead inbox`: 2, 1, 1, right arrow, 1")
         if "TST-Q" in main:
             steps += ["Type to teammate impl-c: create a task the hook must refuse", "After IMPL-A is accepted, damage its note, so that the acceptance run fails"]
             sessions[1] = "4 teammates (impl-a-2 is the second for one task)"
@@ -54,7 +54,7 @@ def plan_of(cases: list[str]) -> str:
             steps.append("Follow the team to the lead's acceptance run")
     if "TST-AJ" in cases:
         steps += ["Two slow tasks IMPL-D and IMPL-E; a lead hands them out; kill that lead (SIGKILL) while both teammates work",
-                  "Start a new lead: brief, `coworker lead tell`, handoffs, old panes named, second teammates",
+                  "Start a new lead: brief, `ww lead tell`, handoffs, old panes named, second teammates",
                   "Type `Yes, close the old panes you named`; reopen one old teammate; one message each way"]
         sessions += ["2 leads for TST-AJ", "4 teammates for TST-AJ", "1 reopened teammate"]
     steps += ["Judge the evidence, write report.md, end the tmux server. The folder stays"]

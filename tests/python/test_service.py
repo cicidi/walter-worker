@@ -1,4 +1,4 @@
-"""`coworker service` (DSGN-G, ARD-S): TST-U with fake systemctl, launchctl and crontab.
+"""`ww service` (DSGN-G, ARD-S): TST-U with fake systemctl, launchctl and crontab.
 
 Every test runs in a temporary HOME. The fakes on PATH record their arguments; the real
 systemctl and launchctl are never run, so a real systemd or launchd is NOT tested here.
@@ -28,7 +28,7 @@ exit 0
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    exe = home / ".coworker" / "bin" / "coworker"
+    exe = home / ".coworker" / "bin" / "ww"
     exe.parent.mkdir(parents=True)
     exe.write_text("#!/bin/sh\n")
     exe.chmod(0o755)
@@ -88,7 +88,7 @@ def test_systemd_units_run_the_absolute_coworker(env):
 def test_systemd_unit_quotes_and_escapes(tmp_path):
     home = tmp_path / "a b%c"
     text = service.systemd_units(home, environ={"PATH": "/x y:/z"})["walter-worker-dashboard.service"]
-    assert f'ExecStart="{tmp_path}/a b%%c/.coworker/bin/coworker" analytics' in text
+    assert f'ExecStart="{tmp_path}/a b%%c/.coworker/bin/ww" analytics' in text
     assert 'Environment="PATH=/x y:/z"' in text
 
 
@@ -217,11 +217,12 @@ def test_install_names_handmade_services(env, monkeypatch):
     old.parent.mkdir(parents=True)
     old.write_text("[Service]\n")
     (env.tmp / "crontab").write_text(
-        "# */30 * * * * coworker check\n*/30 * * * * /x/coworker check >> log 2>&1\n0 1 * * * other\n")
+        "# */30 * * * * ww check\n*/30 * * * * /x/coworker check >> log 2>&1\n5 * * * * ww check\n0 1 * * * other\n")
     r = cli(monkeypatch, "linux", "install")
     assert r.exit_code == 0
     assert str(old) in r.output
     assert "crontab: */30 * * * * /x/coworker check >> log 2>&1" in r.output
+    assert "crontab: 5 * * * * ww check" in r.output
     assert "other" not in r.output and "# */30" not in r.output
 
 
@@ -272,7 +273,7 @@ def test_macos_restart_silent_when_not_installed(env, monkeypatch):
     assert r.exit_code == 0 and r.output == "" and env.calls() == []
 
 
-# ── coworker check finds the new dashboard ──────────────────────────────────
+# ── ww check finds the new dashboard ──────────────────────────────────
 
 def test_check_reads_the_port_of_the_new_services(env):
     assert cli_check.dashboard_port(env.home) is None
@@ -314,7 +315,7 @@ def test_linux_install_schedules_the_test_run_when_a_checkout_is_named(env, monk
     checkout, config = _name_checkout(env, monkeypatch)
     r = cli(monkeypatch, "linux", "install")
     assert r.exit_code == 0, r.output
-    assert f"coworker check --tests: at 06:15 and 18:15, the lint and tests of {checkout}" in r.output
+    assert f"ww check --tests: at 06:15 and 18:15, the lint and tests of {checkout}" in r.output
     folder = env.home / ".config" / "systemd" / "user"
     assert (folder / "walter-worker-tests.service").is_file() and (folder / "walter-worker-tests.timer").is_file()
     assert env.calls()[:3] == [

@@ -155,7 +155,7 @@ The 8‑stage development pipeline was replaced with a simpler 5‑stage workflo
 - Renamed `setup-coworker` to `init`
 - New naming scheme for all skills
 - 18 CLI command skills (analytics, initiative, project, status)
-- Auto-scan in `coworker init`
+- Auto-scan in `ww init`
 - New `README` and blueprint
 - Analytics auto‑import daemon
 - Session memory skill

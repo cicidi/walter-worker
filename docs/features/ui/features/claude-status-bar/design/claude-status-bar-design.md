@@ -17,7 +17,7 @@ The owner's bar was a shell script in `~/.claude/`, under no version control. It
 
 ## Solution
 
-The program `coworker` draws the bar itself. `coworker setup` switches it on during installation.
+The program `ww` draws the bar itself. `ww setup` switches it on during installation.
 
 ## User Stories
 
@@ -31,9 +31,9 @@ ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-
 
 <a id="dsgn-a"></a>
 
-### DSGN-A — `coworker statusline`
+### DSGN-A — `ww statusline`
 
-Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, drawn again every 5 seconds (`refreshInterval`), after a backup of `settings.json`. An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
+Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `ww statusline on` sets that to `~/.coworker/bin/ww statusline draw`, drawn again every 5 seconds (`refreshInterval`), after a backup of `settings.json`. An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
 
 `draw` (`src/coworker/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
 
@@ -59,13 +59,13 @@ Each item is a sign and a name in one color, and its value in another. The numbe
 | turns | soft green 108, up to 100 | over 100 | never |
 | effort | low: soft green 108 | medium | high; max is rose 211 |
 
-`draw` also keeps the figures for the dashboards (PRD-G; web dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
+`draw` also keeps the figures for the dashboards (PRD-G; web dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `ww statusline`, which prints nothing. `ww purge` asks for `ww statusline off` first, because it deletes the command the setting runs.
 
 <a id="dsgn-b"></a>
 
-### DSGN-B — Switched on by `coworker setup`
+### DSGN-B — Switched on by `ww setup`
 
-`coworker setup` ([install-and-uninstall DSGN-S](../../../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-s)) looks at the setting `statusLine`:
+`ww setup` ([install-and-uninstall DSGN-S](../../../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-s)) looks at the setting `statusLine`:
 
 | What is set | What setup does |
 |---|---|
@@ -73,7 +73,7 @@ Each item is a sign and a name in one color, and its value in another. The numbe
 | this bar | nothing |
 | another command | says which, and asks whether to replace it; with `--yes` alone it is kept |
 
-Setup keeps the replaced setting, and `coworker setup --remove` puts that one value back. `coworker restore statusline-on` is the other way; it brings back the whole `settings.json` of that moment, with every other change made since undone. This meets PRD-F.
+Setup keeps the replaced setting, and `ww setup --remove` puts that one value back. `ww restore statusline-on` is the other way; it brings back the whole `settings.json` of that moment, with every other change made since undone. This meets PRD-F.
 
 <a id="dsgn-c"></a>
 
@@ -121,7 +121,7 @@ None. What to improve is ui QUES-A.
 
 ## Reversibility
 
-`coworker statusline off`, or `coworker setup --remove` for the setting from before.
+`ww statusline off`, or `ww setup --remove` for the setting from before.
 
 
 ## Change Log
@@ -132,3 +132,4 @@ None. What to improve is ui QUES-A.
 | 0.2 | 2026-12-26 | How the setting from before comes back |
 | 0.3 | 2026-12-26 | DSGN-A: the colors, the PR mode, the installed version, the path of the project, and the name and ID apart, as built on master |
 | 0.4 | 2026-12-26 | DSGN-A: `on` writes `refreshInterval` (feature-system QUES-W) |
+| 0.5 | 2026-12-26 | The setting runs `~/.coworker/bin/ww`; one with the older name still counts as ours (walter-worker PRD-X) |

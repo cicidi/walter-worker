@@ -67,9 +67,18 @@ The specifications have two levels, and a feature has at most three sub-features
 
 ### DSGN-B — Rules every area follows
 
-Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `coworker restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
+Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `ww restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
 
-The package installs one program under two names, `ww` and `coworker` (PRD-X). `coworker` is the older one and will be taken out in steps (ARD-P); the data folder comes last.
+The package installs one program under two names, `ww` and `coworker` (PRD-X). `coworker` is the older one and is taken out in steps (ARD-P):
+
+| Step | What | State |
+|---|---|---|
+| 1 | Every text, skill and message says `ww`. Started as `coworker`, the program names `ww` in one line on standard error, and only to a terminal, because hooks and timers call it too | built (IMPL-J) |
+| 2 | What is installed runs `~/.coworker/bin/ww`. After a build `ww migrate names` changes the old path in the status line, the services and the tmux file | built (IMPL-J) |
+| 3 | The folder `~/.coworker/`, the variables `COWORKER_*`, the package and the service names | open: other programs and running sessions use them |
+| 4 | The command `coworker` goes | open: after every machine of the owner has steps 1 and 2 |
+
+Stored calls, hooks and timers of earlier versions keep the old name, so the code that looks for them knows both.
 
 ### DSGN-C — Shared home layout
 
@@ -90,7 +99,7 @@ A change is specified in the feature that owns the code it changes, by the modul
 
 - What a setting does is written with the feature that reads it; the file and the `config` commands are core-cli's.
 - A page of the dashboard is web-dashboard's, also when it shows another feature's data. The code, older pull requests and the list below call it `analytics-dashboard`, its name until 2026-12-26. Which of its parts holds an identifier is in its [DSGN-DW](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-dw).
-- What stands in tmux's configuration is tmux's; that `coworker setup` installs it is install-and-uninstall's. How Claude Code's status bar looks is claude-status-bar's.
+- What stands in tmux's configuration is tmux's; that `ww setup` installs it is install-and-uninstall's. How Claude Code's status bar looks is claude-status-bar's.
 - What a hook tells or refuses about features and skills is feature-system's; that the hook runs at all is install-and-uninstall's.
 
 Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was not merged: five areas of it were checked against the code and written into existing features (ARD-K).
@@ -173,7 +182,7 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | Command | A Claude Code slash command: one markdown file under `.claude/commands/` |
 | Hook | A command Claude Code runs on an event, registered in `~/.claude/settings.json` or shipped in a plugin's `hooks/hooks.json` |
 | MCP | Model Context Protocol, the way AI tools connect to external tool servers |
-| Harness | The `coworker` tool together with the hooks that call it |
+| Harness | The program `ww` together with the hooks that call it |
 | Plugin | A package Claude Code installs, updates and removes by itself: skills, hooks and files |
 | Marketplace | A catalog file, `.claude-plugin/marketplace.json`, that lists the plugins a repository offers |
 | uv | A Python package and tool installer; it can also download the Python version a tool needs |
@@ -232,3 +241,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.17 | 2026-12-26 | QUES-D and QUES-J: built (IMPL-H) |
 | 0.18 | 2026-12-26 | The table of the code names `cli_session.py` |
 | 0.19 | 2026-12-26 | QUES-C, QUES-E, QUES-F, QUES-G and QUES-H: built (IMPL-I) |
+| 0.20 | 2026-12-26 | DSGN-B: the four steps of the new name; the first two are built (IMPL-J) |

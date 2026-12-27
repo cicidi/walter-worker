@@ -122,7 +122,7 @@ def documents(folder: Path) -> list[str]:
 
 
 def _says_something(note: Path) -> bool:
-    """False for a file that holds only headings, dates and the empty checkpoints of `coworker state-update`."""
+    """False for a file that holds only headings, dates and the empty checkpoints of `ww state-update`."""
     return any(line.strip() and not line.startswith(("#", "**Started", "**Status", "_Progress checkpoint"))
                for line in note.read_text(encoding="utf-8", errors="replace").splitlines())
 
@@ -175,7 +175,7 @@ def context(name: str, entries: dict, path: str) -> str:
     ) if value]
     if path:
         try:
-            from .cli import _scan_project  # the scan `coworker init` shows
+            from .cli import _scan_project  # the scan `ww init` shows
 
             stack = _scan_project(path)
         except Exception:  # noqa: BLE001 - a folder that cannot be scanned costs only its stack
@@ -209,7 +209,7 @@ def contexts(projects, entries: dict, root: str, catalog: dict) -> list[str]:
             used += len(line)
     if left_out:
         lines.append(f"- Context left out to keep this short, of: {', '.join(left_out)}. "
-                     "All of one: coworker project show <name>")
+                     "All of one: ww project show <name>")
     return lines
 
 
@@ -321,15 +321,15 @@ def facts(feature: str, root: str, session: str = "") -> str:
         unlisted = [p.name for p in config.projects if p.name not in entries]
         if unread:
             lines.append(f"- The project catalog could not be read ({unread}), so what it holds of these projects "
-                         "is missing. See: coworker project list")
+                         "is missing. See: ww project list")
         elif unlisted:
             lines.append(f"- Not in the project catalog: {', '.join(unlisted)}. "
-                         "To record one: coworker project add <name> --path <folder>")
+                         "To record one: ww project add <name> --path <folder>")
     if config:
         for label, noted in (("People", config.people), ("Depends on", config.dependencies)):
             text = "; ".join(f"{e.name} ({e.note})" if e.note else e.name for e in noted)
             option = "--add-person \"name|role\"" if label == "People" else "--add-dependency \"name|what for\""
-            lines.append(f"- {label}: " + (text or f"none recorded. When you learn of one: coworker feature edit {feature} {option}"))
+            lines.append(f"- {label}: " + (text or f"none recorded. When you learn of one: ww feature edit {feature} {option}"))
     folder = docs_folder(feature, root)
     if folder:
         names = documents(folder)
@@ -342,7 +342,7 @@ def facts(feature: str, root: str, session: str = "") -> str:
     if last:
         lines.append("- Latest decisions:\n" + "\n".join("  - " + d for d in last))
     text = "\n".join(lines)
-    return text if len(text) <= LIMIT else text[:LIMIT].rstrip() + f"… (cut; all of it: coworker feature facts {feature})"
+    return text if len(text) <= LIMIT else text[:LIMIT].rstrip() + f"… (cut; all of it: ww feature facts {feature})"
 
 
 def memory_project(root: str) -> str:

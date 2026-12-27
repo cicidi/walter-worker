@@ -38,7 +38,7 @@ Blocks: IMPL-C, IMPL-D
 
 Verify: TST-A to TST-E pass.
 
-## IMPL-B — `coworker tmux open`
+## IMPL-B — `ww tmux open`
 
 Status: done 2026-12-26 (commit `cd5a4a13`)
 
@@ -54,7 +54,7 @@ Verify: TST-F passes.
 
 Status: done 2026-12-26 (commit `cd5a4a13`)
 
-`coworker tmux note` and `coworker tmux resume` in `src/coworker/tmux_sessions.py`, and the two hooks of tmux-resurrect in the shipped configuration (DSGN-F, DSGN-G).
+`ww tmux note` and `ww tmux resume` in `src/coworker/tmux_sessions.py`, and the two hooks of tmux-resurrect in the shipped configuration (DSGN-F, DSGN-G).
 
 Depends on: IMPL-A, IMPL-B
 
@@ -66,7 +66,7 @@ Verify: TST-G and TST-H pass.
 
 Status: todo
 
-Run `coworker setup` there: the block goes into `~/.tmux.conf`, the lines that the shipped file replaces come out, after a backup. The running server reads the user's whole file and no session is closed.
+Run `ww setup` there: the block goes into `~/.tmux.conf`, the lines that the shipped file replaces come out, after a backup. The running server reads the user's whole file and no session is closed.
 
 Depends on: IMPL-A, IMPL-C, and install-and-uninstall IMPL-AC
 

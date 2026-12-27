@@ -1,4 +1,4 @@
-"""`coworker skill import` (PRD 2026-12-23 P2-8, P2-6): the skills of a folder become /coworker:<skill>."""
+"""`ww skill import` (PRD 2026-12-23 P2-8, P2-6): the skills of a folder become /coworker:<skill>."""
 import json
 from pathlib import Path
 
@@ -107,7 +107,7 @@ def test_the_project_catalog_says_where_skill_factory_is(home, tmp_path, monkeyp
 
 def test_with_no_folder_found_or_given_it_says_what_to_do(home):
     said = run()
-    assert said.exit_code == 1 and "coworker skill import <folder>" in said.output
+    assert said.exit_code == 1 and "ww skill import <folder>" in said.output
 
 
 def test_a_folder_that_someone_else_made_is_not_touched(home, tmp_path):

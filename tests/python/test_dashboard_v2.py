@@ -60,7 +60,7 @@ def db(tmp_path, monkeypatch):
          ("a", "3", "Edit", "builtin", "{}", "ok", 5, 3, _ago(2), 0),
          ("a", "4", "Read", "builtin", "{}", "text", 5, 4, _ago(2), None),  # outcome never recorded
          ("a", "5", "EnterPlanMode", "builtin", "{}", "", 5, 5, _ago(2), 0),
-         ("b", "6", "Bash", "builtin", '{"command": "coworker memory query retries"}', "", 9, 1, _ago(40), 0),
+         ("b", "6", "Bash", "builtin", '{"command": "ww memory query retries"}', "", 9, 1, _ago(40), 0),
          ("b", "7", "WebFetch", "builtin", "{}", "HTTP 403", 9, 2, _ago(40), 1),
          ("c", "8", "Agent", "builtin", "{}", "", 9, 1, _ago(1), 0)])
     conn.executemany(
@@ -241,7 +241,7 @@ class TestAdoption:
         feats = {f["key"]: f for f in v2.adoption(Filters())["features"]}
         assert feats["plan"]["sessions"] == 1 and feats["plan"]["share"] == round(1 / 3, 4)
         assert feats["subagents"]["sessions"] == 1
-        assert feats["memory"]["sessions"] == 1  # `coworker memory query` through Bash
+        assert feats["memory"]["sessions"] == 1  # `ww memory query` through Bash
         assert feats["workflows"]["sessions"] == 0
 
     def test_sessions_drilldown_and_unknown_key(self, db):
@@ -455,7 +455,7 @@ class TestMemoryRoi:
         for seq, minute in ((0, 0), (10, 10), (20, 20), (30, 59)):
             conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('d', ?, 'user', 'do it', ?)",
                          (seq, f"2026-12-01T10:{minute:02}:00Z"))
-        ask = json.dumps({"command": "coworker memory search 'tabs'"})
+        ask = json.dumps({"command": "ww memory search 'tabs'"})
         for sid, seq, at, tool, args, result in (
                 ("d", 1, "10:01", "Bash", ask, "tabs (lesson, active)"), ("d", 2, "10:04", "Edit", "{}", None),
                 ("d", 11, "10:11", "Bash", ask, "tabs (lesson, active)"), ("d", 12, "10:12", "Read", "{}", None),

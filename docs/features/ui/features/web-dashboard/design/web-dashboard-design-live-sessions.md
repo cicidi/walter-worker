@@ -138,13 +138,13 @@ The table `session_relations` holds two session ids, the kind, since when, and h
 |---|---|
 | parent | The roster: a teammate and its lead ([walter-worker-swarm DSGN-G](../../../../walter-worker-swarm/design/walter-worker-swarm-design.md)) |
 | sibling | Two sessions that worked on one feature and were at work at the same time, and neither is the parent of the other; those of one team are siblings too, at whatever time they ran |
-| adversarial | Written by who starts the review: `coworker session relate <id> --against <id>`. It is never guessed |
+| adversarial | Written by who starts the review: `ww session relate <id> --against <id>`. It is never guessed |
 
 **One feature.** The features of a session are those of the files it changed, from the log of the feature gate (`edits.jsonl`). A session that changed nothing has none, so it is a sibling only through its team. The feature that old hooks stored in `sessions.feature` counts as well.
 
 **At work at the same time.** The start and the end of a session do not tell: some stay open for days. The times of its messages and calls make stretches, and a pause of more than 30 minutes ends one, as in the active minutes. Two sessions are siblings when a stretch of one overlaps a stretch of the other. So a session that begins when the one before it was cleared is no sibling of it.
 
-The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. `coworker analytics repair` fills it for the old ones. On a copy of the owner's database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.
+The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. `ww analytics repair` fills it for the old ones. On a copy of the owner's database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.
 
 The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 signs or more of a stored one.
 

@@ -1,4 +1,4 @@
-"""`coworker check`: each check tells the truth about the folder it is given."""
+"""`ww check`: each check tells the truth about the folder it is given."""
 import http.server
 import json
 import os
@@ -46,7 +46,7 @@ def _unit(home, port, dropin_port=None):
     _write(unit, f"[Service]\nExecStart=%h/.local/bin/coworker analytics dashboard --port {port}\n")
     if dropin_port:
         _write(unit.parent / (unit.name + ".d") / "public.conf",
-               f"[Service]\nExecStart=\nExecStart=coworker analytics dashboard --host 0.0.0.0 --port {dropin_port}\n")
+               f"[Service]\nExecStart=\nExecStart=ww analytics dashboard --host 0.0.0.0 --port {dropin_port}\n")
 
 
 def test_dashboard_is_skipped_without_a_unit(tmp_path):
@@ -168,7 +168,7 @@ def test_session_data_fails_without_a_database(tmp_path, monkeypatch):
 
 
 def test_claude_state_fails_when_only_mcp_servers_are_left(tmp_path):
-    """What `coworker sync` left behind from July to December 2026."""
+    """What `ww sync` left behind from July to December 2026."""
     _write(tmp_path / ".claude.json", json.dumps({"mcpServers": {"a": {}}}))
     assert cc.check_claude_state(tmp_path)[0] is False
 
@@ -192,7 +192,7 @@ def test_claude_state_is_skipped_without_the_file(tmp_path):
 
 
 def _set_up(home, monkeypatch, plugins=None):
-    """A machine where `coworker setup` did its work; the server that runs is not asked unless a test says so."""
+    """A machine where `ww setup` did its work; the server that runs is not asked unless a test says so."""
     monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".coworker" / "backups")
     monkeypatch.setattr(setup_steps, "tmux_version", lambda: "3.4")
     monkeypatch.setattr(tmux_block, "server_runs", lambda: False)
@@ -221,7 +221,7 @@ def test_tmux_fails_when_it_is_missing_or_too_old(tmp_path, monkeypatch, version
     _set_up(tmp_path, monkeypatch)
     monkeypatch.setattr(setup_steps, "tmux_version", lambda: version)
     ok, detail = cc.check_tmux(tmp_path)
-    assert not ok and said in detail and "coworker setup" in detail
+    assert not ok and said in detail and "ww setup" in detail
 
 
 @pytest.mark.parametrize("name", setup_steps.PLUGINS)
@@ -272,7 +272,7 @@ def test_tmux_fails_when_status_right_does_not_call_the_save(tmux):
     tmux.tmux("source-file", str(conf))
     ok, detail = cc.check_tmux(tmux.home)
     assert not ok and f"below walter-worker's block in {conf} replaces the one that saves" in detail
-    assert "coworker setup" not in detail       # it keeps the user's line
+    assert "ww setup" not in detail       # it keeps the user's line
     conf.write_text(tmux_block.BLOCK)           # what the message says to do
     tmux.tmux("source-file", str(conf))
     assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
@@ -476,7 +476,7 @@ def test_an_installed_package_without_the_setting_says_how_to_name_a_checkout(tm
     result = CliRunner().invoke(main, ["check", "--tests"])
 
     assert result.exit_code == 1
-    assert "coworker config set check.tests_checkout" in result.output
+    assert "ww config set check.tests_checkout" in result.output
     assert not (tmp_path / ".coworker" / "status" / "harness-tests.json").exists()
 
 

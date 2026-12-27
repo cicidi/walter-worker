@@ -356,7 +356,7 @@ def test_a_file_named_ww_of_another_program_is_left_with_a_message(env):
     res = startup(env, self_root=env.tmp)
     assert res.status == "built"
     assert other.read_text() == "#!/bin/sh\necho another program\n" and not other.is_symlink()
-    assert f"rm {other}" in res.message and "coworker works as before" in res.message
+    assert f"rm {other}" in res.message and "works all the same" in res.message
     assert os.readlink(env.home / ".local" / "bin" / "coworker") == str(env.cw / "bin" / "coworker")
     other.unlink()
     assert startup(env, self_root=env.tmp).line() is None
@@ -494,9 +494,9 @@ def coworker_calls(e) -> list[str]:
 def test_a_build_restarts_the_services_and_no_build_does_not(env):
     set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
     assert startup(env, self_root=env.tmp).status == "built"
-    assert coworker_calls(env) == ["service restart"]
+    assert coworker_calls(env) == ["migrate names", "service restart"]
     assert startup(env, self_root=env.tmp).status == "unchanged"
-    assert coworker_calls(env) == ["service restart"]
+    assert coworker_calls(env) == ["migrate names", "service restart"]
 
 
 def test_a_failing_restart_never_fails_the_build(env, monkeypatch):
@@ -504,7 +504,7 @@ def test_a_failing_restart_never_fails_the_build(env, monkeypatch):
     set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
     res = startup(env, self_root=env.tmp)
     assert res.status == "built" and res.code == 0 and res.line() == '{"status": "built"}'
-    assert coworker_calls(env) == ["service restart"]
+    assert coworker_calls(env) == ["migrate names", "service restart"]
 
 
 def test_restart_without_coworker_does_nothing(tmp_path):

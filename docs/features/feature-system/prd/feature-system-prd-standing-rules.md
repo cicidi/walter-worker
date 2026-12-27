@@ -15,7 +15,7 @@ This is a part of the [feature system PRD](feature-system-prd.md). The behavior 
 
 A standing rule is one sentence the user wants every AI coding session to follow, such as "Stage files by explicit path." The user keeps these sentences in one file, `~/.coworker/rules.yaml`, and switches each one on or off. Activating a feature writes the rules that are on into the folder's `CLAUDE.local.md`, next to the feature's block. A switch changed on the dashboard's Rules page is written at once into every folder that already takes the rules.
 
-Four other things are called rules and are not meant here: the skill-order file of PRD-T, which says which skills must run before another; the wrong-history rules of the [memory platform](../../memory-platform/prd/memory-platform-prd.md); the critical-rules block that `coworker init` writes ([core CLI](../../core-cli/prd/core-cli-prd.md)); and the validation rules of the [review loop](../../autoworker/prd/autoworker-prd.md).
+Four other things are called rules and are not meant here: the skill-order file of PRD-T, which says which skills must run before another; the wrong-history rules of the [memory platform](../../memory-platform/prd/memory-platform-prd.md); the critical-rules block that `ww init` writes ([core CLI](../../core-cli/prd/core-cli-prd.md)); and the validation rules of the [review loop](../../autoworker/prd/autoworker-prd.md).
 
 ## Goals and Success Metrics
 

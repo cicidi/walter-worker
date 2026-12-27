@@ -13,7 +13,7 @@ from click.testing import CliRunner
 from coworker.cli import main
 
 _CMD_RE = re.compile(
-    r"coworker\s+([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]+){0,2})"
+    r"\b(?:ww|coworker)\s+([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]+){0,2})"
     r"(?=\s|$|--|&&|;|\||[`'\"()])"
 )
 
@@ -76,10 +76,10 @@ _FENCE_RE = re.compile(r"^\s*```")
 def _skill_code_commands(skill: Path):
     """Commands inside a skill's fenced code blocks.
 
-    Only fences, not prose: a skill saying "show current coworker config
-    status" would otherwise read as an invocation of `coworker config`. The
+    Only fences, not prose: a skill saying "show current ww config
+    status" would otherwise read as an invocation of `ww config`. The
     blocks are where a skill tells the user to actually run something, and
-    where `coworker knowledge summarize` sat for months after the command it
+    where `ww knowledge summarize` sat for months after the command it
     named had been dropped.
     """
     refs = []

@@ -1,7 +1,7 @@
 """The model that finds notes by meaning, fetched in the background (memory-platform DSGN-A, PRD-AD).
 
 mem0 downloads it (66 MB) when it is used for the first time, which made the first
-Stop on a new machine wait. The SessionStart hook runs `coworker memory fetch-model`
+Stop on a new machine wait. The SessionStart hook runs `ww memory fetch-model`
 in a process of its own instead, and nothing else fetches the model: until it is
 there, capture waits in ~/.coworker/llm-queue/ and the curator stays due.
 """

@@ -1,4 +1,4 @@
-"""`coworker tmux` — enter a checkout's tmux session, and bring Claude Code sessions back after a restore (tmux DSGN-G)."""
+"""`ww tmux` — enter a checkout's tmux session, and bring Claude Code sessions back after a restore (tmux DSGN-G)."""
 from __future__ import annotations
 
 import os

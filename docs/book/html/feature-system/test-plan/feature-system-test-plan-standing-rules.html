@@ -122,16 +122,16 @@
 <tr>
 <td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
-<td>A switch backs up each <code>CLAUDE.local.md</code> it changes in another project</td>
-<td>by hand</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/feature-system-design.html#QUES-P">QUES-P</a></td>
+<td>A switch backs up each <code>CLAUDE.local.md</code> it changes in another project, all in one backup</td>
+<td><code>test_a_switch_makes_one_backup_of_all_it_changes</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-V">PRD-V</a></td>
 <td>With a rules file that cannot be read, activation says so in one line and the folder keeps its active feature</td>
-<td>by hand</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a></td>
+<td><code>test_an_activation_reads_the_rules_before_it_changes_anything</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></td>
@@ -148,11 +148,11 @@
 <td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
-<p>No test covers the groups, the path and the empty state of the Rules page; the setting <code>hooks.rules_file</code> in the settings file, which was tried by hand on 2026-12-25 and works; a deactivated folder that still holds a rules block (<a class="id-ref" href="../design/feature-system-design.html#QUES-Q">QUES-Q</a>); and a catalog project that is not a git checkout.</p>
+<p>No test covers the groups, the path and the empty state of the Rules page; the setting <code>hooks.rules_file</code> in the settings file, which was tried by hand on 2026-12-25 and works; and a catalog project that is not a git checkout.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-Z">TST-Z</a> to <a class="id-ref" href="#TST-AF">TST-AF</a> first, because the folder sweep of <a class="id-ref" href="#TST-AG">TST-AG</a> and <a class="id-ref" href="#TST-AH">TST-AH</a> builds on the file, the block and the switch. <a class="id-ref" href="#TST-AD">TST-AD</a> needs Playwright with a browser.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every automated case must pass. <a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AL">TST-AL</a> fail today and are tied to questions that do not block.</p>
+<p>Every case must pass.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -180,7 +180,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-Z">PRD-Z</a></td>
-<td><a class="id-ref" href="#TST-AG">TST-AG</a>, <a class="id-ref" href="#TST-AH">TST-AH</a></td>
+<td><a class="id-ref" href="#TST-AG">TST-AG</a>, <a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="feature-system-test-plan.html#TST-BG">TST-BG</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
@@ -206,6 +206,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a> and <a class="id-ref" href="#TST-AN">TST-AN</a> have tests and pass (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AL">TST-AL</a> have tests and pass (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-U">IMPL-U</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

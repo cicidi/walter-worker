@@ -45,19 +45,19 @@
 </ul>
 <a id="impl-a--the-bar"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — The bar</h3>
 <p>Status: done 2026-12-25 (PR #163; it was core-cli IMPL-L)</p>
-<p><code>draw_status.py</code>, and <code>on</code>, <code>off</code> and <code>draw</code> of <code>coworker statusline</code> (<a class="id-ref" href="../design/claude-status-bar-design.html#DSGN-A">DSGN-A</a>).</p>
+<p><code>draw_status.py</code>, and <code>on</code>, <code>off</code> and <code>draw</code> of <code>ww statusline</code> (<a class="id-ref" href="../design/claude-status-bar-design.html#DSGN-A">DSGN-A</a>).</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/claude-status-bar-test-plan.html#TST-A">TST-A</a> passes.</p>
 <a id="impl-b--switched-on-by-setup"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Switched on by setup</h3>
 <p>Status: done 2026-12-26 (e4fa723e)</p>
-<p>The step of <code>coworker setup</code> that looks at <code>statusLine</code> (<a class="id-ref" href="../design/claude-status-bar-design.html#DSGN-B">DSGN-B</a>). It is built with install-and-uninstall IMPL-AB, in the same file, and calls the function behind <code>coworker statusline on</code>.</p>
+<p>The step of <code>ww setup</code> that looks at <code>statusLine</code> (<a class="id-ref" href="../design/claude-status-bar-design.html#DSGN-B">DSGN-B</a>). It is built with install-and-uninstall IMPL-AB, in the same file, and calls the function behind <code>ww statusline on</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/claude-status-bar-test-plan.html#TST-C">TST-C</a> passes.</p>
 <a id="impl-c--the-owners-machine-changes-over"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — The owner&#x27;s machine changes over</h3>
 <p>Status: todo</p>
-<p>Run <code>coworker setup</code> on the owner&#x27;s machine and take walter-worker&#x27;s bar in place of the script. The script stays where it is.</p>
+<p>Run <code>ww setup</code> on the owner&#x27;s machine and take walter-worker&#x27;s bar in place of the script. The script stays where it is.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/claude-status-bar-test-plan.html#TST-B">TST-B</a> and <a class="id-ref" href="../test-plan/claude-status-bar-test-plan.html#TST-D">TST-D</a> pass.</p>

@@ -1,4 +1,4 @@
-"""`coworker service`: the dashboard and the scheduled `coworker check` as user services (DSGN-G)."""
+"""`ww service`: the dashboard and the scheduled `ww check` as user services (DSGN-G)."""
 from __future__ import annotations
 
 import sys
@@ -12,7 +12,7 @@ from . import service
 def register_service(main_group: click.Group) -> None:
     @main_group.group("service")
     def service_group():
-        """The dashboard and the scheduled `coworker check` (systemd on Linux, LaunchAgents on macOS)."""
+        """The dashboard and the scheduled `ww check` (systemd on Linux, LaunchAgents on macOS)."""
 
     def _do(action):
         try:

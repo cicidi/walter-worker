@@ -48,7 +48,7 @@ PRD-L is the rule at the top of `tests/conftest.py`, PRD-M is from the repositor
 
 ## Out of Scope
 
-- `coworker check` and the scheduled test run: [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G.
+- `ww check` and the scheduled test run: [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G.
 - The rule that a changed skill gets a new version: [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. How the commit hook works is in this part's design.
 - What a test asserts about a product feature: the test plan of that feature.
 - Settings of the GitHub repository, such as which checks a merge requires. They are not stored in the repository.

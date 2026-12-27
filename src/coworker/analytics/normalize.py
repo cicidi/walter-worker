@@ -60,7 +60,7 @@ def model_name(name: str | None) -> str:
     return re.sub(r"^anthropic/(?=claude-)", "", name, flags=re.IGNORECASE)
 
 
-# `coworker feature start` keeps the checkouts of one repository side by side in <repo>-worktrees.
+# `ww feature start` keeps the checkouts of one repository side by side in <repo>-worktrees.
 _CONTAINER = re.compile(r"(?<=.)-worktrees?$")
 
 

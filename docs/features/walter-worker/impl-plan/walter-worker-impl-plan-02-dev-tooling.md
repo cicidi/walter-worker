@@ -117,6 +117,18 @@ Verify: TST-Y passes.
 
 Status: done 2026-12-26 (PR #200)
 
+## IMPL-J — The name `ww`
+
+The first two steps of design DSGN-B: every text says `ww`, and what is installed runs it. `ww migrate names` changes what an earlier version installed; the installer runs it after each build.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/migrate.py`, `src/coworker/installer.py`, `src/coworker/service.py`, `src/coworker/tmux/tmux.conf`, `src/coworker/analytics/lookups.py`, `hooks/`, `skills/`, `README.md`, the specifications
+
+Verify: TST-V and TST-Z pass.
+
+Status: done 2026-12-26 (PR #205)
+
 ## Change Log
 
 | Version | Date | Description |
@@ -126,3 +138,4 @@ Status: done 2026-12-26 (PR #200)
 | 0.3 | 2026-12-26 | IMPL-I added |
 | 0.4 | 2026-12-26 | IMPL-H done; the acceptance criteria no longer wait for QUES-D |
 | 0.5 | 2026-12-26 | IMPL-I done |
+| 0.6 | 2026-12-26 | IMPL-J added and done |

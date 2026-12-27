@@ -28,12 +28,12 @@ def box(tmp_path):
     tools = tmp_path / "bin"
     tools.mkdir()
     # `feature activate F -p DIR` writes the block; `handoff show` prints a line.
-    (tools / "coworker").write_text(
+    (tools / "ww").write_text(
         '#!/usr/bin/env bash\n'
         'if [[ "$1 $2" == "feature activate" ]]; then\n'
         '  printf "<!-- FEATURE:%s START -->\\n<!-- FEATURE:%s END -->\\n" "$3" "$3" > "$5/CLAUDE.local.md"\n'
         'else echo "HANDOFF $3"; fi\n')
-    (tools / "coworker").chmod(0o755)
+    (tools / "ww").chmod(0o755)
 
     class Box:
         pass
@@ -64,7 +64,7 @@ def test_an_edit_without_a_feature_is_refused_and_the_same_edit_passes_after(box
     edit = dict(file_path=box.repo / "new" / "a.py")
     reply = box.call("Write", **edit)
     assert denied(reply)
-    assert f"coworker feature activate <name> -p {box.repo}" in reply["permissionDecisionReason"]
+    assert f"ww feature activate <name> -p {box.repo}" in reply["permissionDecisionReason"]
     (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
     reply = box.call("Write", **edit)
     assert not denied(reply) and "belongs to the feature pay" in reply["additionalContext"]

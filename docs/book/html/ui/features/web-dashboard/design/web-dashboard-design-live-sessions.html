@@ -258,12 +258,12 @@
 </tr>
 <tr>
 <td>adversarial</td>
-<td>Written by who starts the review: <code>coworker session relate &lt;id&gt; --against &lt;id&gt;</code>. It is never guessed</td>
+<td>Written by who starts the review: <code>ww session relate &lt;id&gt; --against &lt;id&gt;</code>. It is never guessed</td>
 </tr>
 </tbody></table></div>
 <p><strong>One feature.</strong> The features of a session are those of the files it changed, from the log of the feature gate (<code>edits.jsonl</code>). A session that changed nothing has none, so it is a sibling only through its team. The feature that old hooks stored in <code>sessions.feature</code> counts as well.</p>
 <p><strong>At work at the same time.</strong> The start and the end of a session do not tell: some stay open for days. The times of its messages and calls make stretches, and a pause of more than 30 minutes ends one, as in the active minutes. Two sessions are siblings when a stretch of one overlaps a stretch of the other. So a session that begins when the one before it was cleared is no sibling of it.</p>
-<p>The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. <code>coworker analytics repair</code> fills it for the old ones. On a copy of the owner&#x27;s database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.</p>
+<p>The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. <code>ww analytics repair</code> fills it for the old ones. On a copy of the owner&#x27;s database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.</p>
 <p>The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 signs or more of a stored one.</p>
 <p>A subagent inside a session is no session. No page draws the relations. This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a>.</p>
 <h3 id="open-questions">Open Questions</h3>

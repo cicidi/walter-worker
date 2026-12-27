@@ -33,9 +33,9 @@
       <div class="doc-body">
         <h2 id="install-and-uninstall--prd">Install and Uninstall — PRD</h2>
 <p>Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the <a href="../design/install-and-uninstall-design.html">design</a>; why each choice was made is in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>. This feature succeeds setup-deploy (<code>docs/features/walter-worker/features/setup-deploy/prd/setup-deploy-prd.md</code> at <code>07fe388</code>) (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-P">ARD-P</a>).</p>
-<p><a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a>, <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a> and <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a> are in the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which also says where PRD-Q to PRD-Y went. <a class="id-ref" href="install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a> to <a class="id-ref" href="install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a>, about <code>coworker check</code>, are in the part <a href="install-and-uninstall-prd-health-check.html">the health check</a>. <a class="id-ref" href="install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a> to <a class="id-ref" href="install-and-uninstall-prd-setup.html#PRD-AU">PRD-AU</a>, about tmux and the command <code>coworker setup</code>, are in the part <a href="install-and-uninstall-prd-setup.html">setup of the terminal</a>.</p>
+<p><a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a>, <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a> and <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a> are in the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which also says where PRD-Q to PRD-Y went. <a class="id-ref" href="install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a> to <a class="id-ref" href="install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a>, about <code>ww check</code>, are in the part <a href="install-and-uninstall-prd-health-check.html">the health check</a>. <a class="id-ref" href="install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a> to <a class="id-ref" href="install-and-uninstall-prd-setup.html#PRD-AU">PRD-AU</a>, about tmux and the command <code>ww setup</code>, are in the part <a href="install-and-uninstall-prd-setup.html">setup of the terminal</a>.</p>
 <h3 id="overview">Overview</h3>
-<p>walter-worker is two things: the <code>coworker</code> command-line tool with the hooks that call it (together, the harness; see the <a href="../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running <code>bash setup/install.sh --global</code>, a 1,079-line script that merges hooks into <code>~/.claude/settings.json</code> and copies skills into several folders (<code>setup/install.sh</code> at <code>44112ad</code>).</p>
+<p>walter-worker is two things: the <code>ww</code> command-line tool with the hooks that call it (together, the harness; see the <a href="../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running <code>bash setup/install.sh --global</code>, a 1,079-line script that merges hooks into <code>~/.claude/settings.json</code> and copies skills into several folders (<code>setup/install.sh</code> at <code>44112ad</code>).</p>
 <p>The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one, and later other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine&#x27;s data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -44,7 +44,7 @@
 </tr></thead><tbody>
 <tr>
 <td>The same harness and skills on every machine</td>
-<td>After an update, <code>coworker status --versions</code> prints the same walter-worker and the-super-lab versions on two machines</td>
+<td>After an update, <code>ww status --versions</code> prints the same walter-worker and the-super-lab versions on two machines</td>
 </tr>
 <tr>
 <td>Data stays on the machine</td>
@@ -115,7 +115,7 @@
 </tr>
 <tr>
 <td id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></td>
-<td>A machine has exactly one copy of the <code>coworker</code> tool, whichever tools are installed.</td>
+<td>A machine has exactly one copy of the program <code>ww</code>, whichever tools are installed.</td>
 </tr>
 <tr>
 <td id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></td>
@@ -164,7 +164,7 @@
 <li>Syncing knowledge or memory between machines; it contradicts <a class="id-ref" href="#PRD-B">PRD-B</a>.</li>
 <li>Rewriting the memory feature itself. This feature only changes where its data may be sent (<a class="id-ref" href="#PRD-H">PRD-H</a>).</li>
 <li>Installing into a single project (<code>install.sh --project</code>); the plugins install for the user.</li>
-<li>Gemini CLI configuration and the MCP server list that <code>coworker sync</code> writes; they keep working as user commands and are not part of install.</li>
+<li>Gemini CLI configuration and the MCP server list that <code>ww sync</code> writes; they keep working as user commands and are not part of install.</li>
 <li>The &quot;pristine&quot; copy of <code>settings.json</code> and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that <code>install.sh</code> saved before its first run (<code>setup/install.sh:75-101</code>); plugins do not edit those files, so there is nothing to restore.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -181,6 +181,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td>The program is called <code>ww</code> (walter-worker PRD-X)</td>
+</tr>
 <tr>
 <td>0.7</td>
 <td>2026-12-26</td>

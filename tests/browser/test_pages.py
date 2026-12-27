@@ -82,7 +82,7 @@ def test_the_left_column_leads_to_every_page(page, board):
     for label in PAGES.values():
         page.locator("#nav").get_by_role("link", name=label, exact=True).click()
         expect(page.locator("#nav [aria-current=page]")).to_have_text(label)
-        expect(page).to_have_title(f"{label} · Coworker")
+        expect(page).to_have_title(f"{label} · walter-worker")
         expect(page.locator("#main h1")).to_be_visible()
 
 
@@ -1053,7 +1053,7 @@ def test_a_project_holds_a_group_for_each_checkout(page, board):
     expect(checkouts.nth(0).locator("[data-live=name]")).to_have_text(["main one", "main two"])
     expect(checkouts.nth(1).locator("[data-live=name]")).to_have_text(["fixer"])
     expect(checkouts.nth(1).locator(".live-folder")).to_have_attribute("title", str(root / "shop-worktrees/shop-fix"))
-    expect(page).to_have_title("Live · Coworker")  # nobody waits
+    expect(page).to_have_title("Live · walter-worker")  # nobody waits
     page.get_by_role("button", name="By state").click()  # a column has no checkouts
     expect(page.locator(".live-item")).to_have_count(3)
     expect(page.locator(".live-checkout")).to_have_count(0)
@@ -1087,19 +1087,19 @@ def test_a_team_stands_together_and_the_tab_counts_who_waits(page, board):
     expect(item(page, "mate a").locator(".live-task")).to_be_hidden()  # it has taken no task
     expect(item(page, "aardvark").locator("[data-live=team]")).to_be_hidden()  # in no team: no mark
     expect(page.locator(".live-item.is-teammate")).to_have_count(2)
-    expect(page).to_have_title("Live · Coworker")
+    expect(page).to_have_title("Live · walter-worker")
     now = int(time.time())
     board.live.put(one, "waiting", name="mate b", since=now - 120)
-    expect(page).to_have_title("(1) Live · Coworker", timeout=10_000)
+    expect(page).to_have_title("(1) Live · walter-worker", timeout=10_000)
     board.live.put("solo-1", "waiting", name="aardvark", since=now - 900)
-    expect(page).to_have_title("(2) Live · Coworker", timeout=10_000)
+    expect(page).to_have_title("(2) Live · walter-worker", timeout=10_000)
     expect(names).to_have_text(["aardvark", "zulu", "mate a", "mate b"])  # a card that waits stays where it was (ARD-CT)
     board.live.close(two)
     expect(item(page, "zulu").locator("[data-live=team]")).to_have_text("lead · 1 teammate")
     page.locator("#nav").get_by_role("link", name="Overview", exact=True).click()
-    expect(page).to_have_title("Overview · Coworker")  # the count stays on the Live page
+    expect(page).to_have_title("Overview · walter-worker")  # the count stays on the Live page
     page.wait_for_timeout(1_500)
-    expect(page).to_have_title("Overview · Coworker")
+    expect(page).to_have_title("Overview · walter-worker")
 
 
 def test_a_session_above_the_checkouts_stands_under_its_project_before_them(page, board, monkeypatch):
@@ -1579,7 +1579,7 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
     expect(figure(page, "Switched on")).to_have_text("8 of 12")
     mine = page.locator(".rule").filter(has_text="statusline")
     expect(mine.get_by_role("switch")).to_be_disabled()
-    expect(mine).to_contain_text("To replace it: coworker statusline on --replace")
+    expect(mine).to_contain_text("To replace it: ww statusline on --replace")
     mode = section(page, "pr-mode")
     expect(mode).to_contain_text("/p/shop")
     expect(mode.get_by_role("switch")).to_have_count(0)

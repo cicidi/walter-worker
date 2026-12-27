@@ -3,7 +3,7 @@
 Tests cover:
   - Test 1: Query skill conventions against real mem0 data
   - Test 2: Token budget + min_score with real data
-  - Test 3: CLI `coworker memory query` end-to-end
+  - Test 3: CLI `ww memory query` end-to-end
   - Test 4: MCP server JSON-RPC integration
   - Test 5: Graph query with real graph.json data
 """
@@ -228,7 +228,7 @@ class TestRealGraphQuery:
 @pytest.mark.integration
 @pytest.mark.skipif(not _mem0_available(), reason="mem0 not configured")
 class TestCLIMemoryQuery:
-    """Test the `coworker memory query` CLI command using Click's CliRunner."""
+    """Test the `ww memory query` CLI command using Click's CliRunner."""
 
     def test_cli_query_both_mode(self):
         """CLI query in both mode should produce output without crashing."""

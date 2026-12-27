@@ -1,4 +1,4 @@
-"""`coworker tmux note` and `resume` (tmux TST-G, TST-H), against a tmux server of the test's own.
+"""`ww tmux note` and `resume` (tmux TST-G, TST-H), against a tmux server of the test's own.
 
 Only Claude Code is a stand-in: a program `claude` that lists the sessions the
 test wrote down, and that notes the folder when it is asked to resume one.

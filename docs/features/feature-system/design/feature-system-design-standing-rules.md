@@ -48,9 +48,9 @@ Activation (DSGN-D) applies the rules block in the same write as the feature's b
 
 With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. The text of a rule is inserted as it stands, a backslash too.
 
-Deactivating a feature leaves the rules block in the file, because the rules hold in every session (QUES-Q). `coworker purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
+Deactivating a feature leaves the rules block in the file, because the rules hold in every session (QUES-Q). `ww purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
 
-Activation reads the rules file before it changes anything, so with a wrong rules file the folder keeps the feature it had. `coworker feature start` reads it before it makes a worktree, and `activate --create` before it registers the name.
+Activation reads the rules file before it changes anything, so with a wrong rules file the folder keeps the feature it had. `ww feature start` reads it before it makes a worktree, and `activate --create` before it registers the name.
 
 ### DSGN-N The Rules page and the switch
 
@@ -62,11 +62,11 @@ This implements PRD-X and PRD-Y. The addresses, the header that every write requ
 
 Saving changes the value of `enabled` in the text of the file and nothing else (`_switched` in `src/coworker/rules.py`). The parser that reads the file also says where each value stands, so no second YAML library is needed. A rule without the key gets it as a new line, or, when the rule is written on one line, as a new item in that line. The changed text is read again before it is saved: when anything but the one flag differs, for example because two rules share the value through a YAML alias, nothing is saved and the answer is 409 with the request to change the file by hand.
 
-A switch first works out every text it will write. Then it copies all those files, the rules file and each folder's `CLAUDE.local.md`, into one folder in `~/.coworker/backups/` with the label `rules`, so that `coworker restore rules` undoes the whole switch. Each save goes through a temporary file and a rename, so a reader never sees half a file; access rights and a link stay, and in the rules file the line ends too. When a file cannot be written, the answer is 409 with its name and that command, and the files after it are not written. Switching a rule to the value it already has saves nothing and still writes the folders.
+A switch first works out every text it will write. Then it copies all those files, the rules file and each folder's `CLAUDE.local.md`, into one folder in `~/.coworker/backups/` with the label `rules`, so that `ww restore rules` undoes the whole switch. Each save goes through a temporary file and a rename, so a reader never sees half a file; access rights and a link stay, and in the rules file the line ends too. When a file cannot be written, the answer is 409 with its name and that command, and the files after it are not written. Switching a rule to the value it already has saves nothing and still writes the folders.
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says which folders a switch reaches, that the rules stay in a folder when its feature ends, that an edit made by hand waits for the next switch or activation, and that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
 
-**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A `CLAUDE.local.md` with a start marker that has no end marker of its own is skipped, because nobody can say where the user's text begins: the answer to a switch lists it under `skipped`, the page shows it beside the switch, and an activation prints it. The activation still writes the feature's block, so the folder has its active feature. A lone start marker above a complete block counts too. `coworker project sync` follows the same rule for its own block (core CLI DSGN-E). The text of a rule is inserted as it stands.
+**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A `CLAUDE.local.md` with a start marker that has no end marker of its own is skipped, because nobody can say where the user's text begins: the answer to a switch lists it under `skipped`, the page shows it beside the switch, and an activation prints it. The activation still writes the feature's block, so the folder has its active feature. A lone start marker above a complete block counts too. `ww project sync` follows the same rule for its own block (core CLI DSGN-E). The text of a rule is inserted as it stands.
 
 ### DSGN-O The folders that take the rules
 
@@ -80,7 +80,7 @@ Four limits follow from this:
 
 - A project that is not in the catalog gets a switch only at its next activation.
 - A deactivated folder keeps its rules block and still gets switches. When every rule is switched off the block goes, and a later switch no longer reaches that folder until its next activation.
-- A file whose only feature block has the old word `INITIATIVE` does not count as having a feature (reproduced). `coworker upgrade` rewrites that word (DSGN-F).
+- A file whose only feature block has the old word `INITIATIVE` does not count as having a feature (reproduced). `ww upgrade` rewrites that word (DSGN-F).
 - An edit made by hand in the rules file reaches a folder only at the next activation there, or with the next switch of any rule (QUES-R).
 
 ### DSGN-P Test isolation
@@ -96,7 +96,7 @@ This implements PRD-AB. Two fixtures in `tests/python/conftest.py` apply to ever
 
 ## Drawbacks
 
-A session that is already open keeps the rules it started with. A switch writes files in many projects in one request, and runs one `git worktree list` per catalog project, so it takes longer the more projects there are (inference from the code). When a file cannot be written, the folders before it have the new rules and those after it the old ones; the next switch or `coworker restore rules` puts them right.
+A session that is already open keeps the rules it started with. A switch writes files in many projects in one request, and runs one `git worktree list` per catalog project, so it takes longer the more projects there are (inference from the code). When a file cannot be written, the folders before it have the new rules and those after it the old ones; the next switch or `ww restore rules` puts them right.
 
 ## Open Questions
 
@@ -104,7 +104,7 @@ The feature has one table of open questions, in the [entry file](feature-system-
 
 ## Reversibility
 
-Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. `coworker restore rules` brings back the rules file and the folders' files as they were before the last switch.
+Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. `ww restore rules` brings back the rules file and the folders' files as they were before the last switch.
 
 ## Change Log
 

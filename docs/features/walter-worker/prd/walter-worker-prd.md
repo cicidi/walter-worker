@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer's machine. Its command-line tool is `coworker`, with the second name `ww` (PRD-X). It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.
+walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer's machine. Its command-line tool is `ww` (PRD-X). It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.
 
 This is the parent document: each area has its own specification, listed in Functional Requirements, and this page states only the requirements that span them. The [parent design](../design/walter-worker-design.md) holds the module map and the glossary used by every area. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -21,7 +21,7 @@ The older product documents were deleted on 2026-12-26; their last version is at
 
 | Goal | Success metric |
 |---|---|
-| One place for AI tool configuration | `coworker sync` brings Claude Code, Gemini CLI, and OpenCode to the same MCP servers and permissions |
+| One place for AI tool configuration | `ww sync` brings Claude Code, Gemini CLI, and OpenCode to the same MCP servers and permissions |
 | Nothing of the user's is lost | No walter-worker command deletes or overwrites a user file without a backup the user can restore |
 | Every shipped module is specified | Each area below has the five specification documents, and each passes the spec checks |
 
@@ -46,7 +46,7 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-I** | One session leads each feature: it knows where the feature stands, and a team of sessions can work on it in its checkout; see [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
 | **PRD-Q** | walter-worker brings the tmux it needs, set up and with sessions that come back after a restart; see [tmux](../../tmux/prd/tmux-prd.md). |
 | **PRD-R** | The user sees the state of a session under its prompt, in a browser and in a terminal, with the same figures; see [ui](../../ui/prd/ui-prd.md). |
-| **PRD-X** | The product is called walter-worker and its program `ww`. The older name `coworker` still works and will be taken out (ARD-P). |
+| **PRD-X** | The product is called walter-worker and its program `ww`. Everything it shows, writes and installs says `ww`. The older name `coworker` still works, tells a person at a terminal of the new one, and will be taken out (ARD-P). |
 
 PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
 
@@ -71,3 +71,4 @@ Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.7 | 2026-12-26 | PRD-Q (tmux) and PRD-R (ui) added; tmux and the status line are no longer out of scope (ARD-O) |
 | 0.8 | 2026-12-26 | PRD-X added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.9 | 2026-12-26 | PRD-X: `coworker` goes (ARD-P) |
+| 0.10 | 2026-12-26 | PRD-X: what is shown and installed says `ww` |

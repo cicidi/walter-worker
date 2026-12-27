@@ -36,15 +36,15 @@
 <h3 id="problem-statement">Problem Statement</h3>
 <p>The owner&#x27;s bar was a shell script in <code>~/.claude/</code>, under no version control. It used <code>stat -c</code> and <code>date -d</code>, which a Mac does not have, and it would have to be copied to every machine by hand.</p>
 <h3 id="solution">Solution</h3>
-<p>The program <code>coworker</code> draws the bar itself. <code>coworker setup</code> switches it on during installation.</p>
+<p>The program <code>ww</code> draws the bar itself. <code>ww setup</code> switches it on during installation.</p>
 <h3 id="user-stories">User Stories</h3>
 <p>In the <a href="../prd/claude-status-bar-prd.html#user-stories">PRD</a>.</p>
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p><a class="id-ref" href="../decision-history/claude-status-bar-decision-history.html#ARD-A">ARD-A</a> and <a class="id-ref" href="../decision-history/claude-status-bar-decision-history.html#ARD-B">ARD-B</a> in the <a href="../decision-history/claude-status-bar-decision-history.html">decision history</a>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a"></a>
-<a id="dsgn-a--coworker-statusline"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>coworker statusline</code></h4>
-<p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>coworker statusline on</code> sets that to <code>~/.coworker/bin/coworker statusline draw</code>, drawn again every 5 seconds (<code>refreshInterval</code>), after a backup of <code>settings.json</code>. An interval of the user&#x27;s own is kept. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-E">PRD-E</a>.</p>
+<a id="dsgn-a--ww-statusline"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>ww statusline</code></h4>
+<p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>ww statusline on</code> sets that to <code>~/.coworker/bin/ww statusline draw</code>, drawn again every 5 seconds (<code>refreshInterval</code>), after a backup of <code>settings.json</code>. An interval of the user&#x27;s own is kept. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-E">PRD-E</a>.</p>
 <p><code>draw</code> (<a href="../../../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints the four rows of <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-A">PRD-A</a>. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-B">PRD-B</a>).</p>
 <p>Two figures differ from what Claude Code reports, for a session whose model was put in Claude&#x27;s place by a router (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-C">PRD-C</a>). The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
 <p>The version is the first seven characters of the commit that the installed <code>coworker</code> was built from, and the day of the build, both from <code>~/.coworker/build.json</code>. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.</p>
@@ -113,10 +113,10 @@
 <td>high; max is rose 211</td>
 </tr>
 </tbody></table></div>
-<p><code>draw</code> also keeps the figures for the dashboards (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-G">PRD-G</a>; web dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to <code>coworker statusline</code>, which prints nothing. <code>coworker purge</code> asks for <code>coworker statusline off</code> first, because it deletes the command the setting runs.</p>
+<p><code>draw</code> also keeps the figures for the dashboards (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-G">PRD-G</a>; web dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to <code>ww statusline</code>, which prints nothing. <code>ww purge</code> asks for <code>ww statusline off</code> first, because it deletes the command the setting runs.</p>
 <a id="dsgn-b"></a>
-<a id="dsgn-b--switched-on-by-coworker-setup"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Switched on by <code>coworker setup</code></h4>
-<p><code>coworker setup</code> (<a href="../../../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-s">install-and-uninstall DSGN-S</a>) looks at the setting <code>statusLine</code>:</p>
+<a id="dsgn-b--switched-on-by-ww-setup"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Switched on by <code>ww setup</code></h4>
+<p><code>ww setup</code> (<a href="../../../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-s">install-and-uninstall DSGN-S</a>) looks at the setting <code>statusLine</code>:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>What is set</th>
 <th>What setup does</th>
@@ -134,7 +134,7 @@
 <td>says which, and asks whether to replace it; with <code>--yes</code> alone it is kept</td>
 </tr>
 </tbody></table></div>
-<p>Setup keeps the replaced setting, and <code>coworker setup --remove</code> puts that one value back. <code>coworker restore statusline-on</code> is the other way; it brings back the whole <code>settings.json</code> of that moment, with every other change made since undone. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-F">PRD-F</a>.</p>
+<p>Setup keeps the replaced setting, and <code>ww setup --remove</code> puts that one value back. <code>ww restore statusline-on</code> is the other way; it brings back the whole <code>settings.json</code> of that moment, with every other change made since undone. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-F">PRD-F</a>.</p>
 <a id="dsgn-c"></a>
 <a id="dsgn-c--compared-with-the-owners-script"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Compared with the owner&#x27;s script</h4>
 <p>Both were given the same input on 2026-12-26, in a temporary home folder. The four rows held the same items with the same values. Two labels differ: the script says <code>github_change</code> and <code>last_commited</code>, the program says <code>local_change</code> and <code>last_commit</code>, because the lines counted are not on GitHub yet and &quot;commited&quot; is a misspelling. The script also ran <code>ccusage</code> every two minutes and used nothing of its answer; the program does not.</p>
@@ -183,7 +183,7 @@
 <h3 id="open-questions">Open Questions</h3>
 <p>None. What to improve is ui <a class="id-ref" href="../../../design/ui-design.html#QUES-A">QUES-A</a>.</p>
 <h3 id="reversibility">Reversibility</h3>
-<p><code>coworker statusline off</code>, or <code>coworker setup --remove</code> for the setting from before.</p>
+<p><code>ww statusline off</code>, or <code>ww setup --remove</code> for the setting from before.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -209,6 +209,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: <code>on</code> writes <code>refreshInterval</code> (feature-system QUES-W)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td>The setting runs <code>~/.coworker/bin/ww</code>; one with the older name still counts as ours (walter-worker PRD-X)</td>
 </tr>
 </tbody></table></div>
       </div>

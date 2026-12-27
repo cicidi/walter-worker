@@ -119,7 +119,8 @@ class TestIsPlaceholder:
         assert _is_placeholder("_Repo URL auto-discovered by AI._") is True
 
     def test_coworker_init_placeholder(self):
-        assert _is_placeholder("_(run `coworker init` to scan docs/ structure)_") is True
+        assert _is_placeholder("_(run `ww init` to scan docs/ structure)_") is True
+        assert _is_placeholder("_(run `coworker init` to scan docs/ structure)_") is True  # written before the name ww
 
     def test_none_configured_add_shared_placeholder(self):
         assert _is_placeholder(
@@ -398,7 +399,7 @@ class TestVerifyProtected:
 class TestMarkerDialectProtection:
     """Both marker dialects must survive a merge.
 
-    `coworker upgrade` merges the generated CLAUDE.md over the user's file.
+    `ww upgrade` merges the generated CLAUDE.md over the user's file.
     A block written before the initiative→feature rename carries INITIATIVE
     markers; if the protection check only recognised FEATURE, the merge would
     overwrite the user's active context without warning.

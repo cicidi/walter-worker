@@ -4,7 +4,7 @@ ask: the call waits for the user's yes, in every permission mode, also in auto m
 auto: the call goes on.
 
 A mode is set for one session or for one repo and all its worktrees. The session wins
-over the repo. With neither, it is ask in a project of the coworker catalog, and nothing
+over the repo. With neither, it is ask in a project of the catalog, and nothing
 is checked elsewhere (install-and-uninstall DSGN-L). A call whose repo cannot be told asks.
 
     pr_mode.py gate [REPLY]   PreToolUse payload on stdin: the JSON that asks, or nothing. REPLY is what the

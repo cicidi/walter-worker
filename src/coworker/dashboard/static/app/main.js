@@ -104,7 +104,7 @@ async function render() {
   drawFilters(page, token);
   const main = document.getElementById("main");
   main.replaceChildren(h("p", { class: "note loading" }, "Loading…"));
-  document.title = `${page.label} · Coworker`;
+  document.title = `${page.label} · walter-worker`;
   try {
     const node = await page.render(extra);
     if (token !== renderToken) return; // the user moved on while this loaded
@@ -131,7 +131,7 @@ function drawNav(current) {
   const nav = document.getElementById("nav");
   nav.replaceChildren(
     h("a", { class: "up", href: "/" }, "← Home"),
-    h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Coworker"),
+    h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "walter-worker"),
     ...[...new Set(PAGES.map((p) => p.group))].map((group) => h("div", { class: "nav-group" },
       group ? h("h2", null, sign(FOLDER), group) : null,
       h("ul", null, PAGES.filter((p) => p.group === group).map((p) =>

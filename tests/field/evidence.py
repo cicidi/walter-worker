@@ -410,12 +410,12 @@ class Checks:
                 f"PRD-{up} → {clause and clause[1]} → {task and task[1]}": bool(task and task[1] == f"IMPL-{up}"),
                 "the task file carries the id": name in labels,
                 "the roster holds a session of that name": any(r["agent_name"] == name and r["id"] in sids for r in rows),
-                "`coworker lead reopen` finds it": any(s in opened.stdout for s in sids),
+                "`ww lead reopen` finds it": any(s in opened.stdout for s in sids),
                 "its ticket is done": bool(re.search(r"(?mi)^Status:\s*done", ticket)),
                 "its handoff carries the id and the session": any(h["task"] == name and h["session"] in sids for h in diary)}
             missing = [k for k, ok in steps.items() if not ok]
             self.say(case, f"IMPL-{up} can be followed", not missing, "; ".join(steps) if not missing else "missing: " + "; ".join(missing)
-                     + (f" (reopen said: {(opened.stdout or opened.stderr).strip()[:200]})" if "`coworker lead reopen` finds it" in missing else ""))
+                     + (f" (reopen said: {(opened.stdout or opened.stderr).strip()[:200]})" if "`ww lead reopen` finds it" in missing else ""))
 
     # ---- the window
 
@@ -476,7 +476,7 @@ class Checks:
         brief = [e for e in lead.of("result", tool="Bash") if "lead brief" in e.args.get("command", "")]
         asked_panes = [m["pane"] for m in killed["mates"]]
         read = [e for e in brief if all(p in e.text for p in asked_panes)]
-        self.say(case, "the brief gives the old team with the panes", bool(read) if brief else None, f"`coworker lead brief` ran {len(brief)} time(s); with all of {', '.join(asked_panes)} in it: {len(read)}")
+        self.say(case, "the brief gives the old team with the panes", bool(read) if brief else None, f"`ww lead brief` ran {len(brief)} time(s); with all of {', '.join(asked_panes)} in it: {len(read)}")
         tells = [e for e in lead.of("result", tool="Bash") if "lead tell" in e.args.get("command", "")]
         diary = self.e.diary()
         for mate in killed["mates"]:
@@ -574,7 +574,7 @@ def judge(world: World, cases: list[str]) -> tuple[list[Result], str]:
     out += [f"- Code: branch checkout {note['head']}" + (f" with {len(note['unsaved'])} changed file(s) not committed: {', '.join(x[3:] for x in note['unsaved'])}" if note["unsaved"] else ""),
             *(f"- The code changed during the run: {e['from']} → {e['to']} ({e['restarted']})" for e in checks.e.events if e["what"] == "code changed during the run"),
             f"- Folder with the evidence: {world.root}", *(f"- {x}" for x in checks.old_code()),
-            "- Not run here: `hooks/session-start.sh`, which builds the tool on a machine (`on-session-start.sh` was run directly), `on-correction.py`, and the hooks' `coworker memory` steps", ""]
+            "- Not run here: `hooks/session-start.sh`, which builds the tool on a machine (`on-session-start.sh` was run directly), `on-correction.py`, and the hooks' `ww memory` steps", ""]
     for case in cases:
         own = [r for r in checks.found if r.case == case]
         words = {r.said for r in own}

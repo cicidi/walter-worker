@@ -138,7 +138,7 @@ def test_a_running_session_is_listed_before_the_importer_has_stored_it(machine, 
 
 @pytest.fixture
 def run(machine, db, monkeypatch):
-    """`coworker lead brief` in a folder, with the test's database and no running session."""
+    """`ww lead brief` in a folder, with the test's database and no running session."""
     from coworker import cli_lead
     from coworker.cli import main
 

@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-`coworker` is walter-worker's command-line tool. This feature covers its configuration core: `init` creates configuration files, `sync` writes that configuration into each AI coding tool's own settings files, `status` summarizes it, `project` keeps a catalog of the user's repositories, `skill` manages skills and the review queue for skills the memory loop proposes, `upgrade` rewrites markers of an older form in the `CLAUDE.local.md` files, `restore` brings back files from the automatic backups, and `state-update` keeps a daily progress note in the project. Analytics, the feature system, memory, and the auto-worker have their own specifications.
+`ww` is walter-worker's command-line tool. This feature covers its configuration core: `init` creates configuration files, `sync` writes that configuration into each AI coding tool's own settings files, `status` summarizes it, `project` keeps a catalog of the user's repositories, `skill` manages skills and the review queue for skills the memory loop proposes, `upgrade` rewrites markers of an older form in the `CLAUDE.local.md` files, `restore` brings back files from the automatic backups, and `state-update` keeps a daily progress note in the project. Analytics, the feature system, memory, and the auto-worker have their own specifications.
 
 The configuration lives in `coworker.yaml` files: one global file at `~/.coworker/coworker.yaml` and an optional project file at `<project>/.coworker/coworker.yaml`. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The [design](../design/core-cli-design.md) states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -19,19 +19,19 @@ The configuration lives in `coworker.yaml` files: one global file at `~/.coworke
 
 | Goal | Success metric |
 |---|---|
-| One source of configuration | After `coworker sync`, Claude Code, Gemini CLI, and OpenCode each list the MCP servers in `coworker.yaml` |
-| The user's own settings survive | A sync, init, or upgrade never removes a setting the user wrote, and every overwrite of a user-visible file can be undone with `coworker restore` |
+| One source of configuration | After `ww sync`, Claude Code, Gemini CLI, and OpenCode each list the MCP servers in `coworker.yaml` |
+| The user's own settings survive | A sync, init, or upgrade never removes a setting the user wrote, and every overwrite of a user-visible file can be undone with `ww restore` |
 | Local only | No configuration command contacts the network |
 
 ## User Stories
 
-As a developer on a new project, I want `coworker init --project` to detect the language and tools and write a starting configuration, so that I do not write it by hand.
+As a developer on a new project, I want `ww init --project` to detect the language and tools and write a starting configuration, so that I do not write it by hand.
 
-As a developer using three AI tools, I want one `coworker sync`, so that the same MCP servers and permissions reach all of them.
+As a developer using three AI tools, I want one `ww sync`, so that the same MCP servers and permissions reach all of them.
 
-As a developer whose global `CLAUDE.md` is my own, I want `coworker upgrade` to leave it alone and tell me where the rules template is, so that I can copy from it by hand.
+As a developer whose global `CLAUDE.md` is my own, I want `ww upgrade` to leave it alone and tell me where the rules template is, so that I can copy from it by hand.
 
-As a developer whose file was changed by mistake, I want `coworker restore <label>` to bring back the copy taken before the change.
+As a developer whose file was changed by mistake, I want `ww restore <label>` to bring back the copy taken before the change.
 
 ## Functional Requirements
 
@@ -61,7 +61,7 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-AH** | In a file another program owns, such as `~/.claude.json`, `sync` and `restore` change only the list of MCP servers. A file that cannot be read is left alone and named. |
 | **PRD-AI** | `sync` replaces a settings file in one step, for each tool: an interrupted run leaves the old file or the new one. The file keeps its permissions, and a link stays a link. |
 | **PRD-AJ** | `sync` writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are there, not an older copy. |
-| **PRD-AK** | `restore` accepts only a folder that a coworker backup made. Any other folder is refused, and nothing is written. |
+| **PRD-AK** | `restore` accepts only a folder that a backup of `ww` made. Any other folder is refused, and nothing is written. |
 
 PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
 
@@ -90,3 +90,4 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.11 | 2026-12-26 | PRD-Z to PRD-AE added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); PRD-B: what exists is kept (design QUES-B) |
 | 0.12 | 2026-12-26 | PRD-AA: every field; PRD-AG added |
 | 0.13 | 2026-12-26 | PRD-AH to PRD-AK added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
+| 0.14 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |

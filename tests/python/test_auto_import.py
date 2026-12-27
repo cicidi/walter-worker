@@ -971,7 +971,7 @@ def test_the_answer_of_a_lookup_in_memory_is_kept(auto_db, tmp_path):
     f = _make_jsonl(tmp_path / "s3.jsonl", [
         {"type": "assistant", "timestamp": "2025-01-01T10:00:00Z", "cwd": "/tmp/p",
          "message": {"content": [
-             {"type": "tool_use", "name": "Bash", "id": "q1", "input": {"command": "ls; coworker memory search 'tabs'"}},
+             {"type": "tool_use", "name": "Bash", "id": "q1", "input": {"command": "ls; ww memory search 'tabs'"}},
              {"type": "tool_use", "name": "Bash", "id": "b1", "input": {"command": "ls"}}]}},
         {"type": "user", "timestamp": "2025-01-01T10:00:01Z",
          "message": {"content": [{"type": "tool_result", "tool_use_id": "q1", "content": [{"type": "text", "text": long}]},

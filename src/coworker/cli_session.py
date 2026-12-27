@@ -1,4 +1,4 @@
-"""`coworker session` — what is known about single sessions (web-dashboard DSGN-EF)."""
+"""`ww session` — what is known about single sessions (web-dashboard DSGN-EF)."""
 
 from __future__ import annotations
 

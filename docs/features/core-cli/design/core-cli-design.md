@@ -17,7 +17,7 @@ Each AI coding tool keeps its own settings file in its own format: Claude Code i
 
 ## Solution
 
-One YAML configuration, global plus an optional project layer, is the source. `coworker sync` translates it into each tool's format through one adapter per tool. Each adapter merges into the existing file rather than replacing it, and remembers which entries it wrote, so it can later remove its own retired entries without touching the user's.
+One YAML configuration, global plus an optional project layer, is the source. `ww sync` translates it into each tool's format through one adapter per tool. Each adapter merges into the existing file rather than replacing it, and remembers which entries it wrote, so it can later remove its own retired entries without touching the user's.
 
 ## User Stories
 
@@ -51,17 +51,17 @@ The merge takes the global file as the base. A project MCP server is added, repl
 
 | Adapter | Files (global / `--project`) | What it writes |
 |---|---|---|
-| Claude Code | `~/.claude/settings.json`, `~/.claude.json`, `~/.claude/skills/` / the same under `<project>/.claude/` and `<project>/.mcp.json` | Permissions merged as a sorted union with the user's; MCP servers into `~/.claude.json` or `.mcp.json`; it removes the `coworker state-update` Stop hook an earlier release added (ARD-G); each enabled skill copied into `skills/<name>/`. Any `mcpServers` block in `settings.json` is deleted, even when the `mcp` list is empty, and its servers are not moved to the other file (QUES-O) |
+| Claude Code | `~/.claude/settings.json`, `~/.claude.json`, `~/.claude/skills/` / the same under `<project>/.claude/` and `<project>/.mcp.json` | Permissions merged as a sorted union with the user's; MCP servers into `~/.claude.json` or `.mcp.json`; it removes the `ww state-update` Stop hook an earlier release added (ARD-G); each enabled skill copied into `skills/<name>/`. Any `mcpServers` block in `settings.json` is deleted, even when the `mcp` list is empty, and its servers are not moved to the other file (QUES-O) |
 | Gemini CLI | `~/.gemini/settings.json` / `<project>/.gemini/settings.json` | The keys of the `gemini.extra` map, and MCP servers |
-| OpenCode | `~/.config/opencode/config.json` / `<project>/.opencode/config.json` | The keys of the `opencode.extra` map, MCP servers in OpenCode's local-server shape, and a permission allowing `coworker *` in bash |
+| OpenCode | `~/.config/opencode/config.json` / `<project>/.opencode/config.json` | The keys of the `opencode.extra` map, MCP servers in OpenCode's local-server shape, and a permission allowing `ww *` and, for the older name, `coworker *` in bash |
 
 No adapter writes the `claude` section: `effortLevel`, `skipDangerousModePermissionPrompt`, and `claude.extra` have no effect, although the global template ships the first two (QUES-P).
 
-For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.coworker/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. Every adapter writes through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `coworker state-update` Stop hook while keeping other hooks in the same group (ARD-G).
+For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.coworker/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. Every adapter writes through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `ww state-update` Stop hook while keeping other hooks in the same group (ARD-G).
 
 `~/.claude.json` belongs to Claude Code, which rewrites it often. `sync` writes only its key `mcpServers` and keeps every other key. When the file holds no JSON object, `sync` leaves it and says so (PRD-AH).
 
-A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill's source. In a checkout, `sync` first refreshes the copies in `~/.coworker/skills/` of this repository's own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label `skill-sync`; `coworker restore skill-sync` puts the newest one back (QUES-AJ).
+A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill's source. In a checkout, `sync` first refreshes the copies in `~/.coworker/skills/` of this repository's own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label `skill-sync`; `ww restore skill-sync` puts the newest one back (QUES-AJ).
 
 This clause covers PRD-AI, PRD-AJ.
 
@@ -87,7 +87,7 @@ Each entry of the catalog is read by itself. One that cannot be read is left out
 
 A file that is no YAML, or that has no list under `projects:`, cannot be read at all. The command then ends with exit status 1 and a message with the path, and for bad YAML with the line, and changes nothing.
 
-Two readers differ. `coworker purge` refuses while an entry is wrong, and names it: it would leave its blocks in that project and delete the one file that says where the project is ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G). The hooks do not load the package. `feature_gate.py`, which `on-correction.py` asks, takes each `local_path:` line by itself, so a wrong entry costs the other projects nothing there either.
+Two readers differ. `ww purge` refuses while an entry is wrong, and names it: it would leave its blocks in that project and delete the one file that says where the project is ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G). The hooks do not load the package. `feature_gate.py`, which `on-correction.py` asks, takes each `local_path:` line by itself, so a wrong entry costs the other projects nothing there either.
 
 This clause covers PRD-Z, PRD-AA.
 
@@ -144,7 +144,7 @@ Moved on 2026-12-26 to [claude-status-bar DSGN-A](../../ui/features/claude-statu
 
 ### DSGN-K — The settings file
 
-In the part [the settings file](core-cli-design-settings.md): the order in which the places of a setting are asked, the sections of the file, secrets, and `coworker config`.
+In the part [the settings file](core-cli-design-settings.md): the order in which the places of a setting are asked, the sections of the file, secrets, and `ww config`.
 
 ### DSGN-L to DSGN-P — The shipped skills
 
@@ -219,7 +219,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | QUES-Z | Two skills (`status`, `worktree-lead`) have the frontmatter field `user-invocable: true`, and `skills/SCHEMA.md` permits no other fields. Add it to the schema, or take it out of the skills? | No test looks for unknown fields. **Answer (2026-12-26, the lead, on the owner's order to decide):** the schema gets the field. Built by IMPL-S. | cicidi | no |
 | QUES-AA | All ten shipped skills write `compatibility` as text such as `claude-code,opencode`; the schema asks for a list. Which is the rule? | No code reads the field. **Answer (2026-12-26, the lead, on the owner's order to decide):** text with commas, as every skill has it; the schema says so. Built by IMPL-S. | cicidi | no |
 | QUES-AB | The schema's rules for the form of the name, unique names, the form of the version, lower-case triggers and unknown fields have no test. Add them? | The shipped skills keep the first four; the last is QUES-Z. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built by IMPL-S. | cicidi | no |
-| QUES-AC | A skill's text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule? | From `aee499f` (2026-12-12) to `07fe388` the texts of `feature`, `knowledge`, `project` and `walter-worker-fix` changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall ARD-I). **Answer (2026-12-26, the lead, on the owner's order to decide):** check it in every pull request. Built by IMPL-S. | cicidi | no |
+| QUES-AC | A skill's text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule? | From `aee499f` (2026-12-12) to `07fe388` the texts of `feature`, `knowledge`, `project` and `walter-worker-fix` changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall ARD-I). **Answer (2026-12-26, the lead, on the owner's order to decide):** check it in every pull request. Built by walter-worker IMPL-I. | cicidi | no |
 | QUES-AD | The `SKILL.md` of an approved skill has only `name` and `description`, so it does not meet the schema. Does the schema apply to it? | The quoting that was missing came with commit `e8e2575`; the other three required fields are still absent. **Answer (2026-12-26, the lead, on the owner's order to decide):** no; the schema is for shipped skills, and it says so. Built by IMPL-S. | cicidi | no |
 | QUES-AE | `skill new` takes any NAME, and a proposal takes any name a model gives. Accept only lower case with dashes? | Yes: small letters, digits and dashes, for `skill new`, a proposal and an approval alike (PRD-AG). Built by IMPL-R. Before that, tried on 2026-12-25 in a temporary home folder: `skill new` with `a/../../../escaped` writes outside `~/.coworker/`, and with `foo: bar` it writes frontmatter that is not valid YAML. A proposal named `ab/cd` is written to a subfolder that `skill pending` never lists, and one named `../../out` lands outside the queue. Approval had the same gap (QUES-W). An offer kept from a session's page is cleaned first. | cicidi | no |
 | QUES-AF | The test of commands in skills looks at the first word only, so `coworker analytics` with a subcommand that does not exist passes. Check the whole command? | No shipped skill has such a mistake today. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built by IMPL-S. | cicidi | no |
@@ -230,7 +230,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 
 ## Reversibility
 
-Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for the settings `sync` writes, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-K, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, unless the user has edited it. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
+Files backed up before a change can be restored with `ww restore <label>`: `init` for `init`, `json-sync` for the settings `sync` writes, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-K, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, unless the user has edited it. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
 
 ## Terms
 
@@ -270,3 +270,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-C and DSGN-H cover PRD-AH to PRD-AK; QUES-E answered; QUES-AJ added |
 | 0.24 | 2026-12-26 | DSGN-C, DSGN-F, DSGN-H: skill paths, rejected skills and `restore`, as built by IMPL-S; QUES-D half answered |
 | 0.25 | 2026-12-26 | DSGN-C: `sync` copies a differing skill before it replaces it; QUES-AJ answered |
+| 0.26 | 2026-12-26 | OpenCode may run the program under both names (walter-worker PRD-X) |

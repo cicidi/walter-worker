@@ -38,7 +38,7 @@
 <h3 id="overview">Overview</h3>
 <p>The entry file asks that the same harness runs on every machine and that a machine&#x27;s data stays on it (<a class="id-ref" href="install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="install-and-uninstall-prd.html#PRD-C">PRD-C</a>). The owner&#x27;s list named gaps in the settings, the model calls, the hooks and the install. This part holds the gaps of the install; the others moved to the features they belong to (<a href="#moved-requirements">Moved requirements</a>).</p>
 <p>Whether a machine got the owner&#x27;s personal skills from the opencode and cursor script was decided by an option typed at install, and remembered only by the links that install left behind. The owner&#x27;s list asked that the machine&#x27;s profile, work or personal, decides it.</p>
-<p>A hook, a script that Claude Code runs at a fixed moment such as the start of a session, did nothing and said nothing when it found no <code>coworker</code> program. The old uninstall script offered to restore a saved copy of the Claude Code settings, and that copy was not safe to restore.</p>
+<p>A hook, a script that Claude Code runs at a fixed moment such as the start of a session, did nothing and said nothing when it found no <code>ww</code> program. The old uninstall script offered to restore a saved copy of the Claude Code settings, and that copy was not safe to restore.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -56,7 +56,7 @@
 <h3 id="user-stories">User Stories</h3>
 <ul>
 <li>As the owner, I install the same way on my work computer and on my personal one, and my personal skills appear only on the second.</li>
-<li>As a user whose <code>coworker</code> program is missing, I am told so when I come back to a session, in place of hooks that silently do nothing.</li>
+<li>As a user whose <code>ww</code> program is missing, I am told so when I come back to a session, in place of hooks that silently do nothing.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -72,7 +72,7 @@
 <tr>
 <td id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></td>
 <td>P1-3</td>
-<td>When no <code>coworker</code> program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so; a new session builds the program instead, and the other hooks still do nothing. No hook ever runs a <code>coworker</code> program that it finds on the <code>PATH</code>, the list of folders the shell searches for programs.</td>
+<td>When no <code>ww</code> program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so; a new session builds the program instead, and the other hooks still do nothing. No hook ever runs a <code>coworker</code> program that it finds on the <code>PATH</code>, the list of folders the shell searches for programs.</td>
 </tr>
 <tr>
 <td id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></td>
@@ -169,6 +169,11 @@
 <td>0.3</td>
 <td>2026-12-25</td>
 <td>PRD-Q to PRD-U and PRD-W to PRD-Y moved to core-cli, memory-platform and feature-system (parent <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>The program is called <code>ww</code> (walter-worker PRD-X)</td>
 </tr>
 </tbody></table></div>
       </div>

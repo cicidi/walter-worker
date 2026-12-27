@@ -50,7 +50,7 @@ Verify: TST-AF passes.
 
 **Status:** done 2026-09-25 (commit `9ad28ac`, PR #11)
 
-`coworker knowledge summarize` and `coworker knowledge analyze`, a prompt that holds the session's text within a bound, and a `--since` value that is refused when it is not understood (DSGN-L, DSGN-M, DSGN-O, ARD-W).
+`ww knowledge summarize` and `ww knowledge analyze`, a prompt that holds the session's text within a bound, and a `--since` value that is refused when it is not understood (DSGN-L, DSGN-M, DSGN-O, ARD-W).
 
 **Depends on:** IMPL-T
 **Blocks:** IMPL-W

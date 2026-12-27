@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-The auto-worker runs unattended review of a project. `coworker run --loop` repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round's report is appended to a dated state file. `coworker find-issues run` is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.
+The auto-worker runs unattended review of a project. `ww run --loop` repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round's report is appended to a dated state file. `ww find-issues run` is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.
 
 This document states what the auto-worker must do. The [design](../design/autoworker-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -33,7 +33,7 @@ As a maintainer, I want a quick inspection command that fails when tests fail, s
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | `coworker run` does nothing unless `--loop` is given. |
+| **PRD-A** | `ww run` does nothing unless `--loop` is given. |
 | **PRD-B** | The loop stops when its time budget (`--max-hours`) is spent or after a fixed maximum number of rounds, and each round has a time limit. |
 | **PRD-C** | Each round runs the agent with the project's specifications and the prior round's state as its context, and appends the agent's report to a dated state file for the project. |
 | **PRD-D** | A round whose agent cannot start or fails is recorded as failed, and a run whose rounds all failed exits with a failure status. |

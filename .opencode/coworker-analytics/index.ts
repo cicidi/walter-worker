@@ -1,7 +1,7 @@
 import type { Hooks, PluginInput } from "@opencode-ai/plugin"
 import { coworkerBin, summarise } from "./session-end"
 
-// What was said and done is not written here: `coworker analytics` reads it from
+// What was said and done is not written here: `ww analytics` reads it from
 // OpenCode's own opencode.db (analytics-listener QUES-S).
 export default {
 

@@ -1,4 +1,4 @@
-"""`coworker llm-queue` — model jobs that wait for Haiku (DSGN-D)."""
+"""`ww llm-queue` — model jobs that wait for Haiku (DSGN-D)."""
 
 from __future__ import annotations
 

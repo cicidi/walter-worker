@@ -11,7 +11,7 @@ GEMINI_SETTINGS = GEMINI_DIR / "settings.json"
 
 
 def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
-    """Sync coworker config to Gemini CLI. Returns list of actions taken."""
+    """Sync the config to Gemini CLI. Returns list of actions taken."""
     actions = []
 
     if project_dir:

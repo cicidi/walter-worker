@@ -6,7 +6,7 @@ CLAUDE.local.md files written before the initiative->feature rename carry
 rewrites them to the exact form the code writes today (see
 adapters/claude.py `_build_feature_block` and templates/local_claude_md.py).
 
-Run by `coworker upgrade`. A file without old markers is never written, and a
+Run by `ww upgrade`. A file without old markers is never written, and a
 second run changes nothing. Changed files are backed up first. CLAUDE.md is
 never rewritten: walter-worker writes no CLAUDE.md (DSGN-F).
 

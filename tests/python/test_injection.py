@@ -119,8 +119,8 @@ class TestStaticBlock:
     def test_static_block_has_coworker_skills_guidance(self):
         catalog = ProjectCatalog()
         block = _build_static_block(catalog)
-        assert "## Coworker Skills" in block
-        assert "coworker skill list" in block
+        assert "## Skills of walter-worker" in block
+        assert "ww skill list" in block
 
     def test_static_block_contains_no_phantom_claims(self):
         """G5: no phantom skill categories, auto-load paths, or create-skill."""

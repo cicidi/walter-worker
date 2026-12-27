@@ -27,7 +27,7 @@ IMPL-DS and IMPL-DT do not depend on each other and can be built in either order
 
 **状态：** 已完成 2026-12-25（PR #158）
 
-`pyproject.toml` names `ww` as a second entry point of the program. The installer links `~/.coworker/bin/ww` and `~/.local/bin/ww` beside the two links for `coworker`, under the same rule for a file that is already there, and `coworker purge` removes the `ww` links too (ARD-DK, DSGN-DR). The design, the implementation plan, and the test plan of the feature install-and-uninstall get this change in the same pull request, because that feature owns the links.
+`pyproject.toml` names `ww` as a second entry point of the program. The installer links `~/.coworker/bin/ww` and `~/.local/bin/ww` beside the two links for `coworker`, under the same rule for a file that is already there, and `ww purge` removes the `ww` links too (ARD-DK, DSGN-DR). The design, the implementation plan, and the test plan of the feature install-and-uninstall get this change in the same pull request, because that feature owns the links.
 
 **依赖：** 无
 

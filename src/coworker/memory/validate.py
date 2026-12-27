@@ -122,7 +122,7 @@ def run_validation(task_definition: str, task_file: str | None = None,
     prompt_a = (
         f"Complete this task: {task_definition}\n\n"
         "IMPORTANT: You have NO access to cross-session memory. "
-        "Do NOT use `coworker memory search` or read CLAUDE.local.md. "
+        "Do NOT use `ww memory search` or read CLAUDE.local.md. "
         "Use only your current context and tools."
     )
     result_a = _run_agent(prompt_a, work_dir=work_dir)
@@ -134,7 +134,7 @@ def run_validation(task_definition: str, task_file: str | None = None,
     prompt_b = (
         f"Complete this task: {task_definition}\n\n"
         "IMPORTANT: You HAVE access to cross-session memory. "
-        "BEFORE starting, run `coworker memory search <relevant query>` to recall past lessons. "
+        "BEFORE starting, run `ww memory search <relevant query>` to recall past lessons. "
         "Use past experiences to avoid repeating mistakes and speed up your work."
     )
     result_b = _run_agent(prompt_b, work_dir=work_dir)

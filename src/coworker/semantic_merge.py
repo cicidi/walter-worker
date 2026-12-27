@@ -30,7 +30,7 @@ _FENCE_RE = re.compile(r"^\s*(```+|~~~+)\s*$")
 _PLACEHOLDER_PATTERNS = [
     re.compile(r"_\(none configured\)_"),
     re.compile(r"_Repo URL auto-discovered by AI\._"),
-    re.compile(r"_\(run `coworker init` to scan docs/ structure\)_"),
+    re.compile(r"_\(run `(?:ww|coworker) init` to scan docs/ structure\)_"),
     re.compile(r"_\(none configured — add shared wikis, Slack channels, design docs\)_"),
 ]
 

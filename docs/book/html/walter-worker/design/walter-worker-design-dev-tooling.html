@@ -60,7 +60,7 @@
 </tr>
 <tr>
 <td><code>wheel-smoke</code></td>
-<td>Builds the package file, installs it into an empty environment, runs <code>coworker --help</code>, <code>ww --help</code>, <code>coworker analytics create-db</code> and <code>coworker status</code>, and imports the dashboard</td>
+<td>Builds the package file, installs it into an empty environment, runs <code>coworker --help</code>, <code>ww --help</code>, <code>ww analytics create-db</code> and <code>ww status</code>, and imports the dashboard</td>
 <td>Code that works in the source folder and breaks once packaged</td>
 </tr>
 <tr>
@@ -125,7 +125,7 @@
 <p>On 2026-12-25 a run with an empty home folder left files there, some of them from the real programs <code>claude</code> and <code>gh</code>. The same run on 2026-12-26 left it empty.</p>
 <a id="dsgn-g--lint-and-running-the-checks-by-hand"></a><h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Lint, and running the checks by hand</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-M">PRD-M</a>. The repository has no ruff configuration, so ruff&#x27;s default rules apply. Nothing checks the format, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> does not ask for it: <code>ruff format</code> would change 209 of 227 files (<a class="id-ref" href="walter-worker-design.html#QUES-G">QUES-G</a>). Nothing runs at commit time.</p>
-<p>On a developer&#x27;s machine the checks are <code>ruff check src tests</code>, <code>python -m pytest tests/</code>, and <code>bats tests/setup/ tests/hooks/</code>. Ruff and <code>bats</code> are not part of the <code>test</code> extra. No single command runs all six jobs; <code>coworker check --tests</code> runs the first two (<a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="#DSGN-G">DSGN-G</a>).</p>
+<p>On a developer&#x27;s machine the checks are <code>ruff check src tests</code>, <code>python -m pytest tests/</code>, and <code>bats tests/setup/ tests/hooks/</code>. Ruff and <code>bats</code> are not part of the <code>test</code> extra. No single command runs all six jobs; <code>ww check --tests</code> runs the first two (<a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="#DSGN-G">DSGN-G</a>).</p>
 <a id="dsgn-h--guard-tests"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Guard tests</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-N">PRD-N</a>. A guard test reads the repository itself and fails when a known silent mistake is back.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -158,7 +158,7 @@
 </tr>
 <tr>
 <td><code>test_reference_integrity.py</code> <code>test_all_script_skill_refs_resolve_in_cli</code></td>
-<td>A script in <code>setup/</code> runs a <code>coworker</code> command whose first word is not real</td>
+<td>A script in <code>setup/</code> runs a <code>ww</code> command whose first word is not real</td>
 </tr>
 </tbody></table></div>
 <p>All but the last are in <code>test_repo_hygiene.py</code>. The guards on the text of skills are in <a href="../../core-cli/design/core-cli-design-skills.html">core-cli</a> DSGN-N. <code>test_coverage_sweep.py</code> is no guard: its three tests only prove that one import pass and the insertion of a feature&#x27;s block run without an error.</p>
@@ -191,7 +191,7 @@
 <td><code>migrate_mem0_to_qdrant_server.py</code></td>
 <td>Copies the memory store in <code>~/.coworker/memory/vector</code> to a Qdrant server; exits 1 when a count is too low</td>
 <td>Writes to the server at <code>--url</code>, by default on this machine</td>
-<td>The steps that <code>coworker memory qdrant-steps</code> prints, and <a href="../../../../../setup/qdrant/README.md"><code>setup/qdrant/README.md</code></a></td>
+<td>The steps that <code>ww memory qdrant-steps</code> prints, and <a href="../../../../../setup/qdrant/README.md"><code>setup/qdrant/README.md</code></a></td>
 </tr>
 <tr>
 <td><code>migrate_features.py</code></td>
@@ -315,6 +315,11 @@
 <td>0.6</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: the skill check in CI, the fixed shellcheck. <a class="id-ref" href="#DSGN-F">DSGN-F</a>: a home folder for each test. <a class="id-ref" href="#DSGN-G">DSGN-G</a>: no format check is asked for. <a class="id-ref" href="#DSGN-I">DSGN-I</a>: the three defects of the hook are mended. <a class="id-ref" href="#DSGN-J">DSGN-J</a>: five scripts left (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-I">IMPL-I</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-26</td>
+<td>The program is called <code>ww</code></td>
 </tr>
 </tbody></table></div>
       </div>

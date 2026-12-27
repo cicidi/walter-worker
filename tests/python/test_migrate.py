@@ -158,7 +158,7 @@ def test_message_names_the_uninstall_script(tmp_path):
     assert f"bash {root}/setup/uninstall.sh" in text
     # The option restores nothing any more (setup/uninstall.sh), so it is not named.
     assert "--restore-pristine" not in text
-    assert "`sdd_scope: all`" in text and "coworker project add" in text
+    assert "`sdd_scope: all`" in text and "ww project add" in text
     # Nothing else is on this machine, so nothing else is asked for.
     assert ".local/bin" not in text and "service install" not in text and "statusline" not in text
     assert "skill" not in text.lower().replace("sdd steering", "")
@@ -194,7 +194,7 @@ def test_handmade_services_are_named(tmp_path, monkeypatch):
         "/h/.config/systemd/user/coworker-dashboard.service", "crontab: */30 * * * * coworker check"])
     _write(tmp_path / ".coworker" / "install-manifest.json", "{}")
     text = migrate.check(tmp_path, None, {})["message"]
-    assert "`coworker service install`" in text
+    assert "`ww service install`" in text
     assert "coworker-dashboard.service" in text and "crontab: */30 * * * * coworker check" in text
 
 
@@ -210,7 +210,7 @@ def test_status_line_through_the_users_script(tmp_path):
     _settings(tmp_path, {"statusLine": {"type": "command", "command": f"bash {script}"}})
     _write(tmp_path / ".coworker" / "install-manifest.json", "{}")
     text = migrate.check(tmp_path, None, {})["message"]
-    assert str(script) in text and "`coworker statusline`" in text
+    assert str(script) in text and "`ww statusline`" in text
 
 
 def test_status_line_of_its_own_is_not_named(tmp_path):

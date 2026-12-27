@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-The memory platform lets walter-worker remember across sessions. At the end of each Claude Code session, it asks a language model to extract lessons and candidate skills from the transcript. Lessons go into a local vector store, a database that finds text by meaning rather than by exact words. Facts about code, documents, and decisions go into a local knowledge graph at `~/.coworker/memory/graph.json`. Later sessions query both, and a weekly curator ages old memories. A snapshot of the project's memories can be written into `~/CLAUDE.local.md`, so the next session starts with them. A related command group, `coworker knowledge`, summarizes recorded sessions into the analytics database. Capture runs once per session, from a detached SessionEnd hook (design DSGN-A, ARD-H).
+The memory platform lets walter-worker remember across sessions. At the end of each Claude Code session, it asks a language model to extract lessons and candidate skills from the transcript. Lessons go into a local vector store, a database that finds text by meaning rather than by exact words. Facts about code, documents, and decisions go into a local knowledge graph at `~/.coworker/memory/graph.json`. Later sessions query both, and a weekly curator ages old memories. A snapshot of the project's memories can be written into `~/CLAUDE.local.md`, so the next session starts with them. A related command group, `ww knowledge`, summarizes recorded sessions into the analytics database. Capture runs once per session, from a detached SessionEnd hook (design DSGN-A, ARD-H).
 
 This feature implements PRD-E of the [parent walter-worker PRD](../../walter-worker/prd/walter-worker-prd.md), and it must meet the parent's PRD-G (no component blocks a session through its own failure) and PRD-H (session content leaves the machine only where documented). Terms are defined in the [parent glossary](../../walter-worker/design/walter-worker-design.md#glossary).
 
@@ -21,7 +21,7 @@ This document states what the memory platform must do. The [design](../design/me
 
 | Goal | Success metric |
 |---|---|
-| Sessions leave memories | After a session ends on a configured machine, its lessons can be found with `coworker memory search` |
+| Sessions leave memories | After a session ends on a configured machine, its lessons can be found with `ww memory search` |
 | Memory never gets in the way | A missing key, a missing library, or a bad dump never stops a session or blocks later captures |
 | The user knows what leaves the machine | Every place session content is sent to an outside service is documented, and nothing else is sent |
 | Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first | With `llm.provider` set to `off` the model client asks no model but Claude, whatever else is set; always, a key of a known form in a session's text is not in what the client sends |
@@ -52,8 +52,8 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-H** | Keys are read from the environment only. The user can delete stored memories. |
 | **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository goes from the graph. |
 | **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` rebuilds only. |
-| **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `coworker memory validate` still run (design QUES-S). |
-| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `coworker memory validate`, are not covered. |
+| **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `ww memory validate` still run (design QUES-S). |
+| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `ww memory validate`, are not covered. |
 | **PRD-V** | Each fact added to the graph since 2026-12-14 names the sessions it came from. |
 | **PRD-W** | `memory query` picks its starting points for facts and for code apart, so that code does not crowd out facts. |
 | **PRD-X** | Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name. |
@@ -72,7 +72,7 @@ PRD-M to PRD-S, which say in full what PRD-G asks for, are in the part [the know
 
 ## Out of Scope
 
-Recording sessions into the analytics database is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `coworker skill`, in the [core CLI](../../core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly.
+Recording sessions into the analytics database is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `ww skill`, in the [core CLI](../../core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly.
 
 ## Resources Needed
 

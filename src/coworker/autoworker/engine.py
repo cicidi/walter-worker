@@ -155,7 +155,7 @@ class AutoWorkerAgent:
             # Build round-specific prompt
             wrong_history_note = (
                 "\n\n**After every fix you make**, record the lesson by running:\n"
-                "  `coworker memory wrong-history record --summary '<one-line>' --rule '<prevention rule>' --severity high --category code-quality`\n"
+                "  `ww memory wrong-history record --summary '<one-line>' --rule '<prevention rule>' --severity high --category code-quality`\n"
                 "This ensures mistakes are documented and prevented in future sessions."
             )
             if round_num == 1:
@@ -230,8 +230,8 @@ class AutoWorkerAgent:
             "",
             "## Available Tools",
             "",
-            "- `coworker memory search <query>` — search cross-session memory",
-            "- `coworker memory refresh` — refresh CLAUDE.local.md snapshot",
+            "- `ww memory search <query>` — search cross-session memory",
+            "- `ww memory refresh` — refresh CLAUDE.local.md snapshot",
             "- `python3 -m pytest tests/ -v` — run tests",
             "- grep, find, git log — code exploration",
             "- Read file, Edit file — code changes",
@@ -358,8 +358,8 @@ def run_validation_harness(task_definition: str, task_file: str | None = None) -
     # Agent B: with memory
     prompt_b = (
         f"Complete this task: {task_definition}\n\n"
-        "You HAVE access to cross-session memory via `coworker memory search`.\n"
-        "Before starting, run `coworker memory search <relevant query>` to recall past lessons.\n"
+        "You HAVE access to cross-session memory via `ww memory search`.\n"
+        "Before starting, run `ww memory search <relevant query>` to recall past lessons.\n"
         "Use past experiences to avoid repeating mistakes."
     )
     result_b = _spawn_agent(prompt_b)

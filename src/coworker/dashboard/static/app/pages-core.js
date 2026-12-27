@@ -1174,7 +1174,7 @@ export async function toolsPage() {
       : "The order skills have to run in, when you have set one.",
       !order ? note(NOT_LOADED) : skillOrderNotes(order),
       steps || (!order || order.problem ? null : note(order.file ? "The file names no skill that has to run before another."
-        : ["No skill-order file is set. Name one with ", h("code", null, "coworker config set skills.rules_file <path>"), "."]))),
+        : ["No skill-order file is set. Name one with ", h("code", null, "ww config set skills.rules_file <path>"), "."]))),
     servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
       servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
     groups["Built-in"] ? section("Tools", `${groups["Built-in"].length} built-in tools, ${fmt.n(callsOf("Built-in"))} calls.`, toolTable(groups["Built-in"])) : null);
@@ -1275,8 +1275,8 @@ export async function projectsPage() {
   return h("div", null,
     pageHead("Projects", `${fmt.n(rows.length)} projects have recorded sessions.`),
     section("How the projects depend on each other", "From your project catalog. An arrow goes from an upstream project to the project that needs it.",
-      drawn || (!asked ? note(NOT_LOADED) : graph.problem ? finding("warn", "Nothing is drawn: " + graph.problem + ". ", h("code", null, "coworker project list"), " says what is wrong with it.") : null) || (graph.left_out.length ? null : note("No project in the catalog names an upstream or a downstream project. Record one with ", h("code", null, "coworker project edit <name> --add-upstream <other>"), ".")),
-      graph.left_out.length ? finding("warn", "Written wrongly in the catalog and left out: " + graph.left_out.join(", ") + ". ", h("code", null, "coworker project list"), " says what is wrong.") : null,
+      drawn || (!asked ? note(NOT_LOADED) : graph.problem ? finding("warn", "Nothing is drawn: " + graph.problem + ". ", h("code", null, "ww project list"), " says what is wrong with it.") : null) || (graph.left_out.length ? null : note("No project in the catalog names an upstream or a downstream project. Record one with ", h("code", null, "ww project edit <name> --add-upstream <other>"), ".")),
+      graph.left_out.length ? finding("warn", "Written wrongly in the catalog and left out: " + graph.left_out.join(", ") + ". ", h("code", null, "ww project list"), " says what is wrong.") : null,
       circles(graph.edges) ? finding("warn", "These are upstream of each other: " + circles(graph.edges) + ".") : null,
       drawn && alone.length ? note("With no upstream or downstream recorded: " + alone.join(", ") + ".") : null),
     table({

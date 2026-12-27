@@ -14,7 +14,7 @@ This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision 
 ## Global Constraints
 
 - Nothing in this plan changes `~/.claude/settings.json`. Agent teams are switched on only by the start command, for one session, and the hook of IMPL-T is given the same way. If its first step shows that a hook cannot be given so, the owner is asked before anything is installed elsewhere (design QUES-N).
-- `coworker lead brief` and `coworker lead reopen` read and print. `coworker lead start` starts Claude Code. `coworker lead inbox` reads, and types only an answer the owner gave. `coworker handoff write` adds to the diary and to the tracker. None deletes or overwrites a file of the owner's.
+- `ww lead brief` and `ww lead reopen` read and print. `ww lead start` starts Claude Code. `ww lead inbox` reads, and types only an answer the owner gave. `ww handoff write` adds to the diary and to the tracker. None deletes or overwrites a file of the owner's.
 - Nothing in this plan writes an instruction file into a folder of checkouts, and nothing installs a line into the owner's tmux configuration: such lines are printed.
 - The command of a permission prompt is read from the pane each time. It is written to no log and no database, and is given only to the terminal window and to a browser on this machine (design DSGN-N).
 - The terminal window reads with `read` of `src/coworker/dashboard/answers.py` and sends through `answer` of `src/coworker/dashboard/live.py`, which makes the check before a key. It copies neither and never calls `answers.send` by itself.
@@ -53,7 +53,7 @@ Verify: TST-E and TST-F pass.
 
 Status: done 2026-12-25 (PR #149)
 
-`coworker lead brief`, with `--json`, `--days` and `--all`: projects from the catalog, checkouts from git, the active feature and its unfinished lines from each checkout, and sessions sorted by last activity (DSGN-B, DSGN-C).
+`ww lead brief`, with `--json`, `--days` and `--all`: projects from the catalog, checkouts from git, the active feature and its unfinished lines from each checkout, and sessions sorted by last activity (DSGN-B, DSGN-C).
 
 Depends on: IMPL-A
 
@@ -65,7 +65,7 @@ Verify: TST-A, TST-B and TST-C pass.
 
 Status: done 2026-12-25 (PR #149)
 
-`coworker memory search` looks at the last 10 days, then 30, then everything, says which period it used, and lists results by session from newest to oldest; `--days` and `--all` skip the widening (DSGN-C).
+`ww memory search` looks at the last 10 days, then 30, then everything, says which period it used, and lists results by session from newest to oldest; `--days` and `--all` skip the widening (DSGN-C).
 
 Depends on: none
 
@@ -77,7 +77,7 @@ Verify: TST-D passes.
 
 Status: done 2026-12-25 (PR #149)
 
-The setting `projects_root`, the creation of `<projects_root>/tech-lead` with its `CLAUDE.local.md` during install and upgrade and by `coworker lead folder`, and the skill `tech-lead` with the rules for instructing a session (DSGN-D, DSGN-E).
+The setting `projects_root`, the creation of `<projects_root>/tech-lead` with its `CLAUDE.local.md` during install and upgrade and by `ww lead folder`, and the skill `tech-lead` with the rules for instructing a session (DSGN-D, DSGN-E).
 
 Depends on: IMPL-B and IMPL-C
 
@@ -85,13 +85,13 @@ Blocks: none
 
 Verify: TST-G passed when it was built; TST-N has been run by hand.
 
-Changed later: the folder, the setting and `coworker lead folder` are taken out again by IMPL-K (ARD-M). The skill and its rules stay.
+Changed later: the folder, the setting and `ww lead folder` are taken out again by IMPL-K (ARD-M). The skill and its rules stay.
 
 ## IMPL-E — Start command and worktree-lead skill
 
 Status: done 2026-12-25 (PR #149)
 
-`coworker lead start`, which starts Claude Code in a checkout with teammate mode `auto`, agent teams and the task tools switched on, and refuses outside tmux unless `--no-panes` is given; and the skill `worktree-lead` with the working rules and the handling of a lead that ended (DSGN-H, DSGN-I, DSGN-K).
+`ww lead start`, which starts Claude Code in a checkout with teammate mode `auto`, agent teams and the task tools switched on, and refuses outside tmux unless `--no-panes` is given; and the skill `worktree-lead` with the working rules and the handling of a lead that ended (DSGN-H, DSGN-I, DSGN-K).
 
 Depends on: none
 
@@ -115,7 +115,7 @@ Verify: TST-I passes.
 
 Status: done 2026-12-25 (PR #149)
 
-`coworker lead reopen <session>` prints the command that resumes the session in a new pane of its checkout's tmux session, and runs nothing (DSGN-F).
+`ww lead reopen <session>` prints the command that resumes the session in a new pane of its checkout's tmux session, and runs nothing (DSGN-F).
 
 Depends on: IMPL-A
 
@@ -153,7 +153,7 @@ Verify: TST-O, TST-P, TST-Q, TST-S, TST-AI, TST-AJ, TST-AK and TST-AM have been 
 
 Status: done 2026-12-25 (PR #155)
 
-`coworker lead start` checks its folder before it starts Claude Code: in a folder that only holds checkouts it lists them and asks which one, and it refuses a folder that is no checkout or a checkout without a feature, its feature context or its spec. The skill `worktree-lead` runs the same check first and hands out nothing when it fails (design DSGN-H, DSGN-I).
+`ww lead start` checks its folder before it starts Claude Code: in a folder that only holds checkouts it lists them and asks which one, and it refuses a folder that is no checkout or a checkout without a feature, its feature context or its spec. The skill `worktree-lead` runs the same check first and hands out nothing when it fails (design DSGN-H, DSGN-I).
 
 Depends on: IMPL-E
 
@@ -165,7 +165,7 @@ Verify: TST-V passes.
 
 Status: done 2026-12-25 (8284084, ec6c12a, 25b3c6e)
 
-The brief covers one project: the one of the folder it is run in, or the one `--project` names; in a folder of no catalog project it prints the projects' names only (design DSGN-B). The session-start hook tells a session started in a catalog project's folder of checkouts that it is that project's tech lead and uses the skill `tech-lead`, before it looks for a feature named in that folder; a session in a checkout is not told (DSGN-D). The key `projects_root` of `~/.coworker/coworker.yaml`, the command `coworker lead folder` and the step of install and upgrade that made the tech-lead folder are taken out; `dashboard.projects_root` stays. The skill `tech-lead` and its description speak of one project. The Live page puts a tech lead's card under its project, before the checkouts (DSGN-L).
+The brief covers one project: the one of the folder it is run in, or the one `--project` names; in a folder of no catalog project it prints the projects' names only (design DSGN-B). The session-start hook tells a session started in a catalog project's folder of checkouts that it is that project's tech lead and uses the skill `tech-lead`, before it looks for a feature named in that folder; a session in a checkout is not told (DSGN-D). The key `projects_root` of `~/.coworker/coworker.yaml`, the command `ww lead folder` and the step of install and upgrade that made the tech-lead folder are taken out; `dashboard.projects_root` stays. The skill `tech-lead` and its description speak of one project. The Live page puts a tech lead's card under its project, before the checkouts (DSGN-L).
 
 Depends on: none
 
@@ -179,7 +179,7 @@ Verify: TST-W, TST-X, TST-Y and TST-AN pass; TST-A, TST-B and TST-C pass again; 
 
 Status: done 2026-12-25 (49516d6)
 
-`coworker lead start --print --checkout <folder>`, run from another folder, prints the tmux step that makes or enters the tmux session named after the checkout's folder, and then the start command with panes, without asking whether the command itself runs inside tmux (design DSGN-H). The skill `tech-lead` tells the tech lead to print it when the owner wants work started, and never to start a session itself.
+`ww lead start --print --checkout <folder>`, run from another folder, prints the tmux step that makes or enters the tmux session named after the checkout's folder, and then the start command with panes, without asking whether the command itself runs inside tmux (design DSGN-H). The skill `tech-lead` tells the tech lead to print it when the owner wants work started, and never to start a session itself.
 
 Depends on: IMPL-K
 
@@ -193,7 +193,7 @@ Verify: TST-Z passes, and TST-H and TST-V pass again.
 
 Status: done 2026-12-25 (e005d009, 08c1f125)
 
-`coworker lead start`, with and without `--print`, reads the Open Questions table of the feature's design and stops with the id and the text of every question marked blocking; it stops as well when the table cannot be found or read. It also stops when the Live records show a lead that runs now in the same checkout, unless `--replace` is given (design DSGN-H).
+`ww lead start`, with and without `--print`, reads the Open Questions table of the feature's design and stops with the id and the text of every question marked blocking; it stops as well when the table cannot be found or read. It also stops when the Live records show a lead that runs now in the same checkout, unless `--replace` is given (design DSGN-H).
 
 Depends on: IMPL-L
 
@@ -207,7 +207,7 @@ Verify: TST-AA passes.
 
 Status: done 2026-12-26, commit `14cff385`
 
-The skill `worktree-lead` gains the rules of design DSGN-I and the steps of DSGN-K: tasks are the open tasks of the implementation plan under their ids, and the owner is asked before one is cut or added; one new teammate per task, shut down by name after the lead checked the task and the handoff is written, and what to do when it does not shut down; failed work as the same task under `impl-k-2`; the lead sets the task's status in the plan and marks its ticket on the tracker; handoffs are written with `coworker handoff write`, a teammate's with its task's id; the gate is checked before any task is cut; a task that the hook of IMPL-T refuses is passed on to the owner with the hook's message, and is not renamed to get it through; a step a teammate notes for itself begins with its task's id and a step of the lead's own with `lead:`; the lead sets a task's status in the plan to `in progress` when it hands the task out and again before a second teammate takes it; and the four steps after a lead ended, with `coworker lead tell`. The steps are written as the design has them. Four of their points are untested (design QUES-K): when a field case shows that one fails, the design and the skill are changed in the pull request that records the result.
+The skill `worktree-lead` gains the rules of design DSGN-I and the steps of DSGN-K: tasks are the open tasks of the implementation plan under their ids, and the owner is asked before one is cut or added; one new teammate per task, shut down by name after the lead checked the task and the handoff is written, and what to do when it does not shut down; failed work as the same task under `impl-k-2`; the lead sets the task's status in the plan and marks its ticket on the tracker; handoffs are written with `ww handoff write`, a teammate's with its task's id; the gate is checked before any task is cut; a task that the hook of IMPL-T refuses is passed on to the owner with the hook's message, and is not renamed to get it through; a step a teammate notes for itself begins with its task's id and a step of the lead's own with `lead:`; the lead sets a task's status in the plan to `in progress` when it hands the task out and again before a second teammate takes it; and the four steps after a lead ended, with `ww lead tell`. The steps are written as the design has them. Four of their points are untested (design QUES-K): when a field case shows that one fails, the design and the skill are changed in the pull request that records the result.
 
 Depends on: IMPL-R
 
@@ -221,7 +221,7 @@ Verify: TST-AH passes; TST-Q, TST-AI, TST-AJ and TST-AM are run with the script 
 
 Status: done 2026-12-26 (70a165f, 6ac41ed, bae31949, 7ee44190, 483c55c3)
 
-`coworker handoff write` takes a handoff's text and puts it into the diary `docs/state/handoff.md` of the checkout and onto the tracker, under a file lock, with one time line in both copies, with secrets removed and only to a private tracker; the handoffs walter-worker writes itself go to both too, and a write sends the diary's entries that never reached a tracker. `coworker handoff show` and the brief read both places as one list: the newest handoff about the feature is shown, the date of the other place is named when the two differ, handoffs about single tasks are listed, and with one place empty or out of reach the other is used and named. A reading adds to the diary the tracker's handoffs that it lacks. The line about handoffs that the session-start hook gives, and the skill `tech-lead`, name the new command (design DSGN-M).
+`ww handoff write` takes a handoff's text and puts it into the diary `docs/state/handoff.md` of the checkout and onto the tracker, under a file lock, with one time line in both copies, with secrets removed and only to a private tracker; the handoffs walter-worker writes itself go to both too, and a write sends the diary's entries that never reached a tracker. `ww handoff show` and the brief read both places as one list: the newest handoff about the feature is shown, the date of the other place is named when the two differ, handoffs about single tasks are listed, and with one place empty or out of reach the other is used and named. A reading adds to the diary the tracker's handoffs that it lacks. The line about handoffs that the session-start hook gives, and the skill `tech-lead`, name the new command (design DSGN-M).
 
 Depends on: IMPL-T
 
@@ -235,7 +235,7 @@ Verify: TST-AB and TST-AC pass.
 
 Status: done 2026-12-26, commits `ddfb8697`, `0382d037`
 
-`coworker lead inbox`: a terminal program that lists the waiting sessions of the project, one tab each, shows the question or the permission prompt that the page's reader finds on the session's pane, a permission prompt with its command, and sends the owner's answer through the page's answer entry, which checks the pane before any key; a session outside tmux is shown with the remark that it is answered in its own terminal. The keys are those of the design's table; nothing is sent to a pane in copy mode or in a window with synchronized panes, an answer that allows something from now on needs its key twice, and a permission prompt whose command the reader marks as cut is shown without a way to answer. `--folder` names the folder whose project is shown, `--count` prints the number of waiting sessions, `--tmux` prints the two lines for the owner's tmux configuration, and `--all` covers every project (design DSGN-N). What the window shows and what it sends are computed apart from the drawing, so that they can be tested without a terminal.
+`ww lead inbox`: a terminal program that lists the waiting sessions of the project, one tab each, shows the question or the permission prompt that the page's reader finds on the session's pane, a permission prompt with its command, and sends the owner's answer through the page's answer entry, which checks the pane before any key; a session outside tmux is shown with the remark that it is answered in its own terminal. The keys are those of the design's table; nothing is sent to a pane in copy mode or in a window with synchronized panes, an answer that allows something from now on needs its key twice, and a permission prompt whose command the reader marks as cut is shown without a way to answer. `--folder` names the folder whose project is shown, `--count` prints the number of waiting sessions, `--tmux` prints the two lines for the owner's tmux configuration, and `--all` covers every project (design DSGN-N). What the window shows and what it sends are computed apart from the drawing, so that they can be tested without a terminal.
 
 Depends on: IMPL-T and IMPL-S
 
@@ -263,7 +263,7 @@ Verify: TST-AG passes, and TST-I passes again.
 
 Status: done 2026-12-26, commits `27868932`, `0da6bd21`, `9e246e2e`, `8147ba4f`, `bdb884ec`, `255dea27`, `e8c9f811`, `29f18662`
 
-The brief's `--json` carries the pane id of each session that runs in tmux. `coworker lead tell <session> "<text>"` types one line into that session's pane, by the pane's id, and presses Enter, only when the pane shows an empty prompt line; it sends nothing and says why when the pane shows a question or a permission prompt, or when the session has no pane. `coworker lead reopen`, given a name that several sessions carry, takes the sessions of the checkout it is run in first (design DSGN-K, DSGN-F, DSGN-O).
+The brief's `--json` carries the pane id of each session that runs in tmux. `ww lead tell <session> "<text>"` types one line into that session's pane, by the pane's id, and presses Enter, only when the pane shows an empty prompt line; it sends nothing and says why when the pane shows a question or a permission prompt, or when the session has no pane. `ww lead reopen`, given a name that several sessions carry, takes the sessions of the checkout it is run in first (design DSGN-K, DSGN-F, DSGN-O).
 
 Depends on: IMPL-O and IMPL-P
 
@@ -319,7 +319,7 @@ Verify: QUES-N and QUES-O have their answers in the design, each with the record
 
 Status: done 2026-12-26 (PR #179)
 
-The tech lead of a project is taken out (ARD-AF). `coworker lead brief` covers the checkout it is run in and its one feature, stops in a folder that is no checkout, and has no `--project` (design DSGN-B). The session-start hook tells a session in a folder of checkouts that it leads no feature (DSGN-D). The skill `tech-lead` is removed; the skill `worktree-lead` says what a lead reads and how it instructs another session of its feature (DSGN-A, DSGN-E). The Live page shows no tech-lead mark (DSGN-L). It undoes the tech lead of IMPL-K and what IMPL-L says of the skill `tech-lead`.
+The tech lead of a project is taken out (ARD-AF). `ww lead brief` covers the checkout it is run in and its one feature, stops in a folder that is no checkout, and has no `--project` (design DSGN-B). The session-start hook tells a session in a folder of checkouts that it leads no feature (DSGN-D). The skill `tech-lead` is removed; the skill `worktree-lead` says what a lead reads and how it instructs another session of its feature (DSGN-A, DSGN-E). The Live page shows no tech-lead mark (DSGN-L). It undoes the tech lead of IMPL-K and what IMPL-L says of the skill `tech-lead`.
 
 Depends on: IMPL-K, IMPL-L and IMPL-N
 

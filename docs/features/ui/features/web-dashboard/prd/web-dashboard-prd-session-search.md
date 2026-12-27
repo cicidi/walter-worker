@@ -17,7 +17,7 @@ The behavior is in the [design part](../design/web-dashboard-design-session-sear
 
 The analytics database holds the prompts and replies of every recorded session: 27,721 messages in 571 sessions on 2026-12-25 (design part, DSGN-DM). Nothing searches their text. The owner often asks Claude what was done or decided earlier, and Claude then has two ways to look.
 
-The first way is the memory search, `coworker memory search`. It searches notes that a model wrote from sessions, such as lessons and preferences. A note says what rule was learned. It does not say what happened in a session, and the search returns its nearest notes even when none fits: on 2026-12-25 a search for "orca" returned ten notes, none of them about it (session `dcaf382f`).
+The first way is the memory search, `ww memory search`. It searches notes that a model wrote from sessions, such as lessons and preferences. A note says what rule was learned. It does not say what happened in a session, and the search returns its nearest notes even when none fits: on 2026-12-25 a search for "orca" returned ten notes, none of them about it (session `dcaf382f`).
 
 The second way is to open the transcript files and read them with a script written on the spot. In December 2026 about 27 sessions did that, and about 18 of them had run the memory search first. These two counts come from matching the text of recorded commands, so they are approximate (session `dcaf382f`).
 
@@ -51,7 +51,7 @@ The owner wants the second way to be one command. It searches the words themselv
 | **PRD-DR** | A message is found as soon as the import that stored it has ended. A message that was replaced or removed is no longer found. |
 | **PRD-DS** | When no message holds the words, the command says so and lists nothing. It never lists a session that does not hold them. |
 | **PRD-DT** | The search stores nothing. It reads the analytics database on this machine and, for the resume command, the names of the transcript folders and OpenCode's list of sessions. It runs none of the commands it shows, and it replaces keys, tokens, and passwords in the text it prints. |
-| **PRD-DU** | The command is typed as `ww search`. `ww` is a second, short name of the program beside `coworker`, installed and removed with it. |
+| **PRD-DU** | The command is typed as `ww search`. `ww` is the name of the program; the older name `coworker` runs the same command until it is taken out (walter-worker PRD-X). |
 | **PRD-DY** | At the start of a session in a project of the catalog, Claude is told that `ww search` finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker. |
 | **PRD-DZ** | The Session history has a search bar. It uses the search of `ww search` and lists the sessions found, the newest find first, in these columns: the time to the second, the name, what the session did, its first prompt, its directory, and a button that copies the command that goes to that folder and resumes the session. |
 | **PRD-EA** | The search bar obeys the filters above the page, "Only mine" among them. A session that runs now is not offered to be resumed a second time. |
@@ -81,3 +81,4 @@ A search box on any page other than the Session history is not asked for (ARD-DP
 | 0.6 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.7 | 2026-12-26 | PRD-FF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); the sentence on the note left Out of Scope |
 | 0.8 | 2026-12-26 | PRD-EA: a script's sessions are found unless "Only mine" is on (ARD-DW) |
+| 0.9 | 2026-12-26 | PRD-DU: `ww` is the name of the program (walter-worker PRD-X) |

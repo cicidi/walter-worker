@@ -107,7 +107,7 @@ Tell lookups from mentions, keep their answers on import, count what was found, 
 
 Depends on: IMPL-CX. Blocks: nothing.
 
-Verify: the tests of TST-EB pass. `coworker analytics repair` fills in the answers of earlier lookups whose transcript is still there.
+Verify: the tests of TST-EB pass. `ww analytics repair` fills in the answers of earlier lookups whose transcript is still there.
 
 Status: done 2026-12-14 (f2d8456)
 

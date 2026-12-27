@@ -41,11 +41,11 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <ul>
 <li><a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> of the <a href="../test-plan/install-and-uninstall-test-plan-setup.html">test plan part</a> pass.</li>
-<li>On the owner&#x27;s machine <code>coworker setup</code> run twice changes something the first time and nothing the second time.</li>
+<li>On the owner&#x27;s machine <code>ww setup</code> run twice changes something the first time and nothing the second time.</li>
 </ul>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> first. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> can be done side by side after it. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> is last.</p>
-<a id="impl-ab--the-frame-of-coworker-setup-tmux-and-the-plugins"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — The frame of <code>coworker setup</code>, tmux and the plugins</h3>
+<a id="impl-ab--the-frame-of-ww-setup-tmux-and-the-plugins"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — The frame of <code>ww setup</code>, tmux and the plugins</h3>
 <p>Status: done 2026-12-26 (8829da05)</p>
 <p><a href="../../../../../src/coworker/cli_setup.py"><code>src/coworker/cli_setup.py</code></a> and <code>setup_steps.py</code>: the list of steps, the options, the question, the steps for tmux, the plugins, <code>claude-tmux</code> and the status bar (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-S">DSGN-S</a>). The step for the configuration is called here and built in <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>.</p>
 <p>Depends on: none</p>
@@ -65,7 +65,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BE">TST-BE</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> pass.</p>
 <a id="impl-ae--readme-and-ci"></a><h3 id="IMPL-AE"><a id="impl-ae"></a><a class="id-ref" href="#IMPL-AE">IMPL-AE</a> — README and CI</h3>
 <p>Status: in progress</p>
-<p>The README names <code>coworker setup</code> as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.</p>
+<p>The README names <code>ww setup</code> as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></p>
 <p>Blocks: none</p>
 <p>Verify: the CI job <code>test</code> runs the tmux tests and skips none of them.</p>

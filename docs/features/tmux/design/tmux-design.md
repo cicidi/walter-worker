@@ -40,10 +40,10 @@ ARD-A to ARD-F in the [decision history](../decision-history/tmux-decision-histo
 | Path | Holds | Written by |
 |---|---|---|
 | `src/coworker/tmux/tmux.conf`, `restore_on_start.sh` | the shipped configuration and the restore script | the package |
-| `~/.coworker/tmux/tmux.conf`, `~/.coworker/tmux/restore_on_start.sh` | their copies on this machine | `coworker setup`, and again after an update |
-| `~/.coworker/tmux/plugins/` | the two plugins | `coworker setup` |
-| `~/.coworker/tmux/claude/` | one file for each save, with the Claude Code sessions of its panes | `coworker tmux note` |
-| the first block of `~/.tmux.conf` | one line that reads the shipped configuration | `coworker setup` |
+| `~/.coworker/tmux/tmux.conf`, `~/.coworker/tmux/restore_on_start.sh` | their copies on this machine | `ww setup`, and again after an update |
+| `~/.coworker/tmux/plugins/` | the two plugins | `ww setup` |
+| `~/.coworker/tmux/claude/` | one file for each save, with the Claude Code sessions of its panes | `ww tmux note` |
+| the first block of `~/.tmux.conf` | one line that reads the shipped configuration | `ww setup` |
 | `~/.tmux/resurrect/`, or `~/.local/share/tmux/resurrect/` when the first is missing | the saves | tmux-resurrect, by its own rule |
 
 The folder of the saves holds the command line of every pane, which can contain a prompt or a password given as an argument. Setup therefore sets it, and `~/.coworker/tmux/claude/`, to mode 0700. This meets PRD-I.
@@ -72,7 +72,7 @@ The status bar (PRD-C) has the ground `#102D46`. On the left stands the name of 
 
 ### DSGN-C — Names
 
-`coworker tmux open [FOLDER]` makes or enters the tmux session of a checkout. Its name is the name of the checkout's folder, and a folder inside a checkout counts as the checkout. tmux does not allow a dot or a colon in a name and puts `_` in their place; the command does the same, so that it finds the session again. Inside tmux it switches to the session, outside it attaches. When a session of that name stands in another folder, the command says so and takes a name with `--name`. This meets PRD-B.
+`ww tmux open [FOLDER]` makes or enters the tmux session of a checkout. Its name is the name of the checkout's folder, and a folder inside a checkout counts as the checkout. tmux does not allow a dot or a colon in a name and puts `_` in their place; the command does the same, so that it finds the session again. Inside tmux it switches to the session, outside it attaches. When a session of that name stands in another folder, the command says so and takes a name with `--name`. This meets PRD-B.
 
 Every command that names a session names it exactly, as `=name:`, or uses the id of a pane. Without `=`, tmux takes `walter-worker` for `walter-worker-ui` when only the second exists.
 
@@ -82,7 +82,7 @@ The start command of a team ([walter-worker-swarm DSGN-H](../../walter-worker-sw
 
 ### DSGN-D — Saving
 
-tmux-continuum saves when tmux draws the status bar and a minute has passed (`@continuum-save-interval 1`). It normally puts its call into `status-right` by itself, but not when another tmux server runs. The shipped `status-right` therefore names the call itself (PRD-D), with an absolute path, so that continuum recognizes it and adds no second one. The call stands under the condition `#{==:#{b:socket_path},default}`: continuum's own guard is passed by here, and a server of another name must not write over the saves (PRD-E). A user who sets `status-right` below the block takes the call away; `coworker check` then reports that nothing is saved ([install-and-uninstall DSGN-U](../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-u)).
+tmux-continuum saves when tmux draws the status bar and a minute has passed (`@continuum-save-interval 1`). It normally puts its call into `status-right` by itself, but not when another tmux server runs. The shipped `status-right` therefore names the call itself (PRD-D), with an absolute path, so that continuum recognizes it and adds no second one. The call stands under the condition `#{==:#{b:socket_path},default}`: continuum's own guard is passed by here, and a server of another name must not write over the saves (PRD-E). A user who sets `status-right` below the block takes the call away; `ww check` then reports that nothing is saved ([install-and-uninstall DSGN-U](../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-u)).
 
 tmux-resurrect keeps saves for 30 days and at least five (its own default).
 
@@ -106,13 +106,13 @@ It uses no `readlink -f`, which older Macs lack.
 
 ### DSGN-F — Claude Code sessions come back
 
-After each save tmux-resurrect runs `coworker tmux note`. The hook names `~/.coworker/bin/coworker` and does nothing when it is missing. The command asks for the running Claude Code sessions and the id of each one's pane, by the functions of the Live page (`src/coworker/dashboard/live.py`), asks tmux for the session, window and pane number of that id, and writes them to `~/.coworker/tmux/claude/<name of the save>.json`: the tmux session, window and pane, the session's id and its folder. No text of a conversation is written. A file whose save is gone is deleted. Asking took 0.04 seconds on 2026-12-26.
+After each save tmux-resurrect runs `ww tmux note`. The hook names `~/.coworker/bin/ww` and does nothing when it is missing. The command asks for the running Claude Code sessions and the id of each one's pane, by the functions of the Live page (`src/coworker/dashboard/live.py`), asks tmux for the session, window and pane number of that id, and writes them to `~/.coworker/tmux/claude/<name of the save>.json`: the tmux session, window and pane, the session's id and its folder. No text of a conversation is written. A file whose save is gone is deleted. Asking took 0.04 seconds on 2026-12-26.
 
 Two rules keep a note from being lost. An entry of the note before stays as long as its pane exists, whatever program runs there. It goes when its session runs again, when another Claude Code session runs in that pane, or when the pane is gone. Otherwise the first save after a restore would drop every session the user has not started yet. And when Claude Code cannot be asked, the entries of the note before are kept and written under the name of the new save, because `resume` reads the note of the last save.
 
 When a save changes nothing, tmux-resurrect deletes it and the last save stays the last; the note is then written for that one, so a conversation begun since is in it.
 
-After a restore tmux-resurrect runs `coworker tmux resume`, which goes on in the background. For each noted session it looks at the pane at that place. It types `claude --resume <id>` into it, without Enter, when all of this holds: the pane exists, a shell runs in it, nothing was typed for this session there before, the session does not run anywhere, Claude Code can be asked for that, and the id has the form of a session id. When the pane stands in another folder, which happens when the terminal opened the session before the restore, it types `cd <the noted folder> && claude --resume <id>`, with the folder quoted for the shell.
+After a restore tmux-resurrect runs `ww tmux resume`, which goes on in the background. For each noted session it looks at the pane at that place. It types `claude --resume <id>` into it, without Enter, when all of this holds: the pane exists, a shell runs in it, nothing was typed for this session there before, the session does not run anywhere, Claude Code can be asked for that, and the id has the form of a session id. When the pane stands in another folder, which happens when the terminal opened the session before the restore, it types `cd <the noted folder> && claude --resume <id>`, with the folder quoted for the shell.
 
 A shell that is still starting shows another program, so each pane is looked at again for up to 30 seconds. A pane that is given up goes to the log and stays noted. What was typed is marked in the pane option `@coworker-resume`, so a second restore does not type into the same line. The user starts it with Enter or deletes the line. This meets PRD-F. The command can also be run by hand; `--list` prints what it would type.
 
@@ -124,9 +124,9 @@ Teammates of a team are not noted: a restarted lead cannot take them back (walte
 
 | Command | Does |
 |---|---|
-| `coworker tmux open [FOLDER] [--name N]` | makes or enters the session of a checkout |
-| `coworker tmux note` | writes the note beside the last save; called after each save |
-| `coworker tmux resume [--list]` | types the resume commands; called after a restore |
+| `ww tmux open [FOLDER] [--name N]` | makes or enters the session of a checkout |
+| `ww tmux note` | writes the note beside the last save; called after each save |
+| `ww tmux resume [--list]` | types the resume commands; called after a restore |
 
 `ww` is a short name of `coworker`, so `ww tmux open` is the same. `note` and `resume` never fail towards tmux: an error goes to `~/.coworker/logs/tmux.log`.
 
@@ -187,7 +187,7 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 
 ## Reversibility
 
-`coworker setup --remove` takes the block out of `~/.tmux.conf`. The saves stay, and the plugins can be used without walter-worker.
+`ww setup --remove` takes the block out of `~/.tmux.conf`. The saves stay, and the plugins can be used without walter-worker.
 
 
 ## Change Log
@@ -200,3 +200,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.4 | 2026-12-26 | DSGN-E: only sessions that tmux would mistake are made first, with a placeholder window; a second pass |
 | 0.5 | 2026-12-26 | DSGN-E: when the names in the save count too; the two cases that remain |
 | 0.6 | 2026-12-26 | QUES-C: a lock that tabs wait for |
+| 0.7 | 2026-12-26 | The hooks run `~/.coworker/bin/ww` (walter-worker PRD-X) |

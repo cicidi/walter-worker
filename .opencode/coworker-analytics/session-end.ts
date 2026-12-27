@@ -18,17 +18,18 @@ const RUN =
   '"$1" export "$2" > "$3/transcript.json" 2>/dev/null && ' +
   '"$4" memory capture < "$3/payload.json"; "$4" memory close; rm -rf "$3"'
 
-// The coworker built in ~/.coworker/bin, the one the Claude Code hooks call
-// (common.sh). Another program named coworker on the PATH is never run.
-// Null until the build exists; the plugin then runs no coworker command.
+// The program built in ~/.coworker/bin, the one the Claude Code hooks call
+// (common.sh). One of the same name on the PATH is never run. A build from before
+// the name ww has only the old one. Null until the build exists; the plugin then runs nothing.
 export function coworkerBin(): string | null {
-  const bin = join(homedir(), ".coworker", "bin", "coworker")
-  try {
-    accessSync(bin, constants.X_OK)
-    return bin
-  } catch {
-    return null
+  for (const name of ["ww", "coworker"]) {
+    const bin = join(homedir(), ".coworker", "bin", name)
+    try {
+      accessSync(bin, constants.X_OK)
+      return bin
+    } catch {}
   }
+  return null
 }
 
 // process.execPath is the opencode binary that wrote the session; under a

@@ -94,7 +94,7 @@ def test_replace_or_append_is_idempotent():
 
     The pattern did not consume the newlines after END, so the block's own
     trailing newline stacked on them: each call added one blank line, and a
-    CLAUDE.md grew by a byte every time `coworker project sync` ran.
+    CLAUDE.md grew by a byte every time `ww project sync` ran.
     """
     start, end = "<!-- START -->", "<!-- END -->"
     new_block = "<!-- START -->\nnew block\n<!-- END -->\n"
@@ -916,7 +916,7 @@ def test_build_static_block_empty_catalog():
     assert claude.STATIC_END in block
     assert "_(no projects configured)_" in block
     assert "## Project Catalog" in block
-    assert "## Coworker Skills" in block
+    assert "## Skills of walter-worker" in block
 
 
 def test_build_static_block_with_projects():

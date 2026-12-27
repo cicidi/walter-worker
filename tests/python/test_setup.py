@@ -1,4 +1,4 @@
-"""`coworker setup`: the steps, the questions and the options (install-and-uninstall TST-AY, AZ, BA; claude-status-bar TST-C).
+"""`ww setup`: the steps, the questions and the options (install-and-uninstall TST-AY, AZ, BA; claude-status-bar TST-C).
 
 HOME is a temporary folder, and PATH holds only stand-ins: nothing here
 installs, calls the real sudo, or reaches the network or a real tmux server.
@@ -78,7 +78,7 @@ def machine(tmp_path, monkeypatch, group):
     made = Machine()
     (made.fake / "bin").mkdir(parents=True)
     (made.home / ".coworker" / "bin").mkdir(parents=True)
-    program = made.home / ".coworker" / "bin" / "coworker"
+    program = made.home / ".coworker" / "bin" / "ww"
     program.write_text("#!/bin/sh\n")
     program.chmod(0o755)
     (made.fake / "tmux").write_text(TMUX)
@@ -351,7 +351,7 @@ def test_a_bar_the_user_switched_on_or_changed_is_not_setups_to_remove(machine):
 
 
 def test_without_the_program_the_bar_is_not_switched_on(machine):
-    (machine.home / ".coworker" / "bin" / "coworker").unlink()
+    (machine.home / ".coworker" / "bin" / "ww").unlink()
     done = machine.run("--yes")
     assert done.exit_code == 1 and "The status bar was not switched on" in done.output
     assert machine.settings == {}

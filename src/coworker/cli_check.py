@@ -1,6 +1,6 @@
-"""`coworker check` — is the walter-worker installation on this machine working.
+"""`ww check` — is the walter-worker installation on this machine working.
 
-Meant for a timer (`coworker service install`). The quick checks run every half
+Meant for a timer (`ww service install`). The quick checks run every half
 hour. The test run, twice a day, exists only on a machine that names a source
 checkout in the setting check.tests_checkout: an installed package has no test
 suite of its own. Each writes a small result file under ~/.coworker/status/,
@@ -60,7 +60,7 @@ def _shown(path: Path, home: Path) -> str:
 def dashboard_port(home: Path) -> int | None:
     """The port in the dashboard service, or None when there is none.
 
-    The service of `coworker service install` comes first, then the old hand-made unit.
+    The service of `ww service install` comes first, then the old hand-made unit.
     """
     from . import service
     plist = service.launchd_dir(home) / f"{service.LD_DASHBOARD}.plist"
@@ -259,7 +259,7 @@ def check_tmux(home: Path) -> Result:
         wrong.append(f"tmux {version} is older than {'.'.join(map(str, setup_steps.TMUX_NEEDED))}" if version
                      else "tmux is missing")
     wrong += [f"{name} is missing or at another commit" for name in setup_steps.missing_plugins(home)]
-    beyond = []     # what `coworker setup` does not put right
+    beyond = []     # what `ww setup` does not put right
     try:
         conf = tmux_block.conf_file(home)
         if not tmux_block.block_there(home):
@@ -274,7 +274,7 @@ def check_tmux(home: Path) -> Result:
     except (OSError, subprocess.TimeoutExpired) as e:
         beyond.append(str(e))
     if wrong:
-        wrong[-1] += ". To put it right: coworker setup"
+        wrong[-1] += ". To put it right: ww setup"
     if wrong or beyond:
         return False, "; ".join(wrong + beyond)
     return True, f"tmux {version}, its plugins and the block are in place"
@@ -419,7 +419,7 @@ def register_check(main_group: click.Group) -> None:
                 raise click.ClickException(
                     "no source checkout to test: this package is installed, and the setting "
                     "check.tests_checkout names no folder with tests. "
-                    "Name one: coworker config set check.tests_checkout <folder>")
+                    "Name one: ww config set check.tests_checkout <folder>")
             result = run_tests(repo)
             write_result(status_dir(home) / "harness-tests.json", result)
             click.echo(f"[{result['time']}] tests at {result['commit']}: "

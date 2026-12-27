@@ -31,9 +31,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 | Step | Command |
 |---|---|
 | 1. Install | `claude plugin marketplace add cicidi/walter-worker` then `claude plugin install walter-worker@walter-worker`, then start a session |
-| 2. Set up the terminal | `coworker setup`, in a terminal ([what it does](#set-up-the-terminal)) |
+| 2. Set up the terminal | `ww setup`, in a terminal ([what it does](#set-up-the-terminal)) |
 | Update | `claude plugin update walter-worker@walter-worker`, then start a new session |
-| Uninstall | `coworker setup --remove`, then `claude plugin uninstall walter-worker@walter-worker --prune -y` |
+| Uninstall | `ww setup --remove`, then `claude plugin uninstall walter-worker@walter-worker --prune -y` |
 
 Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it: its own as
 `/the-super-lab:<name>`, and the ones it imported from mattpocock/skills as `/mattpocock-skills:<name>`.
@@ -45,11 +45,11 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 | Option | Meaning |
 |---|---|
 | `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.coworker/tracker/` |
-| `cloud_llm` | `off` (default), `deepseek`, `gemini` or `zai`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
+| `cloud_llm` | `off` (default), `deepseek` or `gemini`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
 
 ### Set up the terminal
 
-walter-worker uses [tmux](https://github.com/tmux/tmux) 3.2 or later. `coworker setup` shows what is
+walter-worker uses [tmux](https://github.com/tmux/tmux) 3.2 or later. `ww setup` shows what is
 there and everything it would do, and asks before it does it:
 
 | Step | What it does |
@@ -64,10 +64,10 @@ It asks again before it uses `sudo` and before it changes something you made. `~
 up first. You can run it again at any time: what is in place is left alone.
 
 ```bash
-coworker setup --dry-run    # shows the steps and changes nothing
-coworker setup --yes        # does not ask; prints what needs sudo instead of running it, and keeps what is yours
-coworker setup --remove     # takes its work out again; tmux and your saved tmux sessions stay
-coworker tmux open          # makes or enters the tmux session of the checkout you are in
+ww setup --dry-run    # shows the steps and changes nothing
+ww setup --yes        # does not ask; prints what needs sudo instead of running it, and keeps what is yours
+ww setup --remove     # takes its work out again; tmux and your saved tmux sessions stay
+ww tmux open          # makes or enters the tmux session of the checkout you are in
 ```
 
 ### OpenCode and Cursor
@@ -85,10 +85,10 @@ A skill name you already have is skipped, never replaced.
 
 Installing the plugin never edits your `~/.claude/settings.json`, `CLAUDE.md` files or skills:
 its hooks come with the plugin, and its own data lives in `~/.coworker/`. Only commands you
-run change files of yours, such as `coworker setup` and `coworker statusline on`. The SDD
+run change files of yours, such as `ww setup` and `ww statusline on`. The SDD
 steering (refusing an edit in a checkout with no feature, feature context at session
-start) acts only in projects of the coworker catalog (`coworker project add`). To have
-it in every git checkout, run `coworker config set hooks.sdd_scope all`.
+start) acts only in projects of the catalog (`ww project add`). To have
+it in every git checkout, run `ww config set hooks.sdd_scope all`.
 
 ### Settings
 
@@ -109,16 +109,16 @@ option, says so.
 ```
 
 ```bash
-coworker config show                      # every setting, its value and where it came from
-coworker config set profile personal      # writes one setting, keeps the rest
-coworker config get llm.fallback
+ww config show                      # every setting, its value and where it came from
+ww config set profile personal      # writes one setting, keeps the rest
+ww config get llm.fallback
 ```
 
 A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
 An environment variable wins over the file; the older places (the plugin options, marker
 files) still work when the file says nothing.
 
-Uninstalling keeps `~/.coworker/` (sessions, memory, settings). `coworker purge` deletes
+Uninstalling keeps `~/.coworker/` (sessions, memory, settings). `ww purge` deletes
 it after the plugins are gone; issues in a GitHub tracker stay there.
 
 **Moving from the old `setup/install.sh`:** while that install is on the machine, the
@@ -133,12 +133,12 @@ needed. A cloud model is used only when `cloud_llm` names one, and then only wit
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `GEMINI_API_KEY`). When no allowed model answers, the job waits in
 `~/.coworker/llm-queue/` and runs again at a later session end
-(`coworker llm-queue retry`).
+(`ww llm-queue retry`).
 
-`coworker config set llm.provider off` forbids every cloud model through an API, whatever
+`ww config set llm.provider off` forbids every cloud model through an API, whatever
 `llm.fallback` says. Claude itself is still asked.
 
-Memory needs no server. To run the Qdrant server instead: `coworker memory qdrant-steps`.
+Memory needs no server. To run the Qdrant server instead: `ww memory qdrant-steps`.
 
 ## Usage
 
@@ -170,22 +170,22 @@ ww dashboard        # The dashboard in the terminal: the pages and actions of th
                     # ← leads to the list of pages; ? lists the keys
 ```
 
-`ww` is a short name of the `coworker` program: both names run the same commands. `ww search --help` lists the options.
+`ww search --help` lists the options. The program was called `coworker` before; that name still works and will be taken out.
 
-To keep the dashboard running, run `coworker service install` once. It starts the dashboard at
+To keep the dashboard running, run `ww service install` once. It starts the dashboard at
 login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
-runs `coworker check` every 30 minutes. `coworker service remove` takes both away.
+runs `ww check` every 30 minutes. `ww service remove` takes both away.
 
 **The status line is not switched on by the installation.** It is the text under the prompt of Claude
 Code: project path, feature, model, context, cost, branch, and the installed version of walter-worker.
 
 ```
-coworker statusline on             # Show it. A status line of your own is kept, and the command says so
-coworker statusline on --replace   # Show it in place of your own; settings.json is backed up first
-coworker statusline off            # Take it away again
+ww statusline on             # Show it. A status line of your own is kept, and the command says so
+ww statusline on --replace   # Show it in place of your own; settings.json is backed up first
+ww statusline off            # Take it away again
 ```
 
-`coworker skill import <folder>` copies the skills of a folder on this machine into Claude Code,
+`ww skill import <folder>` copies the skills of a folder on this machine into Claude Code,
 called as `/coworker:<skill>`. Without a folder it looks for a `skill-factory` checkout.
 
 General-purpose dev skills (`/auto-tdd`, `/bug`, `/wayfinder`, `/research`, …) come from **[the-super-lab](https://github.com/cicidi/the-super-lab)**.

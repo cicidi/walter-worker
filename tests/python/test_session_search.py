@@ -254,7 +254,7 @@ def test_a_search_adds_nothing_to_the_database(words):
 
 def test_ww_and_coworker_start_the_same_program():
     scripts = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["scripts"]
-    assert scripts["ww"] == scripts["coworker"] == "coworker.cli:main"
+    assert scripts == {**scripts, "ww": "coworker.cli:main", "coworker": "coworker.cli:old_name"}
 
 
 def test_the_help_of_both_names_lists_the_same_commands(words):

@@ -52,7 +52,7 @@
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-A">TST-A</a> to <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-E">TST-E</a> pass.</p>
-<a id="impl-b--coworker-tmux-open"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — <code>coworker tmux open</code></h3>
+<a id="impl-b--ww-tmux-open"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — <code>ww tmux open</code></h3>
 <p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
 <p><a href="../../../../../src/coworker/cli_tmux.py"><code>src/coworker/cli_tmux.py</code></a> with the command <code>open</code>, and the rule for the name in one function (<a class="id-ref" href="../design/tmux-design.html#DSGN-C">DSGN-C</a>).</p>
 <p>Depends on: none</p>
@@ -60,13 +60,13 @@
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-F">TST-F</a> passes.</p>
 <a id="impl-c--noting-and-resuming-claude-code-sessions"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Noting and resuming Claude Code sessions</h3>
 <p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
-<p><code>coworker tmux note</code> and <code>coworker tmux resume</code> in <a href="../../../../../src/coworker/tmux_sessions.py"><code>src/coworker/tmux_sessions.py</code></a>, and the two hooks of tmux-resurrect in the shipped configuration (<a class="id-ref" href="../design/tmux-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-G">DSGN-G</a>).</p>
+<p><code>ww tmux note</code> and <code>ww tmux resume</code> in <a href="../../../../../src/coworker/tmux_sessions.py"><code>src/coworker/tmux_sessions.py</code></a>, and the two hooks of tmux-resurrect in the shipped configuration (<a class="id-ref" href="../design/tmux-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-G">DSGN-G</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-G">TST-G</a> and <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-H">TST-H</a> pass.</p>
 <a id="impl-d--the-owners-machine-changes-over"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — The owner&#x27;s machine changes over</h3>
 <p>Status: todo</p>
-<p>Run <code>coworker setup</code> there: the block goes into <code>~/.tmux.conf</code>, the lines that the shipped file replaces come out, after a backup. The running server reads the user&#x27;s whole file and no session is closed.</p>
+<p>Run <code>ww setup</code> there: the block goes into <code>~/.tmux.conf</code>, the lines that the shipped file replaces come out, after a backup. The running server reads the user&#x27;s whole file and no session is closed.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, and install-and-uninstall IMPL-AC</p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-J">TST-J</a> passes. <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-K">TST-K</a> waits for the next restart of the machine.</p>

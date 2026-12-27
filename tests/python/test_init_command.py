@@ -1,4 +1,4 @@
-"""Tests for coworker init --project (mkdir; no CLAUDE.md write)."""
+"""Tests for ww init --project (mkdir; no CLAUDE.md write)."""
 from click.testing import CliRunner
 
 from coworker.cli import main

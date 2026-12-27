@@ -85,7 +85,7 @@ def _standing(spec: Path, here: Path | None) -> Path | None:
 
 
 def _active(checkout: Path) -> str | None:
-    """The feature `coworker feature activate` wrote into the checkout's CLAUDE.local.md."""
+    """The feature `ww feature activate` wrote into the checkout's CLAUDE.local.md."""
     try:
         return active_feature((checkout / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
     except OSError:

@@ -19,7 +19,7 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 |---|---|
 | Everything the owner's script showed is there | On the same input both print the same items with the same values (TST-B) |
 | It never disturbs the session | It prints within half a second, and on bad input it prints one line and does not fail |
-| It is there after an install | On a machine without a status line, `coworker setup` switches it on |
+| It is there after an install | On a machine without a status line, `ww setup` switches it on |
 
 ## User Stories
 
@@ -35,7 +35,7 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | **PRD-C** | For a model that a router put in Claude's place, the cost is worked out from that model's own prices and the context is measured against its own size. |
 | **PRD-D** | The user switches the bar on and off with one command. Switching changes only this one setting, after a backup. |
 | **PRD-E** | A status line of the user's own is replaced only when the user says so. |
-| **PRD-F** | `coworker setup` switches the bar on when Claude Code has no status line, and asks when it has another one. |
+| **PRD-F** | `ww setup` switches the bar on when Claude Code has no status line, and asks when it has another one. |
 | **PRD-G** | The bar keeps the figures of the session for the dashboards. |
 
 ## Out of Scope

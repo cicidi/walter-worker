@@ -310,13 +310,6 @@ def test_tst_f_gemini_alone_when_it_is_chosen(machine):
     assert machine.cloud_requests == ["https://generativelanguage.googleapis.com/v1beta/openai"]
 
 
-def test_tst_f_zai_is_no_backup_for_the_client(machine):
-    machine.cloud("zai")
-    with pytest.raises(llm.ModelUnavailable) as caught:
-        llm.LLMClient(max_retries=1).chat([{"role": "user", "content": "hi"}])
-    assert caught.value.retry_later is True and machine.cloud_requests == []
-
-
 # ── TST-G: the queue ─────────────────────────────────────────────────────────
 
 

@@ -54,7 +54,7 @@
 <tr>
 <td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
-<td>no service file; a port in an override file; a dashboard that answers 401; one that does not answer; the service files of <code>coworker service install</code></td>
+<td>no service file; a port in an override file; a dashboard that answers 401; one that does not answer; the service files of <code>ww service install</code></td>
 <td>skipped; that port is asked; up; down; port 8099 is found on Linux and macOS</td>
 <td>check: <code>test_dashboard_is_skipped_without_a_unit</code>, <code>test_dashboard_port_comes_from_the_drop_in</code>, <code>test_dashboard_that_asks_for_a_password_is_up</code>, <code>test_dashboard_that_does_not_answer_is_down</code>; service: <code>test_check_reads_the_port_of_the_new_services</code></td>
 <td>pass 2026-12-25</td>
@@ -94,7 +94,7 @@
 <tr>
 <td id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
-<td><code>coworker check --tests</code> with the real tools on a clean checkout</td>
+<td><code>ww check --tests</code> with the real tools on a clean checkout</td>
 <td><code>git status --short</code> there is still empty</td>
 <td>by hand</td>
 <td>not run</td>
@@ -103,7 +103,7 @@
 <td id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AL">PRD-AL</a></td>
 <td>only <code>HOME</code> and <code>PATH=/usr/bin:/bin</code> set, besides what starts the Python of the test; a <code>harness-tests.json</code> already there</td>
-<td><code>coworker check</code> works, writes its own file and leaves the other as it was</td>
+<td><code>ww check</code> works, writes its own file and leaves the other as it was</td>
 <td>by hand; only the Claude state check applied in that home folder</td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -158,7 +158,7 @@
 <tr>
 <td id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a></td>
-<td>a named checkout; the setting cleared; a named folder without tests; <code>coworker service remove</code></td>
+<td>a named checkout; the setting cleared; a named folder without tests; <code>ww service remove</code></td>
 <td>the test run is scheduled at 06:15 and 18:15; it and its last result are removed; the install fails and writes nothing; every service is removed</td>
 <td>service: <code>test_the_test_run_units_start_check_tests_twice_a_day</code>, <code>test_linux_install_schedules_the_test_run_when_a_checkout_is_named</code>, <code>test_linux_remove_takes_the_test_run_too</code>, <code>test_macos_install_schedules_and_removes_the_test_run</code>, <code>test_a_named_checkout_without_tests_fails_install_and_writes_nothing</code>. The half-hourly schedule is <code>test_systemd_units_run_the_absolute_coworker</code> and <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-U">TST-U</a></td>
 <td>pass 2026-12-25</td>

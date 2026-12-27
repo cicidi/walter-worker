@@ -291,7 +291,7 @@ class TestNotesFile:
 
 
 class TestFeatureNotesCommand:
-    """`coworker memory feature-notes --write`."""
+    """`ww memory feature-notes --write`."""
 
     @pytest.fixture(autouse=True)
     def _setup(self, tmp_path, monkeypatch):

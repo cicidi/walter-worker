@@ -11,11 +11,11 @@ last_verified: 2026-12-15
 
 Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/prd/setup-deploy-prd.md` at `07fe388`) (ARD-P).
 
-PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, about `coworker check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `coworker setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md).
+PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, about `ww check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `ww setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md).
 
 ## Overview
 
-walter-worker is two things: the `coworker` command-line tool with the hooks that call it (together, the harness; see the [glossary](../../walter-worker/design/walter-worker-design.md#glossary)), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running `bash setup/install.sh --global`, a 1,079-line script that merges hooks into `~/.claude/settings.json` and copies skills into several folders (`setup/install.sh` at `44112ad`).
+walter-worker is two things: the `ww` command-line tool with the hooks that call it (together, the harness; see the [glossary](../../walter-worker/design/walter-worker-design.md#glossary)), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running `bash setup/install.sh --global`, a 1,079-line script that merges hooks into `~/.claude/settings.json` and copies skills into several folders (`setup/install.sh` at `44112ad`).
 
 The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one, and later other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine's data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.
 
@@ -23,7 +23,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 | Goal | How we know it is met |
 |---|---|
-| The same harness and skills on every machine | After an update, `coworker status --versions` prints the same walter-worker and the-super-lab versions on two machines |
+| The same harness and skills on every machine | After an update, `ww status --versions` prints the same walter-worker and the-super-lab versions on two machines |
 | Data stays on the machine | With default settings, no hook or command sends session content anywhere except through `claude -p` to Anthropic |
 | One step per action | Once `uv` is installed, install, update and uninstall are each one command per tool (Claude Code, or the opencode/cursor script) |
 | Simple maintenance | The bash installer, updater and their hook-merging code are gone; Claude Code's plugin system does that work |
@@ -51,7 +51,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-G | All memory and data are deleted only when the user asks for it explicitly. The tool first lists what it will delete and deletes after the user confirms. |
 | PRD-H | Every language-model call uses Claude Haiku through `claude -p` by default and calls no other API. DeepSeek or Gemini is used only when the user switched it on; an API key in the environment alone does not switch it on. This holds for hooks, commands, the dashboard and the helper scripts in `scripts/`. |
 | PRD-I | The tracker (where handoffs, tickets and planning maps go) is configurable. The user may name their own GitHub repository, which must be private; a public one is refused and the local folder is used. Each machine's items are told apart by machine name. With no repository named, the tracker is a local folder on the machine. |
-| PRD-J | A machine has exactly one copy of the `coworker` tool, whichever tools are installed. |
+| PRD-J | A machine has exactly one copy of the program `ww`, whichever tools are installed. |
 | PRD-K | opencode and cursor stay supported, also on machines without Claude Code. |
 | PRD-L | walter-worker writes no `CLAUDE.md` file, neither `~/.claude/CLAUDE.md` nor a project's. It writes only marked blocks inside each project's `CLAUDE.local.md`. |
 | PRD-M | The owner's personal skills are not installed unless the user installs them separately. |
@@ -69,7 +69,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 - Syncing knowledge or memory between machines; it contradicts PRD-B.
 - Rewriting the memory feature itself. This feature only changes where its data may be sent (PRD-H).
 - Installing into a single project (`install.sh --project`); the plugins install for the user.
-- Gemini CLI configuration and the MCP server list that `coworker sync` writes; they keep working as user commands and are not part of install.
+- Gemini CLI configuration and the MCP server list that `ww sync` writes; they keep working as user commands and are not part of install.
 - The "pristine" copy of `settings.json` and `CLAUDE.md` that `install.sh` saved before its first run (`setup/install.sh:75-101`); plugins do not edit those files, so there is nothing to restore.
 
 ## Resources Needed
@@ -84,6 +84,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.7 | 2026-12-26 | Part on setup of the terminal added: PRD-AN to PRD-AU |
 | 0.8 | 2026-12-26 | PRD-AV to PRD-AZ added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.6 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

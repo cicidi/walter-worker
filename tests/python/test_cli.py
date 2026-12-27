@@ -76,7 +76,7 @@ class TestSkillReferences:
         # Skills are auto-detected and written to CLAUDE.local.md
         # If local.md doesn't exist yet (fresh install), that's OK
         if not local_md.exists():
-            pytest.skip("CLAUDE.local.md not generated yet — run coworker init")
+            pytest.skip("CLAUDE.local.md not generated yet — run ww init")
         content = local_md.read_text()
 
         skill_names = set()
@@ -308,7 +308,7 @@ class TestProjectEdit:
         assert (entry.deploy, entry.team) == ({}, "")
 
     def test_a_catalog_written_by_hand_still_loads(self, temp_coworker_dir):
-        """One odd value under the new keys made every `coworker project` command fail."""
+        """One odd value under the new keys made every `ww project` command fail."""
         from coworker import config
         from coworker.config import load_project_catalog
 
@@ -774,7 +774,7 @@ class TestSyncCommand:
 
     @pytest.mark.parametrize("enabled", [False, True])
     def test_sync_touches_opencode_only_when_enabled(self, temp_coworker_dir, monkeypatch, enabled):
-        """opencode.enabled is off by default; off, `coworker sync` leaves OpenCode alone."""
+        """opencode.enabled is off by default; off, `ww sync` leaves OpenCode alone."""
         import coworker.adapters.claude as claude
         import coworker.adapters.gemini as gemini
         import coworker.adapters.opencode as opencode
@@ -1626,7 +1626,7 @@ class TestSkillListEmpty:
 # ── Deprecated `initiative` alias (remove after 0.2.0) ─────────────────────
 
 class TestDeprecatedInitiativeAlias:
-    """`coworker initiative` stays working after the rename, and warns."""
+    """`ww initiative` stays working after the rename, and warns."""
 
     def test_alias_group_exists_and_is_hidden(self):
         assert "initiative" in main.commands
@@ -1643,7 +1643,7 @@ class TestDeprecatedInitiativeAlias:
         assert result.exit_code == 0
         assert "deprecated" in result.output
         assert "removed after 0.2.0" in result.output
-        assert "coworker feature" in result.output
+        assert "ww feature" in result.output
 
     def test_feature_is_not_marked_deprecated(self):
         result = runner.invoke(main, ["feature", "list"])
@@ -1660,7 +1660,7 @@ class TestMemorySubcommands:
     nothing imported, while the graph half was wired from
     src/coworker/memory/cli_memory.py. The orphan kept `train`, and both
     memory/metrics.py and three places in dashboard.js tell users to run
-    `coworker memory train` — which did not exist. Fixes were even applied to
+    `ww memory train` — which did not exist. Fixes were even applied to
     that file (e550dc1) with no effect.
     """
 
@@ -1938,7 +1938,7 @@ class TestSyncReportsFailureHonestly:
 
     The ✗ line scrolled past and the last thing on screen — and the only
     summary — said the opposite. Exit status stays 0 on purpose: install.sh
-    runs `coworker sync && ok "Config synced to all tools"` under set -e, and
+    runs `ww sync && ok "Config synced to all tools"` under set -e, and
     a non-zero exit there aborts the install before Step 16 writes the
     manifest. So the summary is what has to carry the truth.
     """
@@ -1975,7 +1975,7 @@ class TestSyncReportsFailureHonestly:
 class TestMemoryCaptureCommand:
     """capture.process_session_end — the session-end stage — had no caller.
 
-    The design reserved `coworker memory close` for it, but that name was
+    The design reserved `ww memory close` for it, but that name was
     already taken by the graph command, so the stage stayed unreachable. It
     reads the same stdin payload the hooks get.
     """
@@ -2553,7 +2553,7 @@ class TestRestoreCommand:
 
 
     def test_a_hand_made_folder_is_refused(self, tmp_path, monkeypatch):
-        """`coworker restore pristine` listed CLAUDE.md and would have written /CLAUDE.md."""
+        """`ww restore pristine` listed CLAUDE.md and would have written /CLAUDE.md."""
         from coworker import backup
 
         target, _ = self._backup(tmp_path, monkeypatch)
@@ -2637,7 +2637,7 @@ class TestStatusHonoursTheConfiguredDatabase:
     """The feature scan built the analytics path by hand.
 
     Path.home() / ".coworker" / "analytics" / "analytics.db", twice, while
-    analytics/db.py resolves COWORKER_ANALYTICS_DB. So `coworker status`
+    analytics/db.py resolves COWORKER_ANALYTICS_DB. So `ww status`
     counted sessions from the real database even when the variable pointed
     elsewhere — and reported zero when that database did not exist, rather
     than the configured one's count.

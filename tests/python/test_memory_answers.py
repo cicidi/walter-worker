@@ -1,4 +1,4 @@
-"""What `coworker memory search`, `query` and the memory MCP server answer with (memory-platform DSGN-C)."""
+"""What `ww memory search`, `query` and the memory MCP server answer with (memory-platform DSGN-C)."""
 from __future__ import annotations
 
 import json

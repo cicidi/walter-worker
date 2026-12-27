@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-This is a sub-feature of [ui](../../../prd/ui-prd.md). It was the feature `analytics-dashboard` until 2026-12-26 (ARD-DV). The web dashboard is a local web page, started with `coworker analytics dashboard`, that shows what the [analytics listener](../../../../analytics-listener/prd/analytics-listener-prd.md) recorded: sessions, the tools and files they used, skills, knowledge cards (entries that `coworker knowledge` derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.
+This is a sub-feature of [ui](../../../prd/ui-prd.md). It was the feature `analytics-dashboard` until 2026-12-26 (ARD-DV). The web dashboard is a local web page, started with `ww analytics dashboard`, that shows what the [analytics listener](../../../../analytics-listener/prd/analytics-listener-prd.md) recorded: sessions, the tools and files they used, skills, knowledge cards (entries that `ww knowledge` derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.
 
 This document states what the dashboard must do. The [design](../design/web-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -43,7 +43,7 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | `coworker analytics dashboard` starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database. |
+| **PRD-A** | `ww analytics dashboard` starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database. |
 | **PRD-B** | The page shows sessions, the tools, skills, and files they used, projects, rules, memory, the health of the data, insights, and the evolution of skills. The groups are those of PRD-CR. |
 | **PRD-C** | Every page reads data through a documented HTTP interface; each read endpoint answers without a server error even when the database is empty or new. |
 | **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, switching a rule, writing a session's summary, and accepting an offered method. Refreshing the memory snapshot is left to the command line (ARD-CR). The memory circuit breaker has no reset: it clears when its 24-hour window ends (ARD-DL). |

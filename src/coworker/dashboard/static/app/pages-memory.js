@@ -128,7 +128,7 @@ function injectSection(i) {
 function summariesSection(s, of) {
   return section("Session summaries", "What a session did and what is left, in one paragraph. It is written when a session ends; the button on a session's row writes it at once.",
     finding(s.count ? "good" : "plain", s.count ? `${fmt.n(s.count)} of ${fmt.n(of)} sessions have a summary, the newest from ${fmt.day(s.last)}.` : "No session has a summary yet."),
-    s.notes ? finding("plain", `${fmt.n(s.notes)} ${s.notes === 1 ? "session holds" : "sessions hold"} older notes from \`coworker knowledge summarize\`, the newest from ${fmt.day(s.notes_last)}. They are not shown on the session's row.`) : null);
+    s.notes ? finding("plain", `${fmt.n(s.notes)} ${s.notes === 1 ? "session holds" : "sessions hold"} older notes from \`ww knowledge summarize\`, the newest from ${fmt.day(s.notes_last)}. They are not shown on the session's row.`) : null);
 }
 
 function browser(store) {

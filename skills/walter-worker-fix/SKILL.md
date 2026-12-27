@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.2.1
+version: 0.2.2
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -58,13 +58,13 @@ stage files by path. The default branch is `master`; nothing is pushed to it
 directly (CLAUDE.md, Mandatory Guardrails).
 
 ```bash
-# The main checkout: the folder the coworker package is installed from. It can be
+# The main checkout: the folder the package is installed from. It can be
 # ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
 WW=$(python3 -c 'import coworker, pathlib; print(pathlib.Path(coworker.__file__).resolve().parents[2])')
 cd "$WW" && git fetch origin
 git worktree add -b fix/{short-desc} "${WW%-worktrees/*}-worktrees/{short-desc}" origin/master
-# A checkout with no feature refuses edits. `coworker feature list` shows the names.
-coworker feature activate {feature} -p "${WW%-worktrees/*}-worktrees/{short-desc}"
+# A checkout with no feature refuses edits. `ww feature list` shows the names.
+ww feature activate {feature} -p "${WW%-worktrees/*}-worktrees/{short-desc}"
 # ... edit, test ...
 git add {each changed path}
 git diff --cached --stat
@@ -84,10 +84,10 @@ the reply which pull request was opened or merged. Never switch the mode yoursel
 After the pull request is merged:
 
 - A change under `src/` only: `git -C "$WW" pull --ff-only origin master` (`$WW` as set in step 4).
-  The `coworker` command is an editable install of that checkout, so this is enough.
+  The program `ww` is an editable install of that checkout, so this is enough.
 - A change under `setup/`, `skills/`, `hooks/` or `src/coworker/templates/`: update the
   plugin (`claude plugin update walter-worker@walter-worker`, or nothing with automatic
-  updates on); the next fresh session rebuilds `coworker` and restarts the dashboard.
+  updates on); the next fresh session rebuilds `ww` and restarts the dashboard.
 
 Then run the real command that was broken and confirm it now works.
 

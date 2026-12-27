@@ -27,7 +27,7 @@ The automated tests ran on 2026-12-25 at `07fe388`, without the tests marked `re
 | **TST-AH** | PRD-Q | The prompt holds the messages and the tool calls, and is never longer than 12,000 characters | `test_build_summary_prompt_carries_the_transcript`, `test_build_summary_prompt_is_bounded` | pass 2026-12-25 |
 | **TST-AI** | PRD-Q | The prompt of a session with eight messages of 5,000 characters still holds the instruction | `test_a_long_session_is_sent_with_its_whole_instruction` | pass 2026-12-26 |
 | **TST-AJ** | PRD-Q, PRD-S | With no `claude` command and no cloud model allowed, both commands say that the model is not available, exit 1 and send nothing | by hand | pass 2026-12-25 |
-| **TST-AK** | PRD-R | No hook, setup script or service runs a `coworker knowledge` command | by hand: search `src/`, `hooks/`, `setup/`, `scripts/` and `.opencode/` | pass 2026-12-25 |
+| **TST-AK** | PRD-R | No hook, setup script or service runs a `ww knowledge` command | by hand: search `src/`, `hooks/`, `setup/`, `scripts/` and `.opencode/` | pass 2026-12-25 |
 | **TST-AL** | PRD-S | An unknown id and a `--since` value that is not understood exit non-zero and name the value; a batch in which every session fails exits 1 and lists them | CLI `test_summarize_unknown_session_fails_loudly`, `test_analyze_rejects_an_unrecognised_since`; `test_get_all_sessions_since_rejects_nonsense`; the batch by hand | pass 2026-12-25 |
 
 That secrets are taken out of these requests is tested for every caller of the model client by TST-Z.

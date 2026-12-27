@@ -1,4 +1,4 @@
-"""`coworker skill import`: copy skills from a folder on this machine into Claude Code.
+"""`ww skill import`: copy skills from a folder on this machine into Claude Code.
 
 The skills land in ~/.claude/skills/coworker/, which Claude Code loads by itself as the
 plugin `coworker`, so a skill `deploy` is called as /coworker:deploy and never hides a skill
@@ -18,7 +18,7 @@ from .config import load_project_catalog
 
 SOURCE = "skill-factory"  # the older harness, looked for when no folder is given
 RECORD = "imported.json"  # which skill came from where, and what it was when it was copied
-PLUGIN = {"name": "coworker", "version": "0.1.0", "description": "Skills imported with `coworker skill import`"}
+PLUGIN = {"name": "coworker", "version": "0.1.0", "description": "Skills imported with `ww skill import`"}
 DEPTH = 4  # folders below the given one in which a SKILL.md is looked for
 LEFT_OUT = {"node_modules", "__pycache__"}  # made again by whatever needs them
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*")

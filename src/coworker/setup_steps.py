@@ -1,4 +1,4 @@
-"""The steps of `coworker setup` and of `coworker setup --remove` (install-and-uninstall DSGN-S, DSGN-T).
+"""The steps of `ww setup` and of `ww setup --remove` (install-and-uninstall DSGN-S, DSGN-T).
 
 Making a step only looks: it says what is there and what it would do. Its `act`
 does it, and returns False when the machine is not as it should be afterwards.
@@ -229,7 +229,7 @@ def configuration_step(home: Path) -> Step:
         notes += tmux_service_notes(home)
     if found:
         notes.append(f"These lines of yours in {conf} do what walter-worker's file does. Setup asks whether to take "
-                     "them out; they are kept for `coworker setup --remove`:")
+                     "them out; they are kept for `ww setup --remove`:")
         for one in found:
             notes += [f"  {line}" for line in one.text.split("\n")]
             if one.replaced_by:
@@ -293,7 +293,7 @@ def status_bar_step(home: Path) -> Step:
 
     def act(ask: Ask) -> bool:
         if before and not ask("Replace your status line with walter-worker's?"):
-            click.echo("Your status line is kept. To replace it later: coworker statusline on --replace")
+            click.echo("Your status line is kept. To replace it later: ww statusline on --replace")
             return True
         try:
             kept = tmux_block.load_kept(home)

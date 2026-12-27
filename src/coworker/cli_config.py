@@ -1,4 +1,4 @@
-"""`coworker config` — every setting and where its value came from (coworker/settings.py)."""
+"""`ww config` — every setting and where its value came from (coworker/settings.py)."""
 
 from __future__ import annotations
 
@@ -50,12 +50,12 @@ def register_config(main_group: click.Group) -> None:
         """Write one setting into ~/.coworker/walter-worker.json. VALUE is JSON, or plain text.
 
         \b
-        coworker config set profile personal
-        coworker config set skills.auto_apply '["guardrail", "english-coach"]'
-        coworker config set llm.auth '{"env": "COMPANY_LLM_KEY"}'
+        ww config set profile personal
+        ww config set skills.auto_apply '["guardrail", "english-coach"]'
+        ww config set llm.auth '{"env": "COMPANY_LLM_KEY"}'
         """
         if key not in settings.BY_NAME:
-            raise click.ClickException(f"{key} is not a setting; coworker config show lists them")
+            raise click.ClickException(f"{key} is not a setting; ww config show lists them")
         try:
             given = json.loads(value)
         except ValueError:
@@ -71,6 +71,6 @@ def register_config(main_group: click.Group) -> None:
     def get(key: str):
         """Print one setting's value, for a script. A secret is not printed."""
         if key not in settings.BY_NAME:
-            raise click.ClickException(f"{key} is not a setting; coworker config show lists them")
+            raise click.ClickException(f"{key} is not a setting; ww config show lists them")
         value = settings.shown(settings.find(key))
         click.echo(value if isinstance(value, str) else json.dumps(value))

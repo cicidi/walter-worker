@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-A feature, in walter-worker, is a named piece of work that may span several repositories: for example "spec-driven-development" touching two projects. The `coworker feature` commands create and edit a feature's record, and activate it in a project. Activating writes a context block into that project's `CLAUDE.local.md`, the personal, uncommitted instruction file Claude Code reads at the start of every session, so the AI starts each session knowing the goal, the projects involved, the key decisions, and the reference documents. The system was called "initiative" until walter-worker PR #12 renamed it.
+A feature, in walter-worker, is a named piece of work that may span several repositories: for example "spec-driven-development" touching two projects. The `ww feature` commands create and edit a feature's record, and activate it in a project. Activating writes a context block into that project's `CLAUDE.local.md`, the personal, uncommitted instruction file Claude Code reads at the start of every session, so the AI starts each session knowing the goal, the projects involved, the key decisions, and the reference documents. The system was called "initiative" until walter-worker PR #12 renamed it.
 
 This document states what the feature system must do. The [design](../design/feature-system-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -19,7 +19,7 @@ This document states what the feature system must do. The [design](../design/fea
 
 | Goal | Success metric |
 |---|---|
-| A session starts with the right context | After `coworker feature activate <name>`, the project's `CLAUDE.local.md` contains that feature's block and no other feature's block |
+| A session starts with the right context | After `ww feature activate <name>`, the project's `CLAUDE.local.md` contains that feature's block and no other feature's block |
 | The user's own notes survive | Activating or deactivating changes only the text between the feature markers |
 | Old installs keep working | A machine that stored initiatives under the old name can list, show, activate, and remove them |
 | Hooks the user can steer | The edit gate can be off for a machine, a project or a folder |
@@ -47,8 +47,8 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-E** | `activate` makes a feature the only active feature of one project, by writing its context block into that project's `CLAUDE.local.md`. `deactivate` removes the block. Text outside the block is never changed. |
 | **PRD-F** | `edit` adds projects, links, decisions, and reference documents, changes the description, or archives the feature. Every option given in one command takes effect, or none does. |
 | **PRD-G** | `list` and `show` display features without changing anything. |
-| **PRD-H** | `remove` asks for confirmation, deletes the record, removes the feature's block from every project in the project catalog (the list kept by `coworker project`) and from every worktree of them that has it, and keeps the documentation folders. It names the feature's worktrees and branch that are left, with the commands to remove them, and deletes neither. |
-| **PRD-I** | Records, markers, and commands from the old "initiative" name keep working until they are removed after 0.2.0; `coworker upgrade` migrates old markers in the known instruction files. |
+| **PRD-H** | `remove` asks for confirmation, deletes the record, removes the feature's block from every project in the project catalog (the list kept by `ww project`) and from every worktree of them that has it, and keeps the documentation folders. It names the feature's worktrees and branch that are left, with the commands to remove them, and deletes neither. |
+| **PRD-I** | Records, markers, and commands from the old "initiative" name keep working until they are removed after 0.2.0; `ww upgrade` migrates old markers in the known instruction files. |
 | **PRD-J** | A command that changes `CLAUDE.local.md` in a project other than the current one takes a backup first. |
 | **PRD-K** | Claude cannot change files or commit in a checkout that has no feature. The refusal says how to give it one. |
 | **PRD-L** | A new session is given its feature's latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes. |
@@ -81,7 +81,7 @@ PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part
 
 ## Out of Scope
 
-The project catalog (`coworker project`) and `coworker status` belong to the [core CLI](../../core-cli/prd/core-cli-prd.md); this feature only supplies the active feature's name and record to them. The daily state file written by `coworker state-update` is not feature-aware and is also covered there. Writing a feature's specification documents is the job of the spec skills, not of this command group.
+The project catalog (`ww project`) and `ww status` belong to the [core CLI](../../core-cli/prd/core-cli-prd.md); this feature only supplies the active feature's name and record to them. The daily state file written by `ww state-update` is not feature-aware and is also covered there. Writing a feature's specification documents is the job of the spec skills, not of this command group.
 
 ## Resources Needed
 

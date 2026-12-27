@@ -1,8 +1,9 @@
 """Which tool calls ask the memory a question, and whether an answer came back.
 
 An agent asks through the memory tools, or on the command line. A command that
-only mentions `coworker memory search`, in a script it writes or in a help
-text, is not a lookup: 27 of 177 were none on 2026-12-14.
+only mentions `ww memory search`, in a script it writes or in a help
+text, is not a lookup: 27 of 177 were none on 2026-12-14. Stored calls have the
+program's older name too, `coworker`.
 """
 
 from __future__ import annotations
@@ -13,9 +14,9 @@ import sqlite3
 
 _HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1.*?^\s*\2\s*$", re.S | re.M)
 _START = r"(?:^|[;&|({\n]|\b(?:then|do)\s)\s*(?:time\s+)?(?:timeout\s+\S+\s+)?(?:\w+=\S+\s+)*"  # where a command begins
-_ASKED = re.compile(_START + r"coworker memory (?:search|query)\s+(?!-h\b|--help)(?:-\S+\s+\S+\s+)*"
+_ASKED = re.compile(_START + r"(?:ww|coworker) memory (?:search|query)\s+(?!-h\b|--help)(?:-\S+\s+\S+\s+)*"
                              r"(\"[^\"]+\"|'[^']+'|[^\s;|&-]\S*)")
-_PROJECT = re.compile(r"coworker memory search\b[^;|&\n]*?\s--project[ =]+(\"[^\"]+\"|'[^']+'|[^\s;|&)]+)")
+_PROJECT = re.compile(r"\b(?:ww|coworker) memory search\b[^;|&\n]*?\s--project[ =]+(\"[^\"]+\"|'[^']+'|[^\s;|&)]+)")
 _OPENED = re.compile(r"(?:^|[;&({\n])\s*(?:grep|rg|find|cat|sed -n|head|tail|git (?:grep|show))\s")  # not after a pipe
 _FOUND = re.compile(r"Shown: (?:[1-9]\d* \+|\d+ \+ [1-9])|\(\w+, (?:active|stale)\)"
                     r"|Knowledge Graph \(|Session Memory \(|\"(?:node_id|memory)\":")
@@ -23,7 +24,7 @@ _NOTHING = re.compile(r"No matching memories|No notes are kept under|Shown: 0 \+
 
 #: A quick test first: the second one runs Python on every row that passes it. Needs `register(conn)`.
 LOOKUP_SQL = """(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR
-    (tc.tool = 'Bash' AND tc.args LIKE '%coworker memory %' AND is_lookup(tc.tool, tc.args)))"""
+    (tc.tool = 'Bash' AND (tc.args LIKE '%ww memory %' OR tc.args LIKE '%coworker memory %') AND is_lookup(tc.tool, tc.args)))"""
 
 
 def _command(args: str | dict | None) -> dict:

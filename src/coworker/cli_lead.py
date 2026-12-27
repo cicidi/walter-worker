@@ -1,4 +1,4 @@
-"""`coworker lead` — the brief of a feature's lead and the commands that open sessions (walter-worker-swarm design)."""
+"""`ww lead` — the brief of a feature's lead and the commands that open sessions (walter-worker-swarm design)."""
 
 from __future__ import annotations
 

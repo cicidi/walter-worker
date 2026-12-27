@@ -215,7 +215,7 @@ def test_the_hooks_call_coworker_and_only_when_it_is_there(server):
     )
     server.tmux("run-shell", f"{save} && {restore}")  # no program: no error
 
-    program = server.home / ".coworker" / "bin" / "coworker"
+    program = server.home / ".coworker" / "bin" / "ww"
     program.parent.mkdir()
     program.write_text('#!/bin/sh\necho "$@" >> ~/called\necho text\n')
     program.chmod(0o755)

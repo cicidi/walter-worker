@@ -1,4 +1,4 @@
-"""`coworker setup`: tmux, its plugins and configuration, and the Claude status bar (install-and-uninstall DSGN-S)."""
+"""`ww setup`: tmux, its plugins and configuration, and the Claude status bar (install-and-uninstall DSGN-S)."""
 from __future__ import annotations
 
 import sys

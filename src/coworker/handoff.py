@@ -239,7 +239,7 @@ def _to_diary(path: Path, feature: str, found: list[dict], new: bool = False) ->
     Returns git's exclude file when a line was added to it, else "".
     """
     excluded = _keep_out_of_git(path)  # each time: a diary can be there already and not be ignored
-    with appending(path, "Handoff diary: added to by `coworker handoff`, never by hand") as f:
+    with appending(path, "Handoff diary: added to by `ww handoff`, never by hand") as f:
         have = {_key(h) for h in _diary(path, feature)}
         for h in found:
             while new and _key(h) in have:
@@ -619,7 +619,7 @@ def show(feature: str, root: str, session: str = "", budget: float = 5, task: st
     text = _last(feature, root, session, budget, task)
     if late:
         text = (f"Session {', '.join(late)} worked on {feature} and ended without a handoff. One is being written now "
-                f"and is not below. Before you continue that work, wait a minute and run: coworker handoff show {feature}"
+                f"and is not below. Before you continue that work, wait a minute and run: ww handoff show {feature}"
                 f" -p {root}\n{text}")
     return text
 
@@ -657,7 +657,7 @@ def _last(feature: str, root: str, session: str, budget: float, task: str) -> st
         ended = closed_since(full[0], timeout=max(0.5, end - time.monotonic()))
         if ended:
             lines.append("It is OUT OF DATE: merged or closed since it was written: " + ", ".join(ended) +
-                         ". Check the real state and write a new one with `coworker handoff write` before other work.")
+                         ". Check the real state and write a new one with `ww handoff write` before other work.")
     own = [h for h in found if task and task_of(h) == task.upper()][-1:]
     full, tasks = full + own, [h for h in tasks if h not in own]
     for h in full:
