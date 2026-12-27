@@ -67,7 +67,7 @@ The sample page is the address `/dashboard/#/look` on the web, to which `/dashbo
 
 ### DSGN-E — The left column
 
-Each page is a key: a light edge at the left and a dark one at the right, so it stands out. The key of the open page is pressed in: a darker ground, dark edges above and at the left, light ones below and at the right, its name in crayon. In the terminal it is three rows high and the others one, and all stand in one line at the left. When the rows do not suffice, the column scrolls and the key of the open page stays in sight. When the column has the keyboard, the ground of the key under the cursor is clay; that holds from the first press of `←`. This implements PRD-G.
+Each page is a key: a light edge at the left and a dark one at the right, so it stands out. The key of the open page is pressed in: a darker ground, dark edges above and at the left, light ones below and at the right, its name in crayon. In the terminal it is three rows high and the others one, and all stand in one line at the left. When the rows do not suffice, the column scrolls. The key of the open page stays in sight, except while the column has the keyboard: then it follows the cursor. When the keyboard leaves the column, the cursor goes back to the open page. When the column has the keyboard, the ground of the key under the cursor is clay; that holds from the first press of `←`. This implements PRD-G.
 
 ### DSGN-F — Movement in the terminal
 
