@@ -29,6 +29,15 @@ def run(*command):
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def team_of(given):
+    """The team a teammate was started in, as Claude Code's own answer to the call names it.
+
+    A lead that used /clear has a new session id and still its first team, so the id says it only when the answer does not.
+    """
+    answer = given.get("tool_response")
+    return isinstance(answer, dict) and answer.get("team_name") or "session-" + given["session_id"][:8]
+
+
 def mates(lead, team):
     """The panes beside the lead's in its window in which a teammate of `team` runs."""
     listed = run("tmux", "list-panes", "-t", lead, "-F", "#{pane_id} #{pane_pid}") or ""
@@ -128,6 +137,6 @@ if __name__ == "__main__":
                 even(window)
             elif pane:
                 folder = os.environ.get("CLAUDE_PROJECT_DIR") or given["cwd"]
-                move(mates(pane, "session-" + given["session_id"][:8]), pane, sys.argv[1], folder)
+                move(mates(pane, team_of(given)), pane, sys.argv[1], folder)
     except Exception:  # a lead whose teammates stay beside it works as before
         pass

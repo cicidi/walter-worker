@@ -33,7 +33,7 @@ The Result column has the form that DSGN-CL of the design gives. A result is wri
 | **TST-CM** | PRD-CM | Tasks and tests are counted by their marks, and unmarked ones are told apart from undone ones | `tests/python/test_spec_progress.py` `test_tasks_and_tests_are_counted_by_their_marks` | pass 2026-12-13 |
 | **TST-CN** | PRD-CN | Each stage follows from the counts | `tests/python/test_spec_progress.py` `test_the_stage_follows_from_the_counts` | pass 2026-12-13 |
 | **TST-CO** | PRD-CO | An uncommitted change of a document changes the counts at the next request, and the pages are then out of date | `tests/python/test_spec_progress.py` `test_a_change_shows_at_the_next_request` | pass 2026-12-13 |
-| **TST-CP** | PRD-CP | In a trial run the implement skill marks a finished task done | By hand, after IMPL-CJ | not run |
+| **TST-CP** | PRD-CP | In a trial run the implement skill marks a finished task done | By hand; run as TST-X of the feature skill-factory in the-super-lab, in a repository made for it | pass 2026-12-26 |
 | **TST-CX** | PRD-CB | A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; when no session runs, the page says so | `tests/browser/test_pages.py` `test_the_live_page_follows_the_sessions_without_a_reload`, `test_the_live_page_keeps_the_last_states_when_the_server_fails`, `test_no_running_session_is_said` | pass 2026-12-13 |
 | **TST-CY** | PRD-CE | The four columns hold the sessions of their state, the view survives a reload, and a closed session leaves the columns and stays in the view by project | `tests/browser/test_pages.py` `test_the_view_by_state_holds_the_same_sessions_and_is_kept` | pass 2026-12-13 |
 | **TST-CZ** | PRD-CF, PRD-CG, PRD-CI, PRD-CJ, PRD-CK, PRD-CL, PRD-CM, PRD-CN | A row shows the session's figures, both sides' last words, its feature with the link to its pages, and the counts of its spec | `tests/browser/test_pages.py` `test_a_running_session_shows_its_figures_and_its_feature` | pass 2026-12-13 |
@@ -141,3 +141,4 @@ Every case must pass. TST-CE and TST-CP are done by hand: TST-CE with real sessi
 | 0.33 | 2026-12-26 | TST-DU: the browser test covers the board only and has a new name |
 | 0.33.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.33.2 | 2026-12-27 | TST-DS and TST-DT stand in the traceability of PRD-CD and PRD-CE and no longer at the end of TST-CD and TST-CE |
+| 0.34.0 | 2026-12-27 | TST-CP was run |

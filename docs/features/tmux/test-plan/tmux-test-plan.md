@@ -16,7 +16,7 @@ Cases for the [PRD](../prd/tmux-prd.md) as designed in the [design](../design/tm
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
 | **TST-A** | PRD-A | A server that reads the shipped file has the owner's settings of 2026-12-26 in force, and prints no error; reading it three times adds no entry twice; without a `tmux-256color` in the terminal database `screen-256color` is used | `tests/python/test_tmux_conf.py` | pass 2026-12-26 |
-| **TST-B** | PRD-C | The left of the bar holds the name of the session. The right holds the folder, with `~` for the home folder and the whole path elsewhere, including for a folder whose name begins like the home folder's | the same file | pass 2026-12-26 |
+| **TST-B** | PRD-C | The left of the bar holds the name of the session. The right holds the folder, with `~` for the home folder and the whole path elsewhere, including for a folder whose name begins like the home folder's. After it stand ❓ and the count of the project's waiting sessions, and nothing without `ww`; the prefix key and `a` open them, and `ww setup --remove` takes the key back | the same file; the key's removal: `test_tmux_block.py::test_remove_unbinds_the_key_of_the_waiting_sessions` | pass 2026-12-27 |
 | **TST-C** | PRD-G | A setting below the block wins over the shipped one | the same file | pass 2026-12-26 |
 | **TST-D** | PRD-D, PRD-H | The bar calls the save even when another tmux server runs, and only once. A server of another name, with a client attached, writes no save. Without the plugins and without `claude-tmux` the server starts without a message | the same file | pass 2026-12-26 |
 | **TST-E** | PRD-E | A fresh server restores the last save once; a second reading of the file, an old server and a server of another name restore nothing; a save made meanwhile does not take the place of the one restored; `walter-worker` comes back when `walter-worker-ui` is already open; `@resurrect-dir` below the block is followed | `tests/python/test_tmux_restore.py` | pass 2026-12-26 |
@@ -59,3 +59,4 @@ TST-A to TST-J pass before the work is called done. The result of TST-K is noted
 | 0.3 | 2026-12-26 | TST-I: by hand on a Mac, because no CI job runs on one (walter-worker ARD-N) |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.2 | 2026-12-27 | Test Execution Order: TST-I runs by hand on a Mac, not in CI, as its row says |
+| 0.4.0 | 2026-12-27 | TST-B: the count and the key |
