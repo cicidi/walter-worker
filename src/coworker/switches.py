@@ -70,13 +70,13 @@ def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list) ->
     locked = f"The {source} decides this, so a switch here would change nothing." if value.layer == "environment" else ""
     given = _variable(users, key.env)
     if given:
-        now, source = settings._checked(key, given[1]), str(given[0])
+        now, source = settings._checked(key, given[1], env=True), str(given[0])
         locked = f"{key.env} in {given[0]} decides this, so a switch here would change nothing."
     overrides = []
     for files, own in elsewhere:
         here = _variable(files, key.env)
         if here:
-            overrides.append({"where": str(here[0]), "says": _word(settings._checked(key, here[1]))})
+            overrides.append({"where": str(here[0]), "says": _word(settings._checked(key, here[1], env=True))})
         elif key.name in own and not locked:
             overrides.append({"where": own[key.name].source, "says": _word(own[key.name].value)})
     return {"name": key.name, "kind": "setting", "on": now, "default": key.default, "what": key.help,

@@ -28,7 +28,6 @@ import os
 import shlex
 import subprocess
 import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -38,6 +37,7 @@ FILE_NAME = "walter-worker.json"
 FILE_ENV = "COWORKER_CONFIG"
 PLUGIN_OPTION = "coworker.yaml options.{} (plugin option)"
 FALSE_WORDS = ("0", "false", "off", "no")
+TRUE_WORDS = ("1", "true", "on", "yes")
 
 
 def user_file() -> Path:
@@ -197,10 +197,12 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
         raise Refused('a secret is written as a reference, {"env": "NAME"} or {"command": "..."}, never as text')
     kind = type(key.default)
     if kind is bool:
-        if isinstance(raw, str):
-            return raw.strip().lower() not in FALSE_WORDS
         if isinstance(raw, bool):
             return raw
+        word = str(raw).strip().lower()
+        if env or word in FALSE_WORDS + TRUE_WORDS:  # any other word in a variable means on
+            return word not in FALSE_WORDS
+        raise Refused(f"{raw!r} is neither true nor false")
     elif kind is int:
         if isinstance(raw, (int, str)) and not isinstance(raw, bool):
             try:
@@ -255,7 +257,10 @@ def _read(path: Path, problems: list[str]) -> dict[str, Any]:
 
 def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
     """The nearest .coworker/walter-worker.json at or above `cwd`, below the home folder; the user's own is not one."""
-    folder = Path(cwd or os.getcwd()).resolve()
+    try:
+        folder = Path(cwd or os.getcwd()).resolve()
+    except FileNotFoundError:  # the folder this runs in was deleted
+        return None
     home, own = Path.home().resolve(), user_file().resolve()
     for at in (folder, *folder.parents):
         if at == home or at == at.parent:
@@ -360,6 +365,15 @@ def secret(name: str) -> str:
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
+def _drop(data: dict, name: str) -> None:
+    """Take the setting out of `data`, however its dotted name is spread over the sections."""
+    for part in [p for p in data if name == p or name.startswith(p + ".")]:
+        if part == name:
+            del data[part]
+        elif isinstance(data[part], dict):
+            _drop(data[part], name[len(part) + 1:])
+
+
 def set_user(name: str, raw: Any) -> Any:
     """Write one setting into the user's file and keep the rest of it. Returns the value as it was kept.
 
@@ -376,6 +390,7 @@ def set_user(name: str, raw: Any) -> Any:
         raise Refused(f"{file} is not changed: {exc}") from exc
     if not isinstance(data, dict):
         raise Refused(f"{file} is not changed: it does not hold a JSON object")
+    _drop(data, name)
     at = data
     *sections, last = name.split(".")
     for section in sections:
@@ -383,16 +398,10 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    file.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=file.parent, prefix=file.name + ".", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-            f.write("\n")
-        os.replace(tmp, file)
-    except BaseException:
-        os.unlink(tmp)
-        raise
+    from .options import _write_atomic
+
+    # The file may be a link into the user's own dotfiles: write what it points at.
+    _write_atomic(file.resolve(), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     return value
 
 

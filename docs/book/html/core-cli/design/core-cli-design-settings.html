@@ -113,8 +113,9 @@
 </tr>
 </tbody></table></div>
 <p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
-<p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used and why; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is.</p>
-<p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
+<p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used and why; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is. A file that is a link stays one.</p>
+<p><strong>Forms.</strong> A setting stands in its section, or under its dotted name, <code>{&quot;hooks.notify&quot;: false}</code>; <code>config set</code> replaces either. A list may be text with commas between the names. A setting that is on or off takes true, on, yes, 1, false, off, no and 0; another word is refused, except in an environment variable, where it means on.</p>
+<p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through. They take every form the package takes (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
 <p><strong>Who reads the settings.</strong> What a setting changes is written with the feature that reads it:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Setting</th>
@@ -172,6 +173,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>tracker.url</code> and <code>tracker.auth</code> are gone (<a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: the forms a value may have; what <code>config set</code> refuses and keeps</td>
 </tr>
 </tbody></table></div>
       </div>
