@@ -135,7 +135,9 @@ A module gives the folder and the variables, the new name first and the old one 
 
 Depends on: nothing. Blocks: IMPL-L, IMPL-M, IMPL-N, IMPL-O.
 
-Files: `src/coworker/places.py` (new), `src/coworker/analytics/hooks/places.sh` (new), `tests/python/test_places.py` (new)
+Files: `src/coworker/places.py` (new), `src/coworker/analytics/hooks/places.sh` (new), `tests/python/test_places.py` (new), `tests/conftest.py`
+
+While IMPL-L to IMPL-O run, only the lead edits the guard's list in `tests/python/test_places.py`, as each task is accepted.
 
 Verify: TST-AA passes.
 
@@ -145,7 +147,7 @@ Status: todo
 
 Depends on: IMPL-K. Blocks: IMPL-P.
 
-Files: `src/coworker/analytics/hooks/`, `hooks/`, `tests/hooks/`, the tests of the hooks in `tests/python/`
+Files: `src/coworker/analytics/hooks/`, `hooks/`, `.opencode/coworker-analytics/session-end.ts`, `tests/hooks/`, the tests of the hooks in `tests/python/`
 
 Verify: TST-AB passes, and the hook tests pass with either folder.
 
@@ -201,7 +203,7 @@ README, skills and specifications name the new folder, variables and package. Th
 
 Depends on: IMPL-P. Blocks: IMPL-R.
 
-Files: `README.md`, `CLAUDE.md`, `skills/`, `.claude-plugin/`, `docs/features/`, `tests/python/test_places.py`
+Files: `README.md`, `CLAUDE.md`, `web/README.md`, `CHANGELOG.md`, `coworker-blueprint.md`, `.gitignore`, `skills/`, `.claude-plugin/`, `docs/features/`, `tests/python/test_places.py`. What is history keeps the old name.
 
 Verify: TST-AA passes with the short list, and the specification check reports no new finding.
 
@@ -230,3 +232,4 @@ Status: todo
 | 0.5 | 2026-12-26 | IMPL-I done |
 | 0.6 | 2026-12-26 | IMPL-J added and done |
 | 0.7 | 2026-12-26 | IMPL-K to IMPL-R added: steps 3 and 4 of the new name |
+| 0.8 | 2026-12-26 | Files that no task named: IMPL-K, IMPL-L and IMPL-Q; who edits the guard's list |
