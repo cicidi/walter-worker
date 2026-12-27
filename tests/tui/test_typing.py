@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import gc
 import json
+import threading
 
 import pytest
 from textual.widgets import Input
@@ -192,7 +193,7 @@ def test_left_leaves_a_search_and_an_opened_row(board):
     drive(steps, start="sessions")
 
 
-# ── What an empty line says ──────────────────────────────────────────────────
+# ── What an empty line says, and an answer that was refused (#178) ───────────
 
 @pytest.mark.parametrize("ask, says", [
     ({}, "Type an answer  (→ or Tab takes the dim rest)"),
@@ -207,6 +208,48 @@ def test_an_empty_line_says_how_a_hint_is_taken(board, monkeypatch, ask, says):
         await until(pilot, lambda: bool(app.screen.query(".ask Input")))
         assert app.screen.query_one(".ask Input", Input).placeholder == says
     drive_live(steps)
+
+
+def test_after_a_refused_answer_the_keys_go_on_into_the_line(board, monkeypatch):
+    _, sent = _asking(board, monkeypatch, lambda *a: (409, "refused"))
+
+    async def steps(app, pilot):
+        await type_in(app, pilot, "yes")
+        await pilot.press("enter")
+        await until(pilot, lambda: len(sent) == 1 and not app.screen.query_one(".ask Input").disabled)
+        await pilot.press("q", "d")  # on the card they quit the program and open the documents
+        await pilot.pause(0.2)
+        assert app.screen.query_one(".ask Input", Input).value == "yesqd" and app.is_running and app._exit is False
+    drive_live(steps)
+
+
+@pytest.mark.parametrize("then", ["the user is on another card", "another question came"])
+def test_a_refused_answer_takes_the_keys_from_nobody(board, monkeypatch, then):
+    let_go = threading.Event()
+    asks, sent = _asking(board, monkeypatch, lambda *a: (let_go.wait(8), (409, "refused"))[1])
+    board.live.put("two", "idle")
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: len(app.screen.query(boards.Card)) == 2)
+        await type_in(app, pilot, "yes")
+        await pilot.press("enter")
+        await until(pilot, lambda: len(sent) == 1)
+        card, other = sorted(app.screen.query(boards.Card), key=lambda c: c.s["id"])
+        if then == "another question came":
+            asks["one"] = {**ASK, "mark": "m-2"}
+            await until(pilot, lambda: [line.mark for line in card.query(Line)] == ["m-2"])
+        else:
+            other.focus()
+        await pilot.pause(0.1)
+        held = app.focused
+        let_go.set()
+        await until(pilot, lambda: not card.query_one(Line).disabled)
+        await pilot.pause(0.2)
+        assert app.focused is held and held is (card if then == "another question came" else other)
+    try:
+        drive_live(steps)
+    finally:
+        let_go.set()
 
 
 # ── A line that is gone ──────────────────────────────────────────────────────

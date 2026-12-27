@@ -471,6 +471,10 @@ class Card(Vertical, can_focus=True):
             if status == 200 and isinstance(control, Input) and control.value == text:
                 control.value = ""
         self.tell("sent" if status == 200 else stopped)
+        draft = self.kept.get("draft") or {}
+        for line in self.query(Line):
+            if status != 200 and text is not None and self.has_focus and line.mark == draft.get("mark") and not line.disabled:
+                self.screen.set_focus(line, scroll_visible=False)  # send() took the keys to the card, where a letter is a command
 
     def action_fold(self) -> None:
         self.kept["open"] = not self.kept.get("open")
