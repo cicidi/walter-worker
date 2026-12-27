@@ -9,6 +9,7 @@ from pathlib import Path
 
 from rich.text import Text
 from textual import events, on, work
+from textual.actions import SkipAction
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Grid as CardGrid
@@ -185,19 +186,17 @@ def spec_lines(s: dict, width: int) -> list[Text]:
 class Face(b.Drawn):
     """The text of a card, drawn to the width it has."""
 
-    def __init__(self, s: dict, sessions: list[dict], open_: bool, by_state: bool = False):
-        self.s, self.sessions, self.open, self.by_state = s, sessions, open_, by_state
+    def __init__(self, s: dict, sessions: list[dict], open_: bool):
+        self.s, self.sessions, self.open = s, sessions, open_
 
     def lines(self, width):
         s = self.s
-        out = []
-        figure = Text(" " * (motion.WIDE + 1) if s["state"] in motion.FIGURES else "")  # the first line begins after it
-
-        def begin() -> Text:
-            return Text() if out else figure
+        # The same order on every card (ui PRD-I): the tab, which stands in the border, the project, the
+        # session, what was said last, and then what its status line shows. The first line begins after the figure.
+        out = b.flowed([Text.assemble(" " * (motion.WIDE + 1) if s["state"] in motion.FIGURES else "", b.project_name(s["place"] or "no project"))], width)
 
         def said(who, text, color, most):
-            text = Text.assemble(begin(), (who + ": ", f"bold {color}"), (" ".join(text.split()), color))
+            text = Text.assemble((who + ": ", f"bold {color}"), (" ".join(text.split()), color))
             rows = text.wrap(b.CONSOLE, width)
             if len(rows) > most:
                 rows = rows[:most]
@@ -205,37 +204,30 @@ class Face(b.Drawn):
                 rows[-1].append("…")
             out.extend(rows)
 
-        marks = []
-        if self.by_state:  # by project, the project stands above the cards and the name in the border
-            marks.append(b.project_name(s["project"] or "no project"))
-            out += Text.assemble(begin(), (called(s), f"bold {b.INK}")).wrap(b.CONSOLE, width)
+        marks = [Text(called(s), style=f"bold {b.INK}")]
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             marks.append(b.chip(f"lead · {fmt.many(mates, 'teammate')}", "lilac"))
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
-        if marks:
-            out += b.flowed([Text.assemble(begin(), marks[0]), *marks[1:]], width)
-        if s["task"]:
-            said("task", s["task"], b.INK2, 1)
+        out += b.flowed(marks, width)
         you = (("you", s["prompt"], b.TONE["you"], 6 if self.open else 2),) if s["prompt"] else ()
         claude = (("claude", plain(s["reply"]), b.TONE["claude"], 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for line in (*claude, *you) if s["state"] == "working" else (*you, *claude):  # who spoke last stands last
             said(*line)
+        if s["task"]:
+            said("task", s["task"], b.INK2, 1)
         if s["background"]:
-            out.append(Text.assemble(begin(), ("a program still runs in the background", b.INK3)))
+            out.append(Text("a program still runs in the background", style=b.INK3))
         elif s["state"] in ("working", "waiting") and not s["question"]:
             doing = (Text.assemble((s["tool"], "bold"), " ", s["detail"] or "", style=b.INK2) if s["tool"]
                      else Text(s["waiting_for"] or "your answer" if s["state"] == "waiting" else "thinking" if s["last"] else "", style=b.INK3))
-            doing = Text.assemble(begin(), doing)
             doing.truncate(width, overflow="ellipsis")
             out.append(doing)
         if self.open:
             out += [Text(), *spec_lines(s, width), Text()]
         lines = status_items(s)
-        if not out:
-            out.append(figure)
         for line in lines if self.open else lines[:1]:
             out += b.flowed(line, width)
         return [b.safe(line) for line in out]
@@ -281,7 +273,8 @@ async def deliver(app, sid: str, project: str, kept: dict, mark: str, key: str |
 
 
 class Card(Vertical, can_focus=True):
-    BINDINGS = [Binding("down,j", "near(1)", "Next", show=False), Binding("up,k", "near(-1)", "Previous", show=False), Binding("enter,space", "fold", "Open or fold"), Binding("d", "documents", "Documents"), Binding("o", "timeline", "Prompts and timeline")]
+    BINDINGS = [Binding("down,j", "beside(0, 1)", show=False), Binding("up,k", "beside(0, -1)", show=False),
+                Binding("right", "beside(1, 0)", show=False), Binding("left", "beside(-1, 0)", show=False), Binding("enter,space", "fold", "Open or fold"), Binding("d", "documents", "Documents"), Binding("o", "timeline", "Prompts and timeline")]
 
     def __init__(self, s: dict, sessions: list[dict], now: float, kept: dict):
         super().__init__(classes="card")
@@ -303,16 +296,16 @@ class Card(Vertical, can_focus=True):
             return
         self.step(self.beat)
         if (below := (s["state"], s["tmux"])) != self.below:
-            self.below, hue = below, look.STATE.get(s["state"], "ink-3")
+            self.below = below
             name, _, where = place(s["tmux"] or "").partition(" · ")
             self.border_subtitle = Content.assemble((f" {name} ", f"bold {b.TONE['tag-ink']} on {look.tag(name)}"), (f" · {where} " if where else "", b.TONE["bark"])) if name else ""
-            self.styles.border = ("round", b.LINE if hue == "ink-3" else b.TONE[hue])
+            self.edge()
         self.set_class(s["state"] == "ended", "closed")
         self.set_class(bool(s["team"]) and not s["lead"], "teammate")
         sign = (repr({k: v for k, v in s.items() if k not in ("since", "ask", "active_min")}), self.kept.get("open"), sum(m["state"] != "ended" for m in sessions if m["lead_session"] == s["id"]))
         if sign != self.drawn:
             self.drawn = sign
-            self.query_one(".face", Static).update(Face(s, sessions, bool(self.kept.get("open")), self.app.live_by_state))
+            self.query_one(".face", Static).update(Face(s, sessions, bool(self.kept.get("open"))))
         ask = s["ask"]
         mark = ask["mark"] if ask else ""
         if mark != self.asked:
@@ -321,25 +314,49 @@ class Card(Vertical, can_focus=True):
         elif ask:
             self.hint()  # a suggestion can come later than its question, under the hands of someone typing
 
+    def edge(self) -> None:
+        """The border has the color of the state. The chosen card has a thick one, in the color of the key under the cursor."""
+        hue, chosen = look.STATE.get(self.s["state"], "ink-3"), self.has_focus_within
+        if chosen:
+            self.kept["chosen"] = time.monotonic()
+        self.styles.border = ("heavy", look.PALETTE["key-cursor"]) if chosen else ("round", b.LINE if hue == "ink-3" else b.TONE[hue])
+
+    @on(events.DescendantFocus)
+    @on(events.DescendantBlur)
+    def _chosen(self) -> None:
+        self.edge()
+
+    def on_focus(self) -> None:
+        self.edge()
+
+    def on_blur(self) -> None:
+        self.edge()
+
+    def on_resize(self) -> None:
+        self.step(self.beat)  # how much of the tab's name fits
+
     def step(self, beat: int) -> None:
         """The line above the card, with the clock and the sign, and the figure, as they are at this beat."""
         self.beat, s = beat, self.s
         hue, dark = look.STATE.get(s["state"], "ink-3"), motion.dark(s["state"], beat)
         age = f" {fmt.age(self.now - s['since'])} " if s["since"] else ""
-        name = "" if self.app.live_by_state else f" {called(s)} "  # by state the columns are narrow: the name stands below
-        above = (name, s["state"], s["ready_for"], age, dark)
+        above = (s["tab"], s["state"], s["ready_for"], age, dark, self.size.width)
         if above != self.above:
             self.above = above
             state = f" {LABEL.get(s['state'], s['state'])}{READY_FOR.get(s['ready_for'], '')} "
-            title = Content.assemble((name, f"bold {b.INK}"), (state, f"bold {b.TONE[hue]} on {look.tint(hue, 16)}"), (age, b.TONE[hue]))
-            motion.write_title(self, title.stylize(dark, len(name) + 1, len(name) + 2) if dark else title)
+            tab = Text(fmt.harmless(f" {s['tab']} ") if s["tab"] else "")
+            # The state is never cut: a tab's name that is too long for the border gives way.
+            if self.size:  # not laid out yet: it has no width
+                tab.truncate(max(8, self.size.width - 2 - len(state) - len(age)), overflow="ellipsis")
+            title = Content.assemble((tab.plain, f"bold {b.INK}"), (state, f"bold {b.TONE[hue]} on {look.tint(hue, 16)}"), (age, b.TONE[hue]))
+            motion.write_title(self, title.stylize(dark, len(tab) + 1, len(tab) + 2) if dark else title)
         self.query_one(motion.Figure).show(s["state"], beat)
 
     def picture(self) -> list:
         """What a flight shows of the card."""
         figure = motion.Figure()
         figure.show(self.s["state"], self.beat)
-        return [Static(Face(self.s, self.sessions, False, self.app.live_by_state), classes="face"), figure]
+        return [Static(Face(self.s, self.sessions, False), classes="face"), figure]
 
     def new(self) -> bool:
         return time.monotonic() < self.kept.get("until", 0)
@@ -484,9 +501,27 @@ class Card(Vertical, can_focus=True):
         if event.widget is self or (event.widget and event.widget.has_class("face")):
             self.action_fold()
 
-    def action_near(self, by: int) -> None:
-        cards = list(self.screen.query(Card))
-        cards[(cards.index(self) + by) % len(cards)].focus()
+    def action_beside(self, x: int, y: int) -> None:
+        """An arrow key leads to the nearest card on that side. Left of the first card stand the pages, above it the views."""
+        if x and not self.has_focus:
+            raise SkipAction  # in a line or on an answer, left and right have a meaning of their own
+        me, by_state = self.region, self.app.live_by_state
+        there = {}
+        for card in self.screen.query(Card):
+            at = card.region
+            row, column = at.y < me.bottom and me.y < at.bottom, at.x < me.right and me.x < at.right
+            # By project a row is not left sideways, and by state a column not up or down.
+            if (not column and (row or by_state)) if x else (not row and (column or not by_state)):
+                along, across = (at.x - me.x) * x + (at.y - me.y) * y, abs((at.x - me.x) * y) + abs((at.y - me.y) * x)
+                if along > 0:
+                    there[card] = along, across
+        if there:
+            least = min(along for along, _ in there.values()) + 2 * abs(x)  # a teammate stands a step in, in the same column
+            min((card for card, (along, _) in there.items() if along <= least), key=lambda card: there[card][1]).focus()
+        elif y < 0:
+            self.screen.query("#views Button").first().focus()
+        elif x:
+            raise SkipAction
 
     def action_timeline(self) -> None:
         self.app.open(called(self.s), lambda: pages.session(self.app.source, self.s))
@@ -514,6 +549,7 @@ class Board(Vertical):
     """Asks for the states every three seconds and moves the clocks every second."""
 
     DEFAULT_CSS = "Board { layers: default flight; } Card { layers: default figure; }"
+    BINDINGS = [Binding("down", "cards", show=False), Binding("right", "view(1)", show=False), Binding("left", "view(-1)", show=False)]
 
     def __init__(self, ask=None):
         super().__init__(id="board")
@@ -530,6 +566,24 @@ class Board(Vertical):
             yield Button("", name="scripts", compact=True, id="scripts")
         yield Static("Loading…", id="none", classes="note")
         yield Vertical(id="cards")
+
+    def choice(self) -> Card | None:
+        """The card that was chosen last, else the first."""
+        return max(self.query(Card), key=lambda card: card.kept.get("chosen", 0), default=None)
+
+    def action_cards(self) -> None:
+        """From the views above into the cards."""
+        if not self.query("#views Button:focus") or not self.query(Card):
+            raise SkipAction
+        self.query(Card).first().focus()
+
+    def action_view(self, by: int) -> None:
+        """Along the views. Left of the first stand the pages."""
+        views = [button for button in self.query("#views Button") if button.display]
+        at = next((n for n, button in enumerate(views) if button.has_focus), None)
+        if at is None or not 0 <= at + by < len(views):
+            raise SkipAction
+        views[at + by].focus()
 
     def on_mount(self) -> None:
         self.by_state, self.kept = self.app.live_by_state, self.app.live_kept

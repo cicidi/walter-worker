@@ -31,13 +31,13 @@ def test_the_sample_page_is_painted_in_the_colors_of_the_look(page, board):
         assert painted(page.locator(f"td .live-{state}").first) == look.PALETTE[color], state
     for stage, color in look.STAGE.items():
         assert painted(page.locator(f'.spec-stage[data-stage="{stage}"]').first) == look.PALETTE[color], stage
-    project = page.locator(".live-name", has_text="shop")
+    project = page.locator(".live-name", has_text="shop").first
     assert (painted(project), painted(project, "backgroundColor")) == (look.PALETTE["project-ink"], look.PALETTE["project"])
     for name in ("shop", "desk", "notes"):
         assert painted(page.locator(".tmux-tag", has_text=name).first, "backgroundColor") == look.tag(name), name
     page.get_by_role("button", name="By state").click()
     expect(cards).to_have_count(8)  # a closed session has no column
-    project = cards.first.locator('.live-head [data-live="project"]')
+    project = cards.first.locator('.live-head [data-live="place"]')
     assert (painted(project), painted(project, "backgroundColor")) == (look.PALETTE["project-ink"], look.PALETTE["project"])
 
 

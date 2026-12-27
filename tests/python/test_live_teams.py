@@ -242,7 +242,8 @@ def machine(box, monkeypatch):
     monkeypatch.setattr(live, "running", RUNNING)
     monkeypatch.setattr(live, "_begun", {})
     monkeypatch.setattr(live, "_claude", lambda: "claude")
-    monkeypatch.setattr(live, "_run", lambda *command: said[command[0]])
+    monkeypatch.setattr(live, "_run", lambda *command: said[command[0]] if "list-clients" not in command else "")
+    monkeypatch.setattr(live.tabs, "names", lambda run: {})
     monkeypatch.setattr(live.answers, "read", lambda pane, question: None)
     processes()
     return begin, processes, said

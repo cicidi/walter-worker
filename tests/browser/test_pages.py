@@ -995,9 +995,19 @@ def test_a_folded_card_shows_where_to_go_next(page, board):
     expect(card.locator("[data-live=state]")).to_contain_text(re.compile(r"\d+[smh]"))  # how long in the state
     for at in (".live-spec", "[data-live=folder]", "[data-live=branch]", "[data-live=start]"):
         assert card.locator(at).evaluate("(el) => el.closest('.live-more').getBoundingClientRect().height") == 0
-    expect(card.locator(".live-head [data-live=project]")).to_be_hidden()  # the group already says it
-    page.get_by_role("button", name="By state").click()
-    expect(item(page, "build search").locator(".live-head [data-live=project]")).to_be_visible()
+
+
+def test_a_card_says_things_in_one_order(page, board):
+    """ui TST-K: the terminal's tab, the project, the session, what was said last, and then the status items."""
+    board.live.put("alpha-1", name="build search", prompt="add the index", reply="I am adding it.", tab="my tab", tool="Edit", detail="index.py")
+    go(page, board, "live")
+    for view in ("By project", "By state"):
+        page.get_by_role("button", name=view).click()
+        card = item(page, "build search")
+        expect(card.locator("[data-live=tab]")).to_have_text("my tab")
+        tops = [card.locator(at).first.bounding_box()["y"] for at in ("[data-live=tab]", "[data-live=place]", "[data-live=name]", ".live-talk", "[data-live=doing]", "[data-live=model]")]
+        assert tops == sorted(tops) and len(set(tops)) == len(tops), view
+        assert card.locator("[data-live=state]").bounding_box()["y"] < tops[1]  # beside the tab
 
 
 def test_a_card_opens_by_pointer_keyboard_and_touch(page, board, chromium):

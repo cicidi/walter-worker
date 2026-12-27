@@ -139,18 +139,18 @@ def test_the_words_of_both_sides_and_the_marks_of_a_card():
     lead = next(s for s in sample.SESSIONS if s["lead"])
     lines = boards.Face(lead, sample.SESSIONS, False).lines(60)
     assert painted(line_with(lines, "you: "), "you: ") == b.TONE["you"] and painted(line_with(lines, "claude: "), "claude: ") == b.TONE["claude"]
-    assert css('.live-item [data-live="team"]', "color") == "lilac" and painted(line_with(lines, "lead · 2"), "lead") == b.TONE["lilac"]
+    assert css('.live-item [data-live="team"]', "color") == "lilac" and painted(line_with(lines, "lead · 2"), "lead · 2") == b.TONE["lilac"]
     assert css(".tmux-tag", "color") == "tag-ink"
     assert css(".tmux-tag", "background") == f"hsl(var(--tag-hue) {look.TAG[0]}% {look.TAG[1]}%)"
     assert look.tag("shop") == "#774122"  # hsl(22, 55%, 30%): the hue that `tmuxTag` of the web page makes of this name
 
 
 def test_the_project_stands_on_a_ground_of_one_color():
-    for selector in ('.live-board:not(.by-state) .live-name', '.by-state .live-head [data-live="project"]'):
+    for selector in ('.live-board:not(.by-state) .live-name', '.live-head [data-live="place"]'):
         assert css(selector, "background") == "project" and css(selector, "color") == "project-ink"
     by_project = boards.Board._project("shop", [("shop", "", sample.SESSIONS)])
-    by_state = line_with(boards.Face(sample.SESSIONS[0], sample.SESSIONS, False, by_state=True).lines(60), " shop ")
-    for text in (by_project, by_state):
+    on_the_card = line_with(boards.Face(sample.SESSIONS[0], sample.SESSIONS, False).lines(60), " shop ")
+    for text in (by_project, on_the_card):
         assert painted(text, "shop") == b.TONE["project-ink"] and painted(text, "shop", ground=True) == b.TONE["project"]
 
     def light(color: str) -> float:
@@ -171,7 +171,7 @@ def test_the_tones_of_the_charts():
 # ── The terminal leaves nothing out ──────────────────────────────────────────
 
 SHOWS = {  # what the web page puts in a card (`liveItem`, `STATUS_LINES`) → the words the terminal's card has for it, and the session that has it
-    "state": ("● working", "invoices lead"), "name": ("invoices lead", "invoices lead"), "tmux": ("shop · screen 1", "invoices lead"), "project": ("shop", "invoices lead"),
+    "tab": ("desk", "which colors"), "place": ("shop-checkout", "which colors"), "state": ("● working", "invoices lead"), "name": ("invoices lead", "invoices lead"), "tmux": ("shop · screen 1", "invoices lead"), "project": ("shop", "invoices lead"),
     "team": ("lead · 2 teammates", "invoices lead"), "task": ("task: Write an invoice as a PDF", "export"), "prompt": ("you: Build the invoices.", "invoices lead"),
     "reply": ("claude: The export is with export.", "invoices lead"), "doing": ("Bash pytest tests/invoices", "invoices lead"), "ask": ("pip install a-pdf-library", "export"),
     "spec": ("building", "invoices lead"), "model": ("model Opus 5", "invoices lead"), "effort": ("effort high", "invoices lead"), "context": ("30%", "invoices lead"),

@@ -151,14 +151,14 @@ def test_the_figures_move_and_no_text_does(board, monkeypatch, size, by_state):
             texts = {text for _, text in seen}
             assert len(texts) == 1, state
             first = next(iter(texts))[0]
-            assert first.startswith(f" card {n}" if by_state else (" you: Read my notes", " claude: I have read")), first
+            assert first.startswith("  notes "), first  # the project, on its ground
     drive(monkeypatch, [made(n, state) for n, state in enumerate(STATES)], steps, size=size, by_state=by_state)
 
 
 def test_a_closed_card_has_no_figure_and_no_gap(board, monkeypatch):
     async def steps(app, pilot):
         assert not card(app, 0).query_one(motion.Figure).display
-        assert card(app, 0).query_one(".face", Static).render_line(0).text.startswith("you: ")
+        assert card(app, 0).query_one(".face", Static).render_line(0).text.startswith(" notes ")
     drive(monkeypatch, [made(0, "ended", since=time.time() - 5)], steps)
 
 
@@ -271,7 +271,7 @@ def test_a_card_in_use_is_not_moved(board, monkeypatch, use):
         await pilot.pause(0.2)
         stood = mine.region
         sessions[0]["name"] = "card 9"
-        await until(lambda: "card 9" in (mine.border_title or ""))
+        await until(lambda: "card 9" in mine.query_one(".face", Static).render_line(1).text)
         await pilot.pause(0.3)
         assert card(app, 0) is mine and mine.region == stood and taken == []
         if use == "typed in":

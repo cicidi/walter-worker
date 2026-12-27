@@ -240,7 +240,7 @@ tr.is-working > td { background: color-mix(in srgb, var(--sky) 8%, transparent);
 .live-board:empty { display: none; }
 .live-project { min-width: 0; padding-top: 0.55rem; border-top: 1px solid var(--line-strong); }
 /* A project's name stands on its own ground, so it is seen before the names of the sessions (ui PRD-F). */
-.live-board:not(.by-state) .live-name, .by-state .live-head [data-live="project"] { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 6px; background: var(--project); color: var(--project-ink); font-weight: 700; }
+.live-board:not(.by-state) .live-name, .live-head [data-live="place"] { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 6px; background: var(--project); color: var(--project-ink); font-weight: 700; }
 .live-project > h3 { margin: 0 0 0.25rem; font-family: var(--sans); font-weight: 500; font-size: 1.15rem; overflow-wrap: anywhere; }
 .live-count { margin-left: 0.4rem; font-family: var(--sans); font-size: 0.84rem; color: var(--ink-3); }
 .live-project > ul, .live-checkout > ul { list-style: none; margin: 0; padding: 0; }
@@ -296,7 +296,8 @@ button.live-suggestion:hover, button.live-suggestion:focus-visible { border-colo
 .live-ask-note:empty { display: none; }
 /* The name opens and folds the card; it looks like the name it was. */
 .live-toggle { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.live-board:not(.by-state) .live-head [data-live="project"] { display: none; }
+.live-head + .live-head { margin-top: 0.25rem; }
+.live-head [data-live="tab"] { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
 /* What a folded card hides grows to its height and fades in when the card opens (DSGN-DD). */
 .live-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s ease, opacity 0.35s ease; }
 .live-more > div { min-height: 0; overflow: hidden; }

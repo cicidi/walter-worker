@@ -162,10 +162,29 @@ class Page(VerticalScroll, can_focus=True):
             self.first()
 
     def first(self) -> None:
-        """The table or the tree that fills the page takes the keys; on a page to read, the page itself does."""
         self.scroll_home(animate=False)
-        # At once: focus() waits in a queue, and the keys may have gone elsewhere when its turn comes.
-        self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
+        self.enter()
+
+    def enter(self) -> None:
+        """The table or the tree that fills the page takes the keys, or a card; on a page to read, the page itself does."""
+        if not self.choose():
+            # At once: focus() waits in a queue, and the keys may have gone elsewhere when its turn comes.
+            self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
+
+    def choose(self) -> bool:
+        """The card that was chosen last takes the keys, else the first one. False on a page without cards."""
+        card = next((board.choice() for board in self.query("Board")), None)
+        if card:
+            self.screen.set_focus(card)
+        return bool(card)
+
+    def action_scroll_down(self) -> None:
+        if not (self.has_focus and self.choose()):  # a click beside the cards gives the keys to the page
+            super().action_scroll_down()
+
+    def action_scroll_up(self) -> None:
+        if not (self.has_focus and self.choose()):
+            super().action_scroll_up()
 
 
 class Foot(Footer):
@@ -532,7 +551,7 @@ class Dashboard(App):
         elif main.busy:
             main.take = True
         else:
-            self.screen.set_focus(main.query(".fill").first() if main.query(".fill") else main, scroll_visible=False)
+            main.enter()
 
     def action_step(self, by: int) -> None:
         at = PAGES.index(self.page) if self.page in PAGES else 0

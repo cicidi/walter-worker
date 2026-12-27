@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import time
 
+from . import live
+
 MADE = time.time()  # the clocks of the cards go on from here
 FOLDER = "/home/you/code/"
 MANY = {"prd": 164, "design": 412, "impl-plan": 188, "test-plan": 97, "decision-history": 230}
@@ -52,7 +54,7 @@ def _session(sid: str, state: str, seconds: float, *, project: str | None = "sho
     return {"id": f"sample-{sid}", "state": state, "since": MADE - seconds, "last": MADE - seconds, "tmux": None, "name": sid.replace("-", " "),
             "waiting_for": None, "question": None, "ask": None, "ready_for": None, "context": None, "status": None, "reply": None, "prompt": None,
             "tool": None, "detail": None, "background": False, "project": project, "cwd": checkout, "branch": "main", "checkout": checkout,
-            "above_checkouts": False, "team": None, "agent_name": None, "lead": False, "lead_session": None, "task": None, "prompts": None,
+            "above_checkouts": False, "tab": folder.split("-")[0] if state not in ("unknown", "ended") else None, "place": live.place(project, checkout), "team": None, "agent_name": None, "lead": False, "lead_session": None, "task": None, "prompts": None,
             "tool_count": None, "active_min": None, "by_script": False, "spec": known.get("spec"),
             "documents": known.get("documents"), "rules": {"local": 38, "folder": checkout, "url": None}, **over}
 
