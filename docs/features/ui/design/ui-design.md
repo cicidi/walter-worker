@@ -63,7 +63,7 @@ None of the three opens a connection to another machine by itself: the status ba
 
 The colors of the states stay: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a ground of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
 
-The sample page is the address `/dashboard/look` on the web and `ww dashboard look` in the terminal. Neither is in the left column. It calls the functions that draw the real pages with made-up data and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.
+The sample page is the address `/dashboard/#/look` on the web, to which `/dashboard/look` leads, and `ww dashboard look` in the terminal. Neither is in the left column. It calls the functions that draw the real pages with made-up data and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.
 
 ### DSGN-E — The left column
 

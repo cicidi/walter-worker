@@ -44,7 +44,7 @@ Depends on: none
 
 Blocks: IMPL-C, IMPL-D, IMPL-E
 
-Files: `src/coworker/look.py` (new), `src/coworker/tui/` (all), `src/coworker/dashboard/static/app.css`, the part of the web page that draws the Live board, the route and the page of the sample, `src/coworker/cli_tui.py`, `tests/tui/test_look.py` (new), the existing tests that name a color
+Files: `src/coworker/look.py` (new), `src/coworker/tui/` (all), `src/coworker/dashboard/static/app.css`, the part of the web page that draws the Live board, the route and the page of the sample (`app.py`, `static/app/main.js`, `look_sample.py`), `local_files.py` and `link_specs.py` in `src/coworker/dashboard/` for the colors they write, `src/coworker/cli_tui.py`, `tests/tui/test_look.py` (new), the existing tests that name a color
 
 Verify: TST-F and TST-G pass.
 
