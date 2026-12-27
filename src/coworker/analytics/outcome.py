@@ -3,7 +3,7 @@
 The model reads every prompt and the first sentence of every reply. Claude Haiku is
 asked through the `claude` command; the only backup is the cloud model the `cloud_llm`
 option allows (install-and-uninstall DSGN-D). When Haiku fails and none is allowed, the
-summary of a session that ended waits in ~/.coworker/llm-queue/.
+summary of a session that ended waits in llm-queue/ of our folder.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .. import places
 from ..memory.llm import ModelUnavailable
 from ..redact import redact
 from .db import get_db
@@ -159,7 +160,7 @@ def killed() -> list[tuple[str, Path]]:
         conn.close()
     found = []
     for sid in ids:
-        if is_running(Path.home() / ".coworker" / "analytics" / "sessions" / sid) is False:  # None: not known
+        if is_running(places.folder() / "analytics" / "sessions" / sid) is False:  # None: not known
             path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
             if path:
                 found.append((sid, path))
@@ -169,8 +170,8 @@ def killed() -> list[tuple[str, Path]]:
 def after_end(session_id: str, transcript: Path, llm=None) -> list[str]:
     """Summarise the session that ended, then some that were killed. Returns a line for the log on each."""
     lines = [_one(session_id, transcript, llm)]
-    folder = Path.home() / ".coworker" / "analytics"
-    folder.mkdir(parents=True, exist_ok=True)
+    folder = places.folder() / "analytics"
+    places.mkdir(folder)
     with open(folder / ".summaries.lock", "w") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

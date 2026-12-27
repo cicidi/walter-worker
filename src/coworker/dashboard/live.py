@@ -37,7 +37,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
-from .. import config
+from .. import config, places
 from ..analytics import roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
@@ -70,7 +70,7 @@ _list = {"at": 0.0, "before": 0.0, "sessions": None}
 
 
 def live_dir() -> Path:
-    return Path.home() / ".coworker" / "analytics" / "live"
+    return places.folder() / "analytics" / "live"
 
 
 def _read(path: Path) -> dict[str, str]:
@@ -403,7 +403,7 @@ def _worked(sid: str) -> tuple[str, str] | None:
     The gate (analytics/hooks/feature_gate.py) sees commits made in a shell too. The folder the
     session is in says less: it follows every `cd`.
     """
-    log = Path.home() / ".coworker" / "analytics" / "sessions" / sid / "edits.jsonl"
+    log = places.folder() / "analytics" / "sessions" / sid / "edits.jsonl"
     try:
         row = json.loads(log.read_text(encoding="utf-8", errors="replace").splitlines()[-1])
         return row["feature"], row["checkout"]

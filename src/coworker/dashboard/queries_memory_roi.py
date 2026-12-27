@@ -4,10 +4,10 @@ Memory is a pipeline: sessions are captured into lessons, lessons are stored
 and curated, and stored lessons are meant to come back into later sessions.
 Each stage leaves a different trace, so each is read from where it is recorded:
 
-- capture   ~/.coworker/memory/audit.log (one line per capture attempt)
+- capture   memory/audit.log of our folder (one line per capture attempt)
 - store     mem0 (read with list_entries, which records no retrieval)
 - recall    tool_calls in analytics.db, by the rules of analytics/lookups.py
-- inject    ~/.coworker/memory/feature-notes, which the SessionStart hook reads,
+- inject    memory/feature-notes of our folder, which the SessionStart hook reads,
             and the older MEMORY block in ~/CLAUDE.local.md
 - summaries session_summaries in analytics.db
 
@@ -26,6 +26,7 @@ from statistics import median
 
 import yaml
 
+from .. import places
 from ..analytics.db import get_db
 from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register, searched_in
 from ..analytics.prompts import PROMPT_SQL
@@ -38,11 +39,16 @@ IDLE_SECONDS = 1800
 MIN_TURNS = 5  # fewer turns with a lookup say nothing about a model
 
 
+def _shown(path: Path) -> str:
+    """The path as a page names it to a person."""
+    return str(path).replace(str(Path.home()), "~", 1)
+
+
 def _capture(memory_dir: Path, ran: tuple[str, ...] = ()) -> dict:
     """Capture attempts from the audit log: volume, failures, and why they failed."""
     path = memory_dir / "audit.log"
     if not path.is_file():
-        return {"available": False}
+        return {"available": False, "log": _shown(path)}
     days: dict[str, dict] = {}
     reasons: Counter = Counter()
     sessions, failed, worked = set(), set(), set()
@@ -210,10 +216,10 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
             for asked_, t in g.items()]
 
 
-def _feature_notes(memory_dir: Path, home: Path) -> dict:
+def _feature_notes(memory_dir: Path) -> dict:
     """The notes the SessionStart hook gives a session of each active feature (ww memory feature-notes)."""
     folder, rows = memory_dir / "feature-notes", []
-    for path in sorted((home / ".coworker" / "features").glob("*.yaml")):
+    for path in sorted((memory_dir.parent / "features").glob("*.yaml")):
         try:
             feature = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         except (OSError, ValueError, yaml.YAMLError):
@@ -227,12 +233,12 @@ def _feature_notes(memory_dir: Path, home: Path) -> dict:
             "notes": min(5, sum(line.startswith("- [") for line in lines)),  # the hook gives five at most
             "saved": datetime.fromtimestamp(saved.stat().st_mtime, UTC).isoformat() if saved.is_file() else None})
     rows.sort(key=lambda r: (r["saved"] or "", r["created"]), reverse=True)
-    return {"off": (folder / "off").exists(), "features": rows, "with_notes": sum(r["notes"] > 0 for r in rows)}
+    return {"off": (folder / "off").exists(), "switch": _shown(folder / "off"), "features": rows, "with_notes": sum(r["notes"] > 0 for r in rows)}
 
 
 def _inject(memory_dir: Path, home: Path) -> dict:
     """What is handed to a new session without it asking."""
-    out: dict = {"notes": _feature_notes(memory_dir, home), "snapshot_lines": None, "export": None}
+    out: dict = {"notes": _feature_notes(memory_dir), "snapshot_lines": None, "export": None}
     local = home / "CLAUDE.local.md"
     if local.is_file():
         inside, n = False, 0
@@ -303,7 +309,7 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
 
 def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str | Path | None = None,
                ran: tuple[str, ...] = ()) -> dict:
-    memory_dir = Path(memory_dir) if memory_dir else Path.home() / ".coworker" / "memory"
+    memory_dir = Path(memory_dir) if memory_dir else places.folder() / "memory"
     home = Path(home) if home else Path.home()
     cap = _capture(memory_dir, ran)
     inject = _inject(memory_dir, home)

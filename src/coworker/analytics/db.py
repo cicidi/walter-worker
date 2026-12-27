@@ -1,7 +1,7 @@
 import sqlite3
 from pathlib import Path
 
-from .. import settings
+from .. import places, settings
 from .normalize import without_container
 
 def _default_db_path() -> Path:
@@ -202,7 +202,7 @@ CREATE INDEX IF NOT EXISTS idx_gq_session ON graph_queries(session_id);
 
 def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     path = Path(db_path) if db_path else _default_db_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")

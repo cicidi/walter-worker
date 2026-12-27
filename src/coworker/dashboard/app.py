@@ -23,6 +23,7 @@ from .. import settings
 from ..analytics import outcome
 from . import link_specs, live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
+from .. import places
 
 logger = logging.getLogger(__name__)
 
@@ -94,8 +95,8 @@ def _local_host(scope) -> bool:
 class BasicAuthMiddleware:
     """HTTP Basic Auth on every request.
 
-    On only when COWORKER_DASHBOARD_PASSWORD is set (user name from
-    COWORKER_DASHBOARD_USER, default "coworker"), so a loopback-only dashboard
+    On only when WW_DASHBOARD_PASSWORD is set (user name from
+    WW_DASHBOARD_USER, default "coworker"), so a loopback-only dashboard
     asks for none; it answers only to LOCAL_HOSTS instead. With a password a
     rebound name needs no check: the browser has no login for it. Both are read
     per request, so tests and restarts see the current value. The CLI refuses to listen beyond loopback without a password.
@@ -121,7 +122,7 @@ class BasicAuthMiddleware:
             await send({"type": "http.response.start", "status": 403,
                         "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
             return await send({"type": "http.response.body", "body": b"Open the dashboard as localhost or 127.0.0.1, "
-                               b"or set COWORKER_DASHBOARD_PASSWORD to use another name.\n"})
+                               b"or set WW_DASHBOARD_PASSWORD to use another name.\n"})
         address = (scope.get("client") or ("unknown",))[0]
         wait = _lockout_seconds(address)
         if not wait:
@@ -345,7 +346,7 @@ def api_evolution_skill_detail(name: str):
             s["content"] = ""
             s["description"] = s.get("description", "")
             skill_paths = [
-                Path.home() / ".coworker" / "skills" / name / "SKILL.md",
+                places.folder() / "skills" / name / "SKILL.md",
                 Path("skills") / name / "SKILL.md",
             ]
             for sp in skill_paths:
@@ -398,15 +399,13 @@ def api_evolution_reject(item_id: str):
 @app.post("/api/evolution/skills/{name}/status", dependencies=[RequireDashboard])
 def api_evolution_skill_status(name: str, status: str = "active"):
     """Change a skill's status: active, pending, or inactive."""
-    from pathlib import Path
-
     valid = {"active", "pending", "inactive"}
     if status not in valid:
         raise HTTPException(status_code=400, detail=f"Invalid status '{status}'. Use: {', '.join(valid)}")
 
-    usage_path = Path.home() / ".coworker" / "skills" / name / "usage.json"
+    usage_path = places.folder() / "skills" / name / "usage.json"
     if not usage_path.exists():
-        raise HTTPException(status_code=404, detail=f"Skill '{name}' not found in ~/.coworker/skills/")
+        raise HTTPException(status_code=404, detail=f"Skill '{name}' not found in {usage_path.parents[1]}")
 
     try:
         data = json.loads(usage_path.read_text())

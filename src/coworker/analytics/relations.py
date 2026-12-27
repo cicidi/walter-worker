@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
+
+from .. import places
 
 PAUSE = timedelta(minutes=30)  # a longer one is idle time, as in the active minutes of a session
 
@@ -23,7 +24,7 @@ def _features(conn: sqlite3.Connection, sid: str) -> set[str]:
     the hook importer stored."""
     from ..handoff import read_edits
 
-    logged = read_edits(Path.home() / ".coworker" / "analytics" / "sessions" / sid)
+    logged = read_edits(places.folder() / "analytics" / "sessions" / sid)
     stored = conn.execute("SELECT feature FROM sessions WHERE id = ?", (sid,)).fetchone()[0]
     return {f for f in (stored, *(row.get("feature") for row in logged if isinstance(row, dict))) if f}
 

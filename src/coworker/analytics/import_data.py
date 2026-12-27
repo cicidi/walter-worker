@@ -1,11 +1,11 @@
 import json
 from pathlib import Path
 from datetime import datetime
+from .. import places
 from .db import get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
-HOME = Path.home()
-BASE = HOME / ".coworker" / "analytics"
+BASE = places.folder() / "analytics"
 SESSIONS = BASE / "sessions"
 
 

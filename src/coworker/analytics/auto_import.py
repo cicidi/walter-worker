@@ -4,13 +4,14 @@ import time
 from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
+from .. import places
 from . import copies, relations, roster, status_line
 from .db import get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
 
 HOME = Path.home()
-BASE = HOME / ".coworker" / "analytics"
+BASE = places.folder() / "analytics"
 SESSIONS = BASE / "sessions"
 OPCODE_DB = HOME / ".local" / "share" / "opencode" / "opencode.db"
 CLAUDE_PROJECTS = HOME / ".claude" / "projects"

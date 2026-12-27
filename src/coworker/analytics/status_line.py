@@ -6,13 +6,14 @@ ends: a transcript carries no price, so it is the only record of the cost.
 from __future__ import annotations
 
 import json
-from pathlib import Path
+
+from .. import places
 
 
 def read(session_id: str) -> dict | None:
     """The last figures, or None when this session's status line handed none over."""
     try:
-        found = json.loads((Path.home() / ".coworker" / "analytics" / "status" / f"{session_id}.json").read_text(encoding="utf-8"))
+        found = json.loads((places.folder() / "analytics" / "status" / f"{session_id}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     return found if isinstance(found, dict) else None

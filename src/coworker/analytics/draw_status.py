@@ -17,6 +17,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
+from .. import places
 from ..templates.local_claude_md import active_feature
 from .hooks import pr_mode
 
@@ -108,14 +109,14 @@ def window(data) -> int:
     return max(known, int(number(at(data, "context_window", "context_window_size"))))
 
 
-def turns(data, home: Path) -> tuple[int, str]:
+def turns(data) -> tuple[int, str]:
     """How many prompts the session had, and when it was first seen. Kept in a file, one more for each new prompt."""
     session = str(at(data, "session_id", default=""))
     prompt = str(at(data, "prompt_id", default=""))
     now = time.strftime("%H:%M")
     if not re.fullmatch(r"[\w-]{1,100}", session):
         return 0, now
-    file = home / ".coworker" / "analytics" / "status" / f"{session}.turns"
+    file = places.folder() / "analytics" / "status" / f"{session}.turns"
     if not prompt:  # an older Claude Code does not say which prompt runs
         count, start = earlier_turns(data)
         return count, start or now
@@ -130,7 +131,7 @@ def turns(data, home: Path) -> tuple[int, str]:
         count += 1
     if prompt != last or not file.exists():
         try:
-            file.parent.mkdir(parents=True, exist_ok=True)
+            places.mkdir(file.parent)
             mid = file.with_name(f".{file.name}.{os.getpid()}")
             mid.write_text(json.dumps({"prompt": prompt, "count": count, "start": start}), encoding="utf-8")
             os.replace(mid, file)
@@ -228,10 +229,10 @@ def fold(items: list[str], width: int) -> list[str]:
     return lines
 
 
-def version(home: Path) -> str:
+def version() -> str:
     """The walter-worker that is installed: the commit it was built from and the day. Its package version never changes."""
     try:
-        build = json.loads((home / ".coworker" / "build.json").read_text(encoding="utf-8"))
+        build = json.loads((places.folder() / "build.json").read_text(encoding="utf-8"))
         day = datetime.fromisoformat(build["built_at"]).astimezone().strftime("%m-%d")
         return f"{paint(build['commit'][:7], 'gold')} {paint(day, 'gray')}"
     except (OSError, ValueError, KeyError, TypeError):  # not built by the installer, or by an older one
@@ -250,7 +251,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     _git_used = 0.0
     folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
     top = git(folder, "rev-parse", "--show-toplevel")
-    count, start = turns(data, home)
+    count, start = turns(data)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
     share = int(number(at(data, "context_window", "total_input_tokens")) * 100 // size)
     full = min(20, share // 5)
@@ -266,7 +267,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     def short(path: str) -> str:
         return "~" + path[len(str(home)):] if path == str(home) or path.startswith(f"{home}{os.sep}") else path
     named = item("🪪 session name", paint(at(data, "session_name", default="-"), "silver"), "blue")
-    pane, installed = tmux(), version(home)
+    pane, installed = tmux(), version()
     rows = [
         [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),

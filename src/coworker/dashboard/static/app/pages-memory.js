@@ -7,11 +7,11 @@ const top = (list, tone) => bars((list || []).map((x) => ({ label: x.value, valu
 
 // ── Memory ───────────────────────────────────────────────────────────────────
 
-// Model jobs waiting in ~/.coworker/llm-queue/ because Haiku failed and cloud_llm is off.
+// Model jobs waiting in llm-queue/ of our folder because Haiku failed and cloud_llm is off.
 const waiting = (n) => ({ label: "Waiting for the model", value: fmt.n(n), sub: "jobs retried at the next session start or end" });
 
 function captureSection(c, queued) {
-  if (!c.available) return section("Capture", null, note("No capture log was found at ~/.coworker/memory/audit.log."), ledger([waiting(queued)]));
+  if (!c.available) return section("Capture", null, note(`No capture log was found at ${c.log}.`), ledger([waiting(queued)]));
   const allBlank = c.error_reasons.length === 1 && c.error_reasons[0].reason.startsWith("(no reason");
   return section("Capture", "Each time a session stops, a hook reads the conversation and writes down lessons.",
     ledger([
@@ -110,7 +110,7 @@ function injectSection(i) {
     : !f.projects ? "none: the feature names no project to search"
       : f.saved ? "none matched the feature" : "none saved yet: activating the feature looks them up";
   return section("Handed to new sessions", "When a session starts in a feature, it is given up to five notes of earlier sessions without asking.",
-    n.off ? finding("warn", "Switched off by the file ~/.coworker/memory/feature-notes/off.") : null,
+    n.off ? finding("warn", `Switched off by the file ${n.switch}.`) : null,
     n.features.length ? table({
       limit: 8,
       cols: [

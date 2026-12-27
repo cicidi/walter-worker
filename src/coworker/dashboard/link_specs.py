@@ -17,7 +17,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from .. import settings
+from .. import places, settings
 
 SITE = Path("docs/book/html")
 FEATURES = Path("docs/features")
@@ -26,15 +26,15 @@ FEATURES = Path("docs/features")
 def web_dir() -> Path:
     """The website folder: where the links to each project's spec pages are kept.
 
-    The setting dashboard.web_dir (COWORKER_WEB_DIR) when set. Else the web/
+    The setting dashboard.web_dir (WW_WEB_DIR) when set. Else the web/
     folder of the checkout this runs from, and for an installed package, which
-    has no checkout above it, ~/.coworker/web.
+    has no checkout above it, web/ of our folder.
     """
     chosen = settings.chosen_path("dashboard.web_dir")
     if chosen:
         return chosen
     checkout = Path(__file__).resolve().parents[3] / "web"
-    return checkout if checkout.is_dir() else Path.home() / ".coworker" / "web"
+    return checkout if checkout.is_dir() else places.folder() / "web"
 
 
 def is_linked_worktree(repo: Path) -> bool:
@@ -83,7 +83,7 @@ def discover(root: Path) -> tuple[list[dict], list[str]]:
 
 def link(out: Path, projects: list[dict]) -> None:
     """Make out/<name> a link to each project's pages; drop links no project has any more."""
-    out.mkdir(parents=True, exist_ok=True)
+    places.mkdir(out)
     wanted = {p["name"]: p["site"] for p in projects}
     for entry in out.iterdir():
         if entry.is_symlink() and entry.name not in wanted:

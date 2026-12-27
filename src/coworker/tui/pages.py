@@ -676,7 +676,7 @@ def _top(rows, color="accent") -> Chart:
 def _capture(c: dict, queued: int) -> Section:
     waiting = ("Waiting for the model", fmt.n(queued), "jobs retried at the next session")
     if not c["available"]:
-        return Section("Capture", None, [Note("No capture log was found at ~/.coworker/memory/audit.log."), Chart(Ledger([waiting]))])
+        return Section("Capture", None, [Note(f"No capture log was found at {c['log']}."), Chart(Ledger([waiting]))])
     reasons = c["error_reasons"]
     blank = len(reasons) == 1 and reasons[0]["reason"].startswith("(no reason")
     return Section("Capture", "Each time a session stops, a hook reads the conversation and writes down lessons.", [
@@ -754,7 +754,7 @@ def _inject(i: dict) -> Section:
                 else "none matched the feature" if f["saved"] else "none saved yet: activating the feature looks them up")
 
     return Section("Handed to new sessions", "When a session starts in a feature, it is given up to five notes of earlier sessions without asking.", [
-        *([Say("Switched off by the file ~/.coworker/memory/feature-notes/off.", "warn")] if notes["off"] else []),
+        *([Say(f"Switched off by the file {notes['switch']}.", "warn")] if notes["off"] else []),
         Table([Col("feature", "Feature", grow=1), Col("notes", "Handed over", why, most=60), Col("saved", "Looked up", lambda f: fmt.ago(f["saved"]) if f["saved"] else "–")],
               notes["features"]) if notes["features"] else Say("There is no active feature."),
         *([Say(f"The memory block in ~/CLAUDE.local.md holds {i['snapshot_lines']} lines more.")] if i["snapshot_lines"] else []),

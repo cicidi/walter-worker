@@ -22,6 +22,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import places
 from . import auto_import, copies, relations
 from .db import _default_db_path, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
@@ -132,15 +133,17 @@ def repair(db_path: str | Path | None = None, verbose: bool = True) -> dict:
     conn.close()
 
     # run_once opens the default database; point it at the one being repaired.
-    previous = os.environ.get("COWORKER_ANALYTICS_DB")
-    os.environ["COWORKER_ANALYTICS_DB"] = str(path)
+    both = places.both_names({"WW_ANALYTICS_DB": str(path)})
+    previous = {name: os.environ.get(name) for name in both}
+    os.environ.update(both)
     try:
         report["reimport"] = auto_import.run_once(force=True)
     finally:
-        if previous is None:
-            os.environ.pop("COWORKER_ANALYTICS_DB", None)
-        else:
-            os.environ["COWORKER_ANALYTICS_DB"] = previous
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
 
     conn = get_db(path)
     for sid, origins in copies.remove_stored(conn).items():

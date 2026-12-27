@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .. import places
 from ..analytics.db import get_db
 
 
@@ -8,10 +9,9 @@ def _get_db_conn():
 
 
 def _list_skills(provenance=None):
-    """List skills from ~/.coworker/skills/ directory."""
+    """List skills from the skills/ directory of our folder."""
     import json
-    from pathlib import Path
-    skills_dir = Path.home() / ".coworker" / "skills"
+    skills_dir = places.folder() / "skills"
     if not skills_dir.exists():
         return []
     result = []
@@ -81,7 +81,7 @@ def _total(conn, ran=()) -> int:
 
 
 def _installed(name: str) -> bool:
-    """Whether Claude Code finds it: ~/.coworker/skills is walter-worker's own store, which no session reads."""
+    """Whether Claude Code finds it: skills/ of our folder is walter-worker's own store, which no session reads."""
     from pathlib import Path
     claude = Path.home() / ".claude"
     return (claude / "skills" / name / "SKILL.md").is_file() or (claude / "commands" / f"{name}.md").is_file()
