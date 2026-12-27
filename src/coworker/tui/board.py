@@ -14,13 +14,14 @@ from textual.binding import Binding
 from textual.containers import Grid as CardGrid
 from textual.containers import Horizontal, Vertical
 from textual.content import Content
+from textual.geometry import Offset
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static
 
 from .. import look
 from ..dashboard import live
 from . import blocks as b
-from . import fmt, pages
+from . import fmt, motion, pages
 from .fmt import harmless
 from .gone import gone, while_shown
 from .hints import PromptHints
@@ -190,9 +191,13 @@ class Face(b.Drawn):
     def lines(self, width):
         s = self.s
         out = []
+        figure = Text(" " * (motion.WIDE + 1) if s["state"] in motion.FIGURES else "")  # the first line begins after it
+
+        def begin() -> Text:
+            return Text() if out else figure
 
         def said(who, text, color, most):
-            text = Text.assemble((who + ": ", f"bold {color}"), (" ".join(text.split()), color))
+            text = Text.assemble(begin(), (who + ": ", f"bold {color}"), (" ".join(text.split()), color))
             rows = text.wrap(b.CONSOLE, width)
             if len(rows) > most:
                 rows = rows[:most]
@@ -203,14 +208,15 @@ class Face(b.Drawn):
         marks = []
         if self.by_state:  # by project, the project stands above the cards and the name in the border
             marks.append(b.project_name(s["project"] or "no project"))
-            out += Text(called(s), style=f"bold {b.INK}").wrap(b.CONSOLE, width)
+            out += Text.assemble(begin(), (called(s), f"bold {b.INK}")).wrap(b.CONSOLE, width)
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             marks.append(b.chip(f"lead · {fmt.many(mates, 'teammate')}", "lilac"))
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
-        out += b.flowed(marks, width)
+        if marks:
+            out += b.flowed([Text.assemble(begin(), marks[0]), *marks[1:]], width)
         if s["task"]:
             said("task", s["task"], b.INK2, 1)
         you = (("you", s["prompt"], b.TONE["you"], 6 if self.open else 2),) if s["prompt"] else ()
@@ -218,15 +224,18 @@ class Face(b.Drawn):
         for line in (*claude, *you) if s["state"] == "working" else (*you, *claude):  # who spoke last stands last
             said(*line)
         if s["background"]:
-            out.append(Text("a program still runs in the background", style=b.INK3))
+            out.append(Text.assemble(begin(), ("a program still runs in the background", b.INK3)))
         elif s["state"] in ("working", "waiting") and not s["question"]:
             doing = (Text.assemble((s["tool"], "bold"), " ", s["detail"] or "", style=b.INK2) if s["tool"]
                      else Text(s["waiting_for"] or "your answer" if s["state"] == "waiting" else "thinking" if s["last"] else "", style=b.INK3))
+            doing = Text.assemble(begin(), doing)
             doing.truncate(width, overflow="ellipsis")
             out.append(doing)
         if self.open:
             out += [Text(), *spec_lines(s, width), Text()]
         lines = status_items(s)
+        if not out:
+            out.append(figure)
         for line in lines if self.open else lines[:1]:
             out += b.flowed(line, width)
         return [b.safe(line) for line in out]
@@ -277,10 +286,12 @@ class Card(Vertical, can_focus=True):
     def __init__(self, s: dict, sessions: list[dict], now: float, kept: dict):
         super().__init__(classes="card")
         self.s, self.sessions, self.now, self.kept = s, sessions, now, kept
-        self.drawn = self.asked = None
+        self.drawn = self.asked = self.above = self.below = None
+        self.beat = 0
 
     def compose(self) -> ComposeResult:
         yield Static(classes="face")
+        yield motion.Figure()
         yield Vertical(classes="ask")
 
     def on_mount(self) -> None:
@@ -290,13 +301,12 @@ class Card(Vertical, can_focus=True):
         self.s, self.sessions, self.now = s, sessions, now
         if gone(self):
             return
-        hue = look.STATE.get(s["state"], "ink-3")
-        state, age = f" {LABEL.get(s['state'], s['state'])}{READY_FOR.get(s['ready_for'], '')} ", f" {fmt.age(now - s['since'])} " if s["since"] else ""
-        self.border_title = Content.assemble(("" if self.app.live_by_state else f" {called(s)} ", f"bold {b.INK}"),  # by state the columns are narrow: the name stands below
-                                             (state, f"bold {b.TONE[hue]} on {look.tint(hue, 16)}"), (age, b.TONE[hue]))
-        name, _, where = place(s["tmux"] or "").partition(" · ")
-        self.border_subtitle = Content.assemble((f" {name} ", f"bold {b.TONE['tag-ink']} on {look.tag(name)}"), (f" · {where} " if where else "", b.TONE["bark"])) if name else ""
-        self.styles.border = ("round", b.LINE if hue == "ink-3" else b.TONE[hue])
+        self.step(self.beat)
+        if (below := (s["state"], s["tmux"])) != self.below:
+            self.below, hue = below, look.STATE.get(s["state"], "ink-3")
+            name, _, where = place(s["tmux"] or "").partition(" · ")
+            self.border_subtitle = Content.assemble((f" {name} ", f"bold {b.TONE['tag-ink']} on {look.tag(name)}"), (f" · {where} " if where else "", b.TONE["bark"])) if name else ""
+            self.styles.border = ("round", b.LINE if hue == "ink-3" else b.TONE[hue])
         self.set_class(s["state"] == "ended", "closed")
         self.set_class(bool(s["team"]) and not s["lead"], "teammate")
         sign = (repr({k: v for k, v in s.items() if k not in ("since", "ask", "active_min")}), self.kept.get("open"), sum(m["state"] != "ended" for m in sessions if m["lead_session"] == s["id"]))
@@ -310,6 +320,26 @@ class Card(Vertical, can_focus=True):
             self.ask()
         elif ask:
             self.hint()  # a suggestion can come later than its question, under the hands of someone typing
+
+    def step(self, beat: int) -> None:
+        """The line above the card, with the clock and the sign, and the figure, as they are at this beat."""
+        self.beat, s = beat, self.s
+        hue, dark = look.STATE.get(s["state"], "ink-3"), motion.dark(s["state"], beat)
+        age = f" {fmt.age(self.now - s['since'])} " if s["since"] else ""
+        name = "" if self.app.live_by_state else f" {called(s)} "  # by state the columns are narrow: the name stands below
+        above = (name, s["state"], s["ready_for"], age, dark)
+        if above != self.above:
+            self.above = above
+            state = f" {LABEL.get(s['state'], s['state'])}{READY_FOR.get(s['ready_for'], '')} "
+            title = Content.assemble((name, f"bold {b.INK}"), (state, f"bold {b.TONE[hue]} on {look.tint(hue, 16)}"), (age, b.TONE[hue]))
+            motion.write_title(self, title.stylize(dark, len(name) + 1, len(name) + 2) if dark else title)
+        self.query_one(motion.Figure).show(s["state"], beat)
+
+    def picture(self) -> list:
+        """What a flight shows of the card."""
+        figure = motion.Figure()
+        figure.show(self.s["state"], self.beat)
+        return [Static(Face(self.s, self.sessions, False, self.app.live_by_state), classes="face"), figure]
 
     def new(self) -> bool:
         return time.monotonic() < self.kept.get("until", 0)
@@ -476,6 +506,8 @@ def words_dim(text: str) -> Text:
 class Board(Vertical):
     """Asks for the states every three seconds and moves the clocks every second."""
 
+    DEFAULT_CSS = "Board { layers: default flight; } Card { layers: default figure; }"
+
     def __init__(self, ask=None):
         super().__init__(id="board")
         self.ask = ask  # gives the sessions; None: those that run now
@@ -495,17 +527,31 @@ class Board(Vertical):
     def on_mount(self) -> None:
         self.by_state, self.kept = self.app.live_by_state, self.app.live_kept
         self.set_interval(1, self.tick)
+        self.beat, self.pulse = 0, self.set_interval(motion.BEAT_S, self.step, pause=True)
         self.load()
 
     def tick(self) -> None:
         if gone(self):
             return
         self.ticks += 1
+        if motion.moves(self.app) and any(motion.in_sight(card) for card in self.query(Card)):
+            self.pulse.resume()
         if self.ticks % POLL_S == 0:
             self.load()
         elif self.data["now"] and not self.drawing.locked():  # a card that is being made has nothing to show it in yet
             for card in self.query(Card):
                 card.show(card.s, card.sessions, time.time() - self.ahead)
+
+    def step(self) -> None:
+        """One beat of the signs and the figures. It stops when no card is in sight; `tick` starts it again."""
+        if gone(self) or self.drawing.locked():
+            return
+        cards = [card for card in self.query(Card) if motion.in_sight(card)]
+        if not cards:
+            return self.pulse.pause()
+        self.beat += 1
+        for card in cards:
+            card.step(self.beat)
 
     @work(group="live")
     @while_shown
@@ -619,6 +665,20 @@ class Board(Vertical):
                 box.styles.border_top = ("heavy", b.LINE if look.STATE[top] == "ink-3" else b.TONE[look.STATE[top]])
             made.append(box)
         area = self.query_one("#cards")
+        stood = {flight.card.s["id"]: motion.place(flight, self) for flight in self.query(motion.Flight)}
+        stood = {card.s["id"]: motion.place(card, self) for card in self.query(Card) if card.region} | stood
         with self.app.batch_update():
+            await self.query(motion.Flight).remove()
             await area.remove_children()
             await area.mount_all([Horizontal(*made, id="columns")] if by_state else made)
+            if stood and motion.moves(self.app) and motion.shown(self.screen):
+                await self.fly(stood)
+
+    async def fly(self, stood: dict[str, Offset]) -> None:
+        """The cards that stand somewhere else than before glide there. One that is open or typed in does not."""
+        cards = [card for card in self.query(Card) if card.s["id"] in stood]
+        # What a card asks is a part of its height, and is put in by a worker of its own.
+        await asyncio.gather(*(w.wait() for w in self.app.workers if w.group == "ask" and w.node in cards), return_exceptions=True)
+        self.screen._refresh_layout()  # now, to know where the cards stand before they are seen there
+        was = {card: stood[card.s["id"]] for card in cards if not card.kept.get("open") and not card.query("Input:focus")}
+        await self.mount_all(motion.fly(self, was, Card.picture))
