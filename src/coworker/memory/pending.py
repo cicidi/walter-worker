@@ -44,6 +44,15 @@ def _record(skill_id: str) -> Path | None:
     return path if not leaves_folder(skill_id) and path.exists() else None
 
 
+def _read(path: Path) -> dict | None:
+    """A proposal as it is stored; None when the file cannot be read or is no proposal."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and isinstance(data.get("name"), str) else None
+
+
 def _sandbox_check(data: dict) -> list[str]:
     """Basic sandbox validation before skill promotion (PRD §5.6).
 
@@ -80,30 +89,45 @@ def _sandbox_check(data: dict) -> list[str]:
     return issues
 
 
+def _skill_text(data: dict) -> str:
+    # A session that uses the skill is given the text under the header only, so the
+    # description stands there too. In the header it is quoted: a colon in it would
+    # make the header unreadable.
+    description = data.get("description") or "Auto-generated skill"
+    return (f"---\n"
+            f"name: {json.dumps(_skill_id(data['name']), ensure_ascii=False)}\n"
+            f"description: {json.dumps(description, ensure_ascii=False)}\n"
+            f"---\n\n"
+            f"# {data['name']}\n\n"
+            f"{description}\n\n"
+            f"Auto-promoted from pending review. Source session: {data.get('source_session', 'unknown')}\n")
+
+
+def _command_dirs() -> list[Path]:
+    from coworker.config import opencode_enabled
+
+    dirs = DEFAULT_IDE_COMMAND_DIRS if opencode_enabled() else DEFAULT_IDE_COMMAND_DIRS[:1]
+    return [Path(p).expanduser() for p in dirs]
+
+
+def _in_the_way(data: dict) -> Path | None:
+    """Another skill or command of this name: approving would keep that file and drop the proposal's text."""
+    skill_id = _skill_id(data["name"])
+    places = [Path(DEFAULT_ACTIVE_DIR).expanduser() / skill_id / "SKILL.md"]
+    places += [folder / f"{skill_id}.md" for folder in _command_dirs()]
+    text = _skill_text(data).encode()
+    return next((p for p in places if p.exists() and p.read_bytes() != text), None)
+
+
 def _promote_to_active(data: dict) -> None:
     """Copy an approved pending skill to the active skills directory."""
-    skill_name = data.get("name", "")
-    if not skill_name:
-        return
+    skill_name = data["name"]
     skill_id = _skill_id(skill_name)
     active_dir = Path(DEFAULT_ACTIVE_DIR).expanduser() / skill_id
     active_dir.mkdir(parents=True, exist_ok=True)
 
-    # A session that uses the skill is given the text under the header only, so the
-    # description stands there too. In the header it is quoted: a colon in it would
-    # make the header unreadable.
     skill_md = active_dir / "SKILL.md"
-    if not skill_md.exists():
-        description = data.get("description") or "Auto-generated skill"
-        skill_md.write_text(
-            f"---\n"
-            f"name: {json.dumps(skill_id, ensure_ascii=False)}\n"
-            f"description: {json.dumps(description, ensure_ascii=False)}\n"
-            f"---\n\n"
-            f"# {skill_name}\n\n"
-            f"{description}\n\n"
-            f"Auto-promoted from pending review. Source session: {data.get('source_session', 'unknown')}\n"
-        )
+    skill_md.write_text(_skill_text(data), encoding="utf-8")
 
     # Write usage.json
     usage = {
@@ -131,16 +155,13 @@ def _install_to_ide_dirs(skill_id: str, skill_md_path: Path) -> None:
     only, so promoting a skill (the dashboard's approve button, `memory train`)
     left the two out of step until the next `ww sync`.
     """
-    from coworker.config import opencode_enabled
-
-    content = skill_md_path.read_text()
-    dirs = DEFAULT_IDE_COMMAND_DIRS if opencode_enabled() else DEFAULT_IDE_COMMAND_DIRS[:1]
-    for target in (Path(p).expanduser() for p in dirs):
+    content = skill_md_path.read_text(encoding="utf-8")
+    for target in _command_dirs():
         try:
             target.mkdir(parents=True, exist_ok=True)
             dst = target / f"{skill_id}.md"
             if not dst.exists():
-                dst.write_text(content)
+                dst.write_text(content, encoding="utf-8")
                 logger.info("Installed skill %s to %s", skill_id, target)
         except Exception as e:
             logger.warning("Failed to install skill %s to %s: %s", skill_id, target, e)
@@ -149,10 +170,7 @@ def _install_to_ide_dirs(skill_id: str, skill_md_path: Path) -> None:
 def find(name: str) -> dict | None:
     """The draft of that name, whatever was decided on it."""
     path = _record(_skill_id(name))
-    try:
-        return json.loads(path.read_text()) if path else None
-    except (OSError, ValueError):
-        return None
+    return _read(path) if path else None
 
 
 def stage_skill(name: str, description: str, tool_call_count: int, session_id: str, by_user: bool = False) -> str:
@@ -204,27 +222,20 @@ def list_pending() -> list[dict]:
         return []
     items = []
     for f in sorted(d.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
-        try:
-            data = json.loads(f.read_text())
-            data["id"] = f.stem
-            items.append(data)
-        except Exception:
-            continue
+        if data := _read(f):
+            items.append({**data, "id": f.stem})
     return items
 
 
 def approve(skill_id: str) -> bool:
-    """Approve a pending skill — promote to active skills directory. One that was rejected stays so."""
+    """Approve a pending skill — promote to active skills directory. One that was rejected stays so.
+
+    A proposal whose name another skill has stays as it is: refusal() names the file.
+    """
     path = _record(skill_id)
-    if not path:
+    data = _read(path) if path else None
+    if not data or data.get("status") == "rejected":
         return False
-    data = json.loads(path.read_text())
-    if data.get("status") == "rejected":
-        return False
-    data["status"] = "approved"
-    data["approved_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    path.write_text(json.dumps(data, indent=2))
-    logger.info("Approved skill: %s", skill_id)
 
     # Sandbox basic check (S-7, PRD §5.6)
     issues = _sandbox_check(data)
@@ -236,30 +247,46 @@ def approve(skill_id: str) -> bool:
         path.write_text(json.dumps(data, indent=2))
         return False
 
-    # Promote: copy pending skill to active skills directory
-    _promote_to_active(data)
+    there = Path(DEFAULT_ACTIVE_DIR).expanduser() / _skill_id(data["name"]) / "SKILL.md"
+    if data.get("status") != "approved" or not there.exists():
+        if _in_the_way(data):
+            return False
+        # Recorded as approved only once it is in its place.
+        data["approved_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        _promote_to_active(data)
+        data["status"] = "approved"
+        path.write_text(json.dumps(data, indent=2))
+        logger.info("Approved skill: %s", skill_id)
     return True
 
 
 def failures(skill_id: str) -> list[str]:
     """Why the safety check refused a skill; empty when it did not."""
     path = _record(skill_id)
-    return json.loads(path.read_text()).get("sandbox_failures", []) if path else []
+    return ((_read(path) if path else None) or {}).get("sandbox_failures", [])
 
 
 def refusal(skill_id: str) -> str:
     """Why approve() refused a skill, in a sentence; empty when no proposal has this id."""
+    path = _record(skill_id)
+    if not path:
+        return ""
+    data = _read(path)
+    if not data:
+        return f"Its record cannot be read: {path}"
     if why := failures(skill_id):
         return f"It failed the safety check and is rejected: {'; '.join(why)}"
-    return f"It was rejected before. To make it by hand: ww skill new {skill_id}" if _record(skill_id) else ""
+    if data.get("status") != "rejected" and (other := _in_the_way(data)):
+        return f"Something else has this name already: {other}. Add the text to it by hand, or reject the proposal"
+    return f"It was rejected before. To make it by hand: ww skill new {skill_id}"
 
 
 def reject(skill_id: str) -> bool:
     """Reject a pending skill."""
     path = _record(skill_id)
-    if not path:
+    data = _read(path) if path else None
+    if not data:
         return False
-    data = json.loads(path.read_text())
     data["status"] = "rejected"
     data["rejected_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     path.write_text(json.dumps(data, indent=2))
@@ -267,19 +294,21 @@ def reject(skill_id: str) -> bool:
     return True
 
 
-def batch_approve(item_type: str | None = None) -> int:
+def batch_approve(item_type: str | None = None) -> tuple[int, dict[str, str]]:
     """Approve all pending items, optionally filtered by type.
 
-    Returns count of approved items.
+    Returns how many were approved, and why each of the others was not.
     """
-    count = 0
+    count, refused = 0, {}
     for item in list_pending():
         if item_type and item.get("type") != item_type:
             continue
         if item.get("status") == "pending":
-            approve(item["id"])
-            count += 1
-    return count
+            if approve(item["id"]):
+                count += 1
+            else:
+                refused[item["id"]] = refusal(item["id"])
+    return count, refused
 
 
 def expire_old_items(days: int = AUTO_EXPIRE_DAYS) -> int:

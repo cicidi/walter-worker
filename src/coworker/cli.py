@@ -898,8 +898,10 @@ def skill_pending(approve_all, item_type):
     from .memory.pending import list_pending, batch_approve
 
     if approve_all:
-        count = batch_approve(item_type)
+        count, refused = batch_approve(item_type)
         console.print(f"[green]Approved {count} pending items[/green]")
+        for skill_id, why in refused.items():
+            click.echo(f"Not approved: {skill_id}. {why}")
         return
 
     items = list_pending()
@@ -910,11 +912,13 @@ def skill_pending(approve_all, item_type):
     for item in items:
         status_color = "yellow" if item.get("status") == "pending" else "green" if item.get("status") == "approved" else "red"
         console.print(
-            f"[bold]{item['name']}[/bold] "
+            f"[bold]{item['id']}[/bold] "
             f"[{status_color}]{item.get('status', '?')}[/{status_color}] "
             f"[dim](calls: {item.get('tool_call_count', 0)}, "
-            f"staged: {item.get('staged_at', '?')[:10]})[/dim]"
+            f"staged: {item.get('staged_at', '?')[:10]}, session: {item.get('source_session') or '?'})[/dim]"
         )
+        # Not through rich: it drops what stands in square brackets.
+        click.echo(f"  {item.get('description') or '(no description)'}")
 
 
 @skill.command("approve")
@@ -925,7 +929,8 @@ def skill_approve(skill_id):
     if approve(skill_id):
         console.print(f"[green]Approved: {skill_id}[/green]")
     elif why := refusal(skill_id):
-        console.print(f"[red]Not approved:[/red] {why}")
+        console.print("[red]Not approved:[/red]", end=" ")
+        click.echo(why)
     else:
         console.print(f"[red]Not found: {skill_id}[/red]")
 
@@ -934,9 +939,13 @@ def skill_approve(skill_id):
 @click.argument("skill_id")
 def skill_reject(skill_id):
     """Reject a pending skill."""
-    from .memory.pending import reject
+    from .memory.pending import find, reject
+    approved = (find(skill_id) or {}).get("status") == "approved"
     if reject(skill_id):
         console.print(f"[yellow]Rejected: {skill_id}[/yellow]")
+        if approved:
+            click.echo(f"It was approved before and stays installed. To remove it, delete ~/.claude/commands/{skill_id}.md "
+                       f"and ~/.coworker/skills/{skill_id}/")
     else:
         console.print(f"[red]Not found: {skill_id}[/red]")
 
