@@ -12,7 +12,9 @@ built here, so no hook runs twice. The user removes the old install with
 
 This file is also run on its own, by `setup/uninstall.sh`, with whatever `python3`
 the machine has (3.9 on macOS), so it imports only the standard library at the top:
-    python3 -I migrate.py strip-hooks SETTINGS   remove the old hooks; print each one
+    python3 -I migrate.py strip-hooks SETTINGS [MANIFEST]   remove the old hooks, and those the
+                                                 manifest names; print each one
+    python3 -I migrate.py readable SETTINGS      exit 1 when it cannot be read as JSON
     python3 -I migrate.py by-hand PLUGIN_ROOT    what the user should check by hand
 """
 from __future__ import annotations
@@ -102,8 +104,10 @@ def old_install(home: Path, environ=os.environ) -> Finding:
     return Finding(old=True, manifest=manifest, manifest_files=files, hooks=hooks)
 
 
-def strip_old_hooks(cfg: dict) -> list[str]:
+def strip_old_hooks(cfg: dict, recorded=()) -> list[str]:
     """Remove the old hooks from a settings.json dict in place; return their commands.
+
+    `recorded` holds more commands that are the old install's, from its manifest.
 
     A group left without hooks goes, and so does an event left without groups;
     everything else stays as it is.
@@ -122,7 +126,8 @@ def strip_old_hooks(cfg: dict) -> list[str]:
             if not isinstance(inner, list):
                 kept_groups.append(group)
                 continue
-            old = [isinstance(h, dict) and is_old_hook(h.get("command")) for h in inner]
+            old = [isinstance(h, dict) and (is_old_hook(h.get("command")) or h.get("command") in recorded)
+                   for h in inner]
             kept = [h for h, is_old in zip(inner, old) if not is_old]
             removed += [h["command"] for h, is_old in zip(inner, old) if is_old]
             if kept:
@@ -138,21 +143,22 @@ def strip_old_hooks(cfg: dict) -> list[str]:
     return removed
 
 
-def strip_file(path: Path) -> list[str]:
+def strip_file(path: Path, recorded=()) -> list[str]:
     """strip_old_hooks on a settings.json file; the file is rewritten only when a hook was removed.
 
-    Through a temp file and a rename, keeping the permission bits.
+    Through a temp file and a rename, keeping the permission bits. A file that cannot be
+    read raises ValueError: "no hook found" would be a guess.
     """
     cfg = _read_json(path)
     if not isinstance(cfg, dict):
-        return []
-    removed = strip_old_hooks(cfg)
+        raise ValueError(f"{path} cannot be read as JSON")
+    removed = strip_old_hooks(cfg, recorded)
     if removed:
         target = Path(os.path.realpath(path))
         mode = target.stat().st_mode & 0o777
         fd, tmp = tempfile.mkstemp(dir=str(target.parent), prefix="settings.json.", suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8") as out:
-            json.dump(cfg, out, indent=2)
+            json.dump(cfg, out, indent=2, ensure_ascii=False)
             out.write("\n")
         os.chmod(tmp, mode)
         os.replace(tmp, target)
@@ -362,8 +368,17 @@ def check(home: Path, root: Path | None = None, environ=os.environ) -> dict:
 
 def main(argv: list[str]) -> int:
     home = Path.home()
-    if len(argv) == 2 and argv[0] == "strip-hooks":
-        for command in strip_file(Path(argv[1])):
+    if len(argv) == 2 and argv[0] == "readable":
+        return 0 if isinstance(_read_json(Path(argv[1])), dict) else 1
+    if len(argv) in (2, 3) and argv[0] == "strip-hooks":
+        manifest = _read_json(Path(argv[2])) if len(argv) == 3 else None
+        named = manifest.get("hook_commands") if isinstance(manifest, dict) else None
+        try:
+            removed = strip_file(Path(argv[1]), [c for c in named or [] if isinstance(c, str)])
+        except (OSError, ValueError) as error:
+            print(error, file=sys.stderr)
+            return 1
+        for command in removed:
             print(f"  removed hook: {command}")
         return 0
     if len(argv) == 2 and argv[0] == "by-hand":
@@ -371,7 +386,7 @@ def main(argv: list[str]) -> int:
         for step in by_hand(home, old_install(home), root):
             print(f"  - {step}")
         return 0
-    print("usage: migrate.py strip-hooks SETTINGS | by-hand PLUGIN_ROOT", file=sys.stderr)
+    print("usage: migrate.py strip-hooks SETTINGS [MANIFEST] | readable SETTINGS | by-hand PLUGIN_ROOT", file=sys.stderr)
     return 2
 
 

@@ -106,6 +106,8 @@ def test_a_lead_is_not_told_that_its_own_team_came_or_left(monkeypatch, tmp_path
     me, other = LIVE[4], LIVE[0]
     _facts(monkeypatch, tmp_path, [me])
     assert told([me, *MATES]) == "" and told([me, {**MATES[0], "lead_session": None}]) == "" and told([me]) == ""
+    cleared = {**MATES[0], "team": "session-0ld0ld00"}  # after /clear the team keeps the name of the lead's first session
+    assert told([me, cleared]) == "" and told([me]) == ""
     text = told([me, *MATES, other])
     assert "Came: search-lead (id aaaaaaaa)." in text and "  - impl-1 (idle" in text  # all that run are listed then
     text = told([me, MATES[1]])

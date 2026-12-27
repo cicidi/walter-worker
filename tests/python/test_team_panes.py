@@ -30,13 +30,13 @@ def home(tmp_path):
             return self.tmux("split-window", "-d", "-t", self.lead, "-P", "-F", "#{pane_id}",
                              f"exec -a 'claude --agent-id {name}@{team}' sleep 60")
 
-        def hook(self):
-            given = {"session_id": LEAD, "cwd": str(checkout), "tool_name": "Agent"}
+        def hook(self, **more):
+            given = {"session_id": LEAD, "cwd": str(checkout), "tool_name": "Agent", **more}
             return subprocess.Popen([sys.executable, "-I", team_panes.__file__, "shop-pay-swarm"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True, env={**env, "TMUX": self.socket, "TMUX_PANE": self.lead}), json.dumps(given)
 
-        def run(self, times=1):
-            started = [self.hook() for _ in range(times)]
+        def run(self, times=1, **more):
+            started = [self.hook(**more) for _ in range(times)]
             for process, given in started:
                 process.stdin.write(given)
                 process.stdin.close()
@@ -79,6 +79,16 @@ def test_the_teams_panes_move_together_and_nothing_else_does(home):
     for pane in (first, second, third):
         home.tmux("kill-pane", "-t", pane)
     assert home.tmux("list-sessions", "-F", "#{session_name}") == "home"
+
+
+def test_after_clear_the_team_is_the_one_claude_code_names(home):
+    """A lead that used /clear has a new session id and still its first team (#170)."""
+    mate, other = home.mate("impl-a", "session-0ld0ld00"), home.mate("x", "session-ffffffff")
+    time.sleep(0.5)
+    home.run()
+    assert home.places()[mate] == "home:0"  # nothing but the id to go by
+    home.run(tool_response={"status": "teammate_spawned", "name": "impl-a", "team_name": "session-0ld0ld00"})
+    assert home.places() == {home.lead: "home:0", other: "home:0", mate: "shop-pay-swarm:0"}
 
 
 @pytest.mark.parametrize("count, width, height, rows", [

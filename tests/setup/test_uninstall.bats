@@ -187,3 +187,47 @@ print(cfg.get('model'), 'hooks' in cfg)
   [ "$output" = "keep-me False" ]
   [ -z "$(ls "$HOME/.claude" | grep -v '^settings.json$')" ]
 }
+
+@test "a settings.json that cannot be read: nothing is removed, with either manifest" {
+  # The files went first, and only then did the script find the hooks unreachable;
+  # with an old manifest it even said that the hooks were removed.
+  echo '{ broken' > "$HOME/.claude/settings.json"
+  for version in 2 1; do
+    python3 - "$version" << 'PYEOF'
+import json, os, sys
+path = os.path.expanduser('~/.coworker/install-manifest.json')
+held = json.load(open(path))
+held['schema_version'] = int(sys.argv[1])
+json.dump(held, open(path, 'w'))
+PYEOF
+    run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Nothing was changed"* ]]
+    [ -f "$HOME/.coworker/scripts/thing.sh" ]
+    [ -f "$HOME/.coworker/install-manifest.json" ]
+    [ "$(cat "$HOME/.claude/settings.json")" = "{ broken" ]
+  done
+}
+
+@test "uninstall works in a home folder with an apostrophe, and keeps the user's own entries as written" {
+  mv "$HOME" "$TEST_TMP/o'neil"
+  export HOME="$TEST_TMP/o'neil"
+  cat > "$HOME/.claude/settings.json" << 'JSONEOF'
+{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "named-in-manifest"}, {"type": "command", "command": "echo 你好"}]}], "Odd": [{"matcher": "mine"}]}}
+JSONEOF
+  python3 - << 'PYEOF'
+import json, os
+home = os.path.expanduser('~')
+json.dump({'schema_version': 2, 'files': [home + '/.coworker/scripts/thing.sh'],
+           'hook_commands': ['named-in-manifest'], 'owned_dirs': []},
+          open(home + '/.coworker/install-manifest.json', 'w'))
+PYEOF
+  run bash -c 'echo y | bash "$REPO_ROOT/setup/uninstall.sh"'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"1 removed from settings.json"* ]]
+  [ ! -f "$HOME/.coworker/scripts/thing.sh" ]
+  grep -q 'echo 你好' "$HOME/.claude/settings.json"
+  grep -q '"matcher": "mine"' "$HOME/.claude/settings.json"
+  run grep -q 'named-in-manifest' "$HOME/.claude/settings.json"
+  [ "$status" -eq 1 ]
+}

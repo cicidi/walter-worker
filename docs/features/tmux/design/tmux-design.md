@@ -64,9 +64,9 @@ It comes first so that whatever the user writes below it is read later and wins,
 
 The shipped file sets what the owner's file set (PRD-A): the terminal `tmux-256color` with 24-bit color, `allow-passthrough`, `COLORTERM` for new sessions, mouse and clipboard on. `tmux-256color` is used only where `infocmp` knows it, otherwise `screen-256color`. Entries of the lists `terminal-overrides` and `update-environment` are added only when they are missing, so that reading the file again adds nothing. The folder of `tmux` itself is added to the server's `PATH`, because a server that a Mac's terminal program starts may lack Homebrew's folder.
 
-An option that an older tmux does not know is set with `set -q`, which says nothing. The prefix key followed by Ctrl-c opens `claude-tmux` in a pop-up; when the program is missing, the pop-up says how to install it (PRD-H).
+An option that an older tmux does not know is set with `set -q`, which says nothing. The prefix key followed by Ctrl-c opens `claude-tmux` in a pop-up; when the program is missing, the pop-up says how to install it (PRD-H). The prefix key followed by `a` opens `ww lead inbox` for the project of the current pane ([walter-worker-swarm DSGN-N](../../walter-worker-swarm/design/walter-worker-swarm-design.md)).
 
-The status bar (PRD-C) has the background `#102D46`. The name of the session is on the left, in yellow. The folder of the current pane is on the right. The folder is written by tmux's own format, with the home folder replaced by `~`, so no script runs for it. Only `$HOME` itself or `$HOME/` is replaced: `/home/x2` is not `~2`. The current window has a yellow background. The colors are the palette of [ui PRD-C](../../ui/prd/ui-prd.md#functional-requirements).
+The status bar (PRD-C) has the background `#102D46`. The name of the session is on the left, in yellow. The folder of the current pane is on the right. The folder is written by tmux's own format, with the home folder replaced by `~`, so no script runs for it. Only `$HOME` itself or `$HOME/` is replaced: `/home/x2` is not `~2`. After the folder come a yellow ❓ and the number that `ww lead inbox --count` prints, which tmux asks for again every 15 seconds; without `~/.coworker/bin/ww` nothing stands there. The current window has a yellow background. The colors are the palette of [ui PRD-C](../../ui/prd/ui-prd.md#functional-requirements).
 
 <a id="dsgn-c"></a>
 
@@ -153,7 +153,7 @@ As in the [PRD](../prd/tmux-prd.md#out-of-scope).
 
 The two scripts `status_info.sh` and `git_branch.sh` in the owner's `~/.tmux/scripts/` are not taken over: tmux writes the folder itself, and nothing calls the second.
 
-walter-worker-swarm prints two lines for tmux, the key of its window and the count of waiting sessions, for the user to add. When its pull request 171 is merged, the shipped configuration can hold them (QUES-B).
+`ww lead inbox --tmux` prints the key and the count for a user who does not run `ww setup`. A user who added these two lines by hand takes them out after setup, or the count stands there twice.
 
 ## Alternatives Considered
 
@@ -182,7 +182,7 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | QUES-A | After a restart, should the Claude sessions start by themselves, instead of waiting for Enter? | Built so by the AI's choice: they wait. Fourteen sessions that start together use memory and may each ask something. | cicidi | no |
-| QUES-B | Should the shipped configuration hold the key and the count of the waiting sessions (walter-worker-swarm PRD-V to PRD-X)? | Yes, by the AI's choice, once pull request 171 is merged. | cicidi | no |
+| QUES-B | Should the shipped configuration hold the key and the count of the waiting sessions (walter-worker-swarm PRD-V to PRD-X)? | Yes, by the AI's choice; built on 2026-12-27 (ARD-G). | cicidi | no |
 | QUES-C | Should a tab of the terminal wait until the restore is done, instead of the script repairing what a tab does meanwhile (DSGN-E steps 5 to 7)? | Not built. The proposal is a lock with `tmux wait-for -L`: the script holds it, and a tab takes and releases it before `new-session -A`. Tried by another session on private servers of tmux 3.4: a waiting tab came in after the lock was released. Not tried: a real start, many tabs, macOS. It needs a maximum wait, because a restore that hangs would lock out every tab, and the terminal would have to call a command of walter-worker. | cicidi | no |
 
 ## Reversibility
@@ -202,3 +202,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.6 | 2026-12-26 | QUES-C: a lock that tabs wait for |
 | 0.7 | 2026-12-26 | The hooks run `~/.coworker/bin/ww` (walter-worker PRD-X) |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.0 | 2026-12-27 | DSGN-B: the key and the count of the waiting sessions (QUES-B, ARD-G) |

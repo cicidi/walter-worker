@@ -13,6 +13,7 @@ last_verified: 2026-12-26
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-G | 2026-12-27 | The shipped configuration holds the key and the count of the waiting sessions. |
 | ARD-F | 2026-12-26 | `claude-tmux` is not shipped. Setup installs it from crates.io with the user's own `cargo`, and tmux works without it. |
 | ARD-E | 2026-12-26 | After a restore the command that resumes a Claude Code session is typed into its pane and waits for Enter. |
 | ARD-D | 2026-12-26 | The two plugins stay, at a fixed commit each. continuum saves; walter-worker's script restores. |
@@ -21,6 +22,12 @@ last_verified: 2026-12-26
 | ARD-A | 2026-12-26 | tmux is a required part of walter-worker. Its configuration, the names of sessions, saving, restoring and the status bar are specified and shipped here. |
 
 ## Evidence Appendix
+
+### ARD-G
+
+Answered for the owner (QUES-B). The owner's running tmux server had both on 2026-12-27, but no file did, so a restart would have lost them. Setup replaces `status-right`, so a count that was only added by hand is easily lost there too. Rejected: leaving it to `ww lead inbox --tmux`, which only prints the lines.
+
+**Depends on:** ARD-A, ARD-B, ARD-C
 
 ### ARD-F
 
@@ -57,3 +64,4 @@ Rejected: a fourth sub-feature of `ui` (ui ARD-A).
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.0 | 2026-12-27 | ARD-G |

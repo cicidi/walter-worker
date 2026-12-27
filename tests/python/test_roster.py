@@ -73,6 +73,40 @@ def test_lead_and_members(db, tmp_path, lead_first):
     assert [s["id"] for s in roster.in_checkout(db, "/home/u/project/app")] == [MATE, LEAD]
 
 
+CLEARED = "8fc81250-3f5f-4543-90e6-4e4cdbac5557"  # the lead's session after /clear
+
+
+def _starts(path: Path, *names: str) -> Path:
+    """Adds to a lead's transcript the answers to its starts of teammates, as Claude Code 2.1.349 writes them."""
+    with path.open("a") as out:
+        for n, name in enumerate(names):
+            out.write("\n" + json.dumps({
+                "type": "user", "timestamp": f"2026-12-25T10:0{n + 3}:59.800Z", "cwd": "/home/u/project/app", "sessionId": path.stem,
+                "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": f"toolu_{name}{n}", "content": []}]},
+                "toolUseResult": {"status": "teammate_spawned", "name": name, "team_name": TEAM, "tmux_pane_id": "%7"}}))
+    return path
+
+
+@pytest.mark.parametrize("order", ["old new mate", "mate old new", "old mate new mate", "new mate old new old"])
+def test_after_clear_the_lead_is_the_session_that_started_the_member(db, tmp_path, order):
+    """TST-F: after /clear the team keeps its name, and its new members belong to the new session (#170)."""
+    from coworker.analytics import roster
+    from coworker.analytics.auto_import import import_claude_jsonl
+
+    before, twin = "11111111-feb1-43aa-b1b4-c0f6edd5b32a", "22222222-feb1-43aa-b1b4-c0f6edd5b32a"
+    files = {"old": [_starts(_transcript(tmp_path, LEAD, 0), "impl-1")],
+             "new": [_starts(_transcript(tmp_path, CLEARED, 2), "impl-0", "impl-1")],
+             "mate": [_transcript(tmp_path, before, 4, teamName=TEAM, agentName="impl-1"),
+                      _transcript(tmp_path, twin, 5, teamName=TEAM, agentName="impl-1")]}
+    for word in order.split() + ["new"]:  # a lead is imported after each of its replies
+        for path in files[word]:
+            import_claude_jsonl(path, db)
+
+    assert (_row(db, before)[2], _row(db, twin)[2]) == (LEAD, CLEARED)
+    assert roster.members(db, TEAM)["lead"]["id"] == CLEARED
+    assert set(db.execute("SELECT session_id, other_id FROM session_relations WHERE kind = 'parent'")) == {(LEAD, before), (CLEARED, twin)}
+
+
 def test_team_name_of_another_shape_has_no_lead():
     from coworker.analytics import roster
 

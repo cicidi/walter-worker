@@ -138,7 +138,7 @@ The table `session_relations` holds two session ids, the kind of relation, since
 |---|---|
 | parent | The roster: a teammate and its lead ([walter-worker-swarm DSGN-G](../../../../walter-worker-swarm/design/walter-worker-swarm-design.md)) |
 | sibling | Two sessions that worked on one feature and were at work at the same time, and neither is the parent of the other; those of one team are siblings too, at whatever time they ran |
-| adversarial | Written by whoever starts the review: `ww session relate <id> --against <id>`. It is never guessed |
+| adversarial | Written by whoever starts the review: `ww session relate <id> --against <id>`, or `--against-writer <file>` when the reviewer knows only the file. It is never guessed |
 
 **One feature.** The features of a session are those of the files it changed, from the log of the feature gate (`edits.jsonl`). A session that changed nothing has none, so it is a sibling only through its team. The feature that old hooks stored in `sessions.feature` counts as well.
 
@@ -147,6 +147,8 @@ The table `session_relations` holds two session ids, the kind of relation, since
 The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. `ww analytics repair` fills it for the old sessions. On a copy of the owner's database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.
 
 The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 characters or more of a stored one.
+
+A skill that reviews a file does not know which session wrote it. With `--against-writer <file>` the command takes the session that wrote or edited the file last, from the table `file_ops`. When that is the reviewer itself, or nobody is recorded, it says so, stores nothing and ends without an error, so a review never stops at it. In `the-super-lab` the skill devil-advocate runs it with the id that Claude Code gives in `CLAUDE_CODE_SESSION_ID`. The skill spec-review does not: it checks a document against a standard and argues against no session.
 
 A subagent inside a session is not a session. No page draws the relations. This clause covers PRD-GC.
 
@@ -167,3 +169,4 @@ The state files are written anew by the hooks and can be deleted. An answer sent
 | 0.3 | 2026-12-26 | DSGN-EF added: relations between sessions (PRD-GC) |
 | 0.4 | 2026-12-26 | DSGN-EF: how one feature and one time are decided, the direction of a pair, a pair once for each kind, and ids that are not stored yet |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-27 | DSGN-EF: a review of a file is joined to the session that wrote it last |
