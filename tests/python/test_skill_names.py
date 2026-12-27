@@ -12,7 +12,7 @@ BAD = ["../x", "../../../escaped", "a/b", "a/../../../escaped", "foo: bar", ".."
 
 @pytest.fixture
 def box(tmp_path, monkeypatch):
-    monkeypatch.setattr("coworker.cli.GLOBAL_DIR", tmp_path / "home/.coworker")
+    monkeypatch.setattr("coworker.cli.GLOBAL_DIR", tmp_path / "home/.ww")
     monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "home/pending/skills"))
     monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "home/skills"))
     monkeypatch.setattr(pending, "DEFAULT_IDE_COMMAND_DIRS", (str(tmp_path / "home/commands"),))
@@ -31,7 +31,7 @@ def files(box):
 def test_a_new_skill(box, name):
     result = CliRunner().invoke(main, ["skill", "new", "--", name])
     assert result.exit_code != 0 and "small letters, digits and dashes" in result.output
-    assert not (box / "home/.coworker").exists() and files(box) == []
+    assert not (box / "home/.ww").exists() and files(box) == []
 
 
 @pytest.mark.parametrize("name", BAD)

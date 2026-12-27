@@ -12,7 +12,7 @@ import click
 def register_tracker(main_group: click.Group) -> None:
     @main_group.group("tracker")
     def tracker():
-        """Where tracker items go: a tracker line, the tracker_repo option, or ~/.coworker/tracker/."""
+        """Where tracker items go: a tracker line, the tracker_repo option, or ~/.ww/tracker/."""
 
     @tracker.command("resolve")
     @click.option("--project", "proj_dir", default=".", help="The checkout (default: current)")

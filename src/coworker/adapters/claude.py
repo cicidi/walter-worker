@@ -12,7 +12,7 @@ import click
 from ..config import leaves_folder
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
 from ..templates.local_claude_md import MARKER_DIALECT, active_feature
-from .. import backup
+from .. import backup, places
 
 if TYPE_CHECKING:
     from ..rules import Rule
@@ -130,7 +130,7 @@ def _write_json_atomic(path: Path, data: object) -> bool:
 
 def _managed_mcp_path() -> Path:
     """Where we remember which MCP entries are ours."""
-    return Path.home() / ".coworker" / "mcp-managed.json"
+    return places.folder() / "mcp-managed.json"
 
 
 def _load_managed_mcp(mcp_path: Path) -> dict:
@@ -161,7 +161,7 @@ def _save_managed_mcp(mcp_path: Path, entries: dict) -> None:
     path = _managed_mcp_path()
     if path.is_symlink():
         path = path.resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(doc, dict):
@@ -261,10 +261,10 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
 def _refresh_bundled_copy(name: str, central: Path) -> bool:
     """Bring the central copy of one of walter-worker's own skills up to date.
 
-    ~/.coworker/skills/ holds a copy of each of these skills that was made once
+    ~/.ww/skills/ holds a copy of each of these skills that was made once
     and never updated, and sync installs from that copy. The repo is where the
     skills are edited, so its files replace the copy's. The files it replaces are
-    copied to ~/.coworker/backups/ first: the user can have edited them. Returns
+    copied to ~/.ww/backups/ first: the user can have edited them. Returns
     True when a file changed.
     """
     source = BUNDLED_SKILLS / name
@@ -356,7 +356,7 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
             continue
         skill_path = Path(skill.path)
         if not skill_path.is_absolute():
-            central = Path.home() / ".coworker"
+            central = places.folder()
             base = skill.base or project_dir or central
             skill_path = base / skill.path
             if base == central and _refresh_bundled_copy(skill.name, skill_path):

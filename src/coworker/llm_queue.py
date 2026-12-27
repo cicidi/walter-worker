@@ -1,4 +1,4 @@
-"""Model jobs that wait for Haiku, in ~/.coworker/llm-queue/ (DSGN-D).
+"""Model jobs that wait for Haiku, in ~/.ww/llm-queue/ (DSGN-D).
 
 When Haiku fails and no cloud model may stand in (`cloud_llm` is off), a job
 that can be redone later is written here as one JSON file: its kind, the
@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from . import config, settings
+from . import config, places, settings
 
 MAX_ATTEMPTS = 3
 
@@ -48,7 +48,7 @@ def put(kind: str, key: str, payload: dict) -> Path:
     """Queue a job. One already waiting under the same kind and key is kept as it is, attempts and all."""
     path = _path(kind, key)
     if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
+        places.mkdir(path.parent)
         _write(path, {"kind": kind, "payload": payload, "attempts": 0,
                       "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
     return path

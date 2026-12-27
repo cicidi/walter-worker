@@ -1,6 +1,6 @@
 """Feature flags: new behaviours and skills, each switched on or off by the user.
 
-The state is one flat JSON object in ~/.coworker/flags.json, `{"<name>": true}`.
+The state is one flat JSON object in ~/.ww/flags.json, `{"<name>": true}`.
 A name the file does not mention has its default. There are two kinds:
 
 - features: the behaviours declared in FEATURES, each with a default and the
@@ -20,7 +20,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from . import settings
+from . import places, settings
 
 # name: (on by default, what it does, where it is read)
 FEATURES: dict[str, tuple[bool, str, str]] = {
@@ -92,7 +92,7 @@ def set_flag(name: str, on: bool) -> bool:
     state = load()
     state[name] = on
     path = flags_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     # Write and rename, so a hook never reads half a file.
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".flags-")
     with os.fdopen(fd, "w", encoding="utf-8") as f:

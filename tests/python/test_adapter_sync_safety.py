@@ -13,7 +13,7 @@ def _temp_home(tmp_path, monkeypatch):
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SETTINGS", home / ".claude" / "settings.json")
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SKILLS", home / ".claude" / "skills")
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_MCP", home / ".claude.json")
-    monkeypatch.setattr(bu, "BACKUP_ROOT", home / ".coworker" / "backups")
+    monkeypatch.setattr(bu, "BACKUP_ROOT", home / ".ww" / "backups")
     return home
 
 
@@ -128,7 +128,7 @@ def test_gemini_mcp_union(tmp_path, monkeypatch):
 
 
 def _backup_count(home):
-    d = home / ".coworker" / "backups"
+    d = home / ".ww" / "backups"
     return len(list(d.glob("*"))) if d.exists() else 0
 
 
@@ -153,7 +153,7 @@ def test_real_change_still_backs_up_the_previous_content(tmp_path, monkeypatch):
     assert claude._write_json_atomic(path, {"v": 2}) is True
 
     assert _backup_count(home) == 1, "a real change must be backed up"
-    snap = next((home / ".coworker" / "backups").glob("*"))
+    snap = next((home / ".ww" / "backups").glob("*"))
     saved = next(snap.rglob("settings.json"))
     assert json.loads(saved.read_text()) == {"v": 1}, "backup holds the pre-change content"
     assert json.loads(path.read_text()) == {"v": 2}

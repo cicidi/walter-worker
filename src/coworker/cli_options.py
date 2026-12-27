@@ -1,4 +1,4 @@
-"""`ww options` — the plugin options kept in ~/.coworker/coworker.yaml (DSGN-C)."""
+"""`ww options` — the plugin options kept in ~/.ww/coworker.yaml (DSGN-C)."""
 
 from __future__ import annotations
 

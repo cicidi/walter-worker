@@ -13,7 +13,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import backup, migrate
+from . import backup, migrate, places
 from .config import load_project_catalog
 
 SOURCE = "skill-factory"  # the older harness, looked for when no folder is given
@@ -35,7 +35,7 @@ def find_source(home: Path) -> Path | None:
     except Exception:  # noqa: BLE001 - a catalog that cannot be read names no folder
         folders = []
     folders += [home / "project" / SOURCE, home / "project" / f"{SOURCE}-worktrees" / SOURCE,
-                home / "projects" / SOURCE, home / SOURCE, home / ".coworker" / "src" / SOURCE]
+                home / "projects" / SOURCE, home / SOURCE, places.folder() / "src" / SOURCE]
     return next((folder for folder in folders if folder.is_dir()), None)
 
 

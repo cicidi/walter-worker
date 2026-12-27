@@ -176,7 +176,7 @@ class TestManagedMcpPruning:
         import coworker.adapters.gemini as g
 
         # The managed-entry store keys off Path.home(); without this the test
-        # writes its temp paths into the real ~/.coworker/mcp-managed.json.
+        # writes its temp paths into the real ~/.ww/mcp-managed.json.
         monkeypatch.setenv("HOME", str(gemini_home))
         g.sync(self._config("keeper", "retired"))
         g.sync(self._config("keeper"))

@@ -5,6 +5,8 @@ from __future__ import annotations
 import click
 from rich.console import Console
 
+from . import places
+
 console = Console()
 
 
@@ -126,21 +128,19 @@ def register_analytics(main_group: click.Group) -> None:
         import os
         # Beyond loopback, a password is mandatory: the dashboard serves
         # sessions and memories and can change memory state.
-        if host not in ("127.0.0.1", "::1", "localhost") and not os.environ.get(
-            "COWORKER_DASHBOARD_PASSWORD"
-        ):
+        if host not in ("127.0.0.1", "::1", "localhost") and not places.env("WW_DASHBOARD_PASSWORD"):
             console.print(
                 f"[red]Refusing to listen on {host} without a password. Set "
-                f"COWORKER_DASHBOARD_PASSWORD (and optionally COWORKER_DASHBOARD_USER, "
+                f"WW_DASHBOARD_PASSWORD (and optionally WW_DASHBOARD_USER, "
                 f"default 'coworker'), or keep --host 127.0.0.1.[/red]"
             )
             raise SystemExit(2)
-        # COWORKER_ANALYTICS_DB is process-global and _default_db_path() reads it,
+        # WW_ANALYTICS_DB is process-global and _default_db_path() reads it,
         # so leaving it set would silently redirect every later analytics call in
         # this process — and every subprocess it spawns — at this database.
-        previous = os.environ.get("COWORKER_ANALYTICS_DB")
-        if db:
-            os.environ["COWORKER_ANALYTICS_DB"] = db
+        chosen = places.both_names({"WW_ANALYTICS_DB": db}) if db else {}
+        previous = {name: os.environ.get(name) for name in chosen}
+        os.environ.update(chosen)
         try:
             import uvicorn
             from .dashboard.app import app
@@ -158,8 +158,8 @@ def register_analytics(main_group: click.Group) -> None:
                 )
             uvicorn.run(app, host=host, port=port, log_level="info")
         finally:
-            if db:
-                if previous is None:
-                    os.environ.pop("COWORKER_ANALYTICS_DB", None)
+            for name, value in previous.items():
+                if value is None:
+                    os.environ.pop(name, None)
                 else:
-                    os.environ["COWORKER_ANALYTICS_DB"] = previous
+                    os.environ[name] = value

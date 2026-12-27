@@ -5,7 +5,7 @@ The order, first match wins:
 1. a `tracker:` line in the project's CLAUDE.local.md, then in ~/.claude/CLAUDE.md
    (the owner's existing machines name their tracker there);
 2. the `tracker_repo` option, when the repository is private and `gh` is logged in;
-3. otherwise the local folder ~/.coworker/tracker/<feature>/ (map.md and
+3. otherwise the local folder ~/.ww/tracker/<feature>/ (map.md and
    issues/NN-<slug>.md), with a message for the user when the option was refused.
 
 Every GitHub item a machine creates carries its `host:<name>` label (coworker.machine).
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from . import settings
+from . import places, settings
 from .config import FEATURE_NAME_RE
 from .machine import host_label
 from .options import read_options
@@ -41,14 +41,14 @@ CONFIGURE = "/plugin configure walter-worker@walter-worker"
 class Tracker:
     kind: str        # github, jira or local
     repo: str        # owner/repo for github, else ""
-    path: str        # the local tracker root, ~/.coworker/tracker
+    path: str        # the local tracker root, ~/.ww/tracker
     host_label: str  # host:<machine name>
     source: str      # project-settings, project, settings, global-claude-md, option or default
     message: str     # for the user, or ""
 
 
 def root() -> Path:
-    return Path.home() / ".coworker" / "tracker"
+    return places.folder() / "tracker"
 
 
 def _gh(*args: str, timeout: float = GH_TIMEOUT, cwd: str | None = None) -> str:
@@ -89,7 +89,7 @@ def logged_in() -> bool:
 
 
 def _visibility_cache() -> Path:
-    return Path.home() / ".coworker" / "tracker-visibility.json"
+    return places.folder() / "tracker-visibility.json"
 
 
 def visibility(repo: str, now: float | None = None) -> str:
@@ -118,7 +118,7 @@ def visibility(repo: str, now: float | None = None) -> str:
     else:
         cache.pop(repo, None)
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        places.mkdir(path.parent)
         path.write_text(json.dumps(cache), encoding="utf-8")
     except OSError:
         pass
@@ -171,7 +171,7 @@ def resolve(checkout: str) -> Tracker:
         kind, repo, message = _from_line(found[1], checkout)
         return Tracker(kind, repo, path, label, found[0], message)
     else:
-        source, repo = "option", read_options(Path.home() / ".coworker" / "coworker.yaml").tracker_repo
+        source, repo = "option", read_options(places.folder() / "coworker.yaml").tracker_repo
         if not repo:
             return Tracker("local", "", path, label, "default", "")
         where, how = f"The tracker_repo option '{repo}'", f"with {CONFIGURE}"
@@ -208,7 +208,7 @@ def map_path(feature: str) -> Path:
 @contextmanager
 def appending(path: Path, title: str) -> Iterator[TextIO]:
     """The file opened to add to its end, locked: several sessions can write at the same time."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     with open(path, "a", encoding="utf-8") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         if f.seek(0, 2) == 0:

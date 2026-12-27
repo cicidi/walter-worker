@@ -89,7 +89,7 @@ def test_tst_n_no_step_changes_a_claude_md(machine):
     _coworker(env, project, "upgrade", "--yes")
 
     assert {p: _sha(p) for p in before} == before
-    found = sorted(p for p in home.rglob("CLAUDE.md") if ".coworker" not in p.parts)
+    found = sorted(p for p in home.rglob("CLAUDE.md") if ".ww" not in p.parts)
     assert found == sorted(before)
 
     local = (project / "CLAUDE.local.md").read_text(encoding="utf-8")

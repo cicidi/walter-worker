@@ -8,7 +8,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from coworker import handoff, machine, tracker
+from coworker import handoff, machine, places, tracker
 
 FAKE_GH = """#!/bin/sh
 echo "$*" >> "$FAKE_GH_LOG"
@@ -43,8 +43,8 @@ def home(tmp_path, monkeypatch):
     root.mkdir()
 
     def option(repo):
-        (tmp_path / ".coworker").mkdir(exist_ok=True)
-        (tmp_path / ".coworker" / "coworker.yaml").write_text(yaml.safe_dump({"options": {"tracker_repo": repo}}))
+        places.make_folder()
+        (tmp_path / ".ww" / "coworker.yaml").write_text(yaml.safe_dump({"options": {"tracker_repo": repo}}))
 
     def calls():
         return log.read_text().splitlines() if log.exists() else []
@@ -63,7 +63,7 @@ def resolved(home):
 def test_empty_option_is_the_local_folder_with_no_gh_call(home):
     t = tracker.resolve(str(home.root))
     assert (t.kind, t.repo, t.source, t.message) == ("local", "", "default", "")
-    assert t.path == str(home.path / ".coworker" / "tracker")
+    assert t.path == str(home.path / ".ww" / "tracker")
     assert home.calls() == []
 
 
@@ -161,7 +161,7 @@ def test_machine_yaml_is_made_on_first_use_and_never_changes_by_itself(home, mon
     monkeypatch.setattr(machine.platform, "system", lambda: "Linux")
     monkeypatch.setattr(machine.socket, "gethostname", lambda: "Box One")
     first = machine.machine()
-    stored = yaml.safe_load((home.path / ".coworker" / "machine.yaml").read_text())
+    stored = yaml.safe_load((home.path / ".ww" / "machine.yaml").read_text())
     assert stored == first and first["name"] == "Box One" and len(first["id"]) == 32
     int(first["id"], 16)
     monkeypatch.setattr(machine.socket, "gethostname", lambda: "renamed-by-the-network")
@@ -170,15 +170,15 @@ def test_machine_yaml_is_made_on_first_use_and_never_changes_by_itself(home, mon
 
 
 def test_the_user_may_rename_the_machine(home):
-    (home.path / ".coworker").mkdir()
-    (home.path / ".coworker" / "machine.yaml").write_text("name: Work Mac\nid: abc\n")
+    places.make_folder()
+    (home.path / ".ww" / "machine.yaml").write_text("name: Work Mac\nid: abc\n")
     assert machine.machine() == {"name": "Work Mac", "id": "abc"}
     assert machine.host_label() == "host:work-mac"
 
 
 def test_a_missing_id_is_added_and_the_name_kept(home):
-    (home.path / ".coworker").mkdir()
-    (home.path / ".coworker" / "machine.yaml").write_text("name: kept\n")
+    places.make_folder()
+    (home.path / ".ww" / "machine.yaml").write_text("name: kept\n")
     m = machine.machine()
     assert m["name"] == "kept" and m["id"] and machine.machine() == m
 
@@ -202,8 +202,8 @@ def test_the_label_is_lowercased_dashed_and_at_most_50_characters():
 @pytest.fixture
 def github(home, monkeypatch):
     """A tracker on GitHub through a recording gh."""
-    (home.path / ".coworker").mkdir(exist_ok=True)
-    (home.path / ".coworker" / "machine.yaml").write_text("name: here\nid: 1\n")
+    places.make_folder()
+    (home.path / ".ww" / "machine.yaml").write_text("name: here\nid: 1\n")
     (home.root / "CLAUDE.local.md").write_text("tracker: github:me/tracker\n")
     g = SimpleNamespace(issues=[], made=[])
 
@@ -248,8 +248,8 @@ def test_queries_find_this_machines_and_older_unlabelled_issues_only(home, githu
 
 def session(home, ts=1_780_000_000.0):
     subprocess.run(["git", "init", "-q", "-b", "feat/pay", str(home.root)], check=True)
-    folder = home.path / ".coworker/analytics/sessions/s1"
-    folder.mkdir(parents=True)
+    folder = home.path / ".ww/analytics/sessions/s1"
+    places.mkdir(folder)
     talk = home.path / "s1.jsonl"
     talk.write_text(json.dumps({"type": "user", "message": {"content": "please add the refund"}}))
     (folder / "edits.jsonl").write_text(json.dumps({
@@ -267,7 +267,7 @@ def test_tst_j_a_handoff_goes_to_the_local_map_and_nothing_to_github(home, monke
     monkeypatch.setenv("FAKE_GH_FAIL", "1")
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
     talk = session(home)
-    map_md = home.path / ".coworker" / "tracker" / "pay" / "map.md"
+    map_md = home.path / ".ww" / "tracker" / "pay" / "map.md"
     assert handoff.auto("s1", str(talk), llm=llm()) == [f"pay: written to {map_md}"]
     text = map_md.read_text()
     assert text.startswith("# pay\n") and "## Handoff — " in text and "- 本次做了: 加了退款" in text
@@ -300,7 +300,7 @@ def test_a_refused_option_writes_locally_and_says_why(home, monkeypatch):
 
 def test_a_hand_written_local_handoff_is_read_too(home):
     path = tracker.map_path("pay")
-    path.parent.mkdir(parents=True)
+    places.mkdir(path.parent)
     path.write_text("# pay\nphase: Map\n\n## Handoff — 2026-12-01 — feat/pay @ app\n- 下一步: by hand\n"
                     "<!-- session:s9 -->\n\n## Notes\nnot a handoff\n")
     found = handoff.local_handoffs("pay")
@@ -319,7 +319,7 @@ def test_resolve_prints_the_contract(home):
     out = json.loads(r.output)
     assert list(out) == ["kind", "repo", "path", "host_label", "source", "message"]
     assert out["kind"] == "github" and out["repo"] == "me/code" and out["source"] == "project"
-    assert out["path"] == str(home.path / ".coworker" / "tracker") and out["host_label"].startswith("host:")
+    assert out["path"] == str(home.path / ".ww" / "tracker") and out["host_label"].startswith("host:")
     r = CliRunner().invoke(main, ["tracker", "label"])
     assert r.exit_code == 0 and r.output.strip() == out["host_label"]
 
@@ -328,7 +328,7 @@ def test_resolve_prints_the_contract(home):
 
 
 def named(folder, **tracker_section):
-    file = folder if folder.suffix == ".json" else folder / ".coworker" / "walter-worker.json"
+    file = folder if folder.suffix == ".json" else folder / ".ww" / "walter-worker.json"
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps({"tracker": tracker_section}))
 

@@ -1,4 +1,4 @@
-"""This machine's name and id, kept in ~/.coworker/machine.yaml (DSGN-E).
+"""This machine's name and id, kept in ~/.ww/machine.yaml (DSGN-E).
 
 The name marks the tracker items this machine creates (the `host:<name>`
 label), so several machines can share one tracker. It is written once, on first
@@ -17,11 +17,13 @@ from pathlib import Path
 
 import yaml
 
+from . import places
+
 LABEL_MAX = 50  # GitHub's longest label name
 
 
 def _path() -> Path:
-    return Path.home() / ".coworker" / "machine.yaml"
+    return places.folder() / "machine.yaml"
 
 
 def _default_name() -> str:
@@ -51,7 +53,7 @@ def machine() -> dict:
         return {"name": name, "id": mid}
     data = {**data, "name": name or _default_name(), "id": mid or uuid.uuid4().hex}
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        places.mkdir(path.parent)
         path.write_text(yaml.safe_dump(data, default_flow_style=False, sort_keys=False), encoding="utf-8")
     except OSError:
         pass

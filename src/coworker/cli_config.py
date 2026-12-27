@@ -13,7 +13,7 @@ from . import settings
 def register_config(main_group: click.Group) -> None:
     @main_group.group("config")
     def config():
-        """The settings in ~/.coworker/walter-worker.json and a project's own file."""
+        """The settings in ~/.ww/walter-worker.json and a project's own file."""
 
     @config.command("show")
     @click.option("--json", "as_json", is_flag=True, help="Print JSON for a program to read.")
@@ -47,7 +47,7 @@ def register_config(main_group: click.Group) -> None:
     @click.argument("key")
     @click.argument("value")
     def set_(key: str, value: str):
-        """Write one setting into ~/.coworker/walter-worker.json. VALUE is JSON, or plain text.
+        """Write one setting into ~/.ww/walter-worker.json. VALUE is JSON, or plain text.
 
         \b
         ww config set profile personal

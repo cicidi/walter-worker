@@ -228,7 +228,7 @@ def _scan_project(cwd: str | Path | None = None) -> dict:
 def init(is_global, is_project):
     """Initialize global or project config with auto-scan."""
     if not is_global and not is_project:
-        is_global = click.confirm("Init global config (~/.coworker/)?", default=True)
+        is_global = click.confirm(f"Init global config (~/{places.folder().name}/)?", default=True)
         if not is_global:
             is_project = True
 
@@ -336,7 +336,7 @@ def state_update(task, summary):
     """Update the task state file (called on Stop or manually for milestones).
 
     When no task name is given, writes one state file per DAY.
-    Exits silently unless the cwd (or an ancestor) contains .coworker/ or
+    Exits silently unless the cwd (or an ancestor) has our folder, under either name, or
     CLAUDE.local.md — prevents littering non-coworker repos.
 
     The file goes to the managed project's root, not to the cwd. Writing it
@@ -351,7 +351,7 @@ def state_update(task, summary):
     # Opt-in gate: only run inside a coworker-managed project
     root = None
     for p in [cwd, *cwd.parents]:
-        if (p / ".coworker").is_dir() or (p / "CLAUDE.local.md").exists():
+        if any((p / name).is_dir() for name in places.FOLDERS) or (p / "CLAUDE.local.md").exists():
             root = p
             break
     if root is None:
@@ -485,7 +485,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
 
     # ── 3. Session scan from analytics.db ───────────────────────────────
     try:
-        # Resolved, not spelled out: this ignored COWORKER_ANALYTICS_DB, so
+        # Resolved, not spelled out: this ignored WW_ANALYTICS_DB, so
         # status read the real database even when the variable pointed
         # elsewhere — and reported zero sessions when that database did not
         # exist, rather than the configured one's count.
@@ -508,7 +508,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
 
     # ── 4. Memory scan: session summaries + knowledge from analytics.db ──
     try:
-        # Resolved, not spelled out: this ignored COWORKER_ANALYTICS_DB, so
+        # Resolved, not spelled out: this ignored WW_ANALYTICS_DB, so
         # status read the real database even when the variable pointed
         # elsewhere — and reported zero sessions when that database did not
         # exist, rather than the configured one's count.
@@ -810,7 +810,7 @@ def skill_new(name):
     if not valid_skill_name(name):
         raise click.ClickException(f"{name!r} is refused: {SKILL_NAME_RULE}.")
     skill_dir = GLOBAL_DIR / "skills" / name
-    skill_dir.mkdir(parents=True, exist_ok=True)
+    places.mkdir(skill_dir)
     skill_file = skill_dir / "SKILL.md"
     if skill_file.exists():
         console.print(f"[yellow]Already exists:[/yellow] {skill_file}")
@@ -843,7 +843,7 @@ Describe when the AI should invoke this skill.
     console.print(f"[green]Created:[/green] {skill_file}")
     console.print("[dim]Register it in coworker.yaml:[/dim]")
     console.print(f"  skills:\n    - name: {name}\n      path: skills/{name}")
-    console.print("[dim]That path is relative to ~/.coworker, not to the cwd.[/dim]")
+    console.print(f"[dim]That path is relative to ~/{places.folder().name}, not to the cwd.[/dim]")
 
 
 @skill.command("import")
@@ -1265,7 +1265,7 @@ def feature_create(name, description, proj_dir):
 def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decision_spec, add_doc_spec,
                  tracker_issue, people, dependencies, do_archive):
     """Edit an existing feature."""
-    # Feature config is global (~/.coworker/features/), so --project is not used
+    # Feature config is global (~/.ww/features/), so --project is not used
     # here; the option is still accepted because the other feature subcommands
     # take it. A resolved path was computed and discarded, which only misled.
     config = load_feature(name)
@@ -1535,7 +1535,7 @@ def restore(backup, yes):
     """Restore files from a backup directory.
 
     \b
-    BACKUP is a directory under ~/.coworker/backups, or just its label —
+    BACKUP is a directory under ~/.ww/backups, or just its label —
     `ww restore upgrade` takes the newest one labelled upgrade.
 
     install, upgrade, sync and the feature commands all snapshot the files they

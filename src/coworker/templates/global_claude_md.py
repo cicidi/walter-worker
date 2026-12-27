@@ -150,7 +150,7 @@ This applies regardless of perceived simplicity. Skip only when the user has exp
 When asked to modify code that lives in a different project than the current
 working directory:
 
-1. **Identify the target project** — use `~/.coworker/project.yaml` (Project
+1. **Identify the target project** — use `~/.ww/project.yaml` (Project
    Catalog) to find the project name and `local_path` from the file paths.
 
 2. **Read the target project's CLAUDE.md** (and `CLAUDE.local.md` if it exists)

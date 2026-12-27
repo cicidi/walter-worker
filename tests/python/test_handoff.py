@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import handoff, tracker
+from coworker import handoff, places, tracker
 from coworker.cli import main
 from coworker.redact import GONE, redact
 
@@ -68,8 +68,8 @@ def box(tmp_path, monkeypatch):
     monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
 
     def edited(session="s1", feature="pay", ts=T0, said="please add the refund"):
-        folder = tmp_path / ".coworker/analytics/sessions" / session
-        folder.mkdir(parents=True, exist_ok=True)
+        folder = tmp_path / ".ww/analytics/sessions" / session
+        places.mkdir(folder)
         talk = tmp_path / f"{session}.jsonl"
         talk.write_text("\n".join(json.dumps(x) for x in (
             {"type": "user", "message": {"content": said}},
@@ -227,7 +227,7 @@ def test_a_session_is_killed_when_its_process_is_gone(box):
 
     def process(session, text):
         box.edited(session, ts=handoff.time.time())
-        (box.home / ".coworker/analytics/sessions" / session / "process").write_text(text)
+        (box.home / ".ww/analytics/sessions" / session / "process").write_text(text)
 
     gone = subprocess.Popen(["sleep", "60"])
     mine = started(os.getpid())
@@ -249,7 +249,7 @@ def test_the_next_session_is_told_that_a_handoff_is_being_written(box):
     talk = box.edited("killed")
     assert "being written" not in handoff.show("pay", str(box.root))
     os.utime(talk, (T0, T0))
-    os.utime(box.home / ".coworker/analytics/sessions/killed/edits.jsonl")
+    os.utime(box.home / ".ww/analytics/sessions/killed/edits.jsonl")
     text = handoff.show("pay", str(box.root))
     assert text.startswith("Session killed worked on pay") and "下一步: x" in text
     assert "being written" not in handoff.show("other", str(box.root))
@@ -259,7 +259,7 @@ def test_a_failed_post_is_tried_again(box):
     talk = box.edited()
     box.offline = True
     assert "failed" in handoff.auto("s1", str(talk), llm=box.llm)[0]
-    assert not (box.home / ".coworker/analytics/sessions/s1/handoff-done").exists()
+    assert not (box.home / ".ww/analytics/sessions/s1/handoff-done").exists()
 
 
 @pytest.mark.parametrize("text,secret", [
@@ -299,7 +299,7 @@ def broken_then(box, *answers):
 
 
 def test_auto_asks_again_once_when_the_answer_is_not_json(box, monkeypatch, tmp_path):
-    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    monkeypatch.setenv("WW_FLAGS_FILE", str(tmp_path / "flags.json"))
     talk = box.edited()
     llm = broken_then(box, '{"done": ["加了退', json.dumps({"done": ["加了退款"]}))
     assert handoff.auto("s1", str(talk), llm=llm) == ["pay: posted"]
@@ -307,7 +307,7 @@ def test_auto_asks_again_once_when_the_answer_is_not_json(box, monkeypatch, tmp_
 
 
 def test_auto_posts_what_git_knows_when_the_model_fails_twice(box, monkeypatch, tmp_path):
-    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    monkeypatch.setenv("WW_FLAGS_FILE", str(tmp_path / "flags.json"))
     talk = box.edited()
     assert handoff.auto("s1", str(talk), llm=broken_then(box, "{", "[1]")) == ["pay: posted"]
     body = box.posted[0][2]
@@ -316,7 +316,7 @@ def test_auto_posts_what_git_knows_when_the_model_fails_twice(box, monkeypatch, 
 
 
 def test_with_the_flag_off_a_twice_broken_answer_is_a_failure_as_before(box, monkeypatch, tmp_path):
-    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    monkeypatch.setenv("WW_FLAGS_FILE", str(tmp_path / "flags.json"))
     (tmp_path / "flags.json").write_text('{"handoff-skeleton": false}')
     talk = box.edited()
     (line,) = handoff.auto("s1", str(talk), llm=broken_then(box, "{", "{"))
@@ -435,7 +435,7 @@ def test_a_crash_after_the_post_does_not_send_it_twice(box, monkeypatch, seen_by
 
 def test_a_line_cut_by_a_crash_spoils_no_other(box):
     in_diary(box, T0, "- first")
-    with open(box.home / ".coworker/handoff/pay.sent.jsonl", "a") as f:
+    with open(box.home / ".ww/handoff/pay.sent.jsonl", "a") as f:
         f.write('\n["wait", "s')
     in_diary(box, T0 + 1, "- second", session="s2")
     handoff.write("pay", str(box.root), entry("- third", session="s3"), now=T0 + 5)
@@ -444,7 +444,7 @@ def test_a_line_cut_by_a_crash_spoils_no_other(box):
 
 def test_with_the_record_lost_nothing_old_is_sent(box):
     in_diary(box, T0, "- first")
-    (box.home / ".coworker/handoff/pay.sent.jsonl").unlink()
+    (box.home / ".ww/handoff/pay.sent.jsonl").unlink()
     handoff.write("pay", str(box.root), entry("- second", session="s2"), now=T0 + 5)
     assert len(box.posted) == 1 and "- second" in box.posted[0][2]
 
@@ -639,7 +639,7 @@ def test_a_reading_adds_what_the_diary_lacks_once(box):
 def test_a_hand_written_block_of_the_local_map_is_added_once(box):
     (box.root / "CLAUDE.local.md").write_text("tracker: local\n")
     path = tracker.map_path("pay")
-    path.parent.mkdir(parents=True)
+    places.mkdir(path.parent)
     path.write_text("# pay\n\n" + entry("- by hand") + "\n\n## Notes\nnot a handoff\n")
     for ts in (T0, T0 + 500):
         os.utime(path, (ts, ts))
@@ -668,7 +668,7 @@ def test_newest_gives_the_brief_the_same_one_and_changes_nothing(box):
     assert nothing is None
     assert found["at"] == stamp(T0) and "- on tracker" in found["body"] and "The diary has no handoff" in found["remark"]
     assert [t["task"] for t in found["tasks"]] == ["IMPL-K"]
-    assert not box.diary.exists() and not (box.home / ".coworker/handoff").exists()
+    assert not box.diary.exists() and not (box.home / ".ww/handoff").exists()
     box.comments = []
     assert handoff.newest([("pay", str(box.root))]) == [None]
     box.offline = True

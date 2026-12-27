@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import settings
+from . import places, settings
 from .analytics.normalize import without_container
 from .config import load_feature, load_project_catalog
 
@@ -240,7 +240,7 @@ def _peer_lines(peers: dict[str, tuple[str, str]]) -> list[str]:
 
 
 def _told_file(session: str) -> Path:
-    return Path.home() / ".coworker" / "analytics" / "sessions" / session / "peers.json"
+    return places.folder() / "analytics" / "sessions" / session / "peers.json"
 
 
 def _keep_told(root: str, session: str, peers: dict[str, tuple[str, str]]) -> None:

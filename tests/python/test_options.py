@@ -1,7 +1,7 @@
 """The plugin options tracker_repo and cloud_llm (DSGN-C, IMPL-B, TST-S).
 
 Claude Code gives the option values only to the plugin's hooks. The
-SessionStart hook copies them into ~/.coworker/coworker.yaml, which is the one
+SessionStart hook copies them into ~/.ww/coworker.yaml, which is the one
 place everything else reads them from.
 """
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+from coworker import places
 from coworker.hook_output import add_user_message
 from coworker.options import (
     FIRST_SESSION_MARKER,
@@ -102,7 +103,7 @@ def test_reader_reads_the_global_file_by_default(tmp_path, monkeypatch):
 # ── the mirror ────────────────────────────────────────────────────────────────
 
 def test_mirror_writes_both_values_and_creates_the_file(tmp_path):
-    path = tmp_path / ".coworker" / "coworker.yaml"
+    path = tmp_path / ".ww" / "coworker.yaml"
     assert mirror_plugin_options({TRACKER: "me/tracker", CLOUD: "deepseek"}, path)
     assert yaml.safe_load(path.read_text()) == {
         "options": {"tracker_repo": "me/tracker", "cloud_llm": "deepseek"}}
@@ -289,13 +290,13 @@ def _session_start(home: Path, project: Path, path: str, options: dict) -> dict:
     return json.loads(proc.stdout)
 
 
-def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path):
+def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path, monkeypatch):
     home = tmp_path / "home"
     project = home / "project" / "demo"
     project.mkdir(parents=True)
     # A catalog project, so the model is told things too (DSGN-L).
-    (home / ".coworker").mkdir()
-    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {project}\n")
+    monkeypatch.setenv("HOME", str(home))
+    (places.make_folder() / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {project}\n")
     path = _coworker_on_path(tmp_path)
 
     first = _session_start(home, project, path, {TRACKER: "", CLOUD: "off"})
@@ -312,6 +313,6 @@ def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path):
 
     # Values set through /plugin configure reach coworker.yaml at the next session start.
     _session_start(home, project, path, {TRACKER: "me/tracker", CLOUD: "gemini"})
-    stored = yaml.safe_load((home / ".coworker" / "coworker.yaml").read_text())
+    stored = yaml.safe_load((home / ".ww" / "coworker.yaml").read_text())
     assert stored["options"] == {"tracker_repo": "me/tracker", "cloud_llm": "gemini"}
-    assert read_options(home / ".coworker" / "coworker.yaml") == Options("me/tracker", "gemini")
+    assert read_options(home / ".ww" / "coworker.yaml") == Options("me/tracker", "gemini")

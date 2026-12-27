@@ -1,6 +1,6 @@
 """Standing rules: one file the user curates, switched on and off one by one.
 
-The rules live in ~/.coworker/rules.yaml. Activating a feature writes the
+The rules live in ~/.ww/rules.yaml. Activating a feature writes the
 enabled ones into the project's CLAUDE.local.md, between RULES markers, so the
 agent reads them at the start of every session in that folder. The dashboard
 flips the `enabled` flag and writes the change into every folder that takes the
@@ -17,7 +17,7 @@ import click
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from . import settings
+from . import places, settings
 
 RULES_START = "<!-- COWORKER:RULES START -->"
 RULES_END = "<!-- COWORKER:RULES END -->"
@@ -169,7 +169,7 @@ def build_rules_block(rules: list[Rule]) -> str | None:
         RULES_START,
         "## Standing Rules",
         "",
-        "> Curated by the user in ~/.coworker/rules.yaml. Follow each one.",
+        f"> Curated by the user in ~/{places.folder().name}/rules.yaml. Follow each one.",
         "",
     ]
     lines += [f"- **[{r.category}]** {r.text.strip()}" for r in active]

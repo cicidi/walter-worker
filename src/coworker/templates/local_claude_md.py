@@ -1,13 +1,15 @@
 # src/coworker/templates/local_claude_md.py
 import re
 
+from .. import places
+
 LOCAL_CLAUDE_MD_TEMPLATE = """# Personal Working Context
 
 This file is NOT committed to git. Your personal working context for this project.
 
 ## Config
 
-- Project Catalog: ~/.coworker/project.yaml
+- Project Catalog: ~/.ww/project.yaml
 
 ## Project Info
 
@@ -78,7 +80,8 @@ def drop_feature_blocks(content: str) -> str:
 
 
 def generate_local_claude_md() -> str:
-    return LOCAL_CLAUDE_MD_TEMPLATE.strip()
+    """The text of a new CLAUDE.local.md. It names the folder in use."""
+    return LOCAL_CLAUDE_MD_TEMPLATE.strip().replace(f"~/{places.FOLDER}/", f"~/{places.folder().name}/")
 
 
 def update_project_info(content: str, project_info: dict) -> str:

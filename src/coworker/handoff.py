@@ -1,7 +1,7 @@
 """Read and write a feature's handoff, in the tracker (SDD PIPE-H-E, PIPE-H-L) and in the checkout's diary.
 
 A handoff is a comment starting `## Handoff` on the feature's main issue, or with a
-local tracker a block appended to ~/.coworker/tracker/<feature>/map.md (DSGN-E;
+local tracker a block appended to ~/.ww/tracker/<feature>/map.md (DSGN-E;
 coworker.tracker decides which). The same text stands in the handoff diary of the
 checkout, docs/state/handoff.md (walter-worker-swarm DSGN-M), which is only added
 to. This module does what the command, the hooks and the brief need:
@@ -31,7 +31,7 @@ from pathlib import Path
 from threading import Thread
 from typing import NamedTuple
 
-from . import flags, settings
+from . import flags, places, settings
 from .config import FEATURE_NAME_RE, load_feature, save_feature
 from .constants import STATE_DIR
 from .redact import redact
@@ -83,7 +83,7 @@ Files changed:
 
 
 def _home(*parts: str) -> Path:
-    return Path.home().joinpath(".coworker", *parts)
+    return places.folder().joinpath(*parts)
 
 
 def _gh(*args: str, timeout: float = 20, stdin: str | None = None) -> str:
@@ -297,7 +297,7 @@ def _note(feature: str, what: str, keys: list[tuple[str, str]]) -> None:
         return
     path = _home("handoff", f"{feature}.sent.jsonl")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        places.mkdir(path.parent)
         with open(path, "a", encoding="utf-8") as f:
             f.write("".join("\n" + json.dumps([what, *key], ensure_ascii=False) for key in keys))
     except OSError:
@@ -368,7 +368,7 @@ def _send(feature: str, root: str, where: Tracker, path: Path | None, h: dict) -
     Raises when `h` itself could not be sent. What the tracker lacks but once had is not sent, nor is
     a handoff with no time line: which feature it is about is not certain.
     """
-    _home("handoff").mkdir(parents=True, exist_ok=True)
+    places.mkdir(_home("handoff"))
     with open(_home("handoff", f"{feature}.lock"), "w", encoding="utf-8") as lock:
         # The next writer finds the issue this one opened, and what it sent.
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -508,7 +508,7 @@ def _fill(feature: str, root: str, got: Reading) -> None:
     cache, path = _home("handoff", f"{feature}.json"), diary_path(root)
     try:
         if got.issue != str(map_path(feature)):
-            cache.parent.mkdir(parents=True, exist_ok=True)
+            places.mkdir(cache.parent)
             cache.write_text(json.dumps({"issue": got.issue, "handoffs": got.tracker}, ensure_ascii=False),
                              encoding="utf-8")
         _note(feature, "sent", sorted(_noted(feature)[0] & {_key(h) for h in got.tracker}))

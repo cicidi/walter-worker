@@ -8,7 +8,7 @@ import click
 def register_llm_queue(main_group: click.Group) -> None:
     @main_group.group("llm-queue")
     def llm_queue():
-        """Model jobs that wait in ~/.coworker/llm-queue/ because Haiku failed and cloud_llm is off."""
+        """Model jobs that wait in ~/.ww/llm-queue/ because Haiku failed and cloud_llm is off."""
 
     @llm_queue.command("retry")
     def retry():

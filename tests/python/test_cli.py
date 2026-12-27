@@ -6,6 +6,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
+from coworker import places
 from coworker.cli import main
 from coworker.memory.cli_memory import _short_path
 from coworker.memory.curator import is_due, mark_ran
@@ -35,8 +36,7 @@ class TestStatus:
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
         assert runner.invoke(main, ["status", "--versions"]).output == "ww: not built by the installer\n"
-        (tmp_path / ".coworker").mkdir()
-        (tmp_path / ".coworker/build.json").write_text(json.dumps({"build_key": "a" * 64, "commit": "c" * 40}))
+        (places.make_folder() / "build.json").write_text(json.dumps({"build_key": "a" * 64, "commit": "c" * 40}))
         plugins = tmp_path / ".claude/plugins/installed_plugins.json"
         plugins.parent.mkdir(parents=True)
         plugins.write_text(json.dumps({"plugins": {
@@ -472,7 +472,7 @@ class TestSkillNew:
         """It wrote into a folder that nothing looks into (QUES-AH)."""
         monkeypatch.chdir(temp_project_dir)
         result = runner.invoke(main, ["skill", "new", "project-skill", "--project"])
-        assert result.exit_code == 2 and not (temp_project_dir / ".coworker" / "skills").exists()
+        assert result.exit_code == 2 and not (temp_project_dir / ".ww" / "skills").exists()
 
 
 # ── Feature List ──────────────────────────────────────────────────────
@@ -1356,7 +1356,7 @@ class TestAnalyticsCommandBodies:
         fake_uvicorn = types.ModuleType("uvicorn")
 
         def fake_run(app, **kwargs):
-            during["value"] = os.environ.get("COWORKER_ANALYTICS_DB")
+            during["value"] = os.environ.get("WW_ANALYTICS_DB")
 
         fake_uvicorn.run = fake_run
         monkeypatch.setitem(sys.modules, "uvicorn", fake_uvicorn)
@@ -1365,12 +1365,12 @@ class TestAnalyticsCommandBodies:
     def test_analytics_dashboard_with_db(self, monkeypatch):
         """--db redirects for the duration of the run, then restores.
 
-        COWORKER_ANALYTICS_DB is process-global and _default_db_path() reads it,
+        WW_ANALYTICS_DB is process-global and _default_db_path() reads it,
         so leaving it set would silently redirect every later analytics call -
         and every subprocess spawned afterwards - at this database.
         """
         import os
-        monkeypatch.delenv("COWORKER_ANALYTICS_DB", raising=False)
+        monkeypatch.delenv("WW_ANALYTICS_DB", raising=False)
         during = {}
         result = self._invoke_dashboard(
             monkeypatch, ["--port", "8888", "--db", "/tmp/test.db"], during
@@ -1378,21 +1378,21 @@ class TestAnalyticsCommandBodies:
         assert result.exit_code == 0
         assert "Dashboard: http://localhost:8888" in result.output
         assert during["value"] == "/tmp/test.db", "redirect must apply while running"
-        assert os.environ.get("COWORKER_ANALYTICS_DB") is None, (
+        assert os.environ.get("WW_ANALYTICS_DB") is None, (
             "must not leak: it would redirect later analytics calls"
         )
 
     def test_analytics_dashboard_restores_previous_db(self, monkeypatch):
         """An existing value is restored, not merely cleared."""
         import os
-        monkeypatch.setenv("COWORKER_ANALYTICS_DB", "/tmp/original.db")
+        monkeypatch.setenv("WW_ANALYTICS_DB", "/tmp/original.db")
         during = {}
         result = self._invoke_dashboard(
             monkeypatch, ["--db", "/tmp/override.db"], during
         )
         assert result.exit_code == 0
         assert during["value"] == "/tmp/override.db"
-        assert os.environ.get("COWORKER_ANALYTICS_DB") == "/tmp/original.db"
+        assert os.environ.get("WW_ANALYTICS_DB") == "/tmp/original.db"
 
 
 # ── Feature Start Edge Cases (lines 687-688, 697-701, 722-723) ──────────
@@ -2516,7 +2516,7 @@ class TestRestoreCommand:
         home = tmp_path / "home"
         home.mkdir(exist_ok=True)
         monkeypatch.setenv("HOME", str(home))
-        monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".coworker" / "backups")
+        monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".ww" / "backups")
         target = home / "config.json"
         target.write_text(content)
         dest = backup.snapshot([target], "demo")
@@ -2620,7 +2620,7 @@ class TestDashboardBindsToLoopback:
 
     def test_an_explicit_host_is_honoured_and_warned_about(self, monkeypatch):
         # Beyond loopback needs a password (test_dashboard_auth covers the refusal).
-        monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "s3cret")
+        monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "s3cret")
         seen = {}
         monkeypatch.setattr(
             "uvicorn.run", lambda app, **kw: seen.update(kw)
@@ -2635,7 +2635,7 @@ class TestDashboardBindsToLoopback:
 
 
 class TestSkillNewTellsTheTruthAboutWhereItWrote:
-    """`path: skills/<name>` in the registration line is relative to ~/.coworker."""
+    """`path: skills/<name>` in the registration line is relative to ~/.ww."""
 
     def test_global_says_which_base_the_path_is_relative_to(
         self, temp_coworker_dir, monkeypatch
@@ -2644,14 +2644,14 @@ class TestSkillNewTellsTheTruthAboutWhereItWrote:
         result = runner.invoke(main, ["skill", "new", "demo"])
 
         assert result.exit_code == 0, result.output
-        assert "relative to ~/.coworker" in result.output
+        assert "relative to ~/.ww" in result.output
 
 
 class TestStatusHonoursTheConfiguredDatabase:
     """The feature scan built the analytics path by hand.
 
-    Path.home() / ".coworker" / "analytics" / "analytics.db", twice, while
-    analytics/db.py resolves COWORKER_ANALYTICS_DB. So `ww status`
+    Path.home() / ".ww" / "analytics" / "analytics.db", twice, while
+    analytics/db.py resolves WW_ANALYTICS_DB. So `ww status`
     counted sessions from the real database even when the variable pointed
     elsewhere — and reported zero when that database did not exist, rather
     than the configured one's count.
@@ -2709,4 +2709,4 @@ class TestStatusHonoursTheConfiguredDatabase:
 def test_tests_never_see_the_real_project_catalog():
     from coworker import config
 
-    assert Path.home() / ".coworker" not in config.PROJECT_CATALOG_PATH.parents
+    assert Path.home() / ".ww" not in config.PROJECT_CATALOG_PATH.parents

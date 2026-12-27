@@ -4,7 +4,7 @@
 one cloud model that may be used when Haiku is not available. Claude Code gives
 their values only to the plugin's hooks, as CLAUDE_PLUGIN_OPTION_* variables.
 The SessionStart hook copies them into the `options:` section of
-~/.coworker/coworker.yaml (`ww options sync`), and everything else —
+~/.ww/coworker.yaml (`ww options sync`), and everything else —
 terminal commands, the dashboard, cron jobs, scripts — reads them from there
 with `read_options()`.
 """
@@ -21,7 +21,7 @@ from typing import Mapping
 
 import yaml
 
-from . import config
+from . import config, places
 
 CLOUD_LLM_VALUES = ("off", "deepseek", "gemini")
 DEFAULTS = {"tracker_repo": "", "cloud_llm": "off"}
@@ -34,11 +34,12 @@ ENV_NAMES = {
 PLUGIN_ROOT_ENV = "CLAUDE_PLUGIN_ROOT"
 FIRST_SESSION_MARKER = "first-session-message.shown"
 
+#: {folder} is the name of the folder in use.
 FIRST_SESSION_MESSAGE = (
     "walter-worker is installed. It has two options; set them with "
     "/plugin configure walter-worker@walter-worker. "
     "tracker_repo: owner/repo of your GitHub tracker. It must be a private repository; "
-    "without one the tracker stays in a local folder (~/.coworker/tracker/). "
+    "without one the tracker stays in a local folder (~/{folder}/tracker/). "
     "cloud_llm: off (the default), deepseek or gemini. Turning it on sends session "
     "content to DeepSeek or Gemini whenever Haiku is unavailable. "
     "Memory works without a server; to run the Qdrant server instead, see: ww memory qdrant-steps."
@@ -68,7 +69,7 @@ def _load(path: Path) -> dict:
 
 
 def read_options(config_path: Path | None = None) -> Options:
-    """Both options from ~/.coworker/coworker.yaml only.
+    """Both options from ~/.ww/coworker.yaml only.
 
     A missing file, section or value gives the default (`off`, empty); an
     unknown `cloud_llm` value counts as `off`.
@@ -105,7 +106,7 @@ def _with_options(text: str, section: dict, key: str = "options") -> str:
 
 
 def _write_atomic(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -135,7 +136,7 @@ def mirror_plugin_options(env: Mapping[str, str], config_path: Path | None = Non
 
 
 def set_opencode_enabled(enabled: bool, config_path: Path | None = None) -> bool:
-    """Set `opencode.enabled` in ~/.coworker/coworker.yaml (DSGN-G).
+    """Set `opencode.enabled` in ~/.ww/coworker.yaml (DSGN-G).
 
     The opencode/cursor script turns it on at install when opencode is present and
     off at uninstall: running that script is the user's choice. Returns whether the
@@ -170,13 +171,13 @@ def _update_section(path: Path, key: str, given: dict) -> bool:
 def first_session_message(env: Mapping[str, str], home_dir: Path | None = None) -> str | None:
     """The first-session message, once per machine, and only under the plugin.
 
-    A marker file in ~/.coworker/ keeps it from showing again.
+    A marker file in our folder keeps it from showing again.
     """
     if PLUGIN_ROOT_ENV not in env and not any(name in env for name in ENV_NAMES.values()):
         return None
     marker = (home_dir or config.GLOBAL_DIR) / FIRST_SESSION_MARKER
     if marker.exists():
         return None
-    marker.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(marker.parent)
     marker.touch()
-    return FIRST_SESSION_MESSAGE
+    return FIRST_SESSION_MESSAGE.format(folder=places.folder().name)
