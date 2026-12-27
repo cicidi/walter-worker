@@ -120,7 +120,7 @@ Depends on: nothing. Blocks: nothing.
 
 Verify: the repository's own spec and skill checks pass, and a task finished with the implement skill is marked done in its plan.
 
-Status: in progress
+Status: done 2026-12-26 (the-super-lab PR #57: its IMPL-AQ, where the finished task is IMPL-BE)
 
 ## IMPL-CK — See this feature's own progress
 
@@ -239,3 +239,4 @@ Status: done 2026-12-14
 | 0.21 | 2026-12-26 | IMPL-DE of this part is IMPL-EF, and TST-EE is TST-HE: the numbers were taken twice |
 | 0.21.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.21.2 | 2026-12-27 | The part numbers of live cards (03) and live answers (04) match their files |
+| 0.22.0 | 2026-12-27 | IMPL-CJ is done: the standard and the four skills have the two marks |
