@@ -1,6 +1,6 @@
 """Top-level test config: import paths and hermetic fixtures.
 
-No test may read the developer's real ~/.claude or ~/.coworker.
+No test may read the developer's real ~/.claude, ~/.ww or ~/.coworker.
 """
 from __future__ import annotations
 
@@ -40,6 +40,10 @@ def _use_a_temporary_home() -> None:
                 os.environ[name] = str(Path.home() / place)
     _OWN_HOME = Path(tempfile.mkdtemp(prefix="coworker-test-home-"))
     os.environ["HOME"] = str(_OWN_HOME)
+    # A variable of ours leads out of it, and a WW_<NAME> of the developer counts before the COWORKER_<NAME> of a test.
+    # Those that switch tests on (WW_TMUX_TESTS) stay.
+    for name in [n for n in os.environ if re.match("(WW|COWORKER)_(?!.*TEST)", n)]:
+        del os.environ[name]
 
 
 def pytest_unconfigure(config):
@@ -135,10 +139,18 @@ def _no_real_live_records(monkeypatch, tmp_path):
     Under a test's own HOME the list is empty. The next test, with the real HOME, met that empty list and
     marked every session the developer had open as ended, which lost the choice a session was waiting on.
     """
+    from coworker import places
     from coworker.dashboard import live
 
     home = Path.home()
-    monkeypatch.setattr(live, "live_dir", lambda: (tmp_path if Path.home() == home else Path.home()) / ".coworker" / "analytics" / "live")
+
+    def live_dir():
+        at = places.folder()  # a hook the test ran may have made it, under either name
+        if Path.home() == home or not at.is_dir():
+            at = (tmp_path if Path.home() == home else Path.home()) / ".coworker"
+        return at / "analytics" / "live"
+
+    monkeypatch.setattr(live, "live_dir", live_dir)
     monkeypatch.setattr(live, "_list", {"at": 0.0, "before": 0.0, "sessions": None})
 
 
@@ -150,8 +162,8 @@ def _no_dashboard_password_from_the_shell(monkeypatch):
     set in the developer's shell, 49 dashboard tests got HTTP 401 while CI,
     where it is unset, stayed green. A test that needs it sets it itself.
     """
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
-    monkeypatch.delenv("COWORKER_DASHBOARD_USER", raising=False)
+    for name in ("WW_DASHBOARD_PASSWORD", "WW_DASHBOARD_USER", "COWORKER_DASHBOARD_PASSWORD", "COWORKER_DASHBOARD_USER"):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -191,6 +203,7 @@ def _no_real_settings_file(tmp_path, monkeypatch):
     """
     from coworker import settings
 
+    monkeypatch.delenv("WW_CONFIG", raising=False)
     monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
     search = settings.project_file
 
