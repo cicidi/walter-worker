@@ -75,8 +75,8 @@ The package installs one program under two names, `ww` and `coworker` (PRD-X). `
 |---|---|---|
 | 1 | Every text, skill and message says `ww`. Started as `coworker`, the program names `ww` in one line on standard error, and only to a terminal, because hooks and timers call it too | built (IMPL-J) |
 | 2 | What is installed runs `~/.coworker/bin/ww`. After a build `ww migrate names` changes the old path in the status line, the services and the tmux file | built (IMPL-J) |
-| 3 | The folder `~/.coworker/`, the variables `COWORKER_*`, the package and the service names | open: other programs and running sessions use them |
-| 4 | The command `coworker` goes | open: after every machine of the owner has steps 1 and 2 |
+| 3 | The folder becomes `~/.ww/`, the variables `WW_*`, the Python package `ww`, and the service `coworker-qdrant` becomes `walter-worker-qdrant` (DSGN-L) | planned (IMPL-K to IMPL-Q) |
+| 4 | The command `coworker` goes | waits until every machine of the owner has steps 1 to 3 (IMPL-R) |
 
 Stored calls, hooks and timers of earlier versions keep the old name, so the code that looks for them knows both.
 
@@ -152,6 +152,19 @@ Facts that span areas, such as the home folder layout, live here and must be kep
 | Risk | Mitigation |
 |---|---|
 | The specifications drift from the code again | Each area cites the commit it was checked against |
+
+### DSGN-L — The folder, the variables and the package
+
+Step 3 of DSGN-B, which implements PRD-X. The hard part is that sessions run while it happens, and the-super-lab, older plugin versions and the user's own files name `~/.coworker`. So nothing that worked before may stop:
+
+- **One place for the names.** One module answers where the folder is and what a variable holds; one shell file does the same for the hooks. No other code writes the folder's name or a variable's old name. A guard test finds one that does.
+- **The folder.** The new folder is `~/.ww`. The move is one rename on the same disk, and `~/.coworker` stays as a link to it, so a running session, an open database and an older hook go on. When `~/.ww` is there already and is not ours, or the rename fails, nothing is moved, the old folder stays in use, and one line says why. A second run changes nothing. `ww purge` and the uninstall remove the folder and the link.
+- **When it moves.** Only when the owner runs `ww migrate names --folder`, never by a plugin update on its own. A new machine gets `~/.ww` from the start. Both places work until then, because the module takes the folder that is there.
+- **The variables.** `WW_<NAME>` counts first and `COWORKER_<NAME>` after it, so a shell profile or a service file of the user goes on. `ww check` names each old one that is set.
+- **The package.** `src/coworker` becomes `src/ww`. A small package `coworker` stays that leads to it, because hooks of an older plugin version run `python -m coworker.…` with the new build.
+- **The service.** `coworker-qdrant.service` was made by hand from this repository's file. The file and the instructions get the new name; the unit on a machine is the user's and is only named by `ww check`.
+
+The names are taken from the owner's words, "use `ww` for all" (ARD-P). `walter-worker.json` and the services `walter-worker-*` keep the product's name.
 
 ## Open Questions
 
@@ -242,3 +255,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.18 | 2026-12-26 | The table of the code names `cli_session.py` |
 | 0.19 | 2026-12-26 | QUES-C, QUES-E, QUES-F, QUES-G and QUES-H: built (IMPL-I) |
 | 0.20 | 2026-12-26 | DSGN-B: the four steps of the new name; the first two are built (IMPL-J) |
+| 0.21 | 2026-12-26 | DSGN-L: step 3 of the new name, planned |

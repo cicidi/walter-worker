@@ -129,6 +129,96 @@ Verify: TST-V and TST-Z pass.
 
 Status: done 2026-12-26 (PR #205)
 
+## IMPL-K — One place for the names
+
+A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (DSGN-L). Nothing else changes yet. The guard test is written with a list of the files that still name them; each later task takes its files off the list.
+
+Depends on: nothing. Blocks: IMPL-L, IMPL-M, IMPL-N, IMPL-O.
+
+Files: `src/coworker/places.py` (new), `src/coworker/analytics/hooks/places.sh` (new), `tests/python/test_places.py` (new)
+
+Verify: TST-AA passes.
+
+Status: todo
+
+## IMPL-L — The hooks use it
+
+Depends on: IMPL-K. Blocks: IMPL-P.
+
+Files: `src/coworker/analytics/hooks/`, `hooks/`, `tests/hooks/`, the tests of the hooks in `tests/python/`
+
+Verify: TST-AB passes, and the hook tests pass with either folder.
+
+Status: todo
+
+## IMPL-M — Analytics and both dashboards use it
+
+Depends on: IMPL-K. Blocks: IMPL-P.
+
+Files: `src/coworker/analytics/` without `hooks/`, `src/coworker/dashboard/`, `src/coworker/tui/`, their tests
+
+Verify: TST-AB passes, and the tests of the dashboards pass.
+
+Status: todo
+
+## IMPL-N — Memory, features and the other commands use it
+
+Depends on: IMPL-K. Blocks: IMPL-P.
+
+Files: `src/coworker/memory/`, `src/coworker/adapters/`, `src/coworker/autoworker/`, `src/coworker/templates/`, `src/coworker/tmux/`, the modules directly in `src/coworker/` that IMPL-O does not name, `scripts/`, their tests
+
+Verify: TST-AB passes, and their tests pass.
+
+Status: todo
+
+## IMPL-O — The move, the installer and the removal
+
+`ww migrate names --folder` moves the folder and leaves the link. The installer, the services, the health check, the purge and the uninstall know both places (DSGN-L).
+
+Depends on: IMPL-K. Blocks: IMPL-P.
+
+Files: `src/coworker/migrate.py`, `cli_migrate.py`, `installer.py`, `cli_self_install.py`, `service.py`, `cli_check.py`, `purge.py`, `cli_purge.py`, `backup.py`, `qdrant_steps.py` (all in `src/coworker/`), `setup/`, `tests/setup/`, their tests
+
+Verify: TST-AC and TST-AD pass.
+
+Status: todo
+
+## IMPL-P — The package `ww`
+
+`src/coworker` becomes `src/ww`, with the small package that leads the old name to it. It touches nearly every file, so it runs alone.
+
+Depends on: IMPL-L, IMPL-M, IMPL-N, IMPL-O. Blocks: IMPL-Q.
+
+Files: `src/`, `tests/`, `pyproject.toml`, `hooks/hooks.json`, `.github/workflows/ci.yml`
+
+Verify: TST-AE passes, and the whole suite passes.
+
+Status: todo
+
+## IMPL-Q — The texts
+
+README, skills and specifications name the new folder, variables and package. The list of the guard test is empty except for the code that knows the old names on purpose.
+
+Depends on: IMPL-P. Blocks: IMPL-R.
+
+Files: `README.md`, `CLAUDE.md`, `skills/`, `.claude-plugin/`, `docs/features/`, `tests/python/test_places.py`
+
+Verify: TST-AA passes with the short list, and the specification check reports no new finding.
+
+Status: todo
+
+## IMPL-R — The command `coworker` goes
+
+Step 4 of DSGN-B. It waits for the owner to say that the computer at work has steps 1 to 3 too. Not to be handed out before.
+
+Depends on: IMPL-Q. Blocks: nothing.
+
+Files: `pyproject.toml`, `src/ww/installer.py`, `src/ww/cli.py`, their tests
+
+Verify: a new installation has no `coworker`, and TST-V is changed to say so.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
@@ -139,3 +229,4 @@ Status: done 2026-12-26 (PR #205)
 | 0.4 | 2026-12-26 | IMPL-H done; the acceptance criteria no longer wait for QUES-D |
 | 0.5 | 2026-12-26 | IMPL-I done |
 | 0.6 | 2026-12-26 | IMPL-J added and done |
+| 0.7 | 2026-12-26 | IMPL-K to IMPL-R added: steps 3 and 4 of the new name |
