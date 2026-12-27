@@ -148,7 +148,7 @@ The importer fills the table for the session it stores, and looks only at sessio
 
 The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 characters or more of a stored one.
 
-A skill that reviews a file does not know which session wrote it. With `--against-writer <file>` the command takes the session that wrote or edited the file last, from the table `file_ops`. When that is the reviewer itself, or nobody is recorded, it says so, stores nothing and ends without an error, so a review never stops at it. In `the-super-lab` the skills devil-advocate and spec-review run it with the id that Claude Code gives in `CLAUDE_CODE_SESSION_ID`.
+A skill that reviews a file does not know which session wrote it. With `--against-writer <file>` the command takes the session that wrote or edited the file last, from the table `file_ops`. When that is the reviewer itself, or nobody is recorded, it says so, stores nothing and ends without an error, so a review never stops at it. In `the-super-lab` the skill devil-advocate runs it with the id that Claude Code gives in `CLAUDE_CODE_SESSION_ID`. The skill spec-review does not: it checks a document against a standard and argues against no session.
 
 A subagent inside a session is not a session. No page draws the relations. This clause covers PRD-GC.
 
