@@ -64,15 +64,18 @@ def _spawn_agent(prompt: str, work_dir: str = ".", timeout_sec: int = 300) -> di
         return {"success": False, "output": f"spawning claude failed: {exc}",
                 "tool_calls": 0}
 
-    if result.returncode != 0:
-        return {"success": False,
-                "output": result.stderr or f"claude exited {result.returncode}",
-                "tool_calls": 0}
-
     try:
         data = json.loads(result.stdout)
     except json.JSONDecodeError:
-        return {"success": True, "output": result.stdout, "tool_calls": 0}
+        data = None
+    if not isinstance(data, dict):
+        data = {}
+
+    # It writes why it failed ("Not logged in") into the result and leaves stderr empty.
+    if result.returncode != 0 or data.get("is_error"):
+        return {"success": False,
+                "output": str(data.get("result") or result.stderr or f"claude exited {result.returncode}").strip(),
+                "tool_calls": 0}
 
     return {"success": True, "output": data.get("result", result.stdout),
             "tool_calls": data.get("tool_calls", 0)}
@@ -105,6 +108,9 @@ class AutoWorkerAgent:
         self.state_dir = Path(state_dir)
         self.work_dir = work_dir
         self.state_dir.mkdir(parents=True, exist_ok=True)
+        # One file for the whole run, also when it goes past midnight.
+        self.state_path = self.state_dir / f"auto-worker-{datetime.now(timezone.utc):%Y-%m-%d}-state.md"
+        self.header = ""  # what this run wrote at its beginning
 
     def _inject_wrong_history(self) -> None:
         """Inject wrong-history prevention rules into CLAUDE.local.md."""
@@ -136,7 +142,8 @@ class AutoWorkerAgent:
         start = time.time()
         deadline = start + (max_hours * 3600)
         round_num = 0
-        total_fixed = total_asked = 0
+        total_fixed = total_asked = total_failed = 0
+        last_failure = ""
         session_log: list[dict] = []
 
         # Inject wrong-history rules into Claude context BEFORE anything else
@@ -180,6 +187,10 @@ class AutoWorkerAgent:
                 # Count fixes from output
                 if "fixed" in result["output"].lower() or "DONE_RIGHT" in result["output"]:
                     total_fixed += 1
+            else:
+                total_failed += 1
+                last_failure = result["output"]
+                self._append(f"\n## Round {round_num} failed\n\n```\n{result['output'][:5000]}\n```\n")
 
             # Check for stall
             if round_num >= 50:
@@ -192,12 +203,14 @@ class AutoWorkerAgent:
                 time.sleep(60)
 
         # Generate summary
-        self._write_summary(round_num, total_fixed, total_asked, start)
+        self._write_summary(round_num, total_fixed, total_asked, total_failed, start)
         elapsed = (time.time() - start) / 60
         return {
             "rounds": round_num,
             "fixed": total_fixed,
             "asked": total_asked,
+            "failed": total_failed,
+            "last_failure": last_failure,
             "session_log": session_log,
             "elapsed_minutes": round(elapsed, 1),
         }
@@ -238,7 +251,7 @@ class AutoWorkerAgent:
             "",
             "## Current State",
             f"State directory: {self.state_dir}",
-            f"Check files matching: auto-worker-{today}-state.md",
+            f"State file of this run: {self.state_path.name}",
             "",
             "## How to Report",
             "",
@@ -260,8 +273,7 @@ class AutoWorkerAgent:
 
     def _read_prior_state(self) -> str:
         """Read prior state files to give the agent context."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        state_path = self.state_dir / f"auto-worker-{today}-state.md"
+        state_path = self.state_path
 
         if state_path.exists():
             content = state_path.read_text()
@@ -283,50 +295,36 @@ class AutoWorkerAgent:
 
         return "No prior state file for today. This is the first round."
 
-    def _process_agent_output(self, output: str, round_num: int) -> None:
-        """Extract findings from agent output and update state file."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        state_path = self.state_dir / f"auto-worker-{today}-state.md"
-
-        # Append a round summary
-        summary = (
-            f"\n## Round {round_num} Agent Output\n\n"
-            f"```\n{output[:5000]}\n```\n"
-        )
-
-        if state_path.exists():
-            content = state_path.read_text()
-            if f"## Round {round_num}" not in content:
-                state_path.write_text(content + summary)
-        else:
-            state_path.write_text(
-                f"# Auto-Worker Run State\n\n"
-                f"**Started:** {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
-                f"**Status:** in_progress\n\n"
-                + summary
+    def _append(self, text: str) -> None:
+        """Add to the state file. The first call of a run writes the run's header; earlier runs of the day stay above it."""
+        old = self.state_path.read_text() if self.state_path.exists() else "# Auto-Worker Run State\n"
+        if not self.header:
+            self.header = (
+                f"\n**Started:** {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
+                f"**Status:** in_progress\n"
             )
+            old += self.header
+        self.state_path.write_text(old + text)
 
-    def _write_summary(self, rounds: int, fixed: int, asked: int, start: float) -> None:
+    def _process_agent_output(self, output: str, round_num: int) -> None:
+        """Put the agent's report into the state file."""
+        self._append(f"\n## Round {round_num} Agent Output\n\n```\n{output[:5000]}\n```\n")
+
+    def _write_summary(self, rounds: int, fixed: int, asked: int, failed: int, start: float) -> None:
         """Write final summary to state file."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        state_path = self.state_dir / f"auto-worker-{today}-state.md"
         elapsed = (time.time() - start) / 60
-
-        summary = (
+        self._append(
             f"\n## Summary\n\n"
             f"- **Rounds:** {rounds}\n"
             f"- **Fixed:** {fixed}\n"
+            f"- **Failed:** {failed}\n"
             f"- **Asked:** {asked}\n"
             f"- **Elapsed:** {elapsed:.1f} min\n"
             f"- **Completed:** {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
         )
-
-        if state_path.exists():
-            content = state_path.read_text()
-            content = content.replace("in_progress", "completed")
-            state_path.write_text(content + summary)
-        else:
-            state_path.write_text(f"# Auto-Worker Run State\n\n**Status:** completed\n\n{summary}")
+        # Only this run's own header: the word can also stand in a report.
+        before, _, after = self.state_path.read_text().rpartition(self.header)
+        self.state_path.write_text(before + self.header.replace("in_progress", "completed") + after)
 
 
 # ---------------------------------------------------------------------------

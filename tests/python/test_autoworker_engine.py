@@ -8,8 +8,10 @@ rather than reading the code.
 from __future__ import annotations
 
 import pytest
+from click.testing import CliRunner
 
 from coworker.autoworker import engine
+from coworker.cli import main
 
 
 class TestSpawnAgentInvocation:
@@ -79,3 +81,99 @@ class TestToolessFallbackIsNotSuccess:
 
     def test_the_reason_names_the_missing_cli(self, no_cli):
         assert "claude" in engine._spawn_agent("t")["output"].lower()
+
+
+class TestFailureReason:
+    """`claude --output-format json` writes why it failed to stdout and leaves stderr empty."""
+
+    @pytest.mark.parametrize("code", [1, 0])
+    def test_an_error_result_is_a_failure_with_its_reason(self, monkeypatch, code):
+        class _R:
+            returncode = code
+            stdout = '{"type": "result", "is_error": true, "result": "Not logged in"}'
+            stderr = ""
+
+        monkeypatch.setattr(engine.subprocess, "run", lambda argv, **kw: _R())
+        result = engine._spawn_agent("t")
+        assert result["success"] is False
+        assert result["output"] == "Not logged in"
+
+
+class TestLoop:
+    """The whole command, with the agent replaced (TST-A, TST-B, TST-D, TST-G)."""
+
+    @pytest.fixture
+    def loop(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
+        monkeypatch.chdir(tmp_path)
+        clock = [1_000_000.0]
+        monkeypatch.setattr(engine.time, "time", lambda: clock[0])
+        monkeypatch.setattr(engine.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+
+        def go(*answers, args=("--loop",)):
+            """Runs the command; each answer is one round, and the last one takes the rest of the time."""
+            left = list(answers)
+
+            def spawn(prompt, **kw):
+                ok, output = left.pop(0)
+                if not left:
+                    clock[0] += 13 * 3600
+                return {"success": ok, "output": output, "tool_calls": 0}
+
+            monkeypatch.setattr(engine, "_spawn_agent", spawn)
+            result = CliRunner().invoke(main, ["run", *args])
+            files = sorted(tmp_path.glob("docs/features/self-evolving-agent/state/*.md"))
+            return result, [f.read_text() for f in files]
+
+        return go
+
+    def test_without_loop_nothing_happens(self, loop):
+        result, files = loop(args=())
+        assert result.exit_code == 0 and not files
+
+    def test_a_failed_round_is_recorded_and_all_failed_exits_non_zero(self, loop):
+        result, [state] = loop((False, "Not logged in"), (False, "Not logged in"))
+        assert result.exit_code == 1
+        assert "Not logged in" in result.output
+        assert "## Round 1 failed" in state and "## Round 2 failed" in state and "Not logged in" in state
+        assert "**Failed:** 2" in state
+
+    def test_one_good_round_is_enough_to_exit_zero(self, loop):
+        result, [state] = loop((False, "timed out"), (True, "all fine"))
+        assert result.exit_code == 0, result.output
+        assert "1 failed" in result.output
+        assert "timed out" in state and "all fine" in state
+
+    def test_no_time_at_all_is_no_failure(self, loop):
+        result, _ = loop(args=("--loop", "--max-hours", "0"))
+        assert result.exit_code == 0
+
+    def test_a_second_run_on_the_same_day_keeps_its_reports(self, loop):
+        loop((True, "first report"))
+        _, [state] = loop((True, "second report"))
+        assert "first report" in state and "second report" in state
+        assert state.count("**Status:** completed") == 2
+
+    def test_what_the_agent_wrote_is_not_changed(self, loop):
+        _, [state] = loop((True, "item 3 is **Status:** in_progress"))
+        assert "item 3 is **Status:** in_progress" in state
+        assert state.count("in_progress") == 1
+
+    def test_a_run_over_midnight_stays_in_one_file(self, loop, monkeypatch):
+        from datetime import datetime, timedelta, timezone
+
+        class Later(datetime):
+            day = 0
+
+            @classmethod
+            def now(cls, tz=None):
+                cls.day += 1
+                return datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(days=cls.day)
+
+        monkeypatch.setattr(engine, "datetime", Later)
+        _, files = loop((True, "before"), (True, "after"))
+        assert len(files) == 1 and "before" in files[0] and "after" in files[0]
+
+    def test_the_loop_stops_at_its_round_cap(self, loop):
+        result, [state] = loop(*[(True, "ok")] * 60)
+        assert result.exit_code == 0 and "**Rounds:** 50" in state

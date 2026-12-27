@@ -50,8 +50,6 @@ What the agent changes in the repository is governed by the user's Claude Code p
 
 The `claude` command-line tool on the path for `run`; Python with pytest for `find-issues`. Tests are under `tests/python/`.
 
-`run --loop` also needs the `memory` optional extra from `pyproject.toml`, because it imports the `openai` package. Without the extra, it stops with `ModuleNotFoundError` before any round runs (see the design's QUES-G).
-
 ## Change Log
 
 | Version | Date | Description |
@@ -59,3 +57,4 @@ The `claude` command-line tool on the path for `run`; Python with pytest for `fi
 | 0.1 | 2026-11-04 | Draft (never committed) |
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the nonexistent `coworker autoworker` command and in-code gap detection removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the `memory` extra added to Resources Needed; wrong-history defined; requirements unchanged (ARD-D, ARD-E) |
+| 0.4 | 2026-12-26 | Resources Needed: the `memory` extra is not needed for `run --loop`; requirements unchanged |
