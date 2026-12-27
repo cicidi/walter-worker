@@ -21,6 +21,7 @@ HOOKS_DIR = REPO / "src" / "coworker" / "analytics" / "hooks"
 HOOKS_JSON = json.loads((REPO / "hooks" / "hooks.json").read_text())["hooks"]
 PLUGIN = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())
 MARKETPLACE = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text())
+IMPORTED = ["mattpocock-skills", "blader-humanizer", "op7418-humanizer-zh"]
 ROOT_VAR = "${CLAUDE_PLUGIN_ROOT}"
 
 
@@ -188,12 +189,12 @@ def test_plugin_options():
     assert {k: v["default"] for k, v in config.items()} == DEFAULTS
 
 
-def test_marketplace_lists_the_four_plugins():
+def test_marketplace_lists_the_plugins():
     assert MARKETPLACE["name"] == "walter-worker"
     assert MARKETPLACE["owner"]["name"]
     entries = {p["name"]: p for p in MARKETPLACE["plugins"]}
     assert list(entries) == ["walter-worker", "the-super-lab", "mattpocock-skills",
-                             "the-super-lab-personal"]
+                             "blader-humanizer", "op7418-humanizer-zh", "the-super-lab-personal"]
     assert entries["walter-worker"]["source"] == "./"
     assert entries["the-super-lab"]["skills"] == ["./skills/"]
     assert entries["the-super-lab-personal"]["source"]["path"] == "personal-skills"
@@ -202,18 +203,21 @@ def test_marketplace_lists_the_four_plugins():
 def test_a_package_of_one_folder_is_rooted_at_that_folder():
     """A plugin rooted at the repository root always gets its skills/ folder too
     (the-super-lab skill-factory DSGN-BH), so imported and personal skills are
-    each rooted at their own folder and list `./`."""
+    each rooted at their own folder. The imported ones share it, one plugin for
+    each source repository, so each names its skills and none is in two (ARD-AM)."""
     entries = {p["name"]: p for p in MARKETPLACE["plugins"]}
-    for name, folder in (("mattpocock-skills", "import-skills"),
-                         ("the-super-lab-personal", "personal-skills")):
+    for name, folder in ((*((n, "import-skills") for n in IMPORTED),
+                          ("the-super-lab-personal", "personal-skills"))):
         assert entries[name]["source"]["source"] == "git-subdir"
         assert entries[name]["source"]["path"] == folder
-        assert entries[name]["skills"] == ["./"]
+    assert entries["the-super-lab-personal"]["skills"] == ["./"]
+    imported = [skill for name in IMPORTED for skill in entries[name]["skills"]]
+    assert "./" not in imported and len(imported) == len(set(imported))
 
 
 def test_the_super_lab_and_its_imported_skills_are_dependencies():
     # the-super-lab's skills call the imported ones (wayfinder, implement).
-    assert PLUGIN["dependencies"] == ["the-super-lab", "mattpocock-skills"]
+    assert PLUGIN["dependencies"] == ["the-super-lab", *IMPORTED]
     assert not any("personal" in str(d) for d in PLUGIN["dependencies"])
 
 

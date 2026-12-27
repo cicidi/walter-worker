@@ -22,7 +22,21 @@
       "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
       "description": "the-super-lab's changed copies of skills imported from mattpocock/skills; not the author's own plugin of the same name",
       "strict": false,
-      "skills": ["./"]
+      "skills": ["./domain-modeling", "./implement", "./prototype", "./wayfinder"]
+    },
+    {
+      "name": "blader-humanizer",
+      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
+      "description": "Edits English prose that sounds AI-written; imported from blader/humanizer",
+      "strict": false,
+      "skills": ["./humanizer"]
+    },
+    {
+      "name": "op7418-humanizer-zh",
+      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
+      "description": "Edits Chinese prose that sounds AI-written; imported from op7418/Humanizer-zh",
+      "strict": false,
+      "skills": ["./humanizer-zh"]
     },
     {
       "name": "the-super-lab-personal",

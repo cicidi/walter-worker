@@ -44,7 +44,7 @@
 <p>The decisions are <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-T">ARD-T</a> in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>. The clauses below state how each one behaves.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a-marketplace-and-plugins"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> Marketplace and plugins</h4>
-<p>The walter-worker repository holds <code>.claude-plugin/marketplace.json</code>, which lists four plugins (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a>):</p>
+<p>The walter-worker repository holds <code>.claude-plugin/marketplace.json</code>, which lists six plugins (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a>):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Plugin</th>
 <th>Source</th>
@@ -70,6 +70,12 @@
 <td>automatically, as a dependency of <code>walter-worker</code></td>
 </tr>
 <tr>
+<td><code>blader-humanizer</code>, <code>op7418-humanizer-zh</code></td>
+<td>the same folder</td>
+<td>one skill each, imported from <code>blader/humanizer</code> and <code>op7418/Humanizer-zh</code></td>
+<td>the same way</td>
+</tr>
+<tr>
 <td><code>the-super-lab-personal</code></td>
 <td>the <code>personal-skills/</code> folder of the-super-lab</td>
 <td>that folder</td>
@@ -77,7 +83,7 @@
 </tr>
 </tbody></table></div>
 <p>The <code>walter-worker</code> plugin also holds the hooks, the option schema and the session-start program (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). No plugin declares a <code>version</code>, so each commit on <code>master</code> is a new plugin version (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-I">ARD-I</a>). Skills are called with the plugin name as a prefix, for example <code>/the-super-lab:spec-write</code>. Claude Code copies only the plugin&#x27;s own folder into its cache, so a skill that today points to another file of the repository by a relative path must point to it through <code>${CLAUDE_PLUGIN_ROOT}</code> instead (review finding R1).</p>
-<p>A plugin rooted at a repository root always loads that repository&#x27;s <code>skills/</code> folder, whatever its <code>skills</code> list says. The imported and the personal skills are therefore each rooted at their own folder (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>). An imported skill carries the name of the repository it came from, for example <code>/mattpocock-skills:wayfinder</code>. The naming rule is the-super-lab&#x27;s: skill-factory design, DSGN-BE. A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.</p>
+<p>A plugin rooted at a repository root always loads that repository&#x27;s <code>skills/</code> folder, whatever its <code>skills</code> list says. The imported and the personal skills are therefore each rooted at their own folder (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>). The imported plugins share <code>import-skills/</code>, and each names its own skill folders (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>). An imported skill carries the name of the repository it came from, for example <code>/mattpocock-skills:wayfinder</code>. The naming rule is the-super-lab&#x27;s: skill-factory design, DSGN-BE. A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.</p>
 <p>Each plugin is taken from the branch <code>master</code> of its repository (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a>).</p>
 <a id="dsgn-b-one-program-per-machine"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> One program per machine</h4>
 <p><strong>Layout.</strong> Everything walter-worker installs lives under <code>~/.coworker/</code>, so that purge can remove all of it:</p>
@@ -255,7 +261,7 @@
 <tr>
 <td>Install</td>
 <td><code>claude plugin marketplace add cicidi/walter-worker</code>, then <code>claude plugin install walter-worker@walter-worker</code>, or <code>/plugin install</code> in a session</td>
-<td><code>walter-worker</code>, <code>the-super-lab</code> and <code>mattpocock-skills</code> are installed; the first session start builds <code>coworker</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), checks for an old install (<a class="id-ref" href="#DSGN-H">DSGN-H</a>), shows the first-session message (<a class="id-ref" href="#DSGN-C">DSGN-C</a>) and, when the user wants the Qdrant server, the manual steps (<a class="id-ref" href="#DSGN-I">DSGN-I</a>)</td>
+<td><code>walter-worker</code>, <code>the-super-lab</code> and the imported skills are installed; the first session start builds <code>coworker</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), checks for an old install (<a class="id-ref" href="#DSGN-H">DSGN-H</a>), shows the first-session message (<a class="id-ref" href="#DSGN-C">DSGN-C</a>) and, when the user wants the Qdrant server, the manual steps (<a class="id-ref" href="#DSGN-I">DSGN-I</a>)</td>
 </tr>
 <tr>
 <td>Update</td>
@@ -265,7 +271,7 @@
 <tr>
 <td>Uninstall</td>
 <td><code>claude plugin uninstall walter-worker@walter-worker --prune -y</code></td>
-<td>Claude Code removes <code>walter-worker</code>, its <code>the-super-lab</code> and <code>mattpocock-skills</code> dependencies and the plugin&#x27;s data folder; <code>~/.coworker/</code> stays</td>
+<td>Claude Code removes <code>walter-worker</code>, its dependencies (<code>the-super-lab</code> and the imported skills) and the plugin&#x27;s data folder; <code>~/.coworker/</code> stays</td>
 </tr>
 </tbody></table></div>
 <p>Automatic updates are off by default for third-party marketplaces and are turned on in <code>/plugin</code> under Marketplaces (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §4).</p>
@@ -919,6 +925,11 @@
 <td>0.38</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: the services get <code>XDG_DATA_HOME</code> too</td>
+</tr>
+<tr>
+<td>0.39.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: six plugins, one for each source of imported skills (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
