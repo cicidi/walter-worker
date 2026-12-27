@@ -10,7 +10,9 @@ button, `knowledge`) are told the model is not available instead.
 
 `ww llm-queue retry`, which the SessionStart and SessionEnd hooks run in
 the background, redoes each job once. A job that fails three retries is
-dropped with one log line.
+dropped with one log line. When it is the model that does not answer, the run
+ends there, and the job is charged with it once a day at most: the hooks run
+several times an hour, and three runs during one outage emptied the queue.
 """
 
 from __future__ import annotations
@@ -67,7 +69,7 @@ def _capture(payload: dict) -> None:
 
     result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "")
     if result.error:
-        raise RuntimeError(result.error)
+        raise result.unavailable or RuntimeError(result.error)
 
 
 def _summary(payload: dict) -> None:
@@ -82,25 +84,51 @@ def _summary(payload: dict) -> None:
 
 def _handoff(payload: dict) -> None:
     from . import handoff
+    from .memory.llm import EXHAUSTED, ModelUnavailable
 
     failed = [line for line in handoff.auto(payload["session"], payload["transcript"]) if ": failed: " in line]
     if failed:
-        raise RuntimeError("; ".join(failed))
+        message = "; ".join(failed)
+        raise ModelUnavailable(message) if EXHAUSTED in message else RuntimeError(message)
 
 
 HANDLERS: dict[str, Callable[[dict], None]] = {"capture": _capture, "summary": _summary, "handoff": _handoff}
 
 
+def _read(path: Path) -> dict | None:
+    """The job in a file, or None when it holds none that can be run."""
+    try:
+        job = json.loads(path.read_text(encoding="utf-8"))
+        job["attempts"] = int(job.get("attempts") or 0)
+        return job if job["kind"] in HANDLERS and isinstance(job["payload"], dict) else None
+    except FileNotFoundError:
+        raise  # done by an earlier run
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def _last_tried(path: Path) -> tuple[int, str]:
+    try:
+        return path.stat().st_mtime_ns, path.name  # written again after each try
+    except OSError:
+        return 0, path.name
+
+
 def retry() -> list[str]:
-    """Redo every waiting job once. Returns a log line for each job done or dropped.
+    """Redo every waiting job once, the one not tried for longest first. Returns a log line for each done or dropped.
 
     Costs one directory listing when the queue is empty. A second run while one
     is at work returns at once.
     """
     folder = queue_dir()
-    jobs = sorted(folder.glob("*.json")) if folder.is_dir() else []
+    jobs = sorted(folder.glob("*.json"), key=_last_tried) if folder.is_dir() else []
     if not jobs:
         return []
+    from .memory.llm import ModelUnavailable
     from .memory.mem0_client import SearchModelMissing
 
     lines = []
@@ -112,12 +140,10 @@ def retry() -> list[str]:
         for path in jobs:
             stamp = time.strftime("%Y-%m-%d %H:%M")
             try:
-                job = json.loads(path.read_text(encoding="utf-8"))
+                job = _read(path)
             except FileNotFoundError:
-                continue  # done by an earlier run
-            except (OSError, ValueError) as exc:
-                job = exc
-            if not isinstance(job, dict):
+                continue
+            if job is None:
                 path.unlink(missing_ok=True)
                 lines.append(f"{stamp} dropped {path.stem}: the job file cannot be read")
                 continue
@@ -126,13 +152,16 @@ def retry() -> list[str]:
             except SearchModelMissing:
                 continue  # nothing was tried
             except Exception as exc:  # noqa: BLE001 - any failure is one failed attempt
-                attempts = int(job.get("attempts", 0)) + 1
+                away, today = isinstance(exc, ModelUnavailable), _today()
+                attempts = job["attempts"] + (0 if away and job.get("away") == today else 1)
                 if attempts >= MAX_ATTEMPTS:
                     path.unlink(missing_ok=True)
                     reason = " ".join(str(exc).split())[:300]
                     lines.append(f"{stamp} dropped {path.stem} after {attempts} failed attempts: {reason}")
                 else:
-                    _write(path, {**job, "attempts": attempts})
+                    _write(path, {**job, "attempts": attempts, **({"away": today} if away else {})})
+                if away:
+                    break  # the next job would ask the same model
             else:
                 path.unlink(missing_ok=True)
                 lines.append(f"{stamp} done {path.stem}")

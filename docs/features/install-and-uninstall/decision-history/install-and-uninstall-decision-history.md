@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AK | 2026-12-27 | When the model itself does not answer, the retry run ends there, and the job is charged with a failed attempt once a day at most; the limit stays three. |
 | ARD-AJ | 2026-12-26 | Installing the plugin and preparing the terminal are two steps. The second is one command that the user runs, `coworker setup`; the plugin only says that it is needed. |
 | ARD-AI | 2026-12-26 | tmux 3.2 or later is a prerequisite, like `uv`. Without it walter-worker still records sessions and shows the dashboards, and tells the user. |
 | ARD-AH | 2026-12-25 | A scheduled check counts as stopped only when the machine was awake for longer than the check may be late since the last result; time off or asleep does not count. |
@@ -53,6 +54,14 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-Z | 2026-12-05 | One command in the package, `coworker check`, replaces the two check scripts outside the repository. The quick checks run every half hour, the test suite twice a day, and the next session start shows the last result. |
 
 ## Evidence Appendix
+
+### ARD-AK
+
+ARD-F set the limit at three because "three session events usually fall within a day". They do not on this machine: between 2026-12-13 and 2026-12-27, any three starts or ends of a session in a row took 0.4 minutes in the median, and less than an hour in 94% of the cases (680 events in `~/.coworker/analytics/analytics.db`). An outage or a used-up limit therefore emptied the queue within minutes, which is the silent loss the queue was made against. The agent of the test loop chose this rule on 2026-12-27; the owner has not confirmed it. The limit of three stands, and the queue still cannot grow without bound: a job that gets no answer goes on its third such day.
+
+A run ends at the first job that gets no answer, because the next one would ask the same model, and each may wait minutes before the session that just ended is imported. The job tried last goes to the end of the line, so one that is too long for the model holds up nobody. Rejected: dropping by age alone (it gives up the owner's limit), and a waiting time between runs (a model that is back would not be asked at the next session).
+
+**Depends on:** ARD-F
 
 ### ARD-AJ
 
@@ -162,6 +171,8 @@ A GitHub issue tracker has no folders, so the owner chose a label per machine, a
 
 The owner chose queue-and-retry over skipping, which silently loses memory when the network is unreliable, and over reporting the error, which interrupts the user and is not seen at session end. The owner set the limit at three; three session events usually fall within a day, so a job that still fails is unlikely to succeed later and the queue cannot grow without bound.
 
+Later change: [ARD-AK](#ard-ak): a model that does not answer counts once a day.
+
 ### ARD-E
 
 At `44112ad` memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly ([outbound research](../raw/research/outbound-data-paths.md)). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in `~/.coworker/coworker.yaml` (design DSGN-C). Rejected: a setting edited only in `coworker.yaml` and two independent switches. This changes the model chain the memory platform records in memory-platform ARD-B (design QUES-B).
@@ -226,6 +237,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11 | 2026-12-27 | ARD-AK added: an outage counts once a day |
 | 0.10 | 2026-12-26 | ARD-AI and ARD-AJ added (tmux is required; `coworker setup`) |
 | 0.9 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.8 | 2026-12-25 | ARD-Z to ARD-AH added (the health check, from the draft in walter-worker PR #141) |
