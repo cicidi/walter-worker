@@ -69,6 +69,7 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-AM** | PRD-AB | After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement's id, the design clause that covers it and the task that builds that clause are found. The task's entry in the task files carries the plan's id, the roster holds a session with that name, `ww lead reopen <id>` finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task's id and names the session | Field-test script, then reading the records | pass 2026-12-26 (5488b7b5), judged after the run. See the notes below |
 | **TST-AR** | PRD-AF | The diary stays out of git; a tracked one gives a warning | `test_handoff.py` `test_a_diary_that_git_tracks_gives_a_warning_each_time` | pass 2026-12-26 |
 | **TST-AS** | PRD-I | In a tmux server of its own the hook moves the panes of the lead's teammates into the session `<project>-<folder>-swarm`, even when two hooks run at once or the session already exists; the lead, a pane of the owner and a teammate of another lead stay; the session ends with its last pane; a pane without room gets a window of its own; without a teammate, or with input it cannot read, nothing happens | `tests/python/test_team_panes.py`; the name: `test_lead_start.py::test_the_teammates_session_names_the_project_once` | pass 2026-12-26 |
+| **TST-AT** | PRD-I | Two to seven panes share a window evenly, in rows, and in columns when it is upright. The rest share it again when a teammate ends or is closed, also when another comes in the same moment; a size set by hand stays meanwhile; the lead's window gets no hook | `tests/python/test_team_panes.py` | pass 2026-12-27 |
 | **TST-AW** | PRD-AG, PRD-AH | A real lead is told to watch the issues of a repository with one clear bug and one issue that can be read in two ways. It opens one pull request for the first with a test that failed before, and merges it in the mode `auto` only. For the second it asks in its session, and after five minutes without an answer on the issue; an answer written there makes it go on. The same with a question in a Slack channel, once Slack is connected | By hand | not run |
 
 The result of TST-O was obtained with the panes in the lead's window, before ARD-AG. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of TST-O on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).
@@ -127,7 +128,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-F | TST-J, TST-AO |
 | PRD-G | TST-X, TST-Y |
 | PRD-H | TST-P, TST-AA |
-| PRD-I | TST-H, TST-O, TST-Z, TST-AS |
+| PRD-I | TST-H, TST-O, TST-Z, TST-AS, TST-AT |
 | PRD-J | TST-Q |
 | PRD-K | TST-Q |
 | PRD-L | TST-E, TST-F |
@@ -181,4 +182,5 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 1.10 | 2026-12-26 | TST-J: sessions that cannot be resumed, and a tmux session of the same name |
 | 1.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 1.11.0 | 2026-12-27 | TST-AD: a database that cannot be read |
+| 1.13.0 | 2026-12-27 | TST-AT: the even layout |
 | 1.14.0 | 2026-12-27 | TST-AU, TST-AV and TST-AW added; TST-AQ: a task named after an issue passes (ARD-AH) |

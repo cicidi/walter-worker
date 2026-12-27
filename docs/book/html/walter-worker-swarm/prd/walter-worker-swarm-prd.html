@@ -126,7 +126,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
-<td>One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate gets a pane of its own and no second tmux server is started (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>). The teammates&#x27; panes stand together in a second tmux session, named <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, which is reused if it already exists, and the lead keeps its window to itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>). Each checkout has a tmux session of its own, named after the checkout&#x27;s folder; nothing enforces it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>).</td>
+<td>One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate gets a pane of its own and no second tmux server is started (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>). The teammates&#x27; panes stand together in a second tmux session, named <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, which is reused if it already exists, and the lead keeps its window to itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>). They share that session&#x27;s window evenly, each near the shape of the screen, and again when a teammate leaves. Each checkout has a tmux session of its own, named after the checkout&#x27;s folder; nothing enforces it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
@@ -350,6 +350,11 @@
 </tr>
 <tr>
 <td>0.11.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-I">PRD-I</a>: the teammates&#x27; panes share the window evenly</td>
+</tr>
+<tr>
+<td>0.12.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#PRD-AG">PRD-AG</a> to <a class="id-ref" href="#PRD-AI">PRD-AI</a>: a lead watches a source and handles its work (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>)</td>
 </tr>

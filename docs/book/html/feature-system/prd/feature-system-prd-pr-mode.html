@@ -47,7 +47,7 @@
 </tr>
 <tr>
 <td>No question where none is wanted</td>
-<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exceptions are <a class="id-ref" href="#PRD-AG">PRD-AG</a> and a call that names another repository (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
+<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names another repository (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
 </tr>
 <tr>
 <td>The user knows which mode holds</td>
@@ -82,8 +82,8 @@
 <td>The user switches the mode by typing <code>/pr-mode</code> or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds.</td>
 </tr>
 <tr>
-<td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
-<td>Claude does not switch the mode by itself. A tool call that would change it waits for the user&#x27;s yes, in both modes. A program that hides it is not found (Out of Scope).</td>
+<td><del><strong>PRD-AG</strong></del></td>
+<td>Dropped by <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>: a tool call that would change the mode is not held back any more.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
@@ -127,7 +127,7 @@
 <tr>
 <td>0.2</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AI">PRD-AI</a> and <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> are met: the sentences about the gaps are gone (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
+<td>PRD-AG, <a class="id-ref" href="#PRD-AI">PRD-AI</a> and <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> are met: the sentences about the gaps are gone (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
 </tr>
 <tr>
 <td>0.2.1</td>
@@ -138,6 +138,11 @@
 <td>0.3.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#PRD-AE">PRD-AE</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> and the user stories: the default is <code>auto</code> (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td>PRD-AG dropped (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
