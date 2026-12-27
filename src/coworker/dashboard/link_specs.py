@@ -17,7 +17,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from .. import settings
+from .. import look, settings
 
 SITE = Path("docs/book/html")
 FEATURES = Path("docs/features")
@@ -99,6 +99,7 @@ def link(out: Path, projects: list[dict]) -> None:
         entry.symlink_to(site, target_is_directory=True)
 
 
+# {c[…]}: a color of look.py by its name.
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
@@ -107,18 +108,18 @@ PAGE = """<!doctype html>
 <title>Specs · walter-worker</title>
 <link rel="icon" href="data:,">
 <style>
-  body {{ margin: 0; padding: 2.5rem 3rem; background: #0b2034; color: #eef3f8;
+  body {{ margin: 0; padding: 2.5rem 3rem; background: {c[ocean-800]}; color: {c[ink]};
          font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }}
-  a {{ color: #d98a3a; }}
+  a {{ color: {c[clay]}; }}
   h1 {{ font: 2rem "Iowan Old Style", Palatino, serif; margin: 1rem 0 0.25rem; }}
-  p {{ color: #a9bdd0; max-width: 46rem; }}
+  p {{ color: {c[ink-2]}; max-width: 46rem; }}
   .cards {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }}
-  .card {{ display: block; padding: 1rem 1.25rem; border: 1px solid #2d5b86; border-radius: 6px;
-           background: #102d46; color: inherit; text-decoration: none; }}
-  .card:hover, .card:focus {{ border-color: #d98a3a; }}
-  .card h2 {{ margin: 0 0 0.35rem; font-size: 1.15rem; color: #d98a3a; }}
-  .card span {{ display: block; color: #a9bdd0; font-size: 0.9rem; }}
-  .card .stale {{ color: #f2c94c; }}
+  .card {{ display: block; padding: 1rem 1.25rem; border: 1px solid {c[line-strong]}; border-radius: 6px;
+           background: {c[ocean-700]}; color: inherit; text-decoration: none; }}
+  .card:hover, .card:focus {{ border-color: {c[clay]}; }}
+  .card h2 {{ margin: 0 0 0.35rem; font-size: 1.15rem; color: {c[clay]}; }}
+  .card span {{ display: block; color: {c[ink-2]}; font-size: 0.9rem; }}
+  .card .stale {{ color: {c[crayon]}; }}
 </style>
 </head>
 <body>
@@ -147,7 +148,7 @@ def render(projects: list[dict], unbuilt: list[str]) -> str:
     missing = (
         f"<p>Specs with no pages built yet: {html.escape(', '.join(unbuilt))}.</p>" if unbuilt else ""
     )
-    return PAGE.format(count=len(projects), cards=cards, unbuilt=missing)
+    return PAGE.format(c=look.PALETTE, count=len(projects), cards=cards, unbuilt=missing)
 
 
 def main() -> None:
