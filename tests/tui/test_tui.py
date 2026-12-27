@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from textual import events
+from textual.content import Content
 from textual.widgets import Button, Checkbox, Input, Select, Static, Switch, Tree
 
 from coworker.dashboard import app as web
@@ -406,7 +407,7 @@ def test_the_live_board_groups_and_opens(board):
         assert card.kept["open"] and "folder" in flat(app)
         press(app, "By state")
         await until(pilot, lambda: len(app.screen.query("#columns > .checkout")) == 4 and len(app.screen.query(boards.Card)) == 2)
-        titles = [str(b.border_title) for b in app.screen.query(".checkout")]
+        titles = [Content.from_markup(b.border_title).plain for b in app.screen.query(".checkout")]
         assert titles == ["idle  0", "working  1", "waiting  1", "ready  0"]
         card = next(c for c in app.screen.query(boards.Card) if c.s["id"] == "one")
         assert card.kept["open"]  # it stays open in the other view

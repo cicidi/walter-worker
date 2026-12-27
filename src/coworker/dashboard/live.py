@@ -43,7 +43,7 @@ from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
 from ..lead import CONTAINER, led_project
 from ..migrate import claude_dir
-from . import answers, queries_v2, spec_progress
+from . import answers, queries_v2, spec_progress, tabs
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -125,6 +125,15 @@ def _panes() -> dict[int, tuple[str, str, str]]:
     panes = Counter(row[1] for row in rows)
     return {int(pid): (name if panes[name] == 1 else f"{name}:{at}", pane, terminal.removeprefix("/dev/"))
             for pid, name, at, pane, terminal in rows}
+
+
+def _shown_in() -> dict[str, list[str]]:
+    """The terminals in which each tmux session is open, by its name. One that is open nowhere is missing."""
+    shown: dict[str, list[str]] = {}
+    for line in _run("tmux", "list-clients", "-F", "#{client_tty}\t#{session_name}").splitlines():
+        terminal, _, name = line.partition("\t")
+        shown.setdefault(name, []).append(terminal.removeprefix("/dev/"))
+    return shown
 
 
 def _place(pid, panes: dict[int, tuple[str, str, str]], parents: dict[int, int]) -> tuple[str | None, str | None, str | None]:
@@ -244,12 +253,18 @@ def _ask_claude() -> dict[str, dict] | None:
     processes = [p for p in processes if len(p) > 2 and p[0].isdigit() and p[1].isdigit()]
     alive.update(_teammates(processes, alive))
     panes = _panes() if alive else {}
+    parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
     if panes:
-        parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
         for entry in alive.values():
             entry["tmux"], pane, terminal = _place(entry.get("pid"), panes, parents)
             # A `claude -p` that another session started is below that session's pane, but its keys are not its own.
             entry["pane"] = pane if terminal and terminals.get(entry.get("pid")) == terminal else None
+    if named := tabs.names(_run) if alive else {}:
+        shown = _shown_in() if panes else {}
+        for entry in alive.values():
+            # tmux stands between the session and the tab; a session outside tmux runs in the tab itself.
+            at = shown.get(entry["tmux"].split(":")[0], []) if entry.get("tmux") else [terminals.get(entry.get("pid"))]
+            entry["tab"] = next((named[terminal] for terminal in at if named.get(terminal)), None)
     return alive
 
 
@@ -613,6 +628,8 @@ def live_sessions(now: float | None = None) -> dict:
             active = (active or 0) + (now - turn) / 60
         status, context = _shown(sid, _context(sid) if state != "ended" else None)
         cwd = folders[sid] or None
+        project = led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None
+        checkout = str(spec_progress.checkout_of(Path(cwd))) if cwd else None
         sessions.append({
             "id": sid,
             "state": state,
@@ -620,6 +637,8 @@ def live_sessions(now: float | None = None) -> dict:
             "last": last,
             # The pane the process is in now; for a closed session, the name its last event recorded.
             "tmux": entry.get("tmux") or record.get("tmux") or None,
+            "tab": entry.get("tab"),  # the name of the terminal program's tab it is open in
+            "place": place(project, checkout, folders[sid] in led),
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state in ("waiting", "ready") else None,
@@ -637,12 +656,12 @@ def live_sessions(now: float | None = None) -> dict:
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "background": background,  # the turn has ended, and a program it started still runs
-            "project": led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
+            "project": project,
             # The folder it runs in, and the branch there: what the status line shows.
             "cwd": cwd,
             "branch": _branch(cwd),
             # The top of the repository that folder is in: the page groups a project's sessions by it.
-            "checkout": str(spec_progress.checkout_of(Path(cwd))) if cwd else None,
+            "checkout": checkout,
             "above_checkouts": folders[sid] in led,  # it runs in its project's folder of checkouts
             **teams[sid],  # team, agent_name, lead, lead_session and task
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
@@ -654,6 +673,12 @@ def live_sessions(now: float | None = None) -> dict:
     for session in sessions:
         session["by_script"] = session["id"] in ran
     return {"now": now, "sessions": sessions}
+
+
+def place(project: str | None, checkout: str | None, above: bool = False) -> str | None:
+    """The first name of a card: its project, or the folder of the worktree when that names the project too."""
+    folder = Path(checkout).name if checkout and not above else ""
+    return folder if not project or project.casefold() in folder.casefold() else project
 
 
 def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int, str]:

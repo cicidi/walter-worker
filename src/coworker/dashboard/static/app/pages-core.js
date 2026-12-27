@@ -310,7 +310,7 @@ function age(seconds) {
 }
 
 // A place the watcher fills: `field` is state, name, project, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
-const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
+export const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
 function replay(el, cls) {
@@ -436,7 +436,7 @@ function stretches(label, total, parts) {
     h("div", { class: "quest-bar", "aria-hidden": "true" }, there.map(([key, n]) => h("i", { class: "is-" + key, style: `flex-grow:${n}` }))));
 }
 
-function specParts(s) {
+export function specParts(s) {
   const p = s.spec, rules = s.rules || {};
   const ruled = h("div", { class: "tiles tiles-rules" },
     tile("local", rules.local, { url: rules.url && rules.url + "CLAUDE.local.md", path: `${rules.folder}/CLAUDE.local.md` }));
@@ -500,15 +500,19 @@ const statusLine = (id, line) => h("div", { class: "sl-line" }, line.map(([sign,
 // A part a folded card hides. While folded it is inert: Tab does not reach it and a screen reader does not read it.
 const folding = (id, n, ...parts) => h("div", { class: "live-more", id: `live-more-${id}-${n}`, inert: "" }, h("div", null, ...parts));
 
+// Every card has the same order (ui PRD-I): the terminal's tab, the project or its worktree, the session's name, what was
+// said last, and then what its status line shows.
 // The name is the button that opens and folds the card (the W3C disclosure pattern, DSGN-DD).
 const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
-  h("div", { class: "live-head" }, liveSlot("state", id), " ",
+  h("div", { class: "live-head" }, liveSlot("tab", id), " ", liveSlot("state", id)),
+  h("div", { class: "live-head" }, liveSlot("place", id), " ", liveSlot("tmux", id)),
+  h("div", { class: "live-head" },
     h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
-      h("strong", null, liveSlot("name", id))), " ", liveSlot("tmux", id), " ", liveSlot("project", id), " ", liveSlot("team", id)),
-  h("div", { class: "live-task" }, liveSlot("task", id)),
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("team", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
+  h("div", { class: "live-task" }, liveSlot("task", id)),
   h("div", { class: "live-ask", "data-live": "ask", "data-sid": id }),
   folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
   h("div", { class: "live-sub" }, liveSlot("doing", id)),
@@ -693,7 +697,7 @@ function glide(board, seen, laid) {
 }
 
 const liveGroup = (key) => h("section", { class: "live-project" },
-  h("h3", null, key, " ", h("span", { class: "live-count" })), h("ul", null));
+  h("h3", null, h("span", { class: "live-name" }, key), " ", h("span", { class: "live-count" })), h("ul", null));
 
 // By project, the sessions of one checkout stand together under its folder's name and the branch there
 // (walter-worker-swarm DSGN-L). The key of such a group is the project and the checkout, a line break between them.
@@ -721,7 +725,8 @@ function inOrder(sessions, called) {
   return [...teams].flatMap(([lead, cards]) => cards.sort((a, b) => (b.id === lead) - (a.id === lead)));
 }
 
-function watchLive(root) {
+// `ask` gives the sessions; the sample page has its own (ui DSGN-D).
+export function watchLive(root, ask = () => api("v2/sessions/live")) {
   let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false, why = "";
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
@@ -759,6 +764,11 @@ function watchLive(root) {
     } else if (field === "name") {
       if (s.name) names.set(s.id, s.name);
       el.textContent = names.get(s.id) || "session " + s.id.slice(0, 8);
+    } else if (field === "tab") {
+      el.textContent = s.tab || "";
+      el.title = s.tab ? "The terminal's tab it is open in" : "";
+    } else if (field === "place") {
+      el.textContent = s.place || "no project";
     } else if (field === "project") {
       el.textContent = s.project || "no project";
     } else if (field === "team") {
@@ -981,7 +991,7 @@ function watchLive(root) {
 
   const load = async () => {
     try {
-      data = await api("v2/sessions/live");
+      data = await ask();
       ahead = Date.now() / 1000 - data.now; // this clock against the server's
       loaded = true;
       why = "";
@@ -1002,21 +1012,23 @@ function watchLive(root) {
   return load();
 }
 
+// The board, the choice of its view above it, and what it says when it is empty or old. `watchLive` fills them.
+export const liveBoard = () => [
+  h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
+    h("button", { type: "button", value: key }, label))),
+  h("div", { class: "live-old actions", hidden: true }, h("p", { role: "status" }), h("button", { type: "button" }, "Try again")),
+  h("div", { class: "live-board", "aria-label": "Sessions running now" }),
+  h("p", { class: "note live-none", hidden: true }, "No session is running."),
+  h("p", { class: "note live-scripts", hidden: true }, h("span"), h("button", { type: "button", class: "copy" }))];
+
 export async function livePage() {
-  const root = h("div", { class: "live-page" },
-    pageHead("Live", "The sessions running now, with the feature each one works on."),
-    h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
-      h("button", { type: "button", value: key }, label))),
-    h("div", { class: "live-old actions", hidden: true }, h("p", { role: "status" }), h("button", { type: "button" }, "Try again")),
-    h("div", { class: "live-board", "aria-label": "Sessions running now" }),
-    h("p", { class: "note live-none", hidden: true }, "No session is running."),
-    h("p", { class: "note live-scripts", hidden: true }, h("span"), h("button", { type: "button", class: "copy" })));
+  const root = h("div", { class: "live-page" }, pageHead("Live", "The sessions running now, with the feature each one works on."), ...liveBoard());
   await watchLive(root);
   return root;
 }
 
 // The search bar of the Session history. The words stand in the page's address, so a reload and a filter keep them.
-function searchBar(q) {
+export function searchBar(q) {
   const input = h("input", { type: "search", name: "q", value: q, "aria-label": "Search the sessions",
     placeholder: "Words said in a session; put a phrase in \"quotes\"" });
   const go = (words) => { location.hash = href("sessions", { q: words.trim() }).slice(1); };
