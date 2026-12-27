@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from textual import events
 from textual.widgets import Button, Static
 
 from coworker import look
@@ -35,7 +36,7 @@ def test_the_tab_stands_first_and_never_cuts_the_state(board, monkeypatch, by_st
             at = cards[f"made-{n}"].region
             return rows[at.y][0][at.x:at.right]
         assert top(0).index(" my tab ") < top(0).index("○ idle")
-        assert "a very" in top(1) and "○ idle  2h 00m" in top(1).partition("…")[2]
+        assert "a very" in top(1) and "○ idle  2h " in top(1).partition("…")[2]
         assert top(2).strip("╭─┏━ ").startswith("○ idle")
     long = "a very long name " * 12 + "of a tab"
     drive(monkeypatch, [made(0, "idle", tab="my tab"), made(1, "idle", tab=long), made(2, "idle", tab=None)], steps, by_state=by_state)
@@ -70,6 +71,18 @@ def test_the_arrows_lead_over_the_grid(board, monkeypatch):
         assert app.focused.name == "state"
         await pilot.press("left")
         await walk(app, pilot, ("down", "card 0"))
+    drive(monkeypatch, project("alpha", 0, 1, 2) + project("beta", 3, 4), steps)
+
+
+def test_quick_presses_are_all_counted(board, monkeypatch):
+    async def steps(app, pilot):
+        app.screen.query(boards.Card).first().focus()
+        await pilot.pause(0.1)
+        for keys, name in ((("down", "down", "right"), "card 4"), (("up", "up"), "card 0"), (("right", "down", "down", "right"), "card 4")):
+            for key in keys:
+                app.post_message(events.Key(key, None))
+            await pilot.pause(0.3)
+            assert chosen(app) == name, keys
     drive(monkeypatch, project("alpha", 0, 1, 2) + project("beta", 3, 4), steps)
 
 

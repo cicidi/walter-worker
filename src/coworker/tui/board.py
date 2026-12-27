@@ -345,9 +345,12 @@ class Card(Vertical, can_focus=True):
             self.above = above
             state = f" {LABEL.get(s['state'], s['state'])}{READY_FOR.get(s['ready_for'], '')} "
             tab = Text(fmt.harmless(f" {s['tab']} ") if s["tab"] else "")
-            # The state is never cut: a tab's name that is too long for the border gives way.
+            # The state is never cut: first the seconds give way, and then a tab's name that is still too long.
             if self.size:  # not laid out yet: it has no width
-                tab.truncate(max(8, self.size.width - 2 - len(state) - len(age)), overflow="ellipsis")
+                room = self.size.width - 2 - len(state)
+                if tab.cell_len + len(age) > room:
+                    age = f" {age.split()[0]} " if age else ""
+                tab.truncate(max(5, room - len(age)), overflow="ellipsis")
             title = Content.assemble((tab.plain, f"bold {b.INK}"), (state, f"bold {b.TONE[hue]} on {look.tint(hue, 16)}"), (age, b.TONE[hue]))
             motion.write_title(self, title.stylize(dark, len(tab) + 1, len(tab) + 2) if dark else title)
         self.query_one(motion.Figure).show(s["state"], beat)
@@ -503,7 +506,7 @@ class Card(Vertical, can_focus=True):
 
     def action_beside(self, x: int, y: int) -> None:
         """An arrow key leads to the nearest card on that side. Left of the first card stand the pages, above it the views."""
-        if x and not self.has_focus:
+        if x and self.screen.focused is not self:  # has_focus is late when the keys come fast
             raise SkipAction  # in a line or on an answer, left and right have a meaning of their own
         me, by_state = self.region, self.app.live_by_state
         there = {}
@@ -517,9 +520,10 @@ class Card(Vertical, can_focus=True):
                     there[card] = along, across
         if there:
             least = min(along for along, _ in there.values()) + 2 * abs(x)  # a teammate stands a step in, in the same column
-            min((card for card, (along, _) in there.items() if along <= least), key=lambda card: there[card][1]).focus()
+            # At once: focus() waits in a queue, and the next press may come before its turn.
+            self.screen.set_focus(min((card for card, (along, _) in there.items() if along <= least), key=lambda card: there[card][1]))
         elif y < 0:
-            self.screen.query("#views Button").first().focus()
+            self.screen.set_focus(self.screen.query("#views Button").first())
         elif x:
             raise SkipAction
 
@@ -575,7 +579,7 @@ class Board(Vertical):
         """From the views above into the cards."""
         if not self.query("#views Button:focus") or not self.query(Card):
             raise SkipAction
-        self.query(Card).first().focus()
+        self.screen.set_focus(self.query(Card).first())
 
     def action_view(self, by: int) -> None:
         """Along the views. Left of the first stand the pages."""
@@ -583,7 +587,7 @@ class Board(Vertical):
         at = next((n for n, button in enumerate(views) if button.has_focus), None)
         if at is None or not 0 <= at + by < len(views):
             raise SkipAction
-        views[at + by].focus()
+        self.screen.set_focus(views[at + by])
 
     def on_mount(self) -> None:
         self.by_state, self.kept = self.app.live_by_state, self.app.live_kept
