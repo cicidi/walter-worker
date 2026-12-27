@@ -1,13 +1,13 @@
-"""Every setting in one file: ~/.coworker/walter-worker.json (PRD 2026-12-23 P0-3).
+"""Every setting in one file: ~/.ww/walter-worker.json (PRD 2026-12-23 P0-3).
 
 A value is looked for in this order, and the first place that has it wins:
 
-1. its environment variable, when it has one;
-2. the project's own file, <project>/.coworker/walter-worker.json. It is read
+1. its environment variable, when it has one: WW_<NAME>, then the name it had before;
+2. the project's own file, <project>/.ww/walter-worker.json. It is read
    only in a project of the catalog, and never for a key that decides
    where data goes or what a secret is: a cloned repository must not be able to
    switch a cloud model on;
-3. ~/.coworker/walter-worker.json;
+3. ~/.ww/walter-worker.json;
 4. the place the setting lived before this file (coworker.yaml, a marker file);
 5. the default.
 
@@ -33,15 +33,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from . import places
+
 FILE_NAME = "walter-worker.json"
-#: Where the user's file is, when it is not ~/.coworker/walter-worker.json.
-FILE_ENV = "COWORKER_CONFIG"
+#: Where the user's file is, when it is not in our folder.
+FILE_ENV = "WW_CONFIG"
 PLUGIN_OPTION = "coworker.yaml options.{} (plugin option)"
 FALSE_WORDS = ("0", "false", "off", "no")
 
 
 def user_file() -> Path:
-    return Path(os.environ.get(FILE_ENV) or Path.home() / ".coworker" / FILE_NAME)
+    return Path(places.env(FILE_ENV) or places.folder() / FILE_NAME)
 
 
 # ── where a setting lived before this file ──────────────────────────────────
@@ -84,9 +86,9 @@ def _old_scope():
 
 
 def _marker(*parts: str) -> Callable[[], tuple[Any, str] | None]:
-    """A setting that was switched off by an empty file under ~/.coworker."""
+    """A setting that was switched off by an empty file in our folder."""
     def old():
-        path = Path.home().joinpath(".coworker", *parts)
+        path = places.folder().joinpath(*parts)
         return (False, f"marker file {path}") if path.exists() else None
     return old
 
@@ -105,6 +107,12 @@ class Key:
     #: The project's file may not set it: it decides where data goes, or is this machine's alone.
     user_only: bool = False
     old: Callable[[], tuple[Any, str] | None] | None = None
+    #: The default is a path in our folder, written from there.
+    in_folder: bool = False
+
+    def default_now(self) -> Any:
+        """The default; a path in our folder names the folder in use."""
+        return f"~/{places.folder().name}/{self.default}" if self.in_folder else self.default
 
 
 KEYS: tuple[Key, ...] = (
@@ -113,7 +121,7 @@ KEYS: tuple[Key, ...] = (
     Key("llm.provider", "claude", "claude: Haiku through the `claude` command, then llm.fallback if one is set. "
         "off: never a cloud model through an API, whatever llm.fallback says; Haiku is still asked.",
         choices=("claude", "off"), user_only=True),
-    Key("llm.model", "", "The model asked instead of the default (haiku).", env="COWORKER_LLM_MODELS", user_only=True),
+    Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
         "session content to that service.", choices=("off", "deepseek", "gemini"), user_only=True,
         old=_old_cloud_llm),
@@ -125,14 +133,14 @@ KEYS: tuple[Key, ...] = (
     Key("tracker.project", "", "owner/repo of a private GitHub repository.", old=_old_tracker_project),
     Key("session.storage.type", "sqlite", "Where sessions are kept. Only sqlite exists.", choices=("sqlite",),
         user_only=True),
-    Key("session.storage.path", "~/.coworker/analytics/analytics.db", "The sqlite file.",
-        env="COWORKER_ANALYTICS_DB", user_only=True),
-    Key("memory.qdrant_url", "", "A Qdrant server. Empty: the store inside ~/.coworker.",
-        env="COWORKER_QDRANT_URL", user_only=True),
+    Key("session.storage.path", "analytics/analytics.db", "The sqlite file.",
+        env="WW_ANALYTICS_DB", user_only=True, in_folder=True),
+    Key("memory.qdrant_url", "", "A Qdrant server. Empty: the store inside ~/.ww.",
+        env="WW_QDRANT_URL", user_only=True),
     Key("memory.telemetry", False, "Whether mem0 may send its usage figures to its maker.",
         env="MEM0_TELEMETRY", user_only=True),
     Key("memory.skill_threshold", 10, "Tool calls a task needs before it can become a skill candidate.",
-        env="COWORKER_SKILL_THRESHOLD"),
+        env="WW_SKILL_THRESHOLD"),
     Key("memory.feature_notes", True, "Whether earlier notes of a feature are looked up at session start.",
         old=_marker("memory", "feature-notes", "off")),
     Key("memory.capture", True, "Whether notes are taken from a session when it ends. The text of the session goes to "
@@ -140,33 +148,33 @@ KEYS: tuple[Key, ...] = (
     Key("skills.auto_apply", [], "Skills whose text is put before the model at every session start."),
     Key("skills.rules_file", "", "A file that says which skills must have run in a session before a skill may "
         "(the skill gate refuses the call otherwise).", user_only=True),
-    Key("skills.dir", "~/.claude/skills", "Where installed skills are looked for.", env="COWORKER_SKILLS_DIR",
+    Key("skills.dir", "~/.claude/skills", "Where installed skills are looked for.", env="WW_SKILLS_DIR",
         user_only=True),
-    Key("skills.flags_file", "~/.coworker/flags.json", "The switches of the Flags page.",
-        env="COWORKER_FLAGS_FILE", user_only=True),
+    Key("skills.flags_file", "flags.json", "The switches of the Flags page.",
+        env="WW_FLAGS_FILE", user_only=True, in_folder=True),
     Key("hooks.sdd_scope", "catalog", "Where walter-worker steers the model: catalog (the projects of the "
         "project catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope),
     Key("hooks.feature_gate", True, "Whether an edit in a project of the catalog needs an active feature. "
-        "A project's own file can switch it off for that project.", env="COWORKER_FEATURE_GATE"),
+        "A project's own file can switch it off for that project.", env="WW_FEATURE_GATE"),
     Key("hooks.feature_gate_skip", [], "Folders in which an edit needs no feature, such as a notes folder.",
         user_only=True),
-    Key("hooks.notify", True, "Desktop notice when Claude Code waits for the user.", env="COWORKER_NOTIFY",
+    Key("hooks.notify", True, "Desktop notice when Claude Code waits for the user.", env="WW_NOTIFY",
         user_only=True, old=_marker("notify-off")),
     Key("hooks.auto_handoff", True, "Whether a session that changed files and left no handoff gets one written when it "
         "ends. The text of the session goes to the model for it, which costs tokens, and the handoff goes to the tracker.",
         user_only=True),
     Key("hooks.peers", True, "Whether a session is told which other sessions run in its checkout: at its start, and "
         "at a message when they changed.", user_only=True),
-    Key("hooks.rules_file", "~/.coworker/rules.yaml", "The standing rules written into CLAUDE.local.md.",
-        env="COWORKER_RULES_FILE", user_only=True),
-    Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="COWORKER_DASHBOARD_USER",
+    Key("hooks.rules_file", "rules.yaml", "The standing rules written into CLAUDE.local.md.",
+        env="WW_RULES_FILE", user_only=True, in_folder=True),
+    Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="WW_DASHBOARD_USER",
         user_only=True),
     Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
-        env="COWORKER_DASHBOARD_PASSWORD", secret=True, user_only=True),
+        env="WW_DASHBOARD_PASSWORD", secret=True, user_only=True),
     Key("dashboard.web_dir", "", "The folder of the spec website. Empty: web/ of the checkout, "
-        "or ~/.coworker/web for an installed package.", env="COWORKER_WEB_DIR", user_only=True),
+        "or ~/.ww/web for an installed package.", env="WW_WEB_DIR", user_only=True),
     Key("dashboard.projects_root", "~/project", "The folder whose projects the spec website lists.",
-        env="COWORKER_PROJECTS_ROOT", user_only=True),
+        env="WW_PROJECTS_ROOT", user_only=True),
     Key("check.tests_checkout", "", "A walter-worker source checkout. `ww service install` then schedules "
         "its lint and tests twice a day. Empty: no test run is scheduled.", user_only=True),
 )
@@ -190,7 +198,7 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
     """`raw` as the type the key has. Raises Refused for a value the key cannot take."""
     if key.secret:
         if env:  # the variable holds the secret itself: point at it
-            return {"env": key.env}
+            return {"env": places.env_name(key.env)}
         if isinstance(raw, dict) and len(raw) == 1 and isinstance(next(iter(raw.values())), str) \
                 and next(iter(raw)) in ("env", "command"):
             return raw
@@ -254,16 +262,9 @@ def _read(path: Path, problems: list[str]) -> dict[str, Any]:
 
 
 def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
-    """The nearest .coworker/walter-worker.json at or above `cwd`, below the home folder; the user's own is not one."""
-    folder = Path(cwd or os.getcwd()).resolve()
-    home, own = Path.home().resolve(), user_file().resolve()
-    for at in (folder, *folder.parents):
-        if at == home or at == at.parent:
-            return None
-        found = at / ".coworker" / FILE_NAME
-        if found.is_file() and found.resolve() != own:
-            return found
-    return None
+    """The nearest project's own walter-worker.json at or above `cwd`, below the home folder; the user's is not one."""
+    own = user_file().resolve()
+    return next((f for f in places.project_files(FILE_NAME, cwd, stop=Path.home()) if f.resolve() != own), None)
 
 
 def _in_catalog(folder: Path) -> bool:
@@ -304,8 +305,8 @@ def explain(cwd: str | os.PathLike | None = None, only: str | None = None) -> tu
     values = []
     for key in keys:
         layers: list[tuple[Any, str, str]] = []
-        if key.env and os.environ.get(key.env):  # an empty variable is no value
-            layers.append((os.environ[key.env], f"environment variable {key.env}", "environment"))
+        if held := key.env and places.env_name(key.env):  # an empty variable is no value
+            layers.append((os.environ[held], f"environment variable {held}", "environment"))
         if key.name in theirs:
             if key.user_only:
                 problems.append(f"{found}: {key.name} is not read from a project's file; set it in {user_file()}")
@@ -323,7 +324,7 @@ def explain(cwd: str | os.PathLike | None = None, only: str | None = None) -> tu
         if chosen is None and key.old:
             before = key.old()
             chosen = Value(key.name, *before, "old") if before else None
-        values.append(chosen or Value(key.name, key.default, "default"))
+        values.append(chosen or Value(key.name, key.default_now(), "default"))
     return values, problems
 
 
@@ -383,7 +384,7 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    file.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(file.parent)
     fd, tmp = tempfile.mkstemp(dir=file.parent, prefix=file.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:

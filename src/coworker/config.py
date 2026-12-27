@@ -8,24 +8,32 @@ from typing import Any
 import click
 import yaml
 from pydantic import ValidationError
+from . import places
 from .models import CoworkerConfig, FeatureConfig, ProjectCatalog, ProjectEntry
 
 logger = logging.getLogger(__name__)
 
-GLOBAL_DIR = Path.home() / ".coworker"
+GLOBAL_DIR = places.folder()
 GLOBAL_CONFIG = GLOBAL_DIR / "coworker.yaml"
-PROJECT_CONFIG_NAME = ".coworker/coworker.yaml"
+PROJECT_CONFIG_NAME = "coworker.yaml"
 
 
 def find_project_config() -> Path | None:
-    """Walk up from cwd to find .coworker/coworker.yaml"""
-    current = Path.cwd()
-    while current != current.parent:
-        candidate = current / PROJECT_CONFIG_NAME
-        if candidate.exists():
-            return candidate
-        current = current.parent
-    return None
+    """Walk up from cwd to the nearest coworker.yaml in a .ww/ or, after it, a folder of the old name."""
+    return next(places.project_files(PROJECT_CONFIG_NAME), None)
+
+
+def project_config_here(project: Path) -> Path:
+    """The coworker.yaml of this one project, or where to make it: in .ww/, or beside what its old folder holds.
+
+    In the home folder it is the user's own file.
+    """
+    project = project.resolve()
+    if project == Path.home().resolve():
+        return places.folder() / PROJECT_CONFIG_NAME
+    found = next(places.project_files(PROJECT_CONFIG_NAME, project, stop=project.parent), None)
+    kept = next((name for name in places.FOLDERS if (project / name).is_dir()), places.FOLDER)
+    return found or project / kept / PROJECT_CONFIG_NAME
 
 
 def load_config(path: Path) -> CoworkerConfig:
@@ -90,7 +98,7 @@ def merged_config() -> CoworkerConfig:
 
 
 def save_config(config: CoworkerConfig, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(path.parent)
     data = config.model_dump(exclude_none=True)
     with open(path, "w") as f:
         yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
@@ -265,7 +273,7 @@ def load_project_catalog() -> ProjectCatalog:
 
 
 def save_project_catalog(catalog: ProjectCatalog) -> None:
-    GLOBAL_DIR.mkdir(parents=True, exist_ok=True)
+    places.mkdir(GLOBAL_DIR)
     data = catalog.model_dump(exclude_none=True)
     data["projects"] += catalog.wrong
     with open(PROJECT_CATALOG_PATH, "w") as f:
@@ -294,7 +302,7 @@ def _features_dir() -> Path:
     """
     if not FEATURES_DIR.exists() and LEGACY_FEATURES_DIR.exists():
         return LEGACY_FEATURES_DIR
-    FEATURES_DIR.mkdir(parents=True, exist_ok=True)
+    places.mkdir(FEATURES_DIR)
     return FEATURES_DIR
 
 

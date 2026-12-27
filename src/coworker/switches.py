@@ -15,7 +15,7 @@ from pathlib import Path
 
 import click
 
-from . import config, flags, migrate, settings
+from . import config, flags, migrate, places, settings
 
 #: Settings that are on or off, in the order of the page. What each does is its help in settings.py.
 ON_OFF = ("hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify")
@@ -30,12 +30,16 @@ def _claude(path: Path) -> dict:
     return found if isinstance(found, dict) else {}
 
 
-def _variable(files: dict[Path, dict], name: str) -> tuple[Path, str] | None:
-    """The file whose `env` gives Claude Code's sessions, and so the hooks, this variable."""
-    for path, held in files.items():
-        said = held["env"].get(name) if name and isinstance(held.get("env"), dict) else None
-        if said not in (None, ""):
-            return path, str(said)
+def _variable(files: dict[Path, dict], name: str) -> tuple[Path, str, str] | None:
+    """The file whose `env` gives Claude Code's sessions, and so the hooks, this variable; its value; the name it has there.
+
+    The new name counts before the old one, whichever file holds it, as in places.env().
+    """
+    for given in places.both_names({name: ""}) if name else ():
+        for path, held in files.items():
+            said = held["env"].get(given) if isinstance(held.get("env"), dict) else None
+            if said not in (None, ""):
+                return path, str(said), given
     return None
 
 
@@ -71,11 +75,11 @@ def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list) ->
     given = _variable(users, key.env)
     if given:
         now, source = settings._checked(key, given[1]), str(given[0])
-        locked = f"{key.env} in {given[0]} decides this, so a switch here would change nothing."
+        locked = f"{given[2]} in {given[0]} decides this, so a switch here would change nothing."
     overrides = []
     for files, own in elsewhere:
         here = _variable(files, key.env)
-        if here:
+        if here and not (given and given[2] == key.env != here[2]):  # a new name of the user's counts before an old one here
             overrides.append({"where": str(here[0]), "says": _word(settings._checked(key, here[1]))})
         elif key.name in own and not locked:
             overrides.append({"where": own[key.name].source, "says": _word(own[key.name].value)})
@@ -117,7 +121,7 @@ def _pr_mode() -> dict:
     from .dashboard import live
 
     sessions = []
-    for path in sorted(Path(pr_mode.feature_gate.HOME, ".coworker", "analytics", "sessions").glob("*/pr-mode")):
+    for path in sorted(Path(pr_mode.sessions()).glob("*/pr-mode")):
         try:
             record = live._read(live.live_dir() / path.parent.name)
         except OSError:

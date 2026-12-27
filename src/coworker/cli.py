@@ -11,7 +11,7 @@ from rich.markup import escape
 from rich.table import Table
 
 from .config import (
-    GLOBAL_DIR, GLOBAL_CONFIG, PROJECT_CONFIG_NAME,
+    GLOBAL_DIR, GLOBAL_CONFIG, project_config_here,
     load_global_config, load_project_config, merged_config, load_project_catalog, save_project_catalog,
     load_feature, save_feature, SKILL_NAME_RULE, valid_skill_name,
 )
@@ -26,7 +26,7 @@ from .templates.local_claude_md import (
     generate_local_claude_md,
     update_project_info,
 )
-from . import backup
+from . import backup, places
 from .memory.cli_memory import register_memory_commands
 from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
@@ -233,7 +233,7 @@ def init(is_global, is_project):
             is_project = True
 
     if is_global:
-        GLOBAL_DIR.mkdir(parents=True, exist_ok=True)
+        places.mkdir(GLOBAL_DIR)
         skills_dir = GLOBAL_DIR / "skills"
         skills_dir.mkdir(exist_ok=True)
         if GLOBAL_CONFIG.exists():
@@ -262,8 +262,8 @@ def init(is_global, is_project):
         if not click.confirm("\nCreate project config with these settings?", default=True):
             return
 
-        project_config = Path.cwd() / PROJECT_CONFIG_NAME
-        project_config.parent.mkdir(parents=True, exist_ok=True)
+        project_config = project_config_here(Path.cwd())
+        places.mkdir(project_config.parent)
         # The template holds nothing the scan found. In the home folder this is the global file.
         existing_config = project_config.exists()
         if not existing_config:
