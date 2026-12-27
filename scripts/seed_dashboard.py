@@ -8,10 +8,10 @@ Simulates OpenCode and Claude Code sessions with:
 - Session summaries and knowledge cards
 - Multiple features across projects
 
-It empties the database first, so it fills only one that COWORKER_ANALYTICS_DB
+It empties the database first, so it fills only one that WW_ANALYTICS_DB
 names, and never the one in daily use:
 
-    COWORKER_ANALYTICS_DB=/tmp/try.db python3 -m scripts.seed_dashboard [sessions]
+    WW_ANALYTICS_DB=/tmp/try.db python3 -m scripts.seed_dashboard [sessions]
 """
 
 import json
@@ -22,6 +22,7 @@ import shutil
 from pathlib import Path
 from datetime import datetime, timedelta
 
+from src.coworker import places
 from src.coworker.analytics.db import init_db, get_db, _default_db_path
 from src.coworker.analytics.import_data import import_session
 
@@ -479,14 +480,17 @@ def generate_full_session(session_id: str, ide: str, project: str, branch: str,
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def _named_database() -> Path:
-    """The database COWORKER_ANALYTICS_DB names; stops when that is none, or the one used without the variable."""
-    named = os.environ.pop("COWORKER_ANALYTICS_DB", "")
-    in_use = [_default_db_path(), Path.home() / ".coworker" / "analytics" / "analytics.db"]
-    path = Path(named).expanduser().resolve()
-    if not named or path in [p.resolve() for p in in_use]:
+    """The database WW_ANALYTICS_DB names; stops when that is none, or the one used without the variable."""
+    names = places.both_names({"WW_ANALYTICS_DB": ""})
+    named = {Path(value).expanduser().resolve() for name in names if (value := os.environ.pop(name, ""))}
+    if len(named) > 1:
+        raise SystemExit(f"{' and '.join(names)} name two files, and one of them can be the one in use. Unset one.")
+    in_use = [_default_db_path(), *(Path.home() / name / "analytics" / "analytics.db" for name in places.FOLDERS)]
+    path = next(iter(named), None)
+    if not path or path in [p.resolve() for p in in_use]:
         raise SystemExit("This empties the database first, so it does not touch the one in use. "
-                         "Name another file in COWORKER_ANALYTICS_DB.")
-    os.environ["COWORKER_ANALYTICS_DB"] = str(path)
+                         "Name another file in WW_ANALYTICS_DB.")
+    os.environ.update(places.both_names({"WW_ANALYTICS_DB": str(path)}))
     return path
 
 

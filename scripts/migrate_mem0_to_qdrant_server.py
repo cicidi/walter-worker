@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Copy mem0's embedded Qdrant store to a Qdrant server.
 
-Embedded Qdrant (~/.coworker/memory/vector) locks its folder to one process,
+Embedded Qdrant (~/.ww/memory/vector) locks its folder to one process,
 so the dashboard, the Stop hook and the memory MCP servers fought over it.
-After this copy, set COWORKER_QDRANT_URL and every process shares the server.
+After this copy, set WW_QDRANT_URL and every process shares the server.
 
 Points are copied with their stored vectors and payloads, so nothing is
 re-embedded. Upserts are keyed by point id, so re-running it adds whatever
@@ -19,10 +19,16 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import sys
 from pathlib import Path
 
 from qdrant_client import QdrantClient, models
+
+# This script runs without the package, so it takes the one place for our folder's name by its path.
+_spec = importlib.util.spec_from_file_location("places", Path(__file__).resolve().parents[1] / "src/coworker/places.py")
+places = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(places)
 
 BATCH = 256
 
@@ -58,7 +64,7 @@ def copy_collection(src: QdrantClient, dst: QdrantClient, name: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--src", default="~/.coworker/memory/vector")
+    ap.add_argument("--src", default=str(places.folder() / "memory" / "vector"))
     ap.add_argument("--url", default="http://localhost:6333")
     args = ap.parse_args()
 
