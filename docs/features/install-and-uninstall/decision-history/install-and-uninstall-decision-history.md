@@ -256,7 +256,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
-| 0.13 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |
+| 0.13.0 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |
 | 0.12 | 2026-12-27 | ARD-AL added: a check passes only on what it names |
 | 0.11 | 2026-12-27 | ARD-AK added: an outage counts once a day |
 | 0.10 | 2026-12-26 | ARD-AI and ARD-AJ added (tmux is required; `coworker setup`) |

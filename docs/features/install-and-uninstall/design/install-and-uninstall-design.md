@@ -403,4 +403,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.36 | 2026-12-26 | DSGN-E: a comment after the `tracker:` line, and an empty one. DSGN-G: `remove` says when the services could not be stopped |
 | 0.37 | 2026-12-27 | DSGN-D: an outage does not empty the queue (ARD-AK), and a damaged job file does not block it |
 | 0.38 | 2026-12-27 | DSGN-G: the services get `XDG_DATA_HOME` too |
-| 0.39 | 2026-12-27 | DSGN-A: six plugins, one for each source of imported skills (ARD-AM) |
+| 0.39.0 | 2026-12-27 | DSGN-A: six plugins, one for each source of imported skills (ARD-AM) |

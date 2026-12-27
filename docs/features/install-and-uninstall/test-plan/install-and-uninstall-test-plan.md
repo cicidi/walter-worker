@@ -101,4 +101,4 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | 0.14 | 2026-12-26 | TST-BJ added; TST-K passed by hand |
 | 0.15 | 2026-12-26 | TST-J: odd `tracker:` lines; TST-U: `remove` without systemd |
 | 0.16 | 2026-12-27 | TST-G: an outage, a job that never gets an answer, a damaged job file (ARD-AK) |
-| 0.17 | 2026-12-27 | TST-A: the two humanizer plugins (ARD-AM) |
+| 0.17.0 | 2026-12-27 | TST-A: the two humanizer plugins (ARD-AM) |
