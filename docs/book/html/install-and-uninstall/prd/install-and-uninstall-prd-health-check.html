@@ -33,9 +33,9 @@
       <div class="doc-body">
         <h2 id="install-and-uninstall--prd-the-health-check">Install and Uninstall — PRD: the health check</h2>
 <p>This is a part of the <a href="install-and-uninstall-prd.html">install and uninstall PRD</a>. It holds the requirements for <code>ww check</code>, the command that says whether the walter-worker installation on this machine still works. The behavior is in the <a href="../design/install-and-uninstall-design-health-check.html">design part</a>. The code and its messages call it the harness check.</p>
-<p>Identifiers go on from the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which ends at <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>.</p>
+<p>Identifiers continue from the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which ends at <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>.</p>
 <h3 id="overview">Overview</h3>
-<p>Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). <code>ww check</code> replaces them: it runs on a schedule, and the next session start shows its result.</p>
+<p>Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it no longer used and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). <code>ww check</code> replaces them: it runs on a schedule, and the next session start shows its result.</p>
 <p>It is not the dashboard&#x27;s Data health page, which shows how completely each field is recorded and belongs to <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics-dashboard</a>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></td>
-<td>The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Only Claude Code&#x27;s stored replies count for this; what another tool stored does not. Days without a session, a session that was only opened, and a reply that is still running are no failures.</td>
+<td>The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Only Claude Code&#x27;s stored replies count for this; what another tool stored does not. Days without a session, a session that was only opened, and a reply that is still running are not failures.</td>
 </tr>
 <tr>
 <td id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></td>
@@ -109,7 +109,7 @@
 </tr>
 <tr>
 <td id="PRD-AK"><a id="prd-ak"></a><a class="id-ref" href="#PRD-AK">PRD-AK</a></td>
-<td>A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep is no such case. A result that cannot be read is reported, and the rest of the session-start message stays. The user is told both in every folder, not only in a catalog project.</td>
+<td>A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep does not count as such a case. A result that cannot be read is reported, and the rest of the session-start message stays. The user is told of both in every folder, not only in a catalog project.</td>
 </tr>
 <tr>
 <td id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></td>
@@ -164,6 +164,11 @@
 <td>0.4</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#PRD-AD">PRD-AD</a>, <a class="id-ref" href="#PRD-AE">PRD-AE</a>, <a class="id-ref" href="#PRD-AG">PRD-AG</a>: hooks that are turned off, replies of another tool, a run that is given up (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AL">ARD-AL</a>)</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

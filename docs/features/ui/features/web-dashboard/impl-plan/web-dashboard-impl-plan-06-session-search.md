@@ -21,7 +21,7 @@ Every case of the [test plan part](../test-plan/web-dashboard-test-plan-session-
 
 ## Execution order
 
-IMPL-DS and IMPL-DT do not depend on each other and can be built in either order. IMPL-DU needs both: it puts the command on the search and is typed under the name `ww`. IMPL-DZ comes after IMPL-DU, because the note names the command.
+IMPL-DS and IMPL-DT do not depend on each other and can be built in either order. IMPL-DU needs both: it puts the command on top of the search, and the command is typed under the name `ww`. IMPL-DZ comes after IMPL-DU, because the note names the command.
 
 ## IMPL-DS — The name `ww`
 
@@ -94,3 +94,4 @@ The route and the page of DSGN-DX, and the division of the line of DSGN-DY. The 
 | 0.5 | 2026-12-26 | Moved from part 06 of the analytics-dashboard implementation plan (ARD-DO) |
 | 0.6 | 2026-12-26 | IMPL-EA, the search bar |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

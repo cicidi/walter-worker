@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — Test Plan: the shipped skills
 
-This is a part of the [test plan](core-cli-test-plan.md). It tests the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md) and DSGN-L to DSGN-P of the [design part](../design/core-cli-design-skills.md). Identifiers go on from the part [the settings file](core-cli-test-plan-settings.md), which ends at TST-AA.
+This is a part of the [test plan](core-cli-test-plan.md). It tests the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md) and DSGN-L to DSGN-P of the [design part](../design/core-cli-design-skills.md). Identifiers continue from the part [the settings file](core-cli-test-plan-settings.md), which ends at TST-AA.
 
 A result of pass 2026-12-25 means that the named tests passed on that day on Linux, at commit `07fe388`. File names without a folder are in `tests/python/`.
 
@@ -21,7 +21,7 @@ A result of pass 2026-12-25 means that the named tests passed on that day on Lin
 | TST-AC | PRD-S | The frontmatter of each shipped skill can be read and has the five required fields | `test_skill_frontmatter.py` `test_frontmatter_has_required_fields`, once for each skill | pass 2026-12-25 |
 | TST-AD | PRD-S | No shipped skill has a field outside the schema; names are unique and in lower case with dashes; versions have three parts; triggers are in lower case; `compatibility` is text with commas; the schema names every field | `test_skill_frontmatter.py` `test_each_value_follows_the_rule_of_its_field`, once for each skill, `test_names_are_unique`, `test_a_broken_rule_is_found`, `test_the_schema_file_names_every_field` | pass 2026-12-26 |
 | TST-AE | PRD-T | Each command in a code block has a real first word; each skill the template names is shipped; no skill names a path of the-super-lab's old name | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli`; `test_upgrade_command.py` `test_every_walter_worker_skill_the_template_names_is_shipped`; `test_repo_hygiene.py` `test_no_shipped_skill_names_the_renamed_repo_as_a_path` | pass 2026-12-25 |
-| TST-AF | PRD-T | Each command in a code block is real with its subcommand | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli`, `test_a_subcommand_that_does_not_exist_is_found` | pass 2026-12-26 |
+| TST-AF | PRD-T | Each command in a code block is real, and so is its subcommand | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli`, `test_a_subcommand_that_does_not_exist_is_found` | pass 2026-12-26 |
 | TST-AG | PRD-U | No shipped skill holds `$` followed by a digit | `test_skill_frontmatter.py` `test_no_positional_parameters`, once for each skill | pass 2026-12-25 |
 | TST-AH | PRD-V | A changed text comes with a changed version | CI job `lint`, which runs the check on each pull request; `tests/python/test_skill_versions.py` | pass 2026-12-26 |
 | TST-AI | PRD-W | `skill new` writes the five required fields and says how the skill is found; there is no option `--project` | `test_skill_frontmatter.py` `test_scaffold_conforms`; `test_cli.py` `test_skill_new`, `test_skill_new_has_no_project_option`, `test_global_says_which_base_the_path_is_relative_to` | pass 2026-12-26 |
@@ -61,3 +61,4 @@ Every case with a test must pass. TST-AL counts as not run where it is skipped, 
 | 0.3 | 2026-12-26 | TST-AJ has a test and passes |
 | 0.4 | 2026-12-26 | TST-AD, TST-AF and TST-AH have tests and pass (IMPL-S); TST-AI, TST-AL follow the new code |
 | 0.5 | 2026-12-26 | TST-AH passes: CI makes the check (walter-worker IMPL-I) |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

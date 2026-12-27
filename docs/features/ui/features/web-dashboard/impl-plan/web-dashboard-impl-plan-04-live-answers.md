@@ -27,7 +27,7 @@ The read side goes first: IMPL-DL reads what a session waits on and IMPL-DM find
 
 **状态：** 已完成 2026-12-16（PR #130）
 
-The live states keep each pane's tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane's screen and finds the dialog at its foot (DSGN-DF): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line and not its command. Each question gets the mark of DSGN-DF. The live states carry it as `ask`, with `can_send` true only for a request from this machine (DSGN-DI). Changed later: ARD-DM has the command read and shown on this machine; IMPL-S of walter-worker-swarm builds that.
+The live states keep each pane's tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane's screen and finds the dialog at its foot (DSGN-DF): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line but not its command. Each question gets the mark of DSGN-DF. The live states carry it as `ask`, with `can_send` true only for a request from this machine (DSGN-DI). Changed later: under ARD-DM the command is read and shown on this machine, and IMPL-S of walter-worker-swarm builds that.
 
 **依赖：** 无
 
@@ -51,7 +51,7 @@ The question finder also takes a reply that asks the owner to pick (DSGN-DJ). Th
 
 **状态：** 已完成 2026-12-16（PR #130）
 
-`POST /api/v2/sessions/{id}/answer` does the steps of DSGN-DH after the checks of DSGN-DI, and logs only the kind of answer and the session. The test of the page's source that found no call that changes anything (TST-CH) is changed to allow this one call.
+`POST /api/v2/sessions/{id}/answer` does the steps of DSGN-DH after the checks of DSGN-DI, and logs only the kind of answer and the session. The test that the page's source holds no call that changes anything (TST-CH) is changed to allow this one call.
 
 **依赖：** IMPL-DL
 
@@ -63,7 +63,7 @@ The question finder also takes a reply that asks the owner to pick (DSGN-DJ). Th
 
 **状态：** 已完成 2026-12-16（PR #130）
 
-The card draws the box of DSGN-DG, open also on a folded card, sends a click or the line of text, and shows "sent" or why it was refused.
+The card draws the box of DSGN-DG, which is open on a folded card too, sends a click or the line of text, and shows "sent" or why it was refused.
 
 **依赖：** IMPL-DL, IMPL-DM, IMPL-DN
 
@@ -87,7 +87,7 @@ The live states read the pane of an idle or ready session too, and give `ask` of
 
 **状态：** 已完成 2026-12-16（PR #136）
 
-Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, ARD-DH).
+The working state shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, ARD-DH).
 
 **依赖：** IMPL-DP
 
@@ -108,3 +108,4 @@ Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, AR
 | 0.7 | 2026-12-25 | IMPL-DL notes ARD-DM |
 | 0.8 | 2026-12-26 | Moved from part 05 of the analytics-dashboard implementation plan (ARD-DO); IMPL-DQ, the wave of a skill's use, is in usage-graphs |
 | 0.9 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

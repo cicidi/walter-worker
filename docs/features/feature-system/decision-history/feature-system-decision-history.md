@@ -40,7 +40,7 @@ ARD-Q to ARD-U are in [part 02, the PR mode](feature-system-decision-history-02-
 
 The owner decided this on 2026-12-25 (session beb7906e): the earlier harness, ai-coworker, is walter-worker's own former name, so no other tool writes the word `FEATURE`, and one word is to be used. That takes away the reason of ARD-I, which was that two tools write the same word.
 
-The rule of ARD-J for telling whose a `FEATURE` block is goes with it. Kept without a second word it would do harm: a leftover block whose feature is no longer on record would stay in the file, and as the first `FEATURE` block it would be read as the active feature.
+The rule of ARD-J for telling who owns a `FEATURE` block is dropped with it. Without a second word, keeping that rule would do harm: a leftover block whose feature is no longer on record would stay in the file, and as the first `FEATURE` block it would be read as the active feature.
 
 The readers keep `WW-FEATURE`, because master wrote it from the merge of pull request 163 until this change. Such a block still counts first, and the next activation in that checkout replaces it. No `CLAUDE.local.md` on the owner's machine had one on 2026-12-25. Rejected: a migration of these blocks in `coworker upgrade`, for the same reason.
 
@@ -50,7 +50,7 @@ The readers keep `WW-FEATURE`, because master wrote it from the merge of pull re
 
 The owner chose the `ww` prefix on 2026-12-25 (session 4f144b5f), which confirms the word of ARD-I. No `CLAUDE.local.md` that shows the clash was at hand, so the rule for old blocks is the AI's: walter-worker keeps a record of each of its features in `~/.coworker/features/`, and a name without a record is not its own.
 
-The cost of a wrong guess is small. A leftover block of walter-worker's, of a feature that was removed, stays in the file, but the `WW-FEATURE` block counts first. Rejected: removing every `FEATURE` block, as before, because that deletes the other harness's block.
+The cost of a wrong guess is small. A leftover walter-worker block of a feature that was removed stays in the file, but the `WW-FEATURE` block counts first. Rejected: removing every `FEATURE` block, as before, because that deletes the other harness's block.
 
 A session that started before the readers were released (PR #145) reads only `FEATURE`, so its edit gate can refuse edits in a checkout activated after this change. Such a session has to be restarted.
 
@@ -64,7 +64,7 @@ The change is split in two because of sessions that are already running. A sessi
 
 So this step only teaches the readers: the edit gate, the session-start hook, `coworker feature` (the active name, removal), the dashboard's progress page, the merge that protects a block, `coworker purge`, the copy of `CLAUDE.local.md` into a new worktree, and the tech lead's brief (`feature_of` in `src/coworker/lead.py`) (`tests/python/test_own_marker.py`, `tests/hooks/on-session-start.bats`). The word `WW-FEATURE` was chosen by the agent that built this step; the owner may change it before the writers do.
 
-Open for the second step: a block written as `FEATURE` cannot be told from the other harness's block of the same form, so the migration needs a rule for which old blocks are walter-worker's. Rejected: changing readers and writers in one release (see above), and reusing the `COWORKER:` prefix of the static and rules blocks (the name is close to the earlier harness's own).
+Open for the second step: a block written as `FEATURE` cannot be told apart from the other harness's block of the same form, so the migration needs a rule for which old blocks are walter-worker's. Rejected: changing readers and writers in one release (see above), and reusing the `COWORKER:` prefix of the static and rules blocks (the name is close to the earlier harness's own).
 
 ### ARD-H
 
@@ -80,11 +80,11 @@ Here: the gate fails open, and `CLAUDE.local.md` stays the only record of the ac
 
 ### ARD-P
 
-Activation writes the enabled rules, so a test that activates a feature would read the developer's own file and pass or fail by what is switched on there. After ARD-O a test that switches a rule would also write into the developer's real projects. Rejected: UNKNOWN; the commits name no alternative. Evidence: walter-worker PR #35 (`d44cac8`, the rules file) and PR #42 (`2784a67`, the catalog); the fixtures `_isolate_rules_file` and `_isolate_project_catalog` in `tests/python/conftest.py`.
+Activation writes the enabled rules, so a test that activates a feature would read the developer's own file and pass or fail depending on what is switched on there. After ARD-O a test that switches a rule would also write into the developer's real projects. Rejected: UNKNOWN; the commits name no alternative. Evidence: walter-worker PR #35 (`d44cac8`, the rules file) and PR #42 (`2784a67`, the catalog); the fixtures `_isolate_rules_file` and `_isolate_project_catalog` in `tests/python/conftest.py`.
 
 ### ARD-O
 
-After PR #35 a switch changed only the rules file, and a folder got the change at its next activation. Rejected: leaving it so, because a folder kept old rules until someone activated its feature again. The pull request says the worktrees come from `git worktree list` so that the result does not depend on where worktrees are kept. Why a folder with only a rules block counts too is UNKNOWN (design QUES-Q). Evidence: walter-worker PR #42 (`2784a67`).
+After PR #35 a switch changed only the rules file, and a folder got the change at its next activation. Rejected: leaving it that way, because a folder kept old rules until someone activated its feature again. The pull request says the worktrees come from `git worktree list` so that the result does not depend on where worktrees are kept. Why a folder with only a rules block counts too is UNKNOWN (design QUES-Q). Evidence: walter-worker PR #42 (`2784a67`).
 
 ### ARD-N
 
@@ -96,7 +96,7 @@ A session reads `CLAUDE.local.md` at its start, so the rules reach it there toge
 
 ### ARD-L
 
-The memory store held about 2,600 lessons that no session read, says the description of PR #35. The owner wanted a short list picked by hand. The comment on top of the rules file says what belongs in it: a real habit, a firm requirement, or a safety measure. Rejected: relying on the stored lessons, which had not reached the sessions. Evidence: walter-worker PR #35 (`d44cac8`), its section "Why" as quoted in the draft of PR #141, not read again on 2026-12-25; `_HEADER` in `src/coworker/rules.py`.
+The description of PR #35 says that the memory store held about 2,600 lessons that no session read. The owner wanted a short list picked by hand. The comment on top of the rules file says what belongs in it: a real habit, a firm requirement, or a safety measure. Rejected: relying on the stored lessons, which had not reached the sessions. Evidence: walter-worker PR #35 (`d44cac8`), its section "Why" as quoted in the draft of PR #141, not read again on 2026-12-25; `_HEADER` in `src/coworker/rules.py`.
 
 ### ARD-E
 
@@ -131,3 +131,4 @@ The active feature is personal working state: two people on one repository may w
 | 0.7 | 2026-12-25 | ARD-K: `FEATURE` again; ARD-I and ARD-J replaced |
 | 0.8 | 2026-12-25 | ARD-L to ARD-P: the standing rules, decided on 2026-12-05 |
 | 0.9 | 2026-12-26 | ARD-Q to ARD-U: the PR mode, in part 02 |
+| 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

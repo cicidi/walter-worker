@@ -9,9 +9,9 @@ last_verified: 2026-12-13
 
 # Web Dashboard — Decision History, part 02 (live sessions)
 
-It holds the owner's decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in [part 02](web-dashboard-decision-history-03-live-cards.md), and those about answering a session in [part 03](web-dashboard-decision-history-04-live-answers.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design-live-sessions.md#open-questions).
+This document holds the owner's decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in [part 02](web-dashboard-decision-history-03-live-cards.md), and those about answering a session in [part 03](web-dashboard-decision-history-04-live-answers.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design-live-sessions.md#open-questions).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Decision Log
 
@@ -39,7 +39,7 @@ Rejected: counting `CLAUDE.md` too, and the files of the folders above. Evidence
 
 ### ARD-CN
 
-The figures stood in each terminal only. The database follows after each reply, so its figure is the older one.
+The figures were shown only in each terminal. The database is updated after each reply, so its figure is the older one.
 
 Rejected: showing them in the history instead of on the Live page; showing the database's cost. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CX.
 
@@ -51,7 +51,7 @@ Rejected: a `file://` link, which a browser does not open from a page that came 
 
 ### ARD-CJ
 
-The files stood in lines of text of one color, and the owner could not tell them apart. The owner asked for something like a game, where every item and skill looks different, and gave the order of the parts.
+The files were listed as lines of text in one color, and the owner could not tell them apart. The owner asked for something like a game, where every item and skill looks different, and gave the order of the parts.
 
 Rejected: tmux's own `0.0` and `0.1`, and "pane 0" and "pane 1", which the owner found hard to understand. Evidence: the owner's two instructions of 2026-12-14 in session `7e0f5b0a`; DSGN-CE, DSGN-CQ.
 
@@ -115,3 +115,4 @@ Rejected: showing only what the database records, which lacks the tmux session n
 | 0.8 | 2026-12-16 | ARD-CB is superseded by ARD-DB |
 | 0.9 | 2026-12-26 | Moved from part 03 of the analytics-dashboard decision history (ARD-DO). ARD-G and ARD-J came from its entry; the decisions about the site, the summary and the usage pages went to their own documents |
 | 0.10 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

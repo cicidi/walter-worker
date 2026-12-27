@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Web Dashboard — Design: tools, memory, evolution and knowledge
 
-A part of the [web dashboard design](web-dashboard-design.md). This is a part of the [usage graphs design](web-dashboard-design-usage-graphs.md). It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are PRD-CS, PRD-CW, PRD-CX and PRD-DM in the [PRD](../prd/web-dashboard-prd-usage-graphs.md).
+This document is a part of the [web dashboard design](web-dashboard-design.md) and of the [usage graphs design](web-dashboard-design-usage-graphs.md). It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are PRD-CS, PRD-CW, PRD-CX and PRD-DM in the [PRD](../prd/web-dashboard-prd-usage-graphs.md).
 
 ## DSGN-CO — The Tools and skills page
 
@@ -21,23 +21,23 @@ After Last used, a small wave shows each skill's uses in each 7 days of the last
 
 Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them.
 
-A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
+A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` are listed under MCP, as "server not recorded".
 
-A session that goes on from another holds a copy of it. No copy is stored, so every figure counts it once (below). What a subagent loads or calls counts in the session that started it (QUES-CG), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+A session that continues another one holds a copy of it. No copy is stored, so every figure counts it once (below). What a subagent loads or calls counts in the session that started it (QUES-CG), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
 
 **The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
-**Copies.** When a session goes on under a new id, which Claude Code calls a fork, it writes the old lines into the new record. A call and an answer keep their id and their time, and a message its time and its text. Two rows are the same one when all of these agree. The id alone does not tell: some models number their calls anew in each session, and `Bash_64` stood in two sessions that had nothing to do with each other. The importer (`copies.py`) stores no copy, whichever file it reads first. The original is found in this order:
+**Copies.** When a session goes on under a new id, which Claude Code calls a fork, it writes the old lines into the new record. A call and an answer keep their id and their time, and a message its time and its text. Two rows are the same one when all of these agree. The id alone is not enough: some models number their calls anew in each session, and `Bash_64` appeared in two sessions that had nothing to do with each other. The importer (`copies.py`) stores no copy, whichever file it reads first. The original is found in this order:
 
 1. The new record names the session it was forked from, in a line of the type `derived-from`. The importer keeps the names in `sessions.forked_from`.
 2. Without such a line, which older versions of Claude Code did not write, the session with the earlier start has the original.
 3. A copy often begins with the very first line, and then both have the same start. The session that was stored first keeps the rows: the hook had stored it before the copy was made. Where both are stored already, `ww analytics repair` takes the one that ended first, since the work went on in the other.
 
-When the copy was stored first, its rows are deleted when the original comes, and the figures of both sessions are made anew. The page of a fork shows what happened in it, and it starts with its own first line; what came before is on the page of the first session. A fork that was opened and left without a word is not stored.
+When the copy was stored first, its rows are deleted when the original comes, and the figures of both sessions are calculated again. The page of a fork shows what happened in it, and it starts with its own first line; what came before is on the page of the first session. A fork that was opened and left without a word is not stored.
 
-The cost comes from the status line, and Claude Code goes on counting there: seen on 2026-12-26 in two forks, whose figure began with that of the first session. So a fork's own cost is its last figure less what it started with. That is the smaller of two figures: the first one shown for the fork, which the status line hook keeps as `first`, and the last one of the first session. A fork whose last figure is below that began again from zero and keeps its figure. The Live page shows the figure of the status line as it is.
+The cost comes from the status line, where Claude Code goes on counting. This was seen on 2026-12-26 in two forks, whose figure began with that of the first session. So a fork's own cost is its last figure less what it started with. What it started with is the smaller of two figures: the first one shown for the fork, which the status line hook keeps as `first`, and the last one of the first session. A fork whose last figure is below that amount began again from zero and keeps its figure. The Live page shows the figure of the status line as it is.
 
-`ww analytics repair` corrects what was stored before. On a copy of the owner's database on 2026-12-26 it took away 104 calls, 110 answers and 267 messages that stood there twice, and two sessions that old hooks had written beside the same sessions of OpenCode; they named neither the agent nor a start, and all their calls stood in the OpenCode session.
+`ww analytics repair` corrects what was stored before. On a copy of the owner's database on 2026-12-26 it removed 104 calls, 110 answers and 267 messages that were stored twice. It also removed two sessions that old hooks had written beside the same sessions of OpenCode; these two named neither the agent nor a start, and all their calls were in the OpenCode session.
 
 This clause covers PRD-FG, PRD-FH, PRD-FI.
 
@@ -47,8 +47,8 @@ A verdict on the Memory page, which the Overview repeats when it is bad, must sa
 
 - **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
 - **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
-- **Session summaries.** The page said that 28 sessions have a summary, and each of these sessions said "No summary yet". The 28 rows are notes for later sessions, which `ww knowledge summarize` wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session's row shows ([session page](web-dashboard-design-session-page.md), DSGN-G), and the notes are counted apart. Sessions from before 2026-12-14 have one only when it was asked for (DSGN-CY), so few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.
-- **The total of sessions.** One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (DSGN-CS), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions: all of them, or with "Only mine" the user's own. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.
+- **Session summaries.** The page said that 28 sessions have a summary, and each of these sessions said "No summary yet". The 28 rows are notes for later sessions, which `ww knowledge summarize` wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session's row shows ([session page](web-dashboard-design-session-page.md), DSGN-G), and the notes are counted separately. Sessions from before 2026-12-14 have one only when it was asked for (DSGN-CY), so a low number is not a fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.
+- **The total of sessions.** One sentence counted 82 of 598 sessions, the next 33 of 458: the first included sessions that a script ran (DSGN-CS), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions: all of them, or with "Only mine" the user's own. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, used to stand among them and was the longest bar; the scale was a square root to make room for it, and is plain now.
 
 This implements PRD-B.
 
@@ -78,9 +78,9 @@ This clause covers PRD-FJ, PRD-FK.
 | Part | Rule |
 |---|---|
 | Points | All of them, in space. Dragging turns the picture, the wheel zooms. Points of one group start side by side, linked ones pull together, and after 180 steps the picture rests; from then on it is drawn only when the user moves it |
-| Color | By kind: code, document, session, decision, concept. The legend counts each kind, and says of which day, repository and commit the code is, or that the date is unknown and how to read it again |
+| Color | By kind: code, document, session, decision, concept. The legend counts each kind, and says which day, repository and commit the code comes from, or that the date is unknown and how to read it again |
 | Names | The points with the most links are named. A name that would lie on another is left out; zooming in shows more |
-| A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn. Under the graph stand the sessions the point comes from, each to be opened. Points stored before 2026-12-14 do not name theirs ([memory platform](../../../../memory-platform/design/memory-platform-design.md), DSGN-B) |
+| A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn. Under the graph are the sessions the point comes from, and each can be opened. Points stored before 2026-12-14 do not name theirs ([memory platform](../../../../memory-platform/design/memory-platform-design.md), DSGN-B) |
 | Weak links | Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any |
 
 Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
@@ -93,8 +93,8 @@ The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by
 
 | Figure | Rule |
 |---|---|
-| A lookup | A call of a memory tool, or a command line that runs `ww memory search` or `query`. A script or a help text that only mentions the command is none: 27 of 177 were none on 2026-12-14. The rules are in `analytics/lookups.py`, and the Tools page uses them too |
-| Found, nothing | Read from the answer. The importer keeps the result of a lookup, up to 30,000 characters, and of no other call that worked. Found means that something came back; nobody judges whether it fitted the question, and the page says so. Where the transcript is gone, the answer is "not recorded" and counts for neither |
+| A lookup | A call of a memory tool, or a command line that runs `ww memory search` or `query`. A script or a help text that only mentions the command does not count as one: 27 of 177 did not count on 2026-12-14. The rules are in `analytics/lookups.py`, and the Tools page uses them too |
+| Found, nothing | Read from the answer. The importer keeps the result of a lookup, up to 30,000 characters, and does not keep the result of any other call that worked. Found means that something came back; nobody judges whether it fitted the question, and the page says so. Where the transcript is gone, the answer is "not recorded" and counts for neither |
 | Enough | Something was found, and after it the agent read and searched no file until the user's next prompt |
 | No answer | The questions memory had nothing for, with the number of files opened after each and the project searched. A project name without any note is marked: the question was never really asked. All six on 2026-12-14 were of this kind. A row opens its session, over what the knowledge graph holds on the question today (`GET /api/v2/memory/graph-answer?q=`) |
 | A turn | A prompt the user wrote and the work until the next one. Gaps over 30 minutes are idle time. Turns without a tool call are left out |
@@ -118,3 +118,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.4 | 2026-12-26 | How a copy is told from the original (PRD-FG) |
 | 0.5 | 2026-12-26 | DSGN-CO: a copy has the same id and time; both sessions often have the same start, so the fork line decides first; how a fork's cost is told; the figures of `repair` |
 | 0.6 | 2026-12-26 | The total of sessions: all, or with "Only mine" the user's own |
+| 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

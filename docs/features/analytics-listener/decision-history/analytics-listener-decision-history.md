@@ -29,7 +29,7 @@ Decisions about session capture and import. Newest first. Each decision has an e
 
 **Depends on:** none
 
-OpenCode deletes undone messages when the next prompt comes (`cleanup` in `packages/opencode/src/session/revert.ts` of `anomalyco/opencode`, read at v1.2.0 and v1.4.0). The importer added and never removed, and it numbers messages by their place, so in a trial the undone answer stood after the new prompt, as if it had answered it. PRD-D asks that a rebuilt database be the same, which only a copy of the source gives. Rejected: keep everything, which needs lasting numbers and a mark for undone parts; delete the replies too, which would hide tokens that were used. Evidence: `test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay`; 155 sessions of a real `opencode.db` give the same rows before and after the change.
+OpenCode deletes undone messages when the next prompt comes (`cleanup` in `packages/opencode/src/session/revert.ts` of `anomalyco/opencode`, read at v1.2.0 and v1.4.0). The importer added messages and never removed any, and it numbers messages by their place. In a trial the undone answer therefore stood after the new prompt, as if it had answered that prompt. PRD-D asks that a rebuilt database be the same, which only a copy of the source gives. Rejected: keep everything, which needs lasting numbers and a mark for undone parts; delete the replies too, which would hide tokens that were used. Evidence: `test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay`; 155 sessions of a real `opencode.db` give the same rows before and after the change.
 
 ### ARD-F
 
@@ -64,3 +64,4 @@ Reason: UNKNOWN, because commit `2d6924d` states none. Inferred, not confirmed: 
 | 0.3 | 2026-11-24 | Added ARD-F (messages whole, tool results cut at 10,000 characters) |
 | 0.4 | 2026-11-24 | ARD-B and ARD-C: reasons marked UNKNOWN, since their commits state none |
 | 0.5 | 2026-12-27 | Added ARD-G (undone parts of an OpenCode session) |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

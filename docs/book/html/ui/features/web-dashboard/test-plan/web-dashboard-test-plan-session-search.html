@@ -58,14 +58,14 @@
 <tr>
 <td><strong id="TST-FL"><a id="tst-fl"></a><a class="id-ref" href="#TST-FL">TST-FL</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DR">PRD-DR</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DT">PRD-DT</a></td>
-<td>A message stored by the transcript import, by the import of a hook directory, and by the OpenCode import is found by the next search with no step between. A transcript only grows, and the rows a second import adds are found. After the OpenCode import runs again and replaces the text of a message, the old text is not found and the new text is. After <code>ww analytics repair</code> removes a session, its text is not found. A search adds no table and no row to the database</td>
+<td>A message stored by the transcript import, by the import of a hook directory, and by the OpenCode import is found by the next search with no step in between. A transcript only grows, and the rows a second import adds are found. After the OpenCode import runs again and replaces the text of a message, the old text is not found and the new text is. After <code>ww analytics repair</code> removes a session, its text is not found. A search adds no table and no row to the database</td>
 <td><a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a>, new</td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
 <td><strong id="TST-FM"><a id="tst-fm"></a><a class="id-ref" href="#TST-FM">TST-FM</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DU">PRD-DU</a></td>
-<td>After an install into a temporary home, <code>ww --help</code> and <code>coworker --help</code> print the same text but for the name, and the name <code>ww</code> is linked in the two folders where <code>coworker</code> is; after the program is removed, neither name is left; <code>ww search</code> and <code>ww search</code> give the same output</td>
+<td>After an install into a temporary home, <code>ww --help</code> and <code>coworker --help</code> print the same text except for the name, and the name <code>ww</code> is linked in the two folders where <code>coworker</code> is; after the program is removed, neither name is left; <code>ww search</code> and <code>ww search</code> give the same output</td>
 <td><a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a>, <code>test_installer.py</code>, <code>test_purge.py</code>, and <code>ww --help</code> on the built wheel in CI</td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -100,7 +100,7 @@
 <tr>
 <td><strong id="TST-FW"><a id="tst-fw"></a><a class="id-ref" href="#TST-FW">TST-FW</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a></td>
-<td>In a project of the catalog whose build has <code>ww</code>, the note for the model names <code>ww search</code>, says to use it when CLAUDE.local.md and the tracker do not answer, and says the resume command is for the user; when the <code>ww</code> on the <code>PATH</code> is another program, or none is there, the note gives the built one by its full path; with no <code>ww</code> built, and outside the catalog, nothing is said of the search</td>
+<td>In a project of the catalog whose build has <code>ww</code>, the note for the model names <code>ww search</code>, says to use it when CLAUDE.local.md and the tracker do not answer, and says the resume command is for the user; when the <code>ww</code> on the <code>PATH</code> is another program, or none is there, the note gives the built one by its full path; with no <code>ww</code> built, and outside the catalog, nothing is said about the search</td>
 <td><a href="../../../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -251,6 +251,11 @@
 <td>0.11</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-FO">TST-FO</a> and <a class="id-ref" href="#TST-FP">TST-FP</a>: a project without sessions, <code>&lt;name&gt;-worktrees</code>, bytes that are no text, days too far away</td>
+</tr>
+<tr>
+<td>0.11.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

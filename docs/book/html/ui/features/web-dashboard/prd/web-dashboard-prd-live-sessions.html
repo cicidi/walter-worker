@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="web-dashboard--prd-live-sessions">Web Dashboard — PRD: live sessions</h2>
 <p>This is a part of the <a href="web-dashboard-prd.html">web dashboard</a>. It holds what the owner asked for since 2026-12-12: a board of the sessions that are running now, and, for each session, the feature it works on and how far that feature&#x27;s spec has got. Answering a waiting session, <a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-DD">PRD-DD</a> to <a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a>, is in the part <a href="web-dashboard-prd-live-answers.html">answers</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
 <p>The behavior is in the <a href="../design/web-dashboard-design-live-sessions.html">design</a>, and the decisions are in the <a href="../decision-history/web-dashboard-decision-history-02-live-sessions.html">decision history</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>The owner runs many Claude Code sessions at once, each in a window of tmux, a program that keeps several named terminals open. To find out which session has finished, which one waits for an answer, and what each is about, the owner had to open the windows one by one. The dashboard must answer those questions at a glance and stay current without a reload.</p>
@@ -69,7 +69,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
-<td>While a Claude Code session runs, its row on the Live page shows what its status line (the text under the prompt) shows: model, effort, cost, context use, and lines changed. They follow the status line without a reload. Where the database has another cost, the status line&#x27;s is shown (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a>).</td>
+<td>While a Claude Code session runs, its row on the Live page shows what its status line (the text under the prompt) shows: model, effort, cost, context use, and lines changed. They follow the status line without a reload. Where the database has a different cost, the one from the status line is shown (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
@@ -81,7 +81,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-CC"><a id="prd-cc"></a><a class="id-ref" href="#PRD-CC">PRD-CC</a></strong></td>
-<td>A running session is on the board, in a tmux window or not. A session that has exited leaves it within ten minutes. A session with no activity for 48 hours counts as exited.</td>
+<td>A running session is on the board, whether or not it is in a tmux window. A session that has exited leaves it within ten minutes. A session with no activity for 48 hours counts as exited.</td>
 </tr>
 <tr>
 <td><strong id="PRD-CD"><a id="prd-cd"></a><a class="id-ref" href="#PRD-CD">PRD-CD</a></strong></td>
@@ -141,7 +141,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-CV"><a id="prd-cv"></a><a class="id-ref" href="#PRD-CV">PRD-CV</a></strong></td>
-<td>Each file on a session&#x27;s row opens the local Markdown file as it is now, also before its HTML page is built, and shows the file&#x27;s full path.</td>
+<td>Each file on a session&#x27;s row opens the local Markdown file as it is now, even before its HTML page is built, and shows the file&#x27;s full path.</td>
 </tr>
 <tr>
 <td><strong id="PRD-CY"><a id="prd-cy"></a><a class="id-ref" href="#PRD-CY">PRD-CY</a></strong></td>
@@ -149,11 +149,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-CZ"><a id="prd-cz"></a><a class="id-ref" href="#PRD-CZ">PRD-CZ</a></strong></td>
-<td>In every group the cards are in the order of the alphabet by session name (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a>).</td>
+<td>In every group the cards are in alphabetical order by session name (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-DA"><a id="prd-da"></a><a class="id-ref" href="#PRD-DA">PRD-DA</a></strong></td>
-<td>Each card shows what its status line shows, signs and colors too, but not the user, the uncommitted change, or the last commit. Nothing runs past its edge (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CU">ARD-CU</a>).</td>
+<td>Each card shows what its status line shows, including its signs and colors, but not the user, the uncommitted change, or the last commit. Nothing runs past its edge (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CU">ARD-CU</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-DB"><a id="prd-db"></a><a class="id-ref" href="#PRD-DB">PRD-DB</a></strong></td>
@@ -165,7 +165,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-EL"><a id="prd-el"></a><a class="id-ref" href="#PRD-EL">PRD-EL</a></strong></td>
-<td>By project, a session that has just closed turns grey, is marked closed, and leaves the board after ten minutes; by state it leaves at once.</td>
+<td>In the view by project, a session that has just closed turns grey, is marked closed, and leaves the board after ten minutes; in the view by state it leaves at once.</td>
 </tr>
 <tr>
 <td><strong id="PRD-EM"><a id="prd-em"></a><a class="id-ref" href="#PRD-EM">PRD-EM</a></strong></td>
@@ -189,11 +189,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-ER"><a id="prd-er"></a><a class="id-ref" href="#PRD-ER">PRD-ER</a></strong></td>
-<td>When a turn has ended but a program it started still runs, the session waits or is ready if its reply says so, else it is working, and the card says that a program runs.</td>
+<td>When a turn has ended but a program it started still runs, the session counts as waiting or ready if its reply says so, and as working otherwise, and the card says that a program is running.</td>
 </tr>
 <tr>
 <td><strong id="PRD-ES"><a id="prd-es"></a><a class="id-ref" href="#PRD-ES">PRD-ES</a></strong></td>
-<td>The spec a session edited last names its feature, then its last change of a file; the folder it runs in decides only when neither does.</td>
+<td>A session&#x27;s feature is taken from the spec it edited last, then from its last change of a file; the folder it runs in decides only when neither does.</td>
 </tr>
 <tr>
 <td><strong id="PRD-ET"><a id="prd-et"></a><a class="id-ref" href="#PRD-ET">PRD-ET</a></strong></td>
@@ -307,6 +307,11 @@
 <td>0.16</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-GC">PRD-GC</a>: relations are stored; the page that shows them stays out of scope</td>
+</tr>
+<tr>
+<td>0.16.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

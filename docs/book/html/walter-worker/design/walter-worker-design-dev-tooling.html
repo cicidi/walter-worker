@@ -74,7 +74,7 @@
 <td>A failing test of the old uninstall script, a session hook, or the OpenCode plugin</td>
 </tr>
 </tbody></table></div>
-<p>No job runs on a Mac (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>). Who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. A command that works on Linux only is therefore found when somebody works on a Mac, and no longer by GitHub.</p>
+<p>No job runs on a Mac (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>). Anyone who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. A command that works only on Linux is therefore found when somebody works on a Mac, and no longer by GitHub.</p>
 <p>Ruff&#x27;s version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). <code>test_skill_versions.py</code> checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
 <a id="dsgn-f--the-test-suite"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a>.</p>
@@ -101,10 +101,10 @@
 </tbody></table></div>
 <p><strong>Markers.</strong> A marker is a label by which pytest selects tests. <code>pyproject.toml</code> registers four. <code>real</code> means that the test needs the API key of a real model; it runs only with <code>-m real</code>. <code>integration</code> means that the test uses a real service or store. <code>real_notes_refresh</code> and <code>real_tech_lead_folder</code> give a test the real function that a fixture otherwise replaces.</p>
 <p><strong>Skips.</strong> A test that needs mem0, a key, a checkout of the-super-lab, <code>bun</code>, <code>tmux</code> or a browser checks for it and skips. The <code>test</code> extra holds <code>openai</code> and <code>networkx</code>, because modules that the suite loads import them.</p>
-<p><strong>A plain run holds no key and asks no model</strong> (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>). <code>pytest_configure</code> in <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> takes every variable whose name contains <code>API_KEY</code> or ends in <code>_TOKEN</code> out of the environment before a test file is loaded, and gives them back only to a test marked <code>real</code>. It leaves the tests marked <code>real</code> out unless the choice after <code>-m</code> names that marker, also when it names another one: <code>-m &quot;not integration&quot;</code> runs none of them. So <code>python -m pytest tests/</code> sends nothing to a model, whatever the developer has exported, and <code>python -m pytest tests/ -m real</code> runs only the tests that ask one. Those send fixed test text; one in <code>TestSDKSubagent</code> of <a href="../../../../../tests/memory/test_subagent_memory.py"><code>tests/memory/test_subagent_memory.py</code></a> can also send results from the developer&#x27;s memory store to Claude.</p>
+<p><strong>A plain run holds no key and asks no model</strong> (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>). <code>pytest_configure</code> in <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> takes every variable whose name contains <code>API_KEY</code> or ends in <code>_TOKEN</code> out of the environment before a test file is loaded, and gives them back only to a test marked <code>real</code>. It leaves out the tests marked <code>real</code> unless the choice after <code>-m</code> names that marker, even when the choice names another one: <code>-m &quot;not integration&quot;</code> runs none of them. So <code>python -m pytest tests/</code> sends nothing to a model, whatever the developer has exported, and <code>python -m pytest tests/ -m real</code> runs only the tests that ask one. Those send fixed test text; one in <code>TestSDKSubagent</code> of <a href="../../../../../tests/memory/test_subagent_memory.py"><code>tests/memory/test_subagent_memory.py</code></a> can also send results from the developer&#x27;s memory store to Claude.</p>
 <p><strong>Each test has a home folder of its own</strong> (<a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>). Before a test file is loaded, <code>pytest_configure</code> in <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> sets <code>HOME</code> to a new temporary folder, so a path that a module fixes when it is loaded leads there too. After each test the folder is emptied, and after the run it is deleted. Two folders in the real home are only read, and their places are kept in variables: the browser of the page tests (<code>PLAYWRIGHT_BROWSERS_PATH</code>) and the checkout of the-super-lab (<code>THE_SUPER_LAB_DIR</code>).</p>
-<p>A run that asks for <code>real</code> or <code>integration</code> after <code>-m</code> keeps the real home folder: the first needs the login of <code>claude</code>, the second the real memory store and graph. In a plain run, also in the scheduled one, the tests marked <code>integration</code> that need a filled store skip.</p>
-<p><strong>Kept away from real data.</strong> Fixtures, pieces of setup that pytest runs around a test, also replace single paths. They were there before the home folder was replaced, and they still count for a run with the real one.</p>
+<p>A run that asks for <code>real</code> or <code>integration</code> after <code>-m</code> keeps the real home folder: the first needs the login of <code>claude</code>, the second the real memory store and graph. In a plain run, including the scheduled one, the tests marked <code>integration</code> that need a filled store are skipped.</p>
+<p><strong>Kept away from real data.</strong> Fixtures, pieces of setup that pytest runs around a test, also replace individual paths. They were there before the home folder was replaced, and they still apply to a run with the real one.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Where</th>
 <th>What every test there gets</th>
@@ -127,7 +127,7 @@
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-M">PRD-M</a>. The repository has no ruff configuration, so ruff&#x27;s default rules apply. Nothing checks the format, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> does not ask for it: <code>ruff format</code> would change 209 of 227 files (<a class="id-ref" href="walter-worker-design.html#QUES-G">QUES-G</a>). Nothing runs at commit time.</p>
 <p>On a developer&#x27;s machine the checks are <code>ruff check src tests</code>, <code>python -m pytest tests/</code>, and <code>bats tests/setup/ tests/hooks/</code>. Ruff and <code>bats</code> are not part of the <code>test</code> extra. No single command runs all six jobs; <code>ww check --tests</code> runs the first two (<a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="#DSGN-G">DSGN-G</a>).</p>
 <a id="dsgn-h--guard-tests"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Guard tests</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-N">PRD-N</a>. A guard test reads the repository itself and fails when a known silent mistake is back.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-N">PRD-N</a>. A guard test reads the repository itself and fails when a known silent mistake comes back.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Test</th>
 <th>Fails when</th>
@@ -161,10 +161,10 @@
 <td>A script in <code>setup/</code> runs a <code>ww</code> command whose first word is not real</td>
 </tr>
 </tbody></table></div>
-<p>All but the last are in <code>test_repo_hygiene.py</code>. The guards on the text of skills are in <a href="../../core-cli/design/core-cli-design-skills.html">core-cli</a> DSGN-N. <code>test_coverage_sweep.py</code> is no guard: its three tests only prove that one import pass and the insertion of a feature&#x27;s block run without an error.</p>
+<p>All but the last are in <code>test_repo_hygiene.py</code>. The guards on the text of skills are in <a href="../../core-cli/design/core-cli-design-skills.html">core-cli</a> DSGN-N. <code>test_coverage_sweep.py</code> is not a guard: its three tests only prove that one import pass and the insertion of a feature&#x27;s block run without an error.</p>
 <p>No test guards <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a>, the rule on personal data. It is checked by hand (<a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-W">TST-W</a>).</p>
 <a id="dsgn-i--the-commit-hook-for-skill-versions"></a><h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The commit hook for skill versions</h4>
-<p><code>.githooks/pre-commit</code> implements <a href="../../core-cli/prd/core-cli-prd-skills.html">core-cli</a> PRD-V. It looks at each <code>skills/*/SKILL.md</code> that was there before and whose text changed, and refuses when the <code>version:</code> line of its header did not change too. It names the file and the reason, also when the header has no such line. A new skill, a deleted one and a change of the file&#x27;s mode alone pass.</p>
+<p><code>.githooks/pre-commit</code> implements <a href="../../core-cli/prd/core-cli-prd-skills.html">core-cli</a> PRD-V. It looks at each <code>skills/*/SKILL.md</code> that existed before and whose text changed, and refuses when the <code>version:</code> line of its header did not change too. It names the file and the reason, even when the header has no such line. A new skill and a deleted one pass, and so does a change of the file&#x27;s mode alone.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Who runs it</th>
 <th>What it compares</th>
@@ -178,7 +178,7 @@
 <td>The staged file, not the one in the working folder, with the last commit</td>
 </tr>
 </tbody></table></div>
-<p>Nothing in the repository sets <code>core.hooksPath</code> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>), and nobody has to, because CI makes the same check.</p>
+<p>Nothing in the repository sets <code>core.hooksPath</code> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>), and nobody has to set it, because CI makes the same check.</p>
 <a id="dsgn-j--the-scripts"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The scripts</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>. The five files in <code>scripts/</code> are not part of the installed package.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -207,7 +207,7 @@
 </tr>
 <tr>
 <td><code>seed_dashboard.py</code></td>
-<td>Fills an analytics database named for it with invented sessions</td>
+<td>Fills the analytics database it is given with invented sessions</td>
 <td>See below</td>
 <td>None</td>
 </tr>
@@ -218,14 +218,14 @@
 <td>None</td>
 </tr>
 </tbody></table></div>
-<p>Five more files went on 2026-12-26, because they no longer fitted the repository (<a class="id-ref" href="walter-worker-design.html#QUES-E">QUES-E</a>): the decision extractor and the gap filler, which wrote to <code>docs/&lt;name&gt;/</code> instead of <code>docs/features/&lt;name&gt;/</code>, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit <code>08b78233</code>. No script sends anything to a model now.</p>
-<p><strong><code>seed_dashboard.py</code></strong> empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that <code>COWORKER_ANALYTICS_DB</code> names, and refuses the database in use before it opens anything (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>). The database in use is the one that <code>session.storage.path</code> gives without that variable, and always <code>~/.coworker/analytics/analytics.db</code>; a link to either is refused too. A developer who has set the variable for every shell has named that file and gets no question.</p>
+<p>Five more files were removed on 2026-12-26, because they no longer fitted the repository (<a class="id-ref" href="walter-worker-design.html#QUES-E">QUES-E</a>): the decision extractor and the gap filler, which wrote to <code>docs/&lt;name&gt;/</code> instead of <code>docs/features/&lt;name&gt;/</code>, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit <code>08b78233</code>. No script sends anything to a model now.</p>
+<p><strong><code>seed_dashboard.py</code></strong> empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that <code>COWORKER_ANALYTICS_DB</code> names, and refuses the database in use before it opens anything (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>). The database in use is the one that <code>session.storage.path</code> gives without that variable. <code>~/.coworker/analytics/analytics.db</code> always counts as in use too. A link to either is also refused. A developer who has set the variable for every shell has named that file and gets no question.</p>
 <p>The refusal is needed because the deletion has no other check. In one transaction the script runs <code>DELETE</code> without a condition on <code>file_ops</code>, <code>tool_calls</code>, <code>messages</code>, <code>session_summaries</code>, <code>session_stats</code>, <code>knowledge</code>, <code>skills</code> and <code>sessions</code>. It fails only when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds a row that refers to a session or card.</p>
 <p><code>seed_dashboard.py</code> and <code>bridge_to_obsidian.py</code> import <code>src.coworker</code>, so they start only with the repository root on Python&#x27;s path, for example as <code>python3 -m scripts.seed_dashboard</code> from the root.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>The cases are in the <a href="../test-plan/walter-worker-test-plan-dev-tooling.html">test plan part</a>. <code>migrate_features.py</code>, <code>migrate_frontmatter.py</code> and <code>bridge_to_obsidian.py</code> have no automated test.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
-<p>Running the shell tests by hand was the state before commit <code>543c7c2</code>; nine of sixteen were failing unnoticed (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-H">ARD-H</a>). Leaving ruff&#x27;s version open was rejected (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-I">ARD-I</a>). Turning the commit hook on was put off (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>).</p>
+<p>Before commit <code>543c7c2</code> the shell tests were run by hand, and nine of sixteen were failing unnoticed (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-H">ARD-H</a>). Leaving ruff&#x27;s version open was rejected (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-I">ARD-I</a>). Turning the commit hook on was put off (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
 <p>The suite is green on a clean machine partly because it skips there. The tests of the real memory store run only when somebody asks for them.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
@@ -320,6 +320,11 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td>The program is called <code>ww</code></td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

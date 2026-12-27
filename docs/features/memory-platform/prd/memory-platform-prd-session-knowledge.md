@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Memory Platform — PRD: the knowledge commands
 
-This is a part of the [memory platform PRD](memory-platform-prd.md). It says in full what PRD-G there asks for in one line. The behavior today, including where the code does not meet a requirement, is in the [design part](../design/memory-platform-design-session-knowledge.md). Identifiers go on from the entry file, which ends at PRD-L.
+This is a part of the [memory platform PRD](memory-platform-prd.md). It says in full what PRD-G there asks for in one line. The behavior today, including where the code does not meet a requirement, is in the [design part](../design/memory-platform-design-session-knowledge.md). Identifiers continue from the entry file, which ends at PRD-L.
 
 ## Overview
 
@@ -37,7 +37,7 @@ These notes are not the summary that the dashboard shows for a session. That one
 | **PRD-M** | `knowledge summarize SESSION_ID` summarizes one recorded session and stores the result for it. It prints which session it summarized and how many knowledge cards it stored. |
 | **PRD-N** | `knowledge analyze` summarizes the recorded sessions in a window given as `--since`; the days are those of the machine's own clock. It leaves out sessions that have notes already, unless `--all` asks for them. One session that fails does not stop the others. The command reports how many of the sessions it found were summarized, and names each one it skipped. |
 | **PRD-O** | Results are stored only in the local analytics database. A session has at most one set of notes, and summarizing it again replaces them. The notes hold four fields: context to remember, an efficiency tip, memory keywords, and an efficiency score. |
-| **PRD-P** | A knowledge card is stored with its type, title, summary, evidence, session and project, and not twice for the same session. A card comes from one session and is linked to it. |
+| **PRD-P** | A knowledge card is stored with its type, title, summary, evidence, session and project, and it is not stored twice for the same session. A card comes from one session and is linked to it. |
 | **PRD-Q** | The commands send session content only in the requests the design names, and each request has a stated upper bound that still leaves room for the instruction to the model. Which model may be asked, and what is taken out first, follows PRD-K and PRD-L. |
 | **PRD-R** | The commands never run from a session's hooks, so they cannot block or slow a session. |
 | **PRD-S** | Each failure ends with a message that names its cause and with a non-zero exit status: an unknown session id, a `--since` value that is not understood, no model that may be asked, and a batch in which no session could be summarized. The first three send nothing. |
@@ -62,3 +62,4 @@ A model that may be asked, as in the [entry file](memory-platform-prd.md#resourc
 | 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.3 | 2026-12-26 | PRD-AA added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.4 | 2026-12-26 | PRD-N: days of the machine's clock, sessions with notes are left out. PRD-O and PRD-P promise what is written: four fields, and a card from one session (QUES-T, QUES-U, QUES-Y, QUES-Z) |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

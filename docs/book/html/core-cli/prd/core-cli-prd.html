@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
-<td><code>init --project</code> detects the project&#x27;s language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, <code>CLAUDE.local.md</code>, and <code>.gitignore</code> entries. It writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. What already exists stays: a configuration file is kept as it is; in <code>CLAUDE.local.md</code> only the facts on the project are renewed, after a backup; <code>.gitignore</code> only gets missing lines.</td>
+<td><code>init --project</code> detects the project&#x27;s language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, <code>CLAUDE.local.md</code>, and <code>.gitignore</code> entries. It writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. What already exists stays: a configuration file is kept as it is; in <code>CLAUDE.local.md</code> only the facts about the project are renewed, after a backup; <code>.gitignore</code> only gets missing lines.</td>
 </tr>
 <tr>
 <td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
@@ -125,19 +125,19 @@
 </tr>
 <tr>
 <td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
-<td>A project written wrongly in the catalog costs only itself: the others are read, and the user is told which project and field are wrong. The wrong entry stays in the file. When the file is no YAML, the message names the line.</td>
+<td>A project entry that is wrong in the catalog affects only itself: the others are still read, and the user is told which project and field are wrong. The wrong entry stays in the file. When the file is not YAML, the message names the line.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
-<td><code>project add</code> and <code>project edit</code> store the full path of a project, also when the user types <code>.</code> or <code>~</code>.</td>
+<td><code>project add</code> and <code>project edit</code> store the full path of a project, even when the user types <code>.</code> or <code>~</code>.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
-<td>A new backup never replaces an older one, also when two are made in the same second.</td>
+<td>A new backup never replaces an older one, even when two are made in the same second.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
-<td><code>restore</code> by label takes only a label that is exactly the same, and the newest backup with it.</td>
+<td><code>restore</code> by label accepts only an exact match of the label, and takes the newest backup with that label.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
@@ -153,11 +153,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-AI"><a id="prd-ai"></a><a class="id-ref" href="#PRD-AI">PRD-AI</a></strong></td>
-<td><code>sync</code> replaces a settings file in one step, for each tool: an interrupted run leaves the old file or the new one. The file keeps its permissions, and a link stays a link.</td>
+<td>For each tool, <code>sync</code> replaces the settings file in one step: an interrupted run leaves either the old file or the new one. The file keeps its permissions, and a link stays a link.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></strong></td>
-<td><code>sync</code> writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are there, not an older copy.</td>
+<td><code>sync</code> writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are in that checkout, not an older copy.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AK"><a id="prd-ak"></a><a class="id-ref" href="#PRD-AK">PRD-AK</a></strong></td>
@@ -244,6 +244,11 @@
 <td>0.14</td>
 <td>2026-12-26</td>
 <td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="core-cli-prd-skills.html#PRD-X">PRD-X</a>)</td>
+</tr>
+<tr>
+<td>0.14.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -24,7 +24,7 @@ Builds the [design](../design/tmux-design.md). The tasks that put it onto a mach
 
 ## Execution order
 
-IMPL-A and IMPL-B share no file and can be done side by side. IMPL-C needs the names of IMPL-A. IMPL-D needs all, and setup.
+IMPL-A and IMPL-B share no file and can be done side by side. IMPL-C needs the names of IMPL-A. IMPL-D needs all of them, and setup.
 
 ## IMPL-A — The shipped configuration and the restore script
 
@@ -66,7 +66,7 @@ Verify: TST-G and TST-H pass.
 
 Status: todo
 
-Run `ww setup` there: the block goes into `~/.tmux.conf`, the lines that the shipped file replaces come out, after a backup. The running server reads the user's whole file and no session is closed.
+Run `ww setup` there: after a backup, the block goes into `~/.tmux.conf` and the lines that the shipped file replaces come out. The running server reads the user's whole file and no session is closed.
 
 Depends on: IMPL-A, IMPL-C, and install-and-uninstall IMPL-AC
 
@@ -81,3 +81,4 @@ Verify: TST-J passes. TST-K waits for the next restart of the machine.
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | How the tests get a server of their own |
+| 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

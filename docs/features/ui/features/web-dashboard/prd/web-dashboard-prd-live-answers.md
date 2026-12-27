@@ -41,7 +41,7 @@ Typing into a session is the most powerful thing the dashboard can do, and the d
 
 | ID | Requirement |
 |---|---|
-| **PRD-DD** | A waiting card shows what the session waits for: the question of a choice dialog or of a text question, or the tool and the purpose of a permission prompt, on this machine with the command it asks to run (ARD-DM). |
+| **PRD-DD** | A waiting card shows what the session waits for: the question of a choice dialog or of a text question, or the tool and the purpose of a permission prompt and, on this machine, the command it asks to run (ARD-DM). |
 | **PRD-DE** | The card lists the answers the session offers, in its order, and marks the one Claude marked as recommended. |
 | **PRD-DF** | A click on an answer gives that answer in the session; a waiting card also takes a line of free text as the answer. |
 | **PRD-DG** | An answer is taken only from a browser on the machine the sessions run on. Elsewhere the card shows the question and the answers without a way to send, and without the command of a permission prompt (ARD-DM). |
@@ -76,3 +76,4 @@ A session that does not run in tmux cannot be answered from the page; the card s
 | 0.6 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO); PRD-DM, the wave of a skill's use, is in usage-graphs |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.8 | 2026-12-26 | PRD-EW added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

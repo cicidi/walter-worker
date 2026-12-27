@@ -24,15 +24,15 @@ These facts were measured on 2026-12-15 with Claude Code 2.1.348, in a throwaway
 | Text question | The reply, then the prompt line | The text, then Enter |
 | Folder trust | Two answers with no numbers | Arrow keys (out of scope) |
 
-Quotes, `$( )`, and other signs in sent text arrived as text and ran nothing. The hooks already record the questions and numbered answers of a choice dialog; a reply that ended "Reply with A or B" was not taken as a question by the question finder, which PRD-DI fixes.
+Quotes, `$( )`, and other signs in sent text arrived as text and ran nothing. The hooks already record the questions and numbered answers of a choice dialog. The question finder did not take a reply that ended "Reply with A or B" as a question; PRD-DI fixes this.
 
 ## DSGN-DF — The screen of the pane is what the session waits on
 
 The list of answers depends on Claude Code's version, and a permission prompt's answers are not in any hook. The server therefore reads the screen of the session's tmux pane (`tmux capture-pane`) each time it gives the live states of a waiting session, and finds the dialog at its foot: the question or the title, and the numbered answers. What the hooks recorded is used only when the pane cannot be read, and then the card offers no answers to click.
 
-Only the dialog is taken from the screen, never the rest of it. Of a permission prompt the reader takes the tool's name, the purpose line Claude Code writes under it, and the command in its box (ARD-DM). The command can hold a secret, so it is given only to this machine (DSGN-DI) and is kept nowhere; elsewhere commands stay off the card (DSGN-CB). The reader also reads the pane's lines above the screen and flags a prompt whose whole command it cannot be sure to show (design of walter-worker-swarm, DSGN-N); no answer is taken for a flagged prompt. Built by IMPL-S of walter-worker-swarm.
+Only the dialog is taken from the screen, never the rest of it. From a permission prompt the reader takes the tool's name, the purpose line Claude Code writes under it, and the command in its box (ARD-DM). The command can hold a secret, so it is given only to this machine (DSGN-DI) and is kept nowhere; elsewhere commands stay off the card (DSGN-CB). The reader also reads the pane's lines above the screen and flags a prompt whose whole command it cannot be sure to show (design of walter-worker-swarm, DSGN-N); no answer is taken for a flagged prompt. This was built by IMPL-S of walter-worker-swarm.
 
-A text question's answers come from the text of the reply (ARD-DC). A line that starts with a number or a capital letter and a point, a bracket, or a colon is an answer, as is a table row that starts so; the letter or number is what is sent. An answer is the recommended one when it carries "(Recommended)", "推荐", or "建议", or when the reply says "I recommend B" or "建议选 B". When none is found, the card offers only the line of free text.
+A text question's answers come from the text of the reply (ARD-DC). A line that starts with a number or a capital letter and a point, a bracket, or a colon is an answer, as is a table row that starts the same way. The letter or number is what is sent. An answer is the recommended one when it carries "(Recommended)", "推荐", or "建议", or when the reply says "I recommend B" or "建议选 B". When none is found, the card offers only the line of free text.
 
 Each question the card shows carries a mark of what it saw: a short fingerprint (hash) computed from the question and its answers, and for a permission prompt from its command too (ARD-DM); it changes when any of them changes. Another machine gets no mark for a permission prompt. An answer names that mark.
 
@@ -40,15 +40,15 @@ Each question the card shows carries a mark of what it saw: a short fingerprint 
 
 ## DSGN-DG — What the card shows
 
-A waiting card shows, under the two sunken boxes of DSGN-DC, a box that is open also on a folded card:
+A waiting card shows, under the two sunken boxes of DSGN-DC, a box that is open even on a folded card:
 
 - what the session waits for: the question, or "permission: Bash — Create empty file" with the command below it (ARD-DM), and for a dialog of several questions each one in turn;
 - the answers as buttons in their order, the recommended one in the accent color with a ★, each with the key it sends;
 - a line of free text with a Send button. On a choice dialog it gives "Type something else"; on a permission prompt it gives "No" and then the text, which tells Claude what to do instead.
 
-On another machine the box shows the same question and answers as text, without buttons or the line and without the command of a permission prompt, and says "answer on this machine". A flagged prompt says "answer in the terminal". A new permission prompt under an open box takes no click for a moment and says that it is new (ARD-DM). A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and "answer in the terminal".
+On another machine the box shows the same question and answers as text, without the buttons, the line of free text, or the command of a permission prompt, and says "answer on this machine". A flagged prompt says "answer in the terminal". A new permission prompt under an open box takes no click for a moment and says that it is new (ARD-DM). A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and "answer in the terminal".
 
-After a click the buttons are disabled and the box says "sent". When the session moves on, the box goes with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.
+After a click the buttons are disabled and the box says "sent". When the session moves on, the box disappears with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.
 
 This clause covers PRD-EW.
 
@@ -61,12 +61,12 @@ The page posts to `/api/v2/sessions/{id}/answer` the mark of what it saw, and ei
 1. refuses the request unless it comes from this machine (DSGN-DI) and carries the header the page sends with every change (`X-Coworker-Dashboard`, which another site's page cannot set);
 2. asks Claude Code again which sessions run, and reads the session's pane again;
 3. refuses with 409 when the session no longer waits, or the dialog on its screen has another mark;
-4. reads the pane once more and compares the mark, as the last thing before the key, because the other sessions were looked at in between; this makes the gap smaller and cannot close it;
-5. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them: the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter. The text is pasted only when the pane surely shows the line it goes to: after "Type something else" the dialog with that line open, whose footer says "enter to submit"; after "No" the session's empty prompt line, with no dialog, seen twice in a row. The pane is read once more before Enter. In every other case nothing more is pressed and the page says so, because Enter would take the highlighted answer of a dialog that came up.
+4. reads the pane once more and compares the mark, as the last thing before the key, because the other sessions were looked at in between; this makes the gap smaller but cannot close it;
+5. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them. For a click, that is the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter. The text is pasted only when the pane surely shows the line it goes to. After "Type something else" that is the dialog with that line open, whose footer says "enter to submit". After "No" it is the session's empty prompt line, with no dialog, seen twice in a row. The pane is read once more before Enter. In every other case nothing more is pressed and the page says so, because Enter would take the highlighted answer of a dialog that came up.
 
 A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.
 
-Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer; measured on 2026-12-16. Neither the server nor its log keeps it; the log says only that an answer of which kind was sent to which session (PRD-DJ).
+Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer, as measured on 2026-12-16. Neither the server nor its log keeps it; the log says only what kind of answer was sent to which session (PRD-DJ).
 
 ## DSGN-DI — Only from this machine
 
@@ -84,7 +84,7 @@ A reply counts as a question when its last paragraph ends with a question mark, 
 
 ## DSGN-DK — The suggested prompt and a new prompt
 
-A session in tmux that is waiting, idle, or ready, whose screen ends with an empty prompt line, takes a new prompt from the page; the box has no question and the placeholder "Send a prompt" (ARD-DE). Claude Code may show a suggested prompt in that line, drawn dim (the terminal's faint style); the server reads the screen with its colors (`tmux capture-pane -e`), takes the dim text after the prompt sign as the suggestion, and leaves it out when it decides whether the line is empty. The card shows it above the box with 💡. A click on it, or → in the empty box, puts it in the box, as → does in the terminal; Send sends it as typed text. On another machine the suggestion shows as text, and a card with neither a question nor a suggestion shows no box.
+A session in tmux that is waiting, idle, or ready, whose screen ends with an empty prompt line, takes a new prompt from the page. The box then has no question and shows the placeholder "Send a prompt" (ARD-DE). Claude Code may show a suggested prompt in that line, drawn dim (the terminal's faint style). The server reads the screen with its colors (`tmux capture-pane -e`), takes the dim text after the prompt sign as the suggestion, and leaves it out when it decides whether the line is empty. The card shows it above the box with 💡. A click on it, or → in the empty box, puts it in the box, as → does in the terminal; Send sends it as typed text. On another machine the suggestion shows as text, and a card with neither a question nor a suggestion shows no box.
 
 ## DSGN-DL — The figure of a state
 
@@ -116,3 +116,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.8 | 2026-12-26 | DSGN-DH: the pane is read once more right before the key (8147ba4f, found by IMPL-P of walter-worker-swarm) |
 | 0.9 | 2026-12-26 | The clauses name the new requirements PRD-EW |
 | 0.10 | 2026-12-26 | QUES-CM answered |
+| 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

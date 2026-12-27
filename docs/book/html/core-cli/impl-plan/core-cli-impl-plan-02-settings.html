@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="core-cli--implementation-plan-part-02-the-settings-file">Core CLI — Implementation Plan, part 02 (the settings file)</h2>
-<p>This is a part of the <a href="core-cli-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a>. They were merged in walter-worker PR #144 (merge commit <code>c33edfc</code>) and were <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-P">IMPL-P</a> of install-and-uninstall until 2026-12-25. Identifiers go on from the entry file, which ends at <a class="id-ref" href="core-cli-impl-plan.html#IMPL-L">IMPL-L</a>.</p>
+<p>This is a part of the <a href="core-cli-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a>. They were merged in walter-worker PR #144 (merge commit <code>c33edfc</code>) and were <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-P">IMPL-P</a> of install-and-uninstall until 2026-12-25. Identifiers continue from the entry file, which ends at <a class="id-ref" href="core-cli-impl-plan.html#IMPL-L">IMPL-L</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>A hook never imports the <code>coworker</code> package. It reads the settings file with Python&#x27;s standard library, and any error lets the tool call through.</li>
@@ -62,6 +62,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Moved from install-and-uninstall, where these were <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-P">IMPL-P</a> (parent <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

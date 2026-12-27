@@ -46,7 +46,7 @@
 <p><a class="id-ref" href="#IMPL-DE">IMPL-DE</a> is built. <a class="id-ref" href="#IMPL-DF">IMPL-DF</a> fixes a fault the owner saw and goes first. <a class="id-ref" href="#IMPL-DG">IMPL-DG</a> and <a class="id-ref" href="#IMPL-DH">IMPL-DH</a> change the same card. <a class="id-ref" href="#IMPL-DH">IMPL-DH</a> waits for both: it moves the items of the status block that <a class="id-ref" href="#IMPL-DF">IMPL-DF</a> makes wrap, and it folds the boxes that <a class="id-ref" href="#IMPL-DG">IMPL-DG</a> draws.</p>
 <a id="impl-de--glide-order-and-the-status-block"></a><h3 id="IMPL-DE"><a id="impl-de"></a><a class="id-ref" href="#IMPL-DE">IMPL-DE</a> — Glide, order, and the status block</h3>
 <p><strong>状态：</strong> 已完成 2026-12-15（PR #124）</p>
-<p>The cards glide to a new place (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DA">DSGN-DA</a>) and are ordered by name (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a>). Each card ends with a status block of the items of <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, in an earlier order: project, feature, tmux place, and start on the first line, and tool calls outside the block. The status line hook keeps the two times, and the live sessions endpoint gives each session&#x27;s folder and branch.</p>
+<p>The cards glide to a new place (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DA">DSGN-DA</a>) and are ordered by name (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a>). Each card ends with a status block of the items of <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, in an earlier order, with project, feature, tmux place, and start on the first line and tool calls outside the block. The status line hook keeps the two times, and the live sessions endpoint gives each session&#x27;s folder and branch.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DF">IMPL-DF</a>, <a class="id-ref" href="#IMPL-DG">IMPL-DG</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EE">TST-EE</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EF">TST-EF</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EH">TST-EH</a>, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EI">TST-EI</a> pass.</p>
@@ -58,7 +58,7 @@
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EJ">TST-EJ</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EK">TST-EK</a>, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EQ">TST-EQ</a> pass.</p>
 <a id="impl-dg--the-two-sunken-boxes"></a><h3 id="IMPL-DG"><a id="impl-dg"></a><a class="id-ref" href="#IMPL-DG">IMPL-DG</a> — The two sunken boxes</h3>
 <p><strong>状态：</strong> 已完成 2026-12-15（PR #125）</p>
-<p>The prompt and the reply each get a box with its own ground and an inner shadow (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DC">DSGN-DC</a>).</p>
+<p>The prompt and the reply each get a box with its own background and an inner shadow (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DC">DSGN-DC</a>).</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DE">IMPL-DE</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DH">IMPL-DH</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EL">TST-EL</a> passes.</p>
@@ -71,13 +71,13 @@
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EM">TST-EM</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EN">TST-EN</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EO">TST-EO</a>, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-ER">TST-ER</a> pass, the changed tests above pass, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EG">TST-EG</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EP">TST-EP</a> pass by hand on port 8099, and the change is deployed there.</p>
 <a id="impl-dj--the-tmux-label"></a><h3 id="IMPL-DJ"><a id="impl-dj"></a><a class="id-ref" href="#IMPL-DJ">IMPL-DJ</a> — The tmux label</h3>
 <p><strong>状态：</strong> 已完成 2026-12-26（PR #144）</p>
-<p>The card shows the tmux session&#x27;s name as a label whose ground color is worked out from the name (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CZ">ARD-CZ</a>); the window and screen follow as plain text. The tests that read &quot;tmux main&quot; read the label instead.</p>
+<p>The card shows the tmux session&#x27;s name as a label whose background color is worked out from the name (<a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CZ">ARD-CZ</a>); the window and screen follow as plain text. The tests that read &quot;tmux main&quot; read the label instead.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EU">TST-EU</a> passes, and the contrast test <code>test_the_row_of_a_session_can_be_read_on_its_ground</code> still passes.</p>
 <a id="impl-dk--the-file-panel"></a><h3 id="IMPL-DK"><a id="impl-dk"></a><a class="id-ref" href="#IMPL-DK">IMPL-DK</a> — The file panel</h3>
 <p><strong>状态：</strong> 已完成 2026-12-26（PR #144）</p>
-<p>A plain click on a tile opens its file in the side panel of <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>, in a frame that may run nothing; the server leaves the bar of <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CA">DSGN-CA</a> out of a file page asked for the panel. The tests that waited for a new window look in the panel.</p>
+<p>A plain click on a tile opens its file in the side panel of <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>, in a frame that may run nothing; the server leaves the bar of <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CA">DSGN-CA</a> out of a file page that is requested for the panel. The tests that waited for a new window look in the panel.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-DI">IMPL-DI</a></p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EV">TST-EV</a> passes, and on port 8099 the panel opens and closes on real cards with no error in the console.</p>
@@ -121,6 +121,11 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-DH">IMPL-DH</a>, <a class="id-ref" href="#IMPL-DJ">IMPL-DJ</a> and <a class="id-ref" href="#IMPL-DK">IMPL-DK</a> are done</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

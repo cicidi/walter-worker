@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Feature System — PRD: the PR mode
 
-This is a part of the [feature system PRD](feature-system-prd.md). The behavior is in the [design part](../design/feature-system-design-pr-mode.md). Identifiers go on from the part [the standing rules](feature-system-prd-standing-rules.md), which ends at PRD-AB.
+This is a part of the [feature system PRD](feature-system-prd.md). The behavior is in the [design part](../design/feature-system-design-pr-mode.md). Identifiers continue from the part [the standing rules](feature-system-prd-standing-rules.md), which ends at PRD-AB.
 
 ## Overview
 
@@ -46,9 +46,9 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 
 ## Out of Scope
 
-- Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is no security boundary (design QUES-T).
+- Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is not a security boundary (design QUES-T).
 - Pushes, comments, reviews and closing a pull request.
-- Other AI tools than Claude Code.
+- AI tools other than Claude Code.
 - A place in the list that Shift+Tab goes through, and a mode in the status line that can be clicked (ARD-S).
 
 ## Resources Needed
@@ -65,3 +65,4 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 |---|---|---|
 | 0.1 | 2026-12-26 | Written from the code at `f723df5a`, after walter-worker PRs #177 and #180 |
 | 0.2 | 2026-12-26 | PRD-AG, PRD-AI and PRD-AJ are met: the sentences about the gaps are gone (IMPL-T) |
+| 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

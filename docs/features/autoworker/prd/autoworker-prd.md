@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-The auto-worker runs unattended review of a project. `ww run --loop` repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round's report is appended to a dated state file. `ww find-issues run` is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.
+The auto-worker runs unattended reviews of a project. `ww run --loop` repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found. Each round's report is appended to a dated state file. `ww find-issues run` is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.
 
 This document states what the auto-worker must do. The [design](../design/autoworker-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -58,3 +58,4 @@ The `claude` command-line tool on the path for `run`; Python with pytest for `fi
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the nonexistent `coworker autoworker` command and in-code gap detection removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the `memory` extra added to Resources Needed; wrong-history defined; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-12-26 | Resources Needed: the `memory` extra is not needed for `run --loop`; requirements unchanged |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
