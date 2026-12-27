@@ -111,6 +111,8 @@ The rules are PIPE-H-L in the same part. `ww handoff show` prints what a new ses
 
 The session start hook saves the process id and start time of Claude in the session's `process` file. `sweep` takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.
 
+The unfinished work in an automatic handoff comes from git and not from the model. A commit counts as not pushed when no remote branch known here has it. So a branch pushed without `-u`, and a merged one whose remote branch was deleted, are not reported, and commits on no branch are.
+
 The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
 `redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag `handoff-skeleton`).
@@ -281,3 +283,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.19 | 2026-12-26 | DSGN-E: `remove` clears the block in worktrees too, and names the worktrees and the branch that are left; QUES-AA answered |
 | 1.20 | 2026-12-26 | QUES-O to QUES-R are built (IMPL-U); QUES-R: the page says it, not a comment in the file |
 | 1.21 | 2026-12-26 | ARD-K: activation and deactivation stop at a feature block without an END marker of its own |
+| 1.22 | 2026-12-26 | DSGN-H: what counts as not pushed |
