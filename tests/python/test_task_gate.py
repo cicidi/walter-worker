@@ -88,7 +88,8 @@ def _hook(title, cwd, raw=None, command=None):
 
 @pytest.mark.parametrize("title", [
     "impl-k", "IMPL-K", "impl-k-2", "impl-k: write the tests", "impl-k-2: write the tests", "impl-k write the tests",
-    "impl-k：写测试", "impl-p", "impl-q", "impl-aa", "lead: acceptance run", "Lead: wait for the owner"])
+    "impl-k：写测试", "impl-p", "impl-q", "impl-aa", "lead: acceptance run", "Lead: wait for the owner",
+    "issue-170", "issue-170-2", "Issue-170: write the test"])
 def test_a_task_of_the_plan_and_a_step_of_the_lead_pass(spec, title):
     assert _hook(title, spec.parents[2]) == ""
 
@@ -96,6 +97,7 @@ def test_a_task_of_the_plan_and_a_step_of_the_lead_pass(spec, title):
 @pytest.mark.parametrize("title, says", [
     ("write the tests", "begins with the id"), ("", "begins with the id"), ("do impl-k", "begins with the id"),
     ("impl-k, the tests", "begins with the id"), ("impl-k2", "begins with the id"), ("impl-k-2b", "begins with the id"),
+    ("issue-", "begins with the id"), ("issue-170b", "begins with the id"), ("issue 170", "begins with the id"),
     ("leader: x", "begins with the id"), ("lead the way", "begins with the id"),
     ("impl-a", "no task IMPL-A"), ("impl-k-b", "no task IMPL-K-B"), ("impl-x", "no task IMPL-X"),
     ("impl-l", "IMPL-L is done or dropped"), ("impl-m: again", "IMPL-M is done or dropped"),

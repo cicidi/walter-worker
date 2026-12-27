@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AH | 2026-12-27 | A lead can be told to watch a source, such as the issues of a GitHub repository or a Slack channel, and handles what arrives by itself. It asks only when it does not understand, first the owner and after five minutes the source. The owner. It adds an exception to ARD-Q, ARD-AD and ARD-AF. |
 | ARD-AG | 2026-12-26 | The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner. |
 | ARD-AF | 2026-12-26 | One lead manages one feature and reads only that feature's `CLAUDE.local.md` and tracker issue, with what they point to. No session leads the several features of a project any more. The owner. It replaces ARD-M and ARD-N. |
 | ARD-AE | 2026-12-25 | This feature is a sub-feature of walter-worker, in one set of documents. A document that grows too long is split into parts; the feature is not split further. |
@@ -52,6 +53,29 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AH — A lead watches a source
+
+**Status.** The owner, 2026-12-27. The six details below were answered for the owner, who went through points 3, 5 and 6 on the same day and changed 3 and 6.
+
+**Depends on:** ARD-Q, ARD-AD, ARD-AF
+
+**Reason.** The owner: "I give this lead a skill, or a prompt, and it goes and does the work. I tell it to watch the GitHub issues; those are all bugs, so read the code and fix it. There is nothing to ask me. Only when you do not understand the issue, ask me first, and when I have not answered for five minutes, ask on GitHub and wait there. Slack is the same: that is on call, I give you a research or issue-investigate skill, and you reply in the channel."
+
+So the tasks of such work do not come from the implementation plan (ARD-Q), the hook lets them through (ARD-AD), and the lead reads issues of other features when the watched source holds them (ARD-AF). All three stay as they are for other work.
+
+The details:
+
+1. GitHub is read by a command, `ww lead watch`, under Claude Code's Monitor tool, and not through the GitHub MCP server. Monitor runs a shell command, so waiting costs no model turn but one each half hour, when Monitor ends and is started again (<https://code.claude.com/docs/en/tools-reference.md#monitor-tool>). Any other source is read through its MCP tools by a recurring job, one model turn each time. **Rejected:** Claude Code's channels, which push events into a session: they are a research preview, and no channel for GitHub or Slack is listed (<https://code.claude.com/docs/en/channels.md>, read 2026-12-27).
+2. What waits is read from the issues and not kept in a file, so a lead that starts later misses nothing.
+3. An issue the owner wrote is worked on at once; one by anybody else waits for the owner's yes. walter-worker is a public repository: anybody can write an issue there, and the lead runs code. The owner is the account that `gh` is signed in with. **Rejected:** counting the repository's members as the owner, as the first version did (the owner).
+4. A bug that is not part of the lead's own feature gets a checkout and a pull request of its own. **Rejected:** all fixes on the lead's branch (a fix would wait for the whole feature).
+5. The five minutes do not count for what cannot be undone.
+6. The mode of `/pr-mode` decides about pull requests, the merge included: in `auto` the lead opens and merges by itself, in `ask` it does neither without the owner's yes. **Rejected:** a lead that never merges, as the first version said (the owner).
+
+The owner also said that the skill or prompt given to the lead decides how a bug is worked on. No research and adversarial review comes before a fix unless that skill or prompt asks for it.
+
+**Rejected:** a separate lead for issues that starts a lead and a team per issue (the owner: the lead that exists does the work). A label that the owner sets on each issue before it is worked on (the owner does not want to be in the way of each issue).
 
 ### ARD-AG — Teammates in a tmux session of their own
 
@@ -316,3 +340,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.9 | 2026-12-26 | The owner accepted the details of ARD-AB, ARD-AC and ARD-AD |
 | 0.10 | 2026-12-26 | ARD-AG: teammates in a tmux session of their own |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.11.0 | 2026-12-27 | ARD-AH: a lead watches a source |

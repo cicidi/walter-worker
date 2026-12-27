@@ -295,7 +295,7 @@ A script that Claude Code runs when a task is being created. It finds the checko
 
 Depends on: IMPL-M and IMPL-U
 
-Blocks: IMPL-O and IMPL-P
+Blocks: IMPL-O, IMPL-P and IMPL-X
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, a new script under `src/coworker/analytics/hooks/`, `tests/python/test_lead_start.py`, and a new test file for the hook. The function of IMPL-M that reads the Open Questions table is called and not copied.
 
@@ -323,7 +323,7 @@ The tech lead of a project is taken out (ARD-AF). `ww lead brief` covers the che
 
 Depends on: IMPL-K, IMPL-L and IMPL-N
 
-Blocks: IMPL-W
+Blocks: IMPL-W and IMPL-X
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py`, `src/coworker/dashboard/static/app/pages-core.js`, `src/coworker/tui/board.py`, `skills/`, and their tests.
 
@@ -343,6 +343,20 @@ Files: `src/coworker/analytics/hooks/team_panes.py`, `src/coworker/lead.py`, `sr
 
 Verify: TST-H and TST-AS pass; the trial with real sessions in the notes of the test plan.
 
+## IMPL-X — A lead watches a source
+
+Status: in progress
+
+The command `ww lead watch`, the skill `lead-watch`, a sentence in the skill `worktree-lead` that leads to it, and the task check that lets `issue-<number>` through (design DSGN-P, ARD-AH).
+
+Depends on: IMPL-T and IMPL-V
+
+Blocks: nothing
+
+Files: `src/coworker/watch.py`, `src/coworker/cli_lead.py`, `src/coworker/analytics/hooks/task_gate.py`, `skills/lead-watch/SKILL.md`, `skills/worktree-lead/SKILL.md`, and their tests.
+
+Verify: TST-AT, TST-AU and TST-AQ pass; TST-AV is run with a real lead.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -361,3 +375,4 @@ Verify: TST-H and TST-AS pass; the trial with real sessions in the notes of the 
 | 1.2 | 2026-12-26 | IMPL-W: teammates in a tmux session of their own (ARD-AG) |
 | 1.3 | 2026-12-26 | IMPL-V names IMPL-W as the task it blocks |
 | 1.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 1.4.0 | 2026-12-27 | IMPL-X: a lead watches a source (ARD-AH) |
