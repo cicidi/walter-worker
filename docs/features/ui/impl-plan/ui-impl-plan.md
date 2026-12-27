@@ -14,12 +14,14 @@ Builds the [design](../design/ui-design.md). The tasks of the status bar are in 
 ## Global Constraints
 
 - Moving a document changes its place and its links, not its rules. Identifiers keep their letters.
-- No code of the dashboards changes in this round (ARD-B).
+- The figures and the data of the pages stay as they are; only the look and the keys change (ARD-C).
+- A teammate changes only the files of its task. `app.css` and `app.tcss` belong to IMPL-B and then to IMPL-C; IMPL-D and IMPL-E keep the style of a new widget in the widget (`DEFAULT_CSS`). New tests go into the task's own test file.
 
 ## Acceptance Criteria
 
 - The three sub-features stand under `docs/features/ui/features/`, and no document stands under `docs/features/analytics-dashboard/`.
 - No link that worked before the move is dead after it.
+- The sample pages of both dashboards, side by side, show the same colors for the same things, and the owner has seen them.
 
 ## IMPL-A — The dashboard's documents move
 
@@ -34,8 +36,65 @@ Blocks: none
 Verify: TST-A and TST-B pass.
 
 
+## IMPL-B — One look and the sample page
+
+Tickets: cicidi/agent-job-tracker#167, #162. DSGN-D.
+
+Depends on: none
+
+Blocks: IMPL-C, IMPL-D, IMPL-E
+
+Files: `src/coworker/look.py` (new), `src/coworker/tui/` (all), `src/coworker/dashboard/static/app.css`, the part of the web page that draws the Live board, the route and the page of the sample, `src/coworker/cli_tui.py`, `tests/tui/test_look.py` (new), the existing tests that name a color
+
+Verify: TST-F and TST-G pass.
+
+Status: todo
+
+## IMPL-C — The left column as keys
+
+Tickets: #168, and the second fault of #165. DSGN-E.
+
+Depends on: IMPL-B
+
+Blocks: none
+
+Files: `src/coworker/tui/app.py`, `src/coworker/tui/app.tcss`, `src/coworker/dashboard/static/app.css`, `tests/tui/test_left_column.py` (new), `tests/browser/test_pages.py`
+
+Verify: TST-H passes.
+
+Status: todo
+
+## IMPL-D — Movement in the terminal
+
+Tickets: #166, #163, #169. DSGN-F.
+
+Depends on: IMPL-B
+
+Blocks: none
+
+Files: `src/coworker/tui/motion.py` (new), `src/coworker/tui/board.py`, `src/coworker/tui/pages.py`, `tests/tui/test_motion.py` (new)
+
+Verify: TST-I passes.
+
+Status: todo
+
+## IMPL-E — The line to type in
+
+Tickets: #164, and the first fault of #165. terminal-dashboard PRD-EI and PRD-EK. The words of the placeholder stand in `board.py`, which belongs to IMPL-D until that is committed.
+
+Depends on: IMPL-B
+
+Blocks: none
+
+Files: `src/coworker/tui/hints.py`, `src/coworker/tui/view.py`, `tests/tui/test_typing.py` (new), and after IMPL-D the function `hint` in `src/coworker/tui/board.py`
+
+Verify: TST-J passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | IMPL-B to IMPL-E: one look (ARD-C) |

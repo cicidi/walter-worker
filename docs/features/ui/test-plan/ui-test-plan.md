@@ -18,10 +18,15 @@ last_verified: 2026-12-26
 | **TST-C** | PRD-B | The dashboard shows the cost and the size of the context that the status bar kept | `tests/python/test_status_line.py` | pass 2026-12-25 |
 | **TST-D** | PRD-B | The terminal dashboard shows the figures of the web dashboard's functions | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-E** | PRD-C, PRD-D | The colors in use are those of the palette, and nothing is sent | By reading the code | pass 2026-12-26: the five colors are in the terminal dashboard and tmux, their nearest ones in `COLORS` of `draw_status.py`, beside shades of them; only the summary the user asks for leaves the machine |
+| **TST-F** | PRD-E, PRD-F | `look.py` and `app.css` have the same colors, and no other file of the dashboards writes one; a state, a stage, a kind of document, the project and each item of the status block have the same color in both; every item of a web card is on the terminal's card | `tests/tui/test_look.py` | not run |
+| **TST-G** | PRD-E, PRD-F | The two sample pages and the Live pages side by side, with real sessions, look alike; the project is seen first | By hand, with screenshots, by the lead and then by the owner | not run |
+| **TST-H** | PRD-G | On both, the open page's key alone is pressed in; with the keyboard in the column the key under the cursor has another ground; at 80 by 24 every page can be reached and seen; mouse and keys work as before | `tests/tui/test_left_column.py`, `tests/browser/test_pages.py` | not run |
+| **TST-I** | PRD-H | The signs of working and waiting change with their time, the others do not; each state has its figure, and no text moves; a card passes the places between; an open card stays; with `TEXTUAL_ANIMATIONS=none` nothing moves; in tmux with 15 cards the use of the processor, measured before and after, is written down | `tests/tui/test_motion.py`, and by hand in tmux | not run |
+| **TST-J** | terminal-dashboard PRD-EI, PRD-EK | A word in the middle of a sentence is completed; Tab takes the rest and goes to the next control when there is none; Enter sends only what was typed; `←` at the start of a text leads to the list and the text is kept; `/` offers commands and skills; Chinese text works | `tests/tui/test_typing.py` | not run |
 
 ## Test Execution Order
 
-TST-A and TST-B with the move, then the rest.
+TST-A and TST-B with the move, then TST-C to TST-E, then TST-F to TST-J with their tasks.
 
 ## Expected Pass Threshold
 
@@ -35,6 +40,10 @@ Every case passes.
 | PRD-B | TST-C, TST-D |
 | PRD-C | TST-E |
 | PRD-D | TST-E |
+| PRD-E | TST-F, TST-G |
+| PRD-F | TST-F, TST-G |
+| PRD-G | TST-H |
+| PRD-H | TST-I |
 
 
 ## Change Log
@@ -43,3 +52,4 @@ Every case passes.
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | TST-D and TST-E pass |
+| 0.3 | 2026-12-26 | TST-F to TST-J (ARD-C) |

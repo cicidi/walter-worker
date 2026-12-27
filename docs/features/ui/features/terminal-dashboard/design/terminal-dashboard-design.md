@@ -63,8 +63,9 @@ The pages stand on the left in the groups of the web page, with one group more, 
 | `/` | Goes to the search of the Session history |
 | Enter | Opens the row, the button, or the card under the cursor |
 | Escape, `←` | Goes back one step from an opened row |
-| `←` | From a page to the list of pages. In a tree it first closes the branch or goes up; in a wide table it first moves back to the left edge; in a text it moves the cursor |
+| `←` | From a page to the list of pages. In a tree it first closes the branch or goes up; in a wide table it first moves back to the left edge; in a text it moves the cursor, and at the start of the text it leads to the list |
 | `→` | From the list of pages into the page it points at; opens a branch of a tree; takes the rest of a typed text |
+| Tab | Takes the rest of a typed text; without one it goes to the next control |
 | `s`, `S` | Sorts the table by the next column; turns the order around |
 | `y` | Copies the resume command of the row |
 | `r`, `?`, `q` | Loads the page again; lists the keys; quits |
@@ -184,3 +185,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.6 | 2026-12-26 | DSGN-EC: permission prompts and the tech lead, as on the web page since walter-worker-swarm IMPL-S |
 | 0.7 | 2026-12-26 | DSGN-EC: no tech lead any more (walter-worker-swarm ARD-AF) |
 | 0.8 | 2026-12-26 | DSGN-EB: the filter "Only mine" |
+| 0.9 | 2026-12-26 | DSGN-EB: Tab, and `←` at the start of a text (ui IMPL-E) |

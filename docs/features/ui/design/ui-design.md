@@ -25,7 +25,7 @@ The stories are in the [PRD](../prd/ui-prd.md#user-stories).
 
 ## Implementation Decisions
 
-ARD-A and ARD-B in the [decision history](../decision-history/ui-decision-history.md).
+ARD-A and ARD-C in the [decision history](../decision-history/ui-decision-history.md).
 
 ## Design
 
@@ -55,12 +55,37 @@ The hex values stand in PRD-C. A place that has only 256 colors uses the nearest
 
 None of the three opens a connection to another machine by itself: the status bar runs `git` and `tmux`, the web dashboard listens on this machine only, and the terminal dashboard has no server. The button that writes the summary of a session asks the model through `outcome.py`. This meets PRD-D.
 
+<a id="dsgn-d"></a>
+
+### DSGN-D — One look
+
+`src/coworker/look.py` holds the colors by their meaning: the grounds and inks, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number. This implements PRD-E.
+
+The colors of the states stay: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a ground of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
+
+The sample page is the address `/dashboard/look` on the web and `ww dashboard look` in the terminal. Neither is in the left column. It calls the functions that draw the real pages with made-up data and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.
+
+### DSGN-E — The left column
+
+Each page is a key: a light edge at the left and a dark one at the right, so it stands out. The key of the open page is pressed in: a darker ground, dark edges above and at the left, light ones below and at the right, its name in crayon. In the terminal it is three rows high and the others one, and all stand in one line at the left. When the rows do not suffice, the column scrolls and the key of the open page stays in sight. When the column has the keyboard, the ground of the key under the cursor is clay; that holds from the first press of `←`. This implements PRD-G.
+
+### DSGN-F — Movement in the terminal
+
+| What | How |
+|---|---|
+| The sign of a state | Working blinks once a second, waiting once in two seconds, as on the web page; ready and idle stand still. On the Live page and in the Session history |
+| The figure | A few pictures of characters in turn, one set for each state, with the meanings of web-dashboard PRD-DL. It has a fixed width, so no text moves |
+| A card that changes its place | It moves there row by row and column by column, in less than a second. A card that is open or in which someone types is not moved (web-dashboard PRD-CY) |
+
+One timer drives the signs and the figures, and it stops when no card is in sight. With `TEXTUAL_ANIMATIONS=none`, which is Textual's own setting, nothing moves and every state still has its sign and its color. The web page follows the browser's setting for reduced motion, as before. This implements PRD-H.
+
 ### Sub-problem ownership (子问题归属)
 
 | Sub-problem | Owner | Evidence |
 |---|---|---|
 | Which three places, and in which order | 人决定 | ARD-A |
-| Whether the looks change now | 人决定 | ARD-B |
+| Whether the looks change now, and in which way | 人决定 | ARD-C |
+| Where the colors stand, the shape of a key, the pictures of a figure | AI 决定 | DSGN-D to DSGN-F |
 | Where the dashboard's three former sub-features go | AI 查完人决定 | ARD-A |
 
 ## Testing Decisions
@@ -94,11 +119,11 @@ Older pull requests, code comments and tickets say `analytics-dashboard`. The na
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| QUES-A | Which improvements of the look and the use of the three come next? | The owner will discuss them later (2026-12-26). | cicidi | no |
+| QUES-A | Which improvements of the look and the use of the three come next? | Answered by the owner on 2026-12-26: one look, the project, the keys, the movement (ARD-C), and the line to type in (terminal-dashboard PRD-EI, PRD-EK). | cicidi | no |
 
 ## Reversibility
 
-Only documents move. Git keeps the old places.
+The documents that moved: Git keeps the old places. The look: nothing is stored, so taking the change back brings the old look.
 
 
 ## Change Log
@@ -107,3 +132,4 @@ Only documents move. Git keeps the old places.
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | DSGN-C: the summary asks a model |
+| 0.3 | 2026-12-26 | DSGN-D to DSGN-F: one look, the left column, movement (ARD-C); QUES-A answered |
