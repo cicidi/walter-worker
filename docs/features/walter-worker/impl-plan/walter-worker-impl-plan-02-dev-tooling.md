@@ -23,6 +23,8 @@ The six jobs report success on a pull request, and `seed_dashboard.py` cannot em
 
 IMPL-C came first and gave the other checks a place to run. IMPL-A made its test job able to pass. The rest came in any order.
 
+IMPL-K comes first and alone. IMPL-L to IMPL-O run at the same time, then IMPL-P alone, then IMPL-Q. IMPL-K to IMPL-Q are one pull request, so no machine gets a part of them.
+
 ## IMPL-A — A suite that passes on a clean machine
 
 **Status:** done 2026-09-25 (commits `f2086ae`, `663d189`, `f437a10`)
@@ -131,7 +133,7 @@ Status: done 2026-12-26 (PR #205)
 
 ## IMPL-K — One place for the names
 
-A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (DSGN-L). Nothing else changes yet. The guard test is written with a list of the files that still name them; each later task takes its files off the list.
+A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (DSGN-L). The module also answers which folder counts and where a project's folder is. Nothing else changes yet. The guard test is written with a list of the files that still name them; the files of each later task come off the list when it is accepted.
 
 Depends on: nothing. Blocks: IMPL-L, IMPL-M, IMPL-N, IMPL-O.
 
@@ -141,9 +143,11 @@ While IMPL-L to IMPL-O run, only the lead edits the guard's list in `tests/pytho
 
 Verify: TST-AA passes.
 
-Status: todo
+Status: in progress
 
 ## IMPL-L — The hooks use it
+
+A hook that makes the folder makes the link too. `feature_gate.py` reads a project's `.ww/` first.
 
 Depends on: IMPL-K. Blocks: IMPL-P.
 
@@ -165,6 +169,8 @@ Status: todo
 
 ## IMPL-N — Memory, features and the other commands use it
 
+`config.py` and `settings.py` read a project's `.ww/` first, in each folder on the way up. A child process gets both names of a variable.
+
 Depends on: IMPL-K. Blocks: IMPL-P.
 
 Files: `src/coworker/memory/`, `src/coworker/adapters/`, `src/coworker/autoworker/`, `src/coworker/templates/`, `src/coworker/tmux/`, the modules directly in `src/coworker/` that IMPL-O does not name, `scripts/`, their tests
@@ -175,23 +181,25 @@ Status: todo
 
 ## IMPL-O — The move, the installer and the removal
 
-`ww migrate names --folder` moves the folder and leaves the link. The installer, the services, the health check, the purge and the uninstall know both places (DSGN-L).
+`ww migrate names --folder` moves the folder and leaves the link. The installer, the services, the health check, the purge and the uninstall know both places (DSGN-L). The uninstall leaves the data. `ww check` names every stored use of an old name.
 
-Depends on: IMPL-K. Blocks: IMPL-P.
+The swap is tried on ext4 too, in a temporary folder: the review ran it only on tmpfs. The real home folder is never moved by a test.
+
+Depends on: IMPL-K. Blocks: IMPL-P, IMPL-S.
 
 Files: `src/coworker/migrate.py`, `cli_migrate.py`, `installer.py`, `cli_self_install.py`, `service.py`, `cli_check.py`, `purge.py`, `cli_purge.py`, `backup.py`, `qdrant_steps.py` (all in `src/coworker/`), `setup/`, `tests/setup/`, their tests
 
-Verify: TST-AC and TST-AD pass.
+Verify: TST-AC passes. TST-AD needs the hooks and commands of IMPL-L to IMPL-N, so it is run when all four are in.
 
 Status: todo
 
 ## IMPL-P — The package `ww`
 
-`src/coworker` becomes `src/ww`, with the small package that leads the old name to it. It touches nearly every file, so it runs alone.
+`src/coworker` becomes `src/ww`, with the small package that leads the old name to it. It touches nearly every file, so it runs alone. `on-user-prompt.sh` falls back to the source beside it, and the session hooks call `detach.py` by its path, so a new hook works with an older build.
 
 Depends on: IMPL-L, IMPL-M, IMPL-N, IMPL-O. Blocks: IMPL-Q.
 
-Files: `src/`, `tests/`, `pyproject.toml`, `hooks/hooks.json`, `.github/workflows/ci.yml`
+Files: `src/`, `tests/`, `hooks/`, `setup/`, `scripts/`, `pyproject.toml`, `.github/workflows/ci.yml`
 
 Verify: TST-AE passes, and the whole suite passes.
 
@@ -211,13 +219,25 @@ Status: todo
 
 ## IMPL-R — The command `coworker` goes
 
-Step 4 of DSGN-B. It waits for the owner to say that the computer at work has steps 1 to 3 too. Not to be handed out before.
+Step 4 of DSGN-B. It waits for the owner to say that the computer at work has steps 1 to 3 too. Not to be handed out before. The link, the package `coworker` and the variables `COWORKER_*` go with it when `ww check` finds no use of them on any machine of the owner (ARD-Q).
 
-Depends on: IMPL-Q. Blocks: nothing.
+Depends on: IMPL-Q, IMPL-S. Blocks: nothing.
 
 Files: `pyproject.toml`, `src/ww/installer.py`, `src/ww/cli.py`, their tests
 
 Verify: a new installation has no `coworker`, and TST-V is changed to say so.
+
+Status: todo
+
+## IMPL-S — the-super-lab uses the new names
+
+The skills spec-publish, spec-ticket, wayfinder and implement and the tools of the-super-lab call `ww` and read `~/.ww`, with the old path after it (ARD-Q). It is work in another repository, so the lead of this feature does not hand it out.
+
+Depends on: IMPL-O. Blocks: IMPL-R.
+
+Files: in the repository the-super-lab: `skills/`, `import-skills/`, `tools/`
+
+Verify: its tests pass on a home folder with only `~/.ww`, and no skill or tool calls `coworker`.
 
 Status: todo
 
@@ -233,3 +253,4 @@ Status: todo
 | 0.6 | 2026-12-26 | IMPL-J added and done |
 | 0.7 | 2026-12-26 | IMPL-K to IMPL-R added: steps 3 and 4 of the new name |
 | 0.8 | 2026-12-26 | Files that no task named: IMPL-K, IMPL-L and IMPL-Q; who edits the guard's list |
+| 0.9 | 2026-12-26 | IMPL-K to IMPL-R after the review of DSGN-L; IMPL-S added (ARD-Q) |
