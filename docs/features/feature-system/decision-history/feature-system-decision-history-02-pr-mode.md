@@ -15,6 +15,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-X | 2026-12-27 | In `auto` no call asks because it names another repository or runs outside any. Only a repository that is itself set to `ask` still asks. The owner. It replaces the first exception of ARD-V. |
 | ARD-W | 2026-12-27 | A call that would switch the mode is not held back any more. The owner. It takes out the check behind ARD-S. |
 | ARD-V | 2026-12-27 | Without a setting the mode is `auto`. It is still `ask` where the repository cannot be told, or where a settings file cannot be read. It replaces the default of ARD-R. The owner. |
 | ARD-U | 2026-12-26 | The settings are files under `~/.coworker/`, not in the repository. |
@@ -25,6 +26,12 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 ## Evidence Appendix
 
+### ARD-X
+
+**Depends on:** ARD-V
+
+The owner said on 2026-12-27, after ARD-V and ARD-W were installed: with the PR mode on `auto` there must be no popup, and `auto` is the default. Two cases still asked in `auto`: a call that names a repository other than the one it runs in, and a call from a folder outside any repository. Both go on now. Two things were kept by the AI. A repository that the owner set to `ask` still asks when it is named from elsewhere, because that is a setting and not a default. A settings file that cannot be read still asks, because it may hold `ask`. What is given up: when the command does not give the name, as in `repos/$REPO/pulls`, a repository set to `ask` is not recognized.
+
 ### ARD-W
 
 **Depends on:** ARD-S
@@ -34,6 +41,8 @@ Until now each tool call that seemed to change the mode waited for the owner's y
 ### ARD-V
 
 **Depends on:** ARD-R
+
+**Changed later:** a repository that cannot be told no longer asks since ARD-X.
 
 The owner said on 2026-12-27, while the skill `lead-watch` was built: "make auto the default of the PR mode". A lead that handles issues by itself would otherwise stop at each pull request. The two exceptions were added by the AI: a damaged file may have held `ask`, and before this change the default caught that case. Rejected: setting `auto` for one repository only, because the owner asked for the default. Whoever wants to be asked types `/pr-mode ask --repo` once in a repository.
 
@@ -71,3 +80,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.2.0 | 2026-12-27 | ARD-V: the default is `auto` |
 | 0.3.0 | 2026-12-27 | ARD-W: no question for a call that would switch the mode |
+| 0.4.0 | 2026-12-27 | ARD-X: in `auto` no question for another repository or none |

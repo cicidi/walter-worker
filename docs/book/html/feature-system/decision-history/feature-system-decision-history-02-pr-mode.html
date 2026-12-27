@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td>2026-12-27</td>
+<td>In <code>auto</code> no call asks because it names another repository or runs outside any. Only a repository that is itself set to <code>ask</code> still asks. The owner. It replaces the first exception of <a class="id-ref" href="#ARD-V">ARD-V</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
 <td>2026-12-27</td>
 <td>A call that would switch the mode is not held back any more. The owner. It takes out the check behind <a class="id-ref" href="#ARD-S">ARD-S</a>.</td>
@@ -76,11 +81,15 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p>The owner said on 2026-12-27, after <a class="id-ref" href="#ARD-V">ARD-V</a> and <a class="id-ref" href="#ARD-W">ARD-W</a> were installed: with the PR mode on <code>auto</code> there must be no popup, and <code>auto</code> is the default. Two cases still asked in <code>auto</code>: a call that names a repository other than the one it runs in, and a call from a folder outside any repository. Both go on now. Two things were kept by the AI. A repository that the owner set to <code>ask</code> still asks when it is named from elsewhere, because that is a setting and not a default. A settings file that cannot be read still asks, because it may hold <code>ask</code>. What is given up: when the command does not give the name, as in <code>repos/$REPO/pulls</code>, a repository set to <code>ask</code> is not recognized.</p>
 <h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-S">ARD-S</a></p>
 <p>Until now each tool call that seemed to change the mode waited for the owner&#x27;s yes, in both modes. On 2026-12-27 it came up in <code>auto</code> for a command that only edited a test which names the settings file. The owner said: &quot;I do not want that to pop up any more&quot; and &quot;it is of no use and wastes my time&quot;. So the check is taken out whole. What is given up: in <code>ask</code>, nothing but the text of the skills keeps Claude from switching the mode by itself. Rejected: keeping the check in <code>ask</code> only, and refusing such a call without a question, because both leave the same false alarms, in one mode or as a refusal.</p>
 <h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-R">ARD-R</a></p>
+<p><strong>Changed later:</strong> a repository that cannot be told no longer asks since <a class="id-ref" href="#ARD-X">ARD-X</a>.</p>
 <p>The owner said on 2026-12-27, while the skill <code>lead-watch</code> was built: &quot;make auto the default of the PR mode&quot;. A lead that handles issues by itself would otherwise stop at each pull request. The two exceptions were added by the AI: a damaged file may have held <code>ask</code>, and before this change the default caught that case. Rejected: setting <code>auto</code> for one repository only, because the owner asked for the default. Whoever wants to be asked types <code>/pr-mode ask --repo</code> once in a repository.</p>
 <h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
 <p>The mode is one person&#x27;s wish on one machine. If it were kept in the repository, it would reach everyone who works there. The AI proposed this in the plan the owner approved. Rejected: a setting in the project&#x27;s configuration file.</p>
@@ -120,6 +129,11 @@
 <td>0.3.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#ARD-W">ARD-W</a>: no question for a call that would switch the mode</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a>: in <code>auto</code> no question for another repository or none</td>
 </tr>
 </tbody></table></div>
       </div>

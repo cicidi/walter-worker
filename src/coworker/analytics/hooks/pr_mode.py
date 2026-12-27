@@ -4,9 +4,10 @@ ask: the call waits for the user's yes, in every permission mode, also in auto m
 auto: the call goes on.
 
 A mode is set for one session or for one repo and all its worktrees. The session wins
-over the repo. With neither, it is auto in a project of the catalog, and nothing
-is checked elsewhere (install-and-uninstall DSGN-L). A call whose repo cannot be told asks,
-and so does one in a project without a mode while a file with modes cannot be read.
+over the repo. With neither, it is auto in a project of the catalog and outside any repo, and
+nothing is checked elsewhere (install-and-uninstall DSGN-L). In auto no call asks, except one that
+names a repo which is itself set to ask. While a file with modes cannot be read, a project without
+a mode asks.
 
     pr_mode.py gate [REPLY]   PreToolUse payload on stdin: the JSON that asks, or nothing. REPLY is what the
                               edit gate said; its note is given together with the question
@@ -120,9 +121,7 @@ def mode_at(session, folder):
     said = repo_modes().get(repo) if repo else None
     if said in MODES:
         return said, "repo"
-    if not repo:
-        return "ask", "no repo"
-    if not feature_gate.catalogued(folder):
+    if repo and not feature_gate.catalogued(folder):
         return None
     return ("ask", "unreadable setting") if damaged(session) else (DEFAULT, "default")
 
@@ -561,9 +560,10 @@ def is_repo(folder, name):
     return any(re.split(r"[:/]", url)[-2:] == name.lower().split("/")[-2:] for url in urls)
 
 
-def asks_at(session, folder, name):
-    if name and not is_repo(folder, name):  # another repo than the folder's: only the session's own mode counts
-        return session_mode(session) != "auto"
+def asks_at(session, start, folder, name):
+    folder = folder if repo_at(folder) else start  # after a cd out of the repo, the session's folder counts
+    if name and not is_repo(folder, name):  # another repo: its own mode counts if it has one, else the folder's
+        folder = next((repo for repo in repo_modes() if is_repo(repo, name)), folder)
     return (mode_at(session, folder) or ("auto",))[0] == "ask"
 
 
@@ -578,7 +578,7 @@ def gate(payload):
             found.append((run.folder, repo or run.known.get("GH_REPO") or os.environ.get("GH_REPO") or ""))
     if MCP.fullmatch(tool):
         found = [(folder, f"{args['owner']}/{args['repo']}" if args.get("owner") and args.get("repo") else "")]
-    if not any(asks_at(session, *one) for one in found):
+    if not any(asks_at(session, folder, *one) for one in found):
         return ""
     return ("PR mode is ask: opening or merging a pull request needs the user's yes. "
             "If nobody can answer here, stop and report it; do not try another way. "

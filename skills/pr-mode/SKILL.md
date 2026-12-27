@@ -1,6 +1,6 @@
 ---
 name: pr-mode
-version: 0.2.0
+version: 0.3.0
 description: Switch whether Claude stops for the user's yes before it opens or merges a pull request, for this session or for the whole repo. Typed by the user as /pr-mode.
 triggers:
   - pr mode
@@ -19,8 +19,9 @@ disable-model-invocation: true
 | `auto` (default) | The call goes on |
 | `ask` | The call waits for the user's yes, in every permission mode |
 
-The default does not hold where the repo cannot be told or a file with the modes cannot
-be read: there the call asks.
+In `auto` no call asks, also not for another repo or outside any repo. The one exception is a
+call that names a repo which the user set to `ask`. While a file with the modes cannot be read,
+a repo without a mode asks.
 
 ```text
 /pr-mode                switch this session to the other mode
