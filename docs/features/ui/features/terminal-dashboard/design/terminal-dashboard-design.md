@@ -80,14 +80,16 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 
 #### The rest of a typed text
 
-`hints.py` looks for a text that begins with what is typed, without regard to capitals, and Textual shows its rest dim behind the cursor.
+`hints.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, also in the middle of a sentence. Textual shows the rest dim behind the cursor.
 
 | Line | Where the rest comes from, in this order |
 |---|---|
-| Of a session on the Live page | What Claude Code itself suggests there; the user's earlier prompts in the same project; those in other projects |
+| Of a session on the Live page | What Claude Code itself suggests there; after `/` at the start, the commands and skills on this machine; the user's earlier prompts in the same project; those in other projects; then the last word, from the same places except the commands |
 | Of the search | Earlier searches since the program started; for a word in Latin letters, the words the user's prompts use most; short prompts |
 
-An empty line of a session shows the suggestion of Claude Code whole, and `→` takes that too. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
+Chinese has no spaces, so a word ends there where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
+
+An empty line of a session shows the suggestion of Claude Code whole, and `→` or Tab takes that too, as in Claude Code. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
 
 #### The specs
 
@@ -186,3 +188,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.7 | 2026-12-26 | DSGN-EC: no tech lead any more (walter-worker-swarm ARD-AF) |
 | 0.8 | 2026-12-26 | DSGN-EB: the filter "Only mine" |
 | 0.9 | 2026-12-26 | DSGN-EB: Tab, and `←` at the start of a text (ui IMPL-E) |
+| 0.10 | 2026-12-26 | DSGN-EB: words, Chinese words and commands are completed (ui IMPL-E) |
