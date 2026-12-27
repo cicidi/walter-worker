@@ -74,7 +74,7 @@ class Driver:
                                        | {"owner": task.get("owner") or (task.get("metadata") or {}).get("owner")})
                 except (OSError, ValueError, AttributeError):
                     continue
-        for path in (w.home / ".coworker" / "analytics" / "live").glob("[!.]*"):
+        for path in (w.home / ".ww" / "analytics" / "live").glob("[!.]*"):
             if state := re.search(r"(?m)^state=(\w*)", path.read_text(encoding="utf-8", errors="replace")):
                 states[path.name] = state[1]
         plan = next((w.checkout / "docs" / "features").glob("*/impl-plan/*.md")).read_text(encoding="utf-8")

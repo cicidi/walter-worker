@@ -11,7 +11,7 @@ import pytest
 @pytest.fixture
 def temp_coworker_dir(monkeypatch):
     with tempfile.TemporaryDirectory() as tmp:
-        coworker_dir = Path(tmp) / ".coworker"
+        coworker_dir = Path(tmp) / ".ww"
         coworker_dir.mkdir()
         monkeypatch.setattr(
             "ww.config.GLOBAL_DIR", coworker_dir
@@ -166,7 +166,7 @@ def real_llm():
 
 @pytest.fixture(autouse=True)
 def _isolate_managed_mcp_store(tmp_path, monkeypatch):
-    """Keep adapter syncs out of the real ~/.coworker.
+    """Keep adapter syncs out of the real ~/.ww.
 
     _sync_mcp records which MCP entries it wrote, keyed by the absolute path of
     the file it wrote them to, so it can retire its own later without touching
@@ -218,13 +218,13 @@ def _no_download_of_the_search_model(monkeypatch, request):
 def _isolate_analytics_db(tmp_path, monkeypatch):
     """Point the analytics database at a temp file for every test.
 
-    get_db() resolves COWORKER_ANALYTICS_DB, and several code paths read the
+    get_db() resolves WW_ANALYTICS_DB, and several code paths read the
     user's real analytics.db when it is unset — the evolution score does, now
     that it computes from the database rather than a JSON store. Without this a
     test asserting "no data scores zero" reads whatever the developer has
     accumulated and fails on their machine only.
     """
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "analytics.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "analytics.db"))
 
 
 @pytest.fixture(autouse=True)
@@ -233,9 +233,9 @@ def _isolate_rules_file(tmp_path, monkeypatch):
 
     Activating a feature writes the enabled rules into CLAUDE.local.md. Left
     alone, every activation test would pick up the developer's own
-    ~/.coworker/rules.yaml and assert against whatever they have switched on.
+    ~/.ww/rules.yaml and assert against whatever they have switched on.
     """
-    monkeypatch.setenv("COWORKER_RULES_FILE", str(tmp_path / "rules.yaml"))
+    monkeypatch.setenv("WW_RULES_FILE", str(tmp_path / "rules.yaml"))
 
 
 @pytest.fixture(autouse=True)
@@ -243,7 +243,7 @@ def _isolate_project_catalog(tmp_path, monkeypatch):
     """Point the project catalog at a temp path for every test.
 
     Switching a rule rewrites CLAUDE.local.md in every catalog project. With
-    the developer's own ~/.coworker/project.yaml in reach, a test that flips a
+    the developer's own ~/.ww/project.yaml in reach, a test that flips a
     switch would write its test rules into their real project folders.
     """
     monkeypatch.setattr("ww.config.PROJECT_CATALOG_PATH", tmp_path / "project.yaml")

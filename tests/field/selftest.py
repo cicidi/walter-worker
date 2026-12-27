@@ -16,7 +16,7 @@ from pathlib import Path
 
 import drive
 from evidence import Evidence, judge
-from world import FEATURE, HOME, REPO, TASKS, WORDS, World, run, settings_marks, sockets
+from world import FEATURE, HOME, REAL, REPO, TASKS, WORDS, World, run, settings_marks, sockets
 
 FAILED: list[str] = []
 
@@ -201,7 +201,7 @@ def checks_on_paper(folder: Path) -> None:
     bad = [(r.case, r.check, r.said, r.why) for r in found if r.said not in ("pass", "read")]
     check("a run that kept every rule passes", not bad, bad or imported.stderr[-300:])
     check("the report names each case once", all(text.count(f"## {c}: ") == 1 for c in cases), text)
-    roster = subprocess.run(["sqlite3", str(good.home / ".coworker/analytics/analytics.db"), "select count(*) from sessions"], capture_output=True, text=True).stdout.strip() if shutil.which("sqlite3") else ""
+    roster = subprocess.run(["sqlite3", str(good.home / ".ww/analytics/analytics.db"), "select count(*) from sessions"], capture_output=True, text=True).stdout.strip() if shutil.which("sqlite3") else ""
     check("the import read only this test's sessions", not roster or int(roster) == len(list(good.transcripts.glob("*.jsonl"))), roster)
 
     def copied() -> World:
@@ -258,7 +258,7 @@ def checks_on_paper(folder: Path) -> None:
     spoil("a window that could not read a question before the code changed", "TST-AK", "on the start commit", lambda w: (
         swap(watch, "Which color should the test use?", "Which color should the test use? It cannot be read as a question.")(w),
         add(w.log / "events.jsonl", {"t": time.time() + 9999, "what": "code changed during the run", "from": "a", "to": "b", "restarted": "x"})))
-    spoil("a ticket that is still open", "TST-AM", "IMPL-B", swap("home/.coworker/tracker/*/issues/02-impl-b.md", "Status: done", "Status: open"))
+    spoil("a ticket that is still open", "TST-AM", "IMPL-B", swap("home/.ww/tracker/*/issues/02-impl-b.md", "Status: done", "Status: open"))
     spoil("a card out of order on the page", "TST-S", "in a browser", swap("log/events.jsonl", f'"cards": ["{ASK}", "{LEAD}", ', f'"cards": ["{LEAD}", "{ASK}", '))
     spoil("an error in the browser's console", "TST-S", "in a browser", swap("log/events.jsonl", '"errors": []', '"errors": ["x"]'))
     spoil("an old key that was pressed", "TST-AK", "the first of two prompts", swap("log/old-keys.jsonl", '"pressed": []', '"pressed": [["send-keys"]]'))
@@ -301,7 +301,7 @@ def the_world(folder: Path) -> None:
     def hook(name: str, **more) -> subprocess.CompletedProcess:
         return subprocess.run([str(world.bin / "hook"), name], input=json.dumps({**given, **more}), capture_output=True, text=True, cwd=world.checkout, env=claude, timeout=60)
     first = hook("on-session-start.sh", hook_event_name="SessionStart")
-    record = world.home / ".coworker/analytics/live" / session
+    record = world.home / ".ww/analytics/live" / session
     check("the start hook runs and records the session in the test's home folder", first.returncode == 0 and record.exists(), first.stderr[-400:])
     check("a session's Bash finds the branch's coworker first",
           subprocess.run(["sh", "-c", f". {env_file}; command -v coworker"], capture_output=True, text=True, env={**claude, "PATH": f"{HOME}/.local/bin:/usr/bin:/bin"}).stdout.strip() == str(world.bin / "coworker"))
@@ -314,14 +314,14 @@ def the_world(folder: Path) -> None:
     end = time.time() + 40
     while time.time() < end and world.own():
         time.sleep(0.5)
-    log = world.home / ".coworker/logs/handoff.log"
+    log = world.home / ".ww/logs/handoff.log"
     check("the end hook's work ends, and says ended", not world.own() and "state=ended" in record.read_text(encoding="utf-8"), world.own())
     print(f"🔵 the automatic handoff at the session's end said: {log.read_text(encoding='utf-8').strip()[-300:] if log.exists() else 'nothing'}")
     check("no handoff, ticket or comment left the test", not (world.log / "gh.txt").exists() and {p.name: p.read_text(encoding="utf-8") for p in world.tickets().glob("*")} == tickets)
     handoff = world.coworker("handoff", "write", FEATURE, stdin="## Handoff — 2026-12-26 — main @ x — IMPL-A\n\nDone.\n")
     check("a handoff goes to the local tracker", handoff.returncode == 0 and not (world.log / "gh.txt").exists()
           and any("Handoff" in p.read_text(encoding="utf-8") for p in world.tickets().parent.glob("*.md")), handoff.stdout + handoff.stderr)
-    real = HOME / ".coworker/analytics"
+    real = REAL / "analytics"
     check("the owner's records have nothing of it", not (real / "live" / session).exists() and not (real / "sessions" / session).exists())
     check("a script's own question to a model is refused", subprocess.run([str(world.bin / "claude"), "-p", "x"], capture_output=True).returncode == 1)
 

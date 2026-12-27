@@ -2,7 +2,7 @@
 
 Nothing here starts Claude. Claude Code itself runs with the owner's home folder, because the login is there.
 Everything of walter-worker runs with the home folder `<field>/home` and with the code of this branch: `bin/coworker`
-and the hooks of the checkout's `.claude/settings.json` set that home folder. So the owner's `~/.coworker` gets no line.
+and the hooks of the checkout's `.claude/settings.json` set that home folder. So the owner's own folder gets no line.
 """
 from __future__ import annotations
 
@@ -23,6 +23,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 HOOKS = REPO / "src" / "ww" / "analytics" / "hooks"
 HOME = Path.home()
+sys.path.insert(0, str(REPO / "src"))
+from ww import places  # noqa: E402 - of this branch, not an installed one
+
+REAL = places.folder()  # the owner's folder, which a test only looks into
 MODELS = {"lead": "sonnet", "teammate": "haiku", "asking session": "haiku"}
 FEATURE = "field-notes"
 WORDS = ("amberkite", "coldlantern")  # stand in CLAUDE.md and CLAUDE.local.md (TST-P)
@@ -99,8 +103,8 @@ class World:
         """What stands first on the PATH of every test session and hook."""
         self.log.mkdir()
         q, src, py = shlex.quote, REPO / "src", sys.executable
-        own = f"HOME={q(str(self.home))}; PATH={q(str(self.bin))}:$PATH; PYTHONPATH={q(str(src))}; PYTHONUSERBASE={q(site.getuserbase())}; COWORKER_NOTIFY=0\n" \
-              "export HOME PATH PYTHONPATH PYTHONUSERBASE COWORKER_NOTIFY; unset COWORKER_CONFIG COWORKER_ANALYTICS_DB COWORKER_QDRANT_URL\n"
+        own = f"HOME={q(str(self.home))}; PATH={q(str(self.bin))}:$PATH; PYTHONPATH={q(str(src))}; PYTHONUSERBASE={q(site.getuserbase())}; WW_NOTIFY=0\n" \
+              f"export HOME PATH PYTHONPATH PYTHONUSERBASE WW_NOTIFY; unset {' '.join(places.both_names(dict.fromkeys(('WW_CONFIG', 'WW_ANALYTICS_DB', 'WW_QDRANT_URL'), '')))}\n"
         line = "printf '%s\\t%s\\t%s\\n' \"$(date +%s)\" \"${CLAUDE_CODE_SESSION_ID:-}\" "
         # The hooks' memory steps are left out: in a new home folder each first downloads a model, and no case is about them.
         script(self.bin / "coworker", f"{line} \"$*\" >> {q(str(self.log / 'coworker.tsv'))}\n[ \"$1\" = memory ] && exit 0\n{own}"
@@ -125,8 +129,9 @@ class World:
 
     def _home(self) -> None:
         """The home folder of walter-worker in this test: a catalog of one project, one feature, a local tracker."""
-        own = self.home / ".coworker"
+        own = self.home / ".ww"
         (own / "bin").mkdir(parents=True)
+        (own / places.MARKER).touch()
         (own / "features").mkdir()
         for name in ("coworker", "ww", "python"):
             (own / "bin" / name).symlink_to(self.bin / name)
@@ -191,7 +196,7 @@ class World:
         }
 
     def tickets(self) -> Path:
-        return self.home / ".coworker" / "tracker" / FEATURE / "issues"
+        return self.home / ".ww" / "tracker" / FEATURE / "issues"
 
     def plan(self, letters: str, ask: bool = False) -> None:
         """Writes the four documents and a ticket for each task. Tasks that a plan had before are kept, as they stand."""
@@ -227,7 +232,7 @@ class World:
 
     def env(self) -> dict[str, str]:
         """The environment a test session starts with: the owner's, without what a Claude session around this script put there."""
-        drop = ("CLAUDE", "COWORKER_", "TMUX", "AI_AGENT", "PYTHONPATH", "VIRTUAL_ENV")
+        drop = ("CLAUDE", "WW_", "COWORKER_", "TMUX", "AI_AGENT", "PYTHONPATH", "VIRTUAL_ENV")
         kept = {k: v for k, v in os.environ.items() if not k.startswith(drop)}
         return {**kept, "PATH": f"{self.bin}:{kept['PATH']}", "CLAUDE_CODE_SUBAGENT_MODEL": MODELS["teammate"], "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"}
 
@@ -340,7 +345,7 @@ class World:
         claude, found = HOME / ".claude", [self.transcripts]
         for sid in sids:
             found += [claude / "tasks" / f"session-{sid[:8]}", claude / "teams" / f"session-{sid[:8]}", *claude.glob(f"*/{sid}*"),
-                      HOME / ".coworker" / "analytics" / "live" / sid, HOME / ".coworker" / "analytics" / "sessions" / sid]
+                      REAL / "analytics" / "live" / sid, REAL / "analytics" / "sessions" / sid]
         there = [str(p) for p in dict.fromkeys(found) if p.exists()]
         try:
             if str(self.checkout) in json.loads((HOME / ".claude.json").read_text(encoding="utf-8")).get("projects", {}):
