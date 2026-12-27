@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 if __package__:
     from . import feature_gate
@@ -85,11 +86,11 @@ ASSIGNMENT = re.compile(r"(\w+)\+?=(.*)", re.S)
 def session_file(session):
     if not re.fullmatch(r"[\w-]{1,100}", session or ""):
         return ""
-    return os.path.join(feature_gate.HOME, ".coworker", "analytics", "sessions", session, "pr-mode")
+    return os.path.join(sessions(), session, "pr-mode")
 
 
 def repo_file():
-    return os.path.join(feature_gate.HOME, ".coworker", "pr-mode.json")
+    return feature_gate.our_path("pr-mode.json")
 
 
 def repo_modes():
@@ -130,7 +131,7 @@ def mode_at(session, folder):
 
 def save(path, text):
     """Write and rename, so a hook never reads half a file."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    feature_gate.places.mkdir(Path(path).parent)
     fd, mid = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".pr-mode-")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(text)
@@ -140,7 +141,7 @@ def save(path, text):
 @contextlib.contextmanager
 def only_one():
     """One session at a time reads the repos' modes, changes them and writes them back."""
-    os.makedirs(os.path.dirname(repo_file()), exist_ok=True)
+    feature_gate.places.make_folder()
     with open(os.path.join(os.path.dirname(repo_file()), ".pr-mode.lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield
@@ -542,7 +543,7 @@ def asks_at(session, folder, name):
 
 
 def sessions():
-    return os.path.join(feature_gate.HOME, ".coworker", "analytics", "sessions")
+    return feature_gate.our_path("analytics", "sessions")
 
 
 def holds_mode(path):
@@ -553,8 +554,13 @@ def holds_mode(path):
 
 
 def takes_mode(path):
-    """Whether deleting or moving `path`, which can hold *, takes away a file in which a mode is kept."""
-    for kept in [repo_file(), *glob.glob(os.path.join(glob.escape(sessions()), "*", "pr-mode"))]:
+    """Whether deleting or moving `path`, which can hold *, takes away a file in which a mode is kept.
+
+    `path` is as it was typed, so our folder is looked at under both its names: one can be a link to the other.
+    """
+    tops = [os.path.join(feature_gate.HOME, name) for name in feature_gate.places.FOLDERS]
+    for kept in [p for top in tops for p in (os.path.join(top, "pr-mode.json"),
+                                             *glob.glob(os.path.join(glob.escape(top), "analytics", "sessions", "*", "pr-mode")))]:
         while os.path.exists(kept) and len(kept) > 1:
             if kept.count("/") == path.count("/") and fnmatch.fnmatchcase(kept, path):
                 return True

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from coworker import places
+
 GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/feature_gate.py"
 BLOCK = "<!-- FEATURE:{0} START -->\n## Active Feature: {0}\n<!-- FEATURE:{0} END -->\n"
 
@@ -23,8 +25,9 @@ def box(tmp_path):
     git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
     subprocess.run([*git, "init", "-q"], check=True)
     subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
-    (home / ".coworker").mkdir()
-    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    (home / ".ww").mkdir()
+    (home / ".ww/.walter-worker").touch()
+    (home / ".ww/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
     tools = tmp_path / "bin"
     tools.mkdir()
     # `feature activate F -p DIR` writes the block; `handoff show` prints a line.
@@ -52,7 +55,7 @@ def box(tmp_path):
 
     b.call = call
     b.log = lambda s="s1": [json.loads(x) for x in
-                            (home / f".coworker/analytics/sessions/{s}/edits.jsonl").read_text().splitlines()]
+                            (home / f".ww/analytics/sessions/{s}/edits.jsonl").read_text().splitlines()]
     return b
 
 
@@ -87,7 +90,7 @@ def test_what_is_let_through(box):
     assert box.call("Edit", file_path=box.home / "notes/a.md") == {}, "no repo and not in the catalog"
     assert box.call("Read", file_path=box.repo / "a.py") == {}
     assert box.call("Bash", command="git log --grep commit", cwd=box.repo) == {}
-    assert box.call("Edit", file_path=box.repo / "a.py", env={"COWORKER_FEATURE_GATE": "off"}) == {}
+    assert box.call("Edit", file_path=box.repo / "a.py", env={"WW_FEATURE_GATE": "off"}) == {}
 
 
 @pytest.mark.parametrize("command", [
@@ -101,7 +104,7 @@ def test_a_commit_is_checked_where_it_runs(box, command):
 def test_a_catalog_project_that_is_no_repo_is_checked(box):
     photos = box.home / "project" / "photos"
     photos.mkdir()
-    with open(box.home / ".coworker/project.yaml", "a") as f:
+    with open(box.home / ".ww/project.yaml", "a") as f:
         f.write(f"- name: photos\n  local_path: {photos}\n")
     assert denied(box.call("Write", file_path=photos / "sub/a.md"))
 
@@ -125,7 +128,7 @@ def test_a_repo_outside_the_catalog_is_left_alone(box):
     subprocess.run(["git", "init", "-q", str(other)], check=True)
     assert box.call("Write", file_path=other / "a.py") == {}
     assert box.call("Bash", command="git commit -m x", cwd=other) == {}
-    assert not (box.home / ".coworker/analytics/sessions/s1/edits.jsonl").exists(), "nothing is logged"
+    assert not (box.home / ".ww/analytics/sessions/s1/edits.jsonl").exists(), "nothing is logged"
     assert not (other / "CLAUDE.local.md").exists()
 
 
@@ -144,7 +147,7 @@ def test_sdd_scope_all_steers_every_checkout(box, line):
     other = box.home / "project" / "theirs"
     other.mkdir()
     subprocess.run(["git", "init", "-q", str(other)], check=True)
-    (box.home / ".coworker/coworker.yaml").write_text("options:\n  cloud_llm: off\n" + line)
+    (box.home / ".ww/coworker.yaml").write_text("options:\n  cloud_llm: off\n" + line)
     assert denied(box.call("Write", file_path=other / "a.py"))
 
 
@@ -152,12 +155,12 @@ def test_sdd_scope_other_values_keep_the_catalog(box):
     other = box.home / "project" / "theirs"
     other.mkdir()
     subprocess.run(["git", "init", "-q", str(other)], check=True)
-    (box.home / ".coworker/coworker.yaml").write_text("sdd_scope: catalog\n")
+    (box.home / ".ww/coworker.yaml").write_text("sdd_scope: catalog\n")
     assert box.call("Write", file_path=other / "a.py") == {}
 
 
 def test_no_catalog_means_no_refusal(box):
-    (box.home / ".coworker/project.yaml").unlink()
+    (box.home / ".ww/project.yaml").unlink()
     assert box.call("Edit", file_path=box.repo / "a.py") == {}
 
 
@@ -175,14 +178,14 @@ def test_a_broken_payload_lets_the_call_through(box):
 
 
 def settings(folder, **hooks):
-    (folder / ".coworker").mkdir(exist_ok=True)
-    (folder / ".coworker/walter-worker.json").write_text(json.dumps({"hooks": hooks}))
+    (folder / ".ww").mkdir(exist_ok=True)
+    (folder / ".ww/walter-worker.json").write_text(json.dumps({"hooks": hooks}))
 
 
 def test_the_gate_can_be_switched_off_for_the_machine(box):
     settings(box.home, feature_gate=False)
     assert box.call("Write", file_path=box.repo / "a.py") == {}
-    assert denied(box.call("Write", file_path=box.repo / "a.py", env={"COWORKER_FEATURE_GATE": "on"})), \
+    assert denied(box.call("Write", file_path=box.repo / "a.py", env={"WW_FEATURE_GATE": "on"})), \
         "the variable is asked first"
 
 
@@ -190,7 +193,7 @@ def test_a_catalog_project_can_switch_the_gate_off_for_itself(box):
     """A notes folder in the catalog: its memory and records are wanted, a feature for every edit is not."""
     notes = box.home / "project" / "notes"
     notes.mkdir()
-    with open(box.home / ".coworker/project.yaml", "a") as f:
+    with open(box.home / ".ww/project.yaml", "a") as f:
         f.write(f"- name: notes\n  local_path: {notes}\n")
     assert denied(box.call("Write", file_path=notes / "today.md"))
     settings(notes, feature_gate=False)
@@ -202,6 +205,40 @@ def test_a_projects_own_file_can_also_keep_the_gate_when_the_machine_has_it_off(
     settings(box.home, feature_gate=False)
     settings(box.repo, feature_gate=True)
     assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+def test_a_projects_new_folder_is_asked_before_its_old_one(box):
+    old = box.repo / places.OLD_FOLDER
+    old.mkdir()
+    (old / "walter-worker.json").write_text(json.dumps({"hooks": {"feature_gate": False}}))
+    assert box.call("Write", file_path=box.repo / "a.py") == {}, "a project with only the old folder goes on"
+    settings(box.repo, feature_gate=True)
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+def test_only_the_projects_top_folder_is_asked(box):
+    settings(box.repo.parent, feature_gate=False)
+    (box.repo / "src").mkdir()
+    settings(box.repo / "src", feature_gate=False)
+    assert denied(box.call("Write", file_path=box.repo / "src/a.py"))
+
+
+def test_our_folder_needs_no_feature_under_either_name(box):
+    """The home folder is a checkout of a catalog project, as with dotfiles kept in git."""
+    subprocess.run(["git", "init", "-q", str(box.home)], check=True)
+    (box.home / ".ww/project.yaml").write_text(f"projects:\n- name: all\n  local_path: {box.home / 'project'}\n")
+    (box.home / ".ww/coworker.yaml").write_text("sdd_scope: all\n")
+    assert denied(box.call("Write", file_path=box.home / "notes.md"))
+    for name in places.FOLDERS:
+        assert box.call("Write", file_path=box.home / name / "rules.yaml") == {}
+
+
+def test_the_gate_runs_with_a_build_that_has_no_places(box):
+    """A resumed session does not build: the new hook then runs with the package of an earlier version."""
+    older = box.tmp / "older/coworker"
+    older.mkdir(parents=True)
+    (older / "__init__.py").touch()
+    assert denied(box.call("Edit", file_path=box.repo / "a.py", env={"PYTHONPATH": str(older.parent)}))
 
 
 def test_folders_named_in_the_skip_list_need_no_feature(box):
@@ -233,11 +270,11 @@ def test_the_scope_in_the_settings_file_wins_over_coworker_yaml(box):
     other = box.home / "project" / "theirs"
     other.mkdir()
     subprocess.run(["git", "init", "-q", str(other)], check=True)
-    (box.home / ".coworker/coworker.yaml").write_text("sdd_scope: all\n")
+    (box.home / ".ww/coworker.yaml").write_text("sdd_scope: all\n")
     settings(box.home, sdd_scope="catalog")
     assert box.call("Write", file_path=other / "a.py") == {}
 
 
 def test_a_settings_file_that_cannot_be_read_changes_nothing(box):
-    (box.home / ".coworker/walter-worker.json").write_text("{ not json")
+    (box.home / ".ww/walter-worker.json").write_text("{ not json")
     assert denied(box.call("Write", file_path=box.repo / "a.py"))

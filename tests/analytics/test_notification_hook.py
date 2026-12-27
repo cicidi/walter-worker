@@ -22,10 +22,11 @@ def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
     script = bindir / "notify-send"
     script.write_text(f'#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done >> "{log}"\n')
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
-    # The hooks do nothing until ~/.coworker/bin/coworker exists (install-and-uninstall DSGN-B);
+    # The hooks do nothing until ~/.ww/bin/coworker exists (install-and-uninstall DSGN-B);
     # each test's HOME is tmp_path.
-    coworker = tmp_path / ".coworker" / "bin" / "coworker"
+    coworker = tmp_path / ".ww" / "bin" / "coworker"
     coworker.parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / ".ww" / ".walter-worker").touch()
     coworker.write_text("#!/bin/sh\nexit 0\n")
     coworker.chmod(coworker.stat().st_mode | stat.S_IEXEC)
     return bindir, log
@@ -33,7 +34,7 @@ def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
 
 def _run(payload: dict, home: Path, path: str, **extra) -> subprocess.CompletedProcess:
     env = {**os.environ, "HOME": str(home), "PATH": path, **extra}
-    for k in ("COWORKER_NOTIFY", "TMUX", "TERM_PROGRAM"):
+    for k in ("WW_NOTIFY", "TMUX", "TERM_PROGRAM"):
         if k not in extra:
             env.pop(k, None)
     return subprocess.run(
@@ -67,7 +68,7 @@ def test_message_with_shell_characters_arrives_unchanged(tmp_path):
 
 def test_off_switch_file_silences_it(tmp_path):
     bindir, log = _fake_bin(tmp_path)
-    off = tmp_path / ".coworker" / "notify-off"
+    off = tmp_path / ".ww" / "notify-off"
     off.parent.mkdir(parents=True, exist_ok=True)
     off.touch()
     proc = _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin")
@@ -78,18 +79,18 @@ def test_off_switch_file_silences_it(tmp_path):
 def test_the_settings_file_silences_it(tmp_path):
     """hooks.notify in walter-worker.json (coworker/settings.py); the variable, when set, is asked first."""
     bindir, log = _fake_bin(tmp_path)
-    file = tmp_path / ".coworker" / "walter-worker.json"
+    file = tmp_path / ".ww" / "walter-worker.json"
     file.write_text(json.dumps({"hooks": {"notify": False}}))
     path = f"{bindir}:/usr/bin:/bin"
-    assert _run(_payload(), tmp_path, path, COWORKER_CONFIG=str(file)).returncode == 0
+    assert _run(_payload(), tmp_path, path, WW_CONFIG=str(file)).returncode == 0
     assert not log.exists()
-    assert _run(_payload(), tmp_path, path, COWORKER_CONFIG=str(file), COWORKER_NOTIFY="1").returncode == 0
+    assert _run(_payload(), tmp_path, path, WW_CONFIG=str(file), WW_NOTIFY="1").returncode == 0
     assert log.exists()
 
 
 def test_env_switch_silences_it(tmp_path):
     bindir, log = _fake_bin(tmp_path)
-    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bindir}:/usr/bin:/bin", "COWORKER_NOTIFY": "0"}
+    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bindir}:/usr/bin:/bin", "WW_NOTIFY": "0"}
     subprocess.run(["/bin/bash", str(HOOK)], input=json.dumps(_payload()), text=True,
                    env=env, capture_output=True, timeout=30)
     assert not log.exists()

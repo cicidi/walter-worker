@@ -7,7 +7,7 @@ editing tools and for shell commands that commit.
 What counts is the checkout of the file, not the folder the session started in:
 sessions start in folders that hold many checkouts, and move between worktrees.
 
-Only projects the user put in the project catalog (~/.coworker/project.yaml) are
+Only projects the user put in the project catalog (~/.ww/project.yaml) are
 checked, and the worktrees of their repos (install-and-uninstall DSGN-L). In any
 other folder the hook does nothing: installing walter-worker must not change how
 Claude Code works in a project the user never gave it.
@@ -18,9 +18,9 @@ handoff (coworker/handoff.py) and the choice of a feature for a new worktree
 read it.
 
 The user's settings can leave an edit alone (coworker/settings.py, read here
-without the package): hooks.feature_gate false in ~/.coworker/walter-worker.json
-or in a catalog project's own .coworker/walter-worker.json, a folder listed in
-hooks.feature_gate_skip, or COWORKER_FEATURE_GATE=off.
+without the package): hooks.feature_gate false in ~/.ww/walter-worker.json
+or in a catalog project's own .ww/walter-worker.json, a folder listed in
+hooks.feature_gate_skip, or WW_FEATURE_GATE=off.
 
 Only the standard library: until the old install is gone, a copy of it runs under
 whatever python3 is on the PATH. Any error lets the call through, because a broken script must not stop
@@ -34,12 +34,25 @@ import subprocess
 import sys
 import tempfile
 import time
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
+# Where our files are: the module beside this file, by its path, because the package that runs can be an older
+# build without it. The other hooks take it from here.
+_spec = spec_from_file_location("places", Path(__file__).resolve().parents[2] / "places.py")
+places = module_from_spec(_spec)
+_spec.loader.exec_module(places)
+
+
+def our_path(*parts):
+    """The path of something in our folder."""
+    return os.path.join(places.folder(), *parts)
+
 
 HOME = os.path.realpath(os.path.expanduser("~"))
-SETTINGS = os.environ.get("COWORKER_CONFIG") or os.path.join(HOME, ".coworker", "walter-worker.json")
+SETTINGS = places.env("WW_CONFIG") or our_path("walter-worker.json")
 OFF_WORDS = ("0", "false", "off", "no")
-SESSIONS = os.path.join(HOME, ".coworker", "analytics", "sessions")
-# The coworker the hook found (common.sh): ~/.coworker/bin/coworker, else the one on the PATH.
+# The coworker the hook found (common.sh), else the one on the PATH.
 COWORKER = os.environ.get("CW") or "ww"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
@@ -88,7 +101,7 @@ def repo_of(checkout):
 def registered(path):
     """The folder of a catalog project that holds `path` and is no git checkout, or ""."""
     try:
-        with open(os.path.join(HOME, ".coworker", "project.yaml"), encoding="utf-8") as f:
+        with open(our_path("project.yaml"), encoding="utf-8") as f:
             paths = re.findall(r"(?m)^\s*-?\s*local_path:\s*(.+?)\s*$", f.read())
     except OSError:
         return ""
@@ -108,12 +121,12 @@ def hooks_of(path):
 
 def everywhere():
     """Whether SDD steering is asked for in every git checkout: hooks.sdd_scope in walter-worker.json,
-    else `sdd_scope: all` in ~/.coworker/coworker.yaml."""
+    else `sdd_scope: all` in ~/.ww/coworker.yaml."""
     scope = hooks_of(SETTINGS).get("sdd_scope")
     if scope in ("all", "catalog"):
         return scope == "all"
     try:
-        with open(os.path.join(HOME, ".coworker", "coworker.yaml"), encoding="utf-8") as f:
+        with open(our_path("coworker.yaml"), encoding="utf-8") as f:
             return bool(re.search(r"(?m)^sdd_scope:\s*[\"']?all[\"']?\s*(?:#.*)?$", f.read()))
     except OSError:
         return False
@@ -134,11 +147,17 @@ def catalogued(path):
     return bool(checkout_of(os.path.realpath(path)) and everywhere()) or listed(path)
 
 
+def own_settings(root):
+    """The walter-worker.json of the catalog project at `root`, "" when there is none."""
+    top = os.path.dirname(os.path.realpath(root))
+    return str(next(places.project_files("walter-worker.json", root, stop=top), "")) if listed(root) else ""
+
+
 def left_alone(target, root):
     """Whether the user's settings say an edit of `target`, in the folder `root`, needs no feature."""
     ours = hooks_of(SETTINGS)
-    theirs = hooks_of(os.path.join(root, ".coworker", "walter-worker.json")) if listed(root) else {}
-    for said in (os.environ.get("COWORKER_FEATURE_GATE"), theirs.get("feature_gate"), ours.get("feature_gate")):
+    theirs = hooks_of(own_settings(root))
+    for said in (places.env("WW_FEATURE_GATE"), theirs.get("feature_gate"), ours.get("feature_gate")):
         if said not in (None, ""):  # the first place that says anything decides whether the gate is on
             if str(said).strip().lower() in OFF_WORDS:
                 return True
@@ -151,7 +170,7 @@ def left_alone(target, root):
 def exempt(path):
     if os.path.basename(path) == "CLAUDE.local.md":
         return True
-    if any(inside(path, os.path.join(HOME, d)) for d in (".claude", ".coworker")):
+    if any(inside(path, os.path.join(HOME, d)) for d in (".claude", *places.FOLDERS)):
         return True
     temps = {os.path.realpath(t) for t in ("/tmp", "/var/tmp", tempfile.gettempdir())}
     return not inside(path, HOME) and any(inside(path, t) for t in temps)
@@ -236,7 +255,7 @@ def main():
     if not root or not catalogued(target) or left_alone(target, root):
         return
     sid = payload.get("session_id") or ""
-    folder = os.path.join(SESSIONS, sid) if sid else ""
+    folder = our_path("analytics", "sessions", sid) if sid else ""
     log = os.path.join(folder, "edits.jsonl")
     rows = read_log(log) if folder else []
     repo = repo_of(root)
@@ -258,7 +277,7 @@ def main():
         row = {"ts": time.time(), "checkout": root, "repo": repo, "feature": feature,
                "branch": branch_of(root) if checkout_of(root) else "",
                "path": target, "transcript": payload.get("transcript_path") or ""}
-        os.makedirs(folder, exist_ok=True)
+        places.mkdir(Path(folder))
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 

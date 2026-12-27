@@ -17,16 +17,17 @@ RULES = "implement:\n  requires: [spec-write, spec-review]\ncommit: [code-review
 @pytest.fixture
 def box(tmp_path):
     home = tmp_path / "home"
-    (home / ".coworker/analytics/sessions/s1").mkdir(parents=True)
+    (home / ".ww/analytics/sessions/s1").mkdir(parents=True)
+    (home / ".ww/.walter-worker").touch()
     rules = home / "skill-rules.yaml"
     rules.write_text(RULES)
-    (home / ".coworker/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": "~/skill-rules.yaml"}}))
+    (home / ".ww/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": "~/skill-rules.yaml"}}))
 
     class Box:
         pass
 
     b = Box()
-    b.home, b.rules, b.session = home, rules, home / ".coworker/analytics/sessions/s1"
+    b.home, b.rules, b.session = home, rules, home / ".ww/analytics/sessions/s1"
 
     def call(skill, session="s1"):
         payload = {"tool_name": "Skill", "tool_input": {"skill": skill}, "session_id": session}
@@ -86,14 +87,14 @@ def test_a_skill_with_no_rule_runs(box):
 ])
 def test_the_rules_may_be_json_or_sit_under_rules(box, text, name):
     (box.home / name).write_text(text)
-    (box.home / ".coworker/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": f"~/{name}"}}))
+    (box.home / ".ww/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": f"~/{name}"}}))
     assert "needs code-review" in box.call("commit")
 
 
 @pytest.mark.parametrize("break_it", ["no setting", "no file", "not yaml"])
 def test_without_usable_rules_nothing_is_refused(box, break_it):
     if break_it == "no setting":
-        (box.home / ".coworker/walter-worker.json").unlink()
+        (box.home / ".ww/walter-worker.json").unlink()
     elif break_it == "no file":
         box.rules.unlink()
     else:

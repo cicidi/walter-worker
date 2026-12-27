@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+from importlib.util import module_from_spec, spec_from_file_location
 
 
 def number(value):
@@ -88,12 +89,21 @@ def text(path):
         return ""
 
 
+def places():
+    """coworker/places.py, by its path: the Python that runs this can have no package or an older one."""
+    here = os.path.dirname(os.path.realpath(__file__))
+    spec = spec_from_file_location("places", os.path.join(here, "..", "..", "places.py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def main():
     data = json.load(sys.stdin)
     sid = str(data.get("session_id") or "")
     if not re.fullmatch(r"[\w-]{1,100}", sid):
         return
-    base = os.path.expanduser("~/.coworker/analytics")
+    base = places().make_folder() / "analytics"
     folder = os.path.join(base, "status")
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, f"{sid}.json")

@@ -30,8 +30,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-TRACES_DIR = Path.home() / ".coworker" / "analytics" / "traces"
-
 # (pattern, weight). Higher weight = more likely a real correction.
 _PATTERNS: list[tuple[str, float]] = [
     (r"\byou should have\b", 1.0),
@@ -92,9 +90,12 @@ def main() -> None:
         sys.exit(0)
 
     # Write trace
-    TRACES_DIR.mkdir(parents=True, exist_ok=True)
+    from feature_gate import our_path, places  # beside this script
+
+    traces = Path(our_path("analytics", "traces"))
+    places.mkdir(traces)
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    trace = TRACES_DIR / f"correction-{ts}.md"
+    trace = traces / f"correction-{ts}.md"
     trace.write_text(
         f"---\n"
         f"status: draft\n"
@@ -116,7 +117,6 @@ def main() -> None:
 
 def _catalogued(path: str) -> bool:
     try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from feature_gate import catalogued
 
         return catalogued(path)

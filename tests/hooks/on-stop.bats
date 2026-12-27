@@ -5,7 +5,11 @@
 setup() {
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
-  SESS="$HOME/.coworker/analytics/sessions/sess1"
+  # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  ww_make_folder
+  WW="$ww_dir"
+  SESS="$WW/analytics/sessions/sess1"
   mkdir -p "$SESS"
   cat > "$SESS/session.yaml" <<'YAML'
 session_id: "sess1"
@@ -18,7 +22,7 @@ YAML
   mkdir -p "$TEST_TMP/bin"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$TEST_TMP/bin/coworker"
   chmod +x "$TEST_TMP/bin/coworker"
-  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
+  mkdir -p "$WW/bin" && ln -sf "$TEST_TMP/bin/coworker" "$WW/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
 
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-stop.sh"
@@ -94,7 +98,7 @@ SEDEOF
 # the session is already in index.jsonl (the dedupe exit below the import).
 @test "imports the session on every reply, with the hook payload on stdin" {
   printf '#!/usr/bin/env bash\necho "$* $(cat)" >> "%s/calls"\n' "$TEST_TMP" > "$TEST_TMP/bin/coworker"
-  echo '{"session_id":"sess1"}' > "$HOME/.coworker/analytics/index.jsonl"
+  echo '{"session_id":"sess1"}' > "$WW/analytics/index.jsonl"
 
   run bash -c "echo '{\"session_id\":\"sess1\",\"transcript_path\":\"/t.jsonl\"}' | bash '$HOOK'"
   [ "$status" -eq 0 ]

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from coworker import places
+
 HERE, THERE = "/home/u/project/app-worktrees/search", "/home/u/project/app-worktrees/app"
 LIVE = [
     {"id": "aaaaaaaa-1", "state": "working", "cwd": HERE, "name": "search-lead", "prompt": "Split the plan into tasks"},
@@ -68,8 +70,8 @@ def told(monkeypatch, tmp_path):
     from coworker import facts
     from coworker.dashboard import live as live_module
 
-    (tmp_path / ".coworker" / "analytics" / "sessions" / ME).mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
+    places.mkdir(places.folder() / "analytics" / "sessions" / ME)
 
     def at_message(live, root=HERE):
         monkeypatch.setattr(live_module, "live_sessions", lambda: {"now": 0, "sessions": live})
@@ -111,7 +113,7 @@ def test_a_lead_is_not_told_that_its_own_team_came_or_left(monkeypatch, tmp_path
     text = told([me, MATES[1]])
     assert "Left: search-lead (id aaaaaaaa)." in text
     # What was kept before this rule names teammates: one that ended since is no news either.
-    kept = tmp_path / ".coworker" / "analytics" / "sessions" / ME / "peers.json"
+    kept = tmp_path / ".ww" / "analytics" / "sessions" / ME / "peers.json"
     kept.write_text(json.dumps({"checkout": HERE, "peers": {MATES[0]["id"]: "impl-1"}}))
     assert told([me, {**MATES[0], "state": "ended"}]) == ""
 
@@ -163,26 +165,27 @@ def machine(tmp_path):
 
     source = Path(coworker.__file__).parent
     home, repo, path = tmp_path / "home", tmp_path / "app", tmp_path / "path"
-    for folder in (home / ".coworker" / "bin", repo, path):
+    for folder in (home / ".ww" / "bin", repo, path):
         folder.mkdir(parents=True)
+    (home / ".ww" / ".walter-worker").touch()
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / "CLAUDE.local.md").write_text("<!-- WW-FEATURE:search START -->\n<!-- WW-FEATURE:search END -->\n")
-    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    (home / ".ww" / "project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
 
     def program(file, text):
         file.write_text(f"#!/bin/sh\n{text}\n")
         file.chmod(0o755)
 
-    program(home / ".coworker" / "bin" / "coworker", "exit 0")
-    program(home / ".coworker" / "bin" / "python", f'exec "{sys.executable}" "$@"')
+    program(home / ".ww" / "bin" / "coworker", "exit 0")
+    program(home / ".ww" / "bin" / "python", f'exec "{sys.executable}" "$@"')
     program(path / "claude", f'cat "{tmp_path}/running.json"')
-    env = {k: v for k, v in os.environ.items() if k not in ("TMUX", "TMUX_PANE", "COWORKER_CONFIG")}
+    env = {k: v for k, v in os.environ.items() if k not in ("TMUX", "TMUX_PANE")} | places.both_names({"WW_CONFIG": ""})
     env.update(HOME=str(home), PATH=f"{path}:{env['PATH']}", PYTHONPATH=str(source.parent))
 
     class Machine:
-        sessions = home / ".coworker" / "analytics" / "sessions"
-        catalog = home / ".coworker" / "project.yaml"
-        python = home / ".coworker" / "bin" / "python"
+        sessions = home / ".ww" / "analytics" / "sessions"
+        catalog = home / ".ww" / "project.yaml"
+        python = home / ".ww" / "bin" / "python"
 
         def running(self, *names):
             (tmp_path / "running.json").write_text(json.dumps([
@@ -259,7 +262,7 @@ def test_a_check_that_is_stopped_is_made_again_at_the_next_message(machine, tmp_
 
 def test_a_set_that_cannot_be_written_whole_leaves_the_old_one(monkeypatch, tmp_path, told):
     _facts(monkeypatch, tmp_path, [LIVE[4]])
-    kept = tmp_path / ".coworker" / "analytics" / "sessions" / ME / "peers.json"
+    kept = tmp_path / ".ww" / "analytics" / "sessions" / ME / "peers.json"
     before = kept.read_text()
 
     def stopped(self, target):

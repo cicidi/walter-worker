@@ -4,8 +4,8 @@
 # sessions at once, and nothing said which one was waiting, so the title names
 # the session's folder.
 #
-# Off switches: hooks.notify false in ~/.coworker/walter-worker.json, set
-# COWORKER_NOTIFY=0, or (the older way) touch ~/.coworker/notify-off.
+# Off switches: hooks.notify false in ~/.ww/walter-worker.json, set
+# WW_NOTIFY=0, or (the older way) touch ~/.ww/notify-off.
 # Never fails and never prints: a hook must not get in the way. No display or
 # no notifier (SSH, headless, cron) means nothing happens.
 
@@ -41,16 +41,20 @@ if [[ "$sid" != unknown ]]; then
   record_state notify
 fi
 
-[[ "${COWORKER_NOTIFY:-1}" == "0" ]] && exit 0
+ww_env WW_NOTIFY
+# shellcheck disable=SC2154  # places.sh sets ww_value
+switch=$ww_value
+[[ "$switch" == "0" ]] && exit 0
 # The setting hooks.notify (coworker/settings.py), read without the package. A
 # variable that is set was asked first, above.
-settings="${COWORKER_CONFIG:-$HOME/.coworker/walter-worker.json}"
-if [[ -z "${COWORKER_NOTIFY:-}" && -f "$settings" ]]; then
+ww_env WW_CONFIG "$OURS/walter-worker.json"
+settings=$ww_value
+if [[ -z "$switch" && -f "$settings" ]]; then
   said=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1])).get("hooks", {}).get("notify"))' "$settings" 2>/dev/null)
   [[ "$said" == False ]] && exit 0
   [[ "$said" == True ]] && said_on=1
 fi
-[[ -z "${said_on:-}" && -e "$HOME/.coworker/notify-off" ]] && exit 0
+[[ -z "${said_on:-}" && -e "$OURS/notify-off" ]] && exit 0
 # These terminals raise their own alert for Claude Code; a second one is noise.
 case "${TERM_PROGRAM:-}" in ghostty|kitty|iTerm.app) exit 0 ;; esac
 if command -v notify-send >/dev/null 2>&1; then notifier=notify-send
@@ -60,7 +64,7 @@ fi
 
 # One alert per session per 30 s: a permission prompt followed by the idle
 # reminder, or a burst from one session, would otherwise stack up.
-stamp_dir="$HOME/.coworker/analytics/notify"
+stamp_dir="$BASE/notify"
 stamp="$stamp_dir/${sid//[^A-Za-z0-9_-]/_}"
 now=$(date +%s)
 if [[ -f "$stamp" ]] && (( now - $(cat "$stamp" 2>/dev/null || echo 0) < 30 )); then

@@ -36,7 +36,7 @@
 # With a feature, it gives the latest handoff and the command that writes one, and tells the user when
 # the tracker_repo option was refused (ww tracker resolve). In the background it
 # writes the handoffs of sessions that were killed before they could, and redoes
-# the model jobs waiting in ~/.coworker/llm-queue/ (ww llm-queue retry). It also
+# the model jobs waiting in ~/.ww/llm-queue/ (ww llm-queue retry). It also
 # has the model that finds notes by meaning downloaded when it is missing (ww memory fetch-model).
 #
 # It also reports the scheduled harness check (ww check, run from cron).
@@ -46,11 +46,11 @@
 # concerns this machine, not the project the session is in.
 #
 # First of all it copies the plugin options (tracker_repo, cloud_llm) into
-# ~/.coworker/coworker.yaml with ww options sync, which also gives the
+# ~/.ww/coworker.yaml with ww options sync, which also gives the
 # first-session message once per machine. Messages for the user go in
 # systemMessage, one per line; additionalContext goes to the model.
 #
-# At a fresh start it brings the two tmux files in ~/.coworker/tmux/ up to date, and
+# At a fresh start it brings the two tmux files in ~/.ww/tmux/ up to date, and
 # says once a day when tmux or ww setup is missing (DSGN-U).
 #
 # Everything for the model, and the tracker and handoff lookups, are only for
@@ -86,29 +86,37 @@ record_process() {
 [[ "$SESSION_ID" == "_unattributed" ]] || record_process
 
 if [[ -n "$CW" ]]; then
-  mkdir -p "$HOME/.coworker/logs"
-  nohup "$CW" handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+  mkdir -p "$OURS/logs"
+  nohup "$CW" handoff sweep </dev/null >> "$OURS/logs/handoff.log" 2>&1 &
   # Model jobs that wait because Haiku failed and cloud_llm is off (DSGN-D).
-  if ls "$HOME"/.coworker/llm-queue/*.json >/dev/null 2>&1; then
-    nohup "$CW" llm-queue retry </dev/null >> "$HOME/.coworker/logs/llm-queue.log" 2>&1 &
+  if ls "$OURS"/llm-queue/*.json >/dev/null 2>&1; then
+    nohup "$CW" llm-queue retry </dev/null >> "$OURS/logs/llm-queue.log" 2>&1 &
   fi
   # The model that finds notes by meaning, 66 MB, once (memory-platform DSGN-A). It has a session of its
   # own, so that closing this one does not break the download off.
-  "$HOME/.coworker/bin/python" -m coworker.detach -- sh -c '"$CW" memory fetch-model >> "$HOME/.coworker/logs/search-model.log" 2>&1' \
+  "$OURS/bin/python" -m coworker.detach -- sh -c '"$CW" memory fetch-model >> "$1/logs/search-model.log" 2>&1' sh "$OURS" \
     </dev/null >/dev/null 2>&1 &
 fi
 
+ww_env WW_CONFIG "$OURS/walter-worker.json"
+# shellcheck disable=SC2154  # places.sh sets ww_value
+settings=$ww_value
+ww_env WW_AWAKE
+awake=$ww_value
+ww_env WW_UPTIME_FILE /proc/uptime
+uptime=$ww_value
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
-RAW="$raw" SID="$SESSION_ID" HOOKS="${0%/*}" "$PY" -c '
+RAW="$raw" SID="$SESSION_ID" HOOKS="${0%/*}" OURS="$OURS" SETTINGS="$settings" AWAKE="$awake" UPTIME_FILE="$uptime" "$PY" -c '
 import glob, json, os, re, shutil, subprocess, sys, time
 cw = os.environ.get("CW") or "ww"
+ours = os.environ["OURS"]  # our folder, as common.sh found it
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 # systemMessage is shown to the user, not to the model; each message is one line of it.
 def tell_user(text):
     if text:
         out["systemMessage"] = out["systemMessage"] + "\n" + text if out.get("systemMessage") else text
-# Copy the plugin options into ~/.coworker/coworker.yaml, and on the first
+# Copy the plugin options into ~/.ww/coworker.yaml, and on the first
 # plugin session of this machine say what they are (DSGN-C).
 try:
     synced = subprocess.run([cw, "options", "sync"], capture_output=True, text=True, timeout=8)
@@ -129,7 +137,7 @@ def terminal():
             tmux_block.copy_shipped(home)
         except OSError:
             pass
-    told, today = home / ".coworker" / "status" / "setup-told", time.strftime("%Y-%m-%d")
+    told, today = Path(ours, "status", "setup-told"), time.strftime("%Y-%m-%d")
     if told.is_file() and told.read_text() == today:
         return
     wrong = "" if ran else "ww setup has not run on this machine"
@@ -234,13 +242,13 @@ if above:
             "Tell the user so in one line and name the file.").format(project, ", ".join(above))
 try:
     sys.path.insert(0, os.environ["HOOKS"])
-    from feature_gate import catalogued, listed
+    from feature_gate import catalogued, own_settings
     opted = catalogued(project) or any(catalogued(h) for h in held)
-    own_file = os.path.join(project, ".coworker", "walter-worker.json") if in_repo and listed(project) else ""
+    own_file = own_settings(project) if in_repo else ""
 except Exception:  # an error tells the model nothing, as outside the catalog
     opted, own_file = False, ""
 # One value of walter-worker.json (coworker/settings.py), None when it is not there.
-user_file = os.environ.get("COWORKER_CONFIG") or os.path.expanduser("~/.coworker/walter-worker.json")
+user_file = os.environ["SETTINGS"]
 def setting(path, section, key):
     try:
         with open(path, encoding="utf-8") as f:
@@ -306,7 +314,7 @@ for path in sorted(maps, key=os.path.getmtime, reverse=True)[:3]:
 
 # The local tracker folder of this feature (coworker/tracker.py): a ticket per
 # impl-plan task, and single tickets. _feature.md there is their parent, not work.
-issues = os.path.join(os.path.expanduser("~/.coworker/tracker"), name or "", "issues")
+issues = os.path.join(ours, "tracker", name or "", "issues")
 tickets = [t for kind in ("IMPL", "TICKET") for t in sorted(glob.glob(os.path.join(issues, kind + "-*.md")))] if name else []
 if tickets:
     still_open = []
@@ -352,15 +360,15 @@ if os.path.isabs(cw) and os.path.exists(built_ww):
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
 # machine was off or asleep: then cron gets as long awake to run it.
-status = os.path.expanduser("~/.coworker/status")
+status = os.path.join(ours, "status")
 # How long the machine has been awake since it started. This clock stands
 # still while the machine sleeps, on Linux and on macOS; the uptime below does not.
 try:
-    awake = float(os.environ["COWORKER_AWAKE"])
-except (KeyError, ValueError):
+    awake = float(os.environ["AWAKE"])
+except ValueError:
     awake = time.monotonic()
 try:
-    with open(os.environ.get("COWORKER_UPTIME_FILE", "/proc/uptime")) as f:
+    with open(os.environ["UPTIME_FILE"]) as f:
         uptime = float(f.read().split()[0])
 except (OSError, ValueError, IndexError):
     # macOS has no /proc: the boot time is "{ sec = 1765870000, usec = 0 } ..."
@@ -436,7 +444,7 @@ if always:
 # so nothing here writes CLAUDE.local.md. memory.feature_notes in walter-worker.json
 # turns them off or on; when it says nothing, an empty file named off turns them off.
 # They come last: a sentence added after them would read as part of the last note.
-notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
+notes_dir = os.path.join(ours, "memory", "feature-notes")
 notes_on = setting(own_file, "memory", "feature_notes") if own_file else None
 if notes_on is None:
     notes_on = setting(user_file, "memory", "feature_notes")

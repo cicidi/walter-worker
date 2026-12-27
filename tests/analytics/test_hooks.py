@@ -5,25 +5,31 @@ quoting mistake silently corrupts telemetry rather than failing loudly.
 """
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
 import yaml
+
+from coworker import places
 
 REPO = Path(__file__).resolve().parents[2]
 HOOKS = REPO / "src" / "coworker" / "analytics" / "hooks"
 
 
 def _home_env(home: Path) -> dict:
-    """The environment of a hook run in `home`, whose ~/.coworker/bin/coworker is this checkout's.
+    """The environment of a hook run in `home`, whose ~/.ww/bin/coworker is this checkout's.
 
     The hooks call only that coworker (install-and-uninstall DSGN-B, IMPL-K), never one on the PATH.
     """
-    link = home / ".coworker" / "bin" / "coworker"
+    link = home / ".ww" / "bin" / "coworker"
     if not link.exists():
         link.parent.mkdir(parents=True, exist_ok=True)
+        (home / ".ww" / ".walter-worker").touch()
         link.symlink_to(Path(sys.executable).with_name("coworker"))
     return {**os.environ, "HOME": str(home)}
 
@@ -37,7 +43,7 @@ def _run_hook(hook: str, payload: dict, home: Path, cwd: Path) -> Path:
         capture_output=True, timeout=60,
     )
     assert proc.returncode == 0, f"{hook} failed: {proc.stderr}"
-    return home / ".coworker" / "analytics" / "sessions"
+    return home / ".ww" / "analytics" / "sessions"
 
 
 def test_session_yaml_is_valid_when_cwd_contains_a_quote(tmp_path):
@@ -146,7 +152,7 @@ class TestPayloadShapeMatchesClaudeCode:
 
     The fixtures in this file were written from the same wrong belief as the
     code, so the suite stayed green while production recorded nothing: every
-    user prompt in ~/.coworker/analytics was the string "\\n", and 97% of the
+    user prompt in ~/.ww/analytics was the string "\\n", and 97% of the
     tool results Claude Code produced were empty. OpenCode's own plugin, which
     reads the fields correctly, had 100% of its results populated — the data
     was always there.
@@ -228,7 +234,7 @@ class TestPayloadFieldsAreEscaped:
             "on-stop.sh", {"session_id": 'ses"sion'}, home, cwd,
         )
 
-        index = home / ".coworker" / "analytics" / "index.jsonl"
+        index = home / ".ww" / "analytics" / "index.jsonl"
         assert index.exists()
         record = json.loads(index.read_text().splitlines()[0])
         assert record["session_id"] == 'ses"sion'
@@ -286,7 +292,7 @@ def test_parallel_tool_calls_get_valid_unique_seqs(tmp_path):
     for p in procs:
         assert p.wait(timeout=60) == 0
 
-    recs = _records(home / ".coworker/analytics/sessions/par/tools.jsonl")
+    recs = _records(home / ".ww/analytics/sessions/par/tools.jsonl")
     assert len(recs) == 24
     assert sorted(r["seq"] for r in recs) == list(range(1, 25))
 
@@ -310,7 +316,7 @@ def test_tool_id_with_newline_keeps_fields_in_place(tmp_path):
 
 
 def _live(home: Path, sid: str = "s1") -> dict:
-    text = (home / ".coworker" / "analytics" / "live" / sid).read_text(encoding="utf-8")
+    text = (home / ".ww" / "analytics" / "live" / sid).read_text(encoding="utf-8")
     return dict(line.split("=", 1) for line in text.splitlines())
 
 
@@ -344,12 +350,12 @@ def test_the_live_state_follows_the_events(tmp_path):
     assert (state["state"], state["prompts"], state["tools"]) == ("idle", "0", "0")
     assert _event("notify", tmp_path)["state"] == "idle"  # only a reminder at the prompt
     assert _event("end", tmp_path)["state"] == "ended"
-    assert not list((tmp_path / ".coworker" / "analytics" / "live").glob(".*")), "a half-written record was left"
+    assert not list((tmp_path / ".ww" / "analytics" / "live").glob(".*")), "a half-written record was left"
 
 
 def test_the_live_state_keeps_its_start_time_until_the_state_changes(tmp_path):
     _event("prompt", tmp_path)
-    record = tmp_path / ".coworker" / "analytics" / "live" / "s1"
+    record = tmp_path / ".ww" / "analytics" / "live" / "s1"
     record.write_text(record.read_text(encoding="utf-8").replace("since=", "since=100\nwas="), encoding="utf-8")
     assert _event("tool-start", tmp_path)["since"] == "100"
     assert _event("notify", tmp_path)["since"] != "100"
@@ -358,7 +364,7 @@ def test_the_live_state_keeps_its_start_time_until_the_state_changes(tmp_path):
 def test_the_live_state_keeps_the_tmux_name_when_the_window_is_closed(tmp_path):
     """SessionEnd runs after the pane has gone, so tmux can no longer say which session it was in."""
     _event("start", tmp_path)
-    record = tmp_path / ".coworker" / "analytics" / "live" / "s1"
+    record = tmp_path / ".ww" / "analytics" / "live" / "s1"
     record.write_text(record.read_text(encoding="utf-8").replace("tmux=", "tmux=main"), encoding="utf-8")
     gone = str(tmp_path / "no-such-socket") + ",1,0"
     assert _event("end", tmp_path, tmux=gone)["tmux"] == "main"
@@ -379,7 +385,7 @@ def test_the_hooks_record_the_live_state(tmp_path):
     # Alerts are switched off here; the state is recorded all the same.
     proc = subprocess.run(
         ["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
-        env={**_home_env(home), "COWORKER_NOTIFY": "0"}, cwd=str(tmp_path),
+        env={**_home_env(home), "WW_NOTIFY": "0"}, cwd=str(tmp_path),
         capture_output=True, timeout=60,
     )
     assert proc.returncode == 0 and proc.stdout == ""
@@ -431,10 +437,10 @@ def test_the_live_state_holds_no_text_of_a_command(tmp_path):
         payload = {"session_id": "s1", "prompt": "hi", "tool_name": tool, "tool_use_id": "t1", "tool_input": args,
                    "tool_response": {"stdout": "deploy: hunter2"}, "message": f"Claude needs your permission to use {tool}"}
         for hook in ("on-user-prompt.sh", "on-pre-tool.sh", "on-notification.sh", "on-post-tool.sh"):
-            env = {**_home_env(home), "COWORKER_NOTIFY": "0"}
+            env = {**_home_env(home), "WW_NOTIFY": "0"}
             subprocess.run(["bash", str(HOOKS / hook)], input=json.dumps(payload), text=True, env=env, cwd=str(tmp_path),
                            check=True, capture_output=True, timeout=60)
-            text = (home / ".coworker" / "analytics" / "live" / "s1").read_text(encoding="utf-8")
+            text = (home / ".ww" / "analytics" / "live" / "s1").read_text(encoding="utf-8")
             assert "deploy" not in text and "hunter2" not in text, (tool, hook)
             if hook == "on-notification.sh":
                 assert (_live(home)["state"], _live(home)["tool"], _live(home)["detail"]) == ("waiting", tool, detail)
@@ -584,7 +590,7 @@ def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_
     assert (state["state"], state["question"]) == ("idle", "Shall I restart the service = now?")
 
     # A reminder at the prompt leaves it; the answer removes it.
-    env = {**_home_env(home), "COWORKER_NOTIFY": "0"}
+    env = {**_home_env(home), "WW_NOTIFY": "0"}
     subprocess.run(["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
                    env=env, cwd=str(tmp_path), capture_output=True, timeout=60)
     assert _live(home)["question"] == "Shall I restart the service = now?"
@@ -674,3 +680,159 @@ def test_a_choice_dialog_records_its_question_and_answers(tmp_path):
 
     _run_hook("on-pre-tool.sh", {**payload, "tool_input": {"questions": "broken"}}, home, tmp_path)
     assert _live(home)["detail"] == ""
+
+
+# ── our folder under its new name, its old one, and both (walter-worker DSGN-L, TST-AB) ─────────────────────
+
+
+OLD, NEW = places.OLD_FOLDER, places.FOLDER
+
+
+def _layout(home: Path, kind: str) -> Path:
+    """The home folder of a machine with only the old folder, only the new one, or the new one and its link."""
+    folder = home / (OLD if kind == "old" else NEW)
+    folder.mkdir(parents=True)
+    if kind != "old":
+        (folder / places.MARKER).touch()
+    if kind == "link":
+        (home / OLD).symlink_to(NEW)
+    return folder
+
+
+def _hook(home: Path, hook: str, root: Path = HOOKS, args=(), env=None, **payload) -> str:
+    """What a hook prints, with a payload of session s1. It may say nothing on standard error."""
+    program = "bash" if hook.endswith(".sh") else sys.executable
+    done = subprocess.run([program, str(root / hook), *args], input=json.dumps({"session_id": "s1", **payload}), text=True,
+                          capture_output=True, timeout=60, cwd=home,
+                          env={"HOME": str(home), "PATH": f"{home}/path:/usr/bin:/bin", **(env or {})})
+    assert (done.returncode, done.stderr) == (0, ""), (hook, done)
+    return done.stdout
+
+
+def _a_session(home: Path, kind: str) -> tuple[dict, dict]:
+    """What every hook of one session prints, and the files it leaves in our folder: each a name and its text."""
+    own = _layout(home, kind)
+    repo = home / "project/app"
+    repo.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "CLAUDE.local.md").write_text("<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n")
+    for name, text in {
+        "project.yaml": f"projects:\n- name: app\n  local_path: {repo}\n",
+        "walter-worker.json": json.dumps({"skills": {"auto_apply": ["guardrail"], "rules_file": "~/order.json"}}),
+        "flags.json": '{"skill:switched-off": false}',
+        "status/harness-check.json": json.dumps({"ts": time.time(), "time": "today", "checks": [{"name": "hooks", "ok": False}]}),
+        "tracker/shop/issues/IMPL-A-pay.md": "# IMPL-A pay\nStatus: open\n",
+        "memory/feature-notes/shop.md": "- [lesson] a note of old\n",
+        "llm-queue/job.json": "{}",
+    }.items():
+        (own / name).parent.mkdir(parents=True, exist_ok=True)
+        (own / name).write_text(text)
+    (home / "order.json").write_text('{"implement": ["spec-write"]}')
+    (own / "bin").mkdir()
+    (own / "bin/python").write_text(f'#!/bin/sh\nPYTHONPATH="{REPO}/src" exec "{sys.executable}" "$@"\n')
+    # The mock says what it was asked; the last command of the session end tells that the work is over.
+    (own / "bin/ww").write_text(f'#!/bin/sh\n[ "$1" = memory ] || echo "ran $*"\n[ "$2" != auto ] || touch "{home}/over"\n')
+    (home / "path").mkdir()
+    (home / "path/notify-send").write_text(f'#!/bin/sh\necho "$*" >> "{home}/alerts"\n')
+    for program in (own / "bin/python", own / "bin/ww", home / "path/notify-send"):
+        program.chmod(0o755)
+
+    here = {"cwd": str(repo)}
+    call = {**here, "tool_use_id": "t1", "transcript_path": "/t.jsonl"}
+    said = {
+        "start": _hook(home, "on-session-start.sh", **here, source="resume"),
+        "prompt": _hook(home, "on-user-prompt.sh", **here, prompt="go on"),
+        "correction": _hook(home, "on-correction.py", **here, prompt="you should have asked, that is wrong"),
+        "edit": _hook(home, "on-pre-tool.sh", **call, tool_name="Edit", tool_input={"file_path": str(repo / "a.py")}),
+        "edited": _hook(home, "on-post-tool.sh", **call, tool_name="Edit", tool_input={}, tool_response="ok"),
+        "skill off": _hook(home, "on-pre-tool.sh", **call, tool_name="Skill", tool_input={"skill": "switched-off"}),
+        "skill order": _hook(home, "on-pre-tool.sh", **call, tool_name="Skill", tool_input={"skill": "implement"}),
+        "ask": _hook(home, "on-pre-tool.sh", **call, tool_name="Bash", tool_input={"command": "gh pr create"}),
+        "mode": _hook(home, "on-user-prompt.sh", **here, prompt="/pr-mode auto"),
+        "repo's mode": _hook(home, "on-user-prompt.sh", **here, prompt="/pr-mode ask --repo"),
+        "asks no more": _hook(home, "on-pre-tool.sh", **call, tool_name="Bash", tool_input={"command": "gh pr create"}),
+        "status line": _hook(home, "status_line.py", args=["cost=2.5"], model={"display_name": "Opus"}),
+        "alert": _hook(home, "on-notification.sh", **here, message="Claude waits"),
+        "stop": _hook(home, "on-stop.sh", **here, last_assistant_message="Done."),
+        "end": _hook(home, "on-session-end.sh", **here, reason="exit", env={"TMPDIR": str(home / "path")}),
+    }
+    for _ in range(100):
+        if (home / "over").exists() and not list((home / "path").glob("*session-end.*")) and (own / "logs/llm-queue.log").exists():
+            break
+        time.sleep(0.05)
+    said["alerts"] = (home / "alerts").read_text()
+    said = {k: v.replace(str(own), "OURS").replace(str(home), "HOME") for k, v in said.items()}
+    kept = {re.sub(r"correction-[\d-]+", "correction", str(p.relative_to(own))):
+            p.read_text(errors="replace").replace(str(own), "OURS").replace(str(home), "HOME")
+            for p in own.rglob("*") if p.is_file() and p.name != places.MARKER}
+    assert {p.name for p in home.iterdir() if p.name in places.FOLDERS} == ({OLD, NEW} if kind == "link" else {own.name})
+    return said, kept
+
+
+def test_every_hook_reads_and_writes_the_same_data_in_each_layout(tmp_path):
+    said, kept = _a_session(tmp_path / "old", "old")
+    told = json.loads(said["start"])
+    assert "Harness check today failed: hooks." in told["systemMessage"]
+    for text in ("ran feature facts shop", "guardrail. Load each one", "Next: IMPL-A pay", "a note of old"):
+        assert text in told["hookSpecificOutput"]["additionalContext"], text
+    assert "OURS/analytics/traces/correction-" in said["correction"]
+    assert "belongs to the feature shop" in said["edit"]
+    assert "switched off by the user" in said["skill off"] and "needs spec-write" in said["skill order"]
+    assert '"ask"' in said["ask"] and "PR mode: auto (session)" in said["mode"] and said["asks no more"] == ""
+    assert "Claude waits" in said["alerts"]
+    for name in ("session.yaml", "messages.jsonl", "tools.jsonl", "edits.jsonl", "pr-mode", "process"):
+        assert f"analytics/sessions/s1/{name}" in kept
+    for name in ("analytics/live/s1", "analytics/status/s1.json", "analytics/notify/s1", "analytics/index.jsonl", "pr-mode.json",
+                 "analytics/traces/correction.md", "logs/handoff.log", "logs/summaries.log", "logs/llm-queue.log"):
+        assert name in kept
+
+    for kind in ("new", "link"):
+        said_here, kept_here = _a_session(tmp_path / kind, kind)
+        cut = re.compile(r"correction-[\d-]+")
+        assert {k: cut.sub("", v) for k, v in said_here.items()} == {k: cut.sub("", v) for k, v in said.items()}
+        assert set(kept_here) == set(kept)
+
+
+def test_the_first_hook_on_a_new_machine_makes_the_folder_with_its_marker_and_link(tmp_path):
+    """The session start writes before a build exists; the other two run without one."""
+    for hook, payload in {"on-session-start.sh": {}, "on-correction.py": {"prompt": "you should have asked"}, "status_line.py": {}}.items():
+        home = tmp_path / hook
+        home.mkdir()
+        _hook(home, hook, **payload)
+        assert (home / NEW / places.MARKER).is_file() and os.readlink(home / OLD) == NEW, hook
+        assert (home / NEW / "analytics").is_dir()
+
+
+def test_a_hook_that_has_no_build_makes_nothing(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    for hook in ("on-user-prompt.sh", "on-pre-tool.sh", "on-post-tool.sh", "on-stop.sh", "on-notification.sh", "on-session-end.sh"):
+        assert _hook(home, hook, tool_name="Edit", prompt="hi") == ""
+    assert list(home.iterdir()) == []
+
+
+def test_a_folder_of_somebody_else_is_left_alone(tmp_path):
+    """A ~/.ww without the marker: the old name counts, and no hook speaks of it (`ww check` does)."""
+    (tmp_path / NEW).mkdir()
+    said = json.loads(_hook(tmp_path, "on-session-start.sh"))
+    assert NEW + " " not in json.dumps(said)
+    _hook(tmp_path, "status_line.py")
+    _hook(tmp_path, "on-correction.py", prompt="you should have asked")
+    assert list((tmp_path / NEW).iterdir()) == []
+    assert {p.name for p in (tmp_path / OLD / "analytics").iterdir()} >= {"sessions", "status", "traces"}
+
+
+@pytest.mark.parametrize("kind", ["old", "new", "link"])
+def test_with_the_old_install_only_its_own_copies_go_on(tmp_path, kind):
+    """They lie in our folder. After a move settings.json still calls them by the old name, which is a link then."""
+    own = _layout(tmp_path, kind)
+    (own / "old-install-present").touch()
+    (own / "bin").mkdir()
+    (own / "bin/ww").write_text("#!/bin/sh\n")
+    (own / "bin/ww").chmod(0o755)
+    _hook(tmp_path, "on-post-tool.sh")
+    assert not (own / "analytics").exists(), "the plugin's hook stops"
+    shutil.copytree(HOOKS, own / "analytics/hooks", ignore=shutil.ignore_patterns("__pycache__"))
+    for n, name in enumerate(p for p in places.FOLDERS if (tmp_path / p).exists()):
+        _hook(tmp_path, "on-post-tool.sh", root=tmp_path / name / "analytics/hooks", session_id=f"by-{n}")
+        assert (own / f"analytics/sessions/by-{n}/tools.jsonl").is_file(), name

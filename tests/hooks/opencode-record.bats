@@ -8,9 +8,16 @@ setup() {
   command -v bun >/dev/null || skip "bun is not installed"
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
-  mkdir -p "$HOME/.coworker/bin"
-  printf '#!/bin/sh\n' > "$HOME/.coworker/bin/coworker"
-  chmod +x "$HOME/.coworker/bin/coworker"
+  mkdir "$HOME"
+  # OpenCode's plugin calls our program by the old name of the folder, on every machine (walter-worker DSGN-L):
+  # here it is the link that a new machine has.
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  ww_make_folder
+  LINK="$_ww_old"
+  [ -L "$LINK" ]
+  mkdir -p "$LINK/bin"
+  printf '#!/bin/sh\n' > "$LINK/bin/coworker"
+  chmod +x "$LINK/bin/coworker"
   PLUGIN="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/.opencode/coworker-analytics/index.ts"
   cat > "$TEST_TMP/drive.ts" <<'DRIVE'
 // OpenCode passes Bun's shell; this one prints what it is asked to run.
@@ -34,9 +41,9 @@ teardown() {
 }
 
 @test "a session leaves no folder under analytics/sessions" {
-  [ ! -e "$HOME/.coworker/analytics" ]
+  [ ! -e "$LINK/analytics" ]
 }
 
 @test "a compaction still asks for the state file to be updated" {
-  [ "$(cat "$TEST_TMP/calls")" = "$HOME/.coworker/bin/coworker state-update" ]
+  [ "$(cat "$TEST_TMP/calls")" = "$LINK/bin/coworker state-update" ]
 }

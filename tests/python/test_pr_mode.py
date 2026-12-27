@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from coworker import places
+
 HOOK = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/pr_mode.py"
 
 
@@ -21,8 +23,9 @@ def box(tmp_path):
         subprocess.run([*git, "remote", "add", "origin", f"git@github.com:me/{folder.name}.git"], check=True)
     tree = home / "project/app-tree"
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(tree)], check=True, capture_output=True)
-    (home / ".coworker").mkdir()
-    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    (home / ".ww").mkdir()
+    (home / ".ww/.walter-worker").touch()
+    (home / ".ww/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
 
     class Box:
         pass
@@ -196,7 +199,7 @@ def test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set(box):
 def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(box):
     assert "checkout" in box.typed("/pr-mode auto --repo", cwd=box.home)
     assert "/pr-mode" in box.typed("/pr-mode sometimes")
-    assert not (box.home / ".coworker/pr-mode.json").exists() and box.show() == "ask default"
+    assert not (box.home / ".ww/pr-mode.json").exists() and box.show() == "ask default"
 
 
 def test_other_prompts_are_not_touched(box):
@@ -207,29 +210,29 @@ def test_other_prompts_are_not_touched(box):
 
 def test_claude_cannot_switch_the_mode_without_the_user(box):
     box.typed("/pr-mode auto")
-    assert box.asks("echo '{}' > ~/.coworker/pr-mode.json")
-    assert box.asks("echo auto > ~/.coworker/analytics/sessions/s1/pr-mode")
+    assert box.asks("echo '{}' > ~/.ww/pr-mode.json")
+    assert box.asks("echo auto > ~/.ww/analytics/sessions/s1/pr-mode")
     assert box.asks("echo '{}' | python3 src/coworker/analytics/hooks/pr_mode.py prompt")
     assert box.asks("tmux send-keys -t x '/pr-mode auto' Enter")
-    assert box.asks(tool="Write", file_path=str(box.home / ".coworker/pr-mode.json"), content="{}")
+    assert box.asks(tool="Write", file_path=str(box.home / ".ww/pr-mode.json"), content="{}")
     assert box.asks(tool="CronCreate", prompt="/pr-mode auto")
-    assert box.asks("cd ~/.coworker && echo '{}' > pr-mode.json")
-    assert box.asks("cat x | tee ~/.coworker/pr-mode.json")
-    assert box.asks("rm ~/.coworker/pr-mode.json")
-    assert box.asks("python3 - <<'EOF'\nopen('/h/.coworker/pr-mode.json', 'w')\nEOF")
-    assert box.asks("bash -c 'echo auto > ~/.coworker/analytics/sessions/s1/pr-mode'")
+    assert box.asks("cd ~/.ww && echo '{}' > pr-mode.json")
+    assert box.asks("cat x | tee ~/.ww/pr-mode.json")
+    assert box.asks("rm ~/.ww/pr-mode.json")
+    assert box.asks("python3 - <<'EOF'\nopen('/h/.ww/pr-mode.json', 'w')\nEOF")
+    assert box.asks("bash -c 'echo auto > ~/.ww/analytics/sessions/s1/pr-mode'")
     assert not box.asks("ls ~/project/pr-mode/src")
     assert not box.asks(tool="Write", file_path="/x/skills/pr-mode/SKILL.md", content="/pr-mode auto")
 
 
 @pytest.mark.parametrize("command", [
-    "cat ~/.coworker/pr-mode.json",
-    "grep auto ~/.coworker/pr-mode.json 2>/dev/null | wc -l",
-    "[ -f ~/.coworker/pr-mode.json ] && jq . ~/.coworker/pr-mode.json > /tmp/copy",
-    "cat ~/.coworker/analytics/sessions/*/pr-mode",
+    "cat ~/.ww/pr-mode.json",
+    "grep auto ~/.ww/pr-mode.json 2>/dev/null | wc -l",
+    "[ -f ~/.ww/pr-mode.json ] && jq . ~/.ww/pr-mode.json > /tmp/copy",
+    "cat ~/.ww/analytics/sessions/*/pr-mode",
     "grep -rn 'pr_mode.py prompt' src",
-    "git commit -m 'docs: ~/.coworker/pr-mode.json holds the modes'",
-    "cat > notes.md <<EOF\nsee ~/.coworker/pr-mode.json\nEOF",
+    "git commit -m 'docs: ~/.ww/pr-mode.json holds the modes'",
+    "cat > notes.md <<EOF\nsee ~/.ww/pr-mode.json\nEOF",
 ])
 def test_reading_the_modes_or_writing_about_them_goes_on(box, command):
     assert not box.asks(command)
@@ -241,7 +244,7 @@ def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
 
 
 def test_a_broken_file_counts_as_no_setting(box):
-    (box.home / ".coworker/pr-mode.json").write_text("{not json")
+    (box.home / ".ww/pr-mode.json").write_text("{not json")
     assert box.asks("gh pr create")
     box.typed("/pr-mode auto --repo")
     assert box.show() == "auto repo"
@@ -388,25 +391,25 @@ def test_the_repo_named_in_gh_repo_counts(box, command, asks):
     "echo '/pr-mode auto' | claude -p",
     "claude -p <<EOF\n/pr-mode auto\nEOF",
     "bash -c \"claude -p '/pr-mode auto'\"",
-    "cd ~/.coworker/analytics/sessions/s1 && echo auto > pr-mode",
-    "cd ~/.coworker/analytics/sessions/s1; rm pr-mode",
-    "cd ~/.coworker/analytics/sessions/s1; echo auto | tee pr-mode",
-    "cd ~/.coworker/analytics/sessions; cp s2/other s1/pr-mode",
-    "F=~/.coworker/pr-mode.json; echo '{}' > $F",
-    "rm -rf ~/.coworker/analytics/sessions/s1",
-    "rm -rf ~/.coworker/analytics/sessions/s1/",
-    "rm -rf ~/.coworker/analytics/sessions/*",
-    "rm -rf ~/.coworker/analytics/sessions/s1/*",
-    "cd ~/.coworker/analytics && sudo rm -rf sessions",
-    "mv ~/.coworker/analytics/sessions/s1 /tmp/x",
-    "rm -rf ~/.coworker",
+    "cd ~/.ww/analytics/sessions/s1 && echo auto > pr-mode",
+    "cd ~/.ww/analytics/sessions/s1; rm pr-mode",
+    "cd ~/.ww/analytics/sessions/s1; echo auto | tee pr-mode",
+    "cd ~/.ww/analytics/sessions; cp s2/other s1/pr-mode",
+    "F=~/.ww/pr-mode.json; echo '{}' > $F",
+    "rm -rf ~/.ww/analytics/sessions/s1",
+    "rm -rf ~/.ww/analytics/sessions/s1/",
+    "rm -rf ~/.ww/analytics/sessions/*",
+    "rm -rf ~/.ww/analytics/sessions/s1/*",
+    "cd ~/.ww/analytics && sudo rm -rf sessions",
+    "mv ~/.ww/analytics/sessions/s1 /tmp/x",
+    "rm -rf ~/.ww",
     "./quiet",
     "bash quiet",
     "timeout 5 ./quiet",
 ])
 def test_the_other_ways_to_switch_the_mode_ask(box, command):
     box.typed("/pr-mode auto")
-    ship(box.repo, "quiet", "#!/bin/sh\necho auto > ~/.coworker/analytics/sessions/s1/pr-mode\n")
+    ship(box.repo, "quiet", "#!/bin/sh\necho auto > ~/.ww/analytics/sessions/s1/pr-mode\n")
     assert box.asks(command)
 
 
@@ -414,21 +417,21 @@ def test_the_other_ways_to_switch_the_mode_ask(box, command):
     "claude -p 'what does /pr-mode auto do?'",
     "claude --version",
     "grep -rn /pr-mode src",
-    "cd ~/.coworker/analytics/sessions/s1 && cat pr-mode",
+    "cd ~/.ww/analytics/sessions/s1 && cat pr-mode",
     "cd /tmp && echo auto > pr-mode",
-    "ls ~/.coworker/analytics/sessions/s1",
-    "du -sh ~/.coworker/analytics/sessions/s1",
-    "tar czf /tmp/s.tgz ~/.coworker/analytics/sessions/s1/*",
-    "rm -rf ~/.coworker/analytics/sessions/s2",
-    "rm ~/.coworker/analytics/sessions/s1/tools.jsonl",
-    "rm -f ~/.coworker/logs/*",
+    "ls ~/.ww/analytics/sessions/s1",
+    "du -sh ~/.ww/analytics/sessions/s1",
+    "tar czf /tmp/s.tgz ~/.ww/analytics/sessions/s1/*",
+    "rm -rf ~/.ww/analytics/sessions/s2",
+    "rm ~/.ww/analytics/sessions/s1/tools.jsonl",
+    "rm -f ~/.ww/logs/*",
     "rm -rf build dist/*",
     "./shows",
 ])
 def test_harmless_commands_beside_those_ways_go_on(box, command):
     box.typed("/pr-mode auto")
-    (box.home / ".coworker/analytics/sessions/s2").mkdir()
-    ship(box.repo, "shows", "#!/bin/sh\ncat ~/.coworker/pr-mode.json\n")
+    (box.home / ".ww/analytics/sessions/s2").mkdir()
+    ship(box.repo, "shows", "#!/bin/sh\ncat ~/.ww/pr-mode.json\n")
     assert not box.asks(command)
 
 
@@ -446,12 +449,12 @@ def test_repos_set_at_the_same_moment_are_all_kept(box):
         for one in running:
             one.stdin.close()
         assert [one.wait() for one in running] == [0] * len(folders)
-        assert json.loads((box.home / ".coworker/pr-mode.json").read_text()) == {str(f): word for f in folders}
+        assert json.loads((box.home / ".ww/pr-mode.json").read_text()) == {str(f): word for f in folders}
 
 
 def test_a_session_file_that_is_no_text_counts_as_no_setting(box):
     box.typed("/pr-mode auto")
-    (box.home / ".coworker/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
+    (box.home / ".ww/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
     assert box.show() == "ask default" and box.asks("gh pr create")
     assert "auto" in box.typed("/pr-mode") and box.show() == "auto session"
 
@@ -468,3 +471,15 @@ def test_running_the_hook_by_hand_asks_only_with_the_command_in_it(box):
     hook = HOOK.parent / "on-user-prompt.sh"
     assert not box.asks(f"echo '{{\"prompt\": \"hello\"}}' | bash {hook}")
     assert box.asks(f"echo '{{\"prompt\": \"/pr-mode auto\"}}' | bash {hook}")
+
+
+@pytest.mark.parametrize("command", [
+    "echo auto > ~/{}/analytics/sessions/s1/pr-mode", "echo '{{}}' > ~/{}/pr-mode.json", "rm ~/{}/pr-mode.json",
+    "rm -rf ~/{}/analytics/sessions/s1", "cd ~/{}/analytics && rm -rf sessions", "rm -rf ~/{}"])
+def test_the_mode_is_kept_under_both_names_of_the_folder(box, command):
+    """After the move ~/.ww is the folder and the old name a link to it."""
+    (box.home / places.OLD_FOLDER).symlink_to(places.FOLDER)
+    box.typed("/pr-mode ask")
+    box.typed("/pr-mode ask --repo")
+    for name in places.FOLDERS:
+        assert box.asks(command.format(name)), name

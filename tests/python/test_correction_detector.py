@@ -26,7 +26,7 @@ def _call(prompt: str, tmp_path, cwd=None):
 
 def _run(prompt: str, tmp_path) -> str | None:
     _call(prompt, tmp_path)
-    td = tmp_path / "home" / ".coworker" / "analytics" / "traces"
+    td = tmp_path / "home" / ".ww" / "analytics" / "traces"
     traces = list(td.glob("correction-*.md")) if td.is_dir() else []
     return traces[0].read_text() if traces else None
 
@@ -55,8 +55,9 @@ def test_the_model_hears_of_the_trace_only_in_a_catalog_project(tmp_path):
     ours, theirs = home / "project" / "ours", home / "project" / "theirs"
     ours.mkdir(parents=True)
     theirs.mkdir(parents=True)
-    (home / ".coworker").mkdir()
-    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: ours\n  local_path: {ours}\n")
+    (home / ".ww").mkdir()
+    (home / ".ww" / ".walter-worker").touch()
+    (home / ".ww" / "project.yaml").write_text(f"projects:\n- name: ours\n  local_path: {ours}\n")
     assert _call("no, that's wrong", tmp_path, cwd=theirs).stdout == ""
     assert "correction trace written" in _call("you should have asked", tmp_path, cwd=ours).stdout
-    assert len(list((home / ".coworker" / "analytics" / "traces").glob("correction-*.md"))) >= 1
+    assert len(list((home / ".ww" / "analytics" / "traces").glob("correction-*.md"))) >= 1

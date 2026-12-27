@@ -11,11 +11,18 @@ setup() {
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
   export TMPDIR="$TEST_TMP/tmp"
-  mkdir -p "$HOME/.coworker/bin" "$TMPDIR" "$TEST_TMP/bin"
+  mkdir "$HOME"
+  # OpenCode's plugin calls our program by the old name of the folder, on every machine (walter-worker DSGN-L):
+  # here it is the link that a new machine has.
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  ww_make_folder
+  LINK="$_ww_old"
+  [ -L "$LINK" ]
+  mkdir -p "$LINK/bin" "$TMPDIR" "$TEST_TMP/bin"
   # opencode export prints the session; coworker records each call, and for
   # capture also what the transcript named in its payload held. The coworker is
-  # the built one in ~/.coworker/bin, the only one the plugin calls.
-  CW="$HOME/.coworker/bin/coworker"
+  # the built one in ~/.ww/bin, the only one the plugin calls.
+  CW="$LINK/bin/coworker"
   cat > "$TEST_TMP/bin/opencode" <<MOCK
 #!/usr/bin/env bash
 echo "opencode \$*" >> "$TEST_TMP/calls"

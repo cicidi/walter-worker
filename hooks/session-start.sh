@@ -2,7 +2,7 @@
 # SessionStart hook of the walter-worker plugin (install-and-uninstall DSGN-B, DSGN-C, DSGN-H).
 #
 # 1. The installer (setup/coworker-installer.sh) runs first. On a fresh session
-#    (source startup) it builds or rebuilds ~/.coworker/bin/coworker, so nothing
+#    (source startup) it builds or rebuilds ~/.ww/bin/ww, so nothing
 #    below, and no other hook, runs against a half-built tool. Its output is empty
 #    or one JSON line whose "message" is for the user.
 # 2. With no coworker at all (no uv, or the first build failed), the hook shows that
@@ -14,15 +14,20 @@
 #
 # Claude Code reads one JSON object from stdout, so the installer's message is put in
 # front of the systemMessage of on-session-start.sh's reply and one object is printed.
+# shellcheck disable=SC2154  # in the whole file: places.sh sets ww_dir and _ww_old
 root=$(cd "${0%/*}/.." && pwd -P)
 raw=$(cat)
 
 installed=$(printf '%s' "$raw" | sh "$root/setup/coworker-installer.sh" plugin 2>/dev/null)
 
+# After the installer, which makes the folder on a new machine.
+source "$root/src/coworker/analytics/hooks/places.sh"
+ww_folder
+
 # Only the program the plugin built is called, never one on the PATH (as common.sh).
 CW=
 for name in ww coworker; do
-  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }
+  [[ -x "$ww_dir/bin/$name" ]] && { CW="$ww_dir/bin/$name"; break; }
 done
 if [[ -z "$CW" ]]; then
   # The message is copied as it stands, still a JSON string, so no Python is needed.
@@ -37,7 +42,7 @@ if [[ -z "$CW" ]]; then
   exit 0
 fi
 
-PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
+PY="$ww_dir/bin/python"; [[ -x "$PY" ]] || PY=python3
 
 # The old-install check (DSGN-H; IMPL-G of cicidi/agent-job-tracker#62). While the old
 # install is on this machine its hooks in settings.json keep running, so the plugin's
@@ -45,17 +50,17 @@ PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
 # one only shows the moving message, at each fresh session, with a failed build's
 # message in front. A build too old to know `migrate check` gives no answer; the
 # manifest or an old hook path in settings.json then counts as the old install.
-flag="$HOME/.coworker/old-install-present"
+flag="$ww_dir/old-install-present"
 finding=$("$CW" migrate check --plugin-root "$root" 2>/dev/null)
 if [[ "$finding" != *'"old": '* ]]; then
   finding=
   settings="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
-  [[ -f "$HOME/.coworker/install-manifest.json" ]] || grep -qF '/.coworker/analytics/hooks/' "$settings" 2>/dev/null || finding='{"old": false}'
+  [[ -f "$ww_dir/install-manifest.json" ]] || grep -qF "/${_ww_old##*/}/analytics/hooks/" "$settings" 2>/dev/null || finding='{"old": false}'
 fi
 if [[ "$finding" == *'"old": false'* ]]; then
   rm -f "$flag"
 else
-  mkdir -p "${flag%/*}" && : > "$flag"
+  : > "$flag"
   source=$(printf '%s' "$raw" | tr -d '\n' | sed -n 's/.*"source"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p')
   [[ "$source" == startup ]] || exit 0
   INSTALLED="$installed" FINDING="$finding" ROOT="$root" "$PY" -c '

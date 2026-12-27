@@ -3,11 +3,11 @@
 Reads a PreToolUse payload on stdin. Prints nothing when the call may go on, or
 the JSON that refuses it. on-pre-tool.sh calls it for the Skill tool.
 
-The flag of a skill is `skill:<name>` in ~/.coworker/flags.json (coworker/flags.py);
+The flag of a skill is `skill:<name>` in ~/.ww/flags.json (coworker/flags.py);
 a plugin skill `plugin:name` is also matched by its bare name.
 
 The order of skills comes from the file that skills.rules_file names in
-~/.coworker/walter-worker.json (coworker/settings.py). It says, for a skill, which
+~/.ww/walter-worker.json (coworker/settings.py). It says, for a skill, which
 skills must have run earlier in the same session:
 
     implement:
@@ -26,8 +26,7 @@ import os
 import re
 import sys
 
-HOME = os.path.expanduser("~")
-SETTINGS = os.environ.get("COWORKER_CONFIG") or os.path.join(HOME, ".coworker", "walter-worker.json")
+from feature_gate import SETTINGS, our_path, places  # beside this script
 
 
 def bare(name):
@@ -45,8 +44,7 @@ def skills_setting(name):
 
 def switched_off(skill):
     """Why the skill is refused by its flag, or ""."""
-    path = (os.environ.get("COWORKER_FLAGS_FILE") or skills_setting("flags_file")
-            or os.path.join(HOME, ".coworker", "flags.json"))
+    path = (places.env("WW_FLAGS_FILE") or skills_setting("flags_file") or our_path("flags.json"))
     try:
         with open(os.path.expanduser(path), encoding="utf-8") as f:
             flags = json.load(f)
@@ -92,7 +90,7 @@ def lines(path):
 
 def ran(session):
     """The skills that ran in the session: called and not refused, or typed by the user as /name."""
-    folder = os.path.join(HOME, ".coworker", "analytics", "sessions", session)
+    folder = our_path("analytics", "sessions", session)
     called, finished, found = {}, set(), set()
     for row in lines(os.path.join(folder, "tools.jsonl")):
         if row.get("tool") != "Skill":

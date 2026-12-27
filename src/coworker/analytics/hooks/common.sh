@@ -1,24 +1,34 @@
 #!/usr/bin/env bash
 # While the old install is on this machine (install-and-uninstall DSGN-H), its hooks in
 # settings.json do this work, so the plugin's hooks stop here. The plugin's session
-# start sets and clears the flag. The old install's own copies, under ~/.coworker/,
-# always go on.
-case "${BASH_SOURCE[0]}" in
-  "$HOME"/.coworker/*) ;;
-  *) [[ -f "$HOME/.coworker/old-install-present" ]] && exit 0 ;;
-esac
-BASE="$HOME/.coworker/analytics"
+# start sets and clears the flag. The old install's own copies, in our folder,
+# always go on, by whichever of the folder's names they were called.
+source "${BASH_SOURCE[0]%/*}/places.sh"
+ww_folder
+# shellcheck disable=SC2154  # places.sh sets ww_dir
+OURS="$ww_dir"
+if [[ -f "$OURS/old-install-present" && ! "${BASH_SOURCE[0]%/*}" -ef "$OURS/analytics/hooks" ]]; then exit 0; fi
+BASE="$OURS/analytics"
 SESSIONS="$BASE/sessions"
 
+# Before a write: the folder is made when it is missing (DSGN-L of walter-worker), and it can then be another
+# one than was found above, when a session beside this one made it.
+make_ours() {
+  ww_make_folder
+  OURS="$ww_dir"
+  BASE="$OURS/analytics"
+  SESSIONS="$BASE/sessions"
+}
+
 # The program and the Python every hook uses (install-and-uninstall DSGN-B): the
-# ones the plugin's session start builds in ~/.coworker/bin. A program of the
+# ones the plugin's session start builds in ~/.ww/bin. A program of the
 # same name on the PATH is never called. A build from before the name ww has only the old one. CW is empty until the build exists; the
 # hooks then do nothing. The system python3 stands in for Python only.
 CW=
 for name in ww coworker; do
-  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }
+  [[ -x "$OURS/bin/$name" ]] && { CW="$OURS/bin/$name"; break; }
 done
-PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
+PY="$OURS/bin/python"; [[ -x "$PY" ]] || PY=python3
 export CW
 
 generate_session_id() {
@@ -35,6 +45,7 @@ ensure_session() {
   local input="$1"
   local sid
   sid=$(_parse_session_id "$input")
+  make_ours
 
   if [[ -n "$sid" ]]; then
     SESSION_ID="$sid"
@@ -91,6 +102,7 @@ escape_yaml() {
 # Like every hook it never fails and never prints.
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
+  make_ours
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec=""
   local file="$dir/$SESSION_ID"

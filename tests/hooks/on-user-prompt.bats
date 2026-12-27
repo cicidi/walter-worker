@@ -5,9 +5,13 @@
 setup() {
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
-  mkdir -p "$HOME/.coworker/bin"
-  printf '#!/bin/sh\nexit 0\n' > "$HOME/.coworker/bin/coworker"
-  chmod +x "$HOME/.coworker/bin/coworker"
+  # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  ww_make_folder
+  WW="$ww_dir"
+  mkdir "$WW/bin"
+  printf '#!/bin/sh\nexit 0\n' > "$WW/bin/coworker"
+  chmod +x "$WW/bin/coworker"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-user-prompt.sh"
 }
 
@@ -21,12 +25,12 @@ _type() {
   _type "/pr-mode auto"
   [ "$status" -eq 0 ]
   [[ "$output" == *'"block"'* && "$output" == *'PR mode: auto (session)'* ]]
-  [ "$(cat "$HOME/.coworker/analytics/sessions/s1/pr-mode")" = auto ]
-  [ ! -e "$HOME/.coworker/analytics/live/s1" ]
+  [ "$(cat "$WW/analytics/sessions/s1/pr-mode")" = auto ]
+  [ ! -e "$WW/analytics/live/s1" ]
 }
 
 @test "a prompt that only mentions it is recorded as any other" {
   _type "what does /pr-mode do"
   [ "$status" -eq 0 ] && [ -z "$output" ]
-  grep -q '^state=working' "$HOME/.coworker/analytics/live/s1"
+  grep -q '^state=working' "$WW/analytics/live/s1"
 }

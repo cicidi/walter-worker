@@ -128,13 +128,13 @@ def test_hook_scripts_call_no_bare_coworker_or_python3(script):
 def test_the_fallback_is_set_once_in_common_sh():
     """Only the coworker the plugin built is called, never another one on the PATH (IMPL-K)."""
     text = (HOOKS_DIR / "common.sh").read_text()
-    assert 'CW=\nfor name in ww coworker; do\n  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }\ndone\n' in text
+    assert 'CW=\nfor name in ww coworker; do\n  [[ -x "$OURS/bin/$name" ]] && { CW="$OURS/bin/$name"; break; }\ndone\n' in text
     assert "command -v coworker" not in text
     assert "command -v coworker" not in (REPO / "hooks" / "hooks.json").read_text()
     start = (REPO / "hooks" / "session-start.sh").read_text()
-    assert 'CW=\nfor name in ww coworker; do\n  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }\ndone\n' in start
+    assert 'CW=\nfor name in ww coworker; do\n  [[ -x "$ww_dir/bin/$name" ]] && { CW="$ww_dir/bin/$name"; break; }\ndone\n' in start
     assert "command -v coworker" not in start
-    assert 'PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3' in text
+    assert 'PY="$OURS/bin/python"; [[ -x "$PY" ]] || PY=python3' in text
 
 
 @pytest.mark.parametrize("name", ["on-user-prompt.sh", "on-pre-tool.sh", "on-post-tool.sh",
@@ -231,6 +231,7 @@ def _plugin_copy(tmp_path: Path, installer_output: str) -> Path:
     (root / "hooks").mkdir(parents=True)
     shutil.copy(REPO / "hooks" / "session-start.sh", root / "hooks")
     shutil.copytree(HOOKS_DIR, root / "src" / "coworker" / "analytics" / "hooks")
+    shutil.copy(REPO / "src" / "coworker" / "places.py", root / "src" / "coworker")
     (root / "setup").mkdir()
     (root / "setup" / "coworker-installer.sh").write_text(
         f'cat > "{tmp_path}/installer-stdin"\n'
@@ -244,8 +245,9 @@ def _home(tmp_path: Path, with_coworker: bool) -> Path:
     home = tmp_path / "home"
     (home / "project" / "demo").mkdir(parents=True)
     if with_coworker:
-        bin_dir = home / ".coworker" / "bin"
+        bin_dir = home / ".ww" / "bin"
         bin_dir.mkdir(parents=True)
+        (home / ".ww" / ".walter-worker").touch()
         # The real coworker of this checkout stands in for the built one.
         os.symlink(Path(sys.executable).parent / "coworker", bin_dir / "coworker")
         os.symlink(sys.executable, bin_dir / "python")
@@ -266,7 +268,7 @@ def test_session_start_prints_one_json_with_the_installer_and_option_messages(tm
     root = _plugin_copy(tmp_path, '{"status": "built", "message": "coworker was built."}')
     home = _home(tmp_path, with_coworker=True)
     # A catalog project, so the model is told things too (DSGN-L).
-    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {home / 'project' / 'demo'}\n")
+    (home / ".ww" / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {home / 'project' / 'demo'}\n")
     env = {"CLAUDE_PLUGIN_OPTION_TRACKER_REPO": "me/tracker", "CLAUDE_PLUGIN_OPTION_CLOUD_LLM": "off"}
     r = _session_start(root, home, env)
     assert r.returncode == 0, r.stderr
@@ -279,7 +281,7 @@ def test_session_start_prints_one_json_with_the_installer_and_option_messages(tm
     # The installer got the payload, and the options reached coworker.yaml.
     assert '"source": "startup"' in (tmp_path / "installer-stdin").read_text()
     assert (tmp_path / "installer-args").read_text().strip() == "plugin"
-    assert "me/tracker" in (home / ".coworker" / "coworker.yaml").read_text()
+    assert "me/tracker" in (home / ".ww" / "coworker.yaml").read_text()
 
     # The second session: no installer output and no first-session message.
     (root / "setup" / "coworker-installer.sh").write_text("cat >/dev/null\n")
@@ -288,7 +290,7 @@ def test_session_start_prints_one_json_with_the_installer_and_option_messages(tm
     assert "Session s1" in again["hookSpecificOutput"]["additionalContext"]
 
     # Outside the catalog the model is told nothing (DSGN-L).
-    (home / ".coworker" / "project.yaml").unlink()
+    (home / ".ww" / "project.yaml").unlink()
     assert "additionalContext" not in json.loads(_session_start(root, home, env).stdout)["hookSpecificOutput"]
 
 
@@ -299,13 +301,58 @@ def test_session_start_without_coworker_shows_only_the_installer_message(tmp_pat
     r = _session_start(root, home)
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout) == {"systemMessage": json.loads('"' + message + '"')}
-    assert not (home / ".coworker" / "analytics").exists()  # nothing else ran
+    assert not (home / ".ww" / "analytics").exists()  # nothing else ran
 
 
 def test_session_start_without_coworker_or_message_prints_nothing(tmp_path):
     root = _plugin_copy(tmp_path, "")
     r = _session_start(root, _home(tmp_path, with_coworker=False))
     assert r.returncode == 0 and r.stdout == ""
+
+
+@pytest.fixture(params=["old", "new", "link"])
+def machine(request, tmp_path):
+    """A home folder with a build in the old folder only, in the new one only, or in the new one with its link."""
+    home = tmp_path / "home"
+    own = home / (".coworker" if request.param == "old" else ".ww")
+    (own / "bin").mkdir(parents=True)
+    if request.param != "old":
+        (own / ".walter-worker").touch()
+    if request.param == "link":
+        (home / ".coworker").symlink_to(".ww")
+    (own / "bin" / "ww").write_text("#!/bin/sh\n")  # a build too old to know `migrate check`
+    (own / "bin" / "ww").chmod(0o755)
+    return home, own
+
+
+def test_session_start_finds_the_old_install_in_each_layout(tmp_path, machine):
+    home, own = machine
+    root, flag = _plugin_copy(tmp_path, ""), own / "old-install-present"
+    (own / "install-manifest.json").write_text("{}")
+    assert "the old install" in json.loads(_session_start(root, home).stdout)["systemMessage"] and flag.is_file()
+    (own / "install-manifest.json").unlink()
+    r = _session_start(root, home)
+    assert (r.stderr, flag.exists()) == ("", False) and (own / "analytics/sessions/s1").is_dir()
+    # The old install wrote its hooks into settings.json under the old name, and they keep it after a move.
+    (home / ".claude").mkdir()
+    (home / ".claude/settings.json").write_text(json.dumps({"hooks": OLD_INSTALL_HOOKS[0][1]}))
+    assert "the old install" in json.loads(_session_start(root, home).stdout)["systemMessage"] and flag.is_file()
+
+
+@pytest.mark.parametrize("machine", ["old", "link"], indirect=True)
+def test_the_inline_step_of_hooks_json_works_by_the_link(machine):
+    home, own = machine
+    [command] = [hook["command"] for _, _, hook in _commands() if "on-correction.py" in hook["command"]]
+
+    def run():
+        return subprocess.run(["sh", "-c", command], input='{"prompt": "you should have asked"}', capture_output=True, text=True,
+                              env={"HOME": str(home), "PATH": "/usr/bin:/bin", "CLAUDE_PLUGIN_ROOT": str(REPO)})
+
+    (own / "old-install-present").touch()
+    assert run().returncode == 0 and not (own / "analytics").exists()
+    (own / "old-install-present").unlink()
+    r = run()
+    assert (r.returncode, r.stderr) == (0, "") and list((own / "analytics/traces").iterdir())
 
 
 def test_the_dashboard_starts_in_an_install_without_the_memory_extra():

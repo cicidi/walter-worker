@@ -9,6 +9,7 @@ import pytest
 from click.testing import CliRunner
 
 from coworker import facts as f
+from coworker import places
 from coworker.cli import main
 from coworker.memory.capture import resolve_project
 from coworker.models import FeatureConfig, FeatureProjectRef, ProjectCatalog, ProjectEntry
@@ -204,8 +205,9 @@ def started(tmp_path):
     for repo in (box / "app", box / "pay", home / "project" / "other-worktrees" / "other"):
         repo.mkdir(parents=True)
         git(repo, "init", "-q")
-    own = home / ".coworker"
+    own = home / ".ww"
     (own / "bin").mkdir(parents=True)
+    (own / ".walter-worker").touch()
     # `other` is told things because the entry `all` holds it, and is no project with a folder of checkouts.
     (own / "project.yaml").write_text(
         f"projects:\n- name: the-app\n  local_path: {box}/app\n- name: all\n  local_path: {home}/project\n")
@@ -222,7 +224,7 @@ esac
     def start(folder):
         # Without a build the hook takes the `ww` on the PATH: the developer's own must not answer.
         path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not (Path(p) / "ww").exists())
-        env = {k: v for k, v in os.environ.items() if k != "COWORKER_CONFIG"} | {"HOME": str(home), "PATH": path}
+        env = {**os.environ, **places.both_names({"WW_CONFIG": ""}), "HOME": str(home), "PATH": path}
         done = subprocess.run(["bash", str(HOOK)], input=json.dumps({"session_id": "s1", "cwd": str(folder), "source": "startup"}),
                               capture_output=True, text=True, env=env, cwd=folder)
         assert done.returncode == 0, done.stderr
