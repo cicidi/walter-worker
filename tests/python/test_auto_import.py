@@ -862,6 +862,78 @@ def test_import_opencode_skips_unchanged_and_reimports_updated(monkeypatch, tmp_
     assert conn.execute("SELECT COUNT(*) FROM tool_calls").fetchone()[0] == 2  # no duplicates
 
 
+def _oc_three(tmp_path, monkeypatch, *second):
+    """Three OpenCode sessions a, b and c with a prompt and an answer; b's answer holds `second` too."""
+    from coworker.analytics import auto_import as ai_mod
+    text = json.dumps({"type": "text", "text": "hello"})
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_db(
+        tmp_path / "opencode.db",
+        [(s, None, "/w/repo", None, 0, 0, 0, 0, 0, 0, 1700000000000, 1700000060000, s) for s in "abc"],
+        [(s + r[0], s, 1700000000000 + n, json.dumps({"role": r})) for s in "abc" for n, r in enumerate(("user", "assistant"))],
+        [(s + m + "p", s + m, s, 1700000000000, text) for s in "abc" for m in "ua"]
+        + [(f"x{n}", "ba", "b", 1700000000005, data) for n, data in enumerate(second)]))
+    return ai_mod
+
+
+@pytest.mark.parametrize("damaged, calls", [
+    ('{"type": "tool", "callID": "c", "tool": "bash", "state": {"status": "completed", "input": {}, "output": "cut \\ud83d"}}', 1),
+    ('{"type": "tool", "callID": "c", "tool": "bash", "state": {"status": "completed", "input": "ls"}}', 1),
+    ('{"type": "tool", "callID": "c", "tool": "bash", "state": "pending"}', 1),
+    ('{"type": "tool", "callID": "c", "tool": "read", "state": {"input": {"filePath": ["a"]}}}', 1),
+    ('{"type": "tool", "ca', 0)])
+def test_a_damaged_entry_of_opencode_keeps_no_session_out(monkeypatch, tmp_path, damaged, calls):
+    ai_mod = _oc_three(tmp_path, monkeypatch, damaged)
+    conn = _fresh_conn()
+    assert ai_mod.import_opencode(conn) == 3
+    assert [tuple(r) for r in conn.execute("SELECT session_id, COUNT(*) FROM messages GROUP BY 1")] == [("a", 2), ("b", 2), ("c", 2)]
+    assert conn.execute("SELECT COUNT(*) FROM tool_calls").fetchone()[0] == calls
+
+
+def test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again(monkeypatch, tmp_path, capsys):
+    ai_mod = _oc_three(tmp_path, monkeypatch)
+    conn = _fresh_conn()
+    stats = ai_mod._write_stats
+
+    def fails_for_b(conn, sid, *args, **kwargs):
+        if sid == "b":
+            raise ValueError("no such thing")
+        stats(conn, sid, *args, **kwargs)
+    monkeypatch.setattr(ai_mod, "_write_stats", fails_for_b)
+    assert ai_mod.import_opencode(conn, verbose=True) == 2
+    assert "fail b: no such thing" in capsys.readouterr().out
+    assert [r[0] for r in conn.execute("SELECT id FROM sessions ORDER BY id")] == ["a", "c"]
+    monkeypatch.setattr(ai_mod, "_write_stats", stats)
+    assert ai_mod.import_opencode(conn) == 1
+
+
+def test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay(monkeypatch, tmp_path):
+    from coworker.analytics import auto_import as ai_mod
+    db = _oc_fixture(tmp_path)
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", db)
+    conn = _fresh_conn()
+    ai_mod.import_opencode(conn)
+    oc = sqlite3.connect(db)  # OpenCode deletes what /undo took back when the next prompt comes
+    oc.executescript("DELETE FROM message WHERE id = 'msg_a'; DELETE FROM part WHERE message_id = 'msg_a';"
+                     "UPDATE session SET time_updated = 1700000999000 WHERE id = 'ses_root';")
+    oc.close()
+    assert ai_mod.import_opencode(conn) == 1
+    assert [r[0] for r in conn.execute("SELECT content FROM messages")] == ["hi"]
+    assert [r[0] for r in conn.execute("SELECT call_id FROM tool_calls")] == ["c2"]
+    assert [r[0] for r in conn.execute("SELECT call_id FROM file_ops")] == []
+    assert [r[0] for r in conn.execute("SELECT reply_id FROM replies")] == ["msg_a"]
+
+
+def test_the_sources_are_looked_for_where_the_programs_keep_them(tmp_path):
+    """CLAUDE_CONFIG_DIR moves the transcripts, XDG_DATA_HOME the database of OpenCode."""
+    import subprocess
+    import sys
+    env = {**os.environ, "HOME": str(tmp_path), "CLAUDE_CONFIG_DIR": "/cfg", "XDG_DATA_HOME": "/data",
+           "PYTHONPATH": os.pathsep.join(sys.path)}
+    out = subprocess.run([sys.executable, "-c", "from coworker.analytics import auto_import as a; print(a.CLAUDE_PROJECTS, a.OPCODE_DB)"],
+                         env=env, capture_output=True, text=True, check=True).stdout
+    assert out.split() == ["/cfg/projects", "/data/opencode/opencode.db"]
+
+
 def test_import_opencode_db_error(monkeypatch, tmp_path):
     from coworker.analytics import auto_import as ai_mod
     bad = tmp_path / "opencode_corrupt.db"

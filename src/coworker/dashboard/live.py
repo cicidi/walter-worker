@@ -42,6 +42,7 @@ from ..analytics import roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
 from ..lead import CONTAINER, led_project
+from ..migrate import claude_dir
 from . import answers, queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
@@ -154,7 +155,7 @@ def _member(sid: str) -> tuple[str, str, float] | None:
     """The team a session was begun in, its name there and when, from its transcript. None when it names none."""
     if sid in _begun:
         return _begun[sid]
-    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
     if not path:
         return None
     count = 0
@@ -331,7 +332,7 @@ def _context(sid: str) -> dict | None:
     compaction the new size is not known until the next reply, so only the
     size before it is given.
     """
-    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
     try:
         size = path.stat().st_size if path else 0
         if not size:

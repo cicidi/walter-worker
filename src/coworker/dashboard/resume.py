@@ -17,6 +17,8 @@ import shlex
 import sqlite3
 from pathlib import Path
 
+from ..migrate import claude_dir
+
 
 def _slug(path: str) -> str:
     return re.sub(r"[^A-Za-z0-9]", "-", path)
@@ -25,7 +27,7 @@ def _slug(path: str) -> str:
 def _transcripts() -> dict[str, str]:
     """Session id → the name of the folder its transcript is in; the newest one when there are copies."""
     found: dict[str, tuple[float, str]] = {}
-    for path in (Path.home() / ".claude" / "projects").glob("*/*.jsonl"):
+    for path in (claude_dir(Path.home()) / "projects").glob("*/*.jsonl"):
         try:
             at = path.stat().st_mtime
         except OSError:  # removed since it was listed
@@ -52,7 +54,7 @@ def _folder(name: str, parent: str = "/") -> str | None:
 
 def _in_opencode() -> set[str]:
     """The ids of the sessions OpenCode still holds."""
-    path = Path.home() / ".local" / "share" / "opencode" / "opencode.db"
+    path = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "opencode" / "opencode.db"
     try:
         conn = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
         try:

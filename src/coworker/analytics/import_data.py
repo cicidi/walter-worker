@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from datetime import datetime
+from .auto_import import _entry
 from .db import get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -14,7 +15,7 @@ def parse_session_yaml(session_dir: Path) -> dict:
     if not yaml_file.exists():
         return {}
     data = {}
-    for line in yaml_file.read_text().strip().split("\n"):
+    for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
         if ":" in line:
             key, _, val = line.partition(":")
             data[key.strip()] = val.strip().strip('"')
@@ -33,15 +34,16 @@ def import_session(session_dir: Path, conn_or_path=None):
     if not recorded or recorded.startswith("-"):
         info["project"] = project_from_cwd(info.get("cwd", "")) or project_from_slug(recorded)
 
-    # Auto-detect branch from git if not in YAML (Claude Code doesn't write it)
+    # Auto-detect branch from git if not in YAML (Claude Code doesn't write it).
+    # Without a cwd there is nothing to ask: git would answer for the folder the import runs in.
+    cwd = info.get("cwd", "")
     branch = info.get("branch", "")
-    if not branch:
-        cwd = info.get("cwd", "")
+    if not branch and cwd:
         try:
             import subprocess
             r = subprocess.run(
                 ["git", "branch", "--show-current"],
-                capture_output=True, text=True, cwd=cwd if cwd else None, timeout=5,
+                capture_output=True, text=True, cwd=cwd, timeout=5,
             )
             if r.returncode == 0 and r.stdout.strip():
                 branch = r.stdout.strip()
@@ -51,9 +53,9 @@ def import_session(session_dir: Path, conn_or_path=None):
 
     # Auto-detect feature from CLAUDE.local.md if not set
     feature = info.get("feature", "")
-    if not feature:
+    if not feature and cwd:
         try:
-            local_md = Path(info.get("cwd", "")) / "CLAUDE.local.md"
+            local_md = Path(cwd) / "CLAUDE.local.md"
             if local_md.exists():
                 import re
                 content = local_md.read_text()
@@ -142,36 +144,28 @@ def import_session(session_dir: Path, conn_or_path=None):
     if not raw_imported:
         msgs_file = session_dir / "messages.jsonl"
         if msgs_file.exists():
-            for line_no, line in enumerate(msgs_file.read_text().strip().split("\n")):
-                if not line.strip():
+            for line_no, line in enumerate(msgs_file.read_text(encoding="utf-8", errors="replace").strip().split("\n")):
+                if not (m := _entry(line)):
                     continue
-                try:
-                    m = json.loads(line)
-                    conn.execute(
-                        "INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
-                        # messages carries UNIQUE(session_id, seq), so a constant
-                        # default would collapse every seq-less line into a single
-                        # row via INSERT OR IGNORE. Fall back to the line number,
-                        # which is unique within the file.
-                        (session_id, m.get("seq", line_no), m.get("type", ""),
-                         # In UTC, as every other importer stores it: the hooks write local
-                         # time with an offset, and times are compared as text.
-                         m.get("content", ""), utc_iso(m.get("ts", "")) or m.get("ts", "")),
-                    )
-                except json.JSONDecodeError:
-                    continue
+                conn.execute(
+                    "INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
+                    # messages carries UNIQUE(session_id, seq), so a constant
+                    # default would collapse every seq-less line into a single
+                    # row via INSERT OR IGNORE. Fall back to the line number,
+                    # which is unique within the file.
+                    (session_id, m.get("seq", line_no), m.get("type", ""),
+                     # In UTC, as every other importer stores it: the hooks write local
+                     # time with an offset, and times are compared as text.
+                     m.get("content", ""), utc_iso(m.get("ts", "")) or m.get("ts", "")),
+                )
 
     pre_calls = {}
     post_calls = {}
     skill_call_ids = set()
     tools_file = session_dir / "tools.jsonl"
     if tools_file.exists():
-        for line in tools_file.read_text().strip().split("\n"):
-            if not line.strip():
-                continue
-            try:
-                t = json.loads(line)
-            except json.JSONDecodeError:
+        for line in tools_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
+            if not (t := _entry(line)):
                 continue
             cid = t.get("call_id", "")
             if t.get("phase") == "before":
@@ -221,8 +215,8 @@ def import_session(session_dir: Path, conn_or_path=None):
                         args = json.loads(args)
                     except json.JSONDecodeError:
                         args = {}
-                file_path = args.get("filePath") or args.get("path") or args.get("file_path") or ""
-                if file_path:
+                file_path = (args.get("filePath") or args.get("path") or args.get("file_path")) if isinstance(args, dict) else None
+                if file_path and isinstance(file_path, str):
                     op_map = {"Read": "read", "Write": "write", "Edit": "edit", "Glob": "glob"}
                     op = op_map.get(tool, tool.lower())
                     file_type = Path(file_path).suffix.lstrip(".") or None
