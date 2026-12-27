@@ -244,6 +244,102 @@ def test_previous_build_kept_older_deleted(env):
     assert kept == sorted(names[1:])
 
 
+# ── a build that is damaged, or that stopped halfway ─────────────────────────
+
+@pytest.mark.parametrize("lost", ["build folder", "Python"])
+def test_a_build_that_lost_a_part_is_made_again(env, lost):
+    """The key is the same as before, so only looking at the program can tell."""
+    src = make_source(env.tmp / "cache" / "v1")
+    set_installed(env.home, src)
+    startup(env, src)
+    [tool] = (env.cw / "tools").iterdir()
+    if lost == "build folder":
+        shutil.rmtree(tool)
+    else:
+        (tool / "walter-worker" / "bin" / "python").unlink()
+        (tool / "walter-worker" / "bin" / "python").symlink_to("/nonexistent/python3.11")
+    assert startup(env, src).status == "built"
+    assert run_coworker(env) == f"coworker from {src.resolve()}"
+    assert len(env.installs()) == 2
+    assert startup(env, src).status == "unchanged"
+
+
+def test_a_build_stopped_before_its_record_gets_the_record(env):
+    """Else build.json names the build before it for good, and `status` and the age check go by that."""
+    old, new = (make_source(env.tmp / "cache" / v, v) for v in ("v1", "v2"))
+    set_installed(env.home, old, "sha-old")
+    startup(env, old)
+    before = (env.cw / "build.json").read_text()
+    set_installed(env.home, new, "sha-new")
+    startup(env, new)
+    (env.cw / "build.json").write_text(before)
+    startup(env, new)
+    assert json.loads((env.cw / "build.json").read_text())["commit"] == "sha-new"
+    assert len(env.installs()) == 2
+
+
+def test_an_editable_install_from_another_checkout_with_the_same_content(env):
+    """Two worktrees at one commit: the second has to become the one that runs."""
+    one, two = (make_source(env.tmp / name) for name in ("one", "two"))
+    for source in (one, two, one):
+        assert installer.run("editable", env.home, source=source).status == "built"
+        assert run_coworker(env) == f"coworker from {source.resolve()}"
+    assert installer.run("editable", env.home, source=one).status == "unchanged"
+
+
+def test_a_plugin_entry_without_a_path_does_not_build_the_current_folder(env, monkeypatch):
+    mine = make_source(env.tmp / "a-project-of-the-user")
+    monkeypatch.chdir(mine)
+    set_installed(env.home, Path("x"))
+    f = env.home / ".claude" / "plugins" / "installed_plugins.json"
+    f.write_text(f.read_text().replace('"installPath": "x", ', ""))
+    src = make_source(env.tmp / "cache" / "v1", "plugin")
+    startup(env, src)
+    assert run_coworker(env) == f"coworker from {src.resolve()}"
+
+
+# ── what cannot be written ──────────────────────────────────────────────────
+
+def test_local_bin_that_cannot_be_written_is_said_and_the_build_counts(env):
+    (env.home / ".local").mkdir()
+    (env.home / ".local" / "bin").write_text("a file, not a folder")
+    src = make_source(env.tmp / "cache" / "v1")
+    set_installed(env.home, src)
+    result = startup(env, src)
+    assert result.status == "built"
+    assert str(env.home / ".local" / "bin" / "coworker") in result.message
+    assert "service restart" in coworker_calls(env)
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root writes everywhere")
+def test_a_coworker_folder_that_cannot_be_written_is_said_in_the_output_line(env):
+    src = make_source(env.tmp / "cache" / "v1")
+    env.cw.mkdir()
+    env.cw.chmod(0o555)
+    done = subprocess.run([sys.executable, "-I", str(INSTALLER), "script", "--source", str(src)],
+                          capture_output=True, text=True)
+    env.cw.chmod(0o755)
+    said = json.loads(done.stdout)
+    assert done.returncode == 1 and said["status"] == "failed" and str(env.cw) in said["message"]
+
+
+def test_a_link_another_session_makes_at_the_same_moment_is_ours(env, monkeypatch):
+    """TST-T failed on CI: the link came between the question whether it is one and whether anything is there."""
+    link, target = env.home / ".local" / "bin" / "coworker", env.cw / "bin" / "coworker"
+    target.parent.mkdir(parents=True)
+    target.write_text("")
+    real = Path.is_symlink
+
+    def is_symlink(path):
+        was = real(path)
+        if path == link and not was:
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(target)
+        return was
+    monkeypatch.setattr(Path, "is_symlink", is_symlink)
+    assert installer._ensure_local_link(env.home, "coworker") is None
+
+
 # ── TST-T ───────────────────────────────────────────────────────────────────
 
 def test_tst_t_two_sessions_at_once_build_once(env):
