@@ -638,6 +638,12 @@ _mock_coworker_also() {
   [[ "${ctx%%Notes picked*}" == *"skills.auto_apply"* ]]
 }
 
+@test "the kept skills may be text with commas, under the dotted name" {
+  printf '{"skills.auto_apply": "guardrail, commit"}' > "$HOME/.coworker/walter-worker.json"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"walter-worker.json): guardrail, commit. Load each one"* ]]
+}
+
 @test "with no list, or an empty one, nothing is said of skills" {
   _run_hook "$PROJ"
   [[ "$(_context)" != *"auto_apply"* ]]

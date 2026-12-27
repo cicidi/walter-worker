@@ -60,6 +60,8 @@ def register_config(main_group: click.Group) -> None:
             given = json.loads(value)
         except ValueError:
             given = value
+        if isinstance(settings.BY_NAME[key].default, str) and isinstance(given, (bool, int, float)):
+            given = value  # a name such as 123 or true is text here
         try:
             kept = settings.set_user(key, given)
         except settings.Refused as exc:

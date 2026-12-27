@@ -83,6 +83,14 @@
 <td>by hand: run <code>ww config show</code>; then, with <code>COWORKER_CONFIG</code> naming a scratch file, <code>ww config set hooks.sdd_scope all</code> and <code>ww config set llm.auth &lt;text&gt;</code></td>
 <td>通过 2026-12-25</td>
 </tr>
+<tr>
+<td id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
+<td>a value under its dotted name, as an off word, as text with commas, in capitals; a settings file that is a link; a word that is neither true nor false</td>
+<td>the notification hook, the edit gate, the skill gate and the session-start hook do what <code>ww config show</code> says; <code>config set</code> replaces the old value, keeps the link and refuses the word</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>, from <code>test_the_notification_hook_agrees_with_config_show</code> on; <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
+<td>通过 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Z">TST-Z</a> first, because every other test of a setting builds on them, then the by-hand case <a class="id-ref" href="#TST-AA">TST-AA</a> on a real machine.</p>
@@ -95,11 +103,11 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a></td>
-<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a></td>
+<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a>, <a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
-<td><a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-AA">TST-AA</a></td>
+<td><a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-AA">TST-AA</a>, <a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-Q">PRD-Q</a></td>
@@ -121,6 +129,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-X">PRD-X</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AY">TST-AY</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

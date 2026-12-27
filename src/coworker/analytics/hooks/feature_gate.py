@@ -96,20 +96,39 @@ def registered(path):
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
 
 
-def hooks_of(path):
-    """The hooks section of a walter-worker.json; {} when there is none."""
+def section_of(path, name):
+    """One section of a walter-worker.json; {} when there is none.
+
+    A setting may stand in its section or under its dotted name, {"hooks.notify": false}; the
+    last one counts, as in coworker/settings.py.
+    """
+    section = {}
     try:
         with open(path, encoding="utf-8") as f:
-            found = json.load(f).get("hooks")
+            for key, value in json.load(f).items():
+                if key == name and isinstance(value, dict):
+                    section.update(value)
+                elif key.startswith(name + "."):
+                    section[key[len(name) + 1:]] = value
     except (OSError, ValueError, AttributeError):
         return {}
-    return found if isinstance(found, dict) else {}
+    return section
+
+
+def hooks_of(path):
+    return section_of(path, "hooks")
+
+
+def names_in(value):
+    """A list setting: a JSON list, or text with commas between the names."""
+    items = value.split(",") if isinstance(value, str) else value if isinstance(value, list) else []
+    return [item.strip() for item in items if isinstance(item, str) and item.strip()]
 
 
 def everywhere():
     """Whether SDD steering is asked for in every git checkout: hooks.sdd_scope in walter-worker.json,
     else `sdd_scope: all` in ~/.coworker/coworker.yaml."""
-    scope = hooks_of(SETTINGS).get("sdd_scope")
+    scope = str(hooks_of(SETTINGS).get("sdd_scope")).strip().lower()
     if scope in ("all", "catalog"):
         return scope == "all"
     try:
@@ -143,9 +162,9 @@ def left_alone(target, root):
             if str(said).strip().lower() in OFF_WORDS:
                 return True
             break
-    skip = ours.get("feature_gate_skip")  # with the gate on, the folders of the skip list still need no feature
+    # With the gate on, the folders of the skip list still need no feature.
     return any(inside(target, os.path.realpath(os.path.expanduser(folder)))
-               for folder in (skip if isinstance(skip, list) else []) if isinstance(folder, str) and folder)
+               for folder in names_in(ours.get("feature_gate_skip")))
 
 
 def exempt(path):

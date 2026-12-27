@@ -36,11 +36,9 @@ def bare(name):
 
 
 def skills_setting(name):
-    try:
-        with open(SETTINGS, encoding="utf-8") as f:
-            return (json.load(f).get("skills") or {}).get(name)
-    except (OSError, ValueError, AttributeError):
-        return None
+    from feature_gate import section_of
+
+    return section_of(SETTINGS, "skills").get(name)
 
 
 def switched_off(skill):

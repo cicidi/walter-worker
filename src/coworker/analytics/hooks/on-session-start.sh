@@ -243,9 +243,9 @@ except Exception:  # an error tells the model nothing, as outside the catalog
 user_file = os.environ.get("COWORKER_CONFIG") or os.path.expanduser("~/.coworker/walter-worker.json")
 def setting(path, section, key):
     try:
-        with open(path, encoding="utf-8") as f:
-            return (json.load(f).get(section) or {}).get(key)
-    except (OSError, ValueError, AttributeError):
+        from feature_gate import section_of
+        return section_of(path, section).get(key)
+    except Exception:
         return None
 
 # The fixed facts of the feature: places, people, documents, decisions (SDD
@@ -421,8 +421,10 @@ if not failures and not trouble:
 # user wrote the list, so it holds in every folder, in the catalog or not. A name
 # is a skill name and nothing else: the list is text for the model.
 always = setting(own_file, "skills", "auto_apply") if own_file else None
-if not isinstance(always, list):
+if not isinstance(always, (list, str)):
     always = setting(user_file, "skills", "auto_apply")
+if isinstance(always, str):  # names with commas between them
+    always = [s.strip() for s in always.split(",")]
 always = [s for s in always if isinstance(s, str)
           and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9:._-]{0,80}", s)][:20] if isinstance(always, list) else []
 auto = ""

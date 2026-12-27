@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -11,6 +13,7 @@ from coworker.cli import main
 from coworker.memory import llm
 from coworker.models import ProjectCatalog, ProjectEntry
 
+HOOKS = Path(settings.__file__).parent / "analytics" / "hooks"
 REAL_CLAUDE_CLI = llm.claude_cli  # taken before conftest replaces it
 
 
@@ -227,8 +230,6 @@ def test_config_set_leaves_a_file_it_cannot_read_alone(home):
 
 
 def test_a_hook_can_ask_without_the_command_line(home):
-    import sys
-
     write(home / ".coworker/walter-worker.json", {"hooks": {"notify": False}})
     asked = subprocess.run([sys.executable, "-m", "coworker.settings", "hooks.notify"], capture_output=True, text=True)
     assert asked.stdout == "false\n"
@@ -288,3 +289,118 @@ def test_a_tracker_setting_that_nothing_read_is_gone(home):
     write(home / ".coworker/walter-worker.json", {"tracker": {"type": "jira", "url": "https://x.invalid"}})
     assert settings.get("tracker.type", home) == "jira"
     assert [name for name in settings.BY_NAME if name.startswith("tracker.")] == ["tracker.type", "tracker.project"]
+
+
+# ── the hooks read the file without the package, and must say the same ───────
+
+
+def hook(home, script, payload, **env):
+    """Run one hook with the interpreter and the program it finds in the home folder."""
+    built = home / ".coworker" / "bin"
+    built.mkdir(exist_ok=True)
+    for name, target in (("ww", "/bin/true"), ("python", sys.executable)):
+        if not (built / name).exists():
+            (built / name).symlink_to(target)
+    tools = home / "tools"
+    tools.mkdir(exist_ok=True)
+    (tools / "notify-send").write_text(f"#!/bin/sh\necho sent >> '{home}/sent'\n")
+    (tools / "notify-send").chmod(0o755)
+    run = ["bash", str(HOOKS / script)] if script.endswith(".sh") else [sys.executable, str(HOOKS / script)]
+    return subprocess.run(run, input=json.dumps(payload), capture_output=True, text=True,
+                          env={"HOME": str(home), "PATH": f"{tools}:/usr/bin:/bin", **env}).stdout
+
+
+@pytest.mark.parametrize("data, env, marker, on", [
+    ({"hooks": {"notify": "off"}}, "", False, False),
+    ({"hooks.notify": False}, "", False, False),
+    ({"hooks": {"notify": True}}, "", True, True),
+    ({}, "", True, False),
+    ({}, "off", False, False),
+    ({}, "False", False, False),
+    ({}, "1", True, True),
+])
+def test_the_notification_hook_agrees_with_config_show(home, monkeypatch, data, env, marker, on):
+    write(home / ".coworker/walter-worker.json", data)
+    if marker:
+        (home / ".coworker/notify-off").touch()
+    if env:
+        monkeypatch.setenv("COWORKER_NOTIFY", env)
+    hook(home, "on-notification.sh", {"session_id": "s", "cwd": "/x", "message": "m"}, COWORKER_NOTIFY=env)
+    assert (settings.get("hooks.notify"), (home / "sent").exists()) == (on, on)
+
+
+@pytest.mark.parametrize("data, refused", [
+    ({}, True),
+    ({"hooks.feature_gate": False}, False),
+    ({"hooks": {"feature_gate_skip": "~/notes, ~/project/shop"}}, False),
+    ({"hooks.feature_gate_skip": ["~/project/shop"]}, False),
+])
+def test_the_edit_gate_takes_every_form_config_show_takes(home, data, refused):
+    folder = project(home)
+    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: shop\n  local_path: {folder}\n")  # where the hook looks
+    subprocess.run(["git", "init", "-q", str(folder)], check=True)
+    file = write(home / ".coworker/walter-worker.json", data)
+    assert not any(str(file) in p for p in settings.explain(home)[1])
+    said = hook(home, "feature_gate.py", {"tool_name": "Write", "cwd": str(folder), "session_id": "s",
+                                          "tool_input": {"file_path": str(folder / "a")}})
+    assert ('"deny"' in said) == refused
+
+
+def test_a_scope_in_capitals_counts_for_the_edit_gate_too(home):
+    folder = project(home, listed=False)
+    subprocess.run(["git", "init", "-q", str(folder)], check=True)
+    write(home / ".coworker/walter-worker.json", {"hooks": {"sdd_scope": "All"}})
+    assert settings.get("hooks.sdd_scope") == "all"
+    assert '"deny"' in hook(home, "feature_gate.py", {"tool_name": "Write", "cwd": str(folder), "session_id": "s",
+                                                      "tool_input": {"file_path": str(folder / "a")}})
+
+
+def test_the_skill_gate_finds_its_file_under_the_dotted_name(home):
+    flags = write(home / "flags.json", {"skill:commit": False})
+    write(home / ".coworker/walter-worker.json", {"skills.flags_file": str(flags)})
+    assert '"deny"' in hook(home, "skill_gate.py", {"tool_name": "Skill", "session_id": "s", "tool_input": {"skill": "commit"}})
+
+
+# ── ww config set ───────────────────────────────────────────────────────────
+
+
+def test_config_set_refuses_a_word_that_is_neither_true_nor_false(home):
+    """`nope` used to switch the sending of usage figures on."""
+    for key, word in (("memory.telemetry", "nope"), ("memory.capture", "flase"), ("hooks.notify", "disabled")):
+        out = CliRunner().invoke(main, ["config", "set", key, word])
+        assert out.exit_code != 0 and "neither true nor false" in out.output
+    assert not (home / ".coworker/walter-worker.json").exists()
+    write(home / ".coworker/walter-worker.json", {"memory": {"telemetry": "nope"}})
+    assert settings.get("memory.telemetry") is False
+
+
+def test_config_set_replaces_the_value_however_its_name_was_written(home):
+    file = write(home / ".coworker/walter-worker.json",
+                 {"memory": {"capture": True, "telemetry": False}, "memory.capture": True, "session": {"storage.path": "/a"}})
+    CliRunner().invoke(main, ["config", "set", "memory.capture", "false"])
+    CliRunner().invoke(main, ["config", "set", "session.storage.path", "/b"])
+    assert settings.get("memory.capture") is False and settings.get("session.storage.path") == "/b"
+    assert json.loads(file.read_text()) == {"memory": {"telemetry": False, "capture": False}, "session": {"storage": {"path": "/b"}}}
+
+
+def test_config_set_writes_through_a_link_and_keeps_the_mode(home):
+    real = write(home / "dotfiles/ww.json", {"mine": 1})
+    real.chmod(0o644)
+    file = home / ".coworker/walter-worker.json"
+    file.symlink_to(real)
+    CliRunner().invoke(main, ["config", "set", "profile", "personal"])
+    assert file.is_symlink() and json.loads(real.read_text()) == {"mine": 1, "profile": "personal"}
+    assert real.stat().st_mode & 0o777 == 0o644
+
+
+def test_a_name_that_looks_like_a_number_is_text(home):
+    assert CliRunner().invoke(main, ["config", "set", "dashboard.user", "123"]).exit_code == 0
+    assert settings.get("dashboard.user") == "123"
+
+
+def test_config_show_works_in_a_folder_that_was_deleted(home, monkeypatch):
+    gone = home / "gone"
+    gone.mkdir()
+    monkeypatch.chdir(gone)
+    gone.rmdir()
+    assert settings.explain()[1] == []

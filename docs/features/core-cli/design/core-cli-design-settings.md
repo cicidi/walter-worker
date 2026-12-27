@@ -47,9 +47,11 @@ The sections, with the settings a project's file may also set in bold:
 
 **Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
 
-**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is.
+**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A file that is a link stays one.
 
-**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
+**Forms.** A setting stands in its section, or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either. A list may be text with commas between the names. A setting that is on or off takes true, on, yes, 1, false, off, no and 0; another word is refused, except in an environment variable, where it means on.
+
+**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They take every form the package takes (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
 
 **Who reads the settings.** What a setting changes is written with the feature that reads it:
 
@@ -74,3 +76,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.2 | 2026-12-25 | `hooks.rules_file` added to the settings and their readers |
 | 0.3 | 2026-12-26 | The settings `memory.capture`, `hooks.auto_handoff` and `hooks.peers` |
 | 0.4 | 2026-12-26 | DSGN-K: `tracker.url` and `tracker.auth` are gone (QUES-Y) |
+| 0.5 | 2026-12-26 | DSGN-K: the forms a value may have; what `config set` refuses and keeps |
