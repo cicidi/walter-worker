@@ -90,7 +90,7 @@ Files: `src/coworker/tui/hints.py`, `src/coworker/tui/view.py`, `tests/tui/test_
 
 Verify: TST-J passes.
 
-Status: in progress
+Status: done 2026-12-26 (commits `fd800c22`, `e3effa75`, `4cee2cef`, `cf6d9d72`)
 
 ## Change Log
 
