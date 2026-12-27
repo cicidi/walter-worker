@@ -70,7 +70,7 @@ Text is at most 2,000 characters. It goes to tmux through its paste buffer, neve
 
 ## DSGN-DI — Only from this machine
 
-The server listens on every network interface and asks a password of every request. A request may send an answer only when all of these hold (ARD-DD):
+The server listens beyond this machine only when a password is set, and then every request needs that password ([DSGN-A](web-dashboard-design.md)). A server without a password answers only this machine. A request may send an answer only when all of these hold (ARD-DD):
 
 - the address it came from is a loopback one, `127.0.0.1` or `::1`: the address a machine uses to reach itself, which no other machine can send from;
 - the name it was sent to, in its `Host` header, is `localhost`, `127.0.0.1`, or `[::1]`, so that a foreign name pointed at this machine is refused;
@@ -117,3 +117,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.9 | 2026-12-26 | The clauses name the new requirements PRD-EW |
 | 0.10 | 2026-12-26 | QUES-CM answered |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.2 | 2026-12-27 | DSGN-DI: when the server listens beyond this machine and when it asks for a password (DSGN-A) |

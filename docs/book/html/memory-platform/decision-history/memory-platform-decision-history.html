@@ -120,6 +120,7 @@
 <p>An API key on the machine used to be enough to send session text to DeepSeek or Gemini. The install-and-uninstall feature made the cloud model an explicit, per-machine choice that is off by default (<a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-E</a>, its design <a class="id-ref" href="../design/memory-platform-design.html#DSGN-D">DSGN-D</a>). This entry records it here so that this feature&#x27;s history no longer states the old chain as current (install-and-uninstall <a class="id-ref" href="../design/memory-platform-design.html#QUES-B">QUES-B</a>). Rejected: editing <a class="id-ref" href="#ARD-B">ARD-B</a> in place, because the log is append-only.</p>
 <h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
 <p>The <code>knowledge</code> skill told users to run both commands, but no such command group existed; the module behind it was tested, but nothing called it. Making the commands work showed three faults, fixed in the same commit. The prompt held only counts, so the model was asked to summarize a session it had not been shown. A card without a title or a type stopped the rest of a batch. Any text given to <code>--since</code> was read as yesterday, so <code>--since 2026-07-01</code> quietly returned one day. An answer that is not JSON no longer stops a batch either: &quot;the session still gets its summary row&quot;. Rejected: answering a <code>--since</code> value that is not understood with yesterday&#x27;s sessions, &quot;rather than answering a different question&quot;. Two effects of the choices are open: the total bound cuts the instruction off (<a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a>), and an unreadable answer replaces good notes (<a class="id-ref" href="../design/memory-platform-design.html#QUES-W">QUES-W</a>). Evidence: walter-worker commit <code>9ad28ac</code>.</p>
+<p><strong>后来的修改。</strong> Both effects were settled on 2026-12-26 (<a class="id-ref" href="../design/memory-platform-design.html#QUES-W">QUES-W</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>; built by <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>): the instruction is always sent whole, and an answer that cannot be read leaves the stored notes as they are and is reported as a failure.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
 <p>The owner asked who updates <code>graph.json</code> and how the two sources match. The owner accepted these answers (&quot;ok&quot;): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids (&quot;三条线各搜各的，不强制互联&quot;). Rejected: matching a fact to the code by name. Evidence: session <code>0af535af</code>, 2026-07-28 01:08 to 01:25; the memory graph spec (<code>docs/features/self-evolving-agent/spec/memory-graph-spec.md</code> at <code>07fe388</code>) §5.3. Neither was complete on 2026-12-14. Nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths. Facts and code shared one list of starting points in a search (<a class="id-ref" href="../design/memory-platform-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/memory-platform-design.html#DSGN-I">DSGN-I</a>).</p>
 <h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a></h4>
@@ -193,6 +194,11 @@
 <td>0.8.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.8.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-W">ARD-W</a>: a note that its two open effects were settled on 2026-12-26</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -20,7 +20,7 @@ This is a part of the [implementation plan](core-cli-impl-plan.md). It records t
 
 ## Acceptance Criteria
 
-Both tasks are done, and every case of the [test plan part](../test-plan/core-cli-test-plan-settings.md) has passed. QUES-Y in the design, about settings that are accepted and not yet read, does not block.
+Both tasks are done, and every case of the [test plan part](../test-plan/core-cli-test-plan-settings.md) has passed. QUES-Y in the design, about two settings that nothing read, is answered.
 
 ## Execution order
 
@@ -40,7 +40,7 @@ IMPL-M came first, because every reader of a setting needs what it defines. The 
 
 **状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `3d80853`；后续修正提交 `aa83cd1`）
 
-The parts of walter-worker that read a setting ask the settings module: the tracker, the database path, the dashboard's name, password and website folder, the memory store and its telemetry switch, the file of skill switches (`~/.coworker/flags.json`), the standing-rules file (`~/.coworker/rules.yaml`, the user's rules that are written into `CLAUDE.local.md`), the notes of a feature, and the notification hook. `ww memory feature-notes` asks `memory.feature_notes` before the older file named `off`, as the session-start hook does; until commit `aa83cd1` the file won. The tracker keeps its own order, in which a project's places come before the machine's (DSGN-K, and DSGN-E of install-and-uninstall). Two settings are accepted and shown, and nothing reads them yet: `tracker.url` and `tracker.auth` (QUES-Y in the design).
+The parts of walter-worker that read a setting ask the settings module: the tracker, the database path, the dashboard's name, password and website folder, the memory store and its telemetry switch, the file of skill switches (`~/.coworker/flags.json`), the standing-rules file (`~/.coworker/rules.yaml`, the user's rules that are written into `CLAUDE.local.md`), the notes of a feature, and the notification hook. `ww memory feature-notes` asks `memory.feature_notes` before the older file named `off`, as the session-start hook does; until commit `aa83cd1` the file won. The tracker keeps its own order, in which a project's places come before the machine's (DSGN-K, and DSGN-E of install-and-uninstall). `tracker.url` and `tracker.auth`, which nothing read, are no longer settings since IMPL-S (QUES-Y in the design).
 
 **依赖：** IMPL-M
 **挡住：** 无
@@ -52,3 +52,4 @@ The parts of walter-worker that read a setting ask the settings module: the trac
 |---|---|---|
 | 0.1 | 2026-12-25 | Moved from install-and-uninstall, where these were IMPL-O and IMPL-P (parent ARD-C) |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.1.2 | 2026-12-27 | Acceptance Criteria, IMPL-N: `tracker.url` and `tracker.auth` are no longer settings (QUES-Y) |

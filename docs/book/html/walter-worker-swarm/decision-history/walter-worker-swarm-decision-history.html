@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="walter-worker-swarm--decision-history">walter-worker Swarm — Decision History</h2>
 <p>Decisions about the lead of a feature and its team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. &quot;The owner&quot; is the person who owns this repository; the dates are the days the owner said it in the working session.</p>
-<p>On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature&#x27;s map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner&#x27;s tickets and progress notes are kept. Midway the owner said: &quot;answer yourself what you are sure of, do not ask me&quot;. A decision that says <strong>answered for the owner</strong> was made that way by the interviewing session. The owner was shown each of them on that day and may overturn any (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>). The owner speaks Chinese; words given in quotation marks are translations.</p>
+<p>On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature&#x27;s map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner&#x27;s tickets and progress notes are kept. Midway the owner said: &quot;answer yourself what you are sure of, do not ask me&quot;. A decision that says <strong>answered for the owner</strong> was made that way by the interviewing session. The owner was shown those of <a class="id-ref" href="#ARD-M">ARD-M</a> to <a class="id-ref" href="#ARD-Z">ARD-Z</a> on that day, accepted those of <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AC">ARD-AC</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a> on 2026-12-26, and may overturn any (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>). The owner speaks Chinese; words given in quotation marks are translations.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -230,6 +230,7 @@
 </ol>
 <p>The owner said on the same day to do all of it in one go, the spec, the code and the merge, so the documents were changed in edits larger than the usual limit.</p>
 <p><strong>Rejected:</strong> keeping the tech lead beside the leads of the features (the owner does not want a session that manages several features).</p>
+<p><strong>后来的修改。</strong> The program is called <code>ww</code> since 2026-12-26 (walter-worker <a class="id-ref" href="#ARD-P">ARD-P</a>): the commands are now <code>ww lead start</code> and <code>ww lead brief</code>.</p>
 <h4 id="ARD-AE"><a id="ard-ae"></a><a class="id-ref" href="#ARD-AE">ARD-AE</a></h4>
 <p><strong>Place in the repository.</strong> This replaces <a class="id-ref" href="#ARD-U">ARD-U</a> on one point, the place; there is still one set of documents. <strong>Reason.</strong> Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker&#x27;s specifications that names this feature and moves all of them (walter-worker <a href="../../walter-worker/decision-history/walter-worker-decision-history.html#ard-c">ARD-C</a>), so that reason is gone. The feature&#x27;s name, its tracker label and its checkout stay the same. <strong>Rejected:</strong> leaving this one feature at the top level, where the parent PRD did not list it.</p>
 <p><strong>后来的修改。</strong> On 2026-12-26 the owner moved all areas of walter-worker back to the top level, this one too (<a href="../../walter-worker/decision-history/walter-worker-decision-history.html#ard-m">ARD-M</a>). One set of documents stays.</p>
@@ -247,6 +248,7 @@
 <li>The hook checks how a task is labelled, because the team&#x27;s task list is also where each session notes its own steps. A step of a task begins with the task&#x27;s id (<code>impl-k: write the tests</code>), and a step of the lead&#x27;s own begins with <code>lead:</code>. So the hook does not stop a lead that puts other work under such a label; it stops a lead that drifts, and the task names on the Live page show the rest. A task of the plan is open unless its status says done or dropped. <strong>Rejected:</strong> refusing every title that is not exactly a plan id (every session&#x27;s own checklist would be refused, and the lead would pass each refusal on to the owner).</li>
 </ol>
 <p><strong>Rejected:</strong> waiting for <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a>, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner&#x27;s own edits made through that session, and git shows such an edit.</p>
+<p><strong>后来的修改。</strong> The program is called <code>ww</code> since 2026-12-26 (walter-worker <a class="id-ref" href="#ARD-P">ARD-P</a>): the command is now <code>ww lead start</code>.</p>
 <a id="ard-ac--the-reader-of-a-permission-prompt-is-made-stronger-first"></a><h4 id="ARD-AC"><a id="ard-ac"></a><a class="id-ref" href="#ARD-AC">ARD-AC</a> — The reader of a permission prompt is made stronger first</h4>
 <p><strong>后来的修改。</strong> The owner accepted the details marked as answered for the owner on 2026-12-26.</p>
 <p><strong>Status.</strong> The owner, 2026-12-25, in answer to design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-M">QUES-M</a>. Five details below are answered for the owner and are marked so; the last two, and the wider third, came from a review of this entry (<code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md</code>).</p>
@@ -261,6 +263,7 @@
 <li>Another machine gets no mark for a permission prompt, because a mark made from the command would let it test a guess of the command.</li>
 </ol>
 <p><strong>Rejected:</strong> leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner&#x27;s answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-S">IMPL-S</a> changed the reader on 2026-12-26 (7f66fcb5). Where this entry says &quot;today&#x27;s reader&quot;, it means the one before.</p>
 <a id="ard-ab--details-settled-after-the-spec-review"></a><h4 id="ARD-AB"><a id="ard-ab"></a><a class="id-ref" href="#ARD-AB">ARD-AB</a> — Details settled after the spec review</h4>
 <p><strong>后来的修改。</strong> The owner accepted these points on 2026-12-26.</p>
 <p><strong>Status.</strong> Answered for the owner by the session that rewrote the documents, on 2026-12-25, after the review <code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md</code>. The owner had said to commit once the review was done, so none of these was shown first; each can be overturned (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>).</p>
@@ -277,6 +280,7 @@
 </ol>
 <p>Two things the review found are left to the owner as open questions and are not settled here: whether a hook enforces the gate (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-L">QUES-L</a>), and whether permission prompts are made safer before the window answers them (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-M">QUES-M</a>).</p>
 <p><strong>后来的修改。</strong> The owner answered both on the same day, with yes: <a class="id-ref" href="#ARD-AD">ARD-AD</a> for the hook and <a class="id-ref" href="#ARD-AC">ARD-AC</a> for the permission prompts.</p>
+<p><strong>后来的修改。</strong> The program is called <code>ww</code> since 2026-12-26 (walter-worker <a class="id-ref" href="#ARD-P">ARD-P</a>): the command of point 3 is now <code>ww lead tell</code>.</p>
 <a id="ard-aa--a-lead-starts-only-in-a-ready-checkout"></a><h4 id="ARD-AA"><a id="ard-aa"></a><a class="id-ref" href="#ARD-AA">ARD-AA</a> — A lead starts only in a ready checkout</h4>
 <p><strong>Status.</strong> Recorded afterwards, on 2026-12-25, by the session that rewrote the documents. The requirement (<a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a>) and its code came with pull request 155 of walter-worker, whose change-log line in the PRD names the owner and that day. The owner&#x27;s own words were not found by this session: UNKNOWN; ask the owner or the session that made pull request 155.</p>
 <p><strong>Reason.</strong> As the design states it (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>): a lead has one checkout, and a teammate cannot be placed in another folder (<a class="id-ref" href="#ARD-G">ARD-G</a>), so a lead started in the wrong folder cannot be moved later. A lead cuts its tasks from the implementation plan and checks them against the test plan, so a checkout without them has nothing to hand out. <strong>Rejected:</strong> UNKNOWN; none is recorded.</p>
@@ -417,6 +421,11 @@
 <td>0.10.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.10.2</td>
+<td>2026-12-27</td>
+<td>The introduction says which answered decisions the owner was shown and which the owner accepted. <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a> and <a class="id-ref" href="#ARD-AF">ARD-AF</a>: a line on the command&#x27;s name <code>ww</code>. <a class="id-ref" href="#ARD-AC">ARD-AC</a>: a line on the changed reader</td>
 </tr>
 </tbody></table></div>
       </div>

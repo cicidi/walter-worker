@@ -101,7 +101,7 @@
 <p>A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.</p>
 <p>Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer, as measured on 2026-12-16. Neither the server nor its log keeps it; the log says only what kind of answer was sent to which session (<a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a>).</p>
 <a id="dsgn-di--only-from-this-machine"></a><h3 id="DSGN-DI"><a id="dsgn-di"></a><a class="id-ref" href="#DSGN-DI">DSGN-DI</a> — Only from this machine</h3>
-<p>The server listens on every network interface and asks a password of every request. A request may send an answer only when all of these hold (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DD">ARD-DD</a>):</p>
+<p>The server listens beyond this machine only when a password is set, and then every request needs that password (<a href="web-dashboard-design.html">DSGN-A</a>). A server without a password answers only this machine. A request may send an answer only when all of these hold (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DD">ARD-DD</a>):</p>
 <ul>
 <li>the address it came from is a loopback one, <code>127.0.0.1</code> or <code>::1</code>: the address a machine uses to reach itself, which no other machine can send from;</li>
 <li>the name it was sent to, in its <code>Host</code> header, is <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code>, so that a foreign name pointed at this machine is refused;</li>
@@ -216,6 +216,11 @@
 <td>0.10.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.10.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-DI">DSGN-DI</a>: when the server listens beyond this machine and when it asks for a password (<a class="id-ref" href="web-dashboard-design.html#DSGN-A">DSGN-A</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

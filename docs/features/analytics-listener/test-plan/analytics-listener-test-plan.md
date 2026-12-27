@@ -48,7 +48,7 @@ The following behavior is not covered by any test today:
 - The redaction that PRD-G asks for (QUES-A).
 - Re-running a hook-directory import, except for its skill counts, which TST-N covers (QUES-E).
 - Hook records from a payload that is not JSON, or with a null duration (QUES-J).
-- The hook-side quarantine (QUES-L), and the time of a tool call from hook records (QUES-R).
+- The hook-side quarantine (QUES-L).
 - A hook whose write fails (QUES-B).
 
 The open questions are in the [design](../design/analytics-listener-design.md#open-questions).
@@ -68,7 +68,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-A | TST-A, TST-J |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W |
+| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W, TST-Y |
 | PRD-E | TST-E, TST-X |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
@@ -107,3 +107,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.6 | 2026-12-27 | TST-X added: damaged lines of a transcript |
 | 1.7 | 2026-12-27 | TST-Y added: damaged records, undone parts, moved folders |
 | 1.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 1.7.2 | 2026-12-27 | QUES-R left the list of untested behavior, because TST-V covers it; Traceability names TST-Y for PRD-D |

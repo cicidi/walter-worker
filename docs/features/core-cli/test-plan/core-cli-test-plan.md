@@ -58,7 +58,7 @@ TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
-Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass) and a skill folder with a subfolder (QUES-J). The open questions are in the [design](../design/core-cli-design.md#open-questions).
+Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), and, of `skill pending --approve-all`, the printed count with a failing item and the `--type` filter (QUES-R). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -125,3 +125,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.21 | 2026-12-26 | TST-AX added (QUES-AJ) |
 | 0.22 | 2026-12-27 | TST-L: a run over the end of a second |
 | 0.22.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.22.2 | 2026-12-27 | A skill folder with a subfolder is no longer listed as untested: `test_adapter_sync_safety.py` tests it (QUES-J). Nor are the commands `skill pending`, `approve` and `reject`: `test_pending.py` runs them |

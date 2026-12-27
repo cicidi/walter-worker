@@ -34,7 +34,7 @@
         <h2 id="analytics-listener--design">Analytics Listener — Design</h2>
 <p>Requirements are in the <a href="../prd/analytics-listener-prd.html">PRD</a>. Decisions are in the <a href="../decision-history/analytics-listener-decision-history.html">decision history</a>. Behavior below was read from the code at commit <code>a0f4ce0</code>, and a <code>file:line</code> citation without a commit refers to it. Text updated for walter-worker PRs #22 and #23 cites <code>634adf1</code>. Files named without a folder are under <code>src/coworker/analytics/hooks/</code>, <code>src/coworker/analytics/</code>, or <code>src/coworker/memory/</code>. Where the code does not meet a requirement, the gap is an Open Question.</p>
 <h3 id="problem-statement">Problem Statement</h3>
-<p>walter-worker wants to answer questions such as &quot;which tools do I use most&quot;, &quot;how long do sessions last&quot;, and &quot;what did I work on last week&quot;, and its <a href="../../memory-platform/design/memory-platform-design.html">memory platform</a> wants the raw material of past sessions. Claude Code keeps transcripts, but not in a form that is easy to query across sessions, and it does not record tool timings or which files a session touched.</p>
+<p>walter-worker wants to answer questions such as &quot;which tools do I use most&quot;, &quot;how long do sessions last&quot;, and &quot;what did I work on last week&quot;, and its <a href="../../memory-platform/design/memory-platform-design.html">memory platform</a> wants the raw material of past sessions. Claude Code keeps transcripts, but not in a form that is easy to query across sessions, and it has no ready list of how long each tool ran or which files a session touched.</p>
 <h3 id="solution">Solution</h3>
 <p>Small shell hooks append one JSON line per event to plain files, which is cheap enough to run on every prompt and tool call and cannot corrupt a database if interrupted. Importers, run by the Stop hook after every reply, on demand, or by a background loop, turn those files and Claude Code&#x27;s own transcripts into rows in one SQLite database, which every reader queries.</p>
 <h3 id="user-stories">User Stories</h3>
@@ -183,7 +183,7 @@
 <h3 id="further-notes">Further Notes</h3>
 <p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing itself: it only starts the session summary when OpenCode quits and asks for <code>ww state-update</code> before a compaction. Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
-<p>Writing hook events straight into SQLite was rejected; the reason is UNKNOWN, and a likely one is that a hook interrupted mid-write could leave a locked or damaged database, and every hook would need the Python package. Relying only on Claude Code transcripts was rejected because they carry no tool durations (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-C">ARD-C</a>).</p>
+<p>Writing hook events straight into SQLite was rejected; the reason is UNKNOWN, and a likely one is that a hook interrupted mid-write could leave a locked or damaged database, and every hook would need the Python package. Relying only on Claude Code transcripts was rejected because they carry no tool durations (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-C">ARD-C</a>). Since 2026-12-14 the importer works a call&#x27;s duration out from the times of the call and of its result (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
 <p>Data is duplicated: once in the session files, once in the database. The Stop hook imports only the transcript, and <code>once</code> then skips the hook folder, so hook tool results do not reach the database (<a class="id-ref" href="#QUES-I">QUES-I</a>).</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
@@ -278,7 +278,7 @@
 </tr>
 <tr>
 <td><strong id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></strong></td>
-<td>Partly settled 2026-12-14: durations and closed time come from the transcript; against 536 calls whose tool gives its own time, the median difference is 63 ms, and a wait for the user&#x27;s approval is included. Open for branch, feature, and tool results. The transcript importer dropped the user&#x27;s typed prompts, and it leaves branch, feature, closed time, tool results, and durations empty. <code>once</code> then skips the hook copy, and <code>import</code> cannot add results to calls already stored. Merge the hook data?</td>
+<td>Partly settled 2026-12-14: durations and closed time come from the transcript; against 536 calls whose tool gives its own time, the median difference is 63 ms, and a wait for the user&#x27;s approval is included. Open for branch, feature, and tool results. At <code>a0f4ce0</code> the transcript importer dropped the user&#x27;s typed prompts and left branch, feature, closed time, tool results, and durations empty. <code>once</code> then skips the hook copy, and <code>import</code> cannot add results to calls already stored. Merge the hook data?</td>
 <td><code>auto_import.py:127-134,143-147,180-184,310-345</code> at <code>a0f4ce0</code>; reproduced in <code>../raw/review/2026-11-24-spec-review-analytics-listener-gaps.md</code>, finding C1. PR #22, merged as <code>a91ebbd</code>, stores typed prompts. Since then every session is imported from its transcript first, so a hook tool result no longer reaches the database once the Stop hook has imported the session.</td>
 <td>cicidi</td>
 <td>yes</td>
@@ -536,6 +536,11 @@
 <td>0.24.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.24.2</td>
+<td>2026-12-27</td>
+<td>Problem Statement, Alternatives and <a class="id-ref" href="#QUES-I">QUES-I</a> agree with <a class="id-ref" href="#DSGN-C">DSGN-C</a>: durations come from transcripts since 2026-12-14</td>
 </tr>
 </tbody></table></div>
       </div>

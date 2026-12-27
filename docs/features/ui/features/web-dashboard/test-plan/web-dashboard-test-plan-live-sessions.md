@@ -21,8 +21,8 @@ The Result column has the form that DSGN-CL of the design gives. A result is wri
 |---|---|---|---|---|
 | **TST-CB** | PRD-CB | The running list decides who is open; a session that left it is closed with the time it closed | `tests/python/test_dashboard_v2.py` `test_a_session_that_left_the_running_list_is_closed` | pass 2026-12-13 |
 | **TST-CC** | PRD-CC | A session without an event for 48 hours is left out, whether it runs or not | `tests/python/test_dashboard_v2.py` `test_a_session_silent_for_two_days_is_taken_as_closed` | pass 2026-12-13 |
-| **TST-CD** | PRD-CD | Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said, TST-DS | `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`; `tests/python/test_dashboard_v2.py` `test_a_session_whose_work_is_finished_is_ready` | pass 2026-12-13 |
-| **TST-CE** | PRD-CE | By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. TST-CY is the automated case, TST-DT | By hand on a local port with real sessions | pass 2026-12-13 |
+| **TST-CD** | PRD-CD | Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said | `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`; `tests/python/test_dashboard_v2.py` `test_a_session_whose_work_is_finished_is_ready` | pass 2026-12-13 |
+| **TST-CE** | PRD-CE | By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. TST-CY is the automated case | By hand on a local port with real sessions | pass 2026-12-13 |
 | **TST-CF** | PRD-CF | The window, the turn, and the counts of a running session are right | `tests/python/test_dashboard_v2.py` `test_a_running_session_says_which_tmux_pane_it_is_in`, `test_live_sessions_add_what_happened_since_the_last_stop` | pass 2026-12-13 |
 | **TST-CG** | PRD-CG | The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code's own does not replace the prompt | `tests/analytics/test_hooks.py` `test_the_live_state_keeps_the_last_prompt`, `test_a_choice_dialog_records_its_question_and_answers` | pass 2026-12-13 |
 | **TST-CH** | PRD-CH | The part of the page that draws the sessions holds no call that changes anything (the test reads the source text) | `tests/python/test_dashboard_v2.py` `test_the_sessions_page_watches_the_live_states` | pass 2026-12-13 |
@@ -74,8 +74,8 @@ Every case must pass. TST-CE and TST-CP are done by hand: TST-CE with real sessi
 | PRD-H | TST-EC |
 | PRD-CB | TST-CB, TST-CX, TST-DK, TST-DU |
 | PRD-CC | TST-CC |
-| PRD-CD | TST-CD, TST-DK, TST-HE |
-| PRD-CE | TST-CE, TST-CY |
+| PRD-CD | TST-CD, TST-DK, TST-DS, TST-HE |
+| PRD-CE | TST-CE, TST-CY, TST-DT |
 | PRD-CF | TST-CF, TST-CZ, TST-DK, TST-DO |
 | PRD-CG | TST-CG, TST-CZ |
 | PRD-CH | TST-CH |
@@ -140,3 +140,4 @@ Every case must pass. TST-CE and TST-CP are done by hand: TST-CE with real sessi
 | 0.32 | 2026-12-26 | PRD-GC: TST-HG |
 | 0.33 | 2026-12-26 | TST-DU: the browser test covers the board only and has a new name |
 | 0.33.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.33.2 | 2026-12-27 | TST-DS and TST-DT stand in the traceability of PRD-CD and PRD-CE and no longer at the end of TST-CD and TST-CE |

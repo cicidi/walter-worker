@@ -51,6 +51,8 @@ The drafts described an OpenCode plugin that writes the same session files, and 
 
 Reason: UNKNOWN, because commit `0b57ec3` states none. Inferred, not confirmed: hooks see the user's prompts and the tool calls, but never the assistant's replies, which are what session summaries need. Transcripts carry the full conversation. Rejected: transcripts as the only source, because they carry no tool durations. Evidence: walter-worker commit `0b57ec3`.
 
+**后来的修改。** Since 2026-12-14 the importer works out the duration of a tool call from the times of the call and of its result in the transcript (design DSGN-C, QUES-I).
+
 ### ARD-B
 
 Reason: UNKNOWN, because commit `2d6924d` states none. Inferred, not confirmed: a hook runs on every prompt and tool call, so it must start fast, need no installed package, and never leave shared state damaged when interrupted. Appending a line to a file meets all three; writing to SQLite from each hook would not. Rejected: writing to the database directly from hooks. Evidence: walter-worker commit `2d6924d`.
@@ -65,3 +67,4 @@ Reason: UNKNOWN, because commit `2d6924d` states none. Inferred, not confirmed: 
 | 0.4 | 2026-11-24 | ARD-B and ARD-C: reasons marked UNKNOWN, since their commits state none |
 | 0.5 | 2026-12-27 | Added ARD-G (undone parts of an OpenCode session) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.2 | 2026-12-27 | ARD-C: a note that durations are taken from transcripts since 2026-12-14 |

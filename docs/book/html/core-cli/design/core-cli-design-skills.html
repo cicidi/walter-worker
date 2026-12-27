@@ -281,8 +281,8 @@
 <td>the weekly curator, 30 days after the proposal</td>
 </tr>
 </tbody></table></div>
-<p>An approval of a <code>rejected</code> record is refused (<a class="id-ref" href="core-cli-design.html#QUES-Q">QUES-Q</a>), and the curator looks only at <code>pending</code> ones. An approval writes <code>approved</code>, runs the check, and writes <code>rejected</code> over it when the check fails, so such a record has an <code>approved_at</code> and no <code>rejected_at</code>. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session&#x27;s page is refused when the name is taken.</p>
-<p>An approved skill gets a folder with two files (<a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>). <code>SKILL.md</code> is written once, and a later approval does not change it. Its frontmatter has a <code>name</code> and a <code>description</code> only; the schema does not apply to it (<a class="id-ref" href="core-cli-design.html#QUES-AD">QUES-AD</a>). <code>usage.json</code> is written again at every approval: <code>provenance</code> is <code>agent</code>, <code>total_calls</code> is the count of the proposal, <code>created_at</code> and <code>promoted_at</code> are the two times, <code>source_session</code> is copied, and <code>state</code> is <code>active</code>, so the Evolution page counts the skill at once.</p>
+<p>An approval of a <code>rejected</code> record is refused (<a class="id-ref" href="core-cli-design.html#QUES-Q">QUES-Q</a>), and the curator looks only at <code>pending</code> ones. An approval runs the check first. When it fails, the record becomes <code>rejected</code>, with the reasons, so such a record has no <code>approved_at</code> and no <code>rejected_at</code>. When it passes, the record becomes <code>approved</code> only after the skill is in its place. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session&#x27;s page is refused when the name is taken.</p>
+<p>An approved skill gets a folder with two files (<a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>). <code>SKILL.md</code> is written once, and a later approval does not change it. Its frontmatter has a <code>name</code> and a <code>description</code> only; the schema does not apply to it (<a class="id-ref" href="core-cli-design.html#QUES-AD">QUES-AD</a>). <code>usage.json</code> is written at each approval, except that of a skill that is approved already and still in its place, which changes nothing: <code>provenance</code> is <code>agent</code>, <code>total_calls</code> is the count of the proposal, <code>created_at</code> and <code>promoted_at</code> are the two times, <code>source_session</code> is copied, and <code>state</code> is <code>active</code>, so the Evolution page counts the skill at once.</p>
 <h3 id="open-questions">Open Questions</h3>
 <p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Z">QUES-Z</a> to <a class="id-ref" href="core-cli-design.html#QUES-AI">QUES-AI</a> there are about this part.</p>
 <h3 id="reversibility">Reversibility</h3>
@@ -327,6 +327,11 @@
 <td>0.6.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.6.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: the check runs before anything is recorded, and <code>approved</code> is written last, as in the code; approving an approved skill again changes nothing</td>
 </tr>
 </tbody></table></div>
       </div>

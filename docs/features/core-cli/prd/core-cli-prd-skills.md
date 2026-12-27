@@ -51,7 +51,7 @@ What the `ww skill` commands must do is PRD-H and PRD-M of the entry file. This 
 - Which session proposes a skill, and how many a day: [memory-platform](../../memory-platform/prd/memory-platform-prd.md).
 - The pages on which a proposal is approved: [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md).
 - Which skill must run before another: [feature-system](../../feature-system/prd/feature-system-prd.md).
-- The commit hook that compares versions: the design page on [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
+- How the versions are compared, in CI and in a commit hook: the design page on [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
 - Changing a skill automatically, or going back to an earlier text of one. Neither exists (`src/coworker/memory/pending.py`, header).
 
 ## Resources Needed
@@ -66,3 +66,4 @@ What the `ww skill` commands must do is PRD-H and PRD-M of the entry file. This 
 | 0.2 | 2026-12-26 | PRD-AF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.3 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.2 | 2026-12-27 | Out of Scope: versions are compared in CI too, not only in a commit hook |

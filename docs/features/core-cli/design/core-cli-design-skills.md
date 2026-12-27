@@ -101,9 +101,9 @@ A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is 
 | `pending` | `rejected` | `ww skill reject`, the Evolution page, or an approval whose safety check fails |
 | `pending` | `expired` | the weekly curator, 30 days after the proposal |
 
-An approval of a `rejected` record is refused (QUES-Q), and the curator looks only at `pending` ones. An approval writes `approved`, runs the check, and writes `rejected` over it when the check fails, so such a record has an `approved_at` and no `rejected_at`. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session's page is refused when the name is taken.
+An approval of a `rejected` record is refused (QUES-Q), and the curator looks only at `pending` ones. An approval runs the check first. When it fails, the record becomes `rejected`, with the reasons, so such a record has no `approved_at` and no `rejected_at`. When it passes, the record becomes `approved` only after the skill is in its place. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session's page is refused when the name is taken.
 
-An approved skill gets a folder with two files (DSGN-F). `SKILL.md` is written once, and a later approval does not change it. Its frontmatter has a `name` and a `description` only; the schema does not apply to it (QUES-AD). `usage.json` is written again at every approval: `provenance` is `agent`, `total_calls` is the count of the proposal, `created_at` and `promoted_at` are the two times, `source_session` is copied, and `state` is `active`, so the Evolution page counts the skill at once.
+An approved skill gets a folder with two files (DSGN-F). `SKILL.md` is written once, and a later approval does not change it. Its frontmatter has a `name` and a `description` only; the schema does not apply to it (QUES-AD). `usage.json` is written at each approval, except that of a skill that is approved already and still in its place, which changes nothing: `provenance` is `agent`, `total_calls` is the count of the proposal, `created_at` and `promoted_at` are the two times, `source_session` is copied, and `state` is `active`, so the Evolution page counts the skill at once.
 
 ## Open Questions
 
@@ -124,3 +124,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.5 | 2026-12-26 | PRD-V is checked in CI (QUES-AC, walter-worker IMPL-I) |
 | 0.6 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.6.2 | 2026-12-27 | DSGN-P: the check runs before anything is recorded, and `approved` is written last, as in the code; approving an approved skill again changes nothing |

@@ -34,9 +34,9 @@
         <h2 id="core-cli--implementation-plan">Core CLI — Implementation Plan</h2>
 <p>This plan was written after the code shipped. Each task records a unit of work that exists at commit <code>634adf1</code>, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the <a href="../design/core-cli-design.html">design</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
-<p>No configuration command makes a network call. A command that overwrites a user-visible file takes a backup first (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-C">ARD-C</a>). Settings files are merged, never replaced, and entries the user wrote are never removed (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-B">ARD-B</a>). The code at <code>a0f4ce0</code> does not yet meet these constraints everywhere; the exceptions are open questions in the <a href="../design/core-cli-design.html#open-questions">design</a>, among them <a class="id-ref" href="../design/core-cli-design.html#QUES-E">QUES-E</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-K">QUES-K</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a>, and <a class="id-ref" href="../design/core-cli-design.html#QUES-T">QUES-T</a>.</p>
+<p>No configuration command makes a network call. A command that overwrites a user-visible file takes a backup first (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-C">ARD-C</a>). Settings files are merged, never replaced, and entries the user wrote are never removed (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-B">ARD-B</a>). The code at <code>a0f4ce0</code> does not yet meet these constraints everywhere; the exceptions are open questions in the <a href="../design/core-cli-design.html#open-questions">design</a>, among them <a class="id-ref" href="../design/core-cli-design.html#QUES-K">QUES-K</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>, and <a class="id-ref" href="../design/core-cli-design.html#QUES-T">QUES-T</a>.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is not done while any blocking open question is open: <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-T">QUES-T</a>, or <a class="id-ref" href="../design/core-cli-design.html#QUES-X">QUES-X</a>. Beyond that, it is done when the tasks below are done, the pytest suites in their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
+<p>The feature is not done while any blocking open question is open: <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-T">QUES-T</a>, or <a class="id-ref" href="../design/core-cli-design.html#QUES-X">QUES-X</a>. Beyond that, it is done when the tasks below are done, the pytest suites in their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> first, because every other command reads the configuration and writes through backups. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on both of them, <a class="id-ref" href="#IMPL-E">IMPL-E</a> and <a class="id-ref" href="#IMPL-F">IMPL-F</a> depend only on <a class="id-ref" href="#IMPL-A">IMPL-A</a>, and <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> depend only on <a class="id-ref" href="#IMPL-B">IMPL-B</a>; these six can proceed in parallel once their dependencies are done. <a class="id-ref" href="#IMPL-I">IMPL-I</a> depends on nothing and can run at any time. <a class="id-ref" href="#IMPL-J">IMPL-J</a> depends on <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
 <a id="impl-a--configuration-model-and-merge"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Configuration model and merge</h3>
@@ -82,10 +82,10 @@
 <p>Depends on: nothing. Blocks: nothing.</p>
 <p>Verify: claude-status-bar <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-A">TST-A</a> passes.</p>
 <p><a class="id-ref" href="core-cli-impl-plan-02-settings.html#IMPL-M">IMPL-M</a> and <a class="id-ref" href="core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a> are in <a href="core-cli-impl-plan-02-settings.html">part 02, the settings file</a>.</p>
-<p><a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-O">IMPL-O</a> to <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-Q">IMPL-Q</a> are in <a href="core-cli-impl-plan-03-skills.html">part 03, the shipped skills</a>.</p>
+<p><a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-O">IMPL-O</a> to <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-Q">IMPL-Q</a>, <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-S">IMPL-S</a> and <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-T">IMPL-T</a> are in <a href="core-cli-impl-plan-03-skills.html">part 03, the shipped skills</a>.</p>
 <a id="impl-r--one-wrong-entry-and-names-of-skills"></a><h3 id="IMPL-R"><a id="impl-r"></a><a class="id-ref" href="#IMPL-R">IMPL-R</a> — One wrong entry, and names of skills</h3>
 <p>Read each project of the catalog by itself and keep a wrong entry in the file (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a>). Check the name of a skill (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AG">PRD-AG</a>).</p>
-<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-S">IMPL-S</a>.</p>
 <p>Files: <a href="../../../../../src/coworker/config.py"><code>src/coworker/config.py</code></a>, <code>models.py</code>, the skill commands</p>
 <p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-AP">TST-AP</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-AQ">TST-AQ</a> pass.</p>
 <p>Status: done 2026-12-26 (PR #190)</p>
@@ -159,6 +159,11 @@
 <td>0.13.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.13.2</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="../design/core-cli-design.html#QUES-E">QUES-E</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a> are answered and no longer listed as open; <a class="id-ref" href="#IMPL-R">IMPL-R</a> blocks <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-S">IMPL-S</a>; the pointer to part 03 names <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-S">IMPL-S</a> and <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-T">IMPL-T</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Web Dashboard — Implementation Plan, part 02 (live sessions)
 
-This document holds the tasks for the [board](../design/web-dashboard-design-live-board.md). The tasks for the cards are in [part 02](web-dashboard-impl-plan-03-live-cards.md), and those for answers in [part 03](web-dashboard-impl-plan-04-live-answers.md).
+This document holds the tasks for the [board](../design/web-dashboard-design-live-board.md). The tasks for the cards are in [part 03](web-dashboard-impl-plan-03-live-cards.md), and those for answers in [part 04](web-dashboard-impl-plan-04-live-answers.md).
 
 **Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
@@ -238,3 +238,4 @@ Status: done 2026-12-14
 | 0.20 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.21 | 2026-12-26 | IMPL-DE of this part is IMPL-EF, and TST-EE is TST-HE: the numbers were taken twice |
 | 0.21.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.21.2 | 2026-12-27 | The part numbers of live cards (03) and live answers (04) match their files |

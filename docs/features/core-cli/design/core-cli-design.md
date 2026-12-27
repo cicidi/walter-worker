@@ -183,9 +183,8 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | Risk | Mitigation |
 |---|---|
 | Sync deletes a user's MCP server | Only servers recorded as written, and still unchanged, are removed (DSGN-C). Not mitigated for a `mcpServers` block in Claude Code's `settings.json`, which is always deleted (QUES-O) |
-| Upgrade loses user lines | Conflicts are shown and kept unless `--force`. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (ARD-H). Protected spans are checked after the merge (DSGN-G) |
-| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-E, QUES-K, QUES-T |
-| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-K, QUES-S, QUES-T |
+| Upgrade loses user lines | `upgrade` only rewrites old markers, with a backup, and no longer merges the rules template. The user copies from the template by hand (DSGN-G) |
+| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-K, QUES-T |
 
 ## Open Questions
 
@@ -275,3 +274,4 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.28 | 2026-12-27 | DSGN-C: skills with subfolders, a skill already in place, the file OpenCode reads in a project, `extra` merged key by key, the user's own `ww *` rule, unreadable files named; QUES-J half answered |
 | 0.29 | 2026-12-27 | DSGN-F: `skill pending` shows the description and the id, a proposal never takes over a skill of the same name, only promotions are counted, unreadable records; QUES-R half answered |
 | 0.29.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.29.2 | 2026-12-27 | Risks: one row for an overwrite in place of two; the gaps left are QUES-K and QUES-T. The risk of `upgrade` follows DSGN-G: it no longer merges |

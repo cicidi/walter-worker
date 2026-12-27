@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--implementation-plan-part-05-session-history">Web Dashboard — Implementation Plan, part 05 (session history)</h2>
-<p>This document holds the tasks for the <a href="../design/web-dashboard-design-session-page.html">part on an opened session</a>. The tasks for the search are in <a href="web-dashboard-impl-plan-06-session-search.html">part 02</a>.</p>
+<p>This document holds the tasks for the <a href="../design/web-dashboard-design-session-page.html">part on an opened session</a>. The tasks for the search are in <a href="web-dashboard-impl-plan-06-session-search.html">part 06</a>.</p>
 <p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
 <p><a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-B">IMPL-B</a>, <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-C">IMPL-C</a> and <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-D">IMPL-D</a> are in the plan of the <a href="web-dashboard-impl-plan.html">site</a>, and <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CV">IMPL-CV</a> in that of <a href="web-dashboard-impl-plan-02-live-sessions.html">live-sessions</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
@@ -48,7 +48,7 @@
 <p>Status: done 2026-12-14 (PR #86)</p>
 <a id="impl-f--outcome-summary"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Outcome summary</h3>
 <p>What a session did, with a button that writes it again and the methods worth keeping (<a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>). The code is <a href="../../../../../../../src/coworker/analytics/outcome.py"><code>src/coworker/analytics/outcome.py</code></a>, behind <code>/api/sessions/{id}/summary</code>.</p>
-<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-B">IMPL-B</a>, <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-C">IMPL-C</a>, <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-B">IMPL-B</a>, <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-C">IMPL-C</a>, <a class="id-ref" href="web-dashboard-impl-plan.html#IMPL-D">IMPL-D</a>. Blocks: <a class="id-ref" href="#IMPL-DC">IMPL-DC</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> passes, and so does <code>test_a_session_gets_a_summary_of_what_it_did</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
 <p>Status: done 2026-12-14 (ca3db8e)</p>
 <a id="impl-j--the-users-own-words"></a><h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The user&#x27;s own words</h3>
@@ -68,7 +68,7 @@
 <p>Status: done 2026-12-14 (55dcd00)</p>
 <a id="impl-dc--summaries-by-themselves-and-offers-that-can-be-accepted"></a><h3 id="IMPL-DC"><a id="impl-dc"></a><a class="id-ref" href="#IMPL-DC">IMPL-DC</a> — Summaries by themselves, and offers that can be accepted</h3>
 <p>Write the summary at the end of a session and for killed ones, and put an accepted offer with the proposed skills (<a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-CY">DSGN-CY</a>, <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>).</p>
-<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CV">IMPL-CV</a>. Blocks: nothing.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CV">IMPL-CV</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-session-history.html#TST-ED">TST-ED</a> pass, and those of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-session-history.html#TST-M">TST-M</a> in the entry file.</p>
 <p>Status: done 2026-12-14 (240c8fa)</p>
 <h3 id="change-log">Change Log</h3>
@@ -91,6 +91,11 @@
 <td>0.2.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.2.2</td>
+<td>2026-12-27</td>
+<td>The part number of the search is 06; <a class="id-ref" href="#IMPL-DC">IMPL-DC</a> depends on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, as the execution order says</td>
 </tr>
 </tbody></table></div>
       </div>
