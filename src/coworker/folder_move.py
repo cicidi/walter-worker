@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from contextlib import contextmanager, suppress
 from datetime import datetime
 from itertools import count
@@ -23,8 +24,8 @@ from pathlib import Path
 from . import places
 from .places import FOLDER, MARKER, OLD_FOLDER, _leads_to_new
 
-#: How often the link is tried while a hook keeps making the old folder again.
-TRIES = 100
+#: How long the link is tried, in seconds, while hooks keep making the old folder again. 100 tries were over in 0.1 s.
+PATIENCE = 10
 
 
 class MoveError(Exception):
@@ -118,7 +119,8 @@ def _finish(new: Path, old: Path) -> list[str]:
 def _link(new: Path, old: Path) -> list[str]:
     """Make the older name the link. A folder that a hook made there is moved in first."""
     kept: list[str] = []
-    for _ in range(TRIES):
+    end = time.monotonic() + PATIENCE
+    while time.monotonic() < end:
         try:
             old.symlink_to(FOLDER)
             return kept

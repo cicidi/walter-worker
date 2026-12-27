@@ -233,10 +233,11 @@ while not os.path.exists(f"{home}/stop"):
     n += 1
     at = f"{home}/.coworker/analytics/sessions/{me}-{n % 7}"
     try:
-        os.makedirs(at, exist_ok=True)
-        with open(f"{at}/{n}", "w") as f:
-            f.write(str(n))
-        wrote.append(f"analytics/sessions/{me}-{n % 7}/{n}")
+        if n % 20 == 0:  # not each time: a new file for each write filled /tmp
+            os.makedirs(at, exist_ok=True)
+            with open(f"{at}/{n}", "w") as f:
+                f.write(str(n))
+            wrote.append(f"analytics/sessions/{me}-{n % 7}/{n}")
         with open(f"{home}/.coworker/analytics/{me}.log", "a") as f:
             f.write(f"{n}\\n")
     except OSError as e:
@@ -304,7 +305,7 @@ def a_hook_comes_between(home, monkeypatch, times=1):
     monkeypatch.setattr(Path, "symlink_to", symlink_to)
 
 
-@pytest.mark.parametrize("times", [1, 3])
+@pytest.mark.parametrize("times", [1, 3, 150])
 def test_what_a_hook_writes_between_the_two_steps_is_kept(home, monkeypatch, times):
     monkeypatch.setattr(folder_move, "_swap", no_call)
     fill(home)
