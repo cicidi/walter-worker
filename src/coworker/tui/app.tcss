@@ -6,9 +6,11 @@ Screen { background: $ocean-800; color: $ink; }
 #shell { height: 1fr; }
 #nav { width: 24; height: 1fr; }
 .keys { background: $ocean-900; border: none; border-right: vkey $line; padding: 1 1; scrollbar-size-vertical: 1; }
-.keys:focus, .keys.-focus { border: none; border-right: vkey $clay; }
-.keys > .option-list--option { color: $ink-2; }
-.keys > .option-list--option-highlighted { background: $ocean-500; color: $ink; text-style: bold; }
+.keys:focus, .keys.-focus { border: none; border-right: vkey $clay; background-tint: $ocean-900 0%; }
+/* The ground of a key, its edges and how it is pressed in are drawn by Key in app.py. */
+.keys > .option-list--option, .keys > .option-list--option-highlighted { background: $ocean-900; color: $ink; text-style: none; }
+.keys > .option-list--option-hover { background: $ocean-500; }
+.keys:focus > .option-list--option-highlighted, .keys.-focus > .option-list--option-highlighted { background: $key-cursor; color: $key-cursor-ink; text-style: bold; }
 #right { width: 1fr; }
 #column { width: 1fr; height: 1fr; overflow: hidden; }
 Screen.-narrow #nav { display: none; }

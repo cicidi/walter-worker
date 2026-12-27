@@ -11,12 +11,13 @@ from . import board, fmt, pages
 
 
 def _keys() -> Horizontal:
-    from .app import keys  # app.py has this page in its list
+    from .app import Keys  # app.py has this page in its list
 
-    made = [keys(classes="keys"), keys(classes="keys -focus")]
+    made = [Keys(classes="keys"), Keys(classes="keys -focus")]
     for column in made:
         column.can_focus = False
-        column.highlighted = column.get_option_index("page-live")
+        column.press("live")
+    made[1].highlighted = made[1].get_option_index("page-memory")
     return Horizontal(*made, classes="sample-keys")
 
 
@@ -35,7 +36,7 @@ def look(src, extra: dict) -> list:
     most = max(s["tool_count"] for s in sessions)
     return [
         b.Head("Look", "Every part of the pages in every state. The data is made up: nothing here is one of your sessions."),
-        b.Section("The left column", "The key of the open page, here Live, among the others: at rest, and when the column has the keyboard.", [b.Own(_keys)]),
+        b.Section("The left column", "The key of the open page, here Live, is pressed in: at rest, and when the column has the keyboard, with the cursor on Memory.", [b.Own(_keys)]),
         b.Sub("Sessions: the board of the Live page, by project and by state. Enter opens a card."), b.Live(sample.sessions),
         b.Section("Features", "How far a feature is, in each stage.", [b.Chart(Feature(s)) for s in sample.FEATURES]),
         b.Section("Findings and figures", None, [

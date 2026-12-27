@@ -6,13 +6,18 @@ import os
 import shutil
 import subprocess
 
+from rich.segment import Segment
 from textual import events, on, work
 from textual.actions import SkipAction
 from textual.app import App, ComposeResult
 from textual.binding import Binding
+from textual.color import Color
 from textual.containers import Horizontal, VerticalScroll
 from textual.content import Content
 from textual.screen import Screen
+from textual.strip import Strip
+from textual.style import Style
+from textual.visual import Visual
 from textual.widgets import Button, Checkbox, Footer, HelpPanel, Input, OptionList, Select, Static
 from textual.widgets.option_list import Option
 
@@ -39,15 +44,70 @@ ALWAYS = {False: "This page always shows everything; the filters apply to the ot
           "mine": "Every agent, model and project over all time: no other filter applies here."}
 
 
-def keys(**how) -> OptionList:
-    """The pages by group: the left column, and its like on the sample page."""
-    options, group = [], None
-    for path, label, *_, of in PAGES:
-        if of != group:
-            options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
-            group = of
-        options.append(Option(("  " if of else "") + label, id="page-" + path))
-    return OptionList(*options, **how)
+class Key(Visual):
+    """A page in the left column. It stands out by a lit edge at the left and a dark one at the right; pressed in,
+    it is three rows high and the light falls the other way (ui DSGN-E)."""
+
+    GROUND, LIGHT, DARK, DOWN, NAME = (Color.parse(look.PALETTE[c]) for c in ("key", "key-light", "key-dark", "key-down", "crayon"))
+    COLUMN, CURSOR = (Color.parse(look.PALETTE[c]) for c in ("ocean-900", "key-cursor"))  # the grounds app.tcss gives a line
+
+    def __init__(self, label: str, pressed: bool = False):
+        self.label, self.pressed = label, pressed
+
+    def render_strips(self, width, height, style, options) -> list[Strip]:
+        if self.pressed and style.background != self.CURSOR:
+            style += Style(background=self.DOWN, foreground=self.NAME, bold=True)
+        elif style.background == self.COLUMN:
+            style += Style(background=self.GROUND)
+
+        def row(*parts) -> Strip:
+            return Strip([Segment(text, (style + Style(foreground=color) if color else style).rich_style) for text, color in parts], width)
+        inner = width - 2
+        name = f" {self.label}"[:inner].ljust(inner)
+        if not self.pressed:
+            return [row(("▌", self.LIGHT), (name, None), ("▐", self.DARK))]
+        return [row(("▛" + "▀" * inner, self.DARK), ("▐", self.LIGHT)), row(("▌", self.DARK), (name, None), ("▐", self.LIGHT)), row(("▌", self.DARK), ("▄" * inner + "▟", self.LIGHT))]
+
+    def get_optimal_width(self, rules, container_width) -> int:
+        return len(self.label) + 3
+
+    def get_height(self, rules, width) -> int:
+        return 3 if self.pressed else 1
+
+
+class Keys(OptionList):
+    """The pages by group, a key for each: the left column, and its like on the sample page.
+    The key of the open page is pressed in. The cursor is seen only while the column has the keyboard."""
+
+    pressed: int | None = None
+
+    def __init__(self, **how):
+        options, group = [], None
+        for path, label, *_, of in PAGES:
+            if of != group:
+                options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
+                group = of
+            options.append(Option(Key(label), id="page-" + path))
+        super().__init__(*options, **how)
+
+    def press(self, path: str | None) -> None:
+        """Presses the key of this page in, lets the one before come up, and puts the cursor there. None: the page has no key."""
+        at = None if path is None else self.get_option_index("page-" + path)
+        if at != self.pressed:
+            for index, down in ((self.pressed, False), (at, True)):
+                if index is not None:
+                    self.replace_option_prompt_at_index(index, Key(self.get_option_at_index(index).prompt.label, down))
+            self.pressed = at
+        self.highlighted = at
+        self.scroll_to_highlight()  # also when the cursor stood there already: the key has grown
+
+    def on_resize(self) -> None:
+        self.scroll_to_highlight()
+
+    def on_blur(self) -> None:
+        """The cursor goes back to the open page, so its key is in sight; not when only another window came to the front."""
+        if self.app.app_focus:
+            self.highlighted = self.pressed
 
 
 def to_clipboard(text: str) -> bool:
@@ -165,7 +225,7 @@ class Dashboard(App):
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="shell"):
-            yield keys(id="nav", classes="keys")
+            yield Keys(id="nav", classes="keys")
             with Horizontal(id="right"):
                 with VerticalScroll(id="column", can_focus=False):
                     with Horizontal(id="filters"):
@@ -212,9 +272,9 @@ class Dashboard(App):
         self.waiting(0)
         self.screen_stack[0].query_one("#main", Page).busy = True
         base = self.screen_stack[0]
-        nav = base.query_one("#nav", OptionList)
+        nav = base.query_one("#nav", Keys)
         with nav.prevent(OptionList.OptionSelected):
-            nav.highlighted = None if self.page is SAMPLE else nav.get_option_index("page-" + path)
+            nav.press(None if self.page is SAMPLE else path)
         base.query_one("#filters").display = bool(filtered)
         for pick in base.query("#filters Select"):
             pick.display = filtered is True

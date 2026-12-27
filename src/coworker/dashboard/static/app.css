@@ -34,11 +34,17 @@
   --claude: #d97757; /* what Claude says */
   --you: #ffffff; /* what the user says */
   --tag-ink: #f4f7fa; /* a tmux session's name on its tag */
+  --key-down: #050f1a; /* the ground of the key that is pressed in, and the edge of a key away from the light */
+  --key-dark: #01050a;
   --heat-1: #4a3a2c;
   --heat-2: #7d5229;
   --heat-3: #b06e2a;
   --project: var(--clay); /* the ground of a project's name, and the name on it */
   --project-ink: var(--ocean-900);
+  --key: var(--ocean-600); /* a key of the left column, and its edge to the light */
+  --key-light: var(--sky-dim);
+  --key-cursor: var(--clay); /* the key the keyboard stands on, and its name */
+  --key-cursor-ink: var(--ocean-900);
 
   --sans: Inter, "Segoe UI", system-ui, -apple-system, "Noto Sans", "Helvetica Neue", Arial,
     "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -93,16 +99,21 @@ code { font-family: var(--mono); font-size: 0.92em; color: var(--ink-2); }
 :is(#nav, .nav-sample) svg { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--clay); stroke-width: 1.4; stroke-linejoin: round; }
 .nav-last { margin: auto 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 .up, .brand { padding-left: 0.7rem; }
-:is(#nav, .nav-sample) li a { display: block; padding: 0.4rem 0.7rem; border-radius: 8px; color: var(--ink-2); text-decoration: none; }
+:is(#nav, .nav-sample) li a { display: block; padding: 0.4rem 0.7rem; border-radius: 8px; color: var(--ink); text-decoration: none; }
 :is(#nav, .nav-sample) h2, :is(#nav, .nav-sample) .nav-group:not(:has(h2)) a { display: flex; align-items: center; gap: 0.55rem; font-size: 1.08rem; font-weight: 700; color: var(--ink); }
 :is(#nav, .nav-sample) h2 + ul { margin-left: 1.2rem; }
-:is(#nav, .nav-sample) h2 + ul li { position: relative; padding: 1px 0 1px 1.05rem; }
+:is(#nav, .nav-sample) h2 + ul li { position: relative; padding: 2px 0 2px 1.05rem; }
 :is(#nav, .nav-sample) h2 + ul li a { padding: 0.28rem 0.6rem; font-size: 0.95rem; }
 :is(#nav, .nav-sample) h2 + ul li::before { content: ""; position: absolute; left: 0; top: 0; width: 0.8rem; height: 50%; border: solid var(--line-strong); border-width: 0 0 1.5px 1.5px; }
 :is(#nav, .nav-sample) h2 + ul li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 50%; bottom: 0; border-left: 1.5px solid var(--line-strong); }
 :is(#nav, .nav-sample) h2 + ul li:last-child::before { border-bottom-left-radius: 6px; }
-:is(#nav, .nav-sample) li a:hover { color: var(--ink); background: var(--ocean-700); }
-:is(#nav, .nav-sample) li a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--ocean-500); box-shadow: inset 3px 0 var(--clay); }
+/* Each page is a key: lit from above at the left, so it stands out; the key of the open page is pressed in, and the
+   light falls the other way. The key the keyboard stands on has a ground of its own (ui DSGN-E). */
+:is(#nav, .nav-sample) li a { background: var(--key); box-shadow: inset 1.5px 1.5px 0 var(--key-light), inset -1.5px -1.5px 0 var(--key-dark), 0 1px 2px var(--key-dark); }
+:is(#nav, .nav-sample) li a:hover { background: var(--ocean-500); }
+:is(#nav, .nav-sample) li a:is([aria-current="page"], :active) { color: var(--crayon); font-weight: 700; background: var(--key-down); box-shadow: inset 2px 2px 3px var(--key-dark), inset -1.5px -1.5px 0 var(--key-light); }
+:is(#nav, .nav-sample) li a:focus-visible { color: var(--key-cursor-ink); background: var(--key-cursor); }
+:is(#nav, .nav-sample) li a:focus-visible svg { stroke: currentColor; }
 
 #shell { min-width: 0; }
 #filters {
@@ -307,13 +318,12 @@ button.live-suggestion:hover, button.live-suggestion:focus-visible { border-colo
 .spec-stale { color: var(--crayon); font-size: 0.8rem; }
 .spec-none { color: var(--ink-2); }
 /* A tile per file. The color and the sign say which kind it is; the look of the edge says how the file stands. */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.35rem; margin: 0.4rem 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.35rem; margin: 0.4rem 0; }
 .tiles-rules { grid-template-columns: repeat(auto-fit, minmax(8.8rem, 1fr)); }
-.tiles-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.tiles-five > .tile { grid-column: span 2; }
-.tiles-five > .tile:nth-child(n + 4) { grid-column: span 3; }
+.tiles-five { display: flex; flex-wrap: wrap; } /* three and two; fewer in a row when a name would not fit */
+.tiles-five > .tile { flex: 1 1 30%; min-width: min-content; }
 .tile { --hue: var(--ink-2); position: relative; min-width: 0; padding: 0.25rem 0.45rem 0.3rem; border: 1px solid color-mix(in srgb, var(--hue) 45%, transparent); border-radius: 7px; background: color-mix(in srgb, var(--hue) 10%, transparent); text-decoration: none; }
-.tile-name { display: flex; align-items: center; gap: 0.3rem; color: var(--hue); font-size: 0.8rem; white-space: nowrap; }
+.tile-name { display: flex; align-items: center; gap: 0.3rem; color: var(--hue); font-size: 0.8rem; line-height: 1.3; overflow-wrap: normal; }
 .tile svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .live-spec .tile b { font-size: 1.1rem; line-height: 1.25; }
 /* The state the document gives itself at its top: draft, final. */

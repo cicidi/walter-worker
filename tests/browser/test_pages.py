@@ -20,6 +20,10 @@ from types import SimpleNamespace
 import pytest
 from playwright.sync_api import expect
 
+from coworker import look
+
+from test_look_page import painted
+
 PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
          "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "health": "Data health", "insights": "Insights",
          "evolution": "Evolution"}
@@ -109,6 +113,50 @@ def test_the_left_column_is_drawn_as_a_tree(page, board):
     assert pages.last.evaluate(css, ["::after", "content"]) == "none"  # the line ends at the last page
     page.set_viewport_size({"width": 700, "height": 800})  # in one row there is no tree
     assert {pages.first.evaluate(css, [part, "content"]) for part in ("::before", "::after")} == {"none"}
+
+
+def test_the_left_column_is_a_row_of_keys(page, board):
+    """ui TST-H: the open page's key alone is pressed in, and the key the keyboard stands on has a ground of its own."""
+    go(page, board, "sessions", "Session history")
+    page.wait_for_load_state("networkidle")
+    keys, ground = page.locator("#nav li a"), "backgroundColor"
+
+    def on(color):
+        return [key.inner_text() for key in keys.all() if painted(key, ground) == look.PALETTE[color]]
+
+    up = keys.first.evaluate("e => getComputedStyle(e).boxShadow")
+    for label in ("Session history", "Overview", "Evolution"):
+        page.locator("#nav").get_by_role("link", name=label, exact=True).click()
+        expect(page.locator("#main h1")).to_be_visible()
+        page.mouse.move(600, 5)
+        assert on("key-down") == [label] and len(on("key")) == keys.count() - 1 and on("key-cursor") == []
+        down = page.locator("#nav [aria-current=page]")
+        assert painted(down) == look.PALETTE["crayon"]
+        assert [key.inner_text() for key in keys.all() if key.evaluate("e => getComputedStyle(e).boxShadow") != up] == [label]
+    page.locator("#nav .brand").focus()
+    for label in PAGES.values():  # the keyboard reaches each of them in its order
+        page.keyboard.press("Tab")
+        expect(page.locator("#nav :focus")).to_have_text(label)
+        assert on("key-cursor") == [label] and page.locator("#nav :focus").evaluate("e => getComputedStyle(e).outlineStyle") == "solid"
+        assert on("key-down") == ([] if label == "Evolution" else ["Evolution"])
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Enter")
+    expect(page.locator("#nav [aria-current=page]")).to_have_text("Insights")
+
+
+@pytest.mark.parametrize("width", [1600, 1280, 900])
+def test_the_name_of_a_document_stays_on_its_tile(page, board, width):
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{board.url}/dashboard/look")
+    page.get_by_role("button", name="By state").click()
+    for card in page.locator(".live-item").all():
+        card.evaluate("e => e.querySelectorAll('details').forEach(d => d.open = true)")
+    assert page.locator(".tile").count() > 20
+    assert page.evaluate("""() => [...document.querySelectorAll(".tile")].filter((tile) => {
+        const name = document.createRange();
+        name.selectNodeContents(tile.querySelector(".tile-name"));
+        return name.getBoundingClientRect().right > tile.getBoundingClientRect().right - 1;
+    }).map((tile) => tile.innerText)""") == []
 
 
 def test_a_page_whose_data_fails_says_so(page, board):

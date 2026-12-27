@@ -20,9 +20,14 @@ PALETTE = {
     "clay": "#d98a3a", "clay-dim": "#9a6128", "crayon": "#f2c94c", "forest": "#86b573", "forest-dim": "#4f7a45", "brick": "#d9725f",
     "sky": "#8cc0ee", "sky-dim": "#3b6f9c", "rose": "#ee8f7d", "mint": "#6fc7b8", "lilac": "#b9a8ea", "apricot": "#eba75f",
     "bark": "#b98d63", "claude": "#d97757", "you": "#ffffff", "tag-ink": "#f4f7fa",
+    "key-down": "#050f1a", "key-dark": "#01050a",
     "heat-1": "#4a3a2c", "heat-2": "#7d5229", "heat-3": "#b06e2a",
 }
 PALETTE["project"], PALETTE["project-ink"] = PALETTE["clay"], PALETTE["ocean-900"]  # the ground of a project's name, and the name on it
+# The keys of the left column: a key, its lit edges ("key-dark" are the others), and the ground of the one pressed in ("key-down");
+# then the key the cursor of the keyboard stands on, and its name.
+PALETTE["key"], PALETTE["key-light"] = PALETTE["ocean-600"], PALETTE["sky-dim"]
+PALETTE["key-cursor"], PALETTE["key-cursor-ink"] = PALETTE["clay"], PALETTE["ocean-900"]
 
 STATE = {"working": "sky", "waiting": "crayon", "ready": "forest", "idle": "ink-3", "unknown": "ink-3", "ended": "ink-3"}
 STAGE = {"requirements": "lilac", "design": "lilac", "research": "lilac", "planned": "mint", "building": "sky", "testing": "crayon", "done": "forest"}
