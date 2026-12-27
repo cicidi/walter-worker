@@ -1,10 +1,9 @@
 from __future__ import annotations
-import json
 from pathlib import Path
 from ..models import CoworkerConfig
 # Shared with the Claude adapter rather than duplicated: the two copies had
 # already drifted, and a fix applied to one would silently miss the other.
-from .claude import _load_managed_mcp, _save_managed_mcp, _write_json_atomic
+from .claude import _load_managed_mcp, _merge_extra, _read_settings, _save_managed_mcp, _write_json_atomic
 
 GEMINI_DIR = Path.home() / ".gemini"
 GEMINI_SETTINGS = GEMINI_DIR / "settings.json"
@@ -20,12 +19,9 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
         settings_path = GEMINI_SETTINGS
 
     settings_path.parent.mkdir(parents=True, exist_ok=True)
-    existing = {}
-    if settings_path.exists():
-        with open(settings_path, encoding="utf-8") as f:
-            existing = json.load(f)
+    existing = _read_settings(settings_path)
 
-    existing.update(config.gemini.extra)
+    _merge_extra(existing, config.gemini.extra)
 
     # MCP servers — the user's are never touched; ours are retired when we stop
     # shipping them. Union-only meant a server dropped from coworker.yaml lived

@@ -1,4 +1,5 @@
 from __future__ import annotations
+import copy
 import json
 import os
 import shutil
@@ -87,6 +88,33 @@ def _replace_or_append_block(
 
 def _had_block(content: str, start: str) -> bool:
     return start in content
+
+
+class UnreadableSettings(click.ClickException):
+    """A tool's settings file that sync cannot read, and so leaves as it is."""
+
+
+def _read_settings(path: Path) -> dict:
+    """The settings in a tool's own file; {} when the file is missing or empty."""
+    if not path.exists():
+        return {}
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        data = json.loads(text) if text.strip() else {}
+    except (OSError, ValueError) as error:
+        raise UnreadableSettings(f"{path} cannot be read as JSON and was not changed: {error}") from None
+    if not isinstance(data, dict):
+        raise UnreadableSettings(f"{path} does not hold a JSON object and was not changed")
+    return data
+
+
+def _merge_extra(existing: dict, extra: dict) -> None:
+    """Set the configured keys. A map is merged, so the user's other keys inside it stay."""
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(existing.get(key), dict):
+            _merge_extra(existing[key], value)
+        else:
+            existing[key] = copy.deepcopy(value)
 
 
 def _write_json_atomic(path: Path, data: object) -> bool:
@@ -294,19 +322,16 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
 
     # --- settings.json ---
     settings_path.parent.mkdir(parents=True, exist_ok=True)
-    existing = {}
-    if settings_path.exists():
-        with open(settings_path, encoding="utf-8") as f:
-            existing = json.load(f)
+    existing = _read_settings(settings_path)
 
     # Permissions: union-merge — never remove user's entries
     if config.permissions.allow:
-        existing.setdefault("permissions", {})
-        user_allow = set(existing["permissions"].get("allow", []))
+        existing["permissions"] = existing.get("permissions") or {}
+        user_allow = set(existing["permissions"].get("allow") or [])
         existing["permissions"]["allow"] = sorted(user_allow | set(config.permissions.allow))
     if config.permissions.deny:
-        existing.setdefault("permissions", {})
-        user_deny = set(existing["permissions"].get("deny", []))
+        existing["permissions"] = existing.get("permissions") or {}
+        user_deny = set(existing["permissions"].get("deny") or [])
         existing["permissions"]["deny"] = sorted(user_deny | set(config.permissions.deny))
 
     # MCP servers → ~/.claude.json or .mcp.json (Claude Code reads MCP from
@@ -326,13 +351,12 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     # without --summary it only ever appended an empty "Progress checkpoint"
     # line, every turn, and from an unmanaged repo it walked up to $HOME. Sync
     # now removes it; the command still works when called by hand.
-    existing.setdefault("hooks", {})
-
     def _is_state_update(h):
         return isinstance(h, dict) and h.get("command") == "coworker state-update"
 
+    before = (existing.get("hooks") or {}).get("Stop") or []
     stop_hooks = []
-    for g in existing["hooks"].get("Stop", []):
+    for g in before:
         if _is_state_update(g) and "hooks" not in g:
             continue
         if isinstance(g, dict) and isinstance(g.get("hooks"), list):
@@ -341,7 +365,8 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 continue
             g = {**g, "hooks": kept}
         stop_hooks.append(g)
-    existing["hooks"]["Stop"] = stop_hooks
+    if stop_hooks != before:
+        existing["hooks"]["Stop"] = stop_hooks
 
     _write_json_atomic(settings_path, existing)
     actions.append(f"updated {settings_path}")
@@ -375,12 +400,22 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 f"  skill '{skill.name}' is linked to {dest.resolve()} — left alone"
             )
             continue
-        dest.mkdir(parents=True, exist_ok=True)
-        if skill_path.is_dir():
-            for f in skill_path.iterdir():
-                shutil.copy2(f, dest / f.name)
-        else:
-            shutil.copy2(skill_path, dest / skill_path.name)
+        if skill_path.resolve() in (dest.resolve(), (dest / "SKILL.md").resolve()):
+            actions.append(f"  skill '{skill.name}' is already in {dest}")
+            continue
+        if dest.resolve().is_relative_to(skill_path.resolve()):
+            actions.append(f"  [warn] skill not installed, its folder holds the folder of the skills: {skill_path}")
+            continue
+        try:
+            if skill_path.is_dir():
+                shutil.copytree(skill_path, dest, dirs_exist_ok=True, ignore_dangling_symlinks=True,
+                                ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            else:
+                dest.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(skill_path, dest / skill_path.name)
+        except OSError as error:  # shutil.Error too: the other skills are still installed
+            actions.append(f"  [warn] skill '{skill.name}' not installed completely: {error}")
+            continue
         actions.append(f"  installed skill '{skill.name}' → {dest}")
 
     return actions

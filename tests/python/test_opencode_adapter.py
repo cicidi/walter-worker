@@ -132,7 +132,7 @@ class TestSync:
         assert written["mcp"] == {}
 
     def test_project_dir_writes_to_project_opencode(self, tmp_path):
-        """When project_dir is provided, config is written to <project_dir>/.opencode/config.json."""
+        """When project_dir is provided, config is written to <project_dir>/.opencode/opencode.json, which OpenCode reads."""
         project_dir = tmp_path / "my-project"
         config = _make_config(
             mcp=[McpServer(name="local", command="ls")],
@@ -140,7 +140,7 @@ class TestSync:
 
         opencode.sync(config, project_dir=project_dir)
 
-        expected_path = project_dir / ".opencode" / "config.json"
+        expected_path = project_dir / ".opencode" / "opencode.json"
         assert expected_path.exists()
         written = json.loads(expected_path.read_text())
         assert "local" in written["mcp"]
