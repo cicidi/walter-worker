@@ -33,7 +33,7 @@ The cases below also have a result.
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
 | **TST-M** | PRD-K | An edit or commit without a feature is refused; the exceptions pass | `test_feature_gate.py`; `on-pre-tool.bats` | pass 2026-12-14 |
-| **TST-N** | PRD-L | The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue, a dead process is found at once, a broken reply gets a skeleton | `test_handoff.py`; `on-session-start.bats`, `on-session-end.bats` | pass 2026-12-14 |
+| **TST-N** | PRD-L | The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue, a dead process is found at once, a broken reply gets a skeleton. Pushed and merged work is not called unpushed, and commits on no branch are named | `test_handoff.py`; `on-session-start.bats`, `on-session-end.bats` | pass 2026-12-14 |
 | **TST-O** | PRD-M | No key reaches the model or the tracker, and a public repository gets nothing | `test_handoff.py` | pass 2026-12-14 |
 | **TST-P** | PRD-K, PRD-L | Refuse, add a feature, edit, close, read in the next session | by hand | pass 2026-12-14 |
 | **TST-Q** | PRD-N | Places, people, documents and decisions are given and cut at the limit; worktrees, the folder that holds them, and a removed worktree share one name for notes | `test_facts.py`, `on-session-start.bats` | pass 2026-12-14 |
@@ -140,3 +140,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.14 | 2026-12-26 | TST-BH and TST-BI added (PRD-AY, PRD-AZ) |
 | 1.15 | 2026-12-26 | TST-BJ added (QUES-AA) |
 | 1.16 | 2026-12-26 | TST-BG names its tests and passes |
+| 1.17 | 2026-12-26 | TST-N: pushed and unpushed work |
