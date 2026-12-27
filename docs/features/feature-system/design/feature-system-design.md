@@ -93,6 +93,10 @@ The rules are PIPE-H-I to PIPE-H-K in the-super-lab's pipeline design part "feat
 
 The gate finds the checkout of the file, not of the session. It refuses when `CLAUDE.local.md` there does not hold exactly one feature block. Any error in the gate lets the call through.
 
+For a shell command the gate reads what the shell would run, with the reader of the PR mode (DSGN-Q). Each `git commit` is checked in the folder it runs in, also after `cd "$W"`, in a subshell, in `bash -c`, and in a script the same command wrote. One refused commit refuses the call, and then nothing is logged. Text that only names a commit is let through: a search, a message, a here-document. A script that was there before is not read, because a test script commits in folders it makes itself. A folder that does not exist yet and a function called after a `cd` are not followed.
+
+When the handoff cannot be read in 8 seconds, Claude is still told which feature the checkout belongs to, and the command that reads the handoff.
+
 Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.jsonl`. A worktree with no feature takes the one this session last used in the same repository, and Claude is told.
 
 `COWORKER_FEATURE_GATE=off` turns the gate off for one session. The auto-worker and `ww memory validate` set it, because nobody is there to answer.
@@ -289,3 +293,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.22 | 2026-12-26 | DSGN-H: what counts as not pushed |
 | 1.23 | 2026-12-26 | DSGN-C: `start` takes up a branch another machine pushed, and makes a deleted worktree folder again |
 | 1.24 | 2026-12-27 | DSGN-J: a damaged `flags.json` is said and never replaced, switches at one moment are all kept, a skill without a folder can be switched; QUES-AB |
+| 1.25 | 2026-12-27 | DSGN-G: which commits of a shell command are checked, and where; a handoff that cannot be read |

@@ -106,6 +106,8 @@
 <a id="dsgn-g--the-feature-gate"></a><h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — The feature gate</h4>
 <p>The rules are PIPE-H-I to PIPE-H-K in the-super-lab&#x27;s pipeline design part &quot;feature context&quot;. <code>on-pre-tool.sh</code> hands each edit and each <code>git commit</code> to <code>feature_gate.py</code>. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-K">PRD-K</a>.</p>
 <p>The gate finds the checkout of the file, not of the session. It refuses when <code>CLAUDE.local.md</code> there does not hold exactly one feature block. Any error in the gate lets the call through.</p>
+<p>For a shell command the gate reads what the shell would run, with the reader of the PR mode (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a>). Each <code>git commit</code> is checked in the folder it runs in, also after <code>cd &quot;$W&quot;</code>, in a subshell, in <code>bash -c</code>, and in a script the same command wrote. One refused commit refuses the call, and then nothing is logged. Text that only names a commit is let through: a search, a message, a here-document. A script that was there before is not read, because a test script commits in folders it makes itself. A folder that does not exist yet and a function called after a <code>cd</code> are not followed.</p>
+<p>When the handoff cannot be read in 8 seconds, Claude is still told which feature the checkout belongs to, and the command that reads the handoff.</p>
 <p>Each call let through adds a line to <code>~/.coworker/analytics/sessions/&lt;id&gt;/edits.jsonl</code>. A worktree with no feature takes the one this session last used in the same repository, and Claude is told.</p>
 <p><code>COWORKER_FEATURE_GATE=off</code> turns the gate off for one session. The auto-worker and <code>ww memory validate</code> set it, because nobody is there to answer.</p>
 <p>The settings file can turn the gate off for the machine, for one catalog project, or for named folders (<a class="id-ref" href="#DSGN-K">DSGN-K</a>).</p>
@@ -591,6 +593,11 @@
 <td>1.24</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: a damaged <code>flags.json</code> is said and never replaced, switches at one moment are all kept, a skill without a folder can be switched; <a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
+</tr>
+<tr>
+<td>1.25</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: which commits of a shell command are checked, and where; a handoff that cannot be read</td>
 </tr>
 </tbody></table></div>
       </div>

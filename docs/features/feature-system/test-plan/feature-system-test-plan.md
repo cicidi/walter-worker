@@ -32,7 +32,7 @@ The cases below also have a result.
 
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
-| **TST-M** | PRD-K | An edit or commit without a feature is refused; the exceptions pass | `test_feature_gate.py`; `on-pre-tool.bats` | pass 2026-12-14 |
+| **TST-M** | PRD-K | An edit or commit without a feature is refused; the exceptions pass; every commit of a shell command is checked in its own folder, and text that names one is not a commit; a handoff that cannot be read costs only the handoff | `test_feature_gate.py`; `on-pre-tool.bats` | pass 2026-12-27 |
 | **TST-N** | PRD-L | The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue, a dead process is found at once, a broken reply gets a skeleton. Pushed and merged work is not called unpushed, and commits on no branch are named | `test_handoff.py`; `on-session-start.bats`, `on-session-end.bats` | pass 2026-12-14 |
 | **TST-O** | PRD-M | No key reaches the model or the tracker, and a public repository gets nothing | `test_handoff.py` | pass 2026-12-14 |
 | **TST-P** | PRD-K, PRD-L | Refuse, add a feature, edit, close, read in the next session | by hand | pass 2026-12-14 |
@@ -143,3 +143,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.17 | 2026-12-26 | TST-N: pushed and unpushed work |
 | 1.18 | 2026-12-26 | TST-BI: a branch from another machine, a deleted folder |
 | 1.19 | 2026-12-27 | TST-R: a damaged file, switches at one moment, a skill without a folder, an unknown name |
+| 1.20 | 2026-12-27 | TST-M: commits told from text that names one, each in its own folder |

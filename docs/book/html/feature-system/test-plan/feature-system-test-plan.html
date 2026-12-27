@@ -124,9 +124,9 @@
 <tr>
 <td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-K">PRD-K</a></td>
-<td>An edit or commit without a feature is refused; the exceptions pass</td>
+<td>An edit or commit without a feature is refused; the exceptions pass; every commit of a shell command is checked in its own folder, and text that names one is not a commit; a handoff that cannot be read costs only the handoff</td>
 <td><code>test_feature_gate.py</code>; <code>on-pre-tool.bats</code></td>
-<td>pass 2026-12-14</td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
@@ -593,6 +593,11 @@
 <td>1.19</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-R">TST-R</a>: a damaged file, switches at one moment, a skill without a folder, an unknown name</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-M">TST-M</a>: commits told from text that names one, each in its own folder</td>
 </tr>
 </tbody></table></div>
       </div>
