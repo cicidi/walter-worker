@@ -11,7 +11,7 @@ last_verified: 2026-12-25
 
 Decisions about the lead of a feature and its team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session.
 
-On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown those of ARD-M to ARD-Z on that day, accepted those of ARD-AB, ARD-AC and ARD-AD on 2026-12-26, and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
+On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown those of ARD-M to ARD-Z on that day, accepted those of ARD-AB, ARD-AC and ARD-AD on 2026-12-26 and those of ARD-AF and ARD-AG on 2026-12-27, and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
 
 ## Decision Log
 
@@ -66,6 +66,8 @@ Answered for the owner:
 3. A hook of Claude Code does it. **Rejected:** a rule in the skill for the lead to follow (a lead can forget it, and it costs tokens); a tmux hook on every split (it is set for the whole tmux server and would act on the owner's own splits).
 4. The hint for a wider pane of the lead, which the start command printed, is taken out: the lead has the whole window.
 
+**后来的修改。** The owner accepted these four details on 2026-12-27. The owner also decided that the teammates' panes share the window evenly, near the shape of the screen, and never all flat or all narrow (design DSGN-H). For this a tmux hook is set on the team's window alone; the one rejected in point 3 would have acted on the whole server.
+
 ### ARD-AF — One lead per feature
 
 **Status.** The owner, 2026-12-26. The five details below are answered for the owner and marked so.
@@ -84,7 +86,7 @@ The owner said on the same day to do all of it in one go, the spec, the code and
 
 **Rejected:** keeping the tech lead beside the leads of the features (the owner does not want a session that manages several features).
 
-**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the commands are now `ww lead start` and `ww lead brief`.
+**后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the commands are now `ww lead start` and `ww lead brief`. The owner accepted the five details on 2026-12-27.
 
 ### ARD-AE
 
@@ -325,3 +327,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.10 | 2026-12-26 | ARD-AG: teammates in a tmux session of their own |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.2 | 2026-12-27 | The introduction says which answered decisions the owner was shown and which the owner accepted. ARD-AB, ARD-AD and ARD-AF: a line on the command's name `ww`. ARD-AC: a line on the changed reader |
+| 0.11.0 | 2026-12-27 | The owner accepted the details of ARD-AF and ARD-AG, and decided on an even layout of the panes |
