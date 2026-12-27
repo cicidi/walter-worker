@@ -65,6 +65,7 @@ The pages stand on the left in the groups of the web page, with one group more, 
 | Escape, `←` | Goes back one step from an opened row |
 | `←` | From a page to the list of pages. In a tree it first closes the branch or goes up; in a wide table it first moves back to the left edge; in a text it moves the cursor, and at the start of the text it leads to the list |
 | `→` | From the list of pages into the page it points at; opens a branch of a tree; takes the rest of a typed text |
+| `↑` `↓` `←` `→` on a card | To the nearest card on that side. From the leftmost card `←` leads to the list of pages, and `→` from there back to the card chosen last. `↑` from the top row leads to the views, `↓` back to the cards. `j` and `k` do the same as `↓` and `↑`. The chosen card has a thick border in the color of the key under the cursor |
 | Tab | Takes the rest of a typed text; without one it goes to the next control |
 | `s`, `S` | Sorts the table by the next column; turns the order around |
 | `y` | Copies the resume command of the row |
@@ -99,7 +100,7 @@ A block marked `mermaid` is drawn with characters by the package [termaid](https
 
 ### DSGN-EC — The Live page
 
-The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
+The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows, in the same order ([ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card)): the terminal's tab, the project or its worktree, the session's name, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../../web-dashboard/design/web-dashboard-design-live-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
 
@@ -189,3 +190,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.8 | 2026-12-26 | DSGN-EB: the filter "Only mine" |
 | 0.9 | 2026-12-26 | DSGN-EB: Tab, and `←` at the start of a text (ui IMPL-E) |
 | 0.10 | 2026-12-26 | DSGN-EB: words, Chinese words and commands are completed (ui IMPL-E) |
+| 0.11 | 2026-12-26 | DSGN-EB, DSGN-EC: the arrow keys choose a card; the order on a card (ui IMPL-F) |

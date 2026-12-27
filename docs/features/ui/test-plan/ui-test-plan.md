@@ -23,10 +23,13 @@ last_verified: 2026-12-26
 | **TST-H** | PRD-G | On both, the open page's key alone is pressed in; with the keyboard in the column the key under the cursor has another ground; at 80 by 24 every page can be reached and seen; mouse and keys work as before | `tests/tui/test_left_column.py`, `tests/browser/test_pages.py` | pass 2026-12-26 |
 | **TST-I** | PRD-H | The signs of working and waiting change with their time, the others do not; each state has its figure, and no text moves; a card passes the places between; an open card stays; with `TEXTUAL_ANIMATIONS=none` nothing moves; in tmux with 15 cards the use of the processor, measured before and after, is written down | `tests/tui/test_motion.py`, and by hand in tmux | pass 2026-12-26: 1.86% of one core with 15 cards at 160 by 50, 1.34% before |
 | **TST-J** | terminal-dashboard PRD-EI, PRD-EK | A word in the middle of a sentence is completed; Tab takes the rest and goes to the next control when there is none; Enter sends only what was typed; `←` at the start of a text leads to the list and the text is kept; `/` offers commands and skills; Chinese text works | `tests/tui/test_typing.py` | pass 2026-12-26 |
+| **TST-K** | PRD-I | On both dashboards, by project and by state, a card says the tab, the project or its worktree, the session, both last sentences and then the status items, in this order; a long tab name does not cut the state; the tab is found through tmux and without it; nothing fails when the terminal program is missing or answers nonsense | `tests/python/test_live_tabs.py`, `tests/tui/test_cards.py`, `tests/browser/test_pages.py` | pass 2026-12-26 |
+| **TST-L** | PRD-I | On a Mac with iTerm2 the name of the tab stands on the card | By hand, by the owner | not run |
+| **TST-M** | PRD-J | The four arrow keys lead to the nearest card on that side, `←` from the first card to the list of pages, `→` from there back to the card chosen last, `↑` from the top row to the views and `↓` back; the chosen card has a thick border | `tests/tui/test_cards.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 
-TST-A and TST-B with the move, then TST-C to TST-E, then TST-F to TST-J with their tasks.
+TST-A and TST-B with the move, then TST-C to TST-E, then TST-F to TST-M with their tasks.
 
 ## Expected Pass Threshold
 
@@ -44,6 +47,8 @@ Every case passes.
 | PRD-F | TST-F, TST-G |
 | PRD-G | TST-H |
 | PRD-H | TST-I |
+| PRD-I | TST-K, TST-L |
+| PRD-J | TST-M |
 
 
 ## Change Log
@@ -53,3 +58,4 @@ Every case passes.
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | TST-D and TST-E pass |
 | 0.3 | 2026-12-26 | TST-F to TST-J (ARD-C) |
+| 0.4 | 2026-12-26 | TST-K to TST-M (ARD-D) |

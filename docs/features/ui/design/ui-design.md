@@ -79,6 +79,20 @@ Each page is a key: a light edge at the left and a dark one at the right, so it 
 
 On the Live page one timer drives the signs and the figures, and it stops when no card is in sight. The Session history has a timer of its own for the signs. A picture that flies costs one core of the processor for as long as it lasts (measured on 2026-12-26 with 15 cards at 160 by 50); signs and figures cost less than one hundredth of a core. Python's garbage collection rests during a flight, because a full one takes up to 0.4 seconds. The flight uses parts of Textual that are not public, so an update of Textual is checked with `tests/tui/test_motion.py`. With `TEXTUAL_ANIMATIONS=none`, which is Textual's own setting, nothing moves and every state still has its sign and its color. The web page follows the browser's setting for reduced motion, as before. This implements PRD-H.
 
+### DSGN-G — The order on a card
+
+| Line | What | Where it comes from |
+|---|---|---|
+| 1 | The name of the terminal's tab, then the state and the time in it | `src/coworker/dashboard/tabs.py` |
+| 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name stands there, without its path | `place` in `live.py` |
+| 3 | The session's name; the mark of a lead or a teammate | Claude Code's list |
+| 4 | What the user and what Claude said last. Who spoke last stands below | web-dashboard DSGN-CF |
+| 5 | The task of a teammate, the question with its answers, what it does now, and the status block | web-dashboard DSGN-DB, DSGN-DG |
+
+The order is the same by project and by state, folded and open. In the terminal line 1 is the upper border of the card. When the line is too short, the smaller part of the clock goes first and then the tab's name is cut; the state never is. The place in tmux stands in the lower border there, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.
+
+The tab is found through the terminal it shows. `wezterm cli list` gives each tab's terminal and name, and `tmux list-clients` gives the terminals in which a tmux session is open; a session outside tmux runs in the tab's terminal itself. iTerm2 is asked with AppleScript, whose [sessions have a `tty` and a `name`](https://iterm2.com/documentation-scripting.html). macOS asks the user once whether that is allowed. When iTerm2 gives nothing, it is left alone for five minutes. A tab without a name of its own shows the title of what runs in it, as WezTerm does. The programs are asked at most every five seconds, on this machine only; one call to WezTerm took 6 milliseconds on 2026-12-26. A session whose tmux session is open in no tab has no name in line 1, and so has one in another terminal program. This implements PRD-I.
+
 ### Sub-problem ownership (子问题归属)
 
 | Sub-problem | Owner | Evidence |
@@ -86,6 +100,8 @@ On the Live page one timer drives the signs and the figures, and it stops when n
 | Which three places, and in which order | 人决定 | ARD-A |
 | Whether the looks change now, and in which way | 人决定 | ARD-C |
 | Where the colors stand, the shape of a key, the pictures of a figure | AI 决定 | DSGN-D to DSGN-F |
+| The order on a card, and the arrow keys | 人决定 | ARD-D |
+| How the name of a tab is found, and what stands there when there is none | AI 决定 | DSGN-G |
 | Where the dashboard's three former sub-features go | AI 查完人决定 | ARD-A |
 
 ## Testing Decisions
@@ -120,6 +136,7 @@ Older pull requests, code comments and tickets say `analytics-dashboard`. The na
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | QUES-A | Which improvements of the look and the use of the three come next? | Answered by the owner on 2026-12-26: one look, the project, the keys, the movement (ARD-C), and the line to type in (terminal-dashboard PRD-EI, PRD-EK). | cicidi | no |
+| QUES-B | Does the name of an iTerm2 tab arrive on a Mac? The code follows iTerm2's description and was not run there. | UNKNOWN; the owner tries it on a Mac (TST-L) | cicidi | no |
 
 ## Reversibility
 
@@ -134,3 +151,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.2 | 2026-12-26 | DSGN-C: the summary asks a model |
 | 0.3 | 2026-12-26 | DSGN-D to DSGN-F: one look, the left column, movement (ARD-C); QUES-A answered |
 | 0.4 | 2026-12-26 | DSGN-D to DSGN-F as built (IMPL-B to IMPL-D) |
+| 0.5 | 2026-12-26 | DSGN-G: the order on a card and the name of the tab (ARD-D) |

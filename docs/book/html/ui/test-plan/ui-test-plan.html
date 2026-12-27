@@ -110,9 +110,30 @@
 <td><a href="../../../../../tests/tui/test_typing.py"><code>tests/tui/test_typing.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-I">PRD-I</a></td>
+<td>On both dashboards, by project and by state, a card says the tab, the project or its worktree, the session, both last sentences and then the status items, in this order; a long tab name does not cut the state; the tab is found through tmux and without it; nothing fails when the terminal program is missing or answers nonsense</td>
+<td><a href="../../../../../tests/python/test_live_tabs.py"><code>tests/python/test_live_tabs.py</code></a>, <a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a>, <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-I">PRD-I</a></td>
+<td>On a Mac with iTerm2 the name of the tab stands on the card</td>
+<td>By hand, by the owner</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-J">PRD-J</a></td>
+<td>The four arrow keys lead to the nearest card on that side, <code>←</code> from the first card to the list of pages, <code>→</code> from there back to the card chosen last, <code>↑</code> from the top row to the views and <code>↓</code> back; the chosen card has a thick border</td>
+<td><a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p><a class="id-ref" href="#TST-A">TST-A</a> and <a class="id-ref" href="#TST-B">TST-B</a> with the move, then <a class="id-ref" href="#TST-C">TST-C</a> to <a class="id-ref" href="#TST-E">TST-E</a>, then <a class="id-ref" href="#TST-F">TST-F</a> to <a class="id-ref" href="#TST-J">TST-J</a> with their tasks.</p>
+<p><a class="id-ref" href="#TST-A">TST-A</a> and <a class="id-ref" href="#TST-B">TST-B</a> with the move, then <a class="id-ref" href="#TST-C">TST-C</a> to <a class="id-ref" href="#TST-E">TST-E</a>, then <a class="id-ref" href="#TST-F">TST-F</a> to <a class="id-ref" href="#TST-M">TST-M</a> with their tasks.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case passes.</p>
 <h3 id="traceability">Traceability</h3>
@@ -152,6 +173,14 @@
 <td><a class="id-ref" href="../prd/ui-prd.html#PRD-H">PRD-H</a></td>
 <td><a class="id-ref" href="#TST-I">TST-I</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-I">PRD-I</a></td>
+<td><a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-J">PRD-J</a></td>
+<td><a class="id-ref" href="#TST-M">TST-M</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -173,6 +202,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-F">TST-F</a> to <a class="id-ref" href="#TST-J">TST-J</a> (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-K">TST-K</a> to <a class="id-ref" href="#TST-M">TST-M</a> (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

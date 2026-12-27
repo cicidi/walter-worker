@@ -36,7 +36,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>Moving a document changes its place and its links, not its rules. Identifiers keep their letters.</li>
-<li>The figures and the data of the pages stay as they are; only the look and the keys change (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>).</li>
+<li>The figures and the data of the pages stay as they are; only the look and the keys change (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>). The one new thing on a card is the name of the tab (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>).</li>
 <li>A teammate changes only the files of its task. <code>app.css</code> and <code>app.tcss</code> belong to <a class="id-ref" href="#IMPL-B">IMPL-B</a> and then to <a class="id-ref" href="#IMPL-C">IMPL-C</a>; <a class="id-ref" href="#IMPL-D">IMPL-D</a> and <a class="id-ref" href="#IMPL-E">IMPL-E</a> keep the style of a new widget in the widget (<code>DEFAULT_CSS</code>). New tests go into the task&#x27;s own test file.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
@@ -79,6 +79,13 @@
 <p>Files: <a href="../../../../../src/coworker/tui/hints.py"><code>src/coworker/tui/hints.py</code></a>, <a href="../../../../../src/coworker/tui/view.py"><code>src/coworker/tui/view.py</code></a>, <a href="../../../../../tests/tui/test_typing.py"><code>tests/tui/test_typing.py</code></a> (new), and after <a class="id-ref" href="#IMPL-D">IMPL-D</a> the function <code>hint</code> in <a href="../../../../../src/coworker/tui/board.py"><code>src/coworker/tui/board.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-J">TST-J</a> passes.</p>
 <p>Status: done 2026-12-26 (commits <code>fd800c22</code>, <code>e3effa75</code>, <code>4cee2cef</code>, <code>cf6d9d72</code>)</p>
+<a id="impl-f--the-order-on-a-card-and-the-arrow-keys"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — The order on a card, and the arrow keys</h3>
+<p>Tickets: #180. <a class="id-ref" href="../design/ui-design.html#DSGN-G">DSGN-G</a>, and terminal-dashboard DSGN-EB for the keys.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/coworker/dashboard/tabs.py"><code>src/coworker/dashboard/tabs.py</code></a> (new), <a href="../../../../../src/coworker/dashboard/live.py"><code>src/coworker/dashboard/live.py</code></a>, <a href="../../../../../src/coworker/dashboard/look_sample.py"><code>src/coworker/dashboard/look_sample.py</code></a>, <a href="../../../../../src/coworker/dashboard/static/app/pages-core.js"><code>src/coworker/dashboard/static/app/pages-core.js</code></a>, <a href="../../../../../src/coworker/dashboard/static/app.css"><code>src/coworker/dashboard/static/app.css</code></a>, <a href="../../../../../src/coworker/tui/board.py"><code>src/coworker/tui/board.py</code></a>, <a href="../../../../../src/coworker/tui/app.py"><code>src/coworker/tui/app.py</code></a>, <a href="../../../../../tests/python/test_live_tabs.py"><code>tests/python/test_live_tabs.py</code></a> (new), <a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a> (new), and the tests that named the old order</p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-K">TST-K</a> and <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-M">TST-M</a> pass.</p>
+<p>Status: done 2026-12-26 (commits <code>0d7f6a0f</code>, <code>f1549156</code>, <code>126bb4e0</code>)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -94,6 +101,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-B">IMPL-B</a> to <a class="id-ref" href="#IMPL-E">IMPL-E</a>: one look (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-F">IMPL-F</a>: the order on a card, the arrow keys (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

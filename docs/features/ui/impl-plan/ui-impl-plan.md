@@ -14,7 +14,7 @@ Builds the [design](../design/ui-design.md). The tasks of the status bar are in 
 ## Global Constraints
 
 - Moving a document changes its place and its links, not its rules. Identifiers keep their letters.
-- The figures and the data of the pages stay as they are; only the look and the keys change (ARD-C).
+- The figures and the data of the pages stay as they are; only the look and the keys change (ARD-C). The one new thing on a card is the name of the tab (ARD-D).
 - A teammate changes only the files of its task. `app.css` and `app.tcss` belong to IMPL-B and then to IMPL-C; IMPL-D and IMPL-E keep the style of a new widget in the widget (`DEFAULT_CSS`). New tests go into the task's own test file.
 
 ## Acceptance Criteria
@@ -92,9 +92,24 @@ Verify: TST-J passes.
 
 Status: done 2026-12-26 (commits `fd800c22`, `e3effa75`, `4cee2cef`, `cf6d9d72`)
 
+## IMPL-F — The order on a card, and the arrow keys
+
+Tickets: #180. DSGN-G, and terminal-dashboard DSGN-EB for the keys.
+
+Depends on: IMPL-D
+
+Blocks: none
+
+Files: `src/coworker/dashboard/tabs.py` (new), `src/coworker/dashboard/live.py`, `src/coworker/dashboard/look_sample.py`, `src/coworker/dashboard/static/app/pages-core.js`, `src/coworker/dashboard/static/app.css`, `src/coworker/tui/board.py`, `src/coworker/tui/app.py`, `tests/python/test_live_tabs.py` (new), `tests/tui/test_cards.py` (new), and the tests that named the old order
+
+Verify: TST-K and TST-M pass.
+
+Status: done 2026-12-26 (commits `0d7f6a0f`, `f1549156`, `126bb4e0`)
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | IMPL-B to IMPL-E: one look (ARD-C) |
+| 0.3 | 2026-12-26 | IMPL-F: the order on a card, the arrow keys (ARD-D) |
