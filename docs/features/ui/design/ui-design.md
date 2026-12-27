@@ -74,10 +74,10 @@ Each page is a key: a light edge at the left and a dark one at the right, so it 
 | What | How |
 |---|---|
 | The sign of a state | Working blinks once a second, waiting once in two seconds, as on the web page; ready and idle stand still. On the Live page and in the Session history |
-| The figure | A few pictures of characters in turn, one set for each state, with the meanings of web-dashboard PRD-DL. It has a fixed width, so no text moves |
-| A card that changes its place | It moves there row by row and column by column, in less than a second. A card that is open or in which someone types is not moved (web-dashboard PRD-CY) |
+| The figure | A few pictures of characters in turn, one set for each state, with the meanings of web-dashboard PRD-DL. It is four cells wide, of characters and not of emoji, which some terminals draw with another width. The words of the card begin after it, so no text moves |
+| A card that changes its place | A picture of it moves there row by row and column by column in 0.8 seconds, and the card is unseen until the picture has landed. An open card that has the keyboard holds the board still, and so does one in which someone types (web-dashboard PRD-CY). An open card without the keyboard stands at its new place at once |
 
-One timer drives the signs and the figures, and it stops when no card is in sight. With `TEXTUAL_ANIMATIONS=none`, which is Textual's own setting, nothing moves and every state still has its sign and its color. The web page follows the browser's setting for reduced motion, as before. This implements PRD-H.
+On the Live page one timer drives the signs and the figures, and it stops when no card is in sight. The Session history has a timer of its own for the signs. A picture that flies costs one core of the processor for as long as it lasts (measured on 2026-12-26 with 15 cards at 160 by 50); signs and figures cost less than one hundredth of a core. The flight uses parts of Textual that are not public, so an update of Textual is checked with `tests/tui/test_motion.py`. With `TEXTUAL_ANIMATIONS=none`, which is Textual's own setting, nothing moves and every state still has its sign and its color. The web page follows the browser's setting for reduced motion, as before. This implements PRD-H.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -133,3 +133,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | DSGN-C: the summary asks a model |
 | 0.3 | 2026-12-26 | DSGN-D to DSGN-F: one look, the left column, movement (ARD-C); QUES-A answered |
+| 0.4 | 2026-12-26 | DSGN-D to DSGN-F as built (IMPL-B to IMPL-D) |
