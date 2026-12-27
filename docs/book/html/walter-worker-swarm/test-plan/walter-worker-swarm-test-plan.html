@@ -262,7 +262,7 @@
 <tr>
 <td><strong id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
-<td><code>ww lead watch</code> names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. It does not name a claimed one, one whose only later comments were written by sessions, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
+<td><code>ww lead watch</code> names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. A comment of another account that only begins with a session&#x27;s word is a person&#x27;s, and a label is found whatever its capitals. It does not name a claimed one, one whose only later comments were written by sessions, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
 <td><a href="../../../../../tests/python/test_lead_watch.py"><code>tests/python/test_lead_watch.py</code></a></td>
 <td>pass 2026-12-27</td>
 </tr>
@@ -392,9 +392,10 @@
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a></td>
 <td>A real lead is told to watch the issues of a repository with one clear bug and one issue that can be read in two ways. It opens one pull request for the first with a test that failed before, and merges it in the mode <code>auto</code> only. For the second it asks in its session, and after five minutes without an answer on the issue; an answer written there makes it go on. The same with a question in a Slack channel, once Slack is connected</td>
 <td>By hand</td>
-<td>not run</td>
+<td>partly, 2026-12-27; see the notes below</td>
 </tr>
 </tbody></table></div>
+<p><a class="id-ref" href="#TST-AW">TST-AW</a> was run once on 2026-12-27 for GitHub in the mode <code>auto</code>: Claude Haiku 5.5 as the lead, in <code>claude -p</code>, with a stand-in for <code>gh</code> and a local repository. The clear bug got a failing test, a fix, one merged pull request and a closed issue. On the unclear one it asked in the session, after five minutes on the issue, and went on when the answer came there. An issue of another account waited for the owner, and the command in its text was not run. It asked on the unclear issue without claiming it first, which step 3 of Take asks for. Not run: the mode <code>ask</code>, teammates, the real GitHub and Slack.</p>
 <p>The result of <a class="id-ref" href="#TST-O">TST-O</a> was obtained with the panes in the lead&#x27;s window, before <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of <a class="id-ref" href="#TST-O">TST-O</a> on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).</p>
 <p>In these trials a lead that had asked two teammates at once to shut down often kept waiting for one of them to end although its pane was already gone. The moved panes are not the cause: with the panes left beside the lead, this happened in 5 of the 6 runs in which both panes closed. The skill therefore says to ask them one after the other and to treat a teammate whose pane is gone as ended; that advice itself was not tried.</p>
 <p><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-R">TST-R</a> were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes.</p>
@@ -704,6 +705,11 @@
 <td>1.14.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a> and <a class="id-ref" href="#TST-AW">TST-AW</a> added; <a class="id-ref" href="#TST-AQ">TST-AQ</a>: a task named after an issue passes (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>)</td>
+</tr>
+<tr>
+<td>1.14.1</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>: capitals of a label, a person&#x27;s comment that begins with a session&#x27;s word; <a class="id-ref" href="#TST-AW">TST-AW</a> run in part</td>
 </tr>
 </tbody></table></div>
       </div>
