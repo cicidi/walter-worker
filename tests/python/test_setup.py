@@ -10,7 +10,7 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from coworker import backup, cli_setup, migrate, setup_steps, tmux_block
+from coworker import backup, cli_setup, migrate, places, setup_steps, tmux_block
 
 HEAD = "#!/bin/sh\nPATH=/usr/bin:/bin\necho \"$(basename \"$0\") $*\" >> \"$FAKE/calls\"\n"
 TMUX = HEAD + 'case "$1" in -V) cat "$FAKE/version" ;; *) exit "${FAKE_SERVER:-1}" ;; esac\n'
@@ -77,18 +77,18 @@ def machine(tmp_path, monkeypatch, group):
 
     made = Machine()
     (made.fake / "bin").mkdir(parents=True)
-    (made.home / ".coworker" / "bin").mkdir(parents=True)
-    program = made.home / ".coworker" / "bin" / "ww"
+    monkeypatch.setenv("HOME", str(made.home))
+    places.mkdir(made.home / ".ww" / "bin")
+    program = made.home / ".ww" / "bin" / "ww"
     program.write_text("#!/bin/sh\n")
     program.chmod(0o755)
     (made.fake / "tmux").write_text(TMUX)
     (made.fake / "tmux").chmod(0o755)
-    monkeypatch.setenv("HOME", str(made.home))
     monkeypatch.setenv("PATH", str(made.fake / "bin"))
     monkeypatch.setenv("FAKE", str(made.fake))
     for name in ("CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "TMUX"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(backup, "BACKUP_ROOT", made.home / ".coworker" / "backups")
+    monkeypatch.setattr(backup, "BACKUP_ROOT", made.home / ".ww" / "backups")
     monkeypatch.setattr(sys, "platform", "linux")
     made.tmux("3.4")
     made.add("git", GIT)
@@ -331,7 +331,7 @@ def test_a_bar_of_the_users_own_is_kept_unless_the_user_says_yes(machine):
 
     assert machine.run(answers="y\n").exit_code == 0
     assert migrate.draws_status_line(machine.settings)
-    saved = list((machine.home / ".coworker" / "backups").glob("*-statusline-on/**/settings.json"))
+    saved = list((machine.home / ".ww" / "backups").glob("*-statusline-on/**/settings.json"))
     assert json.loads(saved[0].read_text())["statusLine"] == OWN
     machine.settings = machine.settings | {"model": "sonnet"}
     machine.run("--remove", "--yes")
@@ -339,7 +339,7 @@ def test_a_bar_of_the_users_own_is_kept_unless_the_user_says_yes(machine):
 
 
 def test_a_bar_the_user_switched_on_or_changed_is_not_setups_to_remove(machine):
-    machine.settings = {"statusLine": {"type": "command", "command": migrate.DRAW}}
+    machine.settings = {"statusLine": {"type": "command", "command": migrate.draw_command()}}
     machine.run("--yes")
     machine.run("--remove", "--yes")
     assert migrate.draws_status_line(machine.settings)
@@ -351,7 +351,7 @@ def test_a_bar_the_user_switched_on_or_changed_is_not_setups_to_remove(machine):
 
 
 def test_without_the_program_the_bar_is_not_switched_on(machine):
-    (machine.home / ".coworker" / "bin" / "ww").unlink()
+    (machine.home / ".ww" / "bin" / "ww").unlink()
     done = machine.run("--yes")
     assert done.exit_code == 1 and "The status bar was not switched on" in done.output
     assert machine.settings == {}

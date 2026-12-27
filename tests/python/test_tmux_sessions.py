@@ -19,7 +19,7 @@ import pytest
 from click.testing import CliRunner
 from tmux_server import tmux_server, wait_for
 
-from coworker import cli_tmux, tmux_sessions
+from coworker import cli_tmux, places, tmux_sessions
 from coworker.dashboard import live
 
 ONE, TWO, THREE = (f"{n}aaaaaaa-1111-4222-8333-444444444444" for n in "123")
@@ -41,8 +41,9 @@ class World:
         self.server, self.home = server, server.home
         self.saves = self.home / ".tmux" / "resurrect"
         self.saves.mkdir(parents=True)
-        self.notes = self.home / ".coworker" / "tmux" / "claude"
-        self.log = self.home / ".coworker" / "logs" / "tmux.log"
+        places.make_folder()
+        self.notes = self.home / ".ww" / "tmux" / "claude"
+        self.log = self.home / ".ww" / "logs" / "tmux.log"
         self.claude = []
         self.tell()
 

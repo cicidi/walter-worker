@@ -18,6 +18,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from . import places
+
 WAIT_S = 30  # a pane whose shell is still starting is looked at again for this long
 AGAIN_S = 1  # and this often
 MARK = "@coworker-resume"  # the pane option that holds the session typed there
@@ -29,12 +31,12 @@ PANE = "\t".join(("#{pane_id}", "#{window_index}", "#{pane_index}", "#{pane_curr
 
 
 def notes_dir() -> Path:
-    return Path.home() / ".coworker" / "tmux" / "claude"
+    return places.folder() / "tmux" / "claude"
 
 
 def log(text: str) -> None:
-    path = Path.home() / ".coworker" / "logs" / "tmux.log"
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path = places.folder() / "logs" / "tmux.log"
+    places.mkdir(path.parent)
     with path.open("a", encoding="utf-8") as out:
         out.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {text}\n")
 
@@ -115,7 +117,7 @@ def note() -> None:
     if not save:
         return
     folder = notes_dir()
-    folder.mkdir(parents=True, exist_ok=True)
+    places.mkdir(folder)
     folder.chmod(0o700)
     path = folder / f"{save.stem}.json"
     # The names hold the time of the save, so the last of them is the newest.

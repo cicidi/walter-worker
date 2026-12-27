@@ -17,7 +17,7 @@ from pathlib import Path
 
 import click
 
-from . import backup, migrate, tmux_block
+from . import backup, migrate, places, tmux_block
 from .adapters.claude import _write_json_atomic
 from .cli_migrate import switch_status_line
 from .tmux_block import TMUX_NEEDED, new_enough, tmux_version
@@ -125,7 +125,7 @@ def missing_plugins(home: Path) -> list[str]:
 def fetch_plugin(home: Path, name: str) -> str:
     """Fetch it beside its place, compare the commit, and only then put it there. Returns what went wrong, or ""."""
     place, commit = plugin_folder(home, name), PLUGINS[name]
-    place.parent.mkdir(parents=True, exist_ok=True)
+    places.mkdir(place.parent)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | {"GIT_TERMINAL_PROMPT": "0"}
     with tempfile.TemporaryDirectory(dir=place.parent, prefix=f".{name}-") as beside:
         new, old = Path(beside) / "new", Path(beside) / "old"

@@ -3,7 +3,7 @@
 The block is one line that reads ~/.coworker/tmux/tmux.conf. It goes to the top,
 so that whatever the user writes below it is read later and wins. This module
 puts it there, takes it out, finds the user's lines that do the same as the
-shipped file, and keeps those the user gave up in ~/.coworker/setup.json.
+shipped file, and keeps those the user gave up in setup.json of our folder.
 
 Which options the shipped file sets is read from that file; there is no second list.
 """
@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from . import backup
+from . import backup, places
 
 SHIPPED = Path(__file__).parent / "tmux"
 FILES = ("tmux.conf", "restore_on_start.sh")
@@ -63,11 +63,13 @@ def new_enough(version: str | None) -> bool:
 # ── files ───────────────────────────────────────────────────────────────────
 
 def folder(home: Path) -> Path:
-    return home / ".coworker" / "tmux"
+    """In the folder in use. The shipped file and the block in the user's file reach it as ~/.coworker/tmux."""
+    return home / places.folder().name / "tmux"
 
 
 def write_atomic(path: Path, data: bytes, mode: int) -> None:
     """Write in one step, to the file a link points at. A file that is there keeps its mode."""
+    places.mkdir(path.parent)
     path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -84,7 +86,7 @@ def write_atomic(path: Path, data: bytes, mode: int) -> None:
 
 
 def shipped_differ(home: Path) -> list[str]:
-    """Which of the two shipped files are missing in ~/.coworker/tmux/ or are of another version."""
+    """Which of the two shipped files are missing in our folder or are of another version."""
     def same(name: str) -> bool:
         try:
             return (folder(home) / name).read_bytes() == (SHIPPED / name).read_bytes()
@@ -102,7 +104,7 @@ def copy_shipped(home: Path) -> list[str]:
 
 
 def kept_path(home: Path) -> Path:
-    return home / ".coworker" / "setup.json"
+    return home / places.folder().name / "setup.json"
 
 
 def setup_ran(home: Path) -> bool:
@@ -334,9 +336,9 @@ def same_lines(lines: list[str]) -> list[Found]:
             found[number] = Found(command.first, command.last,
                                   "".join(lines[command.first:command.last + 1]).rstrip("\n"), replaced_by)
     # Where the user also sets the option to something else, taking out one line would let the other one win.
-    for places in values.values():
-        if not all(same for _, same in places):
-            for number, _ in places:
+    for spots in values.values():
+        if not all(same for _, same in spots):
+            for number, _ in spots:
                 found.pop(number, None)
 
     return sorted([*found.values(), *_comments(lines, said, list(found.values()))], key=lambda f: f.first)
@@ -486,7 +488,7 @@ def are_private(home: Path) -> bool:
 
 def make_private(home: Path) -> None:
     for path in _private_folders(home):
-        path.mkdir(parents=True, exist_ok=True)
+        places.mkdir(path)
         path.chmod(0o700)
 
 
@@ -511,19 +513,20 @@ def reload(home: Path) -> str:
 
 
 def leave_server(home: Path) -> str:
-    """Make the running server forget what is in ~/.coworker/tmux/, before that folder is deleted."""
+    """Make the running server forget what is in our tmux folder, before that folder is deleted."""
     for option in {s.option for s in shipped_settings() if s.option.startswith("@resurrect-hook-")}:
         _tmux("set-option", "-gu", option)
-    if str(folder(home)) in _tmux("show-options", "-gqv", "status-right").stdout:
+    shown = [str(home / name / "tmux") for name in places.FOLDERS]     # the shipped file always writes the old name
+    if any(at in _tmux("show-options", "-gqv", "status-right").stdout for at in shown):
         _tmux("set-option", "-gu", "status-right")
     for key in ("C-s", "C-r"):      # tmux-resurrect's; a plugin the user's file loads binds them again below
-        if f"{folder(home)}/" in _tmux("list-keys", "-T", "prefix", key).stdout:
+        if any(f"{at}/" in _tmux("list-keys", "-T", "prefix", key).stdout for at in shown):
             _tmux("unbind-key", "-T", "prefix", key)
     return reload(home)
 
 
 def delete_files(home: Path) -> None:
-    """Delete ~/.coworker/tmux/ except the notes, and setup.json last: with it setup never ran."""
+    """Delete our tmux folder except the notes, and setup.json last: with it setup never ran."""
     if folder(home).is_dir():
         for entry in folder(home).iterdir():
             if entry.is_dir() and not entry.is_symlink():

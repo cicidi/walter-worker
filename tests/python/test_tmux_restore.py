@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -11,8 +12,9 @@ from pathlib import Path
 import pytest
 from tmux_server import tmux_server, wait_for
 
-SHIPPED = Path(__file__).parents[2] / "src" / "coworker" / "tmux"
-BLOCK = "source-file -q ~/.coworker/tmux/tmux.conf\n"
+from coworker import places, tmux_block
+from coworker.tmux_block import BLOCK, SHIPPED
+
 RESTORED = 4  # seconds in which a restore that should not happen would be seen
 
 
@@ -20,10 +22,10 @@ RESTORED = 4  # seconds in which a restore that should not happen would be seen
 def server():
     with tmux_server() as server:
         server.install_plugins()
-        shutil.copytree(SHIPPED, server.home / ".coworker" / "tmux", dirs_exist_ok=True)
+        shutil.copytree(SHIPPED, server.make_folder() / "tmux", dirs_exist_ok=True)
         (server.home / ".tmux.conf").write_text(BLOCK)
         # counts the restores, and says when one is finished
-        program = server.home / ".coworker" / "bin" / "ww"
+        program = server.home / ".ww" / "bin" / "ww"
         program.parent.mkdir()
         program.write_text('#!/bin/sh\n[ "$2" != resume ] || echo x >> ~/restores\n')
         program.chmod(0o755)
@@ -120,7 +122,7 @@ def test_an_old_server_restores_nothing(server):
     (server.home / ".tmux.conf").write_text("")
     server.start()
     time.sleep(11)
-    server.tmux("source-file", str(server.home / ".coworker/tmux/tmux.conf"))
+    server.tmux("source-file", str(server.home / ".ww/tmux/tmux.conf"))
     time.sleep(RESTORED)
     assert restores(server) == 0
     assert server.tmux("list-sessions", "-F", "#{session_name}") == "main"
@@ -175,13 +177,13 @@ def test_without_a_save_nothing_happens(server):
 
 def test_the_restore_does_not_wait_for_resume(server):
     write_save(server, "20260101T000000", [("alpha", 0, 0, server.home)])
-    (server.home / ".coworker" / "bin" / "ww").write_text(
+    (server.home / ".ww" / "bin" / "ww").write_text(
         '#!/bin/sh\n[ "$2" = resume ] || exit 0\necho x >> ~/restores\nsleep 5\necho x > ~/resumed\n'
     )
     (server.home / ".tmux.conf").write_text("")
     server.start()
     server.tmux("set", "-g", "@restored-on-start", "1")  # only the restore below
-    server.tmux("source-file", str(server.home / ".coworker/tmux/tmux.conf"))
+    server.tmux("source-file", str(server.home / ".ww/tmux/tmux.conf"))
     server.tmux("run-shell", server.tmux("show", "-gv", "@resurrect-restore-script-path"))
     wait_for_restore(server)
     assert not (server.home / "resumed").exists()
@@ -227,7 +229,7 @@ def open_a_terminal_during_the_restore(server) -> None:
     """Around restore.sh: walter-worker-ui appears after the check of the script
     and before walter-worker is made. After the first pass a window is opened,
     and a save of this moment takes the place of the last one."""
-    script = server.home / ".coworker/tmux/plugins/tmux-resurrect/scripts/restore.sh"
+    script = server.home / ".ww/tmux/plugins/tmux-resurrect/scripts/restore.sh"
     script.rename(script.with_name("real.sh"))
     script.write_text("""#!/usr/bin/env bash
 echo x >> ~/passes
@@ -305,11 +307,11 @@ def test_two_passes_type_each_resume_command_once(server):
     open_a_terminal_during_the_restore(server)
     ids = {name: f"{n}aaaaaaa-1111-4222-8333-444444444444" for n, name in enumerate(("alpha", "walter-worker"))}
     save = write_save(server, "20260101T000000", [(name, 0, 0, server.home) for name in ids])
-    notes = folder_of(server, ".coworker/tmux/claude")
+    notes = folder_of(server, ".ww/tmux/claude")
     (notes / f"{save.stem}.json").write_text(json.dumps([
         {"tmux": name, "window": 0, "pane": 0, "session": sid, "cwd": str(server.home)} for name, sid in ids.items()
     ]))
-    (server.home / ".coworker/bin/ww").write_text(
+    (server.home / ".ww/bin/ww").write_text(
         f"""#!/bin/sh
 {sys.executable} -c 'from coworker.cli import main; main()' "$@" && echo x >> ~/restores
 """
@@ -326,3 +328,40 @@ def test_two_passes_type_each_resume_command_once(server):
     for name, sid in ids.items():
         screen = server.tmux("capture-pane", "-p", "-J", "-t", f"={name}:0.0")
         assert screen.count(f"claude --resume {sid}") == 1, screen
+
+
+# ---- walter-worker TST-AB: the shipped file writes one name, and finds everything where the other one counts ----
+
+@pytest.mark.parametrize("machine", ["only the old folder", "moved", "new"])
+def test_the_shipped_file_finds_its_scripts_and_plugins_in_either_folder(machine, monkeypatch):
+    with tmux_server() as server:
+        monkeypatch.setenv("HOME", str(server.home))
+        ours = server.home / (places.OLD_FOLDER if machine == "only the old folder" else places.FOLDER)
+        if machine != "new":
+            ours.mkdir()
+        if machine == "moved":
+            (ours / places.MARKER).touch()
+            (server.home / places.OLD_FOLDER).symlink_to(places.FOLDER)
+        # What setup does, with the plugins copied instead of fetched.
+        server.install_plugins()
+        tmux_block.copy_shipped(server.home)
+        tmux_block.make_private(server.home)
+        tmux_block.put_block(server.home)
+        assert places.folder() == ours and (ours / "tmux/plugins/tmux-resurrect").is_dir()
+        places.mkdir(ours / "bin")
+        (ours / "bin" / "ww").write_text('#!/bin/sh\necho "$2" >> ~/called\n')
+        (ours / "bin" / "ww").chmod(0o755)
+
+        # restore_on_start.sh, tmux-resurrect and the call after a restore
+        write_save(server, "20260101T000000", [("alpha", 0, 0, server.home)], folder=".local/share/tmux/resurrect")
+        server.start()
+        wait_for(lambda: (server.home / "called").exists(), timeout=30, what="the restore")
+        assert (server.home / "called").read_text() == "resume\n"
+        wait_for_panes(server, [("alpha", 0, 0, server.home), ("main", 0, 0, server.home)])
+        # the keys, and the call after a save
+        assert "tmux-resurrect" in server.tmux("list-keys", "-T", "prefix", "C-s")
+        server.tmux("run-shell", f"{server.tmux('show', '-gv', '@resurrect-save-script-path')} quiet")
+        wait_for(lambda: "note" in (server.home / "called").read_text(), what="the note")
+        # tmux-continuum: one call in the status bar, of a script that is there
+        script = Path(re.search(r"#\((\S+continuum_save\.sh)\)", server.tmux("show", "-gv", "status-right"))[1])
+        assert os.access(server.tmux("display-message", "-p", str(script)).replace("$HOME", str(server.home)), os.X_OK)

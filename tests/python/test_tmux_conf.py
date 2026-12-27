@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 from tmux_server import tmux_server, wait_for
 
-SHIPPED = Path(__file__).parents[2] / "src" / "coworker" / "tmux"
-BLOCK = "source-file -q ~/.coworker/tmux/tmux.conf\n"
+from coworker.tmux_block import BLOCK, SHIPPED
+
 
 # The options of the owner's ~/.tmux.conf of 2026-12-26 whose value is the same
 # on every machine (PRD-A).
@@ -39,7 +39,7 @@ OPTIONS = {
 @pytest.fixture
 def server():
     with tmux_server() as server:
-        shutil.copytree(SHIPPED, server.home / ".coworker" / "tmux")
+        shutil.copytree(SHIPPED, server.make_folder() / "tmux")
         (server.home / ".tmux.conf").write_text(BLOCK)
         yield server
 
@@ -215,7 +215,7 @@ def test_the_hooks_call_coworker_and_only_when_it_is_there(server):
     )
     server.tmux("run-shell", f"{save} && {restore}")  # no program: no error
 
-    program = server.home / ".coworker" / "bin" / "ww"
+    program = server.home / ".ww" / "bin" / "ww"
     program.parent.mkdir()
     program.write_text('#!/bin/sh\necho "$@" >> ~/called\necho text\n')
     program.chmod(0o755)
