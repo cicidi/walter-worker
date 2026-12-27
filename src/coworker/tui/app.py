@@ -168,6 +168,14 @@ class Page(VerticalScroll, can_focus=True):
         self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
 
 
+class Foot(Footer):
+    """Textual's own keeps every key it ever showed, until its `compact` is set."""
+
+    def compose(self) -> ComposeResult:
+        self.mutate_reactive(Footer.compact)
+        yield from super().compose()
+
+
 class Detail(Screen):
     """An opened row. What opens from it stands on top, and Escape goes back one step."""
 
@@ -181,7 +189,7 @@ class Detail(Screen):
         above = " › ".join(s.name_ for s in self.app.screen_stack if isinstance(s, Detail) and s is not self)
         yield Static(b.rich(b.dim(self.app.label + " › " + (above + " › " if above else "")), b.strong(self.name_)), id="crumbs")
         yield Page(id="detail")
-        yield Footer(show_command_palette=False)
+        yield Foot(show_command_palette=False)
 
     def on_mount(self) -> None:
         self.query_one(Page).fill(self.make)
@@ -238,7 +246,7 @@ class Dashboard(App):
                     yield Static(id="unfiltered", classes="aside")
                     yield Line(placeholder=SEARCH_HINT, id="early", suggester=SearchHints(self.known))
                     yield Page(id="main")
-        yield Footer(show_command_palette=False)
+        yield Foot(show_command_palette=False)
 
     def on_mount(self) -> None:
         self._terminal("\x1b[22;2t")  # the window's own title comes back at the end

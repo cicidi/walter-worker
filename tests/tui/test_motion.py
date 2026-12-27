@@ -2,11 +2,13 @@
 import asyncio
 import gc
 import time
+import weakref
 
 import pytest
 from rich.cells import cell_len
 from textual import constants
-from textual.widgets import Input, Static
+from textual.widgets import Footer, Input, Static
+from textual.widgets._footer import FooterKey
 
 from coworker import look
 from coworker.dashboard import live
@@ -345,6 +347,22 @@ def test_a_page_left_during_a_flight_ends_nothing(board, monkeypatch):
         await pilot.pause(1)
         assert app.is_running
     drive(monkeypatch, sessions, steps)
+
+
+def test_the_footer_lets_its_old_keys_go(board, monkeypatch):
+    """Each time the keys change they are made anew. The old ones, kept, would make every collection longer."""
+    async def steps(app, pilot):
+        footer, seen, count = app.screen.query_one(Footer), weakref.WeakSet(), 0
+        for _ in range(5):
+            old = weakref.WeakSet(footer.query(FooterKey))
+            count += len(old)
+            seen |= old
+            footer.refresh(recompose=True)
+            await until(lambda: footer.query(FooterKey) and not any(key in old for key in footer.query(FooterKey)))
+        assert count > 25
+        await until(lambda: gc.collect() is not None and all(key.is_attached for key in seen))
+        assert footer.query(FooterKey)
+    drive(monkeypatch, [made(0, "working")], steps)
 
 
 # ── The switch ───────────────────────────────────────────────────────────────
