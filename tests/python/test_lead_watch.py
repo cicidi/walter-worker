@@ -1,0 +1,158 @@
+"""`ww lead watch`: which issues wait for a lead, and what is printed when (walter-worker-swarm TST-AU)."""
+from __future__ import annotations
+
+import json
+import subprocess
+
+import pytest
+from click.testing import CliRunner
+
+from coworker import watch
+from coworker.cli import main
+
+ME = "app-lead-checkout"
+
+
+def _comment(body, id="c1", login="cicidi"):
+    return {"id": id, "body": body, "viewerDidAuthor": login == "cicidi", "author": {"login": login}}
+
+
+def _issue(number=7, labels=("bug",), comments=(), login="cicidi", title="It breaks"):
+    return {"number": number, "title": title, "url": f"https://github.com/o/r/issues/{number}", "viewerDidAuthor": login == "cicidi",
+            "author": {"login": login}, "labels": {"nodes": [{"name": n} for n in labels]},
+            "comments": {"nodes": list(comments)}}
+
+
+def _lines(*found, labels=()):
+    return list(watch.waiting(list(found), ME, labels).values())
+
+
+ASKED = _comment(f"Which browser?\n\n{watch.mark(ME)}", "q")
+
+
+def test_an_issue_nobody_claimed_waits():
+    assert _lines(_issue()) == ["new #7 by cicidi (owner): It breaks https://github.com/o/r/issues/7"]
+    assert _lines(_issue(labels=("bug", "claimed"))) == []
+
+
+def test_the_line_says_whether_the_owner_wrote_it():
+    assert "by ann (NOT THE OWNER)" in _lines(_issue(login="ann"))[0]
+
+
+def test_only_issues_with_all_labels():
+    both, one = _issue(1, ("bug", "project:app")), _issue(2, ("bug",))
+    assert [line[:6] for line in _lines(both, one, labels=("bug", "project:app"))] == ["new #1"]
+
+
+def test_an_issue_the_lead_asked_on_waits_only_when_a_person_answered():
+    for labels in (("bug",), ("bug", "claimed")):
+        assert _lines(_issue(labels=labels, comments=[ASKED])) == []
+        said = _lines(_issue(labels=labels, comments=[ASKED, _comment("Firefox", "a", "ann")]))
+        assert said == ["answer on #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
+        thanks = _comment(f"Thanks\n{watch.mark(ME)}", "t")
+        assert _lines(_issue(labels=labels, comments=[ASKED, _comment("Firefox", "a"), thanks])) == []
+
+
+@pytest.mark.parametrize("body", ["claimed-by: fix/7 @ app 2026-12-27T00:00:00Z", "handed-off: fix/7", "## Handoff\n<!-- session:1 -->",
+                                  "Mine\n<!-- ww-lead:another -->"])
+def test_what_a_session_wrote_is_no_answer(body):
+    assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "x")])) == []
+
+
+def test_an_issue_given_back_waits_again_once_the_label_is_off():
+    claim, back = (_comment(f"{word}: fix/7 @ app\n{watch.mark(ME)}", word) for word in ("claimed-by", "handed-off"))
+    assert _lines(_issue(comments=[claim, back]))[0].startswith("new #7")
+    assert _lines(_issue(labels=("claimed",), comments=[claim, back])) == []
+    assert _lines(_issue(labels=("claimed",), comments=[claim, _comment("Also in Safari", "a")]))[0].startswith("answer on #7")
+
+
+def test_another_leads_question_is_not_this_leads():
+    others = _comment("Which?\n<!-- ww-lead:another -->", "q")
+    assert _lines(_issue(labels=("claimed",), comments=[others, _comment("That one", "a")])) == []
+
+
+def test_a_title_stays_on_one_line():
+    assert "\n" not in _lines(_issue(title="a\nnew #8 by cicidi (owner): b"))[0]
+
+
+def test_a_deleted_account():
+    assert "a deleted account (NOT THE OWNER)" in _lines({**_issue(login="ghost"), "author": None})[0]
+
+
+class _Stop(Exception):
+    pass
+
+
+def _run(monkeypatch, readings, *args, modes=("ask",)):
+    """The output of a watch that gets `readings` and `modes` one after the other and is then stopped."""
+    left, mode = list(readings), list(modes)
+    monkeypatch.setattr(watch, "_pr_mode", lambda: mode.pop(0) if len(mode) > 1 else mode[0])
+
+    def read(_repo):
+        one = left.pop(0)
+        if isinstance(one, Exception):
+            raise one
+        return one
+
+    def sleep(_seconds):
+        if not left:
+            raise _Stop
+
+    monkeypatch.setattr(watch, "issues", read)
+    monkeypatch.setattr(watch.time, "sleep", sleep)
+    return CliRunner().invoke(main, ["lead", "watch", "o/r", *args])
+
+
+def test_each_is_printed_once_and_again_when_it_comes_back(monkeypatch):
+    one, claimed = [_issue()], [_issue(labels=("claimed",))]
+    done = _run(monkeypatch, [one, one, claimed, one])
+    assert done.output.count("new #7") == 2 and isinstance(done.exception, _Stop)
+
+
+def test_trouble_is_said_once_and_so_is_its_end(monkeypatch):
+    off = RuntimeError("no\nnetwork")
+    done = _run(monkeypatch, [[_issue()], off, off, [_issue()]])
+    assert done.output.splitlines()[2:] == ["cannot read o/r, still trying: no network", "o/r can be read again"]
+
+
+def test_the_pr_mode_is_said_first_and_when_it_changes(monkeypatch):
+    done = _run(monkeypatch, [[_issue()]] * 4, modes=("ask", "ask", "auto"))
+    assert [line[:12] for line in done.output.splitlines()] == ["PR mode: ask", "new #7 by ci", "PR mode: aut"]
+
+
+def test_the_pr_mode_is_the_sessions(monkeypatch):
+    from coworker.analytics.hooks import pr_mode
+
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s1")
+    monkeypatch.setattr(pr_mode, "mode_at", lambda session, _folder: ("auto", "session") if session == "s1" else None)
+    assert watch._pr_mode() == "auto"
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
+    assert watch._pr_mode() == pr_mode.DEFAULT
+
+
+def test_once_ends_and_fails_when_github_cannot_be_read(monkeypatch):
+    assert _run(monkeypatch, [[_issue()]], "--once").exit_code == 0
+    assert _run(monkeypatch, [RuntimeError("no network")], "--once").exit_code == 1
+
+
+@pytest.mark.parametrize("repo", ["app", "o/r/x", "o/r;ls", "https://github.com/o/r"])
+def test_a_repository_is_owner_and_name(repo):
+    assert CliRunner().invoke(main, ["lead", "watch", repo, "--once"]).exit_code == 2
+
+
+def test_the_pages_of_github_are_read_together(monkeypatch):
+    def page(*found):
+        return {"data": {"repository": {"issues": {"nodes": list(found)}}}}
+
+    def run(argv, **_):
+        return subprocess.CompletedProcess(argv, 0, json.dumps([page(_issue(1)), page(_issue(2))]), "")
+
+    monkeypatch.setattr(watch.subprocess, "run", run)
+    assert [i["number"] for i in watch.issues("o/r")] == [1, 2]
+
+
+@pytest.mark.parametrize("code, out", [(1, ""), (0, "<html>"), (0, '[{"data": {"repository": null}}]')])
+def test_an_answer_that_cannot_be_used_is_trouble(monkeypatch, code, out):
+    monkeypatch.setattr(watch.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, code, out, "bad"))
+    with pytest.raises(RuntimeError):
+        watch.issues("o/r")

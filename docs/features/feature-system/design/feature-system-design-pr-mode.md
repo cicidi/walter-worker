@@ -19,12 +19,10 @@ A hook is a command that Claude Code runs at a fixed moment. Two are used here: 
 
 ```mermaid
 flowchart TD
-  A[Claude is about to call a tool] --> B{Would the call switch the PR mode?}
-  B -- yes --> ASK[Claude Code asks the user]
-  B -- no --> C{Does the call open or merge a pull request?}
+  A[Claude is about to call a tool] --> C{Does the call open or merge a pull request?}
   C -- no --> GO[The PR mode says nothing]
   C -- yes --> S{Does the session have a mode?}
-  S -- ask --> ASK
+  S -- ask --> ASK[Claude Code asks the user]
   S -- auto --> GO
   S -- none --> N{Does the call name a repository that is not the origin of its folder?}
   N -- yes --> ASK
@@ -33,7 +31,7 @@ flowchart TD
   F -- yes --> R{Does the repository have a mode?}
   R -- ask --> ASK
   R -- auto --> GO
-  R -- none --> K{Is the project in the catalog?}
+  R -- none --> K{Is the project in the catalog, and a settings file cannot be read?}
   K -- yes --> ASK
   K -- no --> GO
 ```
@@ -51,7 +49,7 @@ This implements PRD-AD, PRD-AE and PRD-AJ.
 
 A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on `~/.coworker/.pr-mode.lock` from reading the file until it is written (QUES-V).
 
-The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `ask` when the folder is in a project of the catalog or in no git checkout at all; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file, a repository file that is not valid JSON, a session file that is not UTF-8 text and an unknown word count as no setting.
+The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `auto` when the folder is in a project of the catalog (ARD-V), and `ask` when it is in no git checkout at all, because no repository can be told; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file and an unknown word in the repository file count as no setting. A repository file that is not valid JSON, and a session file that is not UTF-8 text or holds an unknown word, may have said `ask`: while one is there, the answer in a project of the catalog without another setting is `ask`, shown as `ask (unreadable setting)`.
 
 ### DSGN-R The command `/pr-mode`
 
@@ -74,7 +72,7 @@ The shortcut is an entry in the user's `~/.claude/keybindings.json` that runs `c
 
 ### DSGN-S The question before a call
 
-This implements PRD-AC and PRD-AG.
+This implements PRD-AC.
 
 `on-pre-tool.sh` first looks for a few words in the call, and for a program named by its path, so that most calls start no further program. A call that has them goes to `pr_mode.py gate`. When the user has to decide, the script prints `permissionDecision: "ask"` with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (DSGN-G) comes before the question, and a note from that gate is shown together with the question.
 
@@ -82,16 +80,7 @@ The question holds in Claude Code's default, auto and bypassPermissions modes; t
 
 A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. A call that names a repository other than the `origin` of its folder's checkout asks, unless the session itself is set to `auto`. So does a `gh api` path with a variable whose value the command does not give, such as `repos/$REPO/pulls`. In a fork, the original repository therefore counts as another one (QUES-X). An error while the call is judged asks too. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
 
-These calls would switch the mode and ask in both modes:
-
-- a shell command, or a shell script it runs, that writes, moves or deletes one of the two files, by its path or after a `cd` into its folder;
-- one that deletes or moves a folder with such a file in it;
-- one that runs `pr_mode.py prompt`, or types `/pr-mode` into a terminal with `tmux send-keys`;
-- one that starts `claude` with a prompt beginning with `/pr-mode`;
-- an edit of one of the two files with an editing tool;
-- a tool that sends a prompt beginning with `/pr-mode` later on, such as `CronCreate`.
-
-Reading the files with a common program such as `cat`, `grep` or `jq`, or writing about them in a commit message or a note, does not ask. Other programs that name the files, such as `sed`, ask even when they only read. A folder is only checked for `rm`, `mv`, `unlink` and `trash`; `find <folder> -delete` is not found. walter-worker's own hook scripts name `pr_mode.py prompt`; running one by hand asks only when the command itself names `pr-mode`.
+A call that would switch the mode is not looked for since ARD-W. That Claude leaves the mode alone is written in the skills `pr-mode`, `walter-worker-fix` and `lead-watch`, and nothing enforces it.
 
 ### DSGN-T Which calls are found
 
@@ -145,6 +134,7 @@ The shell reader is a small copy of a shell's rules and has to grow with every n
 |---|---|
 | A form of the call is not found, and a pull request is opened without the question | New forms get a test case first. PR #180 closed the gaps found after PR #177, and IMPL-T those of QUES-T, QUES-X and QUES-Y |
 | A harmless command asks, and the user gets used to saying yes | Quoted text is not read as a command. TST-AP and TST-BF hold the known harmless forms |
+| Claude switches the mode by itself, although the skills forbid it | Accepted (ARD-W). The status line shows the mode and what set it |
 | A session left in `auto` is forgotten | The status line shows `auto` in yellow, and a new session starts without a setting of its own |
 
 ## Open Questions
@@ -163,3 +153,5 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.2 | 2026-12-26 | DSGN-Q to DSGN-U: the gaps of QUES-T to QUES-Z are closed (IMPL-T) |
 | 0.3 | 2026-12-26 | DSGN-S, DSGN-T: more forms are found, and `gh pr merge` is read with its own options (TST-BK) |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.0 | 2026-12-27 | DSGN-Q and the flow: the default is `auto`; an unreadable file asks (ARD-V) |
+| 0.5.0 | 2026-12-27 | DSGN-S and the flow: no question for a call that would switch the mode (ARD-W) |

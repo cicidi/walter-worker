@@ -5,7 +5,8 @@ lets the task through. Exit code 2 refuses it, and the session gets what stands 
 stderr. Only `ww lead start` gives a session this hook (lead.start_argv).
 
 A title passes when it begins with the id of an open task of the feature's
-implementation plan while no question of the design blocks, or with `lead:`.
+implementation plan while no question of the design blocks, with `lead:`, or with
+the number of an issue the lead works on (`issue-170`, skill lead-watch, ARD-AH).
 Unlike the other hooks, an error here refuses.
 """
 import json
@@ -15,7 +16,7 @@ from pathlib import Path
 
 # The id ends at a colon, a space, a second number (impl-k-2) or the end of the title.
 LABEL = re.compile(r"(impl-[a-z]+(?:-[a-z]+)?)(?:-\d+)?(?=[\s:：]|$)", re.I)
-OWN_STEP = re.compile(r"lead[:：]", re.I)
+OWN_STEP = re.compile(r"lead[:：]|issue-\d+(?:-\d+)?(?=[\s:：]|$)", re.I)  # neither is in the plan
 ASK = "Ask the owner, who changes the plan first; do not rename the task to get it through."
 
 
@@ -65,7 +66,8 @@ def refusal(title: str, cwd: str) -> str:
         rule = (f"The plan's task {name} is done or dropped." if name in tasks else
                 f"The plan has no task {name}." if name else
                 "A task's title begins with the id of an open task of the plan (impl-k, impl-k-2, impl-k: a step), "
-                f"or with lead: for a step the lead does itself; {title!r} does not.")
+                f"or with lead: for a step the lead does itself, or with issue-<number> for an issue "
+                f"the lead was told to watch; {title!r} does not.")
         return f"{rule} Open in {plan}: {', '.join(k for k, is_open in tasks.items() if is_open) or 'none'}. {ASK}"
     shut = lead.gate(checkout, feature)
     return shut and f"{shut}\nAsk the owner and wait."

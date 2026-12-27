@@ -275,6 +275,23 @@ A task can be followed through four records, each of which exists for another re
 
 Nothing new is stored for the trace. `ww lead reopen impl-k` finds the session by the teammate's name (DSGN-F). Every feature has a task K, so the name alone is not enough: the command takes the sessions of the checkout it is run in first, and lists the ones of other checkouts below.
 
+### DSGN-P — Watching a source
+
+The owner names a source in a prompt to a running lead. The skill `lead-watch` then says what the lead does, what its teammates do and when the owner is asked. This covers PRD-AG, PRD-AH and PRD-AI.
+
+| Source | How the lead learns of new work | How it handles it |
+|---|---|---|
+| Issues of a GitHub repository | `ww lead watch <owner/name>` under the Monitor tool | Cause, failing test, fix, one pull request per issue, unless the owner's skill or prompt says otherwise |
+| Slack or another source | A recurring job that reads the source's MCP tools | The skill the owner names, `research` when none is named; the answer goes into the thread |
+
+**The command.** `ww lead watch` asks GitHub every 60 seconds for the open issues, through `gh`, and prints one line for each that waits. `--label`, given more than once, keeps only issues with all the labels. An issue waits as `new` when it lacks the label `claimed` and this lead has not written on it, or gave it back. It waits as `answer` when a person commented after the lead's last comment. The line says whether the owner wrote it, the owner being the account that `gh` is signed in with. The first line is the mode of `/pr-mode` for this session, and another follows when the mode changes; the hook of that mode is still what holds a call back. The lead and the owner write with one GitHub account, so the lead ends its comments with `<!-- ww-lead:<folder> -->`, `<folder>` being the checkout's folder; comments that sessions write, such as claims and handoffs, are not taken for a person's. While it runs, a line is printed once; at the next start, whatever still waits is printed again. When GitHub cannot be read it says so once and goes on trying. It writes nothing, on GitHub or on disk. It sees the last 50 comments of an issue.
+
+**The task check.** The hook of DSGN-H also lets through a title that begins with `issue-` and a number. It cannot tell whether the lead was told to watch anything; like `lead:`, it checks the label only.
+
+**The five minutes.** The lead asks in plain text and runs `sleep 300` in the background. The end of that command wakes the session. A question asked with the tool `AskUserQuestion` would hold the session until it is answered.
+
+A lead watches only while its session is open. Two leads that watch one repository are kept apart by the claim on each issue.
+
 ## Testing Decisions
 
 Three kinds of test are used, and the [test plan](../test-plan/walter-worker-swarm-test-plan.md) says which case uses which.
@@ -359,6 +376,7 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | QUES-M | The review found two weaknesses of permission prompts that the page has too: the command is not shown, and two like prompts in a row cannot be told apart. Is the mark made stronger and the command shown, on the page and in the window, before the window answers permission prompts? | The owner, 2026-12-25: yes (ARD-AC). Answered for the owner: the command goes only to this machine and is kept nowhere, and a command the screen cuts is answered in the pane. Built by IMPL-S (DSGN-N) | Owner | no |
 | QUES-N | Does a `TaskCreated` hook given inside `--settings` run, for the lead and for a teammate in a pane of its own? Do the lead's tasks go through the tool the hook watches? What does it get, does a refusal stop the task, and what happens when the hook itself fails? | Yes, tried with real sessions of Claude Code 2.1.349 on 2026-12-25 (`../raw/research/2026-12-25-task-hook-trial.md`). The hook runs for a task the lead creates and for one a teammate creates, in a pane or inside the lead. It gets the title as `task_subject` and the folder as `cwd`; `teammate_name` is there only for a teammate. Exit code 2 stops the task, and the session sees the hook's message as the tool's error. A hook that crashes, runs out of time or cannot be started lets the task through without a word; with `"onFailure": "block"` it refuses. A title changed afterwards and the start of a teammate do not run the hook. So the hook stays in the start command's settings and is installed nowhere else | AI | no |
 | QUES-O | How does Claude Code 2.1.349 draw the box of a permission prompt in the cases DSGN-N needs: a command of several lines, a command taller than the pane, a change to a file, a tool whose prompt has no box, and a command that itself holds lines like the borders? Does Claude Code shorten a long command, and how far up can the pane's earlier lines be read? | Answered by the trial of IMPL-U, `../raw/research/2026-12-25-permission-prompt-screens.md`; the screens are `perm_*.txt` under `tests/python/fixtures/live_answers/`. Commands and file changes have a box; of the tools tried, only the start of a workflow has none. Border-like lines of a command have a bar before them; those in a wrapped line of a file have nothing before them, and fooled the reader as it was before IMPL-S. A command is not shortened, up to 200 lines. The start of a prompt taller than the pane can be read from the pane's earlier lines in the default screen mode, and not at all in fullscreen mode. DSGN-N is corrected by this. Not seen: whether an answered tall prompt stays in the earlier lines, and a teammate's prompt in the lead's session | AI | no |
+| QUES-P | Does the Slack half of the skill `lead-watch` work in practice? | Open: no Slack MCP server is connected on this machine (seen 2026-12-27), so that half of the skill was not tried | Owner | no |
 
 QUES-A to QUES-I were talked through on 2026-12-25 in the feature's map in the tracker, cicidi/agent-job-tracker#102. Each question, and each further one that came up in the talk, had an issue of its own (#103 to #109, #113 to #118, #123, #124), and every one of those issues is closed. No question is marked blocking, so the gate of DSGN-H lets this feature's own plan be worked.
 
@@ -463,3 +481,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.14.1 | 2026-12-27 | Outdated statements corrected. QUES-J: the owner accepted ARD-AB and the marked details of ARD-AC and ARD-AD. DSGN-K: the lead also looks at the teammates' own tmux session (ARD-AG). DSGN-M: one skill, not two. DSGN-M, DSGN-N, QUES-O and the table of sub-questions: what was called today's reader is the one before IMPL-S. Drawbacks: handoffs are in DSGN-M. QUES-K: `ww lead tell`. In this table two rows of 2026-12-25 carry the version 0.3, and the one about the spec review stands above 0.2 |
 | 1.15.0 | 2026-12-27 | DSGN-G, DSGN-H: a lead that used `/clear` keeps its teammates; the lead is the session that started them |
 | 1.16.0 | 2026-12-27 | DSGN-H: the teammates' panes share the window evenly, and again when one leaves (ARD-AG). QUES-J: the owner accepted the details of ARD-AF and ARD-AG |
+| 1.17.0 | 2026-12-27 | DSGN-P: a lead watches a source (ARD-AH); QUES-P |

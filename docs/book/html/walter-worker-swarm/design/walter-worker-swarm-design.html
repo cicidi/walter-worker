@@ -265,6 +265,28 @@
 </tr>
 </tbody></table></div>
 <p>Nothing new is stored for the trace. <code>ww lead reopen impl-k</code> finds the session by the teammate&#x27;s name (<a class="id-ref" href="#DSGN-F">DSGN-F</a>). Every feature has a task K, so the name alone is not enough: the command takes the sessions of the checkout it is run in first, and lists the ones of other checkouts below.</p>
+<a id="dsgn-p--watching-a-source"></a><h4 id="DSGN-P"><a id="dsgn-p"></a><a class="id-ref" href="#DSGN-P">DSGN-P</a> — Watching a source</h4>
+<p>The owner names a source in a prompt to a running lead. The skill <code>lead-watch</code> then says what the lead does, what its teammates do and when the owner is asked. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Source</th>
+<th>How the lead learns of new work</th>
+<th>How it handles it</th>
+</tr></thead><tbody>
+<tr>
+<td>Issues of a GitHub repository</td>
+<td><code>ww lead watch &lt;owner/name&gt;</code> under the Monitor tool</td>
+<td>Cause, failing test, fix, one pull request per issue, unless the owner&#x27;s skill or prompt says otherwise</td>
+</tr>
+<tr>
+<td>Slack or another source</td>
+<td>A recurring job that reads the source&#x27;s MCP tools</td>
+<td>The skill the owner names, <code>research</code> when none is named; the answer goes into the thread</td>
+</tr>
+</tbody></table></div>
+<p><strong>The command.</strong> <code>ww lead watch</code> asks GitHub every 60 seconds for the open issues, through <code>gh</code>, and prints one line for each that waits. <code>--label</code>, given more than once, keeps only issues with all the labels. An issue waits as <code>new</code> when it lacks the label <code>claimed</code> and this lead has not written on it, or gave it back. It waits as <code>answer</code> when a person commented after the lead&#x27;s last comment. The line says whether the owner wrote it, the owner being the account that <code>gh</code> is signed in with. The first line is the mode of <code>/pr-mode</code> for this session, and another follows when the mode changes; the hook of that mode is still what holds a call back. The lead and the owner write with one GitHub account, so the lead ends its comments with <code>&lt;!-- ww-lead:&lt;folder&gt; --&gt;</code>, <code>&lt;folder&gt;</code> being the checkout&#x27;s folder; comments that sessions write, such as claims and handoffs, are not taken for a person&#x27;s. While it runs, a line is printed once; at the next start, whatever still waits is printed again. When GitHub cannot be read it says so once and goes on trying. It writes nothing, on GitHub or on disk. It sees the last 50 comments of an issue.</p>
+<p><strong>The task check.</strong> The hook of <a class="id-ref" href="#DSGN-H">DSGN-H</a> also lets through a title that begins with <code>issue-</code> and a number. It cannot tell whether the lead was told to watch anything; like <code>lead:</code>, it checks the label only.</p>
+<p><strong>The five minutes.</strong> The lead asks in plain text and runs <code>sleep 300</code> in the background. The end of that command wakes the session. A question asked with the tool <code>AskUserQuestion</code> would hold the session until it is answered.</p>
+<p>A lead watches only while its session is open. Two leads that watch one repository are kept apart by the claim on each issue.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>Three kinds of test are used, and the <a href="../test-plan/walter-worker-swarm-test-plan.html">test plan</a> says which case uses which.</p>
 <ul>
@@ -487,6 +509,13 @@
 <td>How does Claude Code 2.1.349 draw the box of a permission prompt in the cases <a class="id-ref" href="#DSGN-N">DSGN-N</a> needs: a command of several lines, a command taller than the pane, a change to a file, a tool whose prompt has no box, and a command that itself holds lines like the borders? Does Claude Code shorten a long command, and how far up can the pane&#x27;s earlier lines be read?</td>
 <td>Answered by the trial of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-U">IMPL-U</a>, <code>../raw/research/2026-12-25-permission-prompt-screens.md</code>; the screens are <code>perm_*.txt</code> under <code>tests/python/fixtures/live_answers/</code>. Commands and file changes have a box; of the tools tried, only the start of a workflow has none. Border-like lines of a command have a bar before them; those in a wrapped line of a file have nothing before them, and fooled the reader as it was before <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-S">IMPL-S</a>. A command is not shortened, up to 200 lines. The start of a prompt taller than the pane can be read from the pane&#x27;s earlier lines in the default screen mode, and not at all in fullscreen mode. <a class="id-ref" href="#DSGN-N">DSGN-N</a> is corrected by this. Not seen: whether an answered tall prompt stays in the earlier lines, and a teammate&#x27;s prompt in the lead&#x27;s session</td>
 <td>AI</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></td>
+<td>Does the Slack half of the skill <code>lead-watch</code> work in practice?</td>
+<td>Open: no Slack MCP server is connected on this machine (seen 2026-12-27), so that half of the skill was not tried</td>
+<td>Owner</td>
 <td>no</td>
 </tr>
 </tbody></table></div>
@@ -895,6 +924,11 @@
 <td>1.16.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: the teammates&#x27; panes share the window evenly, and again when one leaves (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>). <a class="id-ref" href="#QUES-J">QUES-J</a>: the owner accepted the details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a></td>
+</tr>
+<tr>
+<td>1.17.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: a lead watches a source (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>); <a class="id-ref" href="#QUES-P">QUES-P</a></td>
 </tr>
 </tbody></table></div>
       </div>
