@@ -503,8 +503,8 @@ def _tasks(team: str) -> dict[str, str]:
 def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, dict]:
     """Each session's team, its name there, its lead's session and its task, and whether it leads a team (walter-worker-swarm DSGN-L).
 
-    The database has the first three for a teammate. A session leads a team when the team its id names
-    has a member there. A lead whose row is not stored yet is looked for among the sessions given. `seen`
+    The database has the first three for a teammate. A session leads a team when a member there names it as its
+    lead, or when the team its id names has a member whose lead is not known. A lead whose row is not stored yet is looked for among the sessions given. `seen`
     has the team and the name of the teammates that run, which stand in for a row not stored yet.
     """
     if not sids:
@@ -515,7 +515,8 @@ def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, d
         stored = {row[0]: tuple(row)[1:] for row in conn.execute(
             f"SELECT id, team, agent_name, lead_session FROM sessions WHERE id IN ({marks})", sids)}
         led = {row[0] for row in conn.execute(
-            f"SELECT DISTINCT team FROM sessions WHERE team IN ({marks})", [roster.PREFIX + sid[:8] for sid in sids])}
+            f"SELECT DISTINCT team FROM sessions WHERE lead_session IS NULL AND team IN ({marks})", [roster.PREFIX + sid[:8] for sid in sids])}
+        led |= {row[0] for row in conn.execute(f"SELECT DISTINCT lead_session FROM sessions WHERE lead_session IN ({marks})", sids)}
     finally:
         conn.close()
     seen = {sid: member for sid, member in (seen or {}).items() if not stored.get(sid, (None,))[0]}
@@ -528,7 +529,7 @@ def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, d
             lead = next((other for other in sids if other != sid and other.startswith(prefix)), None)
         if team and name and team not in doing:
             doing[team] = _tasks(team)
-        found[sid] = {"team": team, "agent_name": name, "lead": roster.PREFIX + sid[:8] in led, "lead_session": lead,
+        found[sid] = {"team": team, "agent_name": name, "lead": sid in led or roster.PREFIX + sid[:8] in led, "lead_session": lead,
                       "task": doing[team].get(name) if team and name else None}
     return found
 

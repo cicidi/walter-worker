@@ -215,6 +215,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     clock: list[str] = []  # the latest time up to each line
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
     team = agent_name = None  # a teammate's lines carry its team and its name there
+    mates_started: list[tuple[str, str, str, str]] = []  # call, team, the member's name there, time
     answered = False
     # tool_use_id -> (is_error, error text, milliseconds) from the tool_result blocks.
     results: dict[str, tuple[int, str | None, int | None]] = {}
@@ -327,6 +328,10 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             take_calls(content, seq, ts)
         else:
             take_results(content, ts)
+            answer = obj.get("toolUseResult")
+            if isinstance(answer, dict) and answer.get("status") == "teammate_spawned" and answer.get("team_name"):
+                call = next((b.get("tool_use_id") for b in content if isinstance(b, dict)), None)
+                mates_started.append((call, answer["team_name"], answer.get("name"), utc_iso(ts)))
 
     # Opened and left, or only a setting changed: nothing to find again later.
     if not answered and all(text.startswith("<") for _, _, _, text, _ in message_rows) \
@@ -383,6 +388,9 @@ def import_claude_jsonl(jsonl_file: Path, conn):
          json.dumps(sorted(forked_from)) if forked_from else None),
     )
     roster.link(conn, sid, team)
+    for call, its_team, name, at in mates_started:
+        if call not in copied_calls:  # a fork has the calls of the session it goes on from
+            roster.started(conn, sid, its_team, name, at)
     conn.executemany(
         "INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
         message_rows)
