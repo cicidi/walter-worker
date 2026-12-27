@@ -53,7 +53,7 @@ This clause covers PRD-AU.
 
 A missing feature in `edit`, `show`, `activate`, or `remove` is an error with exit status 1.
 
-**The worktree of `start`** (PRD-AY). A new branch `feat/<name>` begins at the remote's default branch, or at the original's `HEAD` when there is no remote. With `--no-worktree`, outside git, or when git refuses, which `start` reports, the feature is activated in the given folder. The branch checked out there is recorded (PRD-AZ). The `feature` skill then moves the session into the worktree.
+**The worktree of `start`** (PRD-AY). When the remote has the branch `feat/<name>` and this machine does not, another machine pushed it: the worktree takes it up and follows it, and `start` says so. The remote is asked, because a branch deleted there stays known here; when it cannot be reached, what is known here counts. Otherwise a new branch `feat/<name>` begins at the remote's default branch, or at the original's `HEAD` when there is no remote. A worktree whose folder was deleted by hand is made again. With `--no-worktree`, outside git, or when git refuses, which `start` reports, the feature is activated in the given folder. The branch checked out there is recorded (PRD-AZ). The `feature` skill then moves the session into the worktree.
 
 This clause covers PRD-AT.
 
@@ -284,3 +284,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.20 | 2026-12-26 | QUES-O to QUES-R are built (IMPL-U); QUES-R: the page says it, not a comment in the file |
 | 1.21 | 2026-12-26 | ARD-K: activation and deactivation stop at a feature block without an END marker of its own |
 | 1.22 | 2026-12-26 | DSGN-H: what counts as not pushed |
+| 1.23 | 2026-12-26 | DSGN-C: `start` takes up a branch another machine pushed, and makes a deleted worktree folder again |

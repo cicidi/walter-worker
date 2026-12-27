@@ -275,8 +275,8 @@
 <tr>
 <td><strong id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a></td>
-<td>A worktree of its own, used again; <code>--no-worktree</code>; git refuses</td>
-<td><code>test_feature_worktree.py</code> <code>test_feature_start_activates_in_the_worktree</code>, <code>test_asking_twice_reuses_the_worktree</code>, <code>test_feature_start_no_worktree_keeps_the_old_behaviour</code>, <code>test_feature_start_falls_back_when_git_refuses</code></td>
+<td>A worktree of its own, used again; <code>--no-worktree</code>; git refuses; a branch another machine pushed, one deleted on the remote, no network; a folder deleted by hand</td>
+<td><code>test_feature_worktree.py</code> <code>test_feature_start_activates_in_the_worktree</code>, <code>test_asking_twice_reuses_the_worktree</code>, <code>test_feature_start_no_worktree_keeps_the_old_behaviour</code>, <code>test_feature_start_falls_back_when_git_refuses</code>, <code>test_a_branch_pushed_from_another_machine_is_taken_up</code>, <code>test_a_branch_deleted_on_the_remote_does_not_come_back</code>, <code>test_without_the_network_the_branch_known_here_is_taken</code>, <code>test_a_worktree_folder_deleted_by_hand_is_made_again</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
@@ -583,6 +583,11 @@
 <td>1.17</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-N">TST-N</a>: pushed and unpushed work</td>
+</tr>
+<tr>
+<td>1.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BI">TST-BI</a>: a branch from another machine, a deleted folder</td>
 </tr>
 </tbody></table></div>
       </div>
