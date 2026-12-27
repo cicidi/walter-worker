@@ -368,3 +368,10 @@ def test_servers_in_settings_move_to_the_file_claude_code_reads(tmp_path, sync_h
     assert json.loads(state.read_text()) == {"projects": {}, "mcpServers": {"b": {"command": "new"}, "a": {"command": "a"}}}
     assert [a for a in actions if "moved from settings.json" in a and a.endswith(": a")]
     assert [a for a in actions if "others of the same name: b" in a]
+
+
+def test_writing_settings_keeps_the_users_characters_readable(tmp_path):
+    path = tmp_path / "settings.json"
+    path.write_text('{"note": "你好"}', encoding="utf-8")
+    assert claude._write_json_atomic(path, {"note": "你好", "more": 1})
+    assert "你好" in path.read_text(encoding="utf-8")

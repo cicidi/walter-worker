@@ -129,6 +129,15 @@ def test_strip_file_leaves_a_file_without_old_hooks_byte_for_byte(tmp_path):
     assert path.read_bytes() == before
 
 
+def test_strip_file_refuses_a_file_it_cannot_read(tmp_path):
+    path = tmp_path / "settings.json"
+    path.write_text("{ broken")
+    with pytest.raises(ValueError):
+        migrate.strip_file(path)
+    assert migrate.main(["strip-hooks", str(path)]) == 1
+    assert path.read_text() == "{ broken"
+
+
 def test_strip_file_keeps_the_mode(tmp_path):
     path = _write(tmp_path / "settings.json", json.dumps({"hooks": {"Stop": [_group("coworker state-update")]}}))
     path.chmod(0o600)

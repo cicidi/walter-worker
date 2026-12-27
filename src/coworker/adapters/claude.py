@@ -133,7 +133,7 @@ def _write_json_atomic(path: Path, data: object) -> bool:
     if path.is_symlink():
         path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, indent=2)
+    payload = json.dumps(data, indent=2, ensure_ascii=False)  # what the user wrote stays readable
     mode = None
     if path.exists():
         try:

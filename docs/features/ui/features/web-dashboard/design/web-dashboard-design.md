@@ -325,7 +325,7 @@ The PR mode is shown, for the machine, each repository and each running session,
 | QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Yes, the owner, 2026-12-26. Built so in PR #124 by the AI's choice. | cicidi | no |
 | QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Yes, it stays: the owner, 2026-12-26. Built so by the AI's reading (ARD-DA). | cicidi | no |
 | QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, the owner, 2026-12-26. Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
-| QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Answered by the owner on 2026-12-14: automatically, by DeepSeek (ARD-CP, DSGN-CY). | cicidi | no |
+| QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Answered by the owner on 2026-12-14: automatically, then by DeepSeek (ARD-CP, DSGN-CY). Since 2026-12-16 Claude Haiku writes it, and DeepSeek only when the user allowed it as a fallback (memory-platform ARD-J). | cicidi | no |
 | QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | No (DSGN-H). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | Decided: one paragraph of 100 to 200 characters (ARD-L), in the language of the prompts (ARD-CP). | cicidi | no |
 | QUES-R | The summary prompt keeps only a session's first 12,000 characters. How are long sessions summarised? | Answered: prompts and each reply's first sentence are sent; tool calls are not (ARD-K). | cicidi | no |
@@ -412,3 +412,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.46 | 2026-12-26 | `/api/v2/rules` answers 409 with the reason when the rules file is wrong (feature-system IMPL-U) |
 | 0.47 | 2026-12-27 | `/api/v2/flags` names a flags file that cannot be read, and answers 409 to a switch (feature-system DSGN-J) |
 | 0.48 | 2026-12-27 | `/api/v2/look`; the pages of the left column are keys (ui DSGN-D, DSGN-E) |
+| 0.48.1 | 2026-12-27 | QUES-L: Claude Haiku writes the summary since memory-platform ARD-J |

@@ -155,40 +155,19 @@ def test_no_bash_substitution_inside_python3_c_blocks():
     )
 
 
-def test_the_two_scripts_agree_on_which_hooks_are_ours():
-    """uninstall.sh carries the list of hooks the old install.sh owned.
+def test_uninstall_knows_every_hook_the_old_install_owned():
+    """The rule that finds the old install must cover all that install.sh put in place.
 
-    install.sh (deleted in IMPL-K) claimed them for the manifest; uninstall.sh removes them, and has
-    to know them independently because the manifest goes stale — `coworker
-    sync` in earlier releases added state-update without rewriting it. Two copies of one fact is how
-    the manifest and the removal drifted apart in the first place, so this
-    fails when they diverge rather than waiting for someone to notice a hook
-    that survived uninstall.
+    uninstall.sh removes the hooks by this rule (src/coworker/migrate.py), because the manifest goes
+    stale: `coworker sync` in earlier releases added state-update without rewriting it.
     """
-    import re
+    from coworker import migrate
 
-    def ours(text: str, pattern: str) -> set[str]:
-        m = re.search(pattern, text)
-        assert m, f"no hook list matching {pattern!r}"
-        return set(re.findall(r"'([^']+)'", m.group(1)))
-
-    uninstall = (ROOT / "setup" / "uninstall.sh").read_text(encoding="utf-8")
-
-    # setup/install.sh's OUR_HOOK_CMDS, frozen when IMPL-K deleted it.
-    install_cmds = {"coworker memory capture", "coworker memory close", "coworker state-update"}
-    uninstall_cmds = ours(uninstall, r"OUR_CMDS = \{([^}]*)\}")
-
-    assert install_cmds == uninstall_cmds, (
-        "the two scripts disagree on which hook commands are ours: "
-        f"install-only {sorted(install_cmds - uninstall_cmds)}, "
-        f"uninstall-only {sorted(uninstall_cmds - install_cmds)}"
-    )
-
-    # And the path they consider ours.
-    for name, text in (("uninstall.sh", uninstall),):
-        assert "/.coworker/analytics/hooks/" in text, (
-            f"{name} no longer recognises our hook directory"
-        )
+    # setup/install.sh's OUR_HOOK_CMDS, frozen when IMPL-K deleted it, and its hook folder.
+    for command in ("coworker memory capture", "coworker memory close", "coworker state-update",
+                    "python3 ~/.coworker/analytics/hooks/on-stop.py"):
+        assert migrate.is_old_hook(command), command
+    assert 'strip-hooks "$CLAUDE_SETTINGS" "$MANIFEST"' in (ROOT / "setup" / "uninstall.sh").read_text(encoding="utf-8")
 
 
 def test_the_feature_name_rule_has_one_definition():

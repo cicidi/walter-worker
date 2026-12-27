@@ -1,5 +1,5 @@
-"""Reference-integrity test: every 'coworker <cmd>' in setup scripts
-must resolve to a CLI command. Guards the G2 class (phantom import-mcp).
+"""Reference-integrity test: every 'ww <cmd>' in setup scripts, the ones they
+tell the user to run too, must resolve to a CLI command. Guards the G2 class (phantom import-mcp).
 
 Skills are excluded — their prose generates too many false positives;
 they're covered by manual review when commands are added/removed.
@@ -24,9 +24,11 @@ def _collect_refs(root: Path):
     refs = []
     for src in (root / "setup").glob("*.sh"):
         for i, line in enumerate(src.read_text(encoding="utf-8").splitlines(), 1):
-            if re.match(r"^\s*(echo|ok|log|warn|error|#)", line):
+            if re.match(r"^\s*#", line):
                 continue
             for m in _CMD_RE.finditer(line):
+                if not m.group(0).startswith("ww"):  # "coworker" is a word of the prose too
+                    continue
                 cmd = m.group(1).strip()
                 if not cmd or cmd in ("state", "watch", "help", "note", "rules", "version"):
                     continue
@@ -48,7 +50,7 @@ def _cli_commands():
 def test_all_script_skill_refs_resolve_in_cli():
     root = Path(__file__).resolve().parents[2]
     refs = _collect_refs(root)
-    assert refs, "No coworker command references found"
+    assert refs, "No ww command references found"
 
     known = _cli_commands()
     known.add("state-update")  # top-level, may appear differently
