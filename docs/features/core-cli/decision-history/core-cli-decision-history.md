@@ -15,6 +15,7 @@ Decisions about the configuration commands. Newest first. Each decision has an e
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-P | 2026-12-27 | A skill that `sync` installed is bound to its source: it is removed when it is dropped there or from the configuration. Skills of `personal-skills/` are not bound. |
 | ARD-O | 2026-12-26 | The status line stays part of walter-worker and stays off until the user switches it on, which the README says plainly. It shows the installed version of walter-worker, the path of the project, and the name and the ID of the session apart. |
 | ARD-N | 2026-12-07 | No shipped skill holds a dollar sign followed by a digit, and a test fails on one. |
 | ~~ARD-H~~ | 2026-11-24 | ~~`upgrade` merges three-way against `~/.coworker/claude-md-base.md`, the template as last written. A section both sides changed is a conflict and keeps the user's text.~~ Replaced by [install-and-uninstall ARD-K](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md): no `CLAUDE.md` is written. |
@@ -32,6 +33,12 @@ Decisions about the configuration commands. Newest first. Each decision has an e
 | ARD-I | 2026-07-07 | Shipped skills have one shape of frontmatter, written in `skills/SCHEMA.md`. `coworker skill new` writes it, and a test checks the required fields. |
 
 ## Evidence Appendix
+
+### ARD-P
+
+**Depends on:** none
+
+The owner on 2026-12-27: a skill that walter-worker brought in and later removed is to be removed too, and the same holds for the-super-lab except its personal folder. `sync` could not tell its own skills from the user's, so it now keeps a record, as it does for MCP servers. The AI's choices: an edited copy is removed as well, but always after a backup; a skill that only a project named is left by a global `sync`, because from another folder it is always missing from the configuration; when the whole source folder is away, nothing is removed. Rejected: removing by name without a record, which could delete a skill the user made. Skills installed as plugins need nothing here: Claude Code replaces the plugin's folder.
 
 ### ARD-O
 
@@ -111,3 +118,4 @@ The thirty skills of that time gave the same facts in different places: the trig
 | 0.6 | 2026-12-26 | ARD-O |
 | 0.7 | 2026-12-26 | ARD-O: "off by default" changed by claude-status-bar ARD-C |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.0 | 2026-12-27 | ARD-P added |
