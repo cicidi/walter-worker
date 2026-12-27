@@ -89,7 +89,7 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 
 Chinese has no spaces, so a word ends there where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
 
-An empty line of a session shows the suggestion of Claude Code whole, and `→` or Tab takes that too, as in Claude Code. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
+An empty line of a session shows the suggestion of Claude Code whole, and `→` or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
 
 #### The specs
 
