@@ -677,3 +677,73 @@ def test_get_all_sessions_since_rejects_nonsense(knowledge_db):
 
     with pytest.raises(ValueError):
         get_all_sessions_since("last tuesday")
+
+
+# ── keys and passwords go before anything is cut ───────────────────────────────
+
+_KEY = ("-----BEGIN RSA PRIVATE KEY-----\n" + "\n".join("MIIEow" + "A1b2C3d4" * 7 for _ in range(27))
+        + "\n-----END RSA PRIVATE KEY-----")
+
+
+@pytest.mark.parametrize("said", ["here is my key\n" + _KEY, "what does -----BEGIN PRIVATE KEY----- mean?"])
+def test_a_private_key_costs_only_its_own_message(said):
+    """The cut took the key's last line, so everything after it, the instruction too, was taken out as key."""
+    from coworker.analytics.knowledge import build_summary_prompt
+    from coworker.redact import redact
+
+    data = {"messages": [{"type": "user", "content": said}, {"type": "user", "content": "fix the login bug"}],
+            "tool_calls": [{"tool": "Write", "args": json.dumps({"content": _KEY})}, {"tool": "Bash", "args": "pytest"}]}
+    sent = redact(build_summary_prompt(data))
+    assert "A1b2C3d4" not in sent
+    assert "fix the login bug" in sent and "[tool] Bash pytest" in sent and "## Task" in sent
+
+
+def test_a_token_that_the_cut_shortens_is_not_sent():
+    from coworker.analytics.knowledge import build_summary_prompt
+    from coworker.redact import redact
+
+    token = "sk-ant-api03-" + "Zz9" * 30
+    sent = redact(build_summary_prompt({"messages": [{"type": "user", "content": "x" * 1475 + " " + token}]}))
+    assert "sk-ant" not in sent
+
+
+# ── what the model answers, and what it is asked about ─────────────────────────
+
+
+def test_values_of_another_kind_are_stored_as_text_and_a_number(knowledge_db):
+    from coworker.analytics.knowledge import summarize_session
+
+    _seed_session(knowledge_db)
+    summarize_session("s1", llm=_FakeLLM(json.dumps({
+        "context_to_remember": ["one", "two"], "memory_keywords": ["deploy", "login"], "efficiency_tip": None,
+        "efficiency_score": "high", "cards": [{"title": "T", "type": "trap", "summary": ["a", "b"], "session_id": "other"}]})))
+    row = knowledge_db.execute("SELECT context_to_remember, memory_keywords, efficiency_tip, efficiency_score "
+                               "FROM session_summaries").fetchone()
+    assert tuple(row) == ("one, two", "deploy, login", "", 0.0)
+    assert tuple(knowledge_db.execute("SELECT session_id, summary FROM knowledge").fetchone()) == ("s1", "a, b")
+
+
+def test_a_session_that_holds_nothing_is_not_sent(knowledge_db, monkeypatch):
+    """The model was asked to summarise a header, and what it made up was stored as notes."""
+    from click.testing import CliRunner
+
+    from coworker.cli import main
+
+    _seed_session(knowledge_db)
+    knowledge_db.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('empty', 'claude', '2025-01-02')")
+    knowledge_db.commit()
+    client = _FakeLLM('{"context_to_remember": "made up"}')
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: client)
+    monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+    one = CliRunner().invoke(main, ["knowledge", "summarize", "empty"])
+    assert one.exit_code == 1 and "nothing to summarize" in one.output and not client.seen
+    batch = CliRunner().invoke(main, ["knowledge", "analyze", "--all"])
+    assert batch.exit_code == 0 and "summarized 1/1 sessions" in batch.output
+    assert "1 session holds nothing to summarize" in batch.output
+    assert [r[0] for r in knowledge_db.execute("SELECT session_id FROM session_summaries")] == ["s1"]
+
+
+def test_one_day_ago_is_understood():
+    from coworker.analytics.knowledge import _window
+
+    assert _window("1 day ago") == _window("1 days ago")

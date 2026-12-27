@@ -234,6 +234,7 @@
 <a id="dsgn-j--the-model-switch-and-the-redaction"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The model switch and the redaction</h4>
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-L">PRD-L</a>. The switch is <code>llm.provider</code> in the settings file (core-cli <a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a>); which cloud model may stand in for Haiku is install-and-uninstall <a class="id-ref" href="#DSGN-D">DSGN-D</a>.</p>
 <p><code>llm.provider: off</code> stops every call to a cloud model through an API: <code>llm.fallback</code> is then never asked. Claude through the <code>claude</code> command is still asked: Haiku by the model client, and the agents that the auto-worker and <code>ww memory validate</code> start (<a class="id-ref" href="#QUES-S">QUES-S</a>). Every message except the system message, which holds the program&#x27;s own instructions, is passed through <code>coworker.redact</code> before any model is asked, in the model client (<a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> <code>LLMClient.chat</code>, <a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>).</p>
+<p>A text that is cut to a length is redacted before the cut as well, and each message or transcript line by itself. A private key is recognized by its first line: cut first, a key without that line was sent to the model, and a mere mention of that line took out everything after it, the instruction to the model too. This holds for capture and <code>memory train</code> (<code>end_of</code> in <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a>), the knowledge commands and the outcome summary (<a href="../../../../../tests/python/test_prompts_without_keys.py"><code>tests/python/test_prompts_without_keys.py</code></a>, <code>test_knowledge.py</code>).</p>
 <p>What waits when no model answers (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AB">PRD-AB</a>) is designed in install-and-uninstall <a class="id-ref" href="#DSGN-D">DSGN-D</a>. A capture also waits there for the search model (<a class="id-ref" href="#DSGN-A">DSGN-A</a>).</p>
 <a id="dsgn-k-to-dsgn-o--the-knowledge-commands"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a> to <a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-O">DSGN-O</a> — The knowledge commands</h4>
 <p>In the part <a href="memory-platform-design-session-knowledge.html">the knowledge commands</a>: what is called a session summary, the two commands, what they store, and what they send.</p>
@@ -707,6 +708,11 @@
 <td>0.26</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a> and <a class="id-ref" href="#DSGN-J">DSGN-J</a>: the scripts that asked a model are gone (walter-worker <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: keys and passwords are taken out before a text is cut, message by message</td>
 </tr>
 </tbody></table></div>
       </div>

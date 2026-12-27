@@ -29,7 +29,7 @@ No hook, setup script or service runs a `ww knowledge` command. A session that n
 
 This implements PRD-M and the single-session half of PRD-S. The command takes four steps:
 
-1. It reads the session's row, its messages in order, and its tool calls from the analytics database. An id with no row ends the command with `No session with id '<id>'` and exit status 1.
+1. It reads the session's row, its messages in order, and its tool calls from the analytics database. An id with no row ends the command with `No session with id '<id>'` and exit status 1. A session without any text or tool call is not sent: the command says that it holds nothing to summarize and exits 1.
 2. It builds one prompt (DSGN-O).
 3. It asks the model and reads the answer as a JSON object. If the answer is not valid JSON, the text from the first `{` to the last `}` is tried. If that fails too, or when the notes are empty and no card came with them, the step fails.
 4. It writes the notes and the cards (DSGN-N), prints `summarized <id> (<n> cards)`, and exits 0.
@@ -44,7 +44,7 @@ This implements PRD-N and the batch half of PRD-S. `ww knowledge analyze [--sinc
 |---|---|
 | not given, or `yesterday` | Created yesterday, and only then |
 | `today` | Created today |
-| `N days ago` | Created since the start of the day N days back |
+| `N days ago`, `1 day ago` | Created since the start of the day N days back |
 | An ISO date such as `2026-07-01` | Created since the start of that day |
 | An ISO date with a time, such as `2026-07-01T14:00:00` | Created since that moment |
 | `all`, or the flag `--all` without `--since` | Every session |
@@ -54,17 +54,17 @@ A day is a day of the machine's own clock. The command turns its start into UTC,
 
 An empty window prints `No sessions found since <value>.` and exits 0. When no model may be asked, the command says so and exits 1 before it starts the batch. Otherwise a session that fails is noted and the batch goes on. At the end the command prints `summarized <done>/<found> sessions (<n> cards)`, and one `skipped <id>: <reason>` line for each failure on the error stream. It exits 1 only when no session was summarized.
 
-A session that has notes already is skipped, and the command prints how many there were. `--all` asks for these too: alone it takes every session on record, and with `--since` every session of that window. A row that holds only the outcome summary has no notes.
+A session without any text or tool call is left out, and the command prints how many there were. A session that has notes already is skipped, and the command prints how many there were. `--all` asks for these too: alone it takes every session on record, and with `--since` every session of that window. A row that holds only the outcome summary has no notes.
 
 ### DSGN-N — What is stored
 
 This implements PRD-O and PRD-P. Everything goes into the analytics database; the prompt and the model's raw answer are not kept.
 
-**The notes.** The table `session_summaries` has one row per session, which the notes share with the outcome summary. The commands write only their own columns: `context_to_remember`, `efficiency_tip`, `memory_keywords` and `efficiency_score` from the answer, `last_guide_attempt`, which the prompt never asks for, and `generated_at`. A second run replaces these and leaves the outcome as it is. A field that the answer lacks becomes empty text, or 0.0 for the score. The values are not checked: a list where text is expected makes the write fail, and the session is reported as failed (tried).
+**The notes.** The table `session_summaries` has one row per session, which the notes share with the outcome summary. The commands write only their own columns: `context_to_remember`, `efficiency_tip`, `memory_keywords` and `efficiency_score` from the answer, `last_guide_attempt`, which the prompt never asks for, and `generated_at`. A second run replaces these and leaves the outcome as it is. A field that the answer lacks becomes empty text, or 0.0 for the score. A list where text is expected is stored as text, joined by commas, and a score that is no number as 0.0; until 2026-12-26 a list made the write fail.
 
 Nine more columns are written by no command: `sop_workflows`, `effective_operations`, `pitfalls_and_fixes`, `wasted_actions`, `bottlenecks`, `think_action_ratio`, `edit_redundancy`, `loop_count` and `user_wait_minutes`. The first five are fields that PRD-O asked for until 2026-12-26. The columns stay, because old rows may hold something in them. `efficiency_score` is a number that the model picks; it has no fixed scale (QUES-T).
 
-**The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. The prompt does not ask for cards (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
+**The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt does not ask for cards (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
 
 1. A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.
 2. The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.
@@ -92,7 +92,7 @@ This implements PRD-Q. Two kinds of request are sent, both through the model cli
 | Task | The instruction to summarize and answer with JSON only, with the four field names | none |
 | Whole prompt | Everything above | 12,000 characters |
 
-The room is what 12,000 characters leave after the header and the task. A part that is cut ends in `…[truncated]`. Until 2026-12-26 the end of the whole prompt was cut, and the task stands there, so a session with eight long messages was sent without its instruction (QUES-X).
+The room is what 12,000 characters leave after the header and the task. A part that is cut ends in `…[truncated]`. Known forms of secrets are taken out of each message and each tool call before it is cut ([DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction)). Until 2026-12-26 the end of the whole prompt was cut, and the task stands there, so a session with eight long messages was sent without its instruction (QUES-X).
 
 **The duplicate question** is asked only in stage 3 of DSGN-N. It holds the title, type and summary of up to five stored cards and of the candidate, with no bound on their length.
 
@@ -126,3 +126,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.3 | 2026-12-26 | DSGN-O: the instruction goes whole, a bad answer changes nothing (PRD-AE) |
 | 0.4 | 2026-12-26 | DSGN-L and DSGN-O as built (IMPL-X). The tool calls do not always go whole: in 202 of the 753 sessions in the owner's database that day they alone are longer than the whole prompt may be, so they get at most half of the room when the conversation needs the rest |
 | 0.5 | 2026-12-26 | DSGN-M: real times, `yesterday` is that day only, sessions with notes are skipped unless `--all` is given. DSGN-N: cards are linked, and only stored cards are counted (IMPL-Y) |
+| 0.6 | 2026-12-26 | DSGN-L, DSGN-M: a session that holds nothing is not sent. DSGN-N: lists are stored as text. DSGN-O: secrets are taken out before the cut |

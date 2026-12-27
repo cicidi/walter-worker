@@ -192,6 +192,8 @@ This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings fi
 
 `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `ww memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`).
 
+A text that is cut to a length is redacted before the cut as well, and each message or transcript line by itself. A private key is recognized by its first line: cut first, a key without that line was sent to the model, and a mere mention of that line took out everything after it, the instruction to the model too. This holds for capture and `memory train` (`end_of` in `src/coworker/memory/capture.py`), the knowledge commands and the outcome summary (`tests/python/test_prompts_without_keys.py`, `test_knowledge.py`).
+
 What waits when no model answers (PRD-AB) is designed in install-and-uninstall DSGN-D. A capture also waits there for the search model (DSGN-A).
 
 ### DSGN-K to DSGN-O — The knowledge commands
@@ -325,3 +327,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.24 | 2026-12-26 | DSGN-A: the setting `memory.capture` |
 | 0.25 | 2026-12-26 | DSGN-C: `memory metrics` prints the score alone; QUES-AC answered |
 | 0.26 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |
+| 0.27 | 2026-12-26 | DSGN-J: keys and passwords are taken out before a text is cut, message by message |

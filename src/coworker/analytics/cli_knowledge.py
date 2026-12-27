@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import click
 
-from .knowledge import get_all_sessions_since, sessions_with_notes, summarize_session
+from .knowledge import get_all_sessions_since, sessions_with_content, sessions_with_notes, summarize_session
 
 
 def _run(session_ids: list[str], llm) -> tuple[int, int, list[str]]:
@@ -87,14 +87,18 @@ def register_knowledge_commands(main_group: click.Group) -> None:
         if not session_ids:
             click.echo(f"No sessions found since {window}.")
             return
+        empty = set(session_ids) - sessions_with_content()
+        session_ids = [s for s in session_ids if s not in empty]
+        if empty:
+            click.echo(f"{len(empty)} {'session holds' if len(empty) == 1 else 'sessions hold'} nothing to summarize")
         if not all_sessions:
             noted = sessions_with_notes().intersection(session_ids)
             session_ids = [s for s in session_ids if s not in noted]
             if noted:
                 click.echo(f"{len(noted)} {'session has' if len(noted) == 1 else 'sessions have'} notes already; "
                            "--all summarizes them again")
-            if not session_ids:
-                return
+        if not session_ids:
+            return
         if not model_available():
             raise click.ClickException("The model is not available: there is no `claude` command, "
                                        "and cloud_llm allows no cloud model with its key set.")
