@@ -380,8 +380,8 @@ def remove(home: Path, platform: str | None = None) -> list[Path]:
             failed = exc
         for f in files:
             f.unlink()
-            for link in systemd_dir(home).glob(f"*.wants/{f.name}"):  # `disable` deletes them, when it works
-                link.unlink()
+            for wants in systemd_dir(home).glob("*.wants"):  # `disable` deletes these links, when it works
+                (wants / f.name).unlink(missing_ok=True)
         if failed:
             raise ServiceError(f"The files of the services are deleted, but the services could not be stopped ({failed}). "
                                "What runs now goes on until you log out or restart.")
