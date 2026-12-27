@@ -1677,7 +1677,9 @@ def flag():
 @flag.command("list")
 def flag_list():
     """Every flag, whether it is on, and what it switches."""
-    from .flags import listing
+    from .flags import listing, problem
+    if wrong := problem():
+        click.echo(f"Warning: {wrong}", err=True)
     for row in listing():
         mark = "on " if row["on"] else "off"
         click.echo(f"{mark}  {row['name']}" + (f"  — {row['what']}" if row["what"] else ""))
@@ -1686,8 +1688,13 @@ def flag_list():
 @flag.command("is")
 @click.argument("name")
 def flag_is(name):
-    """Print on or off; exit 0 when on, 1 when off (for scripts)."""
-    from .flags import is_on
+    """Print on or off; exit 0 when on, 1 when off, 2 when there is no such flag (for scripts)."""
+    from .flags import is_on, known, problem
+    if wrong := problem():
+        click.echo(f"Warning: {wrong}", err=True)
+    if not known(name):
+        click.echo(f"Error: No flag named {name}; see `ww flag list`", err=True)
+        sys.exit(2)
     on = is_on(name)
     click.echo("on" if on else "off")
     sys.exit(0 if on else 1)
@@ -1695,10 +1702,13 @@ def flag_is(name):
 
 def _flag_set(name: str, on: bool) -> None:
     from .flags import set_flag
+    from .settings import Refused
     try:
         set_flag(name, on)
     except KeyError:
         raise click.ClickException(f"No flag named {name}; see `ww flag list`")
+    except Refused as reason:
+        raise click.ClickException(str(reason))
     click.echo(f"{name}: {'on' if on else 'off'}")
 
 
