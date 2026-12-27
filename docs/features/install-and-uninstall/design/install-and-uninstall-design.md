@@ -185,9 +185,9 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `ww purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`, the older `WW-FEATURE` and `INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker and no second START before it, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`, and `~/.local/bin/ww` under the same rule. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read, or one project in it cannot (core-cli DSGN-E), or `~/.coworker` is a link to the home folder or above it. It refuses in the same way when a project's `CLAUDE.local.md` cannot be read, because the block would stay and the file that says where it is would be gone, and when Claude Code's `installed_plugins.json` or `settings.json` is there and cannot be read, because it may say that walter-worker is still in use. While `settings.json` calls hooks of the install before the plugins, purge names the command that takes them out. The list ends with what purge does not reach: a project folder or worktree that is not there, for example on a disk that is not mounted, the worktrees of a repository that git cannot read, and a block without an END marker of its own. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service`, `coworker-dashboard.service` or `ww check` cron line when one is present.
 
-**Versions** (PRD goals): `ww status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.
+**Versions** (PRD-BA): `ww status --versions` prints the commit and the build key of the current build, then the version of each installed plugin of the marketplace walter-worker, and nothing else.
 
-This clause covers PRD-AW, PRD-AX, PRD-AY.
+This clause covers PRD-AW, PRD-AX, PRD-AY, PRD-BA.
 
 ### DSGN-H Moving from the old install
 
@@ -262,7 +262,7 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-AI, PRD-AJ, PRD-AK the report at session start | DSGN-P |
 | PRD-AM the schedule | DSGN-Q, DSGN-G |
 | PRD-AV | DSGN-L |
-| PRD-AW, PRD-AX, PRD-AY | DSGN-G |
+| PRD-AW, PRD-AX, PRD-AY, PRD-BA | DSGN-G |
 | PRD-AZ | DSGN-A |
 
 ### DSGN-L Non-interference
@@ -396,3 +396,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.31 | 2026-12-26 | DSGN-D: the three scripts that asked a model are gone |
 | 0.32 | 2026-12-26 | DSGN-G: purge keeps the text after a block left open, refuses when it cannot read a file it needs, and names old hooks, hand-made services and what it does not reach |
 | 0.33 | 2026-12-26 | DSGN-B: the program is `ww`; after a build `ww migrate names` moves what still runs the old name (walter-worker PRD-X). DSGN-C, DSGN-D: the value `zai` is gone with the only script that used it |
+| 0.34 | 2026-12-26 | DSGN-G: `ww status --versions` as built (PRD-BA) |

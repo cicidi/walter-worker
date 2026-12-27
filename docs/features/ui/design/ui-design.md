@@ -53,7 +53,7 @@ The status bar receives a session's figures from Claude Code and works out the c
 
 The hex values stand in PRD-C. A place that has only 256 colors uses the nearest one; the table for the status bar is `COLORS` in `draw_status.py`. The status bar and tmux's bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets PRD-C.
 
-None of the three opens a connection to another machine: the status bar runs `git` and `tmux`, the web dashboard listens on this machine only, and the terminal dashboard has no server. This meets PRD-D.
+None of the three opens a connection to another machine by itself: the status bar runs `git` and `tmux`, the web dashboard listens on this machine only, and the terminal dashboard has no server. The button that writes the summary of a session asks the model through `outcome.py`. This meets PRD-D.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -106,3 +106,4 @@ Only documents move. Git keeps the old places.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | DSGN-C: the summary asks a model |

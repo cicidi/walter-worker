@@ -27,7 +27,7 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 | TST-H | PRD-H | `cloud_llm` is `off`, keys set, a proxy variable that routes `claude` elsewhere is set | `autoworker` and `memory validate` call `claude` without the routing variables | pytest with mocks | 通过：pytest `tests/python/test_cloud_switch.py`（2026-12-16） |
 | TST-I | PRD-I, PRD-C | `tracker_repo` names a private test repository; then the repository is made public; then `gh` is logged out | items carry `host:<machine name>` and queries return only this machine's items; a public repository gets nothing and the user is told; logged out, items go to the local folder with a message | by hand against a scratch GitHub repository | 未跑 |
 | TST-J | PRD-I, PRD-B | `tracker_repo` is empty; then a project's `CLAUDE.local.md` has its own `tracker:` line | a handoff is appended to `~/.coworker/tracker/<feature>/map.md` (the folder where the skills keep `issues/NN-<slug>.md`) and `gh` is never called; with the project line, the project line wins | pytest with `gh` mocked to fail if called | 通过：pytest `tests/python/test_tracker.py`（2026-12-16） |
-| TST-K | PRD-E | an installed plugin, then a new commit on `master` that changes `src/` | one `claude plugin update walter-worker@walter-worker` (or the automatic update) brings the new skills, the next fresh session rebuilds `coworker`, and the dashboard restarts | CI job, plus by hand once | 未跑 |
+| TST-K | PRD-E | an installed plugin, then a new commit on `master` that changes `src/` | one `claude plugin update walter-worker@walter-worker` (or the automatic update) brings the new skills, the next fresh session rebuilds `coworker`, and the dashboard restarts | CI job, plus by hand once | pass 2026-12-26: by hand on the owner's Linux machine (plugin 41491abd to 608ea00f; the installer was started with the input of a fresh session; the dashboard restarted on the new build) |
 | TST-L | PRD-F | an installed plugin with data in `~/.coworker/` | after `claude plugin uninstall walter-worker@walter-worker --prune -y`, a listing of `~/.coworker/` with hashes is unchanged except the plugin's options file, `~/.claude/settings.json` has no walter-worker hook, and the-super-lab is gone | automated shell test | 通过：2026-12-16 临时 HOME 演练，`--prune -y` 后 `~/.coworker/` 不变 |
 | TST-M | PRD-G | `~/.coworker/` with data, a service, and a walter-worker block in a project's `CLAUDE.local.md` | with a plugin installed, `ww purge` refuses and names the uninstall command; after uninstall it lists every path with sizes; any answer but yes, end of input, or input that is not a terminal deletes nothing; yes leaves no `~/.coworker/`, no link (`coworker` or `ww`), no service and no block, keeps the rest of `CLAUDE.local.md`, `CLAUDE.md`, a real file at `~/.local/bin/coworker` and the files next to each deleted path, and says GitHub issues remain; text after a block without its end marker stays; a `CLAUDE.local.md`, `installed_plugins.json` or `settings.json` that cannot be read, and old hooks, make it refuse | pytest with a temporary home (`tests/python/test_purge.py`) | 部分通过：pytest `tests/python/test_purge.py`；2026-12-16 临时 HOME 演练（no 不删、yes 删除）；有服务和 CLAUDE.local.md 块的场景未跑；`ww` 的链接：pytest 通过（2026-12-25） |
 | TST-N | PRD-L | hashes of `~/.claude/CLAUDE.md` and of a project's `CLAUDE.md` taken before install | both are the same after install, `ww init`, `ww project sync`, a session with a feature active, update and uninstall | automated shell test | 部分通过：2026-12-16 临时 HOME 演练，安装和各 hook 前后 CLAUDE.md 哈希相同；`ww init` 未在演练里跑 |
@@ -41,6 +41,7 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 | TST-U | PRD-A | a clean Linux and a clean macOS machine | `ww service install` starts the dashboard and schedules `ww check`; `remove` stops and removes both | automated shell test on each system | 部分通过：pytest `tests/python/test_service.py`（模拟）；2026-12-25 业主机器（Linux systemd）`ww service install` 后 dashboard 和 check 定时器都是 active；`remove` 和 launchd 未跑 |
 | TST-BG | PRD-AX | opencode support off, then on | its sessions are imported only when it is on | `test_auto_import.py` `test_run_once_imports_opencode_only_when_enabled` | pass 2026-12-26 |
 | TST-BI | PRD-AZ | the marketplace file | every plugin of the-super-lab names `master` | by hand: read `.claude-plugin/marketplace.json` | pass 2026-12-26 |
+| TST-BJ | PRD-BA | a build and installed plugins, one of them for a project and for the user, and one of another marketplace | the commit, the build and each plugin of walter-worker with the user's version; without a build that is said | `test_cli.py` `test_the_versions_to_compare_two_machines` | pass 2026-12-26 |
 | TST-FO | PRD-K | an opencode `config.json` that is a link to a file with permissions 640 | `install` leaves the old text in `~/.coworker/backups/`, replaces the file the link names in one step, and keeps the link and the permissions | `tests/python/test_opencode_cursor_script.py` `test_opencode_config_is_copied_first_and_replaced_in_one_step` | pass 2026-12-26 |
 
 ## Test Execution Order
@@ -78,6 +79,7 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | PRD-AW | TST-U |
 | PRD-AX | TST-BG |
 | PRD-AZ | TST-BI |
+| PRD-BA | TST-BJ |
 
 ## Change Log
 
@@ -96,3 +98,4 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | 0.11 | 2026-12-26 | TST-FO added |
 | 0.12 | 2026-12-26 | TST-H without the scripts that are gone (walter-worker IMPL-I) |
 | 0.13 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
+| 0.14 | 2026-12-26 | TST-BJ added; TST-K passed by hand |

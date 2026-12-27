@@ -62,6 +62,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-AW | One command installs, shows, restarts and removes the services that run in the background, on Linux and on macOS. |
 | PRD-AX | Support for opencode is off until the opencode/cursor script is installed on a machine that has opencode. While it is off, no session of opencode is imported. |
 | PRD-AZ | Installing and updating take the newest state of the branch `master`. |
+| PRD-BA | One command prints which build of `ww` and which version of each plugin a machine has, so that two machines can be compared. |
 
 ## Out of Scope
 
@@ -84,6 +85,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-12-26 | PRD-BA added: the first row of the goals names a command that did not exist |
 | 0.9 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.7 | 2026-12-26 | Part on setup of the terminal added: PRD-AN to PRD-AU |
 | 0.8 | 2026-12-26 | PRD-AV to PRD-AZ added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

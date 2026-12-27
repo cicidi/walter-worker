@@ -76,7 +76,7 @@
 <a id="dsgn-c"></a>
 <a id="dsgn-c--colors"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Colors</h4>
 <p>The hex values stand in <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>. A place that has only 256 colors uses the nearest one; the table for the status bar is <code>COLORS</code> in <code>draw_status.py</code>. The status bar and tmux&#x27;s bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>.</p>
-<p>None of the three opens a connection to another machine: the status bar runs <code>git</code> and <code>tmux</code>, the web dashboard listens on this machine only, and the terminal dashboard has no server. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-D">PRD-D</a>.</p>
+<p>None of the three opens a connection to another machine by itself: the status bar runs <code>git</code> and <code>tmux</code>, the web dashboard listens on this machine only, and the terminal dashboard has no server. The button that writes the summary of a session asks the model through <code>outcome.py</code>. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-D">PRD-D</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Sub-problem</th>
@@ -150,6 +150,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the summary asks a model</td>
 </tr>
 </tbody></table></div>
       </div>
