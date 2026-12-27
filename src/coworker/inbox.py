@@ -169,6 +169,7 @@ class Window:
         self.scroll = 0
         self.line: dict | None = None  # the open line: its text, and the mark of the question it was opened for
         self.loaded = False
+        self.trouble = ""  # why the last reading failed; the next good one ends it
         self.sending = False
         self.armed = None  # the answer that needs its key a second time
         self.pressed = 0.0  # when the last sign was typed
@@ -183,7 +184,7 @@ class Window:
 
     def update(self, sessions: list[dict], now: float) -> None:
         """Takes a new reading. A tab keeps its place; a new session's comes last."""
-        self.loaded = True
+        self.loaded, self.trouble = True, ""
         found = {s["id"]: s for s in sessions}
         known = {tab["id"] for tab in self.tabs}
         self.tabs += [{"id": sid, "ask": None, "waits": False, "note": None, "sent": None} for sid in found if sid not in known]
@@ -349,7 +350,7 @@ class Window:
             for n, row in enumerate(wrap(text, width - cell_len(first))):
                 rows.append([(first if n == 0 else " " * cell_len(first), sign), (row, style)])
         if not self.loaded:
-            say("Reading the sessions …", "dim")
+            say(self.trouble or "Reading the sessions …", "bad" if self.trouble else "dim")
         elif not tab:
             say(f"No session{' of ' + self.project if self.project else ''} waits for you.")
         elif not tab["waits"]:
@@ -364,7 +365,7 @@ class Window:
         return rows
 
     def _asks(self, ask: dict, say, rows: list, width: int) -> None:
-        say(ask["question"] or "It waits at its empty prompt.", "strong")
+        say(ask["question"] or ("It shows a permission prompt." if ask.get("flag") else "It waits at its empty prompt."), "strong")
         if ask.get("flag"):
             rows.append([])
             say(f"This permission prompt is not answered from here: {ask['flag']}. Enter goes to its pane.", "bad")
@@ -422,6 +423,8 @@ class Window:
         body, foot = self._body(), []
         if self.tab and self.tab["note"]:
             foot = [[(" " + row, self.tab["note"][1])] for row in wrap(self.tab["note"][0], width - 2)[:3]]
+        if self.trouble and self.loaded:
+            foot = [[(" " + row, "bad")] for row in wrap(self.trouble + " What is shown is old.", width - 2)[:2]] + foot[:1]
         if self.sending:
             foot = [[(" Sending …", "dim")]]
         elif self.line is not None:
@@ -537,7 +540,7 @@ def run(project: str, catalog: list[dict], client: str = "") -> None:
                     if job[0] == "read":
                         asked = False
                         if failed:
-                            window._say(f"The sessions could not be read ({type(result).__name__}); what is shown is old.", "bad")
+                            window.trouble = clean(f"The sessions could not be read ({type(result).__name__}: {result}).")
                         else:
                             window.update(result, time.time())
                     else:

@@ -199,7 +199,7 @@
 <tr>
 <td><strong id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-V">PRD-V</a></td>
-<td>With three sessions in the state <code>waiting</code>, two of them in the project of the folder given with <code>--folder</code>, the window&#x27;s data has two tabs, each with the session&#x27;s name, its checkout and how long it has waited; <code>--all</code>, and a folder of no catalog project, give three; a session that is <code>idle</code> gets no tab. When a session starts to wait while the window is open its tab comes last, and the tab of one that stopped waiting stays in its place, marked. A prepared screen text with a question and three numbered answers gives that question and those answers; one with a permission prompt gives the tool and what it is for. A command longer than the window says how many rows follow, and all its rows can be scrolled to. No control character of a name, a question, a command or an answer reaches the terminal, and no row is wider than the window, even with wide characters and at 40x12</td>
+<td>With three sessions in the state <code>waiting</code>, two of them in the project of the folder given with <code>--folder</code>, the window&#x27;s data has two tabs, each with the session&#x27;s name, its checkout and how long it has waited; <code>--all</code>, and a folder of no catalog project, give three; a session that is <code>idle</code> gets no tab. When a session starts to wait while the window is open its tab comes last, and the tab of one that stopped waiting stays in its place, marked. With a damaged database the window says that the sessions cannot be read, until they can be. A prepared screen text with a question and three numbered answers gives that question and those answers; one with a permission prompt gives the tool and what it is for. A command longer than the window says how many rows follow, and all its rows can be scrolled to. No control character of a name, a question, a command or an answer reaches the terminal, and no row is wider than the window, even with wide characters and at 40x12</td>
 <td>A new test file for the window, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-P">IMPL-P</a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -644,6 +644,11 @@
 <td>1.10.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>1.11.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AD">TST-AD</a>: a database that cannot be read</td>
 </tr>
 </tbody></table></div>
       </div>
