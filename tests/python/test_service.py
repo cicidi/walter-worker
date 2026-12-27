@@ -43,7 +43,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", f"{fakebin}{os.pathsep}/usr/bin:/bin")
     monkeypatch.setenv("FAKE_CALLS", str(calls))
     monkeypatch.setenv("FAKE_CRONTAB", str(tmp_path / "crontab"))
-    monkeypatch.setenv("COWORKER_QDRANT_URL", "http://localhost:6333")
+    monkeypatch.setenv("COWORKER_QDRANT_URL",  # the older name is taken, and written as the new one
+                       "http://localhost:6333")
 
     class Env:
         pass
@@ -85,10 +86,11 @@ def test_systemd_units_run_the_absolute_coworker(env):
     assert timer["Install"]["WantedBy"] == "timers.target"
 
 
-def test_systemd_unit_quotes_and_escapes(tmp_path):
+def test_systemd_unit_quotes_and_escapes(tmp_path, monkeypatch):
     home = tmp_path / "a b%c"
+    monkeypatch.setenv("HOME", str(home))
     text = service.systemd_units(home, environ={"PATH": "/x y:/z"})["walter-worker-dashboard.service"]
-    assert f'ExecStart="{tmp_path}/a b%%c/.coworker/bin/ww" analytics' in text
+    assert f'ExecStart="{tmp_path}/a b%%c/.ww/bin/ww" analytics' in text
     assert 'Environment="PATH=/x y:/z"' in text
 
 
@@ -135,7 +137,7 @@ def test_launchd_plists_parse_and_run_the_absolute_coworker(env):
                                             "--port", "8099"]
     assert dash["KeepAlive"] == {"SuccessfulExit": False} and dash["RunAtLoad"] is True
     assert dash["StandardOutPath"] == str(env.home / ".coworker" / "logs" / "dashboard.log")
-    assert dash["EnvironmentVariables"]["COWORKER_QDRANT_URL"] == "http://localhost:6333"
+    assert dash["EnvironmentVariables"]["WW_QDRANT_URL"] == "http://localhost:6333"
     check = plists["com.walter-worker.check.plist"]
     assert check["ProgramArguments"] == [str(env.exe), "check"]
     assert check["StartInterval"] == 1800
@@ -291,7 +293,7 @@ def _name_checkout(env, monkeypatch, with_tests=True):
     (checkout / "tests" if with_tests else checkout).mkdir(parents=True)
     config = env.tmp / "walter-worker.json"
     config.write_text('{"check": {"tests_checkout": "%s"}}' % checkout)
-    monkeypatch.setenv("COWORKER_CONFIG", str(config))
+    monkeypatch.setenv("WW_CONFIG", str(config))
     return checkout, config
 
 

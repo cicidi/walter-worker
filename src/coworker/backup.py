@@ -1,6 +1,6 @@
 """Backup layer — the mechanical safety net for every user-file mutation.
 
-snapshot(paths, label) copies files/dirs into ~/.coworker/backups/<ts>-<label>/
+snapshot(paths, label) copies files/dirs into ~/.ww/backups/<ts>-<label>/
 mirroring their absolute paths, so restore() knows exactly where they go back.
 Modeled on the intuit port's setup/lib/backup.py; stdlib only.
 """
@@ -15,7 +15,9 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-BACKUP_ROOT = Path.home() / ".coworker" / "backups"
+from . import places
+
+BACKUP_ROOT = places.folder() / "backups"
 
 
 def _safe_label(label: str) -> str:
@@ -57,7 +59,7 @@ def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     if any(os.path.lexists(dest / _mirror(p)) for p in found):
         stamp = (datetime.strptime(stamp, _STAMP) + timedelta(seconds=1)).strftime(_STAMP)
         dest = BACKUP_ROOT / f"{stamp}-{label}"
-    dest.mkdir(parents=True, exist_ok=True)
+    places.mkdir(dest)
 
     n = 0
     for p in found:
@@ -236,7 +238,7 @@ def restore(backup_dir) -> list[Path]:
             if _restore_claude_state(f, orig):
                 restored.append(orig)
             continue
-        orig.parent.mkdir(parents=True, exist_ok=True)
+        places.mkdir(orig.parent)
         shutil.copy2(f, orig)
         restored.append(orig)
 

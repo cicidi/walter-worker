@@ -14,7 +14,7 @@ macOS: LaunchAgents in ~/Library/LaunchAgents/
 The test run exists only on a machine whose setting check.tests_checkout names
 a source checkout (ARD-Y): an installed package has no test suite of its own.
 
-Both run ~/.coworker/bin/ww and log to ~/.coworker/logs/. The names differ
+Both run bin/ww in our folder, ~/.ww, and log to its logs/. The names differ
 from the hand-made `coworker-dashboard.service` of the old install, so the two
 never overwrite each other.
 
@@ -32,14 +32,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import settings
+from . import places, settings
 
 DASHBOARD_PORT = 8099
 CHECK_EVERY_MINUTES = 30
 #: When the test run starts each day, as (hour, minute): the times of the cron line it replaces.
 TESTS_AT = ((6, 15), (18, 15))
 #: Variables of the installing shell the services get; secrets are never written into these files.
-PASSED_ENV = ("PATH", "COWORKER_QDRANT_URL", "CLAUDE_CONFIG_DIR")
+PASSED_ENV = ("PATH", "WW_QDRANT_URL", "CLAUDE_CONFIG_DIR")
 
 SD_DASHBOARD = "walter-worker-dashboard.service"
 SD_CHECK = "walter-worker-check.service"
@@ -50,6 +50,8 @@ LD_DASHBOARD = "com.walter-worker.dashboard"
 LD_CHECK = "com.walter-worker.check"
 LD_TESTS = "com.walter-worker.tests"
 HANDMADE_UNIT = "coworker-dashboard.service"
+#: The unit the user makes from setup/qdrant/, and its older name.
+QDRANT_NAMES = ("walter-worker-qdrant", "coworker-qdrant")
 
 
 class ServiceError(Exception):
@@ -66,11 +68,11 @@ def _system(platform: str | None) -> str:
 
 
 def program_path(home: Path) -> Path:
-    return home / ".coworker" / "bin" / "ww"
+    return places.folder() / "bin" / "ww"
 
 
 def logs_dir(home: Path) -> Path:
-    return home / ".coworker" / "logs"
+    return places.folder() / "logs"
 
 
 def systemd_dir(home: Path) -> Path:
@@ -93,7 +95,8 @@ def _path_for_services(path: str) -> str:
 
 
 def _env(environ) -> dict[str, str]:
-    env = {k: environ[k] for k in PASSED_ENV if environ.get(k)}
+    given = places.both_names(environ)
+    env = {k: given[k] for k in PASSED_ENV if given.get(k)}
     if "PATH" in env:
         env["PATH"] = _path_for_services(env["PATH"])
         if not env["PATH"]:
@@ -273,7 +276,22 @@ def _drop_test_run(home: Path, system: str) -> None:
             _run(["launchctl", "bootout", f"{_domain()}/{LD_TESTS}"], check=False)
     for f in files:
         f.unlink()
-    (home / ".coworker" / "status" / "harness-tests.json").unlink(missing_ok=True)
+    (places.folder() / "status" / "harness-tests.json").unlink(missing_ok=True)
+
+
+def qdrant_units(home: Path) -> list[Path]:
+    """The Qdrant units that are there, by either name. Both are the user's."""
+    return [at for name in QDRANT_NAMES if (at := systemd_dir(home) / f"{name}.service").is_file()]
+
+
+def crontab() -> list[str]:
+    """The lines of the user's crontab; none when there is no cron."""
+    try:
+        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, errors="replace", timeout=10,
+                           stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return r.stdout.splitlines() if r.returncode == 0 else []
 
 
 def handmade(home: Path, platform: str | None = None) -> list[str]:
@@ -281,13 +299,7 @@ def handmade(home: Path, platform: str | None = None) -> list[str]:
     found = []
     if _system(platform) == "systemd" and (systemd_dir(home) / HANDMADE_UNIT).is_file():
         found.append(str(systemd_dir(home) / HANDMADE_UNIT))
-    try:
-        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, errors="replace", timeout=10,
-                           stdin=subprocess.DEVNULL)
-        lines = r.stdout.splitlines() if r.returncode == 0 else []
-    except (OSError, subprocess.TimeoutExpired):
-        lines = []
-    found += [f"crontab: {ln}" for ln in lines
+    found += [f"crontab: {ln}" for ln in crontab()
               if re.search(r"\b(?:ww|coworker) check\b", ln) and not ln.lstrip().startswith("#")]
     return found
 
@@ -307,7 +319,7 @@ def install(home: Path, platform: str | None = None, environ=os.environ) -> list
     if not program_path(home).exists():
         raise ServiceError(f"{program_path(home)} does not exist; start a Claude Code "
                            "session with the walter-worker plugin first, or run the installer.")
-    logs_dir(home).mkdir(parents=True, exist_ok=True)
+    places.mkdir(logs_dir(home))
     if checkout is None:
         _drop_test_run(home, system)
     if system == "systemd":

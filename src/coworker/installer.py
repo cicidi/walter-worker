@@ -1,7 +1,8 @@
 """The one installer of coworker (DSGN-B).
 
-It builds `~/.coworker/tools/<build>/` with `uv tool install` and points
-`~/.coworker/bin/coworker` and `~/.coworker/bin/python` at it. It runs before any
+It builds `~/.ww/tools/<build>/` with `uv tool install` and points
+`~/.ww/bin/coworker` and `~/.ww/bin/python` at it. ~/.ww stands for our folder
+here: on a machine that has not moved it is the older one (places.py). It runs before any
 coworker exists, on systems whose own Python may be 3.9 or missing, so it uses the
 standard library only and is started by `setup/coworker-installer.sh` as
 `uv run --no-project --python ">=3.11" python -I installer.py ...`.
@@ -17,7 +18,7 @@ Calls
   installer.py editable --source DIR    (`ww self-install --editable DIR`)
   installer.py install --source DIR     (`ww self-install DIR`)
 
-Rules: build when ~/.coworker/bin/coworker is missing or its build lost a part; otherwise rebuild when the
+Rules: build when ~/.ww/bin/coworker is missing or its build lost a part; otherwise rebuild when the
 build key (hash of pyproject.toml and src/) differs from build.json's, except over an
 editable install, and except when the new commit is an ancestor of the built one
 (an older version never replaces a newer build). `editable` and `install` build unless
@@ -34,8 +35,8 @@ Output contract (hooks and the opencode/cursor script read this)
   Nothing on stdout means nothing was done and there is nothing to tell.
   TEXT is meant for the user (a hook passes it on as `systemMessage`).
   Exit status: 0 for built and unchanged, 1 for failed and no-uv, 2 for a usage error.
-  uv's own output goes to ~/.coworker/install.log, never to stdout.
-  After `built`, `~/.coworker/bin/coworker migrate names` and `service restart` run (best effort, output to
+  uv's own output goes to ~/.ww/install.log, never to stdout.
+  After `built`, `~/.ww/bin/coworker migrate names` and `service restart` run (best effort, output to
   install.log), so an installed dashboard service runs the new build.
 """
 from __future__ import annotations
@@ -53,6 +54,15 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+
+try:
+    from . import places
+except ImportError:  # run on its own, before the package exists
+    from importlib import util as _util
+
+    _spec = _util.spec_from_file_location("places", Path(__file__).with_name("places.py"))
+    places = _util.module_from_spec(_spec)
+    _spec.loader.exec_module(places)
 
 PACKAGE = "walter-worker"
 PLUGIN = "walter-worker"
@@ -87,8 +97,8 @@ def no_uv_message() -> str:
 
 
 def find_uv(home: Path) -> str | None:
-    """uv from $COWORKER_UV, the PATH, or the places its installers use."""
-    given = os.environ.get("COWORKER_UV")
+    """uv from $WW_UV, the PATH, or the places its installers use."""
+    given = places.env("WW_UV")
     if given and os.access(given, os.X_OK):
         return given
     found = shutil.which("uv")
@@ -174,15 +184,15 @@ def is_older(new: str | None, old: str | None, repos: list[Path]) -> bool:
 
 def read_build(home: Path) -> dict:
     try:
-        data = json.loads((home / ".coworker" / "build.json").read_text())
+        data = json.loads((places.folder() / "build.json").read_text())
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
 def works(home: Path) -> bool:
-    """Whether ~/.coworker/bin/coworker leads to a program whose Python is there too."""
-    program = Path(os.path.realpath(home / ".coworker" / "bin" / "coworker"))
+    """Whether bin/coworker in our folder leads to a program whose Python is there too."""
+    program = Path(os.path.realpath(places.folder() / "bin" / "coworker"))
     return program.exists() and (program.parent / "python").exists()
 
 
@@ -200,9 +210,7 @@ def needs_build(mode: str, home: Path, build: dict, key: str,
 
 @contextmanager
 def install_lock(home: Path):
-    root = home / ".coworker"
-    root.mkdir(parents=True, exist_ok=True)
-    with open(root / "install.lock", "a") as handle:
+    with open(places.make_folder() / "install.lock", "a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         try:
             yield
@@ -221,8 +229,8 @@ def _replace_link(link: Path, target: Path) -> None:
 
 
 def _current_build(home: Path) -> str | None:
-    """Folder name under tools/ that ~/.coworker/bin/coworker points at."""
-    link = home / ".coworker" / "bin" / "coworker"
+    """Folder name under tools/ that bin/coworker in our folder points at."""
+    link = places.folder() / "bin" / "coworker"
     if not link.is_symlink():
         return None
     parts = Path(os.readlink(link)).parts
@@ -237,7 +245,7 @@ def _write_json(path: Path, data: dict) -> None:
 
 def build(home: Path, uv: str, source: Path, key: str,
           commit: str | None, editable: bool) -> Result:
-    root = home / ".coworker"
+    root = places.make_folder()
     tools = root / "tools"
     # An editable build runs the files of its checkout, so two checkouts with the same content are two builds.
     name = hashlib.sha256(f"{key}\0{source}".encode()).hexdigest()[:16] + "-e" if editable else key[:16]
@@ -280,7 +288,7 @@ def build(home: Path, uv: str, source: Path, key: str,
                   else "it is not installed yet")
         return Result("failed", f"Building walter-worker failed; {before}. Log: {log}")
     # A link to a venv's python does not run in the venv, so the build gets a
-    # small wrapper that ~/.coworker/bin/python links to.
+    # small wrapper that bin/python in our folder links to.
     wrapper = target / "bin" / "python"
     wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(str(venv_python))} "$@"\n')
     wrapper.chmod(0o755)
@@ -294,14 +302,14 @@ def build(home: Path, uv: str, source: Path, key: str,
 
 
 def ensure_short_name(home: Path) -> None:
-    """Point ~/.coworker/bin/ww at the `ww` of the build that ~/.coworker/bin/coworker points at.
+    """Point bin/ww in our folder at the `ww` of the build that bin/coworker points at.
 
     It runs at every session start and not only after a build, so a build made
     by an installer from before the name gets its link too. A build without a
     `ww`, from a source before the name, gets none, and an earlier link is removed.
     """
-    main = home / ".coworker" / "bin" / "coworker"
-    short = home / ".coworker" / "bin" / SHORT_NAME
+    main = places.folder() / "bin" / "coworker"
+    short = places.folder() / "bin" / SHORT_NAME
     if not main.is_symlink():
         return
     built = Path(os.readlink(main)).with_name(SHORT_NAME)
@@ -313,10 +321,11 @@ def ensure_short_name(home: Path) -> None:
 
 
 def ensure_local_link(home: Path) -> str | None:
-    """Link ~/.local/bin/coworker to ~/.coworker/bin/coworker when nothing is there (DSGN-B, DSGN-L).
+    """Link ~/.local/bin/coworker to bin/coworker in our folder when nothing is there (DSGN-B, DSGN-L).
 
     Anything else already there, a real file or a link to another place, is the
-    user's: it is left alone and the message says how to make room. The short
+    user's: it is left alone and the message says how to make room. A link of
+    ours that says the older name of the folder is made anew. The short
     name `ww` is linked under the same rule (analytics-dashboard ARD-DK).
     """
     ensure_short_name(home)
@@ -324,18 +333,37 @@ def ensure_local_link(home: Path) -> str | None:
     return " ".join(notes) or None
 
 
+def local_link(home: Path, name: str = "coworker") -> Path | None:
+    """~/.local/bin/<name> when it is our link, by either name of the folder; a real file or another link is not ours."""
+    link = home / ".local" / "bin" / name
+    return link if places.leads_into(link, "bin") and Path(os.readlink(link)).name == name else None
+
+
+def renew_local_link(home: Path, name: str) -> Path | None:
+    """Let our link in ~/.local/bin name the folder in use. Returns it when it said another one."""
+    link, target = local_link(home, name), places.folder() / "bin" / name
+    if not link or not target.exists() or os.readlink(link) == str(target):
+        return None
+    _replace_link(link, target)
+    return link
+
+
 def _ensure_local_link(home: Path, name: str) -> str | None:
-    target = home / ".coworker" / "bin" / name
+    target = places.folder() / "bin" / name
     link = home / ".local" / "bin" / name
     if not target.exists():
         # A build from a source without the short name: our own link to it would point at nothing.
-        if name == SHORT_NAME and link.is_symlink() and os.readlink(link) == str(target):
+        if name == SHORT_NAME and local_link(home, name):
             link.unlink()
         return None
     # First whether something is there, then whether it is a link: another session may make the link in between.
     is_file = link.exists() and not link.is_symlink()
     if link.is_symlink():
-        if os.readlink(link) == str(target):
+        if local_link(home, name):
+            try:
+                renew_local_link(home, name)
+            except OSError:  # it still leads to the program, through the link at the older name
+                pass
             return None
         return (f"{link} is a link to {os.readlink(link)}, so terminals, cron and opencode "
                 f"run that instead of {target}. Delete it (rm {link}) if it is not yours to "
@@ -361,9 +389,9 @@ def restart_services(home: Path) -> None:
     Their output is appended to install.log; a failure never fails the build.
     """
     try:
-        with open(home / ".coworker" / "install.log", "a") as out:
+        with open(places.folder() / "install.log", "a") as out:
             for command in (["migrate", "names"], ["service", "restart"]):
-                subprocess.run([str(home / ".coworker" / "bin" / "coworker"), *command],
+                subprocess.run([str(places.folder() / "bin" / "coworker"), *command],
                                stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                timeout=60)
     except (OSError, subprocess.SubprocessError):
