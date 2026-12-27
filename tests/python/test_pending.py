@@ -86,8 +86,10 @@ class TestStageListApproveReject:
 
         pending.stage_skill("Skill A", "", 10, "s1")
         pending.stage_skill("Skill B", "", 12, "s1")
-        count = pending.batch_approve()
+        pending.stage_skill("Skill C", "sudo reboot", 12, "s1")
+        count, refused = pending.batch_approve()
         assert count == 2
+        assert list(refused) == ["skill-c"] and "sudo" in refused["skill-c"]
 
 
 class TestExpire:
@@ -263,3 +265,73 @@ def test_a_rejected_skill_is_not_approved_later(tmp_path, monkeypatch):
     stage_skill("other", "sudo reboot", 12, "s3")
     assert not approve("other")
     assert "sudo" in CliRunner().invoke(main, ["skill", "approve", "other"]).output
+
+
+@pytest.fixture
+def ww(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from coworker.cli import main
+
+    monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "queue"))
+    monkeypatch.setattr("coworker.config.opencode_enabled", lambda: False)
+    return lambda *args: CliRunner().invoke(main, ["skill", *args])
+
+
+def test_the_list_says_what_a_skill_does_and_the_id_to_approve_it_by(ww):
+    pending.stage_skill("Run Tests", "Run the tests [fast] before a commit", 12, "s1")
+
+    said = ww("pending").output
+
+    assert "run-tests" in said and "Run the tests [fast] before a commit" in said and "s1" in said
+
+
+@pytest.mark.parametrize("text", ["{broken", "[]", '{"status": "pending"}', '{"name": 5}'])
+def test_a_record_that_cannot_be_read_stops_nothing(ww, tmp_path, text):
+    pending.stage_skill("good one", "d", 12, "s1")
+    (tmp_path / "queue" / "odd.json").write_text(text)
+
+    assert [item["id"] for item in pending.list_pending()] == ["good-one"]
+    assert ww("pending").exit_code == 0
+    said = ww("approve", "odd")
+    assert said.exit_code == 0 and "cannot be read" in said.output
+    assert not pending.reject("odd") and (tmp_path / "queue" / "odd.json").read_text() == text
+
+
+@pytest.mark.parametrize("place", ["skills/mine/SKILL.md", "commands/mine.md"])
+def test_a_proposal_does_not_take_over_the_users_skill_of_that_name(ww, tmp_path, place):
+    pending.stage_skill("mine", "from the agent", 12, "s1")
+    file = tmp_path / place
+    file.parent.mkdir(parents=True)
+    file.write_text("the user's own")
+
+    said = ww("approve", "mine").output
+
+    assert "Not approved" in said and "mine" in said and "already" in said
+    assert file.read_text() == "the user's own"
+    assert not (tmp_path / "skills" / "mine" / "usage.json").exists()
+    assert pending.list_pending()[0]["status"] == "pending"
+    assert "Not approved: mine" in ww("pending", "--approve-all").output
+
+
+def test_a_skill_is_approved_only_once_it_is_in_its_place(ww, tmp_path):
+    pending.stage_skill("one skill", "d", 12, "s1")
+    (tmp_path / "skills").write_text("a file where the folder goes")
+    with pytest.raises(OSError):
+        pending.approve("one-skill")
+    assert pending.list_pending()[0]["status"] == "pending"
+
+    (tmp_path / "skills").unlink()
+    assert pending.approve("one-skill")
+    skill = tmp_path / "skills" / "one-skill" / "SKILL.md"
+    skill.write_text("edited by the user")
+    assert pending.approve("one-skill") and skill.read_text() == "edited by the user"
+
+
+def test_rejecting_an_approved_skill_says_that_it_stays_installed(ww, tmp_path):
+    pending.stage_skill("one skill", "d", 12, "s1")
+    assert "stays installed" not in ww("reject", "one-skill").output
+    pending.stage_skill("one skill", "d", 12, "s1")
+    ww("approve", "one-skill")
+    assert "stays installed" in ww("reject", "one-skill").output
+    assert (tmp_path / "commands" / "one-skill.md").exists()
