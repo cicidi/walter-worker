@@ -149,13 +149,15 @@ def test_the_mouse_opens_the_page_of_each_key(board):
     drive(steps)
 
 
-def test_the_sample_page_shows_the_column_at_rest_and_with_the_keyboard(board):
+@pytest.mark.parametrize("size", [(160, 50), (80, 24)], ids=["wide", "80x24"])
+def test_the_sample_page_shows_the_column_at_rest_and_with_the_keyboard(board, size):
     async def steps(app, pilot):
         rest, held = app.screen.query(".sample-keys .keys")
         assert tall(rest) == tall(held) == ["Live"]
         assert on(rest, "key-cursor") == [] and on(held, "key-cursor") == ["Memory"]
+        assert {name(text) for text, _ in lines(rest)} - {""} == {*LABELS, *GROUPS}  # whole: nobody can scroll in it by key
         assert tall(app.query_one("#nav")) == []  # the sample page has no key of its own
-    drive(steps, start="look")
+    drive(steps, size=size, start="look")
 
 
 def test_the_ground_of_the_cursor_has_a_name_of_its_own():

@@ -115,4 +115,4 @@ Tree > .tree--cursor, Tree:focus > .tree--cursor { background: $line-strong; col
 Tree > .tree--guides, Tree > .tree--guides-hover, Tree > .tree--guides-selected { color: $line-strong; }
 MarkdownH1, MarkdownH2, MarkdownH3 { color: $clay; content-align: left middle; }
 .sample-keys { height: auto; margin-bottom: 1; }
-.sample-keys .keys { width: 24; height: auto; margin-right: 2; }
+.sample-keys .keys { width: 24; height: auto; max-height: 40; margin-right: 2; } /* whole, also where the page is lower */
