@@ -282,10 +282,51 @@ def test_redact_leaves_ordinary_text():
 
 def test_unfinished_reads_git(tmp_path):
     subprocess.run(["git", "init", "-q", "-b", "feat/x", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t",
+                    "commit", "-q", "--allow-empty", "-m", "x"], check=True)
     (tmp_path / "a").write_text("x")
     text = handoff._unfinished(str(tmp_path))
     assert "1 个文件没提交" in text and "feat/x 没有推送过" in text
     assert handoff._unfinished(str(tmp_path / "gone")) == "工作目录已经不在"
+
+
+def test_unfinished_tells_pushed_work_from_work_that_is_only_here(tmp_path):
+    """Without an upstream a branch was called never pushed, also when it was pushed or merged, and commits
+    on no branch were not named at all."""
+    def git(*args, at=None):
+        subprocess.run(["git", "-C", str(at or work), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+    def commit():
+        git("commit", "--allow-empty", "-m", "x")
+
+    def said():
+        return handoff._unfinished(str(work), github=False)
+
+    far, work = tmp_path / "far.git", tmp_path / "work"
+    git("init", "-q", "--bare", "-b", "master", str(far), at=tmp_path)
+    git("clone", "-q", str(far), str(work), at=tmp_path)
+    git("switch", "-c", "master")
+    commit()
+    git("push", "-u", "origin", "master")
+    git("switch", "-c", "a")
+    assert said() == "无"  # nothing in it yet
+    commit()
+    assert said() == "分支 a 没有推送过，有 1 个提交"
+    git("push", "origin", "a")
+    assert said() == "无"  # pushed without -u
+    commit()
+    assert said() == "1 个提交没推送"
+    git("push", "-u", "origin", "a")
+    git("switch", "master")
+    git("merge", "--no-ff", "a", "-m", "m")
+    git("push", "origin", "master", ":a")
+    git("fetch", "--prune")
+    git("switch", "a")
+    assert said() == "无"  # merged, and its branch deleted there
+    commit()
+    assert said() == "1 个提交不在远端，分支 a 在远端已经删掉"
+    git("switch", "--detach")
+    assert said() == "1 个提交没推送，当前不在任何分支上"
 
 
 def broken_then(box, *answers):

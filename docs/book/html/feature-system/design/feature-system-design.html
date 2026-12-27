@@ -115,6 +115,7 @@
 <a id="dsgn-h--the-handoff"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — The handoff</h4>
 <p>The rules are PIPE-H-L in the same part. <code>ww handoff show</code> prints what a new session reads, <code>auto</code> writes the handoff a closed session owes, and <code>sweep</code> does so for killed sessions. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a>.</p>
 <p>The session start hook saves the process id and start time of Claude in the session&#x27;s <code>process</code> file. <code>sweep</code> takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.</p>
+<p>The unfinished work in an automatic handoff comes from git and not from the model. A commit counts as not pushed when no remote branch known here has it. So a branch pushed without <code>-u</code>, and a merged one whose remote branch was deleted, are not reported, and commits on no branch are.</p>
 <p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With two or more matches nothing is written. With none, <code>auto</code> opens <code>[&lt;name&gt;] feature</code> and stores its number in the record.</p>
 <p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag <code>handoff-skeleton</code>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AO">PRD-AO</a>.</p>
@@ -567,6 +568,11 @@
 <td>1.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>: activation and deactivation stop at a feature block without an END marker of its own</td>
+</tr>
+<tr>
+<td>1.22</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: what counts as not pushed</td>
 </tr>
 </tbody></table></div>
       </div>
