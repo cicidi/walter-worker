@@ -40,7 +40,7 @@ def _project(root: Path, rel: str, *, pages: bool = True, git: str | None = "dir
 @pytest.fixture
 def projects(tmp_path, monkeypatch):
     root = tmp_path / "project"
-    monkeypatch.setenv("COWORKER_PROJECTS_ROOT", str(root))  # the server lists these, not the developer's
+    monkeypatch.setenv("WW_PROJECTS_ROOT", str(root))  # the server lists these, not the developer's
     _project(root, "alpha")
     _project(root, "group-worktrees/beta")
     _project(root, "group-worktrees/beta-feature", git="file")
@@ -192,7 +192,7 @@ def test_the_home_page_leads_to_both_parts():
 
 def test_a_machine_with_no_spec_pages_gets_an_empty_list(tmp_path, monkeypatch):
     # No website folder and no project yet: the list is made and is empty, and no page fails.
-    monkeypatch.setenv("COWORKER_PROJECTS_ROOT", str(tmp_path / "project"))
+    monkeypatch.setenv("WW_PROJECTS_ROOT", str(tmp_path / "project"))
     server = FastAPI()
     dashboard.mount_specs(server, tmp_path / "web")
     client = TestClient(server)
@@ -207,19 +207,19 @@ def test_the_page_is_told_where_the_specs_are():
 
 def test_the_website_folder_of_an_installed_package(tmp_path, monkeypatch):
     """An installed package has no checkout above it: the folder was looked for inside the Python
-    installation, so /specs was never found. It is ~/.coworker/web there."""
-    monkeypatch.delenv("COWORKER_WEB_DIR", raising=False)
+    installation, so /specs was never found. It is ~/.ww/web there."""
+    monkeypatch.delenv("WW_WEB_DIR", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     installed = tmp_path / "venv/lib/python3.12/site-packages/coworker/dashboard/link_specs.py"
     monkeypatch.setattr(link_specs_module, "__file__", str(installed))
-    assert link_specs_module.web_dir() == tmp_path / "home/.coworker/web"
+    assert link_specs_module.web_dir() == tmp_path / "home/.ww/web"
 
     checkout = tmp_path / "checkout"
     (checkout / "web").mkdir(parents=True)
     monkeypatch.setattr(link_specs_module, "__file__", str(checkout / "src/coworker/dashboard/link_specs.py"))
     assert link_specs_module.web_dir() == checkout / "web"
 
-    monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path / "chosen"))
+    monkeypatch.setenv("WW_WEB_DIR", str(tmp_path / "chosen"))
     assert link_specs_module.web_dir() == tmp_path / "chosen"
 
 

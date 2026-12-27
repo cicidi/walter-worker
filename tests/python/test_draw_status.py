@@ -5,19 +5,19 @@ import re
 import pytest
 from click.testing import CliRunner
 
-from coworker import backup
+from coworker import backup, places
 from coworker.analytics import draw_status
 from coworker.cli import main
-from coworker.migrate import DRAW
+from coworker.migrate import draw_command
 
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     folder = tmp_path / "home"
     (folder / ".claude").mkdir(parents=True)
-    (folder / ".coworker/bin").mkdir(parents=True)
-    (folder / ".coworker/bin/ww").touch(0o755)
     monkeypatch.setenv("HOME", str(folder))
+    places.mkdir(folder / ".ww/bin")
+    (folder / ".ww/bin/ww").touch(0o755)
     monkeypatch.setenv("COLUMNS", "200")
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     monkeypatch.delenv("TMUX", raising=False)
@@ -50,7 +50,7 @@ def test_it_draws_the_session_and_keeps_the_figures(home, tmp_path):
     for part in ("project path: ", "feature: mine", "model: Model X", "effort: high", "█████░░░░░░░░░░░░░░░ 25%", "cost: $1.50",
                  "turns: 1", "elapsed: 1h1m", "avg_api: 4.0s", "claude_change: +7/-2", "session name: demo      session ID: abc-123"):
         assert part in said, part
-    kept = json.loads((home / ".coworker/analytics/status/abc-123.json").read_text())
+    kept = json.loads((home / ".ww/analytics/status/abc-123.json").read_text())
     assert (kept["cost"], kept["window"]) == (1.5, 1_048_576)
 
 
@@ -97,7 +97,7 @@ def settings(home):
 def test_on_and_off_change_only_the_status_line(home, tmp_path):
     (home / ".claude/settings.json").write_text('{"model": "x"}')
     said = CliRunner().invoke(main, ["statusline", "on"])
-    assert said.exit_code == 0 and settings(home)["statusLine"]["command"] == DRAW
+    assert said.exit_code == 0 and settings(home)["statusLine"]["command"] == draw_command()
     assert list((tmp_path / "backups").rglob("settings.json"))
     assert "already" in CliRunner().invoke(main, ["statusline", "on"]).output
     CliRunner().invoke(main, ["statusline", "off"])
@@ -108,7 +108,7 @@ def test_on_has_the_line_drawn_again_every_five_seconds(home):
     CliRunner().invoke(main, ["statusline", "on"])
     assert settings(home)["statusLine"]["refreshInterval"] == 5
     for held, after in ((None, 5), (30, 30)):  # one set before the interval was, and one the user chose
-        line = {"type": "command", "command": DRAW, "padding": 2} | ({"refreshInterval": held} if held else {})
+        line = {"type": "command", "command": draw_command(), "padding": 2} | ({"refreshInterval": held} if held else {})
         (home / ".claude/settings.json").write_text(json.dumps({"statusLine": line}))
         assert CliRunner().invoke(main, ["statusline", "on"]).exit_code == 0
         assert settings(home)["statusLine"] == line | {"refreshInterval": after}
@@ -121,7 +121,7 @@ def test_the_users_own_status_line_is_kept_unless_it_is_replaced_by_name(home):
     CliRunner().invoke(main, ["statusline", "off"])
     assert settings(home) == own
     CliRunner().invoke(main, ["statusline", "on", "--replace"])
-    assert settings(home)["statusLine"]["command"] == DRAW
+    assert settings(home)["statusLine"]["command"] == draw_command()
 
 
 def test_settings_that_cannot_be_read_are_not_changed(home):
@@ -138,7 +138,7 @@ def test_purge_asks_to_switch_it_off_first(home):
 
 
 def test_on_needs_the_command_it_sets(home):
-    (home / ".coworker/bin/ww").unlink()
+    (home / ".ww/bin/ww").unlink()
     (home / ".claude/settings.json").write_text('{"statusLine": {"command": "mine"}}')
     said = CliRunner().invoke(main, ["statusline", "on", "--replace"])
     assert said.exit_code == 1 and settings(home) == {"statusLine": {"command": "mine"}}
@@ -146,7 +146,7 @@ def test_on_needs_the_command_it_sets(home):
 
 def test_the_order_of_the_words_does_not_matter_and_an_unknown_one_is_refused(home):
     assert CliRunner().invoke(main, ["statusline", "--replace", "on"]).exit_code == 0
-    assert settings(home)["statusLine"]["command"] == DRAW
+    assert settings(home)["statusLine"]["command"] == draw_command()
     assert CliRunner().invoke(main, ["statusline", "ON"]).exit_code == 2
 
 
@@ -183,7 +183,7 @@ def test_half_a_surrogate_in_the_session_name_is_drawn(home, tmp_path):
 
 def test_it_names_the_walter_worker_that_is_installed(home, tmp_path):
     assert "walter-worker:" not in draw(told(tmp_path))  # not built by the installer
-    build = home / ".coworker/build.json"
+    build = home / ".ww/build.json"
     for broken in ("no json", "[]", '{"commit": null, "built_at": "2026-12-26T12:00:00+00:00"}', '{"commit": "352aff046e23", "built_at": 3}'):
         build.write_text(broken)
         said = draw(told(tmp_path))
@@ -197,9 +197,9 @@ def test_it_shows_the_pr_mode_and_what_set_it(home, tmp_path, monkeypatch):
     folder = tmp_path / "shop"
     (folder / ".git").mkdir(parents=True)
     assert "PR:" not in draw(told(folder)), "a repo outside the catalog is not checked"
-    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: shop\n  local_path: {folder}\n")
+    (home / ".ww/project.yaml").write_text(f"projects:\n- name: shop\n  local_path: {folder}\n")
     assert "PR: ask (default)" in draw(told(folder))
-    kept = home / ".coworker/analytics/sessions/abc-123/pr-mode"
+    kept = home / ".ww/analytics/sessions/abc-123/pr-mode"
     kept.parent.mkdir(parents=True)
     kept.write_text("auto\n")
     assert "PR: auto (session)" in draw(told(folder))

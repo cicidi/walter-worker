@@ -20,6 +20,8 @@ from types import SimpleNamespace
 import pytest
 from playwright.sync_api import expect
 
+from coworker.settings import user_file
+
 PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
          "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "health": "Data health", "insights": "Insights",
          "evolution": "Evolution"}
@@ -456,7 +458,7 @@ def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):
     talks = board.repo.parent / "talks"
     (talks / "docs/features/talks/spec").mkdir(parents=True)
     (talks / "docs/features/talks/spec/talks-spec.md").write_text("# Spec\nOne.\n")
-    log = board.home / ".coworker/analytics/sessions/alpha-1/edits.jsonl"
+    log = board.home / ".ww/analytics/sessions/alpha-1/edits.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(json.dumps({"feature": "talks", "checkout": str(talks)}) + "\n")
     board.live.put("alpha-1", "idle", name="first", reply="## Left - **Next:** run `make` in [the folder](docs/a.md), C# 2 * 3.")
@@ -469,7 +471,7 @@ def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):
 
 def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     """A page of a branch keeps its own script and style, and gets no data and no write (DSGN-CK)."""
-    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "only-for-this-test")
+    monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "only-for-this-test")
     page.context.close()
     context = page.context.browser.new_context(http_credentials={"username": "coworker", "password": "only-for-this-test"})
     page = context.new_page()
@@ -494,7 +496,7 @@ def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     page.wait_for_function("window.got")
     assert page.evaluate("window.got") == "refused"
     page.goto(f"{board.url}/checkouts/shop/search/prd/search-prd.html")
-    assert "enabled: false" in (board.home / ".coworker" / "rules.yaml").read_text()
+    assert "enabled: false" in (board.home / ".ww" / "rules.yaml").read_text()
     page.get_by_role("link", name="Dashboard").click()  # the way back works
     expect(page.locator("#main h1")).to_contain_text("sessions")
     context.close()
@@ -838,13 +840,13 @@ def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     page.locator("#main tbody > tr").filter(has_text="Fixed the retry.").click()
     page.get_by_role("button", name="Keep as a skill").click()
     expect(page.locator(".offer")).to_contain_text("Waits for your approval")
-    assert not (board.home / ".coworker/skills/retry").exists()  # nothing is active yet
+    assert not (board.home / ".ww/skills/retry").exists()  # nothing is active yet
     page.locator(".offer").get_by_role("link", name="Evolution page").click()
     expect(page.locator("#main")).to_contain_text("Retry")
 
 
 def test_a_row_shows_what_the_status_line_shows(page, board):
-    folder = board.home / ".coworker/analytics/status"
+    folder = board.home / ".ww/analytics/status"
     folder.mkdir(parents=True)
 
     def status(cost):
@@ -880,7 +882,7 @@ def test_a_row_shows_what_the_status_line_shows(page, board):
 
 def test_cards_go_by_name_and_glide_to_a_new_place(page, board):
     """A to Z in every group; a card whose place changes flies there with a trail; context and cost take the status line's colors."""
-    folder = board.home / ".coworker/analytics/status"
+    folder = board.home / ".ww/analytics/status"
     folder.mkdir(parents=True)
     (folder / "alpha-1.json").write_text(json.dumps({"at": int(time.time()), "cost": 4.2, "tokens": 180_000, "window": 200_000}))
     board.live.put("alpha-1", name="zeta")
@@ -1107,7 +1109,7 @@ def test_a_session_above_the_checkouts_stands_under_its_project_before_them(page
     box = board.home / "project" / "shop-worktrees"
     for folder in ("shop", "a-fix"):  # by name, both would stand before shop-worktrees
         (box / folder / ".git").mkdir(parents=True)
-    catalog = board.home / ".coworker" / "project.yaml"
+    catalog = board.home / ".ww" / "project.yaml"
     monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
     catalog.write_text(f"projects:\n- name: shop\n  local_path: {box}/shop\n")
     board.live.put("new-1", name="main one", cwd=str(box / "shop"))
@@ -1269,7 +1271,7 @@ def test_the_skill_order_file_is_drawn_first_skill_on_the_left(page, board):
 
     rules = board.home / "skill-order.yaml"
     rules.write_text("rules:\n  feature: [brainstorming]\n  team:ship:\n    requires: [feature, review]\n")
-    settings = Path(os.environ["COWORKER_CONFIG"])
+    settings = user_file()
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps({"skills": {"rules_file": str(rules)}}))
     page.reload()
@@ -1311,7 +1313,7 @@ def test_an_arrow_to_the_next_column_does_not_cross_a_wider_box(page, board):
     """The boxes of a column are equally wide; an arrow from a short one ran over the text of a long one."""
     rules = board.home / "skill-order.yaml"
     rules.write_text("zeta: [ab, a-rather-long-skill-name, cd]\nyy: [ab]\nxx: [cd]\nww: [ab]\n")
-    settings = Path(os.environ["COWORKER_CONFIG"])
+    settings = user_file()
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps({"skills": {"rules_file": str(rules)}}))
     go(page, board, "tools", "Tools and skills")
@@ -1540,7 +1542,7 @@ def test_a_rule_is_switched_and_the_file_follows(page, board):
     page.get_by_role("switch", name="Enable: Keep names short").click()
     expect(page.get_by_role("switch", name="Disable: Keep names short")).to_have_attribute("aria-checked", "true")
     expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
-    assert "enabled: false" not in (board.home / ".coworker" / "rules.yaml").read_text()
+    assert "enabled: false" not in (board.home / ".ww" / "rules.yaml").read_text()
     page.reload()
     expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
 
@@ -1555,7 +1557,7 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: x\n---\n")
     (board.home / ".claude" / "settings.json").write_text('{"statusLine": {"type": "command", "command": "mine.sh"}}')
-    modes = board.home / ".coworker" / "pr-mode.json"
+    modes = board.home / ".ww" / "pr-mode.json"
     modes.write_text('{"/p/shop": "auto"}')
     go(page, board, "flags", "Flags")
     expect(figure(page, "Switched on")).to_have_text("9 of 12")
@@ -1621,7 +1623,7 @@ def test_the_rules_page_says_what_is_wrong_in_the_file_and_when_an_edit_counts(p
     go(page, board, "rules", "Rules")
     expect(page.locator(".findings")).to_contain_text("or already holds the rules")
     expect(page.locator(".findings")).to_contain_text("edit made in the file by hand")
-    file = board.home / ".coworker" / "rules.yaml"
+    file = board.home / ".ww" / "rules.yaml"
     before = file.read_text()
     file.write_text("rules:\n- {id: short, text: Keep it short, added: 2026-12-05}\n")
     try:
@@ -1700,7 +1702,7 @@ def test_lessons_are_narrowed_by_their_state(page, board):
 
 
 def test_memory_says_what_a_new_session_is_handed(page, board):
-    features = board.home / ".coworker" / "features"
+    features = board.home / ".ww" / "features"
     features.mkdir(exist_ok=True)
     (features / "bare.yaml").write_text("name: bare\nprojects: []\n")
     go(page, board, "memory")
@@ -1718,7 +1720,7 @@ def test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero(page, board):
 # ── Evolution ────────────────────────────────────────────────────────────────
 
 def test_a_skill_changes_state_and_a_draft_is_decided(page, board):
-    own = board.home / ".coworker"
+    own = board.home / ".ww"
     go(page, board, "evolution", "Evolution")
     assert figure(page, "Drafts awaiting review").inner_text() == "2"
     row(section(page, "skills"), "tidy-imports").click()
@@ -1738,7 +1740,7 @@ def test_a_skill_changes_state_and_a_draft_is_decided(page, board):
 
 
 def test_evolution_tells_waiting_drafts_and_missing_skills(page, board):
-    drop = board.home / ".coworker/pending/skills/draft-drop.json"
+    drop = board.home / ".ww/pending/skills/draft-drop.json"
     drop.write_text(json.dumps({**json.loads(drop.read_text()), "status": "expired"}))
     go(page, board, "evolution")
     assert figure(page, "Drafts awaiting review").inner_text() == "1"
@@ -1754,7 +1756,7 @@ def put_graph(board):
         return {"source": source, "target": target, "relation": relation, "base_weight": weight,
                 "confidence": "INFERRED", "confidence_score": weight, "provenance": "capture", "source_file": "s"}
 
-    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0",
+    (board.home / ".ww/memory/graph.json").write_text(json.dumps({"schema_version": "1.0",
         "scan": {"path": "/home/u/shop", "commit": "abc1234def", "at": "2026-12-01T12:00:00+00:00"}, "nodes": [
         {"id": "a", "type": "code", "provenance": "graphify", "label": "<img src=x onerror='window.broken=1'> pay.py", "source_file": "src/pay.py"},
         {"id": "b", "type": "session", "provenance": "capture", "label": "The refund session",
@@ -1816,7 +1818,7 @@ def test_a_bar_has_the_color_of_its_tone(page, board):
 
 # ── The real data of this machine ────────────────────────────────────────────
 
-@pytest.mark.skipif(not os.environ.get("COWORKER_CHECK_DB"), reason="set COWORKER_CHECK_DB to a copy of analytics.db")
+@pytest.mark.skipif(not os.environ.get("WW_CHECK_DB"), reason="set WW_CHECK_DB to a copy of analytics.db")
 def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
     """Before a release: every page opens on the real data, and the head figures equal a plain count."""
     from coworker.analytics import db as analytics
@@ -1824,7 +1826,7 @@ def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
     from coworker.dashboard import queries, queries_evolution, queries_memory_roi, queries_v2
 
     def connect(*_args, **_kw):
-        conn = sqlite3.connect(f"file:{os.environ['COWORKER_CHECK_DB']}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{os.environ['WW_CHECK_DB']}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
         return conn
 

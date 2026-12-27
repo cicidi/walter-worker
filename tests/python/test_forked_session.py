@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from coworker import places
 from coworker.analytics import auto_import
 from coworker.analytics.db import get_db
 
@@ -37,7 +38,7 @@ def _forked_from(sid: str) -> dict:
 def box(tmp_path, monkeypatch):
     """A home with a folder for transcripts, and functions that write, import and read."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
     projects = tmp_path / ".claude" / "projects"
     monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", projects)
     monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
@@ -58,8 +59,8 @@ def box(tmp_path, monkeypatch):
                 auto_import.import_claude_jsonl(path, self.conn)
 
         def cost(self, sid: str, cost: float, **more):
-            path = tmp_path / ".coworker/analytics/status" / f"{sid}.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
+            path = tmp_path / ".ww/analytics/status" / f"{sid}.json"
+            places.mkdir(path.parent)
             path.write_text(json.dumps({"cost": cost, **more}))
 
         def stats(self, sid: str) -> dict:

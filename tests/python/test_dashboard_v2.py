@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
 import pytest
+from coworker import places
 from coworker.analytics.db import SCHEMA
 from coworker.dashboard import queries_memory_roi as roi
 from coworker.dashboard import queries_v2 as v2
@@ -203,7 +204,7 @@ class TestWhatAScriptRan:
         from coworker.dashboard import queries_evolution
         from coworker.memory.mem0_client import Mem0Client
 
-        skill = memory_home / ".coworker" / "skills" / "made"
+        skill = memory_home / ".ww" / "skills" / "made"
         skill.mkdir(parents=True)
         (skill / "usage.json").write_text('{"provenance": "agent", "state": "active"}')
         conn = db()
@@ -409,8 +410,9 @@ def _lesson(i, **meta):
 
 @pytest.fixture
 def memory_home(tmp_path):
-    mem = tmp_path / ".coworker" / "memory"
+    mem = tmp_path / ".ww" / "memory"
     mem.mkdir(parents=True)
+    (tmp_path / ".ww" / places.MARKER).touch()
     (mem / "audit.log").write_text(
         "2026-11-24T01:00:00Z sync stop a tool=session-end lessons=4 ms=2000 ok\n"
         "2026-11-24T02:00:00Z sync stop a tool=session-end lessons=2 ms=4000 ok\n"
@@ -425,7 +427,7 @@ def memory_home(tmp_path):
 class TestMemoryRoi:
     def run(self, home, entries=None):
         client = FakeMem0(entries if entries is not None else [_lesson(1), _lesson(2, source_session="b", use_count=0)])
-        return roi.memory_roi(mem0_client=client, memory_dir=home / ".coworker" / "memory", home=home)
+        return roi.memory_roi(mem0_client=client, memory_dir=home / ".ww" / "memory", home=home)
 
     def test_capture_comes_from_the_audit_log(self, db, memory_home):
         c = self.run(memory_home)["capture"]
@@ -499,7 +501,7 @@ class TestMemoryRoi:
         assert "CLAUDE.local.md" not in " ".join(v["text"] for v in r["verdicts"])  # sessions get notes another way
 
     def test_only_a_session_that_never_got_through_is_lost(self, db, memory_home):
-        log = memory_home / ".coworker" / "memory" / "audit.log"
+        log = memory_home / ".ww" / "memory" / "audit.log"
 
         def verdict():
             return next(v for v in self.run(memory_home)["verdicts"] if "captured" in v["text"])
@@ -508,7 +510,7 @@ class TestMemoryRoi:
         assert verdict()["tone"] == "good" and "1 of them after a failed attempt." in verdict()["text"]
 
     def test_the_notes_a_new_session_is_handed(self, db, memory_home):
-        own = memory_home / ".coworker"
+        own = memory_home / ".ww"
         (own / "features").mkdir()
         for name, rest in (("with", "projects: [{name: alpha}]"), ("bare", "projects: []"), ("gone", "status: archived"), ("torn", "{")):
             (own / "features" / f"{name}.yaml").write_text(f"name: {name}\n{rest}\n")
@@ -543,7 +545,7 @@ class TestMemoryRoi:
             def list_entries(self, **kw):
                 raise RuntimeError("Storage folder is already accessed")
 
-        r = roi.memory_roi(mem0_client=Broken(), memory_dir=memory_home / ".coworker" / "memory", home=memory_home)
+        r = roi.memory_roi(mem0_client=Broken(), memory_dir=memory_home / ".ww" / "memory", home=memory_home)
         assert r["store"] is None and "already accessed" in r["store_error"]
         assert r["funnel"][1]["value"] is None
 

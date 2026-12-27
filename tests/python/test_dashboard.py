@@ -8,6 +8,7 @@ import sqlite3
 
 import pytest
 
+from coworker import places
 from coworker.analytics.db import SCHEMA
 from coworker.dashboard import (
     queries,
@@ -26,7 +27,7 @@ def _patch_get_db(monkeypatch):
     its own namespace, and queries.py imports _get_db_conn from
     queries_evolution. Patching only queries.get_db therefore left the
     queries that run through _get_db_conn reading the developer's real
-    ~/.coworker/analytics/analytics.db, so their tests passed or failed
+    ~/.ww/analytics/analytics.db, so their tests passed or failed
     depending on local data.
     """
     for mod in (queries, queries_evolution, queries_v2, queries_memory_roi):
@@ -344,7 +345,7 @@ class TestApiSessionTimeline:
 def test_every_route_answers_on_a_new_database(monkeypatch, tmp_path):
     """The first start of the dashboard: no database, and nothing under the home folder."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "new.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "new.db"))
     required = {"/api/v2/adoption/sessions": "?key=plan", "/api/v2/friction/tool": "?tool=x",
                 "/api/v2/tools/sessions": "?tool=x", "/api/v2/memory/graph-answer": "?q=x"}
     asked = {}
@@ -416,8 +417,8 @@ class TestEvolutionCountsRealUse:
         monkeypatch.setenv("HOME", str(tmp_path))
         for name, usage in (("mine", {"provenance": "manual"}), ("made", {"provenance": "agent", "state": "active"}),
                             ("idle", {"provenance": "agent", "state": "active", "total_calls": 1})):
-            folder = tmp_path / ".coworker" / "skills" / name
-            folder.mkdir(parents=True)
+            folder = places.folder() / "skills" / name
+            places.mkdir(folder)
             (folder / "usage.json").write_text(json.dumps(usage))
         commands = tmp_path / ".claude" / "commands"
         commands.mkdir(parents=True)

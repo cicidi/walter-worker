@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from coworker import places
 from coworker.analytics import roster
 from coworker.analytics.db import SCHEMA
 from coworker.dashboard import live, queries_v2
@@ -27,8 +28,9 @@ class Box:
 
     def __init__(self, tmp_path: Path):
         self.home, self.repo, self.database = tmp_path / "home", tmp_path / "project" / "app", tmp_path / "analytics.db"
-        self.records = self.home / ".coworker" / "analytics" / "live"
+        self.records = self.home / ".ww" / "analytics" / "live"
         self.records.mkdir(parents=True)
+        (self.home / ".ww" / places.MARKER).touch()
         (self.repo / ".git").mkdir(parents=True)
         (self.repo / ".git" / "HEAD").write_text("ref: refs/heads/feat/swarm\n")
         (self.repo / "src").mkdir()

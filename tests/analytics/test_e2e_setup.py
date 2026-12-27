@@ -46,7 +46,7 @@ def test_dashboard_api():
     generate_test_dataset(str(db_path), num_sessions=5)
 
     import os
-    os.environ["COWORKER_ANALYTICS_DB"] = str(db_path)
+    os.environ["WW_ANALYTICS_DB"] = str(db_path)
 
     try:
         import importlib
@@ -82,7 +82,7 @@ def test_dashboard_api():
             assert "messages" in detail
             assert "tool_calls" in detail
     finally:
-        os.environ.pop("COWORKER_ANALYTICS_DB", None)
+        os.environ.pop("WW_ANALYTICS_DB", None)
 
 
 def test_db_idempotent():

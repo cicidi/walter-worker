@@ -338,26 +338,26 @@ def mark_now() -> str:
 
 
 def test_only_a_request_from_this_machine_may_send(waiting, monkeypatch):
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     body = client().get("/api/v2/sessions/live").json()
     assert body["can_send"] is True
     assert body["sessions"][0]["ask"]["question"] == "Which database should the demo use?"
     assert client(peer="::1").get("/api/v2/sessions/live", headers={"Host": "[::1]:8099"}).json()["can_send"] is True
     assert client().get("/api/v2/sessions/live", headers={"X-Forwarded-For": "10.0.0.5"}).json()["can_send"] is False
-    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "pw")  # another machine comes in with the password
+    monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "pw")  # another machine comes in with the password
     auth = ("coworker", "pw")
     assert client(host="192.168.1.20", peer="192.168.1.30").get("/api/v2/sessions/live", auth=auth).json()["can_send"] is False
     assert client(host="evil.example", peer="127.0.0.1").get("/api/v2/sessions/live", auth=auth).json()["can_send"] is False
 
 
 def test_the_answer_route_refuses_what_it_must(waiting, monkeypatch):
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     good = {"mark": mark_now(), "key": "2"}
     assert client().post("/api/v2/sessions/s1/answer", json=good).status_code == 403  # no header
-    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "pw")
+    monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "pw")
     far = client(host="192.168.1.20", peer="192.168.1.30").post("/api/v2/sessions/s1/answer", json=good, headers=HEADER, auth=("coworker", "pw"))
     assert far.status_code == 403
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD")
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD")
     here = client()
     assert here.post("/api/v2/sessions/s1/answer", json={**good, "mark": "old"}, headers=HEADER).status_code == 409
     assert here.post("/api/v2/sessions/s1/answer", json={"mark": good["mark"], "text": "x" * 2001}, headers=HEADER).status_code == 422
@@ -368,7 +368,7 @@ def test_the_answer_route_refuses_what_it_must(waiting, monkeypatch):
 
 
 def test_each_kind_of_answer_presses_its_keys(waiting, monkeypatch, caplog):
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     here = client()
     caplog.set_level("INFO")
     assert here.post("/api/v2/sessions/s1/answer", json={"mark": mark_now(), "key": "2"}, headers=HEADER).json() == {"sent": True}
@@ -385,7 +385,7 @@ def test_each_kind_of_answer_presses_its_keys(waiting, monkeypatch, caplog):
 
 
 def test_a_text_question_is_answered_at_the_prompt(waiting, monkeypatch):
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     waiting.shown = screen("textq")
     question = "Which option do you want? A. Keep the cache (recommended) B. Drop the cache. Reply with A or B."
     record = {"sessions": [{"id": "s1", "state": "waiting", "question": question}]}
@@ -405,7 +405,7 @@ def test_a_text_question_is_answered_at_the_prompt(waiting, monkeypatch):
 
 @pytest.fixture
 def permission(waiting, monkeypatch):
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     waiting.shown, waiting.size = screen("perm_lines"), "120 40 0"
     return waiting
 
@@ -444,7 +444,7 @@ def test_a_permission_prompt_that_came_without_its_command_is_never_answered(per
 
 @pytest.mark.parametrize("far", ["proxy", "machine"])
 def test_another_machine_gets_neither_the_command_nor_a_mark(permission, monkeypatch, far):
-    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "pw")
+    monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "pw")
     where = {"proxy": (client(), {"X-Forwarded-For": "10.0.0.5"}),
              "machine": (client(host="192.168.1.20", peer="192.168.1.30"), {})}[far]
     answer = where[0].get("/api/v2/sessions/live", headers=where[1], auth=("coworker", "pw"))
@@ -628,7 +628,7 @@ def test_the_suggested_prompt_is_read_from_its_dim_text():
 
 
 def test_a_session_at_its_empty_prompt_takes_a_prompt_and_offers_the_suggestion(waiting, monkeypatch):
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     waiting.shown = at_prompt("\x1b[39m❯\xa0\x1b[2mrun the tests\x1b[0m")
     monkeypatch.setattr(live, "running", lambda now: ({"s1": {"status": "idle", "pid": 1, "tmux": "main", "pane": "%9"}}, True))
     ask = client().get("/api/v2/sessions/live").json()["sessions"][0]["ask"]

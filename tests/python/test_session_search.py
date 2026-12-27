@@ -1,6 +1,6 @@
 """`ww search`: the words of recorded sessions (analytics-dashboard TST-FJ to TST-FP).
 
-Every test makes its own database: conftest names it through COWORKER_ANALYTICS_DB,
+Every test makes its own database: conftest names it through the variable of session.storage.path,
 in the test's temporary folder. The owner's database is never opened.
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
+from coworker import settings
 from coworker.analytics import search as search_mod
 from coworker.analytics.db import get_db
 from coworker.analytics.search import NoDatabase, search, snippet, terms_of
@@ -30,7 +31,7 @@ KEY = "sk-" + "a1B2c3D4e5F6g7H8i9J0k1L2"   # has the form of a key and opens not
 
 
 def _db_path() -> Path:
-    return Path(os.environ["COWORKER_ANALYTICS_DB"])
+    return settings.path("session.storage.path")
 
 
 def _store(sessions: list[tuple]) -> None:

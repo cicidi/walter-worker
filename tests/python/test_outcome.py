@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
+from coworker import places
 from coworker.analytics import knowledge, outcome
 from coworker.analytics.db import get_db
 from coworker.dashboard.app import app
@@ -33,7 +34,7 @@ class Model:
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     conn = get_db()
     conn.executemany("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude-code', '2026-12-01')", [("s1",), ("empty",)])
@@ -215,8 +216,8 @@ def test_a_killed_session_gets_its_summary_when_another_ends(ended, tmp_path):
                                  env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"}).stdout.strip()
         gone = f"999999999 {started}"
         for sid, process in (("killed", gone), ("open", f"{alive.pid} {started}"), ("long-ago", gone)):
-            folder = tmp_path / ".coworker/analytics/sessions" / sid
-            folder.mkdir(parents=True)
+            folder = tmp_path / ".ww/analytics/sessions" / sid
+            places.mkdir(folder)
             (folder / "process").write_text(process)
         lines = outcome.after_end("s1", ended(), Model(GOOD))
         alive.kill()

@@ -322,7 +322,7 @@ def test_a_switch_writes_the_rule(board):
         switch = app.screen.query(Switch)[1]
         switch.toggle()
         await settle(app, pilot)
-        assert "short-names" in (text := (board.home / ".coworker/rules.yaml").read_text()) and text.count("enabled: true") == 2
+        assert "short-names" in (text := (board.home / ".ww/rules.yaml").read_text()) and text.count("enabled: true") == 2
         assert "Switched on 2 of 2" in flat(app)
         app.source.ask = lambda *a, **kw: (_ for _ in ()).throw(source.Refused("the disk is full"))
         switch.toggle()
@@ -360,7 +360,7 @@ def test_a_draft_is_approved_and_one_rejected(board):
             press(app, label)
             await until(pilot, lambda: not isinstance(app.screen, Detail))
             await settle(app, pilot)
-        status = {n: json.loads((board.home / f".coworker/pending/skills/{n}.json").read_text())["status"] for n in ("draft-keep", "draft-drop")}
+        status = {n: json.loads((board.home / f".ww/pending/skills/{n}.json").read_text())["status"] for n in ("draft-keep", "draft-drop")}
         assert status == {"draft-keep": "approved", "draft-drop": "rejected"} and "Nothing is waiting for review." in flat(app)
     drive(steps, start="evolution")
 
@@ -620,7 +620,7 @@ def test_documents_come_from_the_checkout_of_the_feature(board, tmp_path):
     """TST-GK: a session started in one folder can work in another."""
     other = tmp_path / "elsewhere"
     (other / ".git").mkdir(parents=True)
-    log = board.home / ".coworker/analytics/sessions/one/edits.jsonl"
+    log = board.home / ".ww/analytics/sessions/one/edits.jsonl"
     log.parent.mkdir(parents=True)
     log.write_text(json.dumps({"feature": "search", "checkout": str(board.repo)}) + "\n")
     board.live.put("one", "busy", cwd=str(other))

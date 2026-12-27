@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
+from coworker import places
 from coworker.analytics import auto_import
 from coworker.analytics.db import get_db
 from coworker.cli import main
@@ -20,7 +21,7 @@ TEAM = "session-11111111"
 @pytest.fixture
 def box(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
 
     class Box:
         conn = get_db()
@@ -33,8 +34,8 @@ def box(tmp_path, monkeypatch):
                  "message": {"role": "assistant", "id": f"msg_{sid[:4]}_{at}", "content": [{"type": "text", "text": at}]}, **marks})
                 for at in times))
             if feature:
-                log = tmp_path / ".coworker/analytics/sessions" / sid / "edits.jsonl"
-                log.parent.mkdir(parents=True, exist_ok=True)
+                log = tmp_path / ".ww/analytics/sessions" / sid / "edits.jsonl"
+                places.mkdir(log.parent)
                 log.write_text(json.dumps({"ts": 1, "feature": feature, "checkout": "/c"}) + "\n")
             auto_import.import_claude_jsonl(path, self.conn)
             return path
