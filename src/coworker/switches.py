@@ -126,7 +126,7 @@ def _pr_mode() -> dict:
         if mode and record.get("state") != "ended" and time.time() - live._int(record.get("last")) <= live.RECENT_S:
             sessions.append({"id": path.parent.name, "cwd": record.get("cwd", ""), "mode": mode})
     repos = [{"repo": repo, "mode": mode} for repo, mode in sorted(pr_mode.repo_modes().items()) if mode in pr_mode.MODES]
-    return {"default": "ask", "repos": repos, "sessions": sessions}
+    return {"default": pr_mode.DEFAULT, "repos": repos, "sessions": sessions}
 
 
 def listing() -> dict:

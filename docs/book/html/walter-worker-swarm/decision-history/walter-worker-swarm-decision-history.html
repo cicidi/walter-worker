@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AH">ARD-AH</a></td>
+<td>2026-12-27</td>
+<td>A lead can be told to watch a source, such as the issues of a GitHub repository or a Slack channel, and handles what arrives by itself. It asks only when it does not understand, first the owner and after five minutes the source. The owner. It adds an exception to <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a> and <a class="id-ref" href="#ARD-AF">ARD-AF</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AG">ARD-AG</a></td>
 <td>2026-12-26</td>
 <td>The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner.</td>
@@ -207,6 +212,22 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-ah--a-lead-watches-a-source"></a><h4 id="ARD-AH"><a id="ard-ah"></a><a class="id-ref" href="#ARD-AH">ARD-AH</a> — A lead watches a source</h4>
+<p><strong>Status.</strong> The owner, 2026-12-27. The six details below were answered for the owner, who went through points 3, 5 and 6 on the same day and changed 3 and 6.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a>, <a class="id-ref" href="#ARD-AF">ARD-AF</a></p>
+<p><strong>Reason.</strong> The owner: &quot;I give this lead a skill, or a prompt, and it goes and does the work. I tell it to watch the GitHub issues; those are all bugs, so read the code and fix it. There is nothing to ask me. Only when you do not understand the issue, ask me first, and when I have not answered for five minutes, ask on GitHub and wait there. Slack is the same: that is on call, I give you a research or issue-investigate skill, and you reply in the channel.&quot;</p>
+<p>So the tasks of such work do not come from the implementation plan (<a class="id-ref" href="#ARD-Q">ARD-Q</a>), the hook lets them through (<a class="id-ref" href="#ARD-AD">ARD-AD</a>), and the lead reads issues of other features when the watched source holds them (<a class="id-ref" href="#ARD-AF">ARD-AF</a>). All three stay as they are for other work.</p>
+<p>The details:</p>
+<ol>
+<li>GitHub is read by a command, <code>ww lead watch</code>, under Claude Code&#x27;s Monitor tool, and not through the GitHub MCP server. Monitor runs a shell command, so waiting costs no model turn but one each half hour, when Monitor ends and is started again (&lt;https://code.claude.com/docs/en/tools-reference.md#monitor-tool&gt;). Any other source is read through its MCP tools by a recurring job, one model turn each time. <strong>Rejected:</strong> Claude Code&#x27;s channels, which push events into a session: they are a research preview, and no channel for GitHub or Slack is listed (&lt;https://code.claude.com/docs/en/channels.md&gt;, read 2026-12-27).</li>
+<li>What waits is read from the issues and not kept in a file, so a lead that starts later misses nothing.</li>
+<li>An issue the owner wrote is worked on at once; one by anybody else waits for the owner&#x27;s yes. walter-worker is a public repository: anybody can write an issue there, and the lead runs code. The owner is the account that <code>gh</code> is signed in with. <strong>Rejected:</strong> counting the repository&#x27;s members as the owner, as the first version did (the owner).</li>
+<li>A bug that is not part of the lead&#x27;s own feature gets a checkout and a pull request of its own. <strong>Rejected:</strong> all fixes on the lead&#x27;s branch (a fix would wait for the whole feature).</li>
+<li>The five minutes do not count for what cannot be undone.</li>
+<li>The mode of <code>/pr-mode</code> decides about pull requests, the merge included: in <code>auto</code> the lead opens and merges by itself, in <code>ask</code> it does neither without the owner&#x27;s yes. <strong>Rejected:</strong> a lead that never merges, as the first version said (the owner).</li>
+</ol>
+<p>The owner also said that the skill or prompt given to the lead decides how a bug is worked on. No research and adversarial review comes before a fix unless that skill or prompt asks for it.</p>
+<p><strong>Rejected:</strong> a separate lead for issues that starts a lead and a team per issue (the owner: the lead that exists does the work). A label that the owner sets on each issue before it is worked on (the owner does not want to be in the way of each issue).</p>
 <a id="ard-ag--teammates-in-a-tmux-session-of-their-own"></a><h4 id="ARD-AG"><a id="ard-ag"></a><a class="id-ref" href="#ARD-AG">ARD-AG</a> — Teammates in a tmux session of their own</h4>
 <p><strong>Status.</strong> The owner, 2026-12-26, who first asked for it on 2026-12-25 (cicidi/agent-job-tracker#143). The owner also decided on the name <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, that a project&#x27;s name is not repeated in it, and that an existing session of that name is reused. The four details below are answered for the owner.</p>
 <p><strong>Reason.</strong> Claude Code splits every teammate off the lead&#x27;s window, which the owner found too crowded; the owner wants the swarm in a tmux session of its own and the lead in the current one. It amends <a class="id-ref" href="#ARD-I">ARD-I</a>, which still holds for where the lead starts.</p>
@@ -432,6 +453,11 @@
 <td>0.11.0</td>
 <td>2026-12-27</td>
 <td>The owner accepted the details of <a class="id-ref" href="#ARD-AF">ARD-AF</a> and <a class="id-ref" href="#ARD-AG">ARD-AG</a>, and decided on an even layout of the panes</td>
+</tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-AH">ARD-AH</a>: a lead watches a source</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -28,11 +28,11 @@ fi
 runs='("command": ?"|[;&|({`!]|\\n|(^|[^[:alnum:]_])(if|elif|while|until|then|do|else|sudo|doas|env|nohup|exec|time|timeout|xargs|nice|ionice|stdbuf|setsid|command|caffeinate|watch|flock|-exec|-execdir|-x) ([^;&|]* )?)[[:space:]]*([A-Za-z_][A-Za-z_0-9]*=[^[:space:]]* +)*(source |\. |(\\")?[^[:space:]="]*/)'
 looks=
 call=${raw#*\"tool_input\"}
-if [[ "$call" == *pr-mode* || "$call" == *pr_mode* || "$tool" == mcp__*pull_request* ]]; then
+if [[ "$tool" == mcp__*pull_request* ]]; then
   looks=1
 elif [[ "$tool" =~ ^(Bash|Monitor)?$ ]]; then  # no name: the call could not be read
-  if [[ "$call" == *gh*pr* || "$call" == *"gh "* || "$call" == *gh*api* || "$call" == *"sh "* || "$call" == *.sh* || "$call" == *.coworker* \
-        || "$call" == *sessions* || "$call" =~ $runs ]]; then looks=1; fi
+  if [[ "$call" == *gh*pr* || "$call" == *"gh "* || "$call" == *gh*api* || "$call" == *"sh "* || "$call" == *.sh* \
+        || "$call" =~ $runs ]]; then looks=1; fi
 fi
 if [[ -n "$looks" && "$said" != *'"deny"'* ]]; then
   asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate "$said" 2>/dev/null) ||

@@ -21,7 +21,7 @@ The checks read the files in `skills/` of the repository, not the copies on a ma
 
 ### DSGN-L — The skills in `skills/`
 
-This implements PRD-R. The folder holds the schema file and ten skill folders, each with one file, `SKILL.md`.
+This implements PRD-R. The folder holds the schema file and eleven skill folders, each with one file, `SKILL.md`.
 
 | Skill | Version | What it is for | What it uses is specified in |
 |---|---|---|---|
@@ -29,12 +29,13 @@ This implements PRD-R. The folder holds the schema file and ten skill folders, e
 | `feature` | 0.3.0 | Create, edit, activate and list features, and move the session into a feature's checkout | [feature-system](../../feature-system/design/feature-system-design.md) |
 | `init` | 0.1.0 | Scan a project and write its configuration | DSGN-A |
 | `knowledge` | 0.1.0 | Summarize recorded sessions into the database, or into note cards for the note program Obsidian | [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-G, for the database |
+| `lead-watch` | 0.1.0 | Watch GitHub issues or a Slack channel as a lead, and handle what arrives | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-P |
 | `memory` | 0.2.0 | Search stored memories and the knowledge graph | [memory-platform](../../memory-platform/design/memory-platform-design.md) |
-| `pr-mode` | 0.1.1 | Switch whether Claude asks before it opens or merges a pull request | [feature-system](../../feature-system/design/feature-system-design-pr-mode.md) DSGN-R |
+| `pr-mode` | 0.2.0 | Switch whether Claude asks before it opens or merges a pull request | [feature-system](../../feature-system/design/feature-system-design-pr-mode.md) DSGN-R |
 | `project` | 0.1.0 | Keep the project catalog | DSGN-E |
 | `status` | 0.2.0 | Run `ww status` and explain its sections | DSGN-D |
 | `walter-worker-fix` | 0.2.1 | Fix walter-worker's own code: find the cause, change, test, open a pull request, distribute | this row |
-| `worktree-lead` | 0.3.0 | Lead one feature, and the sessions that work on its plan | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
+| `worktree-lead` | 0.3.3 | Lead one feature, and the sessions that work on its plan | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
 
 Claude Code gets the folder as the skills of the `walter-worker` plugin ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-A). The skill `walter-worker-upgrade` was removed on 2026-12-16 (commit `b40eaa4`), because a plugin is updated by Claude Code itself.
 
@@ -125,3 +126,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.6 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.2 | 2026-12-27 | DSGN-P: the check runs before anything is recorded, and `approved` is written last, as in the code; approving an approved skill again changes nothing |
+| 0.7.0 | 2026-12-27 | DSGN-L: the skill `lead-watch`; `pr-mode` 0.2.0 |

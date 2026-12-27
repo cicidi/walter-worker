@@ -38,7 +38,7 @@
 <p>The checks read the files in <code>skills/</code> of the repository, not the copies on a machine. They prove what ships, and nothing about what is installed.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-l--the-skills-in-skills"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — The skills in <code>skills/</code></h4>
-<p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and ten skill folders, each with one file, <code>SKILL.md</code>.</p>
+<p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and eleven skill folders, each with one file, <code>SKILL.md</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Skill</th>
 <th>Version</th>
@@ -70,6 +70,12 @@
 <td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a> <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>, for the database</td>
 </tr>
 <tr>
+<td><code>lead-watch</code></td>
+<td>0.1.0</td>
+<td>Watch GitHub issues or a Slack channel as a lead, and handle what arrives</td>
+<td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a> <a class="id-ref" href="#DSGN-P">DSGN-P</a></td>
+</tr>
+<tr>
 <td><code>memory</code></td>
 <td>0.2.0</td>
 <td>Search stored memories and the knowledge graph</td>
@@ -77,7 +83,7 @@
 </tr>
 <tr>
 <td><code>pr-mode</code></td>
-<td>0.1.1</td>
+<td>0.2.0</td>
 <td>Switch whether Claude asks before it opens or merges a pull request</td>
 <td><a href="../../feature-system/design/feature-system-design-pr-mode.html">feature-system</a> DSGN-R</td>
 </tr>
@@ -101,7 +107,7 @@
 </tr>
 <tr>
 <td><code>worktree-lead</code></td>
-<td>0.3.0</td>
+<td>0.3.3</td>
 <td>Lead one feature, and the sessions that work on its plan</td>
 <td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a> <a class="id-ref" href="core-cli-design.html#DSGN-I">DSGN-I</a></td>
 </tr>
@@ -332,6 +338,11 @@
 <td>0.6.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: the check runs before anything is recorded, and <code>approved</code> is written last, as in the code; approving an approved skill again changes nothing</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: the skill <code>lead-watch</code>; <code>pr-mode</code> 0.2.0</td>
 </tr>
 </tbody></table></div>
       </div>

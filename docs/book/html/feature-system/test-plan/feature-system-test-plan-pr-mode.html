@@ -86,23 +86,23 @@
 </tr>
 <tr>
 <td id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></td>
-<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a></td>
-<td>A call that would switch the mode asks, also in <code>auto</code>; reading the files or writing about them goes on</td>
-<td><code>test_claude_cannot_switch_the_mode_without_the_user</code>, <code>test_reading_the_modes_or_writing_about_them_goes_on</code></td>
-<td>pass 2026-12-26</td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
+<td>A call that names or would change the mode is not stopped, in either mode (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>)</td>
+<td><code>test_a_call_that_names_or_changes_the_mode_is_not_stopped</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
 <td>A prompt that only mentions the command is left alone. Through the real hooks: the command starts no turn, another prompt is recorded, and one reply is printed for a call</td>
-<td><code>test_other_prompts_are_not_touched</code>; <a href="../../../../../tests/hooks/on-user-prompt.bats"><code>tests/hooks/on-user-prompt.bats</code></a> &quot;/pr-mode is carried out and starts no turn&quot;, &quot;a prompt that only mentions it is recorded as any other&quot;; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;opening a pull request asks, and one reply is printed for a call&quot;</td>
+<td><code>test_other_prompts_are_not_touched</code>; <a href="../../../../../tests/hooks/on-user-prompt.bats"><code>tests/hooks/on-user-prompt.bats</code></a> &quot;/pr-mode is carried out and starts no turn&quot;, &quot;a prompt that only mentions it is recorded as any other&quot;; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;in ask, opening a pull request asks, and one reply is printed for a call&quot;</td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
-<td>The status line shows the mode and what set it, for the default and a session; a broken repository settings file counts as no setting</td>
-<td><a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_it_shows_the_pr_mode_and_what_set_it</code>; <code>test_a_broken_file_counts_as_no_setting</code></td>
+<td>The status line shows the mode and what set it, for the default and a session; a broken repository settings file asks until the repository is set again</td>
+<td><a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_it_shows_the_pr_mode_and_what_set_it</code>; <code>test_a_broken_file_asks_until_it_is_set_again</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
@@ -114,9 +114,9 @@
 </tr>
 <tr>
 <td><strong id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a></strong></td>
-<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
-<td>Each form named in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-X">QUES-X</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-Y">QUES-Y</a> asks, and harmless commands beside them go on; a gate that fails asks; switches at the same moment are all kept; a file that is not text stops nothing; the edit gate&#x27;s note is shown with the question; <code>ww statusline on</code> writes <code>refreshInterval</code></td>
-<td><code>test_the_forms_that_went_through_unseen_ask</code>, <code>test_harmless_commands_beside_those_forms_go_on</code>, <code>test_the_text_of_a_quoted_variable_is_no_option</code>, <code>test_a_script_that_calls_itself_ends</code>, <code>test_a_call_is_judged_by_the_folder_it_runs_in</code>, <code>test_only_the_origin_is_the_repositorys_own</code>, <code>test_the_repo_named_in_gh_repo_counts</code>, <code>test_the_other_ways_to_switch_the_mode_ask</code>, <code>test_harmless_commands_beside_those_ways_go_on</code>, <code>test_running_the_hook_by_hand_asks_only_with_the_command_in_it</code>, <code>test_repos_set_at_the_same_moment_are_all_kept</code>, <code>test_a_session_file_that_is_no_text_counts_as_no_setting</code>, <code>test_the_note_of_the_edit_gate_is_kept_with_the_question</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;each form of the call reaches the gate, and commands beside them print nothing&quot;, &quot;a gate that cannot start or read its input asks; for other commands nothing is said&quot;, &quot;the note of the edit gate is shown together with the question&quot;; <a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_on_has_the_line_drawn_again_every_five_seconds</code></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
+<td>Each form named in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-X">QUES-X</a> asks, and harmless commands beside them go on; a gate that fails asks; switches at the same moment are all kept; a file that is not text stops nothing; the edit gate&#x27;s note is shown with the question; <code>ww statusline on</code> writes <code>refreshInterval</code></td>
+<td><code>test_the_forms_that_went_through_unseen_ask</code>, <code>test_harmless_commands_beside_those_forms_go_on</code>, <code>test_the_text_of_a_quoted_variable_is_no_option</code>, <code>test_a_script_that_calls_itself_ends</code>, <code>test_a_call_is_judged_by_the_folder_it_runs_in</code>, <code>test_only_the_origin_is_the_repositorys_own</code>, <code>test_the_repo_named_in_gh_repo_counts</code>, <code>test_repos_set_at_the_same_moment_are_all_kept</code>, <code>test_a_session_file_that_is_no_text_asks</code>, <code>test_the_note_of_the_edit_gate_is_kept_with_the_question</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;each form of the call reaches the gate, and commands beside them print nothing&quot;, &quot;a gate that cannot start or read its input asks; for other commands nothing is said&quot;, &quot;the note of the edit gate is shown together with the question&quot;; <a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_on_has_the_line_drawn_again_every_five_seconds</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
@@ -126,7 +126,15 @@
 <td><code>test_more_forms_that_went_through_unseen_ask</code>, <code>test_harmless_commands_beside_these_go_on</code>, <code>test_another_repo_is_seen_behind_the_options_of_each_command</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
+<td>With nothing set, the mode is <code>auto</code> in a project of the catalog and a pull request goes on; where no repository can be told, and while a settings file cannot be read, it asks</td>
+<td><code>test_the_session_wins_over_the_repo_and_the_repo_over_the_default</code>, <code>test_where_no_repo_can_be_told_it_asks</code>, <code>test_a_session_file_that_is_no_text_asks</code>, <code>test_a_broken_file_asks_until_it_is_set_again</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;with no mode set, opening a pull request goes on&quot;</td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
+<p>The cases that judge a call run in a project set to <code>ask</code>; in <code>auto</code> a call that was missed would look like one that may go on.</p>
 <p>No test covers:</p>
 <ul>
 <li>the calls of other programs, which stay unfound (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>), and <code>find &lt;folder&gt; -delete</code>;</li>
@@ -146,7 +154,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a></td>
@@ -154,15 +162,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
 <td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a></td>
-<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a></td>
@@ -174,7 +178,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BL">TST-BL</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -207,6 +211,16 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-BL">TST-BL</a> added; <a class="id-ref" href="#TST-AW">TST-AW</a> and <a class="id-ref" href="#TST-BF">TST-BF</a> name the tests of the new default (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>)</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a> turned round and <a class="id-ref" href="#TST-BF">TST-BF</a> without the ways to switch the mode (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
