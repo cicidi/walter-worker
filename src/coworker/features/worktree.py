@@ -92,6 +92,21 @@ def _base_ref(main: Path) -> str:
     return "HEAD"
 
 
+def _on_origin(main: Path, branch: str) -> bool:
+    """Whether the remote has the branch: another machine pushed it. Asked after `_base_ref` has fetched.
+
+    What git keeps here of a remote branch stays when the branch is deleted there, so
+    the remote is asked. When it cannot be reached, what is known here counts.
+    """
+    if _git(main, "show-ref", "--verify", "--quiet", f"refs/remotes/origin/{branch}").returncode != 0:
+        return False
+    try:
+        asked = _git(main, "ls-remote", "--exit-code", "--heads", "origin", f"refs/heads/{branch}", timeout=30)
+    except subprocess.TimeoutExpired:
+        return True
+    return asked.returncode != 2  # 2: the remote answered and has no such branch
+
+
 def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
     """Make sure the feature has its worktree; return (path, what happened).
 
@@ -111,15 +126,23 @@ def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
         return target, f"worktree already at {target}"
 
     target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists() and target in checkouts(main):
+        _git(main, "worktree", "remove", str(target))  # its folder was deleted by hand; git still lists it
+    taken = ""
     if _has_branch(main, branch):
         made = _git(main, "worktree", "add", str(target), branch)
     else:
-        made = _git(main, "worktree", "add", "-b", branch, str(target), _base_ref(main))
+        base = _base_ref(main)
+        if _on_origin(main, branch):
+            taken = f", taken from origin/{branch}"
+            made = _git(main, "worktree", "add", "--track", "-b", branch, str(target), f"origin/{branch}")
+        else:
+            made = _git(main, "worktree", "add", "-b", branch, str(target), base)
     if made.returncode != 0:
         raise RuntimeError(made.stderr.strip() or "git worktree add failed")
 
     copy_notes(target)
-    return target, f"created worktree {target} on branch {branch}"
+    return target, f"created worktree {target} on branch {branch}{taken}"
 
 
 def left_over(repos: list[Path], feature: str, had_block: set[Path]) -> tuple[list[str], list[str]]:

@@ -1,6 +1,7 @@
 """One git worktree per feature: `ww feature start` in a git checkout."""
 from __future__ import annotations
 
+import shutil
 import subprocess
 
 import pytest
@@ -85,6 +86,55 @@ def test_asking_twice_reuses_the_worktree(repo):
 def test_an_existing_branch_is_checked_out_not_recreated(repo):
     git(repo, "branch", "feat/demo")
     path, _ = ensure_worktree(repo, "demo")
+    assert git(path, "branch", "--show-current") == "feat/demo"
+
+
+@pytest.fixture
+def two_machines(repo, tmp_path):
+    """A clone of a repository in which another machine pushed work on feat/demo."""
+    git(tmp_path, "clone", "-q", "--bare", str(repo), str(tmp_path / "origin.git"))
+    for name in ("first", "second"):
+        git(tmp_path, "clone", "-q", str(tmp_path / "origin.git"), str(tmp_path / name))
+        git(tmp_path / name, "config", "user.email", "test@example.com")
+        git(tmp_path / name, "config", "user.name", "Test")
+    first = tmp_path / "first"
+    git(first, "switch", "-q", "-c", "feat/demo")
+    (first / "work.txt").write_text("from the first machine\n")
+    git(first, "add", "work.txt")
+    git(first, "commit", "-q", "-m", "work")
+    git(first, "push", "-q", "origin", "feat/demo")
+    return first, tmp_path / "second"
+
+
+def test_a_branch_pushed_from_another_machine_is_taken_up(two_machines):
+    path, message = ensure_worktree(two_machines[1], "demo")
+    assert (path / "work.txt").read_text() == "from the first machine\n"
+    assert git(path, "branch", "--show-current") == "feat/demo"
+    assert git(path, "rev-parse", "--abbrev-ref", "@{upstream}") == "origin/feat/demo"
+    assert "origin/feat/demo" in message
+
+
+def test_a_branch_deleted_on_the_remote_does_not_come_back(two_machines):
+    first, second = two_machines
+    git(second, "fetch", "-q")
+    git(first, "push", "-q", "origin", "--delete", "feat/demo")
+    path, _ = ensure_worktree(second, "demo")
+    assert not (path / "work.txt").exists()
+
+
+def test_without_the_network_the_branch_known_here_is_taken(two_machines):
+    second = two_machines[1]
+    git(second, "fetch", "-q")
+    git(second, "remote", "set-url", "origin", str(second / "gone.git"))
+    path, _ = ensure_worktree(second, "demo")
+    assert (path / "work.txt").exists()
+
+
+def test_a_worktree_folder_deleted_by_hand_is_made_again(repo):
+    path, _ = ensure_worktree(repo, "demo")
+    shutil.rmtree(path)
+    again, message = ensure_worktree(repo, "demo")
+    assert again == path and "created worktree" in message
     assert git(path, "branch", "--show-current") == "feat/demo"
 
 

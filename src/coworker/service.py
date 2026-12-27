@@ -362,17 +362,29 @@ def reload(home: Path, platform: str | None = None) -> None:
 
 
 def remove(home: Path, platform: str | None = None) -> list[Path]:
-    """Stop and delete every service `install` wrote. Returns the deleted files."""
+    """Stop and delete every service `install` wrote. Returns the deleted files.
+
+    Raises ServiceError, after the files are deleted, when systemd could not be asked to stop them.
+    """
     files = installed_units(home, platform)
     if not files:
         return []
     if _system(platform) == "systemd":
         names = [f.name for f in files if f.name not in (SD_CHECK, SD_TESTS)]
-        if names:
-            _systemctl("disable", "--now", *names, check=False)
-        _systemctl("stop", SD_CHECK, *[n for n in (SD_TESTS,) if (systemd_dir(home) / n).is_file()], check=False)
+        failed = None
+        try:
+            if names:
+                _systemctl("disable", "--now", *names)
+            _systemctl("stop", SD_CHECK, *[n for n in (SD_TESTS,) if (systemd_dir(home) / n).is_file()], check=False)
+        except ServiceError as exc:
+            failed = exc
         for f in files:
             f.unlink()
+            for link in systemd_dir(home).glob(f"*.wants/{f.name}"):  # `disable` deletes them, when it works
+                link.unlink()
+        if failed:
+            raise ServiceError(f"The files of the services are deleted, but the services could not be stopped ({failed}). "
+                               "What runs now goes on until you log out or restart.")
         _systemctl("daemon-reload", check=False)
     else:
         for f in files:

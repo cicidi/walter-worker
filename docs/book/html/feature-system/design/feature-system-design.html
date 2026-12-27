@@ -82,7 +82,7 @@
 </tr>
 </tbody></table></div>
 <p>A missing feature in <code>edit</code>, <code>show</code>, <code>activate</code>, or <code>remove</code> is an error with exit status 1.</p>
-<p><strong>The worktree of <code>start</code></strong> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>). A new branch <code>feat/&lt;name&gt;</code> begins at the remote&#x27;s default branch, or at the original&#x27;s <code>HEAD</code> when there is no remote. With <code>--no-worktree</code>, outside git, or when git refuses, which <code>start</code> reports, the feature is activated in the given folder. The branch checked out there is recorded (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>). The <code>feature</code> skill then moves the session into the worktree.</p>
+<p><strong>The worktree of <code>start</code></strong> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>). When the remote has the branch <code>feat/&lt;name&gt;</code> and this machine does not, another machine pushed it: the worktree takes it up and follows it, and <code>start</code> says so. The remote is asked, because a branch deleted there stays known here; when it cannot be reached, what is known here counts. Otherwise a new branch <code>feat/&lt;name&gt;</code> begins at the remote&#x27;s default branch, or at the original&#x27;s <code>HEAD</code> when there is no remote. A worktree whose folder was deleted by hand is made again. With <code>--no-worktree</code>, outside git, or when git refuses, which <code>start</code> reports, the feature is activated in the given folder. The branch checked out there is recorded (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>). The <code>feature</code> skill then moves the session into the worktree.</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AT">PRD-AT</a>.</p>
 <a id="dsgn-d--activation"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Activation</h4>
 <p>Activating loads the record and fails with exit status 1 if it does not exist. It then removes every feature block (<a class="id-ref" href="#DSGN-F">DSGN-F</a> names the words) from the project&#x27;s <code>CLAUDE.local.md</code>, creating that file from the template if it is missing, and writes the new block. The block starts with <code>&lt;!-- FEATURE:&lt;name&gt; START --&gt;</code>, ends with <code>&lt;!-- FEATURE:&lt;name&gt; END --&gt;</code>, and contains the heading <code>## Active Feature: &lt;name&gt;</code>, the description, and sections for the goal, approach, testing, recommended skills, projects in scope (a table), key decisions, reference documents, and links, each only when present. The block goes just before a <code>&lt;!-- FEATURE_PLACEHOLDER --&gt;</code> marker when there is one, and at the end of the file otherwise.</p>
@@ -573,6 +573,11 @@
 <td>1.22</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: what counts as not pushed</td>
+</tr>
+<tr>
+<td>1.23</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>start</code> takes up a branch another machine pushed, and makes a deleted worktree folder again</td>
 </tr>
 </tbody></table></div>
       </div>
