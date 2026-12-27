@@ -15,6 +15,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-V | 2026-12-27 | Without a setting the mode is `auto`. It is still `ask` where the repository cannot be told, or where a settings file cannot be read. It replaces the default of ARD-R. The owner. |
 | ARD-U | 2026-12-26 | The settings are files under `~/.coworker/`, not in the repository. |
 | ARD-T | 2026-12-26 | A shell script is read before it runs, and an error while judging a call asks. Calls that another program makes are accepted as a known limit for now (design QUES-T). |
 | ARD-S | 2026-12-26 | Only the user switches the mode, with `/pr-mode` or Ctrl+P then R. The prompt hook carries it out without a turn of the model. |
@@ -22,6 +23,12 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 | ARD-Q | 2026-12-26 | A hook asks before a pull request is opened or merged. The mode is `ask` or `auto`. |
 
 ## Evidence Appendix
+
+### ARD-V
+
+**Depends on:** ARD-R
+
+The owner said on 2026-12-27, while the skill `lead-watch` was built: "make auto the default of the PR mode". A lead that handles issues by itself would otherwise stop at each pull request. The two exceptions were added by the AI: a damaged file may have held `ask`, and before this change the default caught that case. Rejected: setting `auto` for one repository only, because the owner asked for the default. Whoever wants to be asked types `/pr-mode ask --repo` once in a repository.
 
 ### ARD-U
 
@@ -39,6 +46,8 @@ The owner first asked for something like the switch of Claude Code's own modes, 
 
 ### ARD-R
 
+**Changed later:** the default is `auto` since ARD-V.
+
 The owner asked for both levels. The order and the default were in the plan the owner approved. The default holds only in the catalog because walter-worker leaves alone the projects that were not given to it, as its edit gate does (DSGN-G). Rejected: `ask` in every repository on the machine.
 
 ### ARD-Q
@@ -53,3 +62,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with ARD-Q to ARD-U |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.2.0 | 2026-12-27 | ARD-V: the default is `auto` |

@@ -4,8 +4,9 @@ ask: the call waits for the user's yes, in every permission mode, also in auto m
 auto: the call goes on.
 
 A mode is set for one session or for one repo and all its worktrees. The session wins
-over the repo. With neither, it is ask in a project of the catalog, and nothing
-is checked elsewhere (install-and-uninstall DSGN-L). A call whose repo cannot be told asks.
+over the repo. With neither, it is auto in a project of the catalog, and nothing
+is checked elsewhere (install-and-uninstall DSGN-L). A call whose repo cannot be told asks,
+and so does one in a project without a mode while a file with modes cannot be read.
 
     pr_mode.py gate [REPLY]   PreToolUse payload on stdin: the JSON that asks, or nothing. REPLY is what the
                               edit gate said; its note is given together with the question
@@ -34,6 +35,7 @@ else:
     import feature_gate
 
 MODES = ("ask", "auto")
+DEFAULT = "auto"  # in a project of the catalog for which nothing is set (feature-system ARD-V)
 USAGE = "/pr-mode [ask | auto | reset] [--repo]. With no word it switches to the other mode."
 PROMPT = re.compile(r"/(?:walter-worker:)?pr-mode((?:[ \t]+[^\s]+)*)\s*")
 SHELLS = ("sh", "bash", "zsh", "dash")
@@ -130,7 +132,24 @@ def mode_at(session, folder):
     said = repo_modes().get(repo) if repo else None
     if said in MODES:
         return said, "repo"
-    return ("ask", "default") if not repo or feature_gate.catalogued(folder) else None
+    if not repo:
+        return "ask", "no repo"
+    if not feature_gate.catalogued(folder):
+        return None
+    return ("ask", "unreadable setting") if damaged(session) else (DEFAULT, "default")
+
+
+def damaged(session):
+    """Whether a file is there that may say `ask` and cannot be read: then the default does not hold."""
+    if os.path.exists(session_file(session)) and not session_mode(session):
+        return True
+    try:
+        with open(repo_file(), encoding="utf-8") as f:
+            return not isinstance(json.load(f), dict)
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError):
+        return True
 
 
 def save(path, text):

@@ -33,7 +33,7 @@ flowchart TD
   F -- yes --> R{Does the repository have a mode?}
   R -- ask --> ASK
   R -- auto --> GO
-  R -- none --> K{Is the project in the catalog?}
+  R -- none --> K{Is the project in the catalog, and a settings file cannot be read?}
   K -- yes --> ASK
   K -- no --> GO
 ```
@@ -51,7 +51,7 @@ This implements PRD-AD, PRD-AE and PRD-AJ.
 
 A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on `~/.coworker/.pr-mode.lock` from reading the file until it is written (QUES-V).
 
-The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `ask` when the folder is in a project of the catalog or in no git checkout at all; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file, a repository file that is not valid JSON, a session file that is not UTF-8 text and an unknown word count as no setting.
+The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `auto` when the folder is in a project of the catalog (ARD-V), and `ask` when it is in no git checkout at all, because no repository can be told; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file and an unknown word in the repository file count as no setting. A repository file that is not valid JSON, and a session file that is not UTF-8 text or holds an unknown word, may have said `ask`: while one is there, the answer in a project of the catalog without another setting is `ask`, shown as `ask (unreadable setting)`.
 
 ### DSGN-R The command `/pr-mode`
 
@@ -163,3 +163,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.2 | 2026-12-26 | DSGN-Q to DSGN-U: the gaps of QUES-T to QUES-Z are closed (IMPL-T) |
 | 0.3 | 2026-12-26 | DSGN-S, DSGN-T: more forms are found, and `gh pr merge` is read with its own options (TST-BK) |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.0 | 2026-12-27 | DSGN-Q and the flow: the default is `auto`; an unreadable file asks (ARD-V) |

@@ -69,7 +69,17 @@ _call() {
   [[ "$output" == *'"deny"'* ]]
 }
 
-@test "opening a pull request asks, and one reply is printed for a call" {
+_asks() {  # the project's PR mode is ask
+  printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$HOME/.coworker/pr-mode.json"
+}
+
+@test "with no mode set, opening a pull request goes on" {
+  _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"gh pr create --fill\"}}"
+  [ "$status" -eq 0 ] && [ -z "$output" ]
+}
+
+@test "in ask, opening a pull request asks, and one reply is printed for a call" {
+  _asks
   _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"gh pr create --fill\"}}"
   [[ "$output" == *'"ask"'* ]]
   _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"mcp__github__merge_pull_request\",\"tool_input\":{}}"
@@ -151,6 +161,7 @@ EOF
 }
 
 @test "the note of the edit gate is shown together with the question" {
+  _asks
   printf '<!-- FEATURE:demo START -->\n<!-- FEATURE:demo END -->\n' > "$PROJ/CLAUDE.local.md"
   _bash "git commit -m x && gh pr create"
   echo "$output" | python3 -c "

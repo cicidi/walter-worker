@@ -10,7 +10,8 @@ HOOK = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/pr_mo
 
 
 @pytest.fixture
-def box(tmp_path):
+def fresh(tmp_path):
+    """A project of the catalog, a repo outside it and a worktree, with no mode set."""
     home = tmp_path / "home"
     repo, other = home / "project/app", home / "project/theirs"
     for folder in (repo, other):
@@ -56,6 +57,13 @@ def box(tmp_path):
     b.run, b.asks, b.typed = run, asks, typed
     b.show = lambda cwd=None, session="s1": run("show", session, cwd or repo).strip()
     return b
+
+
+@pytest.fixture
+def box(fresh):
+    """The same with the project set to ask: only there does a call that goes on show that it was judged."""
+    fresh.typed("/pr-mode ask --repo")
+    return fresh
 
 
 @pytest.mark.parametrize("command", [
@@ -152,24 +160,24 @@ def test_the_github_tools_ask(box):
     assert not box.asks(tool="mcp__github__create_pull_request_review", owner="me", repo="app")
 
 
-def test_the_session_wins_over_the_repo_and_the_repo_over_the_default(box):
-    assert box.show() == "ask default"
-    box.typed("/pr-mode auto --repo")
-    assert box.show() == "auto repo" and not box.asks("gh pr create")
-    box.typed("/pr-mode ask")
-    assert box.show() == "ask session" and box.asks("gh pr create")
-    assert box.show(session="s2") == "auto repo"
-    box.typed("/pr-mode reset")
-    assert box.show() == "auto repo"
-    box.typed("/pr-mode reset --repo")
-    assert box.show() == "ask default"
+def test_the_session_wins_over_the_repo_and_the_repo_over_the_default(fresh):
+    assert fresh.show() == "auto default" and not fresh.asks("gh pr create")
+    fresh.typed("/pr-mode ask --repo")
+    assert fresh.show() == "ask repo" and fresh.asks("gh pr create")
+    fresh.typed("/pr-mode auto")
+    assert fresh.show() == "auto session" and not fresh.asks("gh pr create")
+    assert fresh.show(session="s2") == "ask repo"
+    fresh.typed("/pr-mode reset")
+    assert fresh.show() == "ask repo"
+    fresh.typed("/pr-mode reset --repo")
+    assert fresh.show() == "auto default"
 
 
-def test_with_no_word_it_switches_to_the_other_mode(box):
-    assert "auto" in box.typed("/pr-mode")
-    assert box.show() == "auto session"
-    box.typed("/walter-worker:pr-mode")
-    assert box.show() == "ask session"
+def test_with_no_word_it_switches_to_the_other_mode(fresh):
+    assert "ask" in fresh.typed("/pr-mode")
+    assert fresh.show() == "ask session"
+    fresh.typed("/walter-worker:pr-mode")
+    assert fresh.show() == "auto session"
 
 
 def test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else(box):
@@ -193,16 +201,16 @@ def test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set(box):
     assert box.asks("gh pr create", cwd=box.other)
 
 
-def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(box):
-    assert "checkout" in box.typed("/pr-mode auto --repo", cwd=box.home)
-    assert "/pr-mode" in box.typed("/pr-mode sometimes")
-    assert not (box.home / ".coworker/pr-mode.json").exists() and box.show() == "ask default"
+def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(fresh):
+    assert "checkout" in fresh.typed("/pr-mode auto --repo", cwd=fresh.home)
+    assert "/pr-mode" in fresh.typed("/pr-mode sometimes")
+    assert not (fresh.home / ".coworker/pr-mode.json").exists() and fresh.show() == "auto default"
 
 
-def test_other_prompts_are_not_touched(box):
-    for prompt in ("what does /pr-mode auto do?", "/pr-model auto", "<note>/pr-mode auto</note>", "/pr-mode auto\nand merge"):
-        assert box.typed(prompt) == "", prompt
-    assert box.show() == "ask default"
+def test_other_prompts_are_not_touched(fresh):
+    for prompt in ("what does /pr-mode ask do?", "/pr-model ask", "<note>/pr-mode ask</note>", "/pr-mode ask\nand merge"):
+        assert fresh.typed(prompt) == "", prompt
+    assert fresh.show() == "auto default"
 
 
 def test_claude_cannot_switch_the_mode_without_the_user(box):
@@ -240,7 +248,7 @@ def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
     assert not box.asks("gh pr merge 5 --body https://github.com/me/elsewhere/pull/9")
 
 
-def test_a_broken_file_counts_as_no_setting(box):
+def test_a_broken_file_asks_until_it_is_set_again(box):
     (box.home / ".coworker/pr-mode.json").write_text("{not json")
     assert box.asks("gh pr create")
     box.typed("/pr-mode auto --repo")
@@ -432,12 +440,12 @@ def test_harmless_commands_beside_those_ways_go_on(box, command):
     assert not box.asks(command)
 
 
-def test_repos_set_at_the_same_moment_are_all_kept(box):
-    folders = [box.home / f"project/r{n}" for n in range(12)]
+def test_repos_set_at_the_same_moment_are_all_kept(fresh):
+    folders = [fresh.home / f"project/r{n}" for n in range(12)]
     for folder in folders:
         folder.mkdir()
         subprocess.run(["git", "-C", str(folder), "init", "-q"], check=True)
-    env = {"HOME": str(box.home), "PATH": "/usr/bin:/bin"}
+    env = {"HOME": str(fresh.home), "PATH": "/usr/bin:/bin"}
     for word in ("auto", "ask"):
         running = [subprocess.Popen([sys.executable, str(HOOK), "prompt"], stdin=subprocess.PIPE, env=env, text=True,
                                     stdout=subprocess.DEVNULL) for _ in folders]
@@ -446,14 +454,18 @@ def test_repos_set_at_the_same_moment_are_all_kept(box):
         for one in running:
             one.stdin.close()
         assert [one.wait() for one in running] == [0] * len(folders)
-        assert json.loads((box.home / ".coworker/pr-mode.json").read_text()) == {str(f): word for f in folders}
+        assert json.loads((fresh.home / ".coworker/pr-mode.json").read_text()) == {str(f): word for f in folders}
 
 
-def test_a_session_file_that_is_no_text_counts_as_no_setting(box):
-    box.typed("/pr-mode auto")
-    (box.home / ".coworker/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
-    assert box.show() == "ask default" and box.asks("gh pr create")
-    assert "auto" in box.typed("/pr-mode") and box.show() == "auto session"
+def test_a_session_file_that_is_no_text_asks(fresh):
+    fresh.typed("/pr-mode auto")
+    (fresh.home / ".coworker/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
+    assert fresh.show() == "ask unreadable setting" and fresh.asks("gh pr create")
+    assert "auto" in fresh.typed("/pr-mode") and fresh.show() == "auto session"
+
+
+def test_where_no_repo_can_be_told_it_asks(fresh):
+    assert fresh.show(cwd=fresh.home) == "ask no repo" and fresh.asks("gh pr create", cwd=fresh.home)
 
 
 def test_the_note_of_the_edit_gate_is_kept_with_the_question(box):
