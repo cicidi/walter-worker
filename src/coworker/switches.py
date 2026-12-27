@@ -134,6 +134,8 @@ def listing() -> dict:
     home = Path.home()
     values, problems = settings.explain(home)  # seen from the home folder, no project's file counts
     found = {v.key: v for v in values}
+    if wrong := flags.problem():
+        problems.append(wrong)
     user_path = migrate.settings_path(home)
     user = _claude(user_path)
     try:

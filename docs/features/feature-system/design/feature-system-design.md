@@ -151,6 +151,8 @@ The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
 
+A `flags.json` that cannot be read stops no work: every flag then has its default. `ww flag` and the page say so, and no switch replaces the file. Switches made at the same moment are all kept. A name in the file can be switched also when its folder is gone, because the hook still refuses a plugin's skill of that name. `ww flag is` ends with 2 for a name that is no flag.
+
 This clause covers PRD-AW.
 
 ### DSGN-K — Switches of the gate, skills kept on, and skill order
@@ -243,6 +245,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | They ask. Built by IMPL-T. Tried on the gate on 2026-12-26, not live. | cicidi | no |
 | QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Read such a file as if it were not there, and show the note together with the question. Built by IMPL-T. Tried on 2026-12-26. | cicidi | no |
 | QUES-AA | `remove` leaves the feature's worktree, its branch and the block in the worktree's `CLAUDE.local.md`. Should it clear the block, or name what is left? | Tried on 2026-12-26. **Answer (2026-12-26, the lead, on the owner's order to decide):** both; it never deletes a worktree or a branch itself. Built (DSGN-E). | cicidi | no |
+| QUES-AB | A plugin's skill has no flag of its own: `ww flag off skill:the-super-lab:research` is refused, although the hook would obey it. Most skills are now installed by plugins. Should they get one? | Read from `flags.py` and tried on 2026-12-27; PRD-AW names only `~/.claude/skills`. Proposal: yes, for each skill of an installed plugin. | cicidi | no |
 
 ## Reversibility
 
@@ -285,3 +288,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.21 | 2026-12-26 | ARD-K: activation and deactivation stop at a feature block without an END marker of its own |
 | 1.22 | 2026-12-26 | DSGN-H: what counts as not pushed |
 | 1.23 | 2026-12-26 | DSGN-C: `start` takes up a branch another machine pushed, and makes a deleted worktree folder again |
+| 1.24 | 2026-12-27 | DSGN-J: a damaged `flags.json` is said and never replaced, switches at one moment are all kept, a skill without a folder can be switched; QUES-AB |

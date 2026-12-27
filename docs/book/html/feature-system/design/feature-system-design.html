@@ -135,6 +135,7 @@
 <a id="dsgn-j--feature-flags"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Feature flags</h4>
 <p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.coworker/flags.json</code>; a name it does not hold has its default. <code>ww flag</code> and the dashboard&#x27;s Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-ee">DSGN-EE</a>).</p>
 <p>Every folder in <code>~/.claude/skills</code> is a flag <code>skill:&lt;name&gt;</code>, on by default. <code>skill_gate.py</code> refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user&#x27;s rules file names for it have run (<a class="id-ref" href="#DSGN-K">DSGN-K</a>). Hooks and tools read the file with the standard library.</p>
+<p>A <code>flags.json</code> that cannot be read stops no work: every flag then has its default. <code>ww flag</code> and the page say so, and no switch replaces the file. Switches made at the same moment are all kept. A name in the file can be switched also when its folder is gone, because the hook still refuses a plugin&#x27;s skill of that name. <code>ww flag is</code> ends with 2 for a name that is no flag.</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a>.</p>
 <a id="dsgn-k--switches-of-the-gate-skills-kept-on-and-skill-order"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Switches of the gate, skills kept on, and skill order</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-R">PRD-R</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-S">PRD-S</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-T">PRD-T</a>. The settings named here are in the settings file (core-cli <a class="id-ref" href="#DSGN-K">DSGN-K</a>). What the hooks do outside the catalog is install-and-uninstall <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>.</p>
@@ -405,6 +406,13 @@
 <td>cicidi</td>
 <td>no</td>
 </tr>
+<tr>
+<td id="QUES-AB"><a id="ques-ab"></a><a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
+<td>A plugin&#x27;s skill has no flag of its own: <code>ww flag off skill:the-super-lab:research</code> is refused, although the hook would obey it. Most skills are now installed by plugins. Should they get one?</td>
+<td>Read from <code>flags.py</code> and tried on 2026-12-27; <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a> names only <code>~/.claude/skills</code>. Proposal: yes, for each skill of an installed plugin.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
 <p>Activation is undone by <code>deactivate</code>, or by activating another feature. A removed record cannot be recovered by the command; the documentation folders are kept, and other projects&#x27; instruction files can be restored with <code>ww restore &lt;folder&gt;</code>, once for each backup folder name the command printed. <code>ww restore feature-remove</code> restores only the newest such folder (<a class="id-ref" href="#QUES-J">QUES-J</a>). The current project&#x27;s <code>CLAUDE.local.md</code> is not backed up by activation, so an unwanted rewrite there is recovered from the user&#x27;s own history only.</p>
@@ -578,6 +586,11 @@
 <td>1.23</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>start</code> takes up a branch another machine pushed, and makes a deleted worktree folder again</td>
+</tr>
+<tr>
+<td>1.24</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: a damaged <code>flags.json</code> is said and never replaced, switches at one moment are all kept, a skill without a folder can be switched; <a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
 </tr>
 </tbody></table></div>
       </div>

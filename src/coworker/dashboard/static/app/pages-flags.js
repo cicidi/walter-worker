@@ -137,6 +137,6 @@ export async function flagsPage() {
       finding(null, "A skill switched ", strong("off"), " is refused when Claude tries to run it, in every session.")),
     own,
     features.length ? section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", list(features)) : null,
-    skills.length ? section("Skills", "Every skill installed in ~/.claude/skills.", list(skills)) : empty("No skills found.", "Install them with setup/update.sh."),
+    skills.length ? section("Skills", "Every skill installed in ~/.claude/skills, and every other skill that has a switch in the flags file.", list(skills)) : empty("No skills found.", "Install them with setup/update.sh."),
     note("The same switches from a shell: ww flag list | on | off | is <name>, and ww config show | set <name> <value>."));
 }

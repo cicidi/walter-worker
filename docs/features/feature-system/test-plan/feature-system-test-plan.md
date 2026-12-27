@@ -37,7 +37,7 @@ The cases below also have a result.
 | **TST-O** | PRD-M | No key reaches the model or the tracker, and a public repository gets nothing | `test_handoff.py` | pass 2026-12-14 |
 | **TST-P** | PRD-K, PRD-L | Refuse, add a feature, edit, close, read in the next session | by hand | pass 2026-12-14 |
 | **TST-Q** | PRD-N | Places, people, documents and decisions are given and cut at the limit; worktrees, the folder that holds them, and a removed worktree share one name for notes | `test_facts.py`, `on-session-start.bats` | pass 2026-12-14 |
-| **TST-R** | PRD-L | Flags keep their default, save at once, refuse an off skill; the start hook says a handoff was not loaded | `test_flags.py`; `on-session-start.bats` | pass 2026-12-16 |
+| **TST-R** | PRD-L | Flags keep their default, save at once, also several at one moment, refuse an off skill; a damaged file is said and kept; a skill without a folder can be switched on again; an unknown name ends with 2; the start hook says a handoff was not loaded | `test_flags.py`; `on-session-start.bats` | pass 2026-12-27 |
 | **TST-S** | PRD-O | Every reader finds a `WW-FEATURE` block, and it counts before a `FEATURE` block | `test_own_marker.py`; `on-session-start.bats` | pass 2026-12-25 |
 | **TST-T** | PRD-O | Whatever feature block a file has, of each of the three words, or two blocks: activation leaves one `FEATURE` block and the user's own text, and `deactivate` takes it away; `purge` removes a closed block and leaves an open one | `test_own_marker.py` `test_activation_writes_feature_and_replaces_every_older_block`; `test_purge.py` `test_strip_blocks_leaves_unclosed_and_foreign_markers`, `test_strip_blocks_old_initiative_marker` | pass 2026-12-25 |
 | **TST-U** | PRD-P | A project folder and a folder of checkouts with no `CLAUDE.local.md` are told the parent folder's file by its path and not by its feature; a folder with its own file, and one with none above it, are told nothing | `on-session-start.bats` | pass 2026-12-25 |
@@ -142,3 +142,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.16 | 2026-12-26 | TST-BG names its tests and passes |
 | 1.17 | 2026-12-26 | TST-N: pushed and unpushed work |
 | 1.18 | 2026-12-26 | TST-BI: a branch from another machine, a deleted folder |
+| 1.19 | 2026-12-27 | TST-R: a damaged file, switches at one moment, a skill without a folder, an unknown name |
