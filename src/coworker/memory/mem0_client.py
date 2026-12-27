@@ -305,8 +305,9 @@ class Mem0Client:
     def list_entries(
         self,
         filters: dict | None = None,
-        top_k: int = 1000,
+        top_k: int = 100_000,
         user_id: str = "default",
+        strict: bool = False,
     ) -> list[dict]:
         """List entries without recording a retrieval.
 
@@ -318,7 +319,8 @@ class Mem0Client:
 
         Two mem0 details are handled here: get_all rejects a filter with
         no scope key, and its top_k defaults to 20, which would silently
-        truncate a larger store.
+        truncate a larger store. A listing that fails gives an empty list, or
+        with `strict` a Mem0Error, for a caller that must tell the two apart.
         """
         effective_filters = dict(filters) if filters else {}
         effective_filters.setdefault("user_id", user_id)
@@ -326,6 +328,8 @@ class Mem0Client:
             result = self._memory.get_all(filters=effective_filters, top_k=top_k)
         except Exception as exc:
             logger.error("mem0 list_entries failed: %s", exc)
+            if strict:
+                raise Mem0Error(f"the stored memories cannot be listed: {exc}") from exc
             return []
 
         if isinstance(result, dict) and "results" in result:
