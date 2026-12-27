@@ -17,7 +17,7 @@ A hook must not stop or noticeably slow a session; its writes ignore failure. No
 
 ## Acceptance Criteria
 
-The feature is not done while any blocking open question is open: QUES-A (secret redaction), QUES-I (hook tool results never reach the database), QUES-P (`import` stores messages twice), and QUES-K (pruning hook data that was never imported). Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while any blocking open question is open: QUES-A (secret redaction), QUES-I (hook tool results never reach the database), and QUES-K (pruning hook data that was never imported). Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -83,3 +83,4 @@ Verify: TST-V and TST-W pass.
 | 0.6 | 2026-12-25 | IMPL-F: skill calls of hook records (walter-worker PR #144) |
 | 0.7 | 2026-12-25 | IMPL-E Verify: the detector's tests pass since PR #51 |
 | 0.8 | 2026-12-26 | IMPL-G added and done |
+| 0.8.1 | 2026-12-27 | Acceptance Criteria: QUES-P is closed and no longer blocks |

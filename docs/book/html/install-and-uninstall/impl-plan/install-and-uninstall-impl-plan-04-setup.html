@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="install-and-uninstall--implementation-plan-part-04-setup-of-the-terminal">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</h2>
-<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It builds <a href="../design/install-and-uninstall-design-setup.html">DSGN-S to DSGN-U</a>.</p>
+<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It builds <a href="../design/install-and-uninstall-design-setup.html">DSGN-S to DSGN-U</a>, and <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> builds <code>ww status --versions</code> of <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>No test installs a system package, calls <code>sudo</code>, reaches the network or touches the real home folder: package managers, <code>git</code> and <code>cargo</code> are stand-ins in a temporary folder.</li>
@@ -40,11 +40,11 @@
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <ul>
-<li><a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> of the <a href="../test-plan/install-and-uninstall-test-plan-setup.html">test plan part</a> pass.</li>
+<li><a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> of the <a href="../test-plan/install-and-uninstall-test-plan-setup.html">test plan part</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-BJ">TST-BJ</a> of the entry test plan pass.</li>
 <li>On the owner&#x27;s machine, running <code>ww setup</code> twice changes something the first time and nothing the second time.</li>
 </ul>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> comes first. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> can be done side by side after it. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> is last.</p>
+<p><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> comes first. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> can be done side by side after it. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> comes after these three. <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> depends on nothing.</p>
 <a id="impl-ab--the-frame-of-ww-setup-tmux-and-the-plugins"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — The frame of <code>ww setup</code>, tmux and the plugins</h3>
 <p>Status: done 2026-12-26 (8829da05)</p>
 <p><a href="../../../../../src/coworker/cli_setup.py"><code>src/coworker/cli_setup.py</code></a> and <code>setup_steps.py</code>: the list of steps, the options, the question, the steps for tmux, the plugins, <code>claude-tmux</code> and the status bar (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-S">DSGN-S</a>). The step for the configuration is called here and built in <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>.</p>
@@ -100,6 +100,11 @@
 <td>0.3.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2026-12-27</td>
+<td>The introduction, the Acceptance Criteria and the execution order name <a class="id-ref" href="#IMPL-AG">IMPL-AG</a></td>
 </tr>
 </tbody></table></div>
       </div>

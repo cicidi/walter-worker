@@ -17,7 +17,7 @@ No check runs a skill, asks a model or uses the network. A check that needs a ch
 
 ## Acceptance Criteria
 
-The four tasks are done, and the cases they name pass. No open question of this part blocks.
+The five tasks are done, and the cases they name pass. No open question of this part blocks.
 
 ## Execution order
 
@@ -86,3 +86,4 @@ Status: done 2026-12-26 (PR #201)
 | 0.3 | 2026-12-26 | IMPL-S is done |
 | 0.4 | 2026-12-26 | IMPL-T added and done |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.2 | 2026-12-27 | Acceptance Criteria: five tasks, with IMPL-T |

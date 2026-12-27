@@ -50,6 +50,8 @@ An API key on the machine used to be enough to send session text to DeepSeek or 
 
 The `knowledge` skill told users to run both commands, but no such command group existed; the module behind it was tested, but nothing called it. Making the commands work showed three faults, fixed in the same commit. The prompt held only counts, so the model was asked to summarize a session it had not been shown. A card without a title or a type stopped the rest of a batch. Any text given to `--since` was read as yesterday, so `--since 2026-07-01` quietly returned one day. An answer that is not JSON no longer stops a batch either: "the session still gets its summary row". Rejected: answering a `--since` value that is not understood with yesterday's sessions, "rather than answering a different question". Two effects of the choices are open: the total bound cuts the instruction off (QUES-X), and an unreadable answer replaces good notes (QUES-W). Evidence: walter-worker commit `9ad28ac`.
 
+**后来的修改。** Both effects were settled on 2026-12-26 (QUES-W, QUES-X, PRD-AE; built by IMPL-X): the instruction is always sent whole, and an answer that cannot be read leaves the stored notes as they are and is reported as a failure.
+
 ### ARD-I
 
 The owner asked who updates `graph.json` and how the two sources match. The owner accepted these answers ("ok"): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids ("三条线各搜各的，不强制互联"). Rejected: matching a fact to the code by name. Evidence: session `0af535af`, 2026-07-28 01:08 to 01:25; the memory graph spec (`docs/features/self-evolving-agent/spec/memory-graph-spec.md` at `07fe388`) §5.3. Neither was complete on 2026-12-14. Nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths. Facts and code shared one list of starting points in a search (DSGN-C, DSGN-I).
@@ -109,3 +111,4 @@ The product document written the day before lists among its non-goals "No real-t
 | 0.7 | 2026-12-25 | ARD-U to ARD-W added: three older decisions about the knowledge commands, from the backfill of 2026-12-12 |
 | 0.8 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.2 | 2026-12-27 | ARD-W: a note that its two open effects were settled on 2026-12-26 |

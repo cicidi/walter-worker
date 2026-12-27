@@ -29,7 +29,7 @@ Cases for the [PRD](../prd/tmux-prd.md) as designed in the [design](../design/tm
 
 ## Test Execution Order
 
-TST-A to TST-H, TST-I in CI, TST-J, and TST-K at the next restart.
+TST-A to TST-H, TST-I by hand on a Mac, TST-J, and TST-K at the next restart.
 
 ## Expected Pass Threshold
 
@@ -58,3 +58,4 @@ TST-A to TST-J pass before the work is called done. The result of TST-K is noted
 | 0.2 | 2026-12-26 | After the spec review: cases for names, other servers, slow shells, a second restore, and private saves |
 | 0.3 | 2026-12-26 | TST-I: by hand on a Mac, because no CI job runs on one (walter-worker ARD-N) |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.2 | 2026-12-27 | Test Execution Order: TST-I runs by hand on a Mac, not in CI, as its row says |

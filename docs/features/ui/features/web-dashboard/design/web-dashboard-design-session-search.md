@@ -155,7 +155,7 @@ The entry design carries the required sections; these are the points this part a
 - The order is by time only. The first version has no score for how well a message fits the words.
 - All terms must stand in one message, so two words said in different messages of one session do not find it.
 - A search by words does not find a session that said the same thing in other words, or in the other language.
-- The time of a search grows with the amount of text. It is 7 to 13 milliseconds today, and the estimate of DSGN-DN says when that changes.
+- The time of a search grows with the amount of text. It is 14 to 90 milliseconds as built, and the estimate of DSGN-DN says when that changes.
 - The redaction can miss a secret of a form it does not know (DSGN-DO).
 
 ## Reversibility of this part
@@ -178,3 +178,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.10 | 2026-12-26 | `ww` is the name of the program (walter-worker PRD-X) |
 | 0.11 | 2026-12-27 | DSGN-DP and DSGN-DR: a project without sessions is told apart from words without finds; `<name>-worktrees`; bytes that are no text, and the first and last day there is |
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.11.2 | 2026-12-27 | Drawbacks: the time of a search is the one measured as built (DSGN-DN) |

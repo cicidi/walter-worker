@@ -21,7 +21,7 @@ The feature is done when the tasks below are done, the pytest suites listed in e
 
 ## Execution order
 
-IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I, the only task not built, depends on IMPL-H. IMPL-J depends on IMPL-G.
+IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I depends on IMPL-H. IMPL-J depends on IMPL-G.
 
 ## IMPL-A — Records and names
 
@@ -155,7 +155,7 @@ Blocks: none.
 
 Verify: TST-S and TST-T pass.
 
-IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md). IMPL-Q and IMPL-R are in [part 03, the PR mode](feature-system-impl-plan-03-pr-mode.md).
+IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md). IMPL-Q, IMPL-R and IMPL-T are in [part 03, the PR mode](feature-system-impl-plan-03-pr-mode.md).
 
 ## IMPL-S — Writing the rules loses nothing
 
@@ -217,3 +217,4 @@ Status: done 2026-12-26 (PR #201)
 | 0.18 | 2026-12-26 | IMPL-V added and done |
 | 0.19 | 2026-12-26 | IMPL-U is done |
 | 0.19.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.19.2 | 2026-12-27 | Execution order: IMPL-I is built; IMPL-T is named among the tasks of part 03 |

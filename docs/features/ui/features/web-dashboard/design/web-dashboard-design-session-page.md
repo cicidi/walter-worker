@@ -157,7 +157,7 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | Hook | A command Claude Code runs when a named event happens in a session, such as `Stop` when a turn ends |
 | tmux | A terminal program that keeps several named terminal sessions running in one window |
 | Snapshot | One record per session with the latest value of each status line field |
-| DeepSeek | The company whose language model walter-worker calls to write summaries |
+| DeepSeek | The company whose language model writes summaries only when the user allowed it as a fallback for Claude Haiku (DSGN-G) |
 | Turn | One prompt from the user and everything Claude does before it stops and waits again |
 | Secure origin | A page address that browsers trust for sensitive features: HTTPS, or the machine's own `localhost` |
 | Git worktree | A second working folder of the same git repository, on its own branch |
@@ -182,3 +182,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.14 | 2026-12-26 | DSGN-H, DSGN-CY: Claude Haiku first, as built |
 | 0.15 | 2026-12-26 | DSGN-L: the name of a kept offer follows core-cli PRD-AG |
 | 0.15.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.15.2 | 2026-12-27 | Terms: DeepSeek is a fallback the user has to allow, as DSGN-G says |

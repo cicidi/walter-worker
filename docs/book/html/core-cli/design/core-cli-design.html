@@ -188,15 +188,11 @@
 </tr>
 <tr>
 <td>Upgrade loses user lines</td>
-<td>Conflicts are shown and kept unless <code>--force</code>. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-H">ARD-H</a>). Protected spans are checked after the merge (<a class="id-ref" href="#DSGN-G">DSGN-G</a>)</td>
+<td><code>upgrade</code> only rewrites old markers, with a backup, and no longer merges the rules template. The user copies from the template by hand (<a class="id-ref" href="#DSGN-G">DSGN-G</a>)</td>
 </tr>
 <tr>
 <td>An overwrite cannot be undone</td>
-<td>Backups before overwriting, and <code>restore</code> (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); gaps in <a class="id-ref" href="#QUES-E">QUES-E</a>, <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-T">QUES-T</a></td>
-</tr>
-<tr>
-<td>An overwrite cannot be undone</td>
-<td>Backups before overwriting, and <code>restore</code> (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); gaps in <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-S">QUES-S</a>, <a class="id-ref" href="#QUES-T">QUES-T</a></td>
+<td>Backups before overwriting, and <code>restore</code> (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); gaps in <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-T">QUES-T</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -639,6 +635,11 @@
 <td>0.29.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.29.2</td>
+<td>2026-12-27</td>
+<td>Risks: one row for an overwrite in place of two; the gaps left are <a class="id-ref" href="#QUES-K">QUES-K</a> and <a class="id-ref" href="#QUES-T">QUES-T</a>. The risk of <code>upgrade</code> follows <a class="id-ref" href="#DSGN-G">DSGN-G</a>: it no longer merges</td>
 </tr>
 </tbody></table></div>
       </div>

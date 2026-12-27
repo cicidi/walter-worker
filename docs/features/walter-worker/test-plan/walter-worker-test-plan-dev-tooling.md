@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # walter-worker — Test Plan: developer tooling
 
-This is a part of the [parent test plan](walter-worker-test-plan.md), which ends at TST-I. It tests the [PRD part on developer tooling](../prd/walter-worker-prd-dev-tooling.md). Test files without a folder are in `tests/python/`. "Pass 2026-12-25" means that the case was run that day on Linux at `07fe388`. The CI jobs were not looked at for this document, so TST-J is "not run".
+This is a part of the [parent test plan](walter-worker-test-plan.md), which ends at TST-I. It tests the [PRD part on developer tooling](../prd/walter-worker-prd-dev-tooling.md). Test files without a folder are in `tests/python/`. "Pass 2026-12-25" means that the case was run that day on Linux at `07fe388`. The CI jobs were looked at on 2026-12-26, in the checks of pull request 205 (TST-J).
 
 ## Test Cases
 
@@ -26,7 +26,7 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 | **TST-R** | PRD-O | The Qdrant migration copies every vector with its data, and a second run adds what is new and keeps what only the server has | `test_migrate_mem0_to_qdrant_server.py` `test_copies_every_point_with_vectors_and_payload`, `test_rerun_adds_new_local_points_and_keeps_server_only_ones`; both skip without `qdrant_client`, which the `test` extra does not hold | not run |
 | **TST-S** | PRD-O | Every file in `scripts/` is listed in DSGN-J with its purpose and caller | by hand | pass 2026-12-26, five files |
 | **TST-T** | PRD-P | The scripts that ask a model ask only the one the settings allow | no script asks a model since 2026-12-26; also TST-H of [install-and-uninstall](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan.md) | pass 2026-12-25 |
-| **TST-U** | PRD-P | `seed_dashboard.py` refuses to empty the default database unless asked to | `test_no_harm.py` `test_the_seed_script_refuses_the_database_in_use`, `test_the_seed_script_refuses_the_database_the_settings_file_names`, `test_the_seed_script_fills_a_database_named_for_it`, in a temporary home folder | pass 2026-12-26 |
+| **TST-U** | PRD-P | `seed_dashboard.py` refuses to empty the database in use, also when `COWORKER_ANALYTICS_DB` names it | `test_no_harm.py` `test_the_seed_script_refuses_the_database_in_use`, `test_the_seed_script_refuses_the_database_the_settings_file_names`, `test_the_seed_script_fills_a_database_named_for_it`, in a temporary home folder | pass 2026-12-26 |
 | **TST-W** | PRD-W | No file names a personal folder or an address | by hand: `git grep` for the home folder and the mail address | pass 2026-12-26 |
 
 ## Test Execution Order
@@ -60,3 +60,4 @@ Every case must pass. A skipped test counts as not run.
 | 0.4 | 2026-12-26 | TST-L, TST-N, TST-O and TST-Q pass; TST-T without the scripts that are gone (IMPL-I) |
 | 0.5 | 2026-12-26 | TST-J passes |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.2 | 2026-12-27 | The introduction says when TST-J was looked at; TST-U: the script always refuses the database in use (DSGN-J) |

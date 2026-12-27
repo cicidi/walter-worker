@@ -83,7 +83,7 @@ The sentences come before the notes picked for the feature, so that a failure is
 
 ### DSGN-Q The schedule
 
-This implements PRD-AM. `ww service install` creates it (DSGN-G, ARD-S, ARD-Y). On a machine where it was never run there is no result, and the session start says nothing about the check.
+This implements PRD-AM. `ww service install` creates it (DSGN-G, ARD-S, ARD-Y). On a machine where that command was never run, no check is scheduled. As long as there is no result, the session start says nothing about the check.
 
 ### DSGN-R Ownership of sub-problems
 
@@ -111,3 +111,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.4 | 2026-12-26 | DSGN-N to DSGN-P as IMPL-AF built them: skipped checks are named, a check that breaks is a failed check, each result is told with its own time and in every folder, `CLAUDE_CONFIG_DIR` is followed |
 | 0.5 | 2026-12-27 | DSGN-N, DSGN-O: four cases in which a check passed without having looked at the right thing, and a test run that went on after its time (ARD-AL) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.2 | 2026-12-27 | DSGN-Q: says plainly which command was never run, and that a missing result is what keeps the session start silent |
