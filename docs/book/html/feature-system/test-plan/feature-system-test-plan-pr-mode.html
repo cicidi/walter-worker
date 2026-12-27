@@ -119,6 +119,13 @@
 <td><code>test_the_forms_that_went_through_unseen_ask</code>, <code>test_harmless_commands_beside_those_forms_go_on</code>, <code>test_the_text_of_a_quoted_variable_is_no_option</code>, <code>test_a_script_that_calls_itself_ends</code>, <code>test_a_call_is_judged_by_the_folder_it_runs_in</code>, <code>test_only_the_origin_is_the_repositorys_own</code>, <code>test_the_repo_named_in_gh_repo_counts</code>, <code>test_the_other_ways_to_switch_the_mode_ask</code>, <code>test_harmless_commands_beside_those_ways_go_on</code>, <code>test_running_the_hook_by_hand_asks_only_with_the_command_in_it</code>, <code>test_repos_set_at_the_same_moment_are_all_kept</code>, <code>test_a_session_file_that_is_no_text_counts_as_no_setting</code>, <code>test_the_note_of_the_edit_gate_is_kept_with_the_question</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;each form of the call reaches the gate, and commands beside them print nothing&quot;, &quot;a gate that cannot start or read its input asks; for other commands nothing is said&quot;, &quot;the note of the edit gate is shown together with the question&quot;; <a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_on_has_the_line_drawn_again_every_five_seconds</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-BK"><a id="tst-bk"></a><a class="id-ref" href="#TST-BK">TST-BK</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
+<td><code>$&#x27;…&#x27;</code> with a quote in it, <code>&lt;&lt;</code> in arithmetic, a variable in the path of <code>gh api</code>, <code>gh pr revert</code>, the merge queue, <code>tmux</code> and <code>noglob</code> hide no call. Another repository is seen behind <code>-r</code> and <code>-m</code> of <code>gh pr merge</code>. Harmless commands beside them go on</td>
+<td><code>test_more_forms_that_went_through_unseen_ask</code>, <code>test_harmless_commands_beside_these_go_on</code>, <code>test_another_repo_is_seen_behind_the_options_of_each_command</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p>No test covers:</p>
 <ul>
@@ -139,7 +146,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a></td>
@@ -147,7 +154,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
@@ -163,7 +170,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
@@ -190,6 +197,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-BF">TST-BF</a> names its tests and passes</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BK">TST-BK</a> added</td>
 </tr>
 </tbody></table></div>
       </div>
