@@ -62,8 +62,8 @@
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-D">PRD-D</a></td>
-<td>The due check works, decay runs, imported old sessions are pruned, and the hook path stays quiet</td>
-<td><a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>TestDueCheck</code>, <code>TestDecayActuallyRuns</code>, <code>test_an_imported_old_session_is_pruned</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_curate_stays_quiet_on_the_hook_path</code></td>
+<td>The due check works, decay runs, imported old sessions are pruned but not a resumed one, every memory is looked at, one used again is active again, a store that does not answer leaves <code>MEMORY.md</code>, and the hook path stays quiet</td>
+<td><a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>TestDueCheck</code>, <code>TestDecayActuallyRuns</code>, <code>test_an_imported_old_session_is_pruned</code>, <code>test_a_session_resumed_after_a_month_is_kept</code>, <code>test_a_store_that_does_not_answer_leaves_the_last_export</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_curate_stays_quiet_on_the_hook_path</code></td>
 </tr>
 <tr>
 <td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
@@ -430,6 +430,11 @@
 <td>0.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-Y">TST-Y</a> without the polish loop, which is gone (walter-worker <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>: more than 1,000 memories, one used again, a failed listing, a resumed session</td>
 </tr>
 </tbody></table></div>
       </div>

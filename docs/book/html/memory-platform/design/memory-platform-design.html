@@ -140,16 +140,20 @@
 <th>Effect</th>
 </tr></thead><tbody>
 <tr>
+<td>Take back</td>
+<td>Stale and archived memories used within the last 30 days become active again</td>
+</tr>
+<tr>
 <td>Mark stale</td>
 <td>Active memories unused for 30 days become stale</td>
 </tr>
 <tr>
 <td>Archive</td>
-<td>Stale memories unused for 90 days become archived; there is no command to undo this</td>
+<td>Stale memories unused for 90 days become archived; there is no command to undo this, but a search still finds them, and using one takes it back</td>
 </tr>
 <tr>
 <td>Prune sessions</td>
-<td>Raw folders under <code>~/.coworker/analytics/sessions/</code> are deleted when the session is in the analytics database and the folder is older than 30 days</td>
+<td>Raw folders under <code>~/.coworker/analytics/sessions/</code> are deleted when the session is in the analytics database and neither the folder nor a file in it changed for 30 days</td>
 </tr>
 <tr>
 <td>Export</td>
@@ -161,14 +165,14 @@
 </tr>
 <tr>
 <td>Score</td>
-<td>Each memory gets a score from its use count and recency</td>
+<td>Each active memory gets a score from its use count and recency; one that did not change is not written again</td>
 </tr>
 <tr>
 <td>Scan the code</td>
 <td>The repository of the last <code>memory sync --scan</code> is scanned again (<a class="id-ref" href="#DSGN-I">DSGN-I</a>). A failure is logged and does not block the stamp</td>
 </tr>
 </tbody></table></div>
-<p>After a run, the stamp is written only when no step reported an error. Only three steps can report one: pruning session folders, writing the export, and expiring pending skills. The steps that use mem0 (mark stale, archive, and score) catch mem0 errors themselves, and listing memories returns an empty list on an error. So a mem0 failure during a run never blocks the stamp, and the next run comes seven days later. In that case the export also overwrites <code>MEMORY.md</code> with a file that lists no memories (<a class="id-ref" href="#QUES-M">QUES-M</a>).</p>
+<p>Every step looks at all memories; until 2026-12-27 a listing stopped at 1,000, and the owner&#x27;s store held 2,160 active ones. After a run, the stamp is written only when no step reported an error. A store that cannot be listed is an error, and the export then leaves <code>MEMORY.md</code> as it is (<a class="id-ref" href="#QUES-M">QUES-M</a>). A single memory that cannot be written is only logged and waits for the next run.</p>
 <p>With <code>--if-due</code> and mem0 unavailable, the curator prints a short note and exits 0 without stamping; run by hand, the same case exits 1. Its documentation mentions merging duplicates and a two-hour idle condition; neither is implemented. These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-D">PRD-D</a>.</p>
 <a id="dsgn-e--snapshot-and-wrong-history-in-claudelocalmd"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Snapshot and wrong-history in <code>CLAUDE.local.md</code></h4>
 <p><code>ww memory refresh</code> searches the vector store for the current project&#x27;s active memories (up to ten) and writes them between <code>&lt;!-- MEMORY:&lt;project&gt; START --&gt;</code> and <code>&lt;!-- MEMORY:&lt;project&gt; END --&gt;</code> in <code>~/CLAUDE.local.md</code> in the home folder, creating the file or the block as needed. It also writes the critical and high-severity wrong-history rules between <code>&lt;!-- WRONG-HISTORY START --&gt;</code> and <code>&lt;!-- WRONG-HISTORY END --&gt;</code>. It always exits 0. Text outside the markers is unchanged. This implements <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-E">PRD-E</a>. The wrong-history entries are read from a path relative to the current folder, so running the command elsewhere replaces the block with &quot;No wrong-history entries yet&quot; (<a class="id-ref" href="#QUES-F">QUES-F</a>). <code>refresh</code> rewrites <code>~/CLAUDE.local.md</code> in place without first copying it under <code>~/.coworker/backups/</code>, which the parent design&#x27;s second shared rule requires; the curator overwrites <code>MEMORY.md</code> the same way (<a class="id-ref" href="#QUES-P">QUES-P</a>). Nothing runs <code>refresh</code> at session start; the dashboard and the auto-worker can also write these blocks.</p>
@@ -418,7 +422,7 @@
 <tr>
 <td><strong id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></strong></td>
 <td>A mem0 failure during a curator run is caught inside the steps, so the stamp is written anyway and <code>MEMORY.md</code> is overwritten with no memories. Count these failures as errors?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Found in the code at <code>a0f4ce0</code>. Built 2026-12-27, for the owner to confirm: yes, a failed listing is an error and <code>MEMORY.md</code> stays (<a class="id-ref" href="#DSGN-D">DSGN-D</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -713,6 +717,11 @@
 <td>0.27</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: keys and passwords are taken out before a text is cut, message by message</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a>: all memories are looked at, one used again is active again, a failed listing is an error (<a class="id-ref" href="#QUES-M">QUES-M</a>), a resumed session&#x27;s folder stays</td>
 </tr>
 </tbody></table></div>
       </div>

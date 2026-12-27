@@ -129,15 +129,16 @@ This clause covers PRD-W, PRD-X, PRD-Y, PRD-AI.
 
 | Step | Effect |
 |---|---|
+| Take back | Stale and archived memories used within the last 30 days become active again |
 | Mark stale | Active memories unused for 30 days become stale |
-| Archive | Stale memories unused for 90 days become archived; there is no command to undo this |
-| Prune sessions | Raw folders under `~/.coworker/analytics/sessions/` are deleted when the session is in the analytics database and the folder is older than 30 days |
+| Archive | Stale memories unused for 90 days become archived; there is no command to undo this, but a search still finds them, and using one takes it back |
+| Prune sessions | Raw folders under `~/.coworker/analytics/sessions/` are deleted when the session is in the analytics database and neither the folder nor a file in it changed for 30 days |
 | Export | Active memories, grouped by project and type, are written to `~/.coworker/memory/MEMORY.md` |
 | Expire pending | Staged skills older than 30 days are marked expired |
-| Score | Each memory gets a score from its use count and recency |
+| Score | Each active memory gets a score from its use count and recency; one that did not change is not written again |
 | Scan the code | The repository of the last `memory sync --scan` is scanned again (DSGN-I). A failure is logged and does not block the stamp |
 
-After a run, the stamp is written only when no step reported an error. Only three steps can report one: pruning session folders, writing the export, and expiring pending skills. The steps that use mem0 (mark stale, archive, and score) catch mem0 errors themselves, and listing memories returns an empty list on an error. So a mem0 failure during a run never blocks the stamp, and the next run comes seven days later. In that case the export also overwrites `MEMORY.md` with a file that lists no memories (QUES-M).
+Every step looks at all memories; until 2026-12-27 a listing stopped at 1,000, and the owner's store held 2,160 active ones. After a run, the stamp is written only when no step reported an error. A store that cannot be listed is an error, and the export then leaves `MEMORY.md` as it is (QUES-M). A single memory that cannot be written is only logged and waits for the next run.
 
 With `--if-due` and mem0 unavailable, the curator prints a short note and exits 0 without stamping; run by hand, the same case exits 1. Its documentation mentions merging duplicates and a two-hour idle condition; neither is implemented. These rules implement PRD-D.
 
@@ -260,7 +261,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 | **QUES-J** | When the merge folds a new node into an existing one, it does not redirect the dump's edges. Edges into the folded node are dropped, and edges out of it point at a node that does not exist. Redirect them to the surviving node? | Built 2026-12-14, for the owner to confirm: the edges go to the surviving node (DSGN-B). Found in the code at `a0f4ce0` and reproduced with a temporary home folder on 2026-11-24; no test covers it. | cicidi | yes |
 | **QUES-K** | Every mem0 setup failure, not only a missing key, makes capture exit 0 with nothing saved and no audit line. That includes a Qdrant store held open by another process. Report real failures, or retry? | Found in the code at `a0f4ce0`. **Answer (2026-12-26, the lead, on the owner's order to decide):** report a real failure in the audit log; only a missing key stays quiet. Built 2026-12-26 (IMPL-Z). | cicidi | no |
 | **QUES-L** | Capture runs detached with no time limit, and one model call can take 93 seconds per provider. Set a time limit, or shorten the client's retries? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) Claude Code no longer stops capture; a slow run only delays the summary. **Answer (2026-12-26, the lead, on the owner's order to decide):** one limit of ten minutes for the whole run. Built 2026-12-26 (IMPL-Z). | cicidi | no |
-| **QUES-M** | A mem0 failure during a curator run is caught inside the steps, so the stamp is written anyway and `MEMORY.md` is overwritten with no memories. Count these failures as errors? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-M** | A mem0 failure during a curator run is caught inside the steps, so the stamp is written anyway and `MEMORY.md` is overwritten with no memories. Count these failures as errors? | Found in the code at `a0f4ce0`. Built 2026-12-27, for the owner to confirm: yes, a failed listing is an error and `MEMORY.md` stays (DSGN-D). | cicidi | no |
 | **QUES-N** | `memory init` with no Graphify output saves an empty graph and prints success, and with `--force` it replaces a populated graph with an empty one. Refuse when no output is found? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-O** | Capture exits 1 when the transcript cannot be read, the provider fails, or the reply is not JSON. These failures show only in the audit log, with no cause, and an unreadable transcript writes no line. Log each failure's cause? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, with the kind of failure and no session text. Built 2026-12-26 (IMPL-Z). | cicidi | no |
 | **QUES-P** | `memory refresh` overwrites `~/CLAUDE.local.md`, and the curator overwrites `MEMORY.md`, without the backup the parent's second shared rule requires. Add the backup? | Found in the code at `a0f4ce0`. | cicidi | no |
@@ -328,3 +329,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.25 | 2026-12-26 | DSGN-C: `memory metrics` prints the score alone; QUES-AC answered |
 | 0.26 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |
 | 0.27 | 2026-12-26 | DSGN-J: keys and passwords are taken out before a text is cut, message by message |
+| 0.28 | 2026-12-27 | DSGN-D: all memories are looked at, one used again is active again, a failed listing is an error (QUES-M), a resumed session's folder stays |
