@@ -19,7 +19,12 @@ def test_the_sample_page_is_painted_in_the_colors_of_the_look(page, board):
     expect(page.locator("#main h1")).to_have_text("Look")
     assert page.url == f"{board.url}/dashboard/#/look"
     expect(page.locator("#nav [aria-current=page]")).to_have_count(0)  # it is not in the left column
-    expect(page.locator(".nav-sample [aria-current=page]")).to_have_text("Live")
+    rest, held = page.locator(".nav-sample").all()  # the left column at rest, and with the keyboard on Memory
+    for column, cursor in ((rest, []), (held, ["Memory"])):
+        keys = column.locator("li a").all()
+        assert [key.inner_text() for key in keys if painted(key, "backgroundColor") == look.PALETTE["key-down"]] == ["Live"]
+        assert [key.inner_text() for key in keys if painted(key, "backgroundColor") == look.PALETTE["key-cursor"]] == cursor
+        expect(column.locator("[aria-current=page]")).to_have_text("Live")
     cards = page.locator(".live-item")
     expect(cards).to_have_count(9)
     for state, color in look.STATE.items():

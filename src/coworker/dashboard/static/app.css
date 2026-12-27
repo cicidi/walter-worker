@@ -90,6 +90,8 @@ code { font-family: var(--mono); font-size: 0.92em; color: var(--ink-2); }
 .home-tab:hover { border-color: var(--crayon); color: inherit; }
 .home-tab h2 { color: var(--clay); }
 .home-tab p { margin: 0; color: var(--ink-2); }
+.nav-samples { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.nav-sample .has-keyboard { outline: 2px solid var(--crayon); outline-offset: 2px; }
 .nav-sample { width: var(--rail); padding: 1.2rem 0.9rem 0.4rem; border-radius: 10px; background: var(--ocean-900); }
 :is(#nav, .nav-sample) ul { list-style: none; margin: 0; padding: 0; }
 /* A tree, as in a file manager. First level: large, with a sign; a folder has a band behind it.
@@ -112,8 +114,8 @@ code { font-family: var(--mono); font-size: 0.92em; color: var(--ink-2); }
 :is(#nav, .nav-sample) li a { background: var(--key); box-shadow: inset 1.5px 1.5px 0 var(--key-light), inset -1.5px -1.5px 0 var(--key-dark), 0 1px 2px var(--key-dark); }
 :is(#nav, .nav-sample) li a:hover { background: var(--ocean-500); }
 :is(#nav, .nav-sample) li a:is([aria-current="page"], :active) { color: var(--crayon); font-weight: 700; background: var(--key-down); box-shadow: inset 2px 2px 3px var(--key-dark), inset -1.5px -1.5px 0 var(--key-light); }
-:is(#nav, .nav-sample) li a:focus-visible { color: var(--key-cursor-ink); background: var(--key-cursor); }
-:is(#nav, .nav-sample) li a:focus-visible svg { stroke: currentColor; }
+:is(#nav, .nav-sample) li a:is(:focus-visible, .has-keyboard) { color: var(--key-cursor-ink); background: var(--key-cursor); }
+:is(#nav, .nav-sample) li a:is(:focus-visible, .has-keyboard) svg { stroke: currentColor; }
 
 #shell { min-width: 0; }
 #filters {
