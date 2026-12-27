@@ -293,6 +293,7 @@ KEEPS_THE_OLD_NAME = {
     "src/coworker/tmux/tmux.conf": "tmux reads it as it is; the link",
     "src/coworker/tmux/restore_on_start.sh": "tmux starts it as it was shipped; the link",
     "src/coworker/tmux_block.py": "writes the block in the user's tmux file; the link",
+    "tests/python/test_plugin_packaging.py": "checks hooks.json, session-end.ts and the old install, which keep the older name",
     "tests/python/test_analytics_places.py": "tests both names",
     "tests/python/test_cli_check.py": "tests both names",
     "tests/python/test_installer.py": "tests both names",
@@ -310,113 +311,6 @@ KEEPS_THE_OLD_NAME = {
 #: Files that still have to change, under the task that does it. Only the lead edits this list: when a task is
 #: accepted its files go, and one that names the old name on purpose moves to the list above with its reason.
 WAITS_FOR = {
-    "IMPL-L": """
-        hooks/session-start.sh
-        src/coworker/analytics/hooks/common.sh
-        src/coworker/analytics/hooks/feature_gate.py
-        src/coworker/analytics/hooks/on-correction.py
-        src/coworker/analytics/hooks/on-notification.sh
-        src/coworker/analytics/hooks/on-pre-tool.sh
-        src/coworker/analytics/hooks/on-session-end.sh
-        src/coworker/analytics/hooks/on-session-start.sh
-        src/coworker/analytics/hooks/pr_mode.py
-        src/coworker/analytics/hooks/skill_gate.py
-        src/coworker/analytics/hooks/status_line.py
-        tests/analytics/test_hooks.py
-        tests/analytics/test_notification_hook.py
-        tests/hooks/on-pre-tool.bats
-        tests/hooks/on-session-end.bats
-        tests/hooks/on-session-start.bats
-        tests/hooks/on-stop.bats
-        tests/hooks/on-user-prompt.bats
-        tests/hooks/opencode-record.bats
-        tests/hooks/opencode-session-end.bats
-        tests/python/test_correction_detector.py
-        tests/python/test_facts.py
-        tests/python/test_feature_gate.py
-        tests/python/test_plugin_packaging.py
-        tests/python/test_pr_mode.py
-        tests/python/test_session_start_peers.py
-        tests/python/test_skill_flow.py
-        tests/python/test_state_update.py
-        tests/python/test_status_line.py
-        tests/python/test_tst_v_non_interference.py
-    """,
-    "IMPL-N": """
-        scripts/migrate_features.py
-        scripts/migrate_mem0_to_qdrant_server.py
-        scripts/seed_dashboard.py
-        src/coworker/adapters/claude.py
-        src/coworker/autoworker/engine.py
-        src/coworker/autoworker/rules.py
-        src/coworker/cli.py
-        src/coworker/cli_analytics.py
-        src/coworker/cli_config.py
-        src/coworker/cli_llm_queue.py
-        src/coworker/cli_options.py
-        src/coworker/cli_tracker.py
-        src/coworker/config.py
-        src/coworker/facts.py
-        src/coworker/flags.py
-        src/coworker/handoff.py
-        src/coworker/llm_queue.py
-        src/coworker/machine.py
-        src/coworker/memory/audit.py
-        src/coworker/memory/capture.py
-        src/coworker/memory/cli_memory.py
-        src/coworker/memory/curator.py
-        src/coworker/memory/inject.py
-        src/coworker/memory/llm.py
-        src/coworker/memory/mcp_server.py
-        src/coworker/memory/mem0_client.py
-        src/coworker/memory/pending.py
-        src/coworker/memory/safety.py
-        src/coworker/memory/search_model.py
-        src/coworker/memory/storage.py
-        src/coworker/memory/train.py
-        src/coworker/memory/validate.py
-        src/coworker/options.py
-        src/coworker/rules.py
-        src/coworker/settings.py
-        src/coworker/skill_import.py
-        src/coworker/switches.py
-        src/coworker/templates/global_claude_md.py
-        src/coworker/templates/local_claude_md.py
-        src/coworker/tmux_sessions.py
-        src/coworker/tracker.py
-        tests/python/test_adapter_sync_safety.py
-        tests/python/test_audit.py
-        tests/python/test_capture.py
-        tests/python/test_capture_failures.py
-        tests/python/test_catalog.py
-        tests/python/test_claude_adapter.py
-        tests/python/test_cli.py
-        tests/python/test_cloud_switch.py
-        tests/python/test_config.py
-        tests/python/test_curator.py
-        tests/python/test_flags.py
-        tests/python/test_gemini_adapter.py
-        tests/python/test_handoff.py
-        tests/python/test_init_command.py
-        tests/python/test_inject.py
-        tests/python/test_mem0_model_cache.py
-        tests/python/test_mem0_qdrant_url.py
-        tests/python/test_no_harm.py
-        tests/python/test_options.py
-        tests/python/test_pending.py
-        tests/python/test_search_model.py
-        tests/python/test_settings.py
-        tests/python/test_setup.py
-        tests/python/test_skill_names.py
-        tests/python/test_switches.py
-        tests/python/test_tmux_block.py
-        tests/python/test_tmux_conf.py
-        tests/python/test_tmux_restore.py
-        tests/python/test_tmux_sessions.py
-        tests/python/test_tracker.py
-        tests/python/test_tst_n_no_claude_md_writes.py
-        tests/python/tmux_server.py
-    """,
     "IMPL-P": """
         .github/workflows/ci.yml
         tests/field/drive.py
