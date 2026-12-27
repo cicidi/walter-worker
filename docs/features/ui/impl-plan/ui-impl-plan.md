@@ -48,7 +48,7 @@ Files: `src/coworker/look.py` (new), `src/coworker/tui/` (all), `src/coworker/da
 
 Verify: TST-F and TST-G pass.
 
-Status: todo
+Status: in progress
 
 ## IMPL-C — The left column as keys
 
