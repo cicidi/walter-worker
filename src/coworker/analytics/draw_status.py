@@ -34,6 +34,8 @@ OTHER_MODEL = re.compile(rb'"model"\s*:\s*"[^"]*(?:deepseek|glm)', re.I)
 
 
 def paint(text, color: str, bold=False) -> str:
+    """The text in a color. A commit or a session name can hold control characters; none reaches the terminal."""
+    text = re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", str(text))
     return f"\033[{'1;' if bold else ''}38;5;{COLORS[color]}m{text}\033[0m"
 
 
@@ -86,8 +88,8 @@ def real_cost(data) -> float:
         return said
     if not OTHER_MODEL.search(content):
         return said
-    total, others = 0.0, False
-    for line in content.splitlines():
+    costs, others = {}, False  # a reply has a line for each of its parts, and every one repeats its usage
+    for number_of, line in enumerate(content.splitlines()):
         if b'"usage"' not in line:
             continue
         try:
@@ -96,8 +98,9 @@ def real_cost(data) -> float:
             continue
         used, priced_as = at(message, "usage", default={}), family(at(message, "model"))
         others = others or priced_as != "claude"
-        total += sum(number(at(used, key)) * price for key, price in zip(USAGE, PRICES[priced_as]))
-    return total / 1_000_000 if others else said  # the name can also stand in a tool's output
+        costs[str(at(message, "id", default=number_of))] = sum(
+            number(at(used, key)) * price for key, price in zip(USAGE, PRICES[priced_as]))
+    return sum(costs.values()) / 1_000_000 if others else said  # the name can also stand in a tool's output
 
 
 def window(data) -> int:
@@ -257,7 +260,8 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     bar = paint("█" * full + "░" * (20 - full), "green" if share < 50 else "yellow" if share < 80 else "red")
     effort = str(at(data, "effort", "level", default="?"))
     average = waited / count / 1000 if count else 0
-    local = git(folder, "diff", "--shortstat") if top else ""
+    # With its refresh git diff writes the index anew, and a commit made at that moment can fail on the lock.
+    local = git(folder, "-c", "diff.autoRefreshIndex=false", "diff", "--shortstat") if top else ""
     changed = [int(found[1]) if (found := re.search(rf"(\d+) {word}", local)) else 0 for word in ("insertion", "deletion")]
     commit = git(folder, "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad%x09%s").partition("\t") if top else ("", "", "")
     name = feature(folder, top)
