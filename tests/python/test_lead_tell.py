@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from coworker import lead
-from coworker.dashboard import answers, live
+from ww import lead
+from ww.dashboard import answers, live
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers"
 SID = "30ac9916-feb1-43aa-b1b4-c0f6edd5b32a"
@@ -211,7 +211,7 @@ def test_a_question_in_plain_words_is_named_as_the_owners():
 @pytest.fixture
 def who(tmp_path):
     """`find(wanted)` in the checkout `here`, with one more checkout `there` and a roster."""
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics.db import SCHEMA
 
     here, there = tmp_path / "here", tmp_path / "there"
     for folder in (here, there):
@@ -270,8 +270,8 @@ def test_a_session_that_ended_is_not_known_or_named_by_too_little_is_not_taken(w
 def test_the_command_sends_or_says_why_and_fails(who, pane, tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from coworker import cli_lead
-    from coworker.cli import main
+    from ww import cli_lead
+    from ww.cli import main
 
     here = tmp_path / "here"
     asked = {"id": SID, "state": "waiting", "cwd": str(here), "checkout": str(here), "name": "impl-k", "pane": "%9", "question": "A or B?"}

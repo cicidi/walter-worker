@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import config, llm_queue
-from coworker.cli import main
-from coworker.memory import capture
-from coworker.memory.llm import LLMClient, ModelUnavailable
-from coworker.memory.mem0_client import ConfigError, Mem0Client
+from ww import config, llm_queue
+from ww.cli import main
+from ww.memory import capture
+from ww.memory.llm import LLMClient, ModelUnavailable
+from ww.memory.mem0_client import ConfigError, Mem0Client
 
 PRIVATE = "the user said a private thing"
 
@@ -23,7 +23,7 @@ def run(tmp_path, monkeypatch):
     """Runs `memory capture` for a session; gives its result and the lines of the audit log."""
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(config, "GLOBAL_DIR", tmp_path / ".ww")
-    monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+    monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
     monkeypatch.setattr(Mem0Client, "from_config", lambda **kw: SimpleNamespace(search=lambda **k: []))
     transcript = tmp_path / "t.jsonl"
     transcript.write_text(json.dumps({"type": "user", "content": PRIVATE}))
@@ -126,7 +126,7 @@ def test_the_limit_is_ten_minutes_for_the_whole_run():
 def test_a_machine_that_is_not_set_up_leaves_no_line(run, monkeypatch, quiet):
     """Capture runs after every session: a state that nobody wants changed is no failure."""
     if quiet == "no model":
-        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: False)
+        monkeypatch.setattr("ww.memory.llm.model_available", lambda: False)
     else:
         monkeypatch.setattr(Mem0Client, "from_config", _fail(ModuleNotFoundError("No module named 'mem0'", name="mem0")))
     done, lines = run()

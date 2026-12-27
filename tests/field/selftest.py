@@ -275,8 +275,8 @@ def the_world(folder: Path) -> None:
     py = str(world.bin / "python")
     check("the checkout is clean and has its four documents", not run("git", "-C", world.checkout, "status", "--porcelain")
           and len(list((world.checkout / "docs" / "features" / FEATURE).glob("*/*.md"))) == 4)
-    where = subprocess.run([py, "-c", "import coworker, pathlib; print(coworker.__file__, pathlib.Path.home())"], capture_output=True, text=True, cwd=world.checkout).stdout.split()
-    check("`coworker` in the test is this branch's code, with the test's home folder", where == [str(REPO / "src/coworker/__init__.py"), str(world.home)], where)
+    where = subprocess.run([py, "-c", "import ww, pathlib; print(ww.__file__, pathlib.Path.home())"], capture_output=True, text=True, cwd=world.checkout).stdout.split()
+    check("`coworker` in the test is this branch's code, with the test's home folder", where == [str(REPO / "src/ww/__init__.py"), str(world.home)], where)
     brief = world.coworker("lead", "brief")
     check("`ww lead brief` runs on the checkout", brief.returncode == 0 and FEATURE in brief.stdout, brief.stdout[-400:] + brief.stderr[-400:])
     said = subprocess.run(["sh", "check.sh", "all"], cwd=world.checkout, capture_output=True, text=True)
@@ -288,7 +288,7 @@ def the_world(folder: Path) -> None:
     hooks = json.loads((world.checkout / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
     check("the notification hook runs only for the notices the plugin names", "permission_prompt" in hooks["Notification"][0].get("matcher", ""), hooks["Notification"])
 
-    gate = REPO / "src/coworker/analytics/hooks/task_gate.py"
+    gate = REPO / "src/ww/analytics/hooks/task_gate.py"
     for title, code in (("impl-a: write the note", 0), ("extra: write the note extra", 2)):
         done = subprocess.run([py, str(gate)], input=json.dumps({"task_subject": title, "cwd": str(world.checkout)}), capture_output=True, text=True)
         check(f"the task hook says {code} to `{title}`", done.returncode == code, done.stderr)

@@ -1,4 +1,4 @@
-"""Tests for coworker.memory.mem0_client — Mem0Client CRUD operations.
+"""Tests for ww.memory.mem0_client — Mem0Client CRUD operations.
 
 Tier 1 deterministic tests: real mem0 + real DeepSeek Flash (marked @pytest.mark.real).
 Each test uses isolated temporary vector stores for determinism.
@@ -10,7 +10,7 @@ import os
 from unittest.mock import MagicMock
 
 import pytest
-from coworker.memory.mem0_client import Mem0Client
+from ww.memory.mem0_client import Mem0Client
 
 
 def _require_mem0_and_key() -> None:
@@ -593,7 +593,7 @@ class TestTelemetryDoesNotOpenDuplicatePostHogClients:
             [
                 sys.executable,
                 "-c",
-                "import coworker.memory.mem0_client, os; print(os.environ['MEM0_TELEMETRY'])",
+                "import ww.memory.mem0_client, os; print(os.environ['MEM0_TELEMETRY'])",
             ],
             env=self._env_without("MEM0_TELEMETRY"),
             capture_output=True,
@@ -612,7 +612,7 @@ class TestTelemetryDoesNotOpenDuplicatePostHogClients:
             [
                 sys.executable,
                 "-c",
-                "import coworker.memory.mem0_client, os; print(os.environ['MEM0_TELEMETRY'])",
+                "import ww.memory.mem0_client, os; print(os.environ['MEM0_TELEMETRY'])",
             ],
             env=env,
             capture_output=True,

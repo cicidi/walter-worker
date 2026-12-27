@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-HOOKS = REPO / "src" / "coworker" / "analytics" / "hooks"
+HOOKS = REPO / "src" / "ww" / "analytics" / "hooks"
 HOME = Path.home()
 MODELS = {"lead": "sonnet", "teammate": "haiku", "asking session": "haiku"}
 FEATURE = "field-notes"
@@ -104,7 +104,7 @@ class World:
         line = "printf '%s\\t%s\\t%s\\n' \"$(date +%s)\" \"${CLAUDE_CODE_SESSION_ID:-}\" "
         # The hooks' memory steps are left out: in a new home folder each first downloads a model, and no case is about them.
         script(self.bin / "coworker", f"{line} \"$*\" >> {q(str(self.log / 'coworker.tsv'))}\n[ \"$1\" = memory ] && exit 0\n{own}"
-               f"exec {q(py)} -c 'import sys; from coworker.cli import main; sys.argv[0] = \"coworker\"; main()' \"$@\"\n")
+               f"exec {q(py)} -c 'import sys; from ww.cli import main; sys.argv[0] = \"coworker\"; main()' \"$@\"\n")
         shutil.copy2(self.bin / "coworker", self.bin / "ww")
         script(self.bin / "python", f"{own}exec {q(py)} \"$@\"\n")
         # Claude Code gets the owner's home folder back. A model asked by a script (`claude -p`) is refused: each

@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from coworker.dashboard import resume
+from ww.dashboard import resume
 
 
 @pytest.fixture

@@ -13,8 +13,8 @@ import types
 from pathlib import Path
 
 import pytest
-from coworker.memory import mem0_client
-from coworker.memory.mem0_client import Mem0Client
+from ww.memory import mem0_client
+from ww.memory.mem0_client import Mem0Client
 
 REPO = Path(__file__).resolve().parents[2]
 

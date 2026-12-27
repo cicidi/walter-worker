@@ -21,8 +21,8 @@ import pytest
 from fastapi.testclient import TestClient
 from tmux_server import REQUIRED
 
-from coworker.dashboard import answers, live
-from coworker.dashboard import app as dashboard
+from ww.dashboard import answers, live
+from ww.dashboard import app as dashboard
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers"
 

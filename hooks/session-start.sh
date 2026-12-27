@@ -21,7 +21,7 @@ raw=$(cat)
 installed=$(printf '%s' "$raw" | sh "$root/setup/coworker-installer.sh" plugin 2>/dev/null)
 
 # After the installer, which makes the folder on a new machine.
-source "$root/src/coworker/analytics/hooks/places.sh"
+source "$root/src/ww/analytics/hooks/places.sh"
 ww_folder
 
 # Only the program the plugin built is called, never one on the PATH (as common.sh).
@@ -82,7 +82,7 @@ print(json.dumps({"systemMessage": message}))
   exit 0
 fi
 
-reply=$(printf '%s' "$raw" | bash "$root/src/coworker/analytics/hooks/on-session-start.sh")
+reply=$(printf '%s' "$raw" | bash "$root/src/ww/analytics/hooks/on-session-start.sh")
 INSTALLED="$installed" REPLY="$reply" "$PY" -c '
 import json, os
 try:

@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from coworker.analytics import scripted
+from ww.analytics import scripted
 
 
 @pytest.fixture

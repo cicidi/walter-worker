@@ -11,7 +11,7 @@ import sys
 import types
 
 import pytest
-from coworker.memory.mem0_client import Mem0Client
+from ww.memory.mem0_client import Mem0Client
 
 
 @pytest.fixture

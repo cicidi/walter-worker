@@ -3,15 +3,15 @@ import random
 import tempfile
 from pathlib import Path
 from datetime import datetime, timedelta
-from src.coworker.analytics.db import init_db
-from src.coworker.analytics.import_data import import_session
+from src.ww.analytics.db import init_db
+from src.ww.analytics.import_data import import_session
 
 PROJECTS = ["walter-worker", "skill-factory", "dotfiles"]
 TOOLS = ["Bash", "Read", "Write", "Edit", "Skill", "TodoWrite", "Glob", "Grep", "Task", "Question"]
 SKILLS = ["brainstorming", "writing-plans", "systematic-debugging", "executing-plans", "subagent-driven-dev"]
 FILES = [
-    "CLAUDE.md", "src/coworker/models.py", "src/coworker/cli.py",
-    "src/coworker/config.py", "docs/prd/PRD.md", "docs/design/DESIGN.md",
+    "CLAUDE.md", "src/ww/models.py", "src/ww/cli.py",
+    "src/ww/config.py", "docs/prd/PRD.md", "docs/design/DESIGN.md",
     "coworker-blueprint.md", "pyproject.toml", "setup/install.sh",
 ]
 BRANCHES = ["feat/dashboard", "feat/listener", "fix/config", "main"]

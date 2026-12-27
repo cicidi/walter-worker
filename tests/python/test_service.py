@@ -11,8 +11,8 @@ import sys
 import pytest
 from click.testing import CliRunner
 
-from coworker import cli_check, service
-from coworker.cli import main as cli_main
+from ww import cli_check, service
+from ww.cli import main as cli_main
 
 FAKE = r"""#!/bin/sh
 echo "$(basename "$0") $*" >> "$FAKE_CALLS"

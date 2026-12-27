@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
-from coworker.analytics import auto_import, status_line
-from coworker.analytics.db import get_db
-from coworker.dashboard import live
+from ww import places
+from ww.analytics import auto_import, status_line
+from ww.analytics.db import get_db
+from ww.dashboard import live
 
 HOOK = Path(auto_import.__file__).parent / "hooks" / "status_line.py"
 GIVEN = {"session_id": "s1", "model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"},

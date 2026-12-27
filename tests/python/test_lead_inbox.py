@@ -17,9 +17,9 @@ import pytest
 from click.testing import CliRunner
 from rich.cells import cell_len
 
-from coworker import cli_lead, inbox
-from coworker.cli import main
-from coworker.dashboard import answers, live
+from ww import cli_lead, inbox
+from ww.cli import main
+from ww.dashboard import answers, live
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers"
 NOW = 1_000_000.0
@@ -641,7 +641,7 @@ def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, mon
         return shown
     try:
         tmux("-f", "/dev/null", "new-session", "-d", "-s", "t", "-x", "40", "-y", "12",
-             f"sh -c '{sys.executable} -c \"from coworker.cli import main; main()\" lead inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
+             f"sh -c '{sys.executable} -c \"from ww.cli import main; main()\" lead inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
         assert "could not be read (DatabaseError" in " ".join(until("could not be read").split())
         database.unlink()  # it can be read again
         assert "No session waits for you." in (shown := until("No session")) and "could not" not in shown

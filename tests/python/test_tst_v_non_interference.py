@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-HOOKS = REPO / "src" / "coworker" / "analytics" / "hooks"
+HOOKS = REPO / "src" / "ww" / "analytics" / "hooks"
 
 
 def _snapshot(*roots: Path) -> dict[str, str]:

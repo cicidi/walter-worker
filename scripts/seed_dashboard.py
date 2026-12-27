@@ -22,9 +22,9 @@ import shutil
 from pathlib import Path
 from datetime import datetime, timedelta
 
-from src.coworker import places
-from src.coworker.analytics.db import init_db, get_db, _default_db_path
-from src.coworker.analytics.import_data import import_session
+from src.ww import places
+from src.ww.analytics.db import init_db, get_db, _default_db_path
+from src.ww.analytics.import_data import import_session
 
 # ── Configuration ──────────────────────────────────────────────────────────────
 
@@ -46,13 +46,13 @@ FEATURES = [
 # Real project files for file operations
 PROJECT_FILES = {
     "walter-worker": [
-        "CLAUDE.md", "src/coworker/models.py", "src/coworker/cli.py",
-        "src/coworker/config.py", "src/coworker/dashboard/app.py",
-        "src/coworker/dashboard/queries.py",
-        "src/coworker/analytics/db.py", "src/coworker/analytics/import_data.py",
-        "src/coworker/analytics/hooks/common.sh",
-        "src/coworker/analytics/hooks/on-user-prompt.sh",
-        "src/coworker/adapters/claude.py", "src/coworker/adapters/opencode.py",
+        "CLAUDE.md", "src/ww/models.py", "src/ww/cli.py",
+        "src/ww/config.py", "src/ww/dashboard/app.py",
+        "src/ww/dashboard/queries.py",
+        "src/ww/analytics/db.py", "src/ww/analytics/import_data.py",
+        "src/ww/analytics/hooks/common.sh",
+        "src/ww/analytics/hooks/on-user-prompt.sh",
+        "src/ww/adapters/claude.py", "src/ww/adapters/opencode.py",
         "static/dashboard.js", "static/dashboard.css", "static/index.html",
         "pyproject.toml", "coworker-blueprint.md",
         "docs/prd/2026-06-11-dashboard-prd.md",
@@ -352,7 +352,7 @@ def generate_tool_calls(project: str, start: datetime, duration_min: int, base_s
     # Phase 4: Bash commands (test, lint, git)
     bash_cmds = random.sample([
         "pytest tests/ -x -q", "npm run lint", "python -m pytest tests/analytics/",
-        "git status", "git diff --stat", "python3 -c 'from src.coworker.dashboard.queries import query_overview; print(query_overview())'",
+        "git status", "git diff --stat", "python3 -c 'from src.ww.dashboard.queries import query_overview; print(query_overview())'",
         "npm run typecheck", "ruff check src/", "git log --oneline -5",
     ], k=random.randint(2, 4))
     for cmd in bash_cmds:

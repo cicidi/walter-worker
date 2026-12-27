@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 from tmux_server import tmux_server, wait_for
 
-from coworker import places, tmux_block
-from coworker.tmux_block import BLOCK, SHIPPED
+from ww import places, tmux_block
+from ww.tmux_block import BLOCK, SHIPPED
 
 RESTORED = 4  # seconds in which a restore that should not happen would be seen
 
@@ -313,7 +313,7 @@ def test_two_passes_type_each_resume_command_once(server):
     ]))
     (server.home / ".ww/bin/ww").write_text(
         f"""#!/bin/sh
-{sys.executable} -c 'from coworker.cli import main; main()' "$@" && echo x >> ~/restores
+{sys.executable} -c 'from ww.cli import main; main()' "$@" && echo x >> ~/restores
 """
     )
     claude = server.root / "bin" / "claude"

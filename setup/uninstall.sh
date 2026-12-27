@@ -12,8 +12,8 @@ set -euo pipefail
 # =============================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=src/coworker/analytics/hooks/places.sh
-source "$ROOT/src/coworker/analytics/hooks/places.sh"
+# shellcheck source=src/ww/analytics/hooks/places.sh
+source "$ROOT/src/ww/analytics/hooks/places.sh"
 ww_dir=
 ww_folder
 OURS="~${ww_dir#"$HOME"}"
@@ -47,7 +47,7 @@ if [[ "${1:-}" == "--restore-pristine" ]]; then
 fi
 
 CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
-MIGRATE="$ROOT/src/coworker/migrate.py"
+MIGRATE="$ROOT/src/ww/migrate.py"
 
 # What the user should check by hand: skill folders and command files that the plugins
 # now provide too, an old ~/.local/bin/coworker, hand-made services, the status line (DSGN-H).
@@ -71,7 +71,7 @@ fi
 # Without a manifest, or with one written before schema_version, nothing proves which
 # files are walter-worker's, so no file is removed. Only the old hooks are: a hook whose
 # command runs a script in ~/.coworker/analytics/hooks/ or starts with `coworker `
-# (src/coworker/migrate.py, the same rule the plugin uses to find the old install).
+# (src/ww/migrate.py, the same rule the plugin uses to find the old install).
 # Everything else in settings.json stays, and the file is rewritten only when a hook
 # goes. coworker.yaml, the user's data and a .env the user put there are never touched.
 if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,os,sys; sys.exit(0 if json.load(open(os.environ['MANIFEST'], encoding='utf-8')).get('schema_version') == 2 else 1)" 2>/dev/null; then

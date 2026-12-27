@@ -6,7 +6,7 @@ setup() {
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
   # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
-  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/ww/analytics/hooks/places.sh"
   ww_make_folder
   WW="$ww_dir"
   SESS="$WW/analytics/sessions/sess1"
@@ -25,7 +25,7 @@ YAML
   mkdir -p "$WW/bin" && ln -sf "$TEST_TMP/bin/coworker" "$WW/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
 
-  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-stop.sh"
+  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/ww/analytics/hooks/on-stop.sh"
 }
 
 teardown() {

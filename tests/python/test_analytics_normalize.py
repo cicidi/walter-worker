@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from coworker.analytics.normalize import canonical_tool, minutes_between, model_name, project_from_cwd, utc_iso
+from ww.analytics.normalize import canonical_tool, minutes_between, model_name, project_from_cwd, utc_iso
 
 
 def test_utc_iso_accepts_every_stored_format():
@@ -39,7 +39,7 @@ def test_project_from_cwd():
 
 
 def test_sessions_recorded_under_the_folder_of_checkouts_join_their_project(tmp_path):
-    from coworker.analytics.db import get_db
+    from ww.analytics.db import get_db
 
     conn = get_db(tmp_path / "a.db")
     conn.executemany("INSERT INTO sessions (id, ide, project, created_at) VALUES (?, 'claude-code', ?, '2026-12-01')",
@@ -63,8 +63,8 @@ def test_canonical_tool_and_minutes():
 
 
 def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import, repair as rep
-    from coworker.analytics.db import init_db
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
 
     db = tmp_path / "analytics.db"
     conn = init_db(db)
@@ -98,7 +98,7 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
     oc.commit()
     oc.close()
     monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
-    monkeypatch.setattr("coworker.config.opencode_enabled", lambda: True)
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: True)
     monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "none")
     monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
 
@@ -117,7 +117,7 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
 
 
 def test_project_from_slug():
-    from coworker.analytics.normalize import project_from_slug
+    from ww.analytics.normalize import project_from_slug
     home = Path("/home/u")
     # Claude Code names a transcript folder after the cwd with "/" turned into "-".
     assert project_from_slug("-home-u-project-the-super-lab", home) == "the-super-lab"
@@ -130,8 +130,8 @@ def test_project_from_slug():
 
 
 def test_repair_renames_slug_projects_in_file_ops(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import, repair as rep
-    from coworker.analytics.db import init_db
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
 
     db = tmp_path / "analytics.db"
     conn = init_db(db)
@@ -156,8 +156,8 @@ def test_repair_renames_slug_projects_in_file_ops(monkeypatch, tmp_path):
 
 def test_repair_moves_local_hook_times_to_utc(monkeypatch, tmp_path):
     """The offset the hooks wrote says exactly which rows are local, so nothing is guessed."""
-    from coworker.analytics import auto_import, repair as rep
-    from coworker.analytics.db import init_db
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
 
     db = tmp_path / "analytics.db"
     conn = init_db(db)

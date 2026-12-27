@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
+from ww import places
 
 HERE, THERE = "/home/u/project/app-worktrees/search", "/home/u/project/app-worktrees/app"
 LIVE = [
@@ -24,8 +24,8 @@ LIVE = [
 
 
 def _facts(monkeypatch, tmp_path, live, root=HERE):
-    from coworker import facts
-    from coworker.dashboard import live as live_module
+    from ww import facts
+    from ww.dashboard import live as live_module
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(live_module, "live_sessions", lambda: {"now": 0, "sessions": live})
@@ -53,7 +53,7 @@ def test_with_none_it_adds_nothing(monkeypatch, tmp_path):
 
 def test_switched_off_it_says_nothing_at_the_start_and_nothing_at_a_message(monkeypatch, tmp_path):
     """TST-HK: without the second half the list would only come one message later."""
-    from coworker import facts, settings
+    from ww import facts, settings
 
     settings.set_user("hooks.peers", False)
     text = _facts(monkeypatch, tmp_path, LIVE)
@@ -67,8 +67,8 @@ ME = "eeeeeeee-5"
 @pytest.fixture
 def told(monkeypatch, tmp_path):
     """What the session ME is told at a message, given the sessions that run then."""
-    from coworker import facts
-    from coworker.dashboard import live as live_module
+    from ww import facts
+    from ww.dashboard import live as live_module
 
     monkeypatch.setenv("HOME", str(tmp_path))
     places.mkdir(places.folder() / "analytics" / "sessions" / ME)
@@ -163,9 +163,9 @@ def test_with_no_record_and_no_peer_it_adds_nothing(told):
 @pytest.fixture
 def machine(tmp_path):
     """A home with the hooks' Python, a catalogued checkout with a feature, and a `claude` that lists `running`."""
-    import coworker
+    import ww
 
-    source = Path(coworker.__file__).parent
+    source = Path(ww.__file__).parent
     home, repo, path = tmp_path / "home", tmp_path / "app", tmp_path / "path"
     for folder in (home / ".ww" / "bin", repo, path):
         folder.mkdir(parents=True)
@@ -195,7 +195,7 @@ def machine(tmp_path):
                  "cwd": str(repo), "startedAt": int(time.time() * 1000)} for n, name in enumerate(names)]))
 
         def start(self):
-            code = f"from coworker.facts import facts; print(facts('search', {str(repo)!r}, 'me-0000-1'))"
+            code = f"from ww.facts import facts; print(facts('search', {str(repo)!r}, 'me-0000-1'))"
             return subprocess.run([str(self.python), "-c", code], env=env, cwd=repo, capture_output=True,
                                   text=True, check=True).stdout
 
@@ -238,8 +238,8 @@ def test_the_hook_adds_nothing_outside_the_catalog_or_on_an_error(machine, missi
     machine.running("me", "lead")
     if missing == "catalog":
         machine.catalog.unlink()
-    elif missing == "python":  # one that has no coworker
-        machine.python.write_text('#!/bin/sh\nunset PYTHONPATH\nexec /usr/bin/python3 "$@"\n')
+    elif missing == "python":  # one without the packages that walter-worker needs
+        machine.python.write_text('#!/bin/sh\nunset PYTHONPATH\nexec /usr/bin/python3 -S "$@"\n')
     else:
         (machine.sessions / "me-0000-1" / "peers.json").mkdir()
     assert machine.message("hello") == ""

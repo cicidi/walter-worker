@@ -10,8 +10,8 @@ from __future__ import annotations
 import pytest
 from click.testing import CliRunner
 
-from coworker.autoworker import engine
-from coworker.cli import main
+from ww.autoworker import engine
+from ww.cli import main
 
 
 class TestSpawnAgentInvocation:
@@ -28,7 +28,7 @@ class TestSpawnAgentInvocation:
             seen["kw"] = kw
             return _R()
 
-        monkeypatch.setattr("coworker.autoworker.engine.subprocess.run", fake_run)
+        monkeypatch.setattr("ww.autoworker.engine.subprocess.run", fake_run)
         engine._spawn_agent("do the thing", work_dir="/tmp/x", timeout_sec=42)
 
         argv = seen["argv"]
@@ -69,8 +69,8 @@ class TestToolessFallbackIsNotSuccess:
             def chat(self, *a, **k):
                 raise AssertionError("the fallback must not call the LLM at all")
 
-        monkeypatch.setattr("coworker.autoworker.engine.subprocess.run", _raise)
-        monkeypatch.setattr("coworker.memory.llm.LLMClient", _LLM)
+        monkeypatch.setattr("ww.autoworker.engine.subprocess.run", _raise)
+        monkeypatch.setattr("ww.memory.llm.LLMClient", _LLM)
 
     def test_missing_cli_does_not_report_success(self, no_cli):
         result = engine._spawn_agent("do the thing")

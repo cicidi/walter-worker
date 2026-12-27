@@ -2,8 +2,8 @@ from __future__ import annotations
 import json
 
 
-from coworker.adapters import opencode
-from coworker.models import (
+from ww.adapters import opencode
+from ww.models import (
     CoworkerConfig,
     FeatureConfig,
     McpServer,
@@ -262,20 +262,20 @@ class TestInjectStaticContext:
     def _mock_claude_helpers(self, monkeypatch, static_block="<!-- COWORKER:STATIC START -->\nblock\n<!-- COWORKER:STATIC END -->\n"):
         """Mock the claude helper functions used by inject_static_context."""
         monkeypatch.setattr(
-            "coworker.adapters.claude._build_static_block",
+            "ww.adapters.claude._build_static_block",
             lambda catalog: static_block,
         )
         # Pass-through: return the content with block appended
         monkeypatch.setattr(
-            "coworker.adapters.claude._replace_or_append_block",
+            "ww.adapters.claude._replace_or_append_block",
             lambda content, start, end, block: content.rstrip() + "\n\n" + block + "\n",
         )
         monkeypatch.setattr(
-            "coworker.adapters.claude.STATIC_START",
+            "ww.adapters.claude.STATIC_START",
             "<!-- COWORKER:STATIC START -->",
         )
         monkeypatch.setattr(
-            "coworker.adapters.claude.STATIC_END",
+            "ww.adapters.claude.STATIC_END",
             "<!-- COWORKER:STATIC END -->",
         )
 
@@ -363,7 +363,7 @@ class TestInjectFeature:
             return ["injected feature test-feature"]
 
         monkeypatch.setattr(
-            "coworker.adapters.claude.inject_feature",
+            "ww.adapters.claude.inject_feature",
             fake_claude_inject,
         )
 
@@ -384,7 +384,7 @@ class TestInjectFeature:
             return ["done"]
 
         monkeypatch.setattr(
-            "coworker.adapters.claude.inject_feature",
+            "ww.adapters.claude.inject_feature",
             fake_claude_inject,
         )
 
@@ -398,7 +398,7 @@ class TestInjectFeature:
         """The return value from claude.inject_feature is propagated directly."""
         expected = ["action-1", "action-2"]
         monkeypatch.setattr(
-            "coworker.adapters.claude.inject_feature",
+            "ww.adapters.claude.inject_feature",
             lambda config, project_dir=None: expected,
         )
 
@@ -423,7 +423,7 @@ class TestRemoveFeature:
             return ["removed feature"]
 
         monkeypatch.setattr(
-            "coworker.adapters.claude.remove_feature",
+            "ww.adapters.claude.remove_feature",
             fake_claude_remove,
         )
 
@@ -441,7 +441,7 @@ class TestRemoveFeature:
             return ["cleared"]
 
         monkeypatch.setattr(
-            "coworker.adapters.claude.remove_feature",
+            "ww.adapters.claude.remove_feature",
             fake_claude_remove,
         )
 
@@ -454,7 +454,7 @@ class TestRemoveFeature:
         """The return value from claude.remove_feature is propagated directly."""
         expected = ["removed feature my-feature"]
         monkeypatch.setattr(
-            "coworker.adapters.claude.remove_feature",
+            "ww.adapters.claude.remove_feature",
             lambda project_dir=None: expected,
         )
 
@@ -485,7 +485,7 @@ class TestSyncWritesSafely:
     """sync wrote the config twice with open(path, "w"): no copy, no temp file."""
 
     def _home(self, tmp_path, monkeypatch):
-        from coworker import backup
+        from ww import backup
 
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setattr(backup, "BACKUP_ROOT", tmp_path / "backups")

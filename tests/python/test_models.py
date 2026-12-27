@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
 import yaml
-from coworker.models import (
+from ww.models import (
     ProjectEntry,
     ProjectCatalog,
     ProjectRef,

@@ -13,18 +13,18 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
-from coworker.adapters import claude
-from coworker.rules import Rule, build_rules_block
-from coworker.templates.local_claude_md import generate_local_claude_md
+from ww import places
+from ww.adapters import claude
+from ww.rules import Rule, build_rules_block
+from ww.templates.local_claude_md import generate_local_claude_md
 
 START = r"""
 import json
 from pathlib import Path
-from coworker import config, flags, handoff, llm_queue, machine, options, places, rules, settings, tmux_block, tracker
-from coworker.adapters import claude
-from coworker.memory import audit, curator, inject, mem0_client, pending, safety, storage
-from coworker.models import CoworkerConfig, FeatureConfig, ProjectCatalog, ProjectEntry
+from ww import config, flags, handoff, llm_queue, machine, options, places, rules, settings, tmux_block, tracker
+from ww.adapters import claude
+from ww.memory import audit, curator, inject, mem0_client, pending, safety, storage
+from ww.models import CoworkerConfig, FeatureConfig, ProjectCatalog, ProjectEntry
 home = Path.home()
 """
 WRITES = START + r"""

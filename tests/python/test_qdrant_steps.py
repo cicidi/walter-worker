@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker.cli import main
-from coworker.qdrant_steps import steps
+from ww.cli import main
+from ww.qdrant_steps import steps
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -6,13 +6,13 @@ setup() {
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
   # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
-  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/ww/analytics/hooks/places.sh"
   ww_make_folder
   WW="$ww_dir"
   mkdir "$WW/bin"
   printf '#!/bin/sh\nexit 0\n' > "$WW/bin/coworker"
   chmod +x "$WW/bin/coworker"
-  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-user-prompt.sh"
+  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/ww/analytics/hooks/on-user-prompt.sh"
 }
 
 teardown() { rm -rf "$TEST_TMP"; }

@@ -10,7 +10,7 @@ def gemini_home(tmp_path, monkeypatch):
     home.mkdir()
     gemini_dir = home / ".gemini"
     gemini_dir.mkdir(parents=True)
-    import coworker.adapters.gemini as gm
+    import ww.adapters.gemini as gm
     monkeypatch.setattr(gm, "GEMINI_DIR", gemini_dir)
     monkeypatch.setattr(gm, "GEMINI_SETTINGS", gemini_dir / "settings.json")
     return home
@@ -18,12 +18,12 @@ def gemini_home(tmp_path, monkeypatch):
 
 def test_sync_basic(gemini_home, monkeypatch):
     """sync writes settings.json with MCP servers."""
-    from coworker.adapters import gemini as gm
-    from coworker.models import CoworkerConfig, McpServer
+    from ww.adapters import gemini as gm
+    from ww.models import CoworkerConfig, McpServer
 
     # snapshot now happens in the shared writer (adapters.claude), so patch the
     # source module rather than a module-level re-export
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
 
     config = CoworkerConfig(mcp=[
         McpServer(name="test-server", command="echo", args=["hello"], enabled=True)
@@ -39,12 +39,12 @@ def test_sync_basic(gemini_home, monkeypatch):
 
 def test_sync_project_dir(tmp_path, monkeypatch):
     """sync writes to project_dir when provided."""
-    from coworker.adapters import gemini as gm
-    from coworker.models import CoworkerConfig
+    from ww.adapters import gemini as gm
+    from ww.models import CoworkerConfig
 
     # snapshot now happens in the shared writer (adapters.claude), so patch the
     # source module rather than a module-level re-export
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
 
     project = tmp_path / "project"
     config = CoworkerConfig()
@@ -54,12 +54,12 @@ def test_sync_project_dir(tmp_path, monkeypatch):
 
 def test_sync_disabled_server_skipped(gemini_home, monkeypatch):
     """Disabled MCP servers are skipped."""
-    from coworker.adapters import gemini as gm
-    from coworker.models import CoworkerConfig, McpServer
+    from ww.adapters import gemini as gm
+    from ww.models import CoworkerConfig, McpServer
 
     # snapshot now happens in the shared writer (adapters.claude), so patch the
     # source module rather than a module-level re-export
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
 
     config = CoworkerConfig(mcp=[
         McpServer(name="disabled", command="echo", args=[], enabled=False)
@@ -73,12 +73,12 @@ def test_sync_disabled_server_skipped(gemini_home, monkeypatch):
 
 def test_sync_server_with_env(gemini_home, monkeypatch):
     """MCP server with env vars includes them."""
-    from coworker.adapters import gemini as gm
-    from coworker.models import CoworkerConfig, McpServer
+    from ww.adapters import gemini as gm
+    from ww.models import CoworkerConfig, McpServer
 
     # snapshot now happens in the shared writer (adapters.claude), so patch the
     # source module rather than a module-level re-export
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
 
     config = CoworkerConfig(mcp=[
         McpServer(name="with-env", command="cmd", args=[], env={"KEY": "val"}, enabled=True)
@@ -96,11 +96,11 @@ def test_write_json_atomic_exception(gemini_home, monkeypatch):
     _write_json_atomic now lives in adapters.claude and is imported here, so
     patch through that module rather than this one's namespace.
     """
-    from coworker.adapters import gemini as gm
+    from ww.adapters import gemini as gm
 
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
     monkeypatch.setattr(
-        "coworker.adapters.claude.os.replace",
+        "ww.adapters.claude.os.replace",
         lambda src, dst: (_ for _ in ()).throw(RuntimeError("fail")),
     )
 
@@ -113,12 +113,12 @@ def test_write_json_atomic_exception(gemini_home, monkeypatch):
 
 def test_sync_merges_existing_mcp(gemini_home, monkeypatch):
     """sync preserves existing user MCP servers."""
-    from coworker.adapters import gemini as gm
-    from coworker.models import CoworkerConfig, McpServer
+    from ww.adapters import gemini as gm
+    from ww.models import CoworkerConfig, McpServer
 
     # snapshot now happens in the shared writer (adapters.claude), so patch the
     # source module rather than a module-level re-export
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
 
     # Write existing settings with a user MCP server
     settings_path = gemini_home / ".gemini" / "settings.json"
@@ -140,12 +140,12 @@ def test_sync_merges_existing_mcp(gemini_home, monkeypatch):
 
 def test_sync_with_extra_fields(gemini_home, monkeypatch):
     """sync applies gemini.extra overrides."""
-    from coworker.adapters import gemini as gm
-    from coworker.models import CoworkerConfig
+    from ww.adapters import gemini as gm
+    from ww.models import CoworkerConfig
 
     # snapshot now happens in the shared writer (adapters.claude), so patch the
     # source module rather than a module-level re-export
-    monkeypatch.setattr("coworker.backup.snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr("ww.backup.snapshot", lambda *a, **kw: None)
 
     config = CoworkerConfig()
     config.gemini.extra = {"theme": "dark"}
@@ -165,7 +165,7 @@ class TestManagedMcpPruning:
     """
 
     def _config(self, *names):
-        from coworker.models import CoworkerConfig, McpServer
+        from ww.models import CoworkerConfig, McpServer
 
         return CoworkerConfig(
             name="t",
@@ -173,7 +173,7 @@ class TestManagedMcpPruning:
         )
 
     def test_our_retired_server_is_removed(self, gemini_home, monkeypatch):
-        import coworker.adapters.gemini as g
+        import ww.adapters.gemini as g
 
         # The managed-entry store keys off Path.home(); without this the test
         # writes its temp paths into the real ~/.ww/mcp-managed.json.
@@ -187,7 +187,7 @@ class TestManagedMcpPruning:
 
     def test_the_last_server_is_retired_when_the_list_is_emptied(self, gemini_home, monkeypatch):
         """`if config.mcp:` skipped the whole step for an empty list."""
-        import coworker.adapters.gemini as g
+        import ww.adapters.gemini as g
 
         monkeypatch.setenv("HOME", str(gemini_home))
         g.sync(self._config("last"))
@@ -197,7 +197,7 @@ class TestManagedMcpPruning:
         assert data["mcpServers"] == {}
 
     def test_the_users_server_is_never_removed(self, gemini_home, monkeypatch):
-        import coworker.adapters.gemini as g
+        import ww.adapters.gemini as g
 
         monkeypatch.setenv("HOME", str(gemini_home))
         (gemini_home / ".gemini" / "settings.json").write_text(json.dumps({
@@ -212,8 +212,8 @@ class TestManagedMcpPruning:
 
     def test_the_record_is_not_saved_when_the_file_write_fails(self, gemini_home, monkeypatch):
         """Saved first, the record claimed servers that never reached the file."""
-        import coworker.adapters.claude as c
-        import coworker.adapters.gemini as g
+        import ww.adapters.claude as c
+        import ww.adapters.gemini as g
 
         monkeypatch.setenv("HOME", str(gemini_home))
 

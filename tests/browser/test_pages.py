@@ -20,7 +20,7 @@ from types import SimpleNamespace
 import pytest
 from playwright.sync_api import expect
 
-from coworker import look
+from ww import look
 
 from test_look_page import painted
 
@@ -860,7 +860,7 @@ def test_a_search_finds_what_a_script_ran_and_hides_the_command_of_a_running_ses
 
 def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)  # a machine without Claude
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: None)  # a machine without Claude
     go(page, board, "sessions", "Session history")
     line = page.locator("#main tbody > tr").filter(has_text="alpha").last
     line.click()
@@ -872,8 +872,8 @@ def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     page.errors.clear()  # the 503 was asked for
 
     answer = {"outcome": "Fixed the retry.", "offers": [{"name": "Retry", "question": "Keep it?"}]}
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: SimpleNamespace(
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: SimpleNamespace(
         chat=lambda *_a, **_k: SimpleNamespace(content=json.dumps(answer), model="deepseek-test")))
     box.get_by_role("button", name="Write a summary").click()
     expect(box).to_contain_text("Fixed the retry.")
@@ -1166,7 +1166,7 @@ def test_a_session_above_the_checkouts_stands_under_its_project_before_them(page
     for folder in ("shop", "a-fix"):  # by name, both would stand before shop-worktrees
         (box / folder / ".git").mkdir(parents=True)
     catalog = board.home / ".ww" / "project.yaml"
-    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
+    monkeypatch.setattr("ww.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
     catalog.write_text(f"projects:\n- name: shop\n  local_path: {box}/shop\n")
     board.live.put("new-1", name="main one", cwd=str(box / "shop"))
     board.live.put("new-2", name="fixer", cwd=str(box / "a-fix"))
@@ -1327,7 +1327,7 @@ def test_the_skill_order_file_is_drawn_first_skill_on_the_left(page, board):
 
     rules = board.home / "skill-order.yaml"
     rules.write_text("rules:\n  feature: [brainstorming]\n  team:ship:\n    requires: [feature, review]\n")
-    from coworker.settings import user_file
+    from ww.settings import user_file
 
     settings = user_file()
     settings.parent.mkdir(parents=True, exist_ok=True)
@@ -1371,7 +1371,7 @@ def test_an_arrow_to_the_next_column_does_not_cross_a_wider_box(page, board):
     """The boxes of a column are equally wide; an arrow from a short one ran over the text of a long one."""
     rules = board.home / "skill-order.yaml"
     rules.write_text("zeta: [ab, a-rather-long-skill-name, cd]\nyy: [ab]\nxx: [cd]\nww: [ab]\n")
-    from coworker.settings import user_file
+    from ww.settings import user_file
 
     settings = user_file()
     settings.parent.mkdir(parents=True, exist_ok=True)
@@ -1407,7 +1407,7 @@ def test_a_part_that_fails_does_not_take_its_page_down(page, board, route, page_
 
 
 def test_a_catalog_that_cannot_be_read_is_not_called_empty(page, board, tmp_path):
-    from coworker import config
+    from ww import config
 
     path = config.PROJECT_CATALOG_PATH
     assert path.is_relative_to(tmp_path), "never the user's own catalog"
@@ -1426,8 +1426,8 @@ def test_a_catalog_that_cannot_be_read_is_not_called_empty(page, board, tmp_path
 
 def test_the_projects_are_drawn_upstream_on_the_left(page, board):
     """PRD 2026-12-23 P2-4: the project constellation, read from the project catalog."""
-    from coworker import config
-    from coworker.models import ProjectCatalog, ProjectEntry
+    from ww import config
+    from ww.models import ProjectCatalog, ProjectEntry
 
     go(page, board, "projects", "Projects")
     graph = section(page, "how-the-projects-depend-on-each-other")
@@ -1453,8 +1453,8 @@ def test_the_projects_are_drawn_upstream_on_the_left(page, board):
 
 def test_an_arrow_that_passes_a_column_runs_between_the_rows(page, board):
     """ledger is upstream of both beta and alpha: the arrow to alpha went behind the box of beta and could not be seen."""
-    from coworker import config
-    from coworker.models import ProjectCatalog, ProjectEntry
+    from ww import config
+    from ww.models import ProjectCatalog, ProjectEntry
 
     config.save_project_catalog(ProjectCatalog(projects=[
         ProjectEntry(name="alpha", local_path="/p/alpha", upstream=[{"name": "beta"}, {"name": "ledger"}]),
@@ -1556,7 +1556,7 @@ def test_each_checkout_of_a_project_keeps_its_folder_in_the_file_tree(page, boar
 
 def test_a_folder_an_agent_listed_still_opens(page, board):
     """Reading the project's own folder made the whole project one closed line."""
-    from coworker.dashboard import queries_v2
+    from ww.dashboard import queries_v2
     conn = queries_v2.get_db()
     conn.executemany("INSERT INTO file_ops (session_id, call_id, op, path, project, seq, ts) VALUES ('alpha-1', ?, 'read', ?, 'alpha', 9, '')",
                      [("dir-1", "/p/alpha"), ("dir-2", "/p/alpha/src")])
@@ -1611,7 +1611,7 @@ def test_a_rule_is_switched_and_the_file_follows(page, board):
 
 def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, board):
     """TST-HK"""
-    from coworker import config, settings
+    from ww import config, settings
 
     skill = board.home / ".claude" / "skills" / "wayfinder"
     skill.mkdir(parents=True)
@@ -1652,7 +1652,7 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
 
 def test_a_switch_that_is_not_saved_says_why_and_stays(page, board, monkeypatch):
     """TST-HK: the file cannot be read, so it is not replaced, and the page says so."""
-    from coworker import settings
+    from ww import settings
 
     settings.user_file().parent.mkdir(parents=True, exist_ok=True)
     settings.user_file().write_text("{not json")
@@ -1669,7 +1669,7 @@ def test_a_switch_that_is_not_saved_says_why_and_stays(page, board, monkeypatch)
 def test_a_switch_names_the_folder_it_left_alone(page, board, tmp_path, monkeypatch):
     """A rules block without its end marker: nobody can say where the user's own text begins (PRD-AX)."""
     catalog = tmp_path / "catalog.yaml"
-    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
+    monkeypatch.setattr("ww.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
     catalog.write_text(f"projects:\n- {{name: app, local_path: {tmp_path}}}\n")
     notes = tmp_path / "CLAUDE.local.md"
     notes.write_text(before := "<!-- COWORKER:RULES START -->\nold\n\nMy own note.\n")
@@ -1881,9 +1881,9 @@ def test_a_bar_has_the_color_of_its_tone(page, board):
 @pytest.mark.skipif(not os.environ.get("WW_CHECK_DB"), reason="set WW_CHECK_DB to a copy of analytics.db")
 def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
     """Before a release: every page opens on the real data, and the head figures equal a plain count."""
-    from coworker.analytics import db as analytics
-    from coworker.dashboard import app as dashboard
-    from coworker.dashboard import queries, queries_evolution, queries_memory_roi, queries_v2
+    from ww.analytics import db as analytics
+    from ww.dashboard import app as dashboard
+    from ww.dashboard import queries, queries_evolution, queries_memory_roi, queries_v2
 
     def connect(*_args, **_kw):
         conn = sqlite3.connect(f"file:{os.environ['WW_CHECK_DB']}?mode=ro", uri=True)
@@ -1936,7 +1936,7 @@ class StandInTmux:
 @pytest.fixture
 def asking(board, monkeypatch):
     """A session that waits on the choice dialog, in pane %9."""
-    from coworker.dashboard import answers
+    from ww.dashboard import answers
     tmux = StandInTmux("choice1")
     monkeypatch.setattr(answers, "_tmux", tmux)
     board.live.put("ask-1", "waiting", name="asks")
@@ -2061,7 +2061,7 @@ def test_another_machine_sees_a_permission_prompt_without_its_command(page, boar
 
 def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):
     """TST-FG: a session at its empty prompt shows the prompt Claude Code suggests; a click puts it in the box to send."""
-    from coworker.dashboard import answers
+    from ww.dashboard import answers
     lines = (ANSWER_SCREENS / "textq.txt").read_text().splitlines()
     at = max(i for i, line in enumerate(lines) if line.strip() == "❯")
     tmux = StandInTmux("textq")

@@ -14,8 +14,8 @@ import types
 
 import pytest
 from click.testing import CliRunner
-from coworker.cli import main
-from coworker.dashboard.app import app
+from ww.cli import main
+from ww.dashboard.app import app
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -29,7 +29,7 @@ def _basic(user: str, password: str) -> dict:
 def client(monkeypatch):
     monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     monkeypatch.delenv("WW_DASHBOARD_USER", raising=False)
-    from coworker.dashboard import app as app_module
+    from ww.dashboard import app as app_module
     app_module._auth_failures.clear()  # wrong-password counts must not leak between tests
     return TestClient(app)
 
@@ -116,7 +116,7 @@ def test_listens_publicly_with_a_password(fake_uvicorn, monkeypatch):
 @pytest.fixture
 def clock(monkeypatch):
     """A clock the test moves by hand, and a clean failure record."""
-    from coworker.dashboard import app as app_module
+    from ww.dashboard import app as app_module
     now = {"t": 1000.0}
     monkeypatch.setattr(app_module, "_now", lambda: now["t"])
     app_module._auth_failures.clear()
@@ -125,7 +125,7 @@ def clock(monkeypatch):
 
 
 def test_too_many_wrong_passwords_lock_the_address_out(client, monkeypatch, clock):
-    from coworker.dashboard import app as app_module
+    from ww.dashboard import app as app_module
     monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "s3cret")
     for _ in range(app_module.AUTH_FAIL_LIMIT):
         assert client.get("/", headers=_basic("coworker", "guess")).status_code == 401
@@ -139,7 +139,7 @@ def test_too_many_wrong_passwords_lock_the_address_out(client, monkeypatch, cloc
 
 
 def test_the_lockout_ends_after_the_window(client, monkeypatch, clock):
-    from coworker.dashboard import app as app_module
+    from ww.dashboard import app as app_module
     monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "s3cret")
     for _ in range(app_module.AUTH_FAIL_LIMIT):
         client.get("/", headers=_basic("coworker", "guess"))
@@ -152,7 +152,7 @@ def test_the_lockout_ends_after_the_window(client, monkeypatch, clock):
 
 def test_requests_without_credentials_do_not_count_as_guesses(client, monkeypatch, clock):
     """A browser's first request never carries credentials; it must not lock anyone out."""
-    from coworker.dashboard import app as app_module
+    from ww.dashboard import app as app_module
     monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "s3cret")
     for _ in range(app_module.AUTH_FAIL_LIMIT * 3):
         assert client.get("/").status_code == 401

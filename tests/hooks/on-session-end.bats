@@ -7,7 +7,7 @@ setup() {
   export HOME="$TEST_TMP/home"
   mkdir -p "$HOME" "$TEST_TMP/bin"
   # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
-  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/ww/analytics/hooks/places.sh"
   ww_make_folder
   WW="$ww_dir"
   # The mock records each call with what it read on stdin.
@@ -19,7 +19,7 @@ MOCK
   chmod +x "$TEST_TMP/bin/coworker"
   mkdir -p "$WW/bin" && ln -sf "$TEST_TMP/bin/coworker" "$WW/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
-  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-end.sh"
+  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/ww/analytics/hooks/on-session-end.sh"
 }
 
 teardown() {
@@ -77,7 +77,7 @@ _wait_calls() {
 }
 
 # macOS has no setsid command (DSGN-I, QUES-A): with coworker's python present
-# the work starts through coworker.detach, in a session of its own.
+# the work starts through ww.detach, in a session of its own.
 @test "starts the work through coworker's python, in a session of its own, without the setsid command" {
   src="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
   mkdir -p "$WW/bin"

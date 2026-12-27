@@ -1,8 +1,8 @@
 """Tests for ww init --project (mkdir; no CLAUDE.md write)."""
 from click.testing import CliRunner
 
-from coworker import places
-from coworker.cli import main
+from ww import places
+from ww.cli import main
 
 
 def test_init_project_creates_the_projects_folder(tmp_path, monkeypatch):
@@ -29,7 +29,7 @@ def test_init_project_writes_no_claude_md(tmp_path, monkeypatch):
 def test_init_leaves_a_handwritten_claude_md_alone(tmp_path, monkeypatch):
     """A CLAUDE.md the user wrote is neither rewritten nor backed up."""
     monkeypatch.chdir(tmp_path)
-    from coworker import backup as bu
+    from ww import backup as bu
     monkeypatch.setattr(bu, "BACKUP_ROOT", tmp_path / ".ww" / "backups")
 
     original = "# My Hand-Written Notes\n\nimportant content\n"

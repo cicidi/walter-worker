@@ -1,9 +1,9 @@
-"""Tests for coworker.memory.audit — audit trail and gap detection."""
+"""Tests for ww.memory.audit — audit trail and gap detection."""
 
 from __future__ import annotations
 
 import pytest
-from coworker.memory.audit import check_gaps, write_audit_record
+from ww.memory.audit import check_gaps, write_audit_record
 
 
 class TestWriteAuditRecord:
@@ -108,7 +108,7 @@ class TestRebuildIndex:
     def db(self):
         import sqlite3
 
-        from coworker.analytics.db import SCHEMA
+        from ww.analytics.db import SCHEMA
 
         conn = sqlite3.connect(":memory:")
         conn.row_factory = sqlite3.Row
@@ -125,7 +125,7 @@ class TestRebuildIndex:
         return conn
 
     def test_does_not_raise(self, db):
-        from coworker.memory.audit import rebuild_index
+        from ww.memory.audit import rebuild_index
 
         class FakeMem0:
             def delete_all(self): pass
@@ -135,7 +135,7 @@ class TestRebuildIndex:
         rebuild_index(db, FakeMem0())  # would raise AttributeError before
 
     def test_rebuilds_from_transcripts(self, db):
-        from coworker.memory.audit import rebuild_index
+        from ww.memory.audit import rebuild_index
 
         class FakeMem0:
             def __init__(self):

@@ -7,11 +7,11 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from coworker import config, places
-from coworker.cli import main
-from coworker.purge import PurgeError, _catalog
+from ww import config, places
+from ww.cli import main
+from ww.purge import PurgeError, _catalog
 
-HOOKS = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks"
+HOOKS = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks"
 
 # One wrong value for each field of an entry, and the field the message has to name.
 WRONG = {
@@ -47,7 +47,7 @@ def with_wrong(field: str) -> str:
 
 
 def test_every_field_of_an_entry_has_a_case():
-    from coworker.models import ProjectEntry
+    from ww.models import ProjectEntry
 
     assert set(WRONG) == set(ProjectEntry.model_fields)
 

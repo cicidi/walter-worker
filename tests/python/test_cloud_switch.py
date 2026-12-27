@@ -24,13 +24,13 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import config, handoff, llm_queue, places
-from coworker import tracker as tracker_mod
-from coworker.analytics import outcome
-from coworker.analytics.db import get_db
-from coworker.cli import main
-from coworker.memory import llm
-from coworker.memory.mem0_client import NO_MODEL_URL, Mem0Client
+from ww import config, handoff, llm_queue, places
+from ww import tracker as tracker_mod
+from ww.analytics import outcome
+from ww.analytics.db import get_db
+from ww.cli import main
+from ww.memory import llm
+from ww.memory.mem0_client import NO_MODEL_URL, Mem0Client
 
 REPO = Path(__file__).resolve().parents[2]
 CLOUD_HOSTS = ("deepseek", "googleapis", "generativelanguage", "z.ai", "bigmodel")
@@ -85,7 +85,7 @@ exit $(cat "{m.claude_rc}")
 """)
     (bin_dir / "claude").chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: shutil.which("claude"))
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: shutil.which("claude"))
     m.claude(None)
     m.cloud("off")
 
@@ -195,7 +195,7 @@ def test_tst_e_memory_capture_queues_and_sends_nothing_out(machine, session):
 
 def test_memory_capture_switched_off_asks_nobody_and_drops_what_waits(machine, session):
     """web-dashboard TST-HK: the setting memory.capture."""
-    from coworker import llm_queue, settings
+    from ww import llm_queue, settings
 
     payload = json.dumps({"session_id": "s1", "transcript_path": str(session), "cwd": "/work/app"})
     CliRunner().invoke(main, ["memory", "capture"], input=payload)
@@ -247,7 +247,7 @@ def test_tst_e_knowledge_says_the_model_is_not_available(machine, session):
 
 
 def test_tst_e_without_claude_model_features_are_off(machine, session, monkeypatch):
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)  # an opencode-only machine
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: None)  # an opencode-only machine
     payload = json.dumps({"session_id": "s1", "transcript_path": str(session)})
     result = CliRunner().invoke(main, ["memory", "capture"], input=payload)
     assert result.exit_code == 0 and result.output == ""
@@ -285,7 +285,7 @@ cat "{machine.claude_reply}"
 
 
 def app_():
-    from coworker.dashboard.app import app
+    from ww.dashboard.app import app
 
     return app
 
@@ -359,7 +359,7 @@ def test_tst_g_an_outage_of_one_day_drops_nothing_and_asks_once_a_run(machine, s
 
 
 def test_tst_g_a_job_the_model_never_answers_does_not_hold_up_the_others(machine, monkeypatch):
-    from coworker.memory.llm import ModelUnavailable
+    from ww.memory.llm import ModelUnavailable
 
     _wait(machine, "too-long", "b", "c")
     asked = []
@@ -408,7 +408,7 @@ def test_tst_g_a_second_failure_does_not_queue_the_job_twice(machine, session):
 
 
 def test_tst_g_the_dashboard_shows_how_many_wait(machine, session, monkeypatch):
-    from coworker.dashboard.queries_memory_roi import memory_roi
+    from ww.dashboard.queries_memory_roi import memory_roi
 
     outcome.after_end("s1", session)
     data = memory_roi(mem0_client=SimpleNamespace(list_entries=lambda top_k: []),
@@ -419,7 +419,7 @@ def test_tst_g_the_dashboard_shows_how_many_wait(machine, session, monkeypatch):
 # ── TST-H: autoworker and memory validate ────────────────────────────────────
 
 
-@pytest.mark.parametrize("target", ["coworker.autoworker.engine._spawn_agent", "coworker.memory.validate._run_agent"])
+@pytest.mark.parametrize("target", ["ww.autoworker.engine._spawn_agent", "ww.memory.validate._run_agent"])
 def test_tst_h_autoworker_and_validate_call_claude_without_routing(machine, monkeypatch, target):
     module_name, func = target.rsplit(".", 1)
     module = importlib.import_module(module_name)

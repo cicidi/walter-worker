@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-HOOK = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/pr_mode.py"
+HOOK = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/pr_mode.py"
 
 
 @pytest.fixture

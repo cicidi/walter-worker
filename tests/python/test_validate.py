@@ -1,4 +1,4 @@
-from coworker.memory.validate import run_validation, _estimate_tool_calls, _count_incorrect_assumptions, _extract_skill_calls
+from ww.memory.validate import run_validation, _estimate_tool_calls, _count_incorrect_assumptions, _extract_skill_calls
 
 class TestValidateHelpers:
     def test_estimate_tool_calls(self):
@@ -19,7 +19,7 @@ class TestRunValidation:
         # a unit test that spends money and takes 40 seconds. It used to pass
         # for a worse reason — the invocation failed instantly, and the report
         # has the same keys whether the agents ran or not.
-        import coworker.memory.validate as v
+        import ww.memory.validate as v
 
         monkeypatch.setattr(
             v, "_run_agent",
@@ -50,7 +50,7 @@ class TestAgentInvocation:
     """
 
     def test_uses_the_headless_print_invocation(self, monkeypatch):
-        from coworker.memory.validate import _run_agent
+        from ww.memory.validate import _run_agent
 
         seen = {}
 
@@ -64,7 +64,7 @@ class TestAgentInvocation:
             seen["kw"] = kw
             return _R()
 
-        monkeypatch.setattr("coworker.memory.validate.subprocess.run", fake_run)
+        monkeypatch.setattr("ww.memory.validate.subprocess.run", fake_run)
         _run_agent("do the thing", work_dir="/tmp/x", timeout_sec=42)
 
         argv = seen["argv"]
@@ -80,10 +80,10 @@ class TestAgentInvocation:
 
     def test_a_failed_agent_run_is_not_reported_as_a_verdict(self, monkeypatch):
         """Two failed runs must not produce a comparison."""
-        from coworker.memory import validate
+        from ww.memory import validate
 
         monkeypatch.setattr(
-            "coworker.memory.validate._run_agent",
+            "ww.memory.validate._run_agent",
             lambda *a, **k: {"success": False, "output": "claude: not found",
                              "tool_calls": 0},
         )

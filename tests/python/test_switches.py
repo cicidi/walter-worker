@@ -9,17 +9,17 @@ import yaml
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import backup, config, migrate, places, settings, switches
-from coworker.cli import main
-from coworker.dashboard.app import app
-from coworker.models import ProjectCatalog, ProjectEntry
+from ww import backup, config, migrate, places, settings, switches
+from ww.cli import main
+from ww.dashboard.app import app
+from ww.models import ProjectCatalog, ProjectEntry
 
 HEADERS = {"X-Coworker-Dashboard": "1"}
 
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    from coworker.analytics.hooks import pr_mode
+    from ww.analytics.hooks import pr_mode
 
     home = tmp_path / "home"
     home.mkdir()

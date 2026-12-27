@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
+from ww import places
 
 REPO = Path(__file__).resolve().parents[2]
 PROBE = '''
@@ -54,7 +54,7 @@ AT_LOAD = Path.home()
 
 @pytest.mark.parametrize("n", [1, 2])
 def test_plain(n):
-    from coworker import config
+    from ww import config
     assert AT_LOAD == Path.home() == config.GLOBAL_DIR.parent != Path(os.environ["STARTED_WITH"])
     assert list(Path.home().iterdir()) == []
     (Path.home() / "folder").mkdir()
@@ -84,7 +84,7 @@ def test_each_test_has_an_empty_home_folder_of_its_own(tmp_path, args, asked):
 
 def _database(path: Path) -> Path:
     """A database with one session, and none of the rows that make the deletion fail by accident."""
-    from coworker.analytics.db import init_db
+    from ww.analytics.db import init_db
 
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = init_db(path)

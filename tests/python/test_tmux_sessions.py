@@ -19,8 +19,8 @@ import pytest
 from click.testing import CliRunner
 from tmux_server import tmux_server, wait_for
 
-from coworker import cli_tmux, places, tmux_sessions
-from coworker.dashboard import live
+from ww import cli_tmux, places, tmux_sessions
+from ww.dashboard import live
 
 ONE, TWO, THREE = (f"{n}aaaaaaa-1111-4222-8333-444444444444" for n in "123")
 RUNS = "exec sleep 1000"
@@ -299,7 +299,7 @@ def test_it_types_once_also_when_two_run_at_the_same_moment(world):
     world.write_note(("main", ONE, world.home))
     main = click.Group()
     cli_tmux.register_tmux(main)
-    code = ("import click; from coworker.cli_tmux import register_tmux; "
+    code = ("import click; from ww.cli_tmux import register_tmux; "
             "main = click.Group(); register_tmux(main); main()")
     source = str(Path(cli_tmux.__file__).parent.parent)
     both = [threading.Thread(target=subprocess.run, args=([sys.executable, "-c", code, "tmux", "resume"],),
@@ -373,7 +373,7 @@ def test_list_prints_the_line_and_types_nothing(world):
 
 def test_a_session_comes_back_through_a_real_save_and_restore(world):
     scripts = world.server.install_plugins() / "tmux-resurrect" / "scripts"
-    code = ("import click; from coworker.cli_tmux import register_tmux; "
+    code = ("import click; from ww.cli_tmux import register_tmux; "
             "main = click.Group(); register_tmux(main); main()")
     source = Path(cli_tmux.__file__).parent.parent
     program = shlex.join(["env", f"PYTHONPATH={source}", sys.executable, "-c", code, "tmux"])

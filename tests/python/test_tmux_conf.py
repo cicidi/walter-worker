@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from tmux_server import tmux_server, wait_for
 
-from coworker.tmux_block import BLOCK, SHIPPED
+from ww.tmux_block import BLOCK, SHIPPED
 
 
 # The options of the owner's ~/.tmux.conf of 2026-12-26 whose value is the same

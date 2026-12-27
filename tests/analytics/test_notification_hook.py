@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-HOOK = REPO / "src" / "coworker" / "analytics" / "hooks" / "on-notification.sh"
+HOOK = REPO / "src" / "ww" / "analytics" / "hooks" / "on-notification.sh"
 
 
 def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
@@ -77,7 +77,7 @@ def test_off_switch_file_silences_it(tmp_path):
 
 
 def test_the_settings_file_silences_it(tmp_path):
-    """hooks.notify in walter-worker.json (coworker/settings.py); the variable, when set, is asked first."""
+    """hooks.notify in walter-worker.json (ww/settings.py); the variable, when set, is asked first."""
     bindir, log = _fake_bin(tmp_path)
     file = tmp_path / ".ww" / "walter-worker.json"
     file.write_text(json.dumps({"hooks": {"notify": False}}))

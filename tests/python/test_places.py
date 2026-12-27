@@ -1,6 +1,6 @@
 """One place for our folder and our variables, in Python and in the shell (TST-AA, DSGN-L).
 
-The first half compares coworker/places.py and analytics/hooks/places.sh; the second is the guard.
+The first half compares ww/places.py and analytics/hooks/places.sh; the second is the guard.
 """
 import ast
 import os
@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
+from ww import places
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = ROOT / "src/coworker/places.py"
-SHELL = ROOT / "src/coworker/analytics/hooks/places.sh"
+MODULE = ROOT / "src/ww/places.py"
+SHELL = ROOT / "src/ww/analytics/hooks/places.sh"
 #: The shells that source places.sh: bash for the hooks, sh for setup/coworker-installer.sh. PLACES_BASH adds
 #: another one, such as a bash 3.2 for macOS.
 SHELLS = [s for s in ("bash", "sh", "dash", os.environ.get("PLACES_BASH")) if s and shutil.which(s)]
@@ -150,7 +150,7 @@ def test_a_home_folder_that_does_not_exist_yet_is_made(home):
 
 def test_sessions_that_make_the_folder_at_once_get_the_same_one(home):
     """Each writes its own file into the folder it was given, and all of them are in one folder afterwards."""
-    in_python = "import sys; sys.path.insert(0, sys.argv[1]); from coworker import places as p; (p.make_folder() / sys.argv[2]).touch()"
+    in_python = "import sys; sys.path.insert(0, sys.argv[1]); from ww import places as p; (p.make_folder() / sys.argv[2]).touch()"
     in_shell = f'. "{SHELL}"; ww_make_folder; : >"$ww_dir/$1"'
     for turn in range(15):
         at = home / str(turn)
@@ -280,8 +280,8 @@ def test_the_module_is_python_3_9_and_needs_only_the_standard_library():
 
 #: Files that keep the old name on purpose, each with its reason (DSGN-L, "The exceptions").
 KEEPS_THE_OLD_NAME = {
-    "src/coworker/places.py": "the one place for Python",
-    "src/coworker/analytics/hooks/places.sh": "the one place for the shell",
+    "src/ww/places.py": "the one place for Python",
+    "src/ww/analytics/hooks/places.sh": "the one place for the shell",
     "tests/python/test_places.py": "tests both names, and holds this list",
     "tests/conftest.py": "keeps the developer's own variables, old and new, away from the tests",
     "hooks/hooks.json": "a line of JSON cannot ask; the link ~/.coworker leads to the folder",
@@ -290,9 +290,9 @@ KEEPS_THE_OLD_NAME = {
     "setup/qdrant/walter-worker-qdrant.service": "a unit file cannot ask; the link",
     "setup/qdrant/README.md": "its commands have to work on a machine that moved and on one that did not; the link",
     "setup/uninstall.sh": "removes what the old install wrote, which says the older name",
-    "src/coworker/tmux/tmux.conf": "tmux reads it as it is; the link",
-    "src/coworker/tmux/restore_on_start.sh": "tmux starts it as it was shipped; the link",
-    "src/coworker/tmux_block.py": "writes the block in the user's tmux file; the link",
+    "src/ww/tmux/tmux.conf": "tmux reads it as it is; the link",
+    "src/ww/tmux/restore_on_start.sh": "tmux starts it as it was shipped; the link",
+    "src/ww/tmux_block.py": "writes the block in the user's tmux file; the link",
     "tests/python/test_plugin_packaging.py": "checks hooks.json, session-end.ts and the old install, which keep the older name",
     "tests/python/test_analytics_places.py": "tests both names",
     "tests/python/test_cli_check.py": "tests both names",
@@ -347,9 +347,9 @@ def test_the_guard_knows_a_name_when_it_sees_one():
     for text in ('Path.home() / ".coworker"', "~/.coworker/bin/ww", r"\.coworker/", '"COWORKER_NOTIFY"', "$COWORKER_UV"):
         assert names_them("README.md", text), text
     for text in ('Path.home() / ".ww"', '"$HOME/.ww/bin"', "${HOME}/.ww", '"$HOME"/.ww', "os.path.expanduser('~/.ww/x')"):
-        assert names_them("src/coworker/x.py", text) and not names_them("tests/x.py", text), text
+        assert names_them("src/ww/x.py", text) and not names_them("tests/x.py", text), text
     for text in ("from src.coworker import x", "world.coworker('lead')", "import coworker", "# kept in ~/.ww/bin", "'.ww-card'"):
-        assert not names_them("src/coworker/x.py", text), text
+        assert not names_them("src/ww/x.py", text), text
 
 
 def test_only_the_files_on_the_list_name_the_folder_or_an_old_variable():
@@ -362,5 +362,5 @@ def test_only_the_files_on_the_list_name_the_folder_or_an_old_variable():
     found = {f for f in files if (ROOT / f).is_file()
              and names_them(f, (ROOT / f).read_text(encoding="utf-8", errors="ignore"))}
     more, less = sorted(found - set(listed)), sorted(set(listed) - found)
-    assert not more, f"use coworker/places.py or analytics/hooks/places.sh instead of a fixed name: {more}"
+    assert not more, f"use ww/places.py or analytics/hooks/places.sh instead of a fixed name: {more}"
     assert not less, f"these no longer name it, take them off the list: {less}"

@@ -1,4 +1,5 @@
-"""The names of today: `ww` for the program (TST-Z), ~/.ww for the folder (TST-AC, TST-AD) and WW_<NAME> (DSGN-L).
+"""The names of today: `ww` for the program (TST-Z) and the package (TST-AE), ~/.ww for the folder (TST-AC, TST-AD) and
+WW_<NAME> (DSGN-L).
 
 Everything runs in a temporary home folder. The disk matters to the move: --basetemp on another one tries that.
 """
@@ -6,6 +7,7 @@ import errno
 import json
 import os
 import re
+import shlex
 import shutil
 import sqlite3
 import subprocess
@@ -17,8 +19,8 @@ import pytest
 from click.testing import CliRunner
 from test_installer import FAKE_UV, make_source
 
-from coworker import backup, cli, folder_move, installer, migrate, places, purge, service, tmux_block
-from coworker.analytics import lookups
+from ww import backup, cli, folder_move, installer, migrate, places, purge, service, tmux_block
+from ww.analytics import lookups
 
 ROOT = Path(__file__).resolve().parents[2]
 OLD_LINE = {"type": "command", "command": "~/.coworker/bin/coworker statusline draw", "padding": 1}
@@ -199,7 +201,7 @@ def test_the_real_command_moves_it(tmp_path):
 
 def command(home, *args, **more):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("WW_", "COWORKER_", "CLAUDE_"))}
-    return subprocess.run([sys.executable, "-c", "from coworker.cli import main; main()", *args], capture_output=True, text=True,
+    return subprocess.run([sys.executable, "-c", "from ww.cli import main; main()", *args], capture_output=True, text=True,
                           env={**env, "HOME": str(home), "PYTHONPATH": str(ROOT / "src"), **more}, timeout=120)
 
 
@@ -270,7 +272,7 @@ def test_processes_that_write_meanwhile_lose_nothing(home, way):
 
 def test_two_moves_at_once_make_one(home):
     before = fill(home)
-    started = [subprocess.Popen([sys.executable, "-c", "from coworker import folder_move; print(len(folder_move.move()))"],
+    started = [subprocess.Popen([sys.executable, "-c", "from ww import folder_move; print(len(folder_move.move()))"],
                                 env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, stdout=subprocess.PIPE, text=True)
                for _ in range(6)]
     assert sorted(p.communicate(timeout=60)[0] for p in started) == ["0\n"] * 5 + ["1\n"]
@@ -715,7 +717,7 @@ def test_a_new_machine_has_the_folder_and_the_link(machine, monkeypatch):
     said = json.dumps({"session_id": "s1", "cwd": str(project), "source": "startup", "prompt": "hello"})
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
     for hook in ("on-session-start.sh", "on-user-prompt.sh", "on-session-end.sh"):
-        ran = subprocess.run(["bash", str(ROOT / "src/coworker/analytics/hooks" / hook)], input=said, capture_output=True,
+        ran = subprocess.run(["bash", str(ROOT / "src/ww/analytics/hooks" / hook)], input=said, capture_output=True,
                              text=True, env=env, timeout=120)
         assert ran.returncode == 0, ran.stderr
     for args in (["config", "set", "hooks.notify", "false"], ["project", "add", "demo", "--path", str(project)],
@@ -743,7 +745,7 @@ def test_the_purge_removes_the_folder_and_the_link(home, monkeypatch, layout):
     else:
         (home / ".ww/theirs").mkdir(parents=True)
         gone, stays = [".coworker"], [".ww/theirs"]
-    from coworker import cli_purge
+    from ww import cli_purge
     monkeypatch.setattr(cli_purge, "_stdin_is_tty", lambda: True)
     whole = tree(home)
     listed = CliRunner().invoke(cli.main, ["purge", "--dry-run"]).output
@@ -758,7 +760,7 @@ def test_the_purge_removes_the_folder_and_the_link(home, monkeypatch, layout):
 
 
 def test_each_layout_of_the_folder_gives_the_same_answers(tmp_path, monkeypatch):
-    from coworker import cli_check, installer
+    from ww import cli_check, installer
     answers = {}
     for layout in ("only the older", "only the new", "the new and the link"):
         at = tmp_path / layout.replace(" ", "-")
@@ -784,3 +786,191 @@ def test_each_layout_of_the_folder_gives_the_same_answers(tmp_path, monkeypatch)
                 "backup": str(backup.snapshot([ours / "project.yaml"], "x").parent)}
         answers[layout] = json.dumps(said).replace(str(at), "HOME").replace(".coworker", ".ww")
     assert len(set(answers.values())) == 1, answers
+
+
+# ── TST-AE: the package `ww`, and `coworker` that leads to it ───────────────
+
+BEFORE = "46bf2b49"  # the last master with the package `coworker` only
+SITE = [p for p in sys.path if Path(p).name in ("site-packages", "dist-packages")]
+
+
+def python(code, *flags, path=ROOT / "src", **kw):
+    """Code, or a module with `-m`, in a Python of its own."""
+    return subprocess.run([sys.executable, *flags, *([] if "-m" in flags else ["-c"]), *([code] if isinstance(code, str) else code)],
+                          capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(path)}, timeout=120, **kw)
+
+
+@pytest.mark.parametrize("lines", [
+    "import coworker.memory.storage as old; import ww.memory.storage as new",
+    "import ww.memory.storage as new; import coworker.memory.storage as old",
+    "from coworker.memory import storage as old; from ww.memory import storage as new",
+    "from ww import lead as new; from coworker import lead as old",
+    "import coworker as old; import ww as new",
+    "import ww as new; import coworker as old",
+    "import importlib; old = importlib.import_module('coworker.dashboard.app'); import ww.dashboard.app as new",
+])
+def test_both_names_are_one_module(lines):
+    said = python(f"""{lines}
+import importlib
+assert old is new, (old, new)
+name = new.__name__
+assert name.split('.')[0] == 'ww' and new.__spec__.name == name and new.__spec__.loader is new.__loader__
+assert new.__loader__.name == name and not new.__spec__._initializing
+assert importlib.import_module('coworker' + name[2:]) is new
+""")
+    assert said.returncode == 0, said.stderr
+
+
+def test_a_name_from_the_older_package_is_the_same_object():
+    said = python("from coworker.places import make_folder as a; from ww.places import make_folder as b; assert a is b\n"
+                  "import coworker.settings, ww.settings; coworker.settings.get = 1; assert ww.settings.get == 1")
+    assert said.returncode == 0, said.stderr
+
+
+def test_no_file_of_the_package_is_loaded_twice():
+    """Every module by its older name first, then by its own: a copy would hold settings and caches of its own."""
+    said = python("""
+import importlib, pkgutil, sys, coworker, ww
+names = [m.name[3:] for m in pkgutil.walk_packages(ww.__path__, 'ww.')]
+for package in ('coworker', 'ww'):
+    for name in names:
+        importlib.import_module(f'{package}.{name}')
+files = {}
+for name, module in list(sys.modules.items()):
+    if (getattr(module, '__file__', None) or '').startswith(ww.__path__[0]):
+        files.setdefault(module.__file__, {})[id(module)] = name
+print(len(names))
+print([list(copies.values()) for copies in files.values() if len(copies) > 1])
+""")
+    assert said.returncode == 0, said.stderr
+    count, twice = said.stdout.splitlines()
+    assert int(count) > 80 and twice == "[]"
+
+
+def test_python_m_runs_the_module_of_ww_by_its_older_name(home):
+    readable = settings(home, OLD_LINE)
+    (home / "bad.json").write_text("{")
+    for package in ("ww", "coworker"):
+        run = [python([f"{package}.{name}", *args], "-W", "error", "-m") for name, *args in (
+            ("settings", "hooks.notify"), ("migrate", "readable", str(readable)), ("migrate", "readable", str(home / "bad.json")), ("detach",))]
+        assert [r.returncode for r in run] == [0, 0, 1, 2], [r.stderr for r in run]
+        assert run[0].stdout == "true\n" and "ww.detach" in run[3].stderr
+    # A module that imports its neighbours when it runs, as the memory server in an MCP file does.
+    ask = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                      "params": {"name": "query_memory_graph", "arguments": {"query": "x"}}}) + "\n"
+    old, new = (python([f"{package}.memory.mcp_server"], "-m", input=ask) for package in ("coworker", "ww"))
+    assert old.stdout == new.stdout and json.loads(old.stdout)["id"] == 1 and "error" not in json.loads(old.stdout), old
+
+
+def test_a_module_that_is_not_there_is_named_as_it_was_asked_for():
+    for asked in ("coworker.nothing", "coworker.places.nothing"):
+        said = python(f"import {asked}")
+        assert f"No module named '{asked}'" in said.stderr
+    assert "No module named coworker.nothing" in python(["coworker.nothing"], "-m").stderr
+
+
+def test_the_older_package_is_one_file():
+    """A branch from before the rename adds its new files here; they belong in src/ww."""
+    tracked = subprocess.run(["git", "ls-files", "src/coworker"], cwd=ROOT, capture_output=True, text=True, check=True)
+    assert tracked.stdout.split() == ["src/coworker/__init__.py"]
+
+
+def test_the_wheel_has_both_packages(tmp_path):
+    source, wheels, installed = tmp_path / "source", tmp_path / "wheels", tmp_path / "installed"
+    shutil.copytree(ROOT / "src", source / "src", ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
+    shutil.copy(ROOT / "pyproject.toml", source)
+    wheels.mkdir()
+    built = subprocess.run([sys.executable, "-c", f"from setuptools import build_meta; build_meta.build_wheel({str(wheels)!r})"],
+                           cwd=source, capture_output=True, text=True, timeout=300)
+    assert built.returncode == 0, built.stderr
+    # All in it is Python, so to install it is to unpack it.
+    shutil.unpack_archive(next(wheels.glob("*.whl")), installed, "zip")
+    said = python("import coworker.cli, ww.cli; assert coworker.cli is ww.cli; print(ww.__file__)", path=installed, cwd=tmp_path)
+    assert said.stdout.strip() == str(installed / "ww/__init__.py"), said
+    assert python(["coworker.settings", "hooks.notify"], "-m", path=installed, cwd=tmp_path).stdout == "true\n"
+    assert {p.name for p in installed.iterdir() if p.suffix != ".dist-info"} == {"ww", "coworker"}
+    scripts = next(installed.glob("*.dist-info")).joinpath("entry_points.txt").read_text()
+    assert "ww = ww.cli:main" in scripts and "coworker = ww.cli:old_name" in scripts
+    here = {p.relative_to(ROOT / "src/ww") for p in (ROOT / "src/ww").rglob("*") if p.suffix in (".html", ".js", ".css", ".tcss", ".conf")}
+    assert here and not [p for p in here if not (installed / "ww" / p).is_file()]
+
+
+@pytest.fixture(scope="module")
+def before(tmp_path_factory):
+    """src/ of the last version that has only the package `coworker`."""
+    if subprocess.run(["git", "cat-file", "-e", f"{BEFORE}^{{commit}}"], cwd=ROOT, capture_output=True).returncode:
+        assert not os.environ.get("CI"), "CI has to fetch the whole history"
+        pytest.skip(f"this clone has no commit {BEFORE}")
+    at = tmp_path_factory.mktemp("before")
+    packed = subprocess.run(["git", "archive", BEFORE, "src"], cwd=ROOT, capture_output=True, check=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(at)], input=packed, check=True)
+    return at / "src"
+
+
+def program(path, text):
+    path.write_text(f"#!/bin/sh\n{text}\n")
+    path.chmod(0o755)
+
+
+def python_of(source):
+    """A line that starts a Python whose only walter-worker is the one in `source`: -S leaves out the editable install."""
+    return f"PYTHONPATH={shlex.quote(os.pathsep.join([str(source), *SITE]))} exec {shlex.quote(sys.executable)} -S \"$@\""
+
+
+@pytest.fixture(params=["new hooks, older build", "older hooks, new build", "both new"])
+def mixed(request, home, before, tmp_path):
+    """A session whose hooks and build are of different versions: the hooks of the plugin run what was built last."""
+    shutil.rmtree(home / ".coworker")
+    ours = places.make_folder()
+    (ours / "bin").mkdir()
+    now = ROOT / "src"
+    build = before if "older build" in request.param else now
+    program(ours / "bin/python", python_of(build))
+    calls = tmp_path / "calls"
+    for name in ("ww", "coworker"):
+        program(ours / "bin" / name, f'echo "$*" >> {calls}')
+    fakes = tmp_path / "fakes"
+    program(fakes / "setsid", "exit 1")  # so work that arrives went through detach.py
+    repo = tmp_path / "app"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "CLAUDE.local.md").write_text("<!-- FEATURE:search START -->\n<!-- FEATURE:search END -->\n")
+    (ours / "project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    program(fakes / "claude", "echo '" + json.dumps([
+        {"sessionId": f"{name}-0000-1", "name": name, "pid": 99999990 + n, "status": "idle", "cwd": str(repo),
+         "startedAt": int(time.time() * 1000)} for n, name in enumerate(("me", "lead"))]) + "'")
+
+    def hook(name, **more):
+        said = json.dumps({"session_id": "me-0000-1", "cwd": str(repo), **more})
+        package = before / "coworker" if "older hooks" in request.param else now / "ww"
+        env = {k: v for k, v in os.environ.items() if k not in ("TMUX", "TMUX_PANE")}
+        ran = subprocess.run(["bash", str(package / "analytics/hooks" / name)], input=said, capture_output=True, text=True,
+                             cwd=repo, env=env, timeout=60)
+        assert ran.returncode == 0, ran.stderr
+        return ran.stdout
+
+    def called(what):
+        for _ in range(100):
+            if calls.exists() and what in calls.read_text().splitlines():
+                return True
+            time.sleep(0.1)
+        return False
+    has = subprocess.run([str(ours / "bin/python"), "-c", "import ww"], capture_output=True).returncode == 0
+    assert has is (build == now), "the stand-in for the older build has no package ww"
+    hook.called, hook.ours = called, ours
+    return hook
+
+
+def test_a_message_is_answered_whatever_was_built(mixed):
+    said = json.loads(mixed("on-user-prompt.sh", prompt="go on"))
+    assert "lead (idle, id lead-000)" in said["hookSpecificOutput"]["additionalContext"]
+
+
+def test_a_session_ends_whatever_was_built(mixed):
+    mixed("on-session-end.sh")
+    assert mixed.called("memory capture") and mixed.called("handoff auto")
+
+
+def test_a_session_starts_whatever_was_built(mixed):
+    said = json.loads(mixed("on-session-start.sh", source="startup"))
+    assert "run this in a terminal: ww setup" in said["systemMessage"], "it read tmux_block of the package"
+    assert mixed.called("memory fetch-model")

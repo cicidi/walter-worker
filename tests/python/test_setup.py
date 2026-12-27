@@ -10,7 +10,7 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from coworker import backup, cli_setup, migrate, places, setup_steps, tmux_block
+from ww import backup, cli_setup, migrate, places, setup_steps, tmux_block
 
 HEAD = "#!/bin/sh\nPATH=/usr/bin:/bin\necho \"$(basename \"$0\") $*\" >> \"$FAKE/calls\"\n"
 TMUX = HEAD + 'case "$1" in -V) cat "$FAKE/version" ;; *) exit "${FAKE_SERVER:-1}" ;; esac\n'

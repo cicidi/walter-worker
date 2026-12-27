@@ -4,7 +4,7 @@ against a temp DB via WW_ANALYTICS_DB, never the developer's real DB.
 """
 from click.testing import CliRunner
 
-from coworker.cli import main
+from ww.cli import main
 
 
 def test_analytics_create_db_and_once(tmp_path, monkeypatch):
@@ -12,7 +12,7 @@ def test_analytics_create_db_and_once(tmp_path, monkeypatch):
 
     Regression guard for:
       - P1: 'ww analytics once' crashed with KeyError on wrong stat keys
-      - P1: modules unimportable when installed (from src.coworker... -> relative)
+      - P1: modules unimportable when installed (from src.ww... -> relative)
       - get_db() now bootstraps the schema, so 'once' works on a fresh DB
     """
     db = tmp_path / "analytics.db"

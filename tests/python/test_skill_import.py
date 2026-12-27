@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import skill_import
-from coworker.cli import main
+from ww import skill_import
+from ww.cli import main
 
 
 @pytest.fixture
@@ -97,7 +97,7 @@ def test_a_skill_factory_on_this_machine_is_found(home):
 
 
 def test_the_project_catalog_says_where_skill_factory_is(home, tmp_path, monkeypatch):
-    from coworker.models import ProjectCatalog, ProjectEntry
+    from ww.models import ProjectCatalog, ProjectEntry
 
     (tmp_path / "elsewhere").mkdir()
     held = ProjectCatalog(projects=[ProjectEntry(name="skill-factory", local_path=str(tmp_path / "elsewhere"))])

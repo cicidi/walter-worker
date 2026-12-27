@@ -8,7 +8,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from coworker import handoff, machine, places, tracker
+from ww import handoff, machine, places, tracker
 
 FAKE_GH = """#!/bin/sh
 echo "$*" >> "$FAKE_GH_LOG"
@@ -327,7 +327,7 @@ def test_a_hand_written_local_handoff_is_read_too(home):
 
 
 def test_resolve_prints_the_contract(home):
-    from coworker.cli import main
+    from ww.cli import main
     (home.root / "CLAUDE.local.md").write_text("tracker: github\n")
     r = CliRunner().invoke(main, ["tracker", "resolve", "--project", str(home.root)])
     assert r.exit_code == 0
@@ -349,7 +349,7 @@ def named(folder, **tracker_section):
 
 
 def test_the_users_settings_file_is_asked_before_the_older_places(home):
-    from coworker import settings
+    from ww import settings
 
     home.option("me/from-the-option")
     (home.path / ".claude").mkdir()
@@ -361,7 +361,7 @@ def test_the_users_settings_file_is_asked_before_the_older_places(home):
 
 
 def test_a_repository_in_the_settings_file_must_be_private_too(home, monkeypatch):
-    from coworker import settings
+    from ww import settings
 
     named(settings.user_file(), project="me/open")  # no type: a repository means GitHub
     monkeypatch.setenv("FAKE_GH_VIS", "PUBLIC")
@@ -371,8 +371,8 @@ def test_a_repository_in_the_settings_file_must_be_private_too(home, monkeypatch
 
 
 def test_a_catalog_projects_own_settings_file_decides_for_that_project(home):
-    from coworker import config, settings
-    from coworker.models import ProjectCatalog, ProjectEntry
+    from ww import config, settings
+    from ww.models import ProjectCatalog, ProjectEntry
 
     config.save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="app", local_path=str(home.root))]))
     named(settings.user_file(), type="github", project="me/mine")

@@ -6,8 +6,8 @@ import subprocess
 
 import pytest
 from click.testing import CliRunner
-from coworker.cli import main
-from coworker.features.worktree import ensure_worktree, main_checkout, worktree_dir
+from ww.cli import main
+from ww.features.worktree import ensure_worktree, main_checkout, worktree_dir
 
 
 def git(cwd, *args):
@@ -162,7 +162,7 @@ def test_a_branch_checked_out_elsewhere_is_reported(repo):
 
 def test_feature_start_activates_in_the_worktree(repo, temp_features_dir, monkeypatch):
     refreshed = []
-    monkeypatch.setattr("coworker.memory.inject.refresh_in_background",
+    monkeypatch.setattr("ww.memory.inject.refresh_in_background",
                         lambda feature: refreshed.append(feature) or True)
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo)])
     assert result.exit_code == 0, result.output
@@ -222,7 +222,7 @@ def master_repo(tmp_path):
 
 
 def _recorded_branches(name):
-    from coworker.config import load_feature
+    from ww.config import load_feature
     return load_feature(name).projects[0].branches
 
 
@@ -275,7 +275,7 @@ def test_a_worktree_takes_the_notes_of_the_original_but_not_its_feature(repo):
 
 
 def test_activate_create_registers_a_new_name_and_copies_the_notes(repo, monkeypatch, tmp_path):
-    from coworker import config
+    from ww import config
     monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
     (repo / "CLAUDE.local.md").write_text("# notes\n")
     tree = tmp_path / "by-hand"
@@ -290,7 +290,7 @@ def test_activate_create_registers_a_new_name_and_copies_the_notes(repo, monkeyp
 
 
 def test_the_main_issue_is_in_the_block_and_goes_with_the_feature(repo, monkeypatch, tmp_path):
-    from coworker import config
+    from ww import config
     monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
     run, at = CliRunner().invoke, ["-p", str(repo)]
     run(main, ["feature", "activate", "one", "--create", *at])
@@ -311,8 +311,8 @@ def _block(name):
 @pytest.fixture
 def started(repo, temp_coworker_dir, temp_features_dir):
     """The feature demo, started in a worktree of a project of the catalog."""
-    from coworker.config import save_feature, save_project_catalog
-    from coworker.models import FeatureConfig, ProjectCatalog, ProjectEntry
+    from ww.config import save_feature, save_project_catalog
+    from ww.models import FeatureConfig, ProjectCatalog, ProjectEntry
 
     save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="app", local_path=str(repo))]))
     save_feature(FeatureConfig(name="demo"))

@@ -7,7 +7,7 @@ import sqlite3
 import pytest
 from click.testing import CliRunner
 
-from coworker.dashboard import resume as resume_module
+from ww.dashboard import resume as resume_module
 
 PLACE = resume_module.place
 SID = "30ac9916-feb1-43aa-b1b4-c0f6edd5b32a"
@@ -16,10 +16,10 @@ CWD = "/home/u/project/app-worktrees/search"
 
 @pytest.fixture
 def reopen(monkeypatch):
-    from coworker import cli_lead
-    from coworker.analytics.db import SCHEMA
-    from coworker.cli import main
-    from coworker.dashboard import resume
+    from ww import cli_lead
+    from ww.analytics.db import SCHEMA
+    from ww.cli import main
+    from ww.dashboard import resume
 
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA)
@@ -32,7 +32,7 @@ def reopen(monkeypatch):
     conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, name) VALUES ('sid-d', 'claude-code', '/home/u/site.v2', '2026-12-24T10:00:00Z', 'dotted')")
     live: list[dict] = []
     ran = []
-    monkeypatch.setattr("coworker.analytics.db.get_db", lambda *a, **k: type("Kept", (), {
+    monkeypatch.setattr("ww.analytics.db.get_db", lambda *a, **k: type("Kept", (), {
         "execute": conn.execute, "close": lambda self: None})())
     monkeypatch.setattr(cli_lead, "_live", lambda: live)
     monkeypatch.setattr(resume, "place", lambda sid, cwd: (cwd, ""))  # these folders are names only; `real` has others
@@ -95,7 +95,7 @@ def test_an_unknown_session_is_an_error(reopen):
 
 def test_a_teammates_name_means_the_one_of_this_checkout(reopen, tmp_path, monkeypatch):
     """TST-AO: this checkout's impl-k is printed though another checkout has a newer one, which is listed."""
-    from coworker.analytics.db import get_db
+    from ww.analytics.db import get_db
 
     run, _, ran = reopen
     for name, day in (("here", 20), ("there", 24)):
@@ -110,8 +110,8 @@ def test_a_teammates_name_means_the_one_of_this_checkout(reopen, tmp_path, monke
 
 def test_the_sessions_of_this_checkout_come_first(tmp_path):
     """TST-AO: every feature has a task K; the one of the checkout the command is run in is meant, though another is newer."""
-    from coworker import lead
-    from coworker.analytics.db import SCHEMA
+    from ww import lead
+    from ww.analytics.db import SCHEMA
 
     here, there = tmp_path / "here", tmp_path / "there"
     for folder in (here, there):
@@ -135,8 +135,8 @@ def test_the_sessions_of_this_checkout_come_first(tmp_path):
 @pytest.fixture
 def real(reopen, tmp_path, monkeypatch):
     """`reopen` with sessions whose folders and transcripts are on the disk, or not."""
-    from coworker.analytics.db import get_db
-    from coworker.dashboard import resume
+    from ww.analytics.db import get_db
+    from ww.dashboard import resume
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(resume, "place", PLACE)

@@ -7,10 +7,10 @@ import subprocess
 import pytest
 from click.testing import CliRunner
 
-from coworker import backup, places
-from coworker.analytics import draw_status
-from coworker.cli import main
-from coworker.migrate import draw_command
+from ww import backup, places
+from ww.analytics import draw_status
+from ww.cli import main
+from ww.migrate import draw_command
 
 
 @pytest.fixture
@@ -163,7 +163,7 @@ def test_settings_that_cannot_be_read_are_not_changed(home):
 
 
 def test_purge_asks_to_switch_it_off_first(home):
-    from coworker import purge
+    from ww import purge
 
     CliRunner().invoke(main, ["statusline", "on"])
     assert purge.blockers(home) == ["ww statusline off"]

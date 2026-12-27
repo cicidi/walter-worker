@@ -13,7 +13,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from src.coworker.analytics.db import get_db
+from src.ww.analytics.db import get_db
 
 VAULT_PATH = Path.home() / "obsidian" / "coworker-brain"
 WIKI_PATH = VAULT_PATH / "wiki"

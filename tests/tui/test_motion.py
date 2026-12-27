@@ -10,14 +10,14 @@ from textual import constants
 from textual.widgets import Footer, Input, Static
 from textual.widgets._footer import FooterKey
 
-from coworker import look
-from coworker.dashboard import live
-from coworker.dashboard import look_sample as sample
-from coworker.tui import app as shell
-from coworker.tui import blocks as b
-from coworker.tui import board as boards
-from coworker.tui import motion, pages
-from coworker.tui.view import Grid
+from ww import look
+from ww.dashboard import live
+from ww.dashboard import look_sample as sample
+from ww.tui import app as shell
+from ww.tui import blocks as b
+from ww.tui import board as boards
+from ww.tui import motion, pages
+from ww.tui.view import Grid
 
 STATES = ["working", "waiting", "ready", "idle"]
 

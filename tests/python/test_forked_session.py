@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
-from coworker.analytics import auto_import
-from coworker.analytics.db import get_db
+from ww import places
+from ww.analytics import auto_import
+from ww.analytics.db import get_db
 
 FIRST = "aaaaaaaa-0000-4000-8000-000000000001"
 FORK = "bbbbbbbb-0000-4000-8000-000000000002"
@@ -180,7 +180,7 @@ def test_the_agents_of_the_first_session_are_not_read_again_for_the_fork(box, mo
 
 def _store_twice(box, order):
     """Both sessions with all their lines, as the importer stored them before 2026-12-26."""
-    from coworker.analytics import copies
+    from ww.analytics import copies
 
     settle, copies.settle = copies.settle, lambda *a: ({t: set() for t in copies.SAME}, set(), set())
     try:
@@ -192,7 +192,7 @@ def _store_twice(box, order):
 @pytest.mark.parametrize("named", [True, False])
 @pytest.mark.parametrize("on_disk", [True, False])
 def test_repair_corrects_a_database_with_copies(box, named, on_disk):
-    from coworker.analytics.repair import repair
+    from ww.analytics.repair import repair
 
     first = box.write(FIRST, *OLD)
     fork = box.write(FORK, *([_forked_from(FIRST)] if named else []), *OLD, *_turn(3, "15:00"))

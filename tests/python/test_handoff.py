@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import handoff, places, tracker
-from coworker.cli import main
-from coworker.redact import GONE, redact
+from ww import handoff, places, tracker
+from ww.cli import main
+from ww.redact import GONE, redact
 
 T0 = 1_780_000_000  # 2026-05-28T20:26:40Z
 
@@ -150,7 +150,7 @@ def test_auto_writes_one_handoff_with_no_secret_in_it_or_in_the_question(box):
 
 def test_switched_off_no_handoff_is_written_and_none_is_promised(box):
     """TST-HK. Switched on again, the sessions that ended meanwhile cost nothing."""
-    from coworker import settings
+    from ww import settings
 
     talk = box.edited()
     os.utime(talk, (T0, T0))

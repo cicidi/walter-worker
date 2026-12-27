@@ -1,7 +1,7 @@
 # tests/python/test_templates.py
-from coworker.templates.global_claude_md import GLOBAL_CLAUDE_MD_TEMPLATE, generate_global_claude_md
-from coworker.templates.project_claude_md import generate_project_claude_md
-from coworker.templates.local_claude_md import (
+from ww.templates.global_claude_md import GLOBAL_CLAUDE_MD_TEMPLATE, generate_global_claude_md
+from ww.templates.project_claude_md import generate_project_claude_md
+from ww.templates.local_claude_md import (
     generate_local_claude_md,
     inject_feature_into_local_md,
     remove_feature_from_local_md,

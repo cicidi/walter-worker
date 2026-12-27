@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from coworker import config, places, settings
-from coworker.cli import main
-from coworker.memory import llm
-from coworker.models import ProjectCatalog, ProjectEntry
+from ww import config, places, settings
+from ww.cli import main
+from ww.memory import llm
+from ww.models import ProjectCatalog, ProjectEntry
 
 HOOKS = Path(settings.__file__).parent / "analytics" / "hooks"
 REAL_CLAUDE_CLI = llm.claude_cli  # taken before conftest replaces it
@@ -267,7 +267,7 @@ def test_config_set_leaves_a_file_it_cannot_read_alone(home):
 
 def test_a_hook_can_ask_without_the_command_line(home):
     write(home / ".ww/walter-worker.json", {"hooks": {"notify": False}})
-    asked = subprocess.run([sys.executable, "-m", "coworker.settings", "hooks.notify"], capture_output=True, text=True)
+    asked = subprocess.run([sys.executable, "-m", "ww.settings", "hooks.notify"], capture_output=True, text=True)
     assert asked.stdout == "false\n"
 
 
@@ -311,7 +311,7 @@ def test_the_fallback_model_its_address_and_its_key_come_from_the_file(home, mon
 
 
 def test_the_dashboard_password_can_be_a_reference_in_the_file(home, monkeypatch):
-    from coworker.dashboard import app as dashboard
+    from ww.dashboard import app as dashboard
     from fastapi.testclient import TestClient
 
     write(home / ".ww/walter-worker.json", {"dashboard": {"user": "walter", "password": {"env": "BOARD_PW"}}})

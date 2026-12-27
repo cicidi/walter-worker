@@ -33,7 +33,7 @@ from unittest.mock import patch
 
 import pytest
 
-from coworker import places
+from ww import places
 
 PLUGINS_VARIABLE = "WW_TEST_TMUX_PLUGINS"
 # A run that has to test tmux (CI's job `test`) must not pass by skipping.

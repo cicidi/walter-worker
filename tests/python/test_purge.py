@@ -17,8 +17,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import cli_purge, migrate, purge, tmux_block
-from coworker.cli import main as cli_main
+from ww import cli_purge, migrate, purge, tmux_block
+from ww.cli import main as cli_main
 
 FAKE = r"""#!/bin/sh
 echo "$(basename "$0") $*" >> "$FAKE_CALLS"
@@ -326,7 +326,7 @@ def test_real_terminal(env, answer, deleted):
     import pty
     master, slave = pty.openpty()
     proc = subprocess.Popen(
-        [sys.executable, "-c", "from coworker.cli import main; main()", "purge"],
+        [sys.executable, "-c", "from ww.cli import main; main()", "purge"],
         stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         env={**os.environ, "PYTHONPATH": str(Path(purge.__file__).parents[1])})
     os.close(slave)

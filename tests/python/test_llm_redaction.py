@@ -9,9 +9,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from coworker.memory import capture
-from coworker.memory.llm import LLMClient, LLMResponse
-from coworker.redact import GONE
+from ww.memory import capture
+from ww.memory.llm import LLMClient, LLMResponse
+from ww.redact import GONE
 
 SECRET = "sk-" + "a1B2c3D4e5F6g7H8i9J0"
 PASSWORD = "hunter2-very-long"
@@ -26,7 +26,7 @@ def sent(monkeypatch):
         seen.append(messages)
         return LLMResponse(content="{}", model="haiku", provider="claude")
 
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/usr/bin/claude")
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/usr/bin/claude")
     monkeypatch.setattr(LLMClient, "_call_provider", call)
     return seen
 

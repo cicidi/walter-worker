@@ -15,13 +15,13 @@ from textual import events
 from textual.content import Content
 from textual.widgets import Button, Checkbox, Input, Select, Static, Switch, Tree
 
-from coworker.dashboard import app as web
-from coworker.dashboard import live
-from coworker.tui import app as shell
-from coworker.tui import board as boards
-from coworker.tui import fmt, pages, source
-from coworker.tui.app import PAGES, Dashboard, Detail
-from coworker.tui.view import Fold, Grid
+from ww.dashboard import app as web
+from ww.dashboard import live
+from ww.tui import app as shell
+from ww.tui import board as boards
+from ww.tui import fmt, pages, source
+from ww.tui.app import PAGES, Dashboard, Detail
+from ww.tui.view import Fold, Grid
 
 
 @pytest.fixture(autouse=True)
@@ -334,7 +334,7 @@ def test_a_switch_writes_the_rule(board):
 
 def test_the_flags_page_has_every_switch(board):
     """web-dashboard TST-HK, in the terminal: the settings, the cloud model, and no switch for the PR mode."""
-    from coworker import settings
+    from ww import settings
 
     async def steps(app, pilot):
         assert "Switched on 8 of 11" in flat(app)
@@ -812,7 +812,7 @@ def test_every_fold_and_every_kind_of_row_opens(board):
 
 def test_the_command_refuses_what_it_cannot_do():
     """TST-GB"""
-    from coworker.cli import main
+    from ww.cli import main
 
     piped = CliRunner().invoke(main, ["dashboard"])
     assert piped.exit_code == 1 and "needs a terminal" in piped.output
@@ -984,7 +984,7 @@ def test_a_saved_switch_does_not_call_the_keys_back(board, monkeypatch):
 
 
 def test_an_action_renews_its_own_screen(board):
-    from coworker.tui import blocks as b
+    from ww.tui import blocks as b
     made = []
 
     async def steps(app, pilot):
@@ -1188,7 +1188,7 @@ def test_the_specs_are_a_tree(board):
 
 
 def test_a_diagram_that_cannot_be_drawn_shows_its_source(monkeypatch):
-    from coworker.tui import blocks as b
+    from ww.tui import blocks as b
     assert [type(x) for x in pages.drawn("sankey-beta\n a,b,1")] == [b.Note, b.Raw]
     assert isinstance(pages.drawn("sequenceDiagram\n A->>B: x")[0], b.Drawing)
     monkeypatch.setattr(pages.termaid, "render", lambda *a, **kw: _raise("broken"))
@@ -1270,7 +1270,7 @@ async def until_true(ready):
 def test_only_what_fails_on_a_widget_that_is_gone_is_let_pass():
     from types import SimpleNamespace
 
-    from coworker.tui.gone import while_shown
+    from ww.tui.gone import while_shown
 
     @while_shown
     async def job(self):

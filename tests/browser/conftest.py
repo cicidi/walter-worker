@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from coworker import places
+from ww import places
 
 # A run that has to test the pages (CI's browser job) must not pass by skipping them.
 REQUIRED = places.env("WW_BROWSER_TESTS") == "required"
@@ -70,7 +70,7 @@ FILES = [("alpha-1", "edit", "/p/alpha/src/x.py"), ("alpha-1", "edit", "/p/alpha
 
 
 def fill(path: Path) -> None:
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics.db import SCHEMA
 
     when = {sid: ago(days) for sid, *_, days in SESSIONS}
     of = {sid: project for sid, _, project, *_ in SESSIONS}
@@ -187,13 +187,13 @@ class Live:
 @pytest.fixture
 def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
-    from coworker.analytics import db as analytics, outcome
-    from coworker.dashboard import app as dashboard
-    from coworker.dashboard import live, queries, queries_evolution, queries_memory_roi, queries_v2
-    from coworker.analytics import scripted
-    from coworker.analytics.hooks import pr_mode
-    from coworker.memory import storage
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.analytics import db as analytics, outcome
+    from ww.dashboard import app as dashboard
+    from ww.dashboard import live, queries, queries_evolution, queries_memory_roi, queries_v2
+    from ww.analytics import scripted
+    from ww.analytics.hooks import pr_mode
+    from ww.memory import storage
+    from ww.memory.mem0_client import Mem0Client
 
     home = tmp_path / "home"
     monkeypatch.setenv("HOME", str(home))

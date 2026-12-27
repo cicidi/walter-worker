@@ -5,7 +5,7 @@ it the same way a real analytics command would.
 """
 import sqlite3
 
-from coworker.analytics.db import get_db
+from ww.analytics.db import get_db
 
 # A database as it existed before the rename: `initiative`, and no `feature`.
 PRE_RENAME_SCHEMA = """

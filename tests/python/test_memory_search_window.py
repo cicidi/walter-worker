@@ -15,8 +15,8 @@ def _note(text: str, days_ago: float, session: str) -> dict:
 
 @pytest.fixture
 def search(monkeypatch, temp_coworker_dir):
-    from coworker.cli import main
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.cli import main
+    from ww.memory.mem0_client import Mem0Client
 
     class Store:
         notes: list[dict] = []

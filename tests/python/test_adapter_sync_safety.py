@@ -4,11 +4,11 @@ import json
 
 import pytest
 
-from coworker.models import (
+from ww.models import (
     ClaudeOverrides, CoworkerConfig, GeminiOverrides, McpServer, OpenCodeOverrides, Permissions, Skill,
 )
-from coworker.adapters import claude, gemini, opencode
-from coworker import backup as bu
+from ww.adapters import claude, gemini, opencode
+from ww import backup as bu
 
 
 def _temp_home(tmp_path, monkeypatch):

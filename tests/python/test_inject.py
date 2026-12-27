@@ -1,4 +1,4 @@
-"""Tests for coworker.memory.inject — CLAUDE.local.md snapshot injection."""
+"""Tests for ww.memory.inject — CLAUDE.local.md snapshot injection."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from coworker import places
-from coworker.memory.inject import (
+from ww import places
+from ww.memory.inject import (
     build_snapshot,
     inject_into_local_md,
     remove_snapshot,
@@ -132,11 +132,11 @@ class TestNotesForAFeature:
         return client
 
     def test_query_joins_what_the_feature_says_and_skips_empty_fields(self):
-        from coworker.memory.inject import feature_query
+        from ww.memory.inject import feature_query
         assert feature_query("sdd", "spec  first\nthen code", "", "", "IMPL-AK done") == "sdd spec first then code IMPL-AK done"
 
     def test_searches_only_the_features_projects_and_does_not_count_as_a_use(self):
-        from coworker.memory.inject import pick_for_feature
+        from ww.memory.inject import pick_for_feature
         client = self._client({"a": [self._note("alpha rule about tests", 0.9, "a")]})
         pick_for_feature(client, "q", ["a", "b"])
         calls = client.search.call_args_list
@@ -145,7 +145,7 @@ class TestNotesForAFeature:
         assert all(c.kwargs["track_use"] is False for c in calls)
 
     def test_takes_the_best_scores_across_projects_up_to_the_limit(self):
-        from coworker.memory.inject import pick_for_feature
+        from ww.memory.inject import pick_for_feature
         client = self._client({
             "a": [self._note("one fish", 0.5, "a"), self._note("two birds", 0.9, "a")],
             "b": [self._note("three cats", 0.7, "b")],
@@ -154,7 +154,7 @@ class TestNotesForAFeature:
         assert [r["memory"] for r in picked] == ["two birds", "three cats"]
 
     def test_skips_a_note_that_mostly_repeats_one_already_picked(self):
-        from coworker.memory.inject import pick_for_feature
+        from ww.memory.inject import pick_for_feature
         client = self._client({"a": [
             self._note("always run the full suite before a commit", 0.9, "a"),
             self._note("always run the full suite before any commit", 0.8, "a"),
@@ -165,7 +165,7 @@ class TestNotesForAFeature:
 
     def test_a_note_stored_in_two_languages_is_picked_once(self):
         """No ordinary word is shared; the file names are."""
-        from coworker.memory.inject import pick_for_feature
+        from ww.memory.inject import pick_for_feature
         client = self._client({"a": [
             self._note("同一 concern 出现在两条路径：wayfinder-import 既在 sdd-spec-wayfinder-import.md 又在 features/wayfinder-import/", 0.9, "a"),
             self._note("In the repository, wayfinder-import exists both as sdd-spec-wayfinder-import.md and under features/wayfinder-import/", 0.8, "a"),
@@ -187,15 +187,15 @@ class TestNotesForAFeature:
         ("在该仓库中，harness 的 Oracle 定义在 SPEC-STANDARD.md", False),
     ])
     def test_only_what_the_user_said_counts_as_a_rule(self, text, kept):
-        from coworker.memory.inject import states_a_user_rule
+        from ww.memory.inject import states_a_user_rule
         assert states_a_user_rule(self._note(text, 0.9)) is kept
 
     def test_a_preference_always_counts(self):
-        from coworker.memory.inject import states_a_user_rule
+        from ww.memory.inject import states_a_user_rule
         assert states_a_user_rule(self._note("plain wording, short sentences", 0.9, type_="preference"))
 
     def test_rules_only_is_the_default_and_fills_the_limit_from_lower_ranks(self):
-        from coworker.memory.inject import pick_for_feature
+        from ww.memory.inject import pick_for_feature
         client = self._client({"a": [
             self._note("In the repository the oracle lives in one file", 0.95, "a"),
             self._note("User's rule: run the review before the commit", 0.80, "a"),
@@ -207,7 +207,7 @@ class TestNotesForAFeature:
         assert client.search.call_args.kwargs["top_k"] == 16
 
     def test_block_is_marked_short_and_says_notes_can_be_outdated(self):
-        from coworker.memory.inject import feature_block
+        from ww.memory.inject import feature_block
         block = feature_block("sdd", [self._note("x" * 400, 0.9, "the-lab", "convention")])
         lines = block.splitlines()
         assert lines[0] == "<!-- MEMORY:sdd START -->" and lines[-1] == "<!-- MEMORY:sdd END -->"
@@ -217,7 +217,7 @@ class TestNotesForAFeature:
         assert len(note) <= len("- [convention · the-lab · 2026-11-20] ") + 160 and note.endswith("…")
 
     def test_block_says_so_when_nothing_matches(self):
-        from coworker.memory.inject import feature_block
+        from ww.memory.inject import feature_block
         assert "no stored note matches" in feature_block("sdd", [])
 
 
@@ -230,7 +230,7 @@ class TestNotesFile:
         self.home = tmp_path
 
     def test_written_in_one_step_and_leaves_no_temp_file(self):
-        from coworker.memory.inject import write_feature_notes
+        from ww.memory.inject import write_feature_notes
         path = write_feature_notes("sdd", "old")
         write_feature_notes("sdd", "new block")
         assert path == self.home / ".ww/memory/feature-notes/sdd.md"
@@ -239,13 +239,13 @@ class TestNotesFile:
 
     @pytest.mark.parametrize("name", ["../x", "a/b", "", ".hidden", "a b", "Sdd", "a.b"])
     def test_a_name_that_is_not_a_plain_file_name_is_refused(self, name):
-        from coworker.memory.inject import notes_file
+        from ww.memory.inject import notes_file
         with pytest.raises(ValueError):
             notes_file(name)
 
     @pytest.mark.real_notes_refresh
     def test_refresh_starts_a_detached_process_and_logs_its_output(self, monkeypatch):
-        from coworker.memory import inject
+        from ww.memory import inject
         calls = []
         monkeypatch.setattr(inject.subprocess, "Popen", lambda *a, **k: calls.append((a, k)))
         assert inject.refresh_in_background("sdd") is True
@@ -262,7 +262,7 @@ class TestNotesFile:
         import os
         import subprocess
 
-        from coworker.memory import inject
+        from ww.memory import inject
         (tmp_path / "types.py").write_text("raise SystemExit(\"imported from the project folder\")\n")
         argv = inject.refresh_argv("sdd")
         env = {**os.environ, "PYTHONPATH": str(Path(inject.__file__).parents[2])}
@@ -272,7 +272,7 @@ class TestNotesFile:
 
     @pytest.mark.real_notes_refresh
     def test_refresh_does_nothing_when_switched_off_or_the_name_is_odd(self, monkeypatch):
-        from coworker.memory import inject
+        from ww.memory import inject
         calls = []
         monkeypatch.setattr(inject.subprocess, "Popen", lambda *a, **k: calls.append(a))
         assert inject.refresh_in_background("../x") is False
@@ -283,7 +283,7 @@ class TestNotesFile:
 
     @pytest.mark.real_notes_refresh
     def test_refresh_that_cannot_start_is_not_an_error(self, monkeypatch):
-        from coworker.memory import inject
+        from ww.memory import inject
 
         def boom(*a, **k):
             raise OSError("no such interpreter")
@@ -296,21 +296,21 @@ class TestFeatureNotesCommand:
 
     @pytest.fixture(autouse=True)
     def _setup(self, tmp_path, monkeypatch):
-        from coworker.config import FeatureConfig
+        from ww.config import FeatureConfig
         monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
         self.home = tmp_path
         self.found = [{"id": "1", "memory": "User requires a review line in every commit", "score": 0.9,
                        "created_at": "2026-11-20T10:00:00Z", "metadata": {"type": "convention", "project": "lab"}}]
         feature = FeatureConfig(name="sdd", description="spec first")
         feature.projects = [type("P", (), {"name": "lab"})()]
-        monkeypatch.setattr("coworker.config.load_feature", lambda name: feature if name == "sdd" else None)
+        monkeypatch.setattr("ww.config.load_feature", lambda name: feature if name == "sdd" else None)
         client = MagicMock()
         client.search.side_effect = lambda **k: self.found
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", lambda: client)
+        monkeypatch.setattr("ww.memory.mem0_client.Mem0Client.from_config", lambda: client)
 
     def _run(self, *args):
         from click.testing import CliRunner
-        from coworker.cli import main
+        from ww.cli import main
         return CliRunner().invoke(main, ["memory", "feature-notes", *args])
 
     def test_without_write_nothing_is_saved(self):
@@ -346,7 +346,7 @@ class TestFeatureNotesCommand:
         import json
         from pathlib import Path
 
-        from coworker.memory import inject
+        from ww.memory import inject
         places.mkdir(self.home / ".ww/memory/feature-notes")
         (self.home / ".ww/memory/feature-notes/off").touch()
         assert inject.notes_switched_off() is True

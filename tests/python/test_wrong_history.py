@@ -1,4 +1,4 @@
-from coworker.memory.wrong_history import extract_rules, build_snapshot, inject_into_local_md, MARKER_START
+from ww.memory.wrong_history import extract_rules, build_snapshot, inject_into_local_md, MARKER_START
 
 class TestExtractRules:
     def test_no_entries_dir(self, tmp_path):
@@ -56,7 +56,7 @@ class TestWrappedPreventionRules:
         return str(tmp_path)
 
     def test_the_continuation_is_kept(self, tmp_path):
-        from coworker.memory.wrong_history import extract_rules
+        from ww.memory.wrong_history import extract_rules
 
         d = self._entry(
             tmp_path,
@@ -72,7 +72,7 @@ class TestWrappedPreventionRules:
         assert rule.startswith("In any adversarial review,")
 
     def test_it_stops_at_the_next_field(self, tmp_path):
-        from coworker.memory.wrong_history import extract_rules
+        from ww.memory.wrong_history import extract_rules
 
         d = self._entry(tmp_path, "Do the thing.\nThen stop.")
         rule = extract_rules(d)[0]["rule"]
@@ -100,7 +100,7 @@ class TestIndexKeepsTheWholeRule:
         )
 
     def test_the_continuation_reaches_the_index(self, tmp_path, monkeypatch):
-        from coworker.memory import wrong_history as w
+        from ww.memory import wrong_history as w
 
         self._entry(tmp_path)
         monkeypatch.setattr(w, "WH_DIR", str(tmp_path))

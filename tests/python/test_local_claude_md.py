@@ -1,5 +1,5 @@
 """Tests for local_claude_md.py template functions."""
-from coworker.templates.local_claude_md import (
+from ww.templates.local_claude_md import (
     generate_local_claude_md,
     update_project_info,
     inject_feature_into_local_md,

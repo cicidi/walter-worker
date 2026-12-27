@@ -11,8 +11,8 @@ import shutil
 from pathlib import Path
 
 import pytest
-from coworker.dashboard import app as dashboard
-from coworker.dashboard import link_specs as link_specs_module
+from ww.dashboard import app as dashboard
+from ww.dashboard import link_specs as link_specs_module
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -221,13 +221,13 @@ def test_the_website_folder_of_an_installed_package(tmp_path, monkeypatch):
     installation, so /specs was never found. It is ~/.ww/web there."""
     monkeypatch.delenv("WW_WEB_DIR", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    installed = tmp_path / "venv/lib/python3.12/site-packages/coworker/dashboard/link_specs.py"
+    installed = tmp_path / "venv/lib/python3.12/site-packages/ww/dashboard/link_specs.py"
     monkeypatch.setattr(link_specs_module, "__file__", str(installed))
     assert link_specs_module.web_dir() == tmp_path / "home/.ww/web"
 
     checkout = tmp_path / "checkout"
     (checkout / "web").mkdir(parents=True)
-    monkeypatch.setattr(link_specs_module, "__file__", str(checkout / "src/coworker/dashboard/link_specs.py"))
+    monkeypatch.setattr(link_specs_module, "__file__", str(checkout / "src/ww/dashboard/link_specs.py"))
     assert link_specs_module.web_dir() == checkout / "web"
 
     monkeypatch.setenv("WW_WEB_DIR", str(tmp_path / "chosen"))

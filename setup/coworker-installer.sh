@@ -1,6 +1,6 @@
 #!/bin/sh
 # Entry of the coworker installer (DSGN-B): finds uv, then runs
-# src/coworker/installer.py with a Python 3.11 or later that uv provides.
+# src/ww/installer.py with a Python 3.11 or later that uv provides.
 # The calls, the rules and the output contract are at the top of that file.
 #
 #   sh setup/coworker-installer.sh plugin [--session-source S]   (SessionStart JSON on stdin)
@@ -37,8 +37,8 @@ if [ -z "$uv" ]; then
 fi
 
 # uv writes into our folder before any Python of ours runs, so the folder is made here.
-# shellcheck source=src/coworker/analytics/hooks/places.sh
-. "$root/src/coworker/analytics/hooks/places.sh"
+# shellcheck source=src/ww/analytics/hooks/places.sh
+. "$root/src/ww/analytics/hooks/places.sh"
 ww_dir=
 ww_make_folder
 UV_PYTHON_INSTALL_DIR="$ww_dir/python"
@@ -47,4 +47,4 @@ UV_CACHE_DIR="$ww_dir/cache/uv"
 WW_UV=$uv
 export UV_PYTHON_INSTALL_DIR UV_PYTHON_BIN_DIR UV_CACHE_DIR WW_UV
 exec "$uv" run --quiet --no-project --no-config --python ">=3.11" \
-  python -I "$root/src/coworker/installer.py" "$@" --self-root "$root"
+  python -I "$root/src/ww/installer.py" "$@" --self-root "$root"

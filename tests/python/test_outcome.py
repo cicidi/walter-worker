@@ -11,10 +11,10 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from coworker import places
-from coworker.analytics import knowledge, outcome
-from coworker.analytics.db import get_db
-from coworker.dashboard.app import app
+from ww import places
+from ww.analytics import knowledge, outcome
+from ww.analytics.db import get_db
+from ww.dashboard.app import app
 
 HEADER = {"X-Coworker-Dashboard": "1"}
 GOOD = {"outcome": "Fixed the cart.", "offers": [{"name": "Cart check", "question": "Keep it as a skill?", "method": "Adds up the cart twice."}]}
@@ -101,8 +101,8 @@ def test_a_new_one_replaces_the_old_with_its_offers(db):
 @pytest.mark.parametrize("reply", [TimeoutError(), "no json", {"outcome": " "}, {"outcome": ["x"]}])
 def test_a_failure_leaves_the_stored_summary(db, monkeypatch, reply):
     before = outcome.generate("s1", Model(GOOD))
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: Model(reply))
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: Model(reply))
     assert TestClient(app).post("/api/sessions/s1/summary", headers=HEADER).status_code == 502
     assert outcome.read("s1") == before
 
@@ -139,9 +139,9 @@ def test_a_second_press_is_refused_while_the_first_runs(db):
                                           ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
 def test_only_claude_then_the_allowed_cloud_model_are_asked(monkeypatch, set_cloud_llm, cloud, asked):
     """Keys alone turn nothing on: the cloud_llm option names the one backup (install-and-uninstall DSGN-D)."""
-    from coworker.memory.llm import LLMClient
+    from ww.memory.llm import LLMClient
 
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     set_cloud_llm(cloud)
@@ -196,8 +196,8 @@ def test_without_a_key_the_end_of_a_session_only_says_so(ended):
 
 def test_the_chosen_model_is_asked(db, monkeypatch):
     made = {}
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **kw: made.update(kw) or Model(GOOD))
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **kw: made.update(kw) or Model(GOOD))
     outcome.generate("s1")
     assert "model" not in made and "fallback" not in made  # the cloud_llm rule decides the backup
 
@@ -228,7 +228,7 @@ def test_a_killed_session_gets_its_summary_when_another_ends(ended, tmp_path):
 
 @pytest.fixture
 def drafts(db, tmp_path, monkeypatch):
-    from coworker.memory import pending
+    from ww.memory import pending
 
     monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "pending"))
     return pending

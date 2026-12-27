@@ -13,12 +13,12 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import config, llm_queue, places
-from coworker.cli import main
-from coworker.memory import capture, search_model
-from coworker.memory.mem0_client import Mem0Client, SearchModelMissing
+from ww import config, llm_queue, places
+from ww.cli import main
+from ww.memory import capture, search_model
+from ww.memory.mem0_client import Mem0Client, SearchModelMissing
 
-HOOKS = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks"
+HOOKS = Path(__file__).resolve().parents[2] / "src" / "ww" / "analytics" / "hooks"
 READY = search_model.ready  # conftest replaces it
 
 
@@ -34,7 +34,7 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(search_model, "installed", lambda: "0.10.0")
     monkeypatch.setattr(search_model, "_load", lambda: pytest.fail("the model was fetched"))
     monkeypatch.setitem(sys.modules, "mem0", None)  # importing it fails: it would fetch the model
-    monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+    monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
     return home
 
 
@@ -58,7 +58,7 @@ def test_the_stop_hooks_curator_stays_due_until_the_model_is_there(home, monkeyp
     assert not (home / ".ww/memory/.curator_last_run").exists()
 
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: object()))
-    monkeypatch.setattr("coworker.memory.curator.run_curator", lambda *a, **k: dict(
+    monkeypatch.setattr("ww.memory.curator.run_curator", lambda *a, **k: dict(
         stale_marked=0, archived=0, exported_entries=0))
     assert curate().exit_code == 0
     assert (home / ".ww/memory/.curator_last_run").exists()

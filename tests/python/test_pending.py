@@ -1,4 +1,4 @@
-"""Tests for coworker.memory.pending — staged skill review queue."""
+"""Tests for ww.memory.pending — staged skill review queue."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from coworker.memory import pending
-from coworker.memory import safety
+from ww.memory import pending
+from ww.memory import safety
 
 
 @pytest.fixture(autouse=True)
@@ -147,7 +147,7 @@ class TestStageSkillIsGated:
 
     def test_staging_stops_after_the_limit(self, tmp_path, monkeypatch):
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
-        from coworker.memory import safety
+        from ww.memory import safety
 
         for i in range(safety.CIRCUIT_BREAKER_LIMIT):
             pending.stage_skill(f"skill-{i}", "d", 10, "s")
@@ -157,7 +157,7 @@ class TestStageSkillIsGated:
 
     def test_a_staged_skill_is_recorded(self, tmp_path, monkeypatch):
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
-        from coworker.memory import safety
+        from ww.memory import safety
 
         pending.stage_skill("recorded", "d", 10, "s")
 
@@ -169,10 +169,10 @@ class TestStageSkillIsGated:
         """capture._stage_skill must delegate, not write the JSON itself."""
         import inspect
 
-        from coworker.memory import capture
+        from ww.memory import capture
 
         src = inspect.getsource(capture._stage_skill)
-        assert "from coworker.memory.pending import stage_skill" in src
+        assert "from ww.memory.pending import stage_skill" in src
         assert "write_text" not in src, (
             "capture._stage_skill is writing the pending file itself again, "
             "which skips the circuit breaker"
@@ -192,13 +192,13 @@ class TestPromoteKeepsIdeDirsInStep:
     def _ide_dirs(self, tmp_path, monkeypatch):
         dirs = (str(tmp_path / "commands"), str(tmp_path / "instructions"))
         monkeypatch.setattr(pending, "DEFAULT_IDE_COMMAND_DIRS", dirs)
-        monkeypatch.setattr("coworker.config.opencode_enabled", lambda: True)
+        monkeypatch.setattr("ww.config.opencode_enabled", lambda: True)
         return dirs
 
     def test_with_opencode_off_only_the_claude_dir_gets_it(self, tmp_path, monkeypatch, _ide_dirs):
         import pathlib
 
-        monkeypatch.setattr("coworker.config.opencode_enabled", lambda: False)
+        monkeypatch.setattr("ww.config.opencode_enabled", lambda: False)
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
         monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "a"))
         pending.stage_skill("Claude Only", "d", 10, "s")
@@ -218,7 +218,7 @@ class TestPromoteKeepsIdeDirsInStep:
 
     def test_the_file_can_be_read_and_says_the_method(self, tmp_path, monkeypatch, _ide_dirs):
         """52 of the 135 drafts that waited on 2026-12-14 had a colon or the like that broke the header."""
-        from coworker.config import _parse_skill_frontmatter
+        from ww.config import _parse_skill_frontmatter
 
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
         monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "a"))
@@ -246,8 +246,8 @@ class TestPromoteKeepsIdeDirsInStep:
 def test_a_rejected_skill_is_not_approved_later(tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from coworker.cli import main
-    from coworker.memory.pending import approve, list_pending, reject, stage_skill
+    from ww.cli import main
+    from ww.memory.pending import approve, list_pending, reject, stage_skill
 
     monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "queue"))
     monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "skills"))
@@ -271,10 +271,10 @@ def test_a_rejected_skill_is_not_approved_later(tmp_path, monkeypatch):
 def ww(tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from coworker.cli import main
+    from ww.cli import main
 
     monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "queue"))
-    monkeypatch.setattr("coworker.config.opencode_enabled", lambda: False)
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: False)
     return lambda *args: CliRunner().invoke(main, ["skill", *args])
 
 

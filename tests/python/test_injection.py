@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
-from coworker.models import (
+from ww.models import (
     FeatureConfig,
     FeatureProjectRef,
     Decision,
@@ -16,7 +16,7 @@ from coworker.models import (
     GitHubRef,
     SlackRef,
 )
-from coworker.adapters.claude import (
+from ww.adapters.claude import (
     _build_static_block,
     _build_feature_block,
     _remove_all_feature_blocks,

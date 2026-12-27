@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from coworker import watch
-from coworker.cli import main
+from ww import watch
+from ww.cli import main
 
 SKILLS = Path(__file__).resolve().parents[2] / "skills"
 TEXT = (SKILLS / "lead-watch" / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]

@@ -13,7 +13,7 @@ import pytest
 
 
 def test_semantic_key_basic():
-    from coworker.analytics.knowledge import _semantic_key
+    from ww.analytics.knowledge import _semantic_key
 
     card = {"title": "Test Function", "summary": "A test summary", "type": "pattern"}
     key = _semantic_key(card)
@@ -22,7 +22,7 @@ def test_semantic_key_basic():
 
 
 def test_semantic_key_missing_fields():
-    from coworker.analytics.knowledge import _semantic_key
+    from ww.analytics.knowledge import _semantic_key
 
     card = {}
     key = _semantic_key(card)
@@ -31,14 +31,14 @@ def test_semantic_key_missing_fields():
 
 
 def test_semantic_key_deterministic():
-    from coworker.analytics.knowledge import _semantic_key
+    from ww.analytics.knowledge import _semantic_key
 
     card = {"title": "X", "summary": "Y", "type": "Z"}
     assert _semantic_key(card) == _semantic_key(card)
 
 
 def test_semantic_key_different_cards():
-    from coworker.analytics.knowledge import _semantic_key
+    from ww.analytics.knowledge import _semantic_key
 
     # Use words longer than 3 characters so the >3 filter keeps them
     a = {"title": "First Unique Concept", "summary": "alpha beta", "type": "pattern"}
@@ -47,26 +47,26 @@ def test_semantic_key_different_cards():
 
 
 def test_levenshtein_identical():
-    from coworker.analytics.knowledge import _levenshtein
+    from ww.analytics.knowledge import _levenshtein
     assert _levenshtein("hello", "hello") == 0
 
 
 def test_levenshtein_empty():
-    from coworker.analytics.knowledge import _levenshtein
+    from ww.analytics.knowledge import _levenshtein
     assert _levenshtein("", "") == 0
     assert _levenshtein("abc", "") == 3
     assert _levenshtein("", "abc") == 3
 
 
 def test_levenshtein_one_edit():
-    from coworker.analytics.knowledge import _levenshtein
+    from ww.analytics.knowledge import _levenshtein
     assert _levenshtein("cat", "bat") == 1  # substitution
     assert _levenshtein("cat", "cats") == 1  # insertion
     assert _levenshtein("cats", "cat") == 1  # deletion
 
 
 def test_levenshtein_multiple_edits():
-    from coworker.analytics.knowledge import _levenshtein
+    from ww.analytics.knowledge import _levenshtein
     assert _levenshtein("kitten", "sitting") == 3
 
 
@@ -74,14 +74,14 @@ def test_levenshtein_multiple_edits():
 
 
 def test_is_duplicate_empty_existing():
-    from coworker.analytics.knowledge import _is_duplicate
+    from ww.analytics.knowledge import _is_duplicate
 
     card = {"title": "Test", "type": "pattern", "summary": "test"}
     assert not _is_duplicate(card, [])
 
 
 def test_is_duplicate_semantic_key_no_match():
-    from coworker.analytics.knowledge import _is_duplicate
+    from ww.analytics.knowledge import _is_duplicate
 
     card = {"title": "Unique Function", "type": "pattern", "summary": "unique"}
     existing = [{"title": "Other", "type": "pattern", "summary": "different"}]
@@ -89,7 +89,7 @@ def test_is_duplicate_semantic_key_no_match():
 
 
 def test_is_duplicate_exact_title_match():
-    from coworker.analytics.knowledge import _is_duplicate
+    from ww.analytics.knowledge import _is_duplicate
 
     card = {"title": "Same Pattern", "type": "pattern", "summary": "A"}
     existing = [
@@ -103,7 +103,7 @@ def test_is_duplicate_exact_title_match():
 
 
 def test_is_duplicate_close_title_same_type(monkeypatch):
-    from coworker.analytics import knowledge
+    from ww.analytics import knowledge
 
     # Titles share the same set of words > 3 chars (Code, Review),
     # same type, and LD ≤ 3 → should match before reaching LLM
@@ -114,7 +114,7 @@ def test_is_duplicate_close_title_same_type(monkeypatch):
 
 
 def test_is_duplicate_llm_yes(monkeypatch):
-    from coworker.analytics import knowledge
+    from ww.analytics import knowledge
 
     # Same semantic key, same type, LD ≤ 3 → levenshtein path matches
     card2 = {"title": "Code Review abc", "type": "pattern", "summary": "shared"}
@@ -126,7 +126,7 @@ def test_is_duplicate_llm_yes(monkeypatch):
 
 
 def test_is_duplicate_llm_fallback_yes(monkeypatch):
-    from coworker.analytics import knowledge
+    from ww.analytics import knowledge
 
     def mock_ask_llm(new, candidates):
         return True
@@ -141,7 +141,7 @@ def test_is_duplicate_llm_fallback_yes(monkeypatch):
 
 
 def test_is_duplicate_llm_fallback_no(monkeypatch):
-    from coworker.analytics import knowledge
+    from ww.analytics import knowledge
 
     def mock_ask_llm(new, candidates):
         return False
@@ -170,12 +170,12 @@ def _fake_llm(monkeypatch, reply):
                 raise reply
             return SimpleNamespace(content=reply)
 
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", FakeLLM)
+    monkeypatch.setattr("ww.memory.llm.LLMClient", FakeLLM)
 
 
 def test_ask_llm_no_provider(monkeypatch):
     """With neither the claude command nor DEEPSEEK_API_KEY, returns False."""
-    from coworker.analytics.knowledge import _ask_llm_is_duplicate
+    from ww.analytics.knowledge import _ask_llm_is_duplicate
 
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
@@ -184,7 +184,7 @@ def test_ask_llm_no_provider(monkeypatch):
 
 def test_ask_llm_yes_response(monkeypatch):
     """When LLM returns YES, function returns True."""
-    from coworker.analytics.knowledge import _ask_llm_is_duplicate
+    from ww.analytics.knowledge import _ask_llm_is_duplicate
 
     _fake_llm(monkeypatch, "YES")
     assert _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
@@ -192,7 +192,7 @@ def test_ask_llm_yes_response(monkeypatch):
 
 def test_ask_llm_no_response(monkeypatch):
     """When LLM returns NO, function returns False."""
-    from coworker.analytics.knowledge import _ask_llm_is_duplicate
+    from ww.analytics.knowledge import _ask_llm_is_duplicate
 
     _fake_llm(monkeypatch, "NO")
     assert not _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
@@ -200,7 +200,7 @@ def test_ask_llm_no_response(monkeypatch):
 
 def test_ask_llm_exception_returns_false(monkeypatch):
     """When the LLM call fails, function returns False."""
-    from coworker.analytics.knowledge import _ask_llm_is_duplicate
+    from ww.analytics.knowledge import _ask_llm_is_duplicate
 
     _fake_llm(monkeypatch, RuntimeError("API crash"))
     assert not _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
@@ -217,8 +217,8 @@ def knowledge_db(monkeypatch):
     call get_db() and then close their connection don't invalidate
     the test's own anchor connection.
     """
-    import coworker.analytics.knowledge as k_mod
-    from coworker.analytics.db import SCHEMA
+    import ww.analytics.knowledge as k_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect("file:test_knowledge?mode=memory&cache=shared", uri=True)
     conn.row_factory = sqlite3.Row
@@ -237,12 +237,12 @@ def knowledge_db(monkeypatch):
 
 
 def test_get_session_data_not_found(knowledge_db):
-    from coworker.analytics.knowledge import get_session_data
+    from ww.analytics.knowledge import get_session_data
     assert get_session_data("nonexistent") is None
 
 
 def test_get_session_data_found(knowledge_db):
-    from coworker.analytics.knowledge import get_session_data
+    from ww.analytics.knowledge import get_session_data
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
@@ -268,7 +268,7 @@ def test_get_session_data_found(knowledge_db):
 
 
 def test_build_summary_prompt():
-    from coworker.analytics.knowledge import build_summary_prompt
+    from ww.analytics.knowledge import build_summary_prompt
 
     data = {
         "project": "walter-worker",
@@ -284,7 +284,7 @@ def test_build_summary_prompt():
 
 
 def test_build_summary_prompt_minimal():
-    from coworker.analytics.knowledge import build_summary_prompt
+    from ww.analytics.knowledge import build_summary_prompt
 
     data = {}
     prompt = build_summary_prompt(data)
@@ -293,7 +293,7 @@ def test_build_summary_prompt_minimal():
 
 
 def test_write_summary(knowledge_db):
-    from coworker.analytics.knowledge import write_summary
+    from ww.analytics.knowledge import write_summary
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
@@ -319,7 +319,7 @@ def test_write_summary(knowledge_db):
 
 
 def test_write_summary_upsert(knowledge_db):
-    from coworker.analytics.knowledge import write_summary
+    from ww.analytics.knowledge import write_summary
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
@@ -337,7 +337,7 @@ def test_write_summary_upsert(knowledge_db):
 
 
 def test_write_knowledge_basic(knowledge_db, monkeypatch):
-    from coworker.analytics.knowledge import write_knowledge
+    from ww.analytics.knowledge import write_knowledge
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
@@ -366,7 +366,7 @@ def test_write_knowledge_basic(knowledge_db, monkeypatch):
 
 
 def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
-    from coworker.analytics import knowledge as k_mod
+    from ww.analytics import knowledge as k_mod
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
@@ -396,7 +396,7 @@ def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
 
 
 def test_write_knowledge_empty_list(knowledge_db):
-    from coworker.analytics.knowledge import write_knowledge
+    from ww.analytics.knowledge import write_knowledge
     write_knowledge([])  # should not error
     rows = knowledge_db.execute("SELECT * FROM knowledge").fetchall()
     assert len(rows) == 0
@@ -416,7 +416,7 @@ def zone(monkeypatch):
 @pytest.mark.parametrize("name", ["Asia/Shanghai", "UTC", "America/Los_Angeles"])
 def test_a_window_is_the_days_of_this_machines_clock(knowledge_db, zone, name):
     """The local date was compared with times in UTC, and `yesterday` held today's sessions too (QUES-Y)."""
-    from coworker.analytics.knowledge import get_all_sessions_since
+    from ww.analytics.knowledge import get_all_sessions_since
 
     zone(name)
     today = datetime.now().replace(minute=0, second=0, microsecond=0)
@@ -435,7 +435,7 @@ def test_a_window_is_the_days_of_this_machines_clock(knowledge_db, zone, name):
 
 
 def test_a_session_with_only_an_outcome_has_no_notes(knowledge_db):
-    from coworker.analytics.knowledge import sessions_with_notes
+    from ww.analytics.knowledge import sessions_with_notes
 
     for sid, notes in (("noted", "keep this"), ("outcome-only", None), ("empty", "")):
         knowledge_db.execute("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude', '')", (sid,))
@@ -446,7 +446,7 @@ def test_a_session_with_only_an_outcome_has_no_notes(knowledge_db):
 
 
 def test_summarize_counts_only_the_cards_it_stored(knowledge_db):
-    from coworker.analytics.knowledge import summarize_session
+    from ww.analytics.knowledge import summarize_session
 
     _seed_session(knowledge_db)
     llm = _FakeLLM('{"context_to_remember": "x", "cards": [{"type": "trap", "title": "a lock"}]}')
@@ -454,7 +454,7 @@ def test_summarize_counts_only_the_cards_it_stored(knowledge_db):
 
 
 def test_get_all_sessions_since_all(knowledge_db):
-    from coworker.analytics.knowledge import get_all_sessions_since
+    from ww.analytics.knowledge import get_all_sessions_since
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
@@ -473,7 +473,7 @@ def test_get_all_sessions_since_all(knowledge_db):
 def test_build_summary_prompt_carries_the_transcript():
     """The prompt held only counts — the model was asked to summarise a session
     it was never shown, so any summary it produced was invented."""
-    from coworker.analytics.knowledge import build_summary_prompt
+    from ww.analytics.knowledge import build_summary_prompt
 
     data = {
         "project": "walter-worker",
@@ -499,7 +499,7 @@ def test_build_summary_prompt_carries_the_transcript():
 
 def test_build_summary_prompt_is_bounded():
     """A long session must not build a prompt that cannot be sent."""
-    from coworker.analytics.knowledge import MAX_PROMPT_CHARS, build_summary_prompt
+    from ww.analytics.knowledge import MAX_PROMPT_CHARS, build_summary_prompt
 
     data = {
         "messages": [{"type": "user", "content": "x" * 5000} for _ in range(50)],
@@ -512,7 +512,7 @@ def test_build_summary_prompt_is_bounded():
 @pytest.mark.parametrize("messages, calls", [(8, 1), (50, 1), (0, 500), (50, 500)])
 def test_a_long_session_is_sent_with_its_whole_instruction(messages, calls):
     """PRD-AE: the end of the prompt was cut, and the instruction stands at the end."""
-    from coworker.analytics.knowledge import _SUMMARY_FIELDS, MAX_PROMPT_CHARS, build_summary_prompt
+    from ww.analytics.knowledge import _SUMMARY_FIELDS, MAX_PROMPT_CHARS, build_summary_prompt
 
     data = {"project": "shop", "messages": [{"type": "user", "content": "x" * 5000}] * messages,
             "tool_calls": [{"tool": "Bash", "args": "pytest " + "y" * 300}] * calls}
@@ -532,7 +532,7 @@ class _FakeLLM:
 
     def chat(self, messages, **kw):
         self.seen = messages
-        from coworker.memory.llm import LLMResponse
+        from ww.memory.llm import LLMResponse
 
         return LLMResponse(content=self.reply, model="fake", provider="fake")
 
@@ -550,7 +550,7 @@ def _seed_session(conn, session_id="s1"):
 
 
 def test_summarize_session_writes_the_summary(knowledge_db):
-    from coworker.analytics.knowledge import summarize_session
+    from ww.analytics.knowledge import summarize_session
 
     _seed_session(knowledge_db)
     llm = _FakeLLM(json.dumps({
@@ -574,7 +574,7 @@ def test_summarize_session_writes_the_summary(knowledge_db):
 
 
 def test_summarize_session_unknown_id_returns_none(knowledge_db):
-    from coworker.analytics.knowledge import summarize_session
+    from ww.analytics.knowledge import summarize_session
 
     assert summarize_session("nope", llm=_FakeLLM("{}")) is None
 
@@ -587,12 +587,12 @@ def test_an_answer_without_notes_leaves_the_stored_ones_and_is_a_failure(knowled
     """PRD-AE: such an answer replaced good notes with empty ones, and was reported as a success."""
     from click.testing import CliRunner
 
-    from coworker.analytics.knowledge import summarize_session
-    from coworker.cli import main
+    from ww.analytics.knowledge import summarize_session
+    from ww.cli import main
 
     _seed_session(knowledge_db)
     summarize_session("s1", llm=_FakeLLM('{"context_to_remember": "good"}'))
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: _FakeLLM(answer))
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: _FakeLLM(answer))
     said = CliRunner().invoke(main, ["knowledge", "summarize", "s1"])
     assert said.exit_code == 1 and "stored notes stay" in said.output and "summarized" not in said.output
     assert [r[0] for r in knowledge_db.execute("SELECT context_to_remember FROM session_summaries")] == ["good"]
@@ -601,7 +601,7 @@ def test_an_answer_without_notes_leaves_the_stored_ones_and_is_a_failure(knowled
 def test_a_batch_reports_the_bad_answer_and_goes_on(knowledge_db, monkeypatch):
     from click.testing import CliRunner
 
-    from coworker.cli import main
+    from ww.cli import main
 
     for sid in ("s1", "s2"):
         _seed_session(knowledge_db, sid)
@@ -609,22 +609,22 @@ def test_a_batch_reports_the_bad_answer_and_goes_on(knowledge_db, monkeypatch):
     client = _FakeLLM("")
     ask = client.chat
     monkeypatch.setattr(client, "chat", lambda *a, **k: setattr(client, "reply", next(replies)) or ask(*a, **k))
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: client)
-    monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: client)
+    monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
     said = CliRunner().invoke(main, ["knowledge", "analyze", "--all"])
     assert said.exit_code == 0 and "summarized 1/2 sessions" in said.output and "s1: " in said.output
     assert [tuple(r) for r in knowledge_db.execute("SELECT session_id, context_to_remember FROM session_summaries")] == [("s2", "good")]
 
 
 def test_an_answer_with_cards_alone_is_kept(knowledge_db):
-    from coworker.analytics.knowledge import summarize_session
+    from ww.analytics.knowledge import summarize_session
 
     _seed_session(knowledge_db)
     assert summarize_session("s1", llm=_FakeLLM('{"cards": [{"type": "trap", "title": "a lock"}]}'))["cards"] == 1
 
 
 def test_summarize_session_writes_knowledge_cards(knowledge_db):
-    from coworker.analytics.knowledge import summarize_session
+    from ww.analytics.knowledge import summarize_session
 
     _seed_session(knowledge_db)
     llm = _FakeLLM(json.dumps({
@@ -651,7 +651,7 @@ def test_summarize_session_writes_knowledge_cards(knowledge_db):
 def test_get_all_sessions_since_honours_an_iso_date(knowledge_db):
     """`--since 2026-07-01` used yesterday's date for every value but "all",
     so the documented form silently returned a single day."""
-    from coworker.analytics.knowledge import get_all_sessions_since
+    from ww.analytics.knowledge import get_all_sessions_since
 
     for sid, when in (
         ("s_ancient", "2020-01-01T00:00:00.000Z"),
@@ -673,7 +673,7 @@ def test_get_all_sessions_since_honours_an_iso_date(knowledge_db):
 
 def test_get_all_sessions_since_rejects_nonsense(knowledge_db):
     """Better to refuse than to quietly answer a different question."""
-    from coworker.analytics.knowledge import get_all_sessions_since
+    from ww.analytics.knowledge import get_all_sessions_since
 
     with pytest.raises(ValueError):
         get_all_sessions_since("last tuesday")
@@ -688,8 +688,8 @@ _KEY = ("-----BEGIN RSA PRIVATE KEY-----\n" + "\n".join("MIIEow" + "A1b2C3d4" * 
 @pytest.mark.parametrize("said", ["here is my key\n" + _KEY, "what does -----BEGIN PRIVATE KEY----- mean?"])
 def test_a_private_key_costs_only_its_own_message(said):
     """The cut took the key's last line, so everything after it, the instruction too, was taken out as key."""
-    from coworker.analytics.knowledge import build_summary_prompt
-    from coworker.redact import redact
+    from ww.analytics.knowledge import build_summary_prompt
+    from ww.redact import redact
 
     data = {"messages": [{"type": "user", "content": said}, {"type": "user", "content": "fix the login bug"}],
             "tool_calls": [{"tool": "Write", "args": json.dumps({"content": _KEY})}, {"tool": "Bash", "args": "pytest"}]}
@@ -699,8 +699,8 @@ def test_a_private_key_costs_only_its_own_message(said):
 
 
 def test_a_token_that_the_cut_shortens_is_not_sent():
-    from coworker.analytics.knowledge import build_summary_prompt
-    from coworker.redact import redact
+    from ww.analytics.knowledge import build_summary_prompt
+    from ww.redact import redact
 
     token = "sk-ant-api03-" + "Zz9" * 30
     sent = redact(build_summary_prompt({"messages": [{"type": "user", "content": "x" * 1475 + " " + token}]}))
@@ -711,7 +711,7 @@ def test_a_token_that_the_cut_shortens_is_not_sent():
 
 
 def test_values_of_another_kind_are_stored_as_text_and_a_number(knowledge_db):
-    from coworker.analytics.knowledge import summarize_session
+    from ww.analytics.knowledge import summarize_session
 
     _seed_session(knowledge_db)
     summarize_session("s1", llm=_FakeLLM(json.dumps({
@@ -727,14 +727,14 @@ def test_a_session_that_holds_nothing_is_not_sent(knowledge_db, monkeypatch):
     """The model was asked to summarise a header, and what it made up was stored as notes."""
     from click.testing import CliRunner
 
-    from coworker.cli import main
+    from ww.cli import main
 
     _seed_session(knowledge_db)
     knowledge_db.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('empty', 'claude', '2025-01-02')")
     knowledge_db.commit()
     client = _FakeLLM('{"context_to_remember": "made up"}')
-    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: client)
-    monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: client)
+    monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
     one = CliRunner().invoke(main, ["knowledge", "summarize", "empty"])
     assert one.exit_code == 1 and "nothing to summarize" in one.output and not client.seen
     batch = CliRunner().invoke(main, ["knowledge", "analyze", "--all"])
@@ -744,6 +744,6 @@ def test_a_session_that_holds_nothing_is_not_sent(knowledge_db, monkeypatch):
 
 
 def test_one_day_ago_is_understood():
-    from coworker.analytics.knowledge import _window
+    from ww.analytics.knowledge import _window
 
     assert _window("1 day ago") == _window("1 days ago")

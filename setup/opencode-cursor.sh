@@ -83,24 +83,26 @@ ours() {
 # Small Python helpers, run with coworker's own Python (~/.coworker/bin/python).
 HELPER='
 import json, os, sys
-cmd, args = sys.argv[1], sys.argv[2:]
+# The built package comes first; an older build has no package ww and reads the one of the clone.
+sys.path.append(sys.argv[1])
+cmd, args = sys.argv[2], sys.argv[3:]
 if cmd == "options-get":
-    from coworker.options import read_options
+    from ww.options import read_options
     o = read_options()
     print(o.tracker_repo)
     print(o.cloud_llm)
 elif cmd == "options-set":
-    from coworker.options import mirror_plugin_options
+    from ww.options import mirror_plugin_options
     mirror_plugin_options(os.environ)
 elif cmd == "profile":
-    # The profile of this machine (coworker/settings.py). With an argument and no
+    # The profile of this machine (ww/settings.py). With an argument and no
     # profile set yet, the argument is kept as the profile.
-    from coworker.settings import find, get, set_user
+    from ww.settings import find, get, set_user
     if args and (args[0] == "set" or find("profile").layer == "default"):
         set_user("profile", "personal")
     print(get("profile"))
 elif cmd == "opencode-enabled":
-    from coworker.options import set_opencode_enabled
+    from ww.options import set_opencode_enabled
     set_opencode_enabled(args[0] == "true")
 elif cmd in ("plugin-add", "plugin-remove"):
     config, *mine = args
@@ -127,7 +129,7 @@ elif cmd in ("plugin-add", "plugin-remove"):
     if "plugin" in cfg and plugins == before:
         sys.exit(0)
     # As `ww sync` writes it: a copy in ~/.coworker/backups/ first, then replaced in one step.
-    from coworker.adapters.claude import _write_json_atomic
+    from ww.adapters.claude import _write_json_atomic
     from pathlib import Path
     _write_json_atomic(Path(config), cfg)
 '
@@ -135,7 +137,7 @@ elif cmd in ("plugin-add", "plugin-remove"):
 py() {
   python="$CW/bin/python"
   [ -x "$python" ] || return 1
-  "$python" -I -c "$HELPER" "$@"
+  "$python" -I -c "$HELPER" "$WW/src" "$@"
 }
 
 has_opencode() { command -v opencode >/dev/null 2>&1 || [ -d "$OPENCODE_DIR" ]; }
@@ -228,7 +230,7 @@ has_personal_links() {
 }
 
 # Personal skills go only on a machine whose profile is personal (walter-worker.json,
-# coworker/settings.py). --personal says so and is kept there. A machine that has
+# ww/settings.py). --personal says so and is kept there. A machine that has
 # the links from before the profile existed is taken as personal once.
 personal_profile() {
   if [ "$PERSONAL" = 1 ]; then profile=$(py profile set)

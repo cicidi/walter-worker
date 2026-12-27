@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 
-HOOK = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks" / "on-correction.py"
+HOOK = Path(__file__).resolve().parents[2] / "src" / "ww" / "analytics" / "hooks" / "on-correction.py"
 
 
 def _call(prompt: str, tmp_path, cwd=None):

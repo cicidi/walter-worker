@@ -15,9 +15,9 @@ from pathlib import Path
 
 import yaml
 
-from coworker import places
-from coworker.hook_output import add_user_message
-from coworker.options import (
+from ww import places
+from ww.hook_output import add_user_message
+from ww.options import (
     FIRST_SESSION_MARKER,
     Options,
     first_session_message,
@@ -27,7 +27,7 @@ from coworker.options import (
 )
 
 REPO = Path(__file__).resolve().parents[2]
-HOOK = REPO / "src" / "coworker" / "analytics" / "hooks" / "on-session-start.sh"
+HOOK = REPO / "src" / "ww" / "analytics" / "hooks" / "on-session-start.sh"
 TRACKER = "CLAUDE_PLUGIN_OPTION_TRACKER_REPO"
 CLOUD = "CLAUDE_PLUGIN_OPTION_CLOUD_LLM"
 TEMPLATE = """\
@@ -93,7 +93,7 @@ def test_reader_counts_an_unknown_cloud_llm_as_off(tmp_path):
 
 
 def test_reader_reads_the_global_file_by_default(tmp_path, monkeypatch):
-    from coworker import config
+    from ww import config
     path = tmp_path / "coworker.yaml"
     path.write_text("options:\n  tracker_repo: me/t\n  cloud_llm: deepseek\n")
     monkeypatch.setattr(config, "GLOBAL_CONFIG", path)
@@ -273,7 +273,7 @@ def _coworker_on_path(tmp_path: Path) -> str:
     shim = bindir / "ww"
     shim.write_text(
         f"#!/bin/sh\nPYTHONPATH={REPO / 'src'} exec {sys.executable} "
-        "-c 'import sys; from coworker.cli import main; sys.exit(main())' \"$@\"\n")
+        "-c 'import sys; from ww.cli import main; sys.exit(main())' \"$@\"\n")
     shim.chmod(0o755)
     return f"{bindir}:{os.environ['PATH']}"
 

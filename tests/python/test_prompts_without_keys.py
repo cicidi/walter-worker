@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from coworker.analytics import outcome
-from coworker.memory import capture, engine
-from coworker.redact import redact
+from ww.analytics import outcome
+from ww.memory import capture, engine
+from ww.redact import redact
 
 KEY = ("-----BEGIN RSA PRIVATE KEY-----\n" + "\n".join("MIIEow" + "A1b2C3d4" * 7 for _ in range(27))
        + "\n-----END RSA PRIVATE KEY-----")

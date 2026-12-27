@@ -1,11 +1,11 @@
-"""Tests for coworker.memory.capture — per-turn and session-end capture."""
+"""Tests for ww.memory.capture — per-turn and session-end capture."""
 
 from __future__ import annotations
 
 import os
 
 import pytest
-from coworker.memory.capture import EXTRACTION_PROMPT, SESSION_END_PROMPT, TurnResult, SessionEndResult, process_turn
+from ww.memory.capture import EXTRACTION_PROMPT, SESSION_END_PROMPT, TurnResult, SessionEndResult, process_turn
 
 
 class TestTurnResult:
@@ -134,8 +134,8 @@ class TestSkillThresholdIsConfigurable:
     def test_capture_uses_the_configured_threshold(self, monkeypatch, tmp_path):
         import json as _json
 
-        from coworker.memory import capture
-        from coworker.memory.llm import LLMResponse
+        from ww.memory import capture
+        from ww.memory.llm import LLMResponse
 
         staged = []
 
@@ -174,7 +174,7 @@ class TestSkillThresholdIsConfigurable:
         assert not run(10), "and one below it must not be"
 
     def test_the_default_is_ten(self, monkeypatch):
-        from coworker.memory.capture import _get_skill_threshold
+        from ww.memory.capture import _get_skill_threshold
 
         monkeypatch.delenv("WW_SKILL_THRESHOLD", raising=False)
         assert _get_skill_threshold() == 10
@@ -191,13 +191,13 @@ class TestMemoriesAreTaggedWithTheRealProject:
     """
 
     def test_the_transcript_names_the_project(self, tmp_path):
-        from coworker.memory.capture import project_cwd, resolve_project
+        from ww.memory.capture import project_cwd, resolve_project
 
         transcript = '{"cwd": "/home/x/project/my-app"}\n{"cwd": "/other"}'
         assert resolve_project(project_cwd(transcript)) == "my-app"
 
     def test_a_transcript_without_a_cwd_falls_back(self):
-        from coworker.memory.capture import project_cwd, resolve_project
+        from ww.memory.capture import project_cwd, resolve_project
 
         assert project_cwd("not json\n") == ""
         assert resolve_project("") == "walter-worker"
@@ -206,8 +206,8 @@ class TestMemoriesAreTaggedWithTheRealProject:
         """An OpenCode export is one JSON document, so no line carries a cwd."""
         import json as _json
 
-        from coworker.memory import capture
-        from coworker.memory.llm import LLMResponse
+        from ww.memory import capture
+        from ww.memory.llm import LLMResponse
 
         transcript = tmp_path / "export.json"
         transcript.write_text(_json.dumps({"info": {"directory": "/x"}}, indent=2))
@@ -233,7 +233,7 @@ class TestMemoriesAreTaggedWithTheRealProject:
 
     def test_the_reader_filters_on_the_same_project(self, monkeypatch, tmp_path):
         """inject must look for what capture wrote, not for the tool's name."""
-        from coworker.memory import inject
+        from ww.memory import inject
 
         seen = {}
 
@@ -264,8 +264,8 @@ class TestSessionEndHasRoomForItsOwnResponse:
     def test_a_response_larger_than_a_thousand_tokens_still_parses(self, tmp_path):
         import json as _json
 
-        from coworker.memory import capture
-        from coworker.memory.llm import LLMResponse
+        from ww.memory import capture
+        from ww.memory.llm import LLMResponse
 
         transcript = tmp_path / "t.txt"
         transcript.write_text("x" * 600)
@@ -301,7 +301,7 @@ class TestSessionEndHasRoomForItsOwnResponse:
 
 class TestSessionEndErrorIsAudited:
     def test_the_kind_of_failure_reaches_the_audit_log(self, tmp_path):
-        from coworker.memory import capture
+        from ww.memory import capture
 
         class _LLM:
             def chat(self, messages, **kw):
@@ -325,8 +325,8 @@ class TestLessonsAreStoredAsWritten:
     """
 
     def _run(self, tmp_path, content):
-        from coworker.memory import capture
-        from coworker.memory.llm import LLMResponse
+        from ww.memory import capture
+        from ww.memory.llm import LLMResponse
 
         transcript = tmp_path / "t.txt"
         transcript.write_text("x" * 600)
@@ -358,7 +358,7 @@ class TestLessonsAreStoredAsWritten:
     def test_the_client_passes_infer_false_through(self):
         from unittest.mock import MagicMock
 
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
 
         memory = MagicMock()
         memory.add.return_value = {"results": [{"id": "m1", "memory": "x", "event": "ADD"}]}
@@ -374,7 +374,7 @@ class TestLessonsAreStoredAsWritten:
         assert "infer" not in memory.add.call_args.kwargs
 
     def test_the_prompts_carry_the_lesson_rules(self):
-        from coworker.memory import capture
+        from ww.memory import capture
 
         for prompt in (capture.EXTRACTION_PROMPT, capture.SESSION_END_PROMPT):
             assert "only when the user said so" in prompt
@@ -432,8 +432,8 @@ class TestDuplicateCheck:
     def _run(self, tmp_path, mem0, session_id="s2"):
         import json as _json
 
-        from coworker.memory import capture
-        from coworker.memory.llm import LLMResponse
+        from ww.memory import capture
+        from ww.memory.llm import LLMResponse
 
         transcript = tmp_path / "t.txt"
         transcript.write_text("x" * 600)
@@ -487,7 +487,7 @@ class TestDuplicateCheck:
     def test_search_skips_use_tracking_when_asked(self):
         from unittest.mock import MagicMock
 
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
 
         memory = MagicMock()
         memory.search.return_value = {"results": [{"id": "m1", "score": 0.99, "metadata": {}}]}

@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import places
-from coworker.analytics import auto_import
-from coworker.analytics.db import get_db
-from coworker.cli import main
+from ww import places
+from ww.analytics import auto_import
+from ww.analytics.db import get_db
+from ww.cli import main
 
 LEAD = "11111111-0000-4000-8000-000000000001"
 MATE = "22222222-0000-4000-8000-000000000002"
@@ -141,7 +141,7 @@ def test_a_subagent_is_no_session(box, tmp_path):
 
 
 def test_repair_fills_the_relations_of_old_sessions_and_drops_those_of_removed_ones(box, tmp_path, monkeypatch):
-    from coworker.analytics.repair import repair
+    from ww.analytics.repair import repair
 
     for name in ("CLAUDE_PROJECTS", "SESSIONS", "OPCODE_DB"):
         monkeypatch.setattr(auto_import, name, tmp_path / "none")

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from coworker import lead
+from ww import lead
 
 ROOT = Path(__file__).resolve().parents[2]
 GATE = "# Design\n\n## Open Questions\n\n| ID | Question | Blocking |\n|---|---|---|\n| QUES-A | Which name? | no |\n"
@@ -165,9 +165,9 @@ def test_input_it_does_not_know_refuses(raw):
 
 def test_a_script_that_fails_refuses_with_a_message(tmp_path):
     """The script beside a coworker it cannot use."""
-    script = tmp_path / "coworker" / "analytics" / "hooks" / "task_gate.py"
+    script = tmp_path / "ww" / "analytics" / "hooks" / "task_gate.py"
     script.parent.mkdir(parents=True)
-    shutil.copy(ROOT / "src" / "coworker" / "analytics" / "hooks" / "task_gate.py", script)
-    (tmp_path / "coworker" / "__init__.py").write_text("raise RuntimeError('broken')\n")
+    shutil.copy(ROOT / "src" / "ww" / "analytics" / "hooks" / "task_gate.py", script)
+    (tmp_path / "ww" / "__init__.py").write_text("raise RuntimeError('broken')\n")
     said = _hook("lead: x", "/", command=f"python3 -I '{script}'")
     assert "check of new tasks failed" in said and "broken" in said

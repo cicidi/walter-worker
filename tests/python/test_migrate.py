@@ -17,11 +17,11 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import cli_check, migrate, service
-from coworker.cli import main
+from ww import cli_check, migrate, service
+from ww.cli import main
 
 REPO = Path(__file__).resolve().parents[2]
-HOOKS_DIR = REPO / "src" / "coworker" / "analytics" / "hooks"
+HOOKS_DIR = REPO / "src" / "ww" / "analytics" / "hooks"
 OLD_EVENTS = {
     "UserPromptSubmit": ["on-user-prompt.sh"], "PreToolUse": ["on-pre-tool.sh"],
     "PostToolUse": ["on-post-tool.sh"], "Stop": ["on-stop.sh"], "SessionEnd": ["on-session-end.sh"],
@@ -60,7 +60,7 @@ def _no_handmade(tmp_path, monkeypatch):
     ("coworker state-update", True),
     ("coworker memory capture", True),
     ("echo coworker x", False),
-    ("bash ${CLAUDE_PLUGIN_ROOT}/src/coworker/analytics/hooks/on-stop.sh", False),
+    ("bash ${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-stop.sh", False),
     ("coworkers", False),
     (None, False),
 ])
@@ -320,11 +320,11 @@ def test_cli_statusline_keeps_the_figures(tmp_path, monkeypatch):
 def test_check_finds_the_plugin_hooks(tmp_path):
     root = tmp_path / "plugin"
     shutil.copytree(REPO / "hooks", root / "hooks")
-    shutil.copytree(HOOKS_DIR, root / "src" / "coworker" / "analytics" / "hooks")
+    shutil.copytree(HOOKS_DIR, root / "src" / "ww" / "analytics" / "hooks")
     _installed(tmp_path, **{"walter-worker": root})
     ok, detail = cli_check.check_hooks(tmp_path)
     assert ok and "plugin hooks" in detail
-    (root / "src" / "coworker" / "analytics" / "hooks" / "on-stop.sh").unlink()
+    (root / "src" / "ww" / "analytics" / "hooks" / "on-stop.sh").unlink()
     ok, detail = cli_check.check_hooks(tmp_path)
     assert not ok and "on-stop.sh" in detail
 
@@ -417,7 +417,7 @@ def _plugin_works_after(m: Machine):
     assert "old install" not in out.get("systemMessage", "")
     assert out["hookSpecificOutput"]["hookEventName"] == "SessionStart"
     assert not (m.home / ".coworker" / "old-install-present").exists()
-    assert m.prompt(m.root / "src" / "coworker" / "analytics" / "hooks", "plugin-after")
+    assert m.prompt(m.root / "src" / "ww" / "analytics" / "hooks", "plugin-after")
 
 
 @needs_coworker
@@ -432,7 +432,7 @@ def test_tst_o_a_machine_of_the_old_install_sh(tmp_path):
     # A resumed session shows nothing and stays off.
     assert m.session_start("resume") == ""
     # The plugin's hooks do nothing; the old ones keep working, so nothing runs twice.
-    assert not m.prompt(m.root / "src" / "coworker" / "analytics" / "hooks", "plugin-before")
+    assert not m.prompt(m.root / "src" / "ww" / "analytics" / "hooks", "plugin-before")
     assert m.prompt(m.home / ".coworker" / "analytics" / "hooks", "old-before")
 
     said = m.uninstall()
@@ -454,7 +454,7 @@ def test_tst_o_b_a_machine_whose_manifest_was_deleted(tmp_path):
     text = json.loads(m.session_start())["systemMessage"]
     assert "~/.claude/skills/dashboard" in text and "~/.cursor/skills/research" in text
     assert "my-own" not in text
-    assert not m.prompt(m.root / "src" / "coworker" / "analytics" / "hooks", "plugin-before")
+    assert not m.prompt(m.root / "src" / "ww" / "analytics" / "hooks", "plugin-before")
 
     said = m.uninstall()
     assert said.count("removed hook:") == 8

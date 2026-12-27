@@ -9,12 +9,12 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import flags
-from coworker.cli import main
-from coworker.dashboard.app import app
+from ww import flags
+from ww.cli import main
+from ww.dashboard.app import app
 
 HEADERS = {"X-Coworker-Dashboard": "1"}
-GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/skill_gate.py"
+GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/skill_gate.py"
 
 
 @pytest.fixture

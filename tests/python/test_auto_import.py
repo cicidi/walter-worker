@@ -27,8 +27,8 @@ def _make_jsonl(path: Path, lines: list[dict]) -> Path:
 @pytest.fixture
 def auto_db(monkeypatch):
     """In-memory SQLite with full schema, patched get_db."""
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -49,7 +49,7 @@ def auto_db(monkeypatch):
 
 
 def test_parse_session_id_from_yaml(tmp_path):
-    from coworker.analytics.auto_import import _parse_session_id
+    from ww.analytics.auto_import import _parse_session_id
 
     d = tmp_path / "session_dir"
     d.mkdir()
@@ -58,7 +58,7 @@ def test_parse_session_id_from_yaml(tmp_path):
 
 
 def test_parse_session_id_fallback_to_dirname(tmp_path):
-    from coworker.analytics.auto_import import _parse_session_id
+    from ww.analytics.auto_import import _parse_session_id
 
     d = tmp_path / "my-session-dir"
     d.mkdir()
@@ -66,7 +66,7 @@ def test_parse_session_id_fallback_to_dirname(tmp_path):
 
 
 def test_parse_session_id_yaml_exists_but_no_session_id(tmp_path):
-    from coworker.analytics.auto_import import _parse_session_id
+    from ww.analytics.auto_import import _parse_session_id
 
     d = tmp_path / "my-dir"
     d.mkdir()
@@ -75,7 +75,7 @@ def test_parse_session_id_yaml_exists_but_no_session_id(tmp_path):
 
 
 def test_parse_session_id_empty_value(tmp_path):
-    from coworker.analytics.auto_import import _parse_session_id
+    from ww.analytics.auto_import import _parse_session_id
 
     d = tmp_path / "my-dir"
     d.mkdir()
@@ -89,7 +89,7 @@ def test_parse_session_id_empty_value(tmp_path):
 
 
 def test_get_skills_from_jsonl(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
 
     f = _make_jsonl(tmp_path / "test.jsonl", [
         {"message": {"content": [
@@ -107,19 +107,19 @@ def test_get_skills_from_jsonl(tmp_path):
 
 
 def test_get_skills_file_not_exists(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
     assert _get_skills(tmp_path / "nonexistent.jsonl") == set()
 
 
 def test_get_skills_empty_file(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
     f = tmp_path / "empty.jsonl"
     f.write_text("")
     assert _get_skills(f) == set()
 
 
 def test_get_skills_no_skill_calls(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
 
     f = _make_jsonl(tmp_path / "test.jsonl", [
         {"message": {"content": [
@@ -130,7 +130,7 @@ def test_get_skills_no_skill_calls(tmp_path):
 
 
 def test_get_skills_bad_json_skipped(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
 
     f = tmp_path / "test.jsonl"
     f.write_text(
@@ -144,7 +144,7 @@ def test_get_skills_bad_json_skipped(tmp_path):
 
 
 def test_get_skills_message_not_dict(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
 
     f = _make_jsonl(tmp_path / "test.jsonl", [
         {"message": "just a string"},
@@ -153,7 +153,7 @@ def test_get_skills_message_not_dict(tmp_path):
 
 
 def test_get_skills_content_not_list(tmp_path):
-    from coworker.analytics.auto_import import _get_skills
+    from ww.analytics.auto_import import _get_skills
 
     f = _make_jsonl(tmp_path / "test.jsonl", [
         {"message": {"content": "not a list"}},
@@ -167,7 +167,7 @@ def test_get_skills_content_not_list(tmp_path):
 
 
 def test_count_jsonl_lines(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_lines
+    from ww.analytics.auto_import import _count_jsonl_lines
 
     f = tmp_path / "test.jsonl"
     f.write_text("line1\nline2\nline3\n")
@@ -175,19 +175,19 @@ def test_count_jsonl_lines(tmp_path):
 
 
 def test_count_jsonl_lines_file_not_exists(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_lines
+    from ww.analytics.auto_import import _count_jsonl_lines
     assert _count_jsonl_lines(tmp_path / "nonexistent.jsonl") == 0
 
 
 def test_count_jsonl_lines_empty(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_lines
+    from ww.analytics.auto_import import _count_jsonl_lines
     f = tmp_path / "empty.jsonl"
     f.write_text("")
     assert _count_jsonl_lines(f) == 0
 
 
 def test_count_jsonl_lines_with_blank_lines(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_lines
+    from ww.analytics.auto_import import _count_jsonl_lines
 
     f = tmp_path / "test.jsonl"
     f.write_text("line1\n\nline2\n  \n")
@@ -200,7 +200,7 @@ def test_count_jsonl_lines_with_blank_lines(tmp_path):
 
 
 def test_count_jsonl_skill_calls(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_skill_calls
+    from ww.analytics.auto_import import _count_jsonl_skill_calls
 
     f = _make_jsonl(tmp_path / "test.jsonl", [
         {"message": {"content": [
@@ -215,12 +215,12 @@ def test_count_jsonl_skill_calls(tmp_path):
 
 
 def test_count_jsonl_skill_calls_not_exists(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_skill_calls
+    from ww.analytics.auto_import import _count_jsonl_skill_calls
     assert _count_jsonl_skill_calls(tmp_path / "nonexistent.jsonl") == set()
 
 
 def test_count_jsonl_skill_calls_with_bad_json(tmp_path):
-    from coworker.analytics.auto_import import _count_jsonl_skill_calls
+    from ww.analytics.auto_import import _count_jsonl_skill_calls
 
     f = tmp_path / "test.jsonl"
     f.write_text(
@@ -240,7 +240,7 @@ def test_count_jsonl_skill_calls_with_bad_json(tmp_path):
 
 def test_import_claude_jsonl_basic(auto_db, tmp_path):
     """Import a JSONL session with all tool types."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -298,7 +298,7 @@ def test_import_claude_jsonl_basic(auto_db, tmp_path):
     assert s["project"] == "proj"
     assert s["cwd"] == "/tmp/proj"
     assert s["model"] == "claude-3"
-    from coworker.analytics.normalize import utc_iso
+    from ww.analytics.normalize import utc_iso
     assert s["created_at"] == utc_iso("2025-01-01T10:00:00")
     assert s["closed_at"] == utc_iso("2025-01-01T10:00:09")
 
@@ -341,7 +341,7 @@ def test_import_claude_jsonl_basic(auto_db, tmp_path):
 
 
 def test_import_claude_jsonl_no_tools(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -367,7 +367,7 @@ def test_import_claude_jsonl_no_tools(auto_db, tmp_path):
 
 
 def test_import_claude_jsonl_glob_counts_as_read(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -391,7 +391,7 @@ def test_import_claude_jsonl_glob_counts_as_read(auto_db, tmp_path):
 
 def test_import_claude_jsonl_other_tool_ends_skill_context(auto_db, tmp_path):
     """A non-skill, non-file tool (e.g. TodoWrite) should set active_skill to None."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -438,7 +438,7 @@ def test_import_claude_jsonl_other_tool_ends_skill_context(auto_db, tmp_path):
 
 def test_import_claude_jsonl_skill_context_persists_for_file_tools(auto_db, tmp_path):
     """After a Skill call, file tools inherit the skill_name."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -470,7 +470,7 @@ def test_import_claude_jsonl_skill_context_persists_for_file_tools(auto_db, tmp_
 
 
 def test_import_claude_jsonl_bad_json_lines(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -493,7 +493,7 @@ def test_import_claude_jsonl_bad_json_lines(auto_db, tmp_path):
 
 def test_import_claude_jsonl_cwd_from_later_line(auto_db, tmp_path):
     """cwd can come from any line, not just the first one."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -518,7 +518,7 @@ def test_import_claude_jsonl_cwd_from_later_line(auto_db, tmp_path):
 
 def test_import_claude_jsonl_no_timestamp(auto_db, tmp_path):
     """Session without a timestamp gets empty string for created_at."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "no-ts-project"
     project_dir.mkdir()
@@ -540,7 +540,7 @@ def test_import_claude_jsonl_no_timestamp(auto_db, tmp_path):
 
 def test_import_claude_jsonl_message_not_dict(auto_db, tmp_path):
     """Messages that are not dicts should be skipped safely."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -561,7 +561,7 @@ def test_import_claude_jsonl_message_not_dict(auto_db, tmp_path):
 
 def test_import_claude_jsonl_file_op_with_filePath_key(auto_db, tmp_path):
     """filePath as an alternative key for file path."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -587,7 +587,7 @@ def test_import_claude_jsonl_file_op_with_filePath_key(auto_db, tmp_path):
 
 def test_import_claude_jsonl_no_content_list(auto_db, tmp_path):
     """Messages with non-list content should not crash."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -612,7 +612,7 @@ def test_import_claude_jsonl_no_content_list(auto_db, tmp_path):
 
 
 def test_import_claude_hooks_basic(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_hooks
+    from ww.analytics.auto_import import import_claude_hooks
 
     session_dir = tmp_path / "hooks-session"
     session_dir.mkdir()
@@ -659,7 +659,7 @@ def test_import_claude_hooks_basic(auto_db, tmp_path):
 
 
 def test_import_claude_hooks_no_message_or_tool_files(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_hooks
+    from ww.analytics.auto_import import import_claude_hooks
 
     session_dir = tmp_path / "hooks-minimal"
     session_dir.mkdir()
@@ -680,7 +680,7 @@ def test_import_claude_hooks_no_message_or_tool_files(auto_db, tmp_path):
 
 
 def test_import_claude_hooks_no_yaml(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_hooks
+    from ww.analytics.auto_import import import_claude_hooks
 
     session_dir = tmp_path / "hooks-no-yaml"
     session_dir.mkdir()
@@ -697,7 +697,7 @@ def test_import_claude_hooks_no_yaml(auto_db, tmp_path):
 
 
 def test_import_claude_hooks_yaml_with_extra_fields(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_hooks
+    from ww.analytics.auto_import import import_claude_hooks
 
     session_dir = tmp_path / "hooks-extra"
     session_dir.mkdir()
@@ -724,7 +724,7 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
     both used session.yaml's session_id. A row written under the directory name is
     never found by dedup, so every subsequent run would re-import the session.
     """
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
 
     session_dir = tmp_path / "hooks-fallback"
     session_dir.mkdir()
@@ -733,7 +733,7 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
     def boom(*args, **kwargs):
         raise RuntimeError("simulate full import failure")
 
-    monkeypatch.setattr("coworker.analytics.import_data.import_session", boom)
+    monkeypatch.setattr("ww.analytics.import_data.import_session", boom)
     ai_mod.import_claude_hooks(session_dir, auto_db)
 
     assert auto_db.execute(
@@ -770,7 +770,7 @@ def _oc_db(path: Path, sessions: list[tuple], messages=(), parts=()) -> Path:
 
 
 def _fresh_conn():
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics.db import SCHEMA
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
@@ -804,7 +804,7 @@ def _oc_fixture(tmp_path, updated=1700000060000, title="Tidy the repo"):
 
 
 def test_import_opencode_no_db_file(monkeypatch):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     monkeypatch.setattr(ai_mod, "OPCODE_DB", Path("/nonexistent/opencode.db"))
     assert ai_mod.import_opencode(_fresh_conn()) == 0
 
@@ -813,7 +813,7 @@ def test_import_opencode_no_db_file(monkeypatch):
     ("Tidy the repo", "Tidy the repo"), ("New session - 2026-03-26T05:05:05.489Z", None), (None, None)])
 def test_import_opencode_stores_the_session_name(monkeypatch, tmp_path, title, name):
     """The name OpenCode gives a new session says only when it began, so it is not stored."""
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_fixture(tmp_path, title=title))
     conn = _fresh_conn()
     ai_mod.import_opencode(conn)
@@ -823,8 +823,8 @@ def test_import_opencode_stores_the_session_name(monkeypatch, tmp_path, title, n
 def test_import_opencode_full_session(monkeypatch, tmp_path):
     """Messages, tool calls, tokens and cost come from opencode.db; the
     sub-agent session is folded into its root instead of being a session."""
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.normalize import utc_iso
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.normalize import utc_iso
     monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_fixture(tmp_path))
     conn = _fresh_conn()
 
@@ -851,7 +851,7 @@ def test_import_opencode_full_session(monkeypatch, tmp_path):
 
 
 def test_import_opencode_skips_unchanged_and_reimports_updated(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_fixture(tmp_path))
     conn = _fresh_conn()
     assert ai_mod.import_opencode(conn) == 1
@@ -864,7 +864,7 @@ def test_import_opencode_skips_unchanged_and_reimports_updated(monkeypatch, tmp_
 
 def _oc_three(tmp_path, monkeypatch, *second):
     """Three OpenCode sessions a, b and c with a prompt and an answer; b's answer holds `second` too."""
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     text = json.dumps({"type": "text", "text": "hello"})
     monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_db(
         tmp_path / "opencode.db",
@@ -907,7 +907,7 @@ def test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again(monkey
 
 
 def test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     db = _oc_fixture(tmp_path)
     monkeypatch.setattr(ai_mod, "OPCODE_DB", db)
     conn = _fresh_conn()
@@ -929,13 +929,13 @@ def test_the_sources_are_looked_for_where_the_programs_keep_them(tmp_path):
     import sys
     env = {**os.environ, "HOME": str(tmp_path), "CLAUDE_CONFIG_DIR": "/cfg", "XDG_DATA_HOME": "/data",
            "PYTHONPATH": os.pathsep.join(sys.path)}
-    out = subprocess.run([sys.executable, "-c", "from coworker.analytics import auto_import as a; print(a.CLAUDE_PROJECTS, a.OPCODE_DB)"],
+    out = subprocess.run([sys.executable, "-c", "from ww.analytics import auto_import as a; print(a.CLAUDE_PROJECTS, a.OPCODE_DB)"],
                          env=env, capture_output=True, text=True, check=True).stdout
     assert out.split() == ["/cfg/projects", "/data/opencode/opencode.db"]
 
 
 def test_import_opencode_db_error(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     bad = tmp_path / "opencode_corrupt.db"
     bad.write_text("not a valid sqlite database")
     monkeypatch.setattr(ai_mod, "OPCODE_DB", bad)
@@ -944,7 +944,7 @@ def test_import_opencode_db_error(monkeypatch, tmp_path):
 
 def test_import_claude_jsonl_ignores_replayed_tool_calls(auto_db, tmp_path):
     """api-request-blob entries replay earlier tool calls; they are not new calls."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
     call = {"type": "tool_use", "name": "Bash", "id": "t1", "input": {"command": "ls"}}
     f = _make_jsonl(tmp_path / "s1.jsonl", [
         {"type": "assistant", "timestamp": "2025-01-01T10:00:00Z", "cwd": "/tmp/p",
@@ -966,7 +966,7 @@ def test_import_claude_jsonl_ignores_replayed_tool_calls(auto_db, tmp_path):
 
 
 def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
     f = _make_jsonl(tmp_path / "s2.jsonl", [
         {"type": "assistant", "timestamp": "2025-01-01T10:00:00Z", "cwd": "/tmp/p",
          "message": {"content": [{"type": "tool_use", "name": "Edit", "id": "e1", "input": {}},
@@ -986,7 +986,7 @@ def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
 
 def test_what_a_sub_agent_did_counts_in_its_session(auto_db, tmp_path, monkeypatch):
     """Claude Code writes each sub-agent to a file of its own: 60% of all tokens written were in no figure."""
-    from coworker.analytics import auto_import as ai
+    from ww.analytics import auto_import as ai
 
     def reply(ts, mid, out, *calls, model="m"):
         return {"type": "assistant", "timestamp": ts, "cwd": "/h/project/app",
@@ -1038,7 +1038,7 @@ def test_what_a_sub_agent_did_counts_in_its_session(auto_db, tmp_path, monkeypat
 
 def test_the_answer_of_a_lookup_in_memory_is_kept(auto_db, tmp_path):
     """The Memory page counts how often memory had an answer; the result of every other call stays out."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
     long = "x" * 12_000 + "\nNo matching memories found."
     f = _make_jsonl(tmp_path / "s3.jsonl", [
         {"type": "assistant", "timestamp": "2025-01-01T10:00:00Z", "cwd": "/tmp/p",
@@ -1054,7 +1054,7 @@ def test_the_answer_of_a_lookup_in_memory_is_kept(auto_db, tmp_path):
 
 
 def test_run_once_reimports_changed_transcript(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     conn = _fresh_conn()
     conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('s', 'claude-code', '')")
     conn.execute("INSERT INTO session_stats (session_id, updated_at) VALUES ('s', '2000-01-01T00:00:00')")
@@ -1070,7 +1070,7 @@ def test_run_once_reimports_changed_transcript(monkeypatch, tmp_path):
 
 
 def test_run_once_skips_opencode_hook_dirs(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
     conn = _fresh_conn()
     sd = tmp_path / "sessions" / "2026-01-01-T000000-abc"
     sd.mkdir(parents=True)
@@ -1088,8 +1088,8 @@ def test_run_once_skips_opencode_hook_dirs(monkeypatch, tmp_path):
 
 
 def test_run_once_no_directories(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1107,8 +1107,8 @@ def test_run_once_no_directories(monkeypatch, tmp_path):
 
 
 def test_run_once_with_claude_jsonl(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1135,8 +1135,8 @@ def test_run_once_with_claude_jsonl(monkeypatch, tmp_path):
 
 
 def test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import get_db
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
 
     opened = tmp_path / "sessions" / "s1"
     opened.mkdir(parents=True)
@@ -1150,8 +1150,8 @@ def test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing(monkeypatch,
 
 
 def test_run_once_with_claude_hooks(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1177,8 +1177,8 @@ def test_run_once_with_claude_hooks(monkeypatch, tmp_path):
 
 
 def test_run_once_skips_existing(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1214,8 +1214,8 @@ def test_run_once_skips_existing(monkeypatch, tmp_path):
 
 
 def test_run_once_hooks_skips_dot_and_underscore_dirs(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1238,8 +1238,8 @@ def test_run_once_hooks_skips_dot_and_underscore_dirs(monkeypatch, tmp_path):
 
 
 def test_run_once_hooks_skips_no_yaml(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1259,8 +1259,8 @@ def test_run_once_hooks_skips_no_yaml(monkeypatch, tmp_path):
 
 
 def test_run_once_not_a_dir_project_skipped(monkeypatch, tmp_path):
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1282,8 +1282,8 @@ def test_run_once_not_a_dir_project_skipped(monkeypatch, tmp_path):
 def test_run_once_hooks_uses_parse_session_id_for_dedup(monkeypatch, tmp_path):
     """_parse_session_id result is used for dedup, but import_claude_hooks
     inserts with session_dir.name in the DB."""
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1310,8 +1310,8 @@ def test_run_once_hooks_uses_parse_session_id_for_dedup(monkeypatch, tmp_path):
 
 def test_run_once_import_error_caught(monkeypatch, tmp_path):
     """Exception during import should be caught and not crash run_once."""
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1341,8 +1341,8 @@ def test_run_once_import_error_caught(monkeypatch, tmp_path):
 
 def test_run_once_hooks_skipped_when_session_id_exists(monkeypatch, tmp_path):
     """When _parse_session_id returns an ID that already exists, it's skipped."""
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -1378,7 +1378,7 @@ def test_run_once_hooks_skipped_when_session_id_exists(monkeypatch, tmp_path):
 
 def test_run_daemon_one_iteration(monkeypatch):
     """run_daemon should call run_once and sleep in a loop."""
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
 
     iterations = []
 
@@ -1412,7 +1412,7 @@ def _typed(text, ts="2025-01-01T10:00:01", **extra):
 def test_import_claude_jsonl_stores_typed_prompt_string(auto_db, tmp_path):
     """Claude Code writes what the user typed as a plain string, not a block
     list. The importer only read lists, so not one typed prompt was stored."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1430,7 +1430,7 @@ def test_import_claude_jsonl_stores_typed_prompt_string(auto_db, tmp_path):
 
 def test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked(auto_db, tmp_path):
     """A prompt sent during a turn is an attachment, not a "user" entry. Notices and other agents' messages are too."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     def queued(prompt, kind="human", mode="prompt"):
         return {"type": "attachment", "timestamp": "2025-01-01T10:00:05", "attachment": {
@@ -1453,7 +1453,7 @@ def test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked(auto
 
 def test_import_claude_jsonl_stores_the_session_name(auto_db, tmp_path):
     """The user's own name wins over the one Claude Code made up, also when that came later."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1470,7 +1470,7 @@ def test_import_claude_jsonl_stores_the_session_name(auto_db, tmp_path):
 
 def test_import_claude_jsonl_typed_prompt_without_prompt_source(auto_db, tmp_path):
     """Older transcripts carry no promptSource; a non-meta string is the user's."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1481,7 +1481,7 @@ def test_import_claude_jsonl_typed_prompt_without_prompt_source(auto_db, tmp_pat
 
 
 def test_import_claude_jsonl_keeps_long_message_whole(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1493,7 +1493,7 @@ def test_import_claude_jsonl_keeps_long_message_whole(auto_db, tmp_path):
 def test_import_claude_jsonl_reads_skill_key(auto_db, tmp_path):
     """The Skill tool's input names the skill under "skill"; "name" was never
     sent, so no Claude Code session recorded a skill."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1511,7 +1511,7 @@ def test_import_claude_jsonl_reimport_appends_without_double_counting(auto_db, t
     import must add the new lines, keep the old ones, and not count a skill
     call twice. INSERT OR REPLACE on sessions also failed the foreign key once
     child rows existed."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1537,9 +1537,9 @@ def test_cli_import_session_reads_hook_payload(tmp_path, monkeypatch):
     """The Stop hook pipes its JSON payload in; the transcript it names is
     imported, and a second run (the next reply) adds only what is new."""
     from click.testing import CliRunner
-    from coworker.cli import main
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import get_db
+    from ww.cli import main
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
 
     db = tmp_path / "a.db"
     monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(db))
@@ -1562,9 +1562,9 @@ def test_the_end_of_a_session_catches_up_on_interrupted_turns(tmp_path, monkeypa
     """The Stop hook imports after a finished reply. A turn the user stopped, and the last turn of a
     closed terminal, never came into the database. A session unknown to it had its hooks off."""
     from click.testing import CliRunner
-    from coworker.analytics import auto_import as ai_mod
-    from coworker.analytics.db import get_db
-    from coworker.cli import main
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
+    from ww.cli import main
 
     db = tmp_path / "a.db"
     monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(db))
@@ -1590,7 +1590,7 @@ def test_the_end_of_a_session_catches_up_on_interrupted_turns(tmp_path, monkeypa
 
 
 def test_a_session_in_which_nothing_happened_is_not_stored(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1604,7 +1604,7 @@ def test_a_session_in_which_nothing_happened_is_not_stored(auto_db, tmp_path):
 
 def test_cli_import_session_quiet_without_transcript(auto_db):
     from click.testing import CliRunner
-    from coworker.cli import main
+    from ww.cli import main
 
     r = CliRunner().invoke(main, ["analytics", "import-session"], input="{}")
     assert r.exit_code == 0
@@ -1615,7 +1615,7 @@ def test_import_claude_jsonl_keeps_every_prompt_the_user_wrote(auto_db, tmp_path
     """Only promptSource "typed" was kept, which dropped what the user wrote
     while a turn was running ("queued"), accepted suggestions, and claude -p
     prompts ("sdk"). Only "system" is Claude Code's own text."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1630,7 +1630,7 @@ def test_import_claude_jsonl_skips_injected_entries(auto_db, tmp_path):
     """api-request-blob entries are the context Claude Code sends the model
     (system reminders, the skill list), and isMeta user entries are skill
     bodies it inserts. Neither was written by the user or the assistant."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     d = tmp_path / "p"
     d.mkdir()
@@ -1651,7 +1651,7 @@ def test_import_claude_jsonl_project_for_ops_before_cwd_is_seen(auto_db, tmp_pat
     back to the transcript folder's slug ("-home-u-project-repo") and one
     project showed up under two names.
     """
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "-home-u-project-repo"
     project_dir.mkdir()
@@ -1670,7 +1670,7 @@ def test_import_claude_jsonl_project_for_ops_before_cwd_is_seen(auto_db, tmp_pat
 
 
 def test_import_claude_jsonl_project_from_folder_slug_when_no_cwd(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "-home-u-project-repo"
     project_dir.mkdir()
@@ -1686,7 +1686,7 @@ def test_import_claude_jsonl_project_from_folder_slug_when_no_cwd(auto_db, tmp_p
 
 def test_import_claude_jsonl_model_from_api_request(auto_db, tmp_path):
     """Newer transcripts name the model on api-request lines, not on assistant messages."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -1702,7 +1702,7 @@ def test_import_claude_jsonl_model_from_api_request(auto_db, tmp_path):
 
 
 def test_import_claude_jsonl_assistant_model_wins_over_api_request(auto_db, tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     project_dir = tmp_path / "test-project"
     project_dir.mkdir()
@@ -1719,12 +1719,12 @@ def test_import_claude_jsonl_assistant_model_wins_over_api_request(auto_db, tmp_
 
 @pytest.mark.parametrize("enabled", [False, True])
 def test_run_once_imports_opencode_only_when_enabled(monkeypatch, tmp_path, enabled):
-    from coworker.analytics import auto_import as ai_mod
+    from ww.analytics import auto_import as ai_mod
 
     conn = _fresh_conn()
     monkeypatch.setattr(ai_mod, "get_db", lambda: conn)
     monkeypatch.setattr(ai_mod, "CLAUDE_PROJECTS", tmp_path / "none")
     monkeypatch.setattr(ai_mod, "SESSIONS", tmp_path / "none")
     monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_fixture(tmp_path))
-    monkeypatch.setattr("coworker.config.opencode_enabled", lambda: enabled)
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: enabled)
     assert ai_mod.run_once()["opencode"] == (1 if enabled else 0)

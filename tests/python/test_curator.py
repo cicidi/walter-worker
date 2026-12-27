@@ -1,4 +1,4 @@
-"""Tests for coworker.memory.curator — periodic maintenance."""
+"""Tests for ww.memory.curator — periodic maintenance."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from datetime import datetime, timedelta, timezone
 from inspect import signature
 from unittest.mock import MagicMock, patch
 
-from coworker import places
-from coworker.memory.curator import (
+from ww import places
+from ww.memory.curator import (
     ARCHIVE_DAYS,
     CURATOR_INTERVAL_DAYS,
     STALE_DAYS,
@@ -18,7 +18,7 @@ from coworker.memory.curator import (
     mark_ran,
     run_curator,
 )
-from coworker.memory.mem0_client import Mem0Client
+from ww.memory.mem0_client import Mem0Client
 
 
 def _days_ago(n: int) -> str:
@@ -121,7 +121,7 @@ class TestExportMemoryMd:
         client = Mem0Client(MagicMock(get_all=MagicMock(side_effect=RuntimeError("down"))))
         path = tmp_path / "MEMORY.md"
         path.write_text("the lessons of last week")
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             stats = run_curator(client, export_path=str(path))
         assert path.read_text() == "the lessons of last week"
         assert any(e.startswith("export:") for e in stats["errors"]), "without an error the run is stamped as done"
@@ -154,7 +154,7 @@ class TestRunCurator:
     def test_run_curator_basic(self, tmp_path):
         mock_mem0 = MagicMock()
         mock_mem0.list_entries.return_value = []
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             stats = run_curator(mock_mem0, export_path=str(tmp_path / "MEMORY.md"))
         assert "stale_marked" in stats
         assert "archived" in stats
@@ -175,7 +175,7 @@ class TestDecayActuallyRuns:
              "metadata": {"state": "active", "last_used": _days_ago(100),
                           "use_count": 1, "project": "p"}},
         ])
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             run_curator(fake)
         assert fake.state("a") == "archived"
 
@@ -186,7 +186,7 @@ class TestDecayActuallyRuns:
              "metadata": {"state": "active", "last_used": untouched,
                           "use_count": 1, "project": "p"}},
         ])
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             run_curator(fake)
         assert fake.last_used("a") == untouched
         assert fake.entries["a"]["metadata"]["use_count"] == 1
@@ -197,7 +197,7 @@ class TestDecayActuallyRuns:
              "metadata": {"state": "active", "last_used": _days_ago(3),
                           "use_count": 9, "project": "p"}},
         ])
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             run_curator(fake)
         assert fake.state("fresh") == "active"
 
@@ -207,7 +207,7 @@ class TestDecayActuallyRuns:
         def entry(id_, state, days):
             return {"id": id_, "memory": id_, "metadata": {"state": state, "last_used": _days_ago(days), "use_count": 2}}
         fake = FakeMem0([entry("a", "stale", 3), entry("b", "archived", 3), entry("c", "stale", 40), entry("d", "archived", 200)])
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             stats = run_curator(fake)
         assert [fake.state(i) for i in "abcd"] == ["active", "active", "stale", "archived"]
         assert stats["revived"] == 2
@@ -216,7 +216,7 @@ class TestDecayActuallyRuns:
         """The listing stopped at 1000; a real store held 2160 active lessons, and MEMORY.md named 1000."""
         fake = FakeMem0([{"id": str(n), "memory": str(n), "metadata": {"state": "active", "last_used": _days_ago(40), "use_count": 1}}
                          for n in range(1200)])
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             assert run_curator(fake)["stale_marked"] == 1200
 
     def test_a_score_that_did_not_change_is_not_written_again(self):
@@ -224,7 +224,7 @@ class TestDecayActuallyRuns:
         fake = FakeMem0([{"id": "a", "memory": "a", "metadata": {"state": "active", "last_used": _days_ago(3), "use_count": 4}}])
         writes = []
         fake.update = lambda id_, metadata=None, **kw: (writes.append(id_), FakeMem0.update(fake, id_, metadata))
-        with patch("coworker.memory.pending.expire_old_items", return_value=0):
+        with patch("ww.memory.pending.expire_old_items", return_value=0):
             run_curator(fake)
             assert run_curator(fake)["scored"] == 1
         assert writes == ["a"] and fake.entries["a"]["metadata"]["score"] == 4
@@ -279,8 +279,8 @@ class TestPruneImportedSessions:
         import os
         import time
 
-        from coworker.analytics.db import get_db, init_db
-        from coworker.memory import curator
+        from ww.analytics.db import get_db, init_db
+        from ww.memory import curator
 
         home = tmp_path / "home"
         monkeypatch.setenv("HOME", str(home))

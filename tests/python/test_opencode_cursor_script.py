@@ -19,8 +19,8 @@ from test_installer import FAKE_UV
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "setup" / "opencode-cursor.sh"
-WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/coworker/installer.py",
-            "src/coworker/places.py", "src/coworker/analytics/hooks/places.sh", "src/coworker/__init__.py", "skills", ".opencode")
+WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/ww/installer.py",
+            "src/ww/places.py", "src/ww/analytics/hooks/places.sh", "src/ww/__init__.py", "skills", ".opencode")
 
 
 def git(*args, cwd=None):
@@ -154,7 +154,7 @@ def test_what_was_linked_before_the_move_is_still_ours(env):
     assert run(env, "install", "--personal", "--cloud-llm", "off").returncode == 0
     before = links(env.cursor_skills)
     assert before and all("/.coworker/src/" in at for at in before.values())
-    moved = subprocess.run([sys.executable, "-c", "from coworker import folder_move; folder_move.move()"], capture_output=True,
+    moved = subprocess.run([sys.executable, "-c", "from ww import folder_move; folder_move.move()"], capture_output=True,
                            text=True, env={**env.env, "PYTHONPATH": str(REPO / "src")})
     assert moved.returncode == 0, moved.stderr
     kept = env.tmp / "kept"
@@ -219,7 +219,7 @@ def test_install_update_uninstall_tst_p(env):
     write(e.tsl / "import-skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
     shutil.rmtree(e.tsl / "import-skills" / "beta")
     commit_and_push(e.tsl, "skills change")
-    write(e.ww / "src" / "coworker" / "__init__.py", "VERSION = 'v2'\n")
+    write(e.ww / "src" / "ww" / "__init__.py", "VERSION = 'v2'\n")
     commit_and_push(e.ww, "code change")
     r = run(e, "update")
     assert r.returncode == 0, r.stdout + r.stderr
@@ -249,6 +249,28 @@ def test_install_update_uninstall_tst_p(env):
     assert cfg["options"]["tracker_repo"] == "me/tracker"
     assert cfg["opencode"] == {"enabled": False}
     assert "Kept the rest of" in r.stdout
+
+
+def test_the_uninstall_works_with_a_build_that_has_no_package_ww(env):
+    """The clone was updated and the program was not: the helpers then read the source in the clone (walter-worker TST-AE)."""
+    env.oc_config.parent.mkdir(parents=True)
+    assert run(env, "install", "--cloud-llm", "off").returncode == 0
+    site = [p for p in sys.path if Path(p).name in ("site-packages", "dist-packages")]
+    older = f"import sys; sys.path[:0] = {site!r}; exec(sys.argv.pop(1))"  # -S: not the editable install of this checkout
+    python = env.cw / "bin/python"
+    python.unlink()
+    python.write_text(f"""#!/bin/sh
+[ "$1 $2" = "-I -c" ] || exit 9
+shift 2
+exec "{sys.executable}" -I -S -c "{older}" "$@"
+""")
+    python.chmod(0o755)
+    assert subprocess.run([str(python), "-I", "-c", "import yaml, click"]).returncode == 0
+    assert subprocess.run([str(python), "-I", "-c", "import ww"], capture_output=True).returncode == 1
+    shutil.copytree(REPO / "src/ww", env.src / "walter-worker/src/ww", dirs_exist_ok=True)
+    r = run(env, "uninstall")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert not json.loads(env.oc_config.read_text()).get("plugin") and yaml_of(env)["opencode"] == {"enabled": False}
 
 
 def test_opencode_config_changes_only_by_our_entry(env):

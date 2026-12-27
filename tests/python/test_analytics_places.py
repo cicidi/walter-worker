@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from coworker import places
-from coworker.analytics import repair
-from coworker.analytics.db import get_db
-from coworker.dashboard import app as dashboard
-from coworker.dashboard import link_specs
+from ww import places
+from ww.analytics import repair
+from ww.analytics.db import get_db
+from ww.dashboard import app as dashboard
+from ww.dashboard import link_specs
 
 PROGRAM = r"""
 import json, os, sys, tempfile
@@ -25,12 +25,12 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from coworker import places
-from coworker.analytics import auto_import, draw_status, import_data, outcome, relations, scripted, status_line
-from coworker.analytics.db import get_db
-from coworker.dashboard import app as dashboard, live
-from coworker.memory.mem0_client import Mem0Client
-from coworker.tui import source
+from ww import places
+from ww.analytics import auto_import, draw_status, import_data, outcome, relations, scripted, status_line
+from ww.analytics.db import get_db
+from ww.dashboard import app as dashboard, live
+from ww.memory.mem0_client import Mem0Client
+from ww.tui import source
 
 
 class NoLessons:
@@ -169,7 +169,7 @@ def test_the_data_is_the_same_with_either_folder(home, tmp_path, monkeypatch):
 
 def test_a_new_machine_gets_one_folder_from_the_first_thing_that_writes(home, tmp_path, monkeypatch):
     """A plain mkdir would make a ~/.ww without its marker, and then ~/.coworker counts."""
-    from coworker.analytics import draw_status, outcome
+    from ww.analytics import draw_status, outcome
 
     def database():
         get_db().close()
@@ -187,7 +187,7 @@ def test_a_new_machine_gets_one_folder_from_the_first_thing_that_writes(home, tm
 @pytest.mark.parametrize("layout", ["old", "new", "new and link"])
 def test_the_website_folder_of_an_installed_package_is_in_the_folder_in_use(home, tmp_path, monkeypatch, layout):
     folder = lay_out(home, layout)
-    monkeypatch.setattr(link_specs, "__file__", str(tmp_path / "site-packages/coworker/dashboard/link_specs.py"))
+    monkeypatch.setattr(link_specs, "__file__", str(tmp_path / "site-packages/ww/dashboard/link_specs.py"))
     assert link_specs.web_dir() == folder / "web"
 
 

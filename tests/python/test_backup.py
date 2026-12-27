@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from coworker import backup
+from ww import backup
 
 
 @pytest.fixture
@@ -208,7 +208,7 @@ class TestRetention:
     """
 
     def _root(self, tmp_path, monkeypatch):
-        from coworker import backup
+        from ww import backup
 
         root = tmp_path / "backups"
         root.mkdir(parents=True)

@@ -1,7 +1,7 @@
 # tests/python/test_semantic_merge.py
 import pytest
 
-from coworker.semantic_merge import (
+from ww.semantic_merge import (
     classify_sections,
     apply_merge,
     verify_protected,
@@ -471,7 +471,7 @@ class TestProtectedMarkerSpellings:
 
     def test_end_marker_does_not_start_a_span(self):
         """`<!-- PROTECTED END -->` must never be read as a start marker."""
-        from coworker.semantic_merge import _PROTECTED_END_RE, _PROTECTED_START_RE
+        from ww.semantic_merge import _PROTECTED_END_RE, _PROTECTED_START_RE
 
         end_marker = "<!-- PROTECTED END -->"
         assert _PROTECTED_END_RE.search(end_marker)

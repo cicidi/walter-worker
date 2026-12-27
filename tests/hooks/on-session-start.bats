@@ -16,12 +16,12 @@ setup() {
   mkdir -p "$PROJ"
   # The model is told things only in catalog projects (install-and-uninstall DSGN-L).
   # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
-  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/ww/analytics/hooks/places.sh"
   ww_make_folder
   WW="$ww_dir"
   printf 'projects:\n- name: all\n  local_path: %s\n' "$HOME/project" > "$WW/project.yaml"
   SRC="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
-  HOOK="$SRC/coworker/analytics/hooks/on-session-start.sh"
+  HOOK="$SRC/ww/analytics/hooks/on-session-start.sh"
   # Without a build in this home the hook takes the `ww` on the PATH: the developer's own must not answer.
   mkdir -p "$TEST_TMP/nothing" && printf '#!/bin/sh\nexit 1\n' > "$TEST_TMP/nothing/ww" && chmod +x "$TEST_TMP/nothing/ww"
   export PATH="$TEST_TMP/nothing:$PATH"
@@ -734,7 +734,7 @@ _set_up() {  # a machine where ww setup ran, and nothing was said today
   export PYTHONPATH="$SRC"                          # not a coworker the python3 here may have
   mkdir -p "$WW/tmux" "$TEST_TMP/bin"
   echo '{}' > "$WW/setup.json"
-  cp "$SRC/coworker/tmux/tmux.conf" "$SRC/coworker/tmux/restore_on_start.sh" "$WW/tmux/"
+  cp "$SRC/ww/tmux/tmux.conf" "$SRC/ww/tmux/restore_on_start.sh" "$WW/tmux/"
   printf '#!/bin/sh\necho "tmux 3.4"\n' > "$TEST_TMP/bin/tmux" && chmod +x "$TEST_TMP/bin/tmux"
   export PATH="$TEST_TMP/bin:$PATH"
 }
@@ -807,8 +807,8 @@ _without_tmux() {  # a PATH of links to every program but tmux
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
   [ -z "$(_system)" ]
-  cmp "$SRC/coworker/tmux/tmux.conf" "$WW/tmux/tmux.conf"
-  cmp "$SRC/coworker/tmux/restore_on_start.sh" "$WW/tmux/restore_on_start.sh"
+  cmp "$SRC/ww/tmux/tmux.conf" "$WW/tmux/tmux.conf"
+  cmp "$SRC/ww/tmux/restore_on_start.sh" "$WW/tmux/restore_on_start.sh"
   [ -x "$WW/tmux/restore_on_start.sh" ]
 }
 

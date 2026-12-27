@@ -6,10 +6,10 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from coworker import places
-from coworker.cli import main
-from coworker.memory.cli_memory import _short_path
-from coworker.memory.curator import is_due, mark_ran
+from ww import places
+from ww.cli import main
+from ww.memory.cli_memory import _short_path
+from ww.memory.curator import is_due, mark_ran
 from super_lab import super_lab_dir
 
 
@@ -144,8 +144,8 @@ class TestSkillReferences:
 class TestProjectShow:
     def test_project_show_exists(self, temp_coworker_dir):
         """Show details of an existing project."""
-        from coworker.config import save_project_catalog
-        from coworker.models import ProjectEntry, ProjectCatalog
+        from ww.config import save_project_catalog
+        from ww.models import ProjectEntry, ProjectCatalog
 
         catalog = ProjectCatalog(
             projects=[ProjectEntry(name="test-proj", local_path="/tmp/test")]
@@ -186,7 +186,7 @@ class TestProjectAdd:
 
     def test_a_path_is_stored_in_full(self, temp_coworker_dir, tmp_path, monkeypatch):
         """The project skill adds with `--path .`; stored like that, it named whatever folder a reader was in."""
-        from coworker.config import load_project_catalog
+        from ww.config import load_project_catalog
 
         (tmp_path / "shop").mkdir()
         monkeypatch.chdir(tmp_path / "shop")
@@ -227,8 +227,8 @@ class TestProjectAdd:
 class TestProjectEdit:
     def test_project_edit_fields(self, temp_coworker_dir):
         """Edit project path and repo."""
-        from coworker.config import save_project_catalog
-        from coworker.models import ProjectEntry, ProjectCatalog
+        from ww.config import save_project_catalog
+        from ww.models import ProjectEntry, ProjectCatalog
 
         catalog = ProjectCatalog(
             projects=[ProjectEntry(name="edit-proj", local_path="/tmp/old")]
@@ -247,8 +247,8 @@ class TestProjectEdit:
 
     def test_project_edit_records_who_owns_it_and_where_it_runs(self, temp_coworker_dir):
         """Team, owners, on-call, Slack channels and deploy facts (PRD 2026-12-23 P2-7)."""
-        from coworker.config import load_project_catalog, save_project_catalog
-        from coworker.models import ProjectCatalog, ProjectEntry
+        from ww.config import load_project_catalog, save_project_catalog
+        from ww.models import ProjectCatalog, ProjectEntry
 
         save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="pay", local_path="/tmp/pay")]))
         result = runner.invoke(main, [
@@ -264,8 +264,8 @@ class TestProjectEdit:
         assert "pay-oncall" in shown and "ann" in shown and "#pay" in shown and "prod" in shown
 
     def test_project_edit_takes_a_deploy_fact_away_and_refuses_one_without_a_name(self, temp_coworker_dir):
-        from coworker.config import load_project_catalog, save_project_catalog
-        from coworker.models import ProjectCatalog, ProjectEntry
+        from ww.config import load_project_catalog, save_project_catalog
+        from ww.models import ProjectCatalog, ProjectEntry
 
         save_project_catalog(ProjectCatalog(projects=[
             ProjectEntry(name="pay", local_path="/tmp/pay", deploy={"env": "prod", "region": "west"})]))
@@ -277,8 +277,8 @@ class TestProjectEdit:
 
     def test_project_edit_cleans_what_it_is_given(self, temp_coworker_dir):
         """Spaces around a name or a value, an empty item, and one channel written with and without its #."""
-        from coworker.config import load_project_catalog, save_project_catalog
-        from coworker.models import ProjectCatalog, ProjectEntry
+        from ww.config import load_project_catalog, save_project_catalog
+        from ww.models import ProjectCatalog, ProjectEntry
 
         save_project_catalog(ProjectCatalog(projects=[ProjectEntry(
             name="pay", local_path="/tmp/pay", deploy={"region": "west"}, refs={"slack": [{"channel": "#pay"}]})]))
@@ -293,8 +293,8 @@ class TestProjectEdit:
 
     def test_project_edit_takes_a_person_a_channel_and_the_on_call_away(self, temp_coworker_dir):
         """Who is on call changes; a name that only ever grows goes stale."""
-        from coworker.config import load_project_catalog, save_project_catalog
-        from coworker.models import ProjectCatalog, ProjectEntry
+        from ww.config import load_project_catalog, save_project_catalog
+        from ww.models import ProjectCatalog, ProjectEntry
 
         save_project_catalog(ProjectCatalog(projects=[ProjectEntry(
             name="pay", local_path="/tmp/pay", team="payments", owners=["ann", "bob"], oncall="pay-oncall",
@@ -310,8 +310,8 @@ class TestProjectEdit:
 
     def test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret(self, temp_coworker_dir):
         """The catalog is a plain text file, and its deploy facts are given to every session of a feature."""
-        from coworker.config import load_project_catalog, save_project_catalog
-        from coworker.models import ProjectCatalog, ProjectEntry
+        from ww.config import load_project_catalog, save_project_catalog
+        from ww.models import ProjectCatalog, ProjectEntry
 
         save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="pay", local_path="/tmp/pay")]))
         for fact in ("api_key=abcd1234efgh5678", "url=https://deployer:hunter2secret@pay.example.test/"):
@@ -323,8 +323,8 @@ class TestProjectEdit:
 
     def test_a_catalog_written_by_hand_still_loads(self, temp_coworker_dir):
         """One odd value under the new keys made every `ww project` command fail."""
-        from coworker import config
-        from coworker.config import load_project_catalog
+        from ww import config
+        from ww.config import load_project_catalog
 
         config.PROJECT_CATALOG_PATH.parent.mkdir(parents=True, exist_ok=True)
         config.PROJECT_CATALOG_PATH.write_text(
@@ -340,8 +340,8 @@ class TestProjectEdit:
 
     def test_owners_on_call_and_deploy_facts_are_not_written_by_project_sync(self):
         """`project sync` writes the catalog into each project's CLAUDE.local.md; these go to a feature's sessions only."""
-        from coworker.adapters.claude import _build_static_block
-        from coworker.models import ProjectCatalog, ProjectEntry
+        from ww.adapters.claude import _build_static_block
+        from ww.models import ProjectCatalog, ProjectEntry
 
         block = _build_static_block(ProjectCatalog(projects=[ProjectEntry(
             name="pay", local_path="/tmp/pay", owners=["ann-the-owner"], oncall="pay-oncall",
@@ -351,8 +351,8 @@ class TestProjectEdit:
 
     def test_project_edit_add_upstream_downstream(self, temp_coworker_dir):
         """Add upstream and downstream references."""
-        from coworker.config import save_project_catalog
-        from coworker.models import ProjectEntry, ProjectCatalog
+        from ww.config import save_project_catalog
+        from ww.models import ProjectEntry, ProjectCatalog
 
         catalog = ProjectCatalog(
             projects=[ProjectEntry(name="rel-proj", local_path="/tmp/rel")]
@@ -371,8 +371,8 @@ class TestProjectEdit:
 
     def test_project_edit_add_knowledge_pool(self, temp_coworker_dir):
         """Add a knowledge pool entry."""
-        from coworker.config import save_project_catalog
-        from coworker.models import ProjectEntry, ProjectCatalog
+        from ww.config import save_project_catalog
+        from ww.models import ProjectEntry, ProjectCatalog
 
         catalog = ProjectCatalog(
             projects=[ProjectEntry(name="kp-proj", local_path="/tmp/kp")]
@@ -402,8 +402,8 @@ class TestProjectEdit:
 class TestProjectRemove:
     def test_project_remove(self, temp_coworker_dir):
         """Remove an existing project."""
-        from coworker.config import save_project_catalog
-        from coworker.models import ProjectEntry, ProjectCatalog
+        from ww.config import save_project_catalog
+        from ww.models import ProjectEntry, ProjectCatalog
 
         catalog = ProjectCatalog(
             projects=[ProjectEntry(name="remove-me", local_path="/tmp/rm")]
@@ -428,7 +428,7 @@ class TestProjectSync:
         """Project sync injects static context."""
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(
-            "coworker.adapters.claude.inject_static_context",
+            "ww.adapters.claude.inject_static_context",
             lambda catalog, project_dir=None: ["synced static context"],
         )
         result = runner.invoke(main, ["project", "sync"])
@@ -488,8 +488,8 @@ class TestFeatureList:
 
     def test_feature_list(self, temp_features_dir, temp_project_dir, monkeypatch):
         """List existing features."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="test-it", description="A test feature"))
         monkeypatch.chdir(temp_project_dir)
@@ -499,8 +499,8 @@ class TestFeatureList:
 
     def test_feature_list_verbose(self, temp_features_dir, temp_project_dir, monkeypatch):
         """List features with --verbose flag."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="verbose-it", description="verbose test"))
         monkeypatch.chdir(temp_project_dir)
@@ -551,8 +551,8 @@ class TestFeatureCreate:
 class TestFeatureShow:
     def test_feature_show(self, temp_features_dir, monkeypatch):
         """Show an existing feature."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="show-it", description="To be shown"))
         result = runner.invoke(main, ["feature", "show", "show-it"])
@@ -561,8 +561,8 @@ class TestFeatureShow:
 
     def test_show_and_list_print_the_text_as_it_is_stored(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Square brackets are text, not markup; `show` prints YAML that reads back."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         monkeypatch.chdir(temp_project_dir)
         save_feature(FeatureConfig(name="odd", description="read [x] and [/y]"))
@@ -591,8 +591,8 @@ class TestFeatureShow:
 class TestFeatureEdit:
     def test_feature_edit_description(self, temp_features_dir, monkeypatch):
         """Edit a feature's description."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="edit-it", description="Before"))
         result = runner.invoke(
@@ -604,8 +604,8 @@ class TestFeatureEdit:
 
     def test_feature_edit_add_project(self, temp_features_dir, monkeypatch):
         """Add a project to a feature."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="add-proj-it", description="test"))
         result = runner.invoke(
@@ -619,8 +619,8 @@ class TestFeatureEdit:
 
     def test_feature_edit_add_link(self, temp_features_dir, monkeypatch):
         """Add a link to a feature."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="add-link-it", description="test"))
         result = runner.invoke(
@@ -645,8 +645,8 @@ class TestFeatureEdit:
 class TestFeatureRemove:
     def test_feature_remove_with_force(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Remove a feature with --force."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="remove-it", description="to remove"))
         monkeypatch.chdir(temp_project_dir)
@@ -674,11 +674,11 @@ class TestFeatureStart:
         """Quick-start a feature: create, add project, and activate."""
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(
-            "coworker.features.manager.inject_feature",
+            "ww.features.manager.inject_feature",
             lambda config, project_dir: ["injected"],
         )
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: ["no feature"],
         )
         result = runner.invoke(
@@ -697,21 +697,21 @@ class TestFeatureStart:
 class TestFeatureActivate:
     def test_feature_activate(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Activate a feature."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="activate-it", description="test"))
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(
-            "coworker.features.manager.inject_feature",
+            "ww.features.manager.inject_feature",
             lambda config, project_dir: ["injected"],
         )
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: ["no feature"],
         )
         refreshed = []
-        monkeypatch.setattr("coworker.memory.inject.refresh_in_background",
+        monkeypatch.setattr("ww.memory.inject.refresh_in_background",
                             lambda feature: refreshed.append(feature) or True)
         result = runner.invoke(
             main, ["feature", "activate", "activate-it"]
@@ -726,7 +726,7 @@ class TestFeatureActivate:
         """Activate a non-existent feature."""
         monkeypatch.chdir(temp_project_dir)
         refreshed = []
-        monkeypatch.setattr("coworker.memory.inject.refresh_in_background",
+        monkeypatch.setattr("ww.memory.inject.refresh_in_background",
                             lambda feature: refreshed.append(feature) or True)
         result = runner.invoke(main, ["feature", "activate", "no-such"])
         assert result.exit_code != 0  # a missing entity is a failure
@@ -742,7 +742,7 @@ class TestFeatureDeactivate:
         """Deactivate current feature (no active feature path)."""
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: ["no feature"],
         )
         result = runner.invoke(main, ["feature", "deactivate"])
@@ -753,7 +753,7 @@ class TestFeatureDeactivate:
         """Deactivate when a feature is active."""
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: [
                 "removed feature 'active-one' from CLAUDE.local.md"
             ],
@@ -769,9 +769,9 @@ class TestFeatureDeactivate:
 class TestSyncCommand:
     def test_sync_executes(self, temp_coworker_dir, monkeypatch):
         """Sync config to IDE adapters (all tools)."""
-        import coworker.adapters.claude as claude
-        import coworker.adapters.gemini as gemini
-        import coworker.adapters.opencode as opencode
+        import ww.adapters.claude as claude
+        import ww.adapters.gemini as gemini
+        import ww.adapters.opencode as opencode
 
         monkeypatch.setattr(
             claude, "sync", lambda config, project_dir=None: ["claude: synced"]
@@ -789,13 +789,13 @@ class TestSyncCommand:
     @pytest.mark.parametrize("enabled", [False, True])
     def test_sync_touches_opencode_only_when_enabled(self, temp_coworker_dir, monkeypatch, enabled):
         """opencode.enabled is off by default; off, `ww sync` leaves OpenCode alone."""
-        import coworker.adapters.claude as claude
-        import coworker.adapters.gemini as gemini
-        import coworker.adapters.opencode as opencode
+        import ww.adapters.claude as claude
+        import ww.adapters.gemini as gemini
+        import ww.adapters.opencode as opencode
 
         if enabled:
             (temp_coworker_dir / "coworker.yaml").write_text("opencode:\n  enabled: true\n")
-        monkeypatch.setattr("coworker.config.GLOBAL_CONFIG", temp_coworker_dir / "coworker.yaml")
+        monkeypatch.setattr("ww.config.GLOBAL_CONFIG", temp_coworker_dir / "coworker.yaml")
         called = []
         monkeypatch.setattr(claude, "sync", lambda config, project_dir=None: [])
         monkeypatch.setattr(gemini, "sync", lambda config, project_dir=None: [])
@@ -806,7 +806,7 @@ class TestSyncCommand:
 
     def test_sync_specific_tool(self, temp_coworker_dir, monkeypatch):
         """Sync a single tool."""
-        import coworker.adapters.claude as claude
+        import ww.adapters.claude as claude
 
         monkeypatch.setattr(
             claude, "sync", lambda config, project_dir=None: ["claude: synced"]
@@ -939,7 +939,7 @@ class TestScanProject:
 
     def test_scan_pyproject_toml(self, temp_project_dir, monkeypatch):
         """_scan_project detects Python from pyproject.toml."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "pyproject.toml").write_text("[project]\nname='test'")
         monkeypatch.chdir(temp_project_dir)
@@ -951,7 +951,7 @@ class TestScanProject:
 
     def test_scan_pyproject_toml_with_frameworks(self, temp_project_dir, monkeypatch):
         """_scan_project detects FastAPI/Django/Flask/Click from pyproject.toml."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "pyproject.toml").write_text(
             "[project]\ndependencies = ['fastapi', 'click']"
@@ -965,7 +965,7 @@ class TestScanProject:
 
     def test_scan_go_mod(self, temp_project_dir, monkeypatch):
         """_scan_project detects Go from go.mod."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "go.mod").write_text("module test")
         monkeypatch.chdir(temp_project_dir)
@@ -977,7 +977,7 @@ class TestScanProject:
 
     def test_scan_cargo_toml(self, temp_project_dir, monkeypatch):
         """_scan_project detects Rust from Cargo.toml."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "Cargo.toml").write_text("[package]\nname='test'")
         monkeypatch.chdir(temp_project_dir)
@@ -989,18 +989,18 @@ class TestScanProject:
 
     def test_scan_nothing(self, temp_project_dir, monkeypatch):
         """_scan_project returns defaults when no markers found."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: type("r", (), {"returncode": 1})())
-        monkeypatch.setattr("coworker.cli.Path.home", lambda: temp_project_dir)
+        monkeypatch.setattr("ww.cli.Path.home", lambda: temp_project_dir)
 
         info = _scan_project()
         assert info["language"] == "unknown"
 
     def test_scan_with_git_repo(self, temp_project_dir, monkeypatch):
         """_scan_project captures git remote URL."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         def fake_run(*a, **kw):
             return type("r", (), {"returncode": 0, "stdout": "git@github.com:test/repo.git"})()
@@ -1050,7 +1050,7 @@ class TestScanProjectPackageJson:
     """Cover _scan_project package.json path."""
 
     def test_scan_package_json(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "package.json").write_text(
             json.dumps({"dependencies": {"react": "^18"}, "scripts": {"test": "jest"}})
@@ -1064,7 +1064,7 @@ class TestScanProjectPackageJson:
         assert info["test_command"] == "npm test"
 
     def test_scan_package_json_with_express(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "package.json").write_text(
             json.dumps({"dependencies": {"express": "^4"}, "scripts": {"lint": "eslint ."}})
@@ -1078,7 +1078,7 @@ class TestScanProjectPackageJson:
 
     def test_scan_pyproject_error_handling(self, temp_project_dir, monkeypatch):
         """pyproject.toml exists but can't be read → exception swallowed."""
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "pyproject.toml").write_text("[project]")
         monkeypatch.chdir(temp_project_dir)
@@ -1130,7 +1130,7 @@ class TestAnalyticsCommands:
 
     def test_analytics_create_db(self, temp_coworker_dir, monkeypatch):
         """analytics create-db creates the DB."""
-        import coworker.analytics.db as db_mod
+        import ww.analytics.db as db_mod
         monkeypatch.setattr(db_mod, "_default_db_path", lambda: temp_coworker_dir / "analytics.db")
         runner = CliRunner()
         result = runner.invoke(main, ["analytics", "create-db"])
@@ -1138,7 +1138,7 @@ class TestAnalyticsCommands:
 
     def test_analytics_export(self, temp_coworker_dir, monkeypatch):
         """analytics export handles no-data case."""
-        import coworker.analytics.db as db_mod
+        import ww.analytics.db as db_mod
         monkeypatch.setattr(db_mod, "_default_db_path", lambda: temp_coworker_dir / "analytics.db")
         runner = CliRunner()
         result = runner.invoke(main, ["analytics", "export"])
@@ -1150,7 +1150,7 @@ class TestScanProjectErrors:
     """Cover _scan_project error handling paths."""
 
     def test_scan_git_error(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         monkeypatch.chdir(temp_project_dir)
 
@@ -1158,14 +1158,14 @@ class TestScanProjectErrors:
             raise OSError("git not found")
 
         monkeypatch.setattr(subprocess, "run", raise_error)
-        monkeypatch.setattr("coworker.cli.Path.home", lambda: temp_project_dir)
+        monkeypatch.setattr("ww.cli.Path.home", lambda: temp_project_dir)
 
         info = _scan_project()
         # Should not crash; repo_url stays None
         assert info["repo_url"] is None
 
     def test_scan_ide_detection(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         monkeypatch.chdir(temp_project_dir)
 
@@ -1180,7 +1180,7 @@ class TestScanProjectErrors:
         (home / ".claude").mkdir()
         (home / ".config").mkdir(parents=True, exist_ok=True)
         (home / ".config" / "opencode").mkdir(parents=True, exist_ok=True)
-        monkeypatch.setattr("coworker.cli.Path.home", lambda: home)
+        monkeypatch.setattr("ww.cli.Path.home", lambda: home)
 
         info = _scan_project()
         assert "claude" in info["ides"]
@@ -1191,7 +1191,7 @@ class TestScanProjectErrors:
         assert "cursor" in info2["ides"]
 
     def test_scan_package_json_error(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         (temp_project_dir / "package.json").write_text("not valid json {{{")
         monkeypatch.chdir(temp_project_dir)
@@ -1202,7 +1202,7 @@ class TestScanProjectErrors:
         assert info["language"] == "Node.js"
 
     def test_scan_pyproject_toml_error(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         # pyproject.toml exists but read fails → exception swallowed
         (temp_project_dir / "pyproject.toml").write_text("[project]")
@@ -1223,7 +1223,7 @@ class TestScanProjectErrors:
         assert info["language"] == "Python"
 
     def test_scan_with_docs_topics(self, temp_project_dir, monkeypatch):
-        from coworker.cli import _scan_project
+        from ww.cli import _scan_project
 
         monkeypatch.chdir(temp_project_dir)
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: type("r", (), {"returncode": 1})())
@@ -1246,7 +1246,7 @@ class TestFeatureArchive:
     """Cover archive() method."""
 
     def test_archive_feature(self, temp_features_dir, temp_project_dir, monkeypatch):
-        from coworker.features.manager import FeatureManager
+        from ww.features.manager import FeatureManager
 
         manager = FeatureManager(project_dir=temp_project_dir)
         monkeypatch.setattr(manager, "_scaffold_docs", lambda name: None)
@@ -1272,9 +1272,9 @@ class TestSyncErrorHandling:
     """Cover sync error-handling path when an adapter raises."""
 
     def test_sync_adapter_error(self, temp_coworker_dir, monkeypatch):
-        import coworker.adapters.claude as claude
-        import coworker.adapters.gemini as gemini
-        import coworker.adapters.opencode as opencode
+        import ww.adapters.claude as claude
+        import ww.adapters.gemini as gemini
+        import ww.adapters.opencode as opencode
 
         def raise_error(config, project_dir=None):
             raise RuntimeError("adapter failure")
@@ -1294,7 +1294,7 @@ class TestAnalyticsCommandBodies:
     def test_analytics_import_body(self, monkeypatch):
         """Lines 929-930: analytics import calls import_all."""
         monkeypatch.setattr(
-            "coworker.analytics.import_data.import_all",
+            "ww.analytics.import_data.import_all",
             lambda: None,
         )
         result = runner.invoke(main, ["analytics", "import"])
@@ -1303,7 +1303,7 @@ class TestAnalyticsCommandBodies:
     def test_analytics_daemon_body(self, monkeypatch):
         """Lines 936-937: analytics daemon calls run_daemon."""
         monkeypatch.setattr(
-            "coworker.analytics.auto_import.run_daemon",
+            "ww.analytics.auto_import.run_daemon",
             lambda: None,
         )
         result = runner.invoke(main, ["analytics", "daemon"])
@@ -1312,7 +1312,7 @@ class TestAnalyticsCommandBodies:
     def test_analytics_once_body(self, temp_coworker_dir, monkeypatch):
         """Lines 943-945: analytics once calls run_once."""
         monkeypatch.setattr(
-            "coworker.analytics.auto_import.run_once",
+            "ww.analytics.auto_import.run_once",
             lambda verbose: {"claude_jsonl": 0, "claude_hooks": 0, "opencode": 0, "skipped": 0},
         )
         result = runner.invoke(main, ["analytics", "once"])
@@ -1404,18 +1404,18 @@ class TestFeatureStartEdgeCases:
     @staticmethod
     def _mock_feature_inject_remove(monkeypatch):
         monkeypatch.setattr(
-            "coworker.features.manager.inject_feature",
+            "ww.features.manager.inject_feature",
             lambda config, project_dir: ["injected"],
         )
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: ["no feature"],
         )
 
     def test_start_existing_feature(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Lines 697-698: feature already exists, falls through to activate."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="existing-start", description="already here"))
         monkeypatch.chdir(temp_project_dir)
@@ -1439,7 +1439,7 @@ class TestFeatureStartEdgeCases:
 
     def test_start_activate_error(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Lines 722-723: mgr.activate raises FileNotFoundError."""
-        from coworker.features.manager import FeatureManager
+        from ww.features.manager import FeatureManager
 
         def fake_activate(self, name):
             raise FileNotFoundError(f"Feature '{name}' not found.")
@@ -1457,8 +1457,8 @@ class TestFeatureStartEdgeCases:
         self, temp_features_dir, temp_coworker_dir, temp_project_dir, monkeypatch,
     ):
         """A folder the catalog lists is added to the feature under its catalog name, so the catalog's facts are found."""
-        from coworker.config import load_feature
-        from coworker.models import ProjectEntry, ProjectCatalog
+        from ww.config import load_feature
+        from ww.models import ProjectEntry, ProjectCatalog
 
         # The catalog as it is: an earlier form of this test gave it a field it does not have, and so hid that
         # the command read that field and never found a name.
@@ -1470,7 +1470,7 @@ class TestFeatureStartEdgeCases:
                 )
             ]
         )
-        monkeypatch.setattr("coworker.cli.load_project_catalog", lambda: real_catalog)
+        monkeypatch.setattr("ww.cli.load_project_catalog", lambda: real_catalog)
 
         monkeypatch.chdir(temp_project_dir)
         self._mock_feature_inject_remove(monkeypatch)
@@ -1492,8 +1492,8 @@ class TestFeatureEditEdgeCases:
 
     def test_edit_archive(self, temp_features_dir, monkeypatch):
         """Line 761: --archive sets status to archived."""
-        from coworker.config import save_feature, load_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature, load_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="archive-me", description="will archive"))
         result = runner.invoke(
@@ -1506,8 +1506,8 @@ class TestFeatureEditEdgeCases:
 
     def test_edit_duplicate_project(self, temp_features_dir, monkeypatch):
         """A project already in scope is refused, and no other option of the command is saved (PRD-F)."""
-        from coworker.config import load_feature, save_feature
-        from coworker.models import FeatureConfig, FeatureProjectRef
+        from ww.config import load_feature, save_feature
+        from ww.models import FeatureConfig, FeatureProjectRef
 
         config = FeatureConfig(name="dup-proj-it", description="test")
         config.projects.append(
@@ -1528,8 +1528,8 @@ class TestFeatureEditEdgeCases:
 
     def test_edit_add_decision(self, temp_features_dir, monkeypatch):
         """--add-decision splits date|decision|rationale|by."""
-        from coworker.config import load_feature, save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import load_feature, save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="dec-it", description="test"))
         result = runner.invoke(
@@ -1546,8 +1546,8 @@ class TestFeatureEditEdgeCases:
 
     def test_edit_add_doc(self, temp_features_dir, monkeypatch):
         """Lines 802-803: --add-doc splits Title|path."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="doc-it", description="test"))
         result = runner.invoke(
@@ -1568,8 +1568,8 @@ class TestFeatureRemoveEdgeCases:
 
     def test_remove_decline_confirmation(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Lines 899-902: user declines removal confirmation."""
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="keep-me", description="don't remove"))
         monkeypatch.chdir(temp_project_dir)
@@ -1581,9 +1581,9 @@ class TestFeatureRemoveEdgeCases:
 
     def test_remove_file_not_found_error(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Lines 906-907: mgr.remove raises FileNotFoundError."""
-        from coworker.features.manager import FeatureManager
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.features.manager import FeatureManager
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         save_feature(FeatureConfig(name="vanish-me", description="poof"))
 
@@ -1607,10 +1607,10 @@ class TestProjectListEmpty:
     """Cover project_list path when catalog is empty."""
 
     def test_project_list_empty_catalog(self, temp_coworker_dir, monkeypatch):
-        from coworker.models import ProjectCatalog
+        from ww.models import ProjectCatalog
 
         monkeypatch.setattr(
-            "coworker.cli.load_project_catalog",
+            "ww.cli.load_project_catalog",
             lambda: ProjectCatalog(projects=[]),
         )
         result = runner.invoke(main, ["project", "list"])
@@ -1624,14 +1624,14 @@ class TestSkillListEmpty:
     """Cover skill_list path when no skills are configured."""
 
     def test_skill_list_no_skills(self, temp_coworker_dir, monkeypatch):
-        from coworker.models import CoworkerConfig
+        from ww.models import CoworkerConfig
         empty = CoworkerConfig(
             version="1", scope="merged", mcp=[], skills=[],
             permissions={"allow": [], "deny": []},
             claude={"effortLevel": "medium", "skipDangerousModePermissionPrompt": False},
             gemini={"extra": {}}, opencode={"extra": {}},
         )
-        monkeypatch.setattr("coworker.cli.merged_config", lambda: empty)
+        monkeypatch.setattr("ww.cli.merged_config", lambda: empty)
         result = runner.invoke(main, ["skill", "list"])
         assert result.exit_code == 0
         assert "No skills configured" in result.output
@@ -1670,9 +1670,9 @@ class TestDeprecatedInitiativeAlias:
 class TestMemorySubcommands:
     """Commands the CLI tells users to run must actually exist.
 
-    The mem0 half of the memory CLI lived in src/coworker/cli_memory.py, which
+    The mem0 half of the memory CLI lived in src/ww/cli_memory.py, which
     nothing imported, while the graph half was wired from
-    src/coworker/memory/cli_memory.py. The orphan kept `train`, and both
+    src/ww/memory/cli_memory.py. The orphan kept `train`, and both
     memory/metrics.py and three places in dashboard.js tell users to run
     `ww memory train` — which did not exist. Fixes were even applied to
     that file (e550dc1) with no effect.
@@ -1725,9 +1725,9 @@ class TestMemorySubcommands:
         """One module owns the group; a second copy is how this drifted."""
         from pathlib import Path as _P
 
-        orphan = _P(__file__).resolve().parents[2] / "src" / "coworker" / "cli_memory.py"
+        orphan = _P(__file__).resolve().parents[2] / "src" / "ww" / "cli_memory.py"
         assert not orphan.exists(), (
-            "src/coworker/cli_memory.py is back; it duplicates the wired module"
+            "src/ww/cli_memory.py is back; it duplicates the wired module"
         )
 
     def test_curate_runs_the_curator(self, monkeypatch, tmp_path):
@@ -1739,8 +1739,8 @@ class TestMemorySubcommands:
             return {"stale_marked": 2, "archived": 1, "exported_entries": 5,
                     "scored": 3, "errors": []}
 
-        monkeypatch.setattr("coworker.memory.curator.run_curator", fake_run)
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config",
+        monkeypatch.setattr("ww.memory.curator.run_curator", fake_run)
+        monkeypatch.setattr("ww.memory.mem0_client.Mem0Client.from_config",
                             lambda **kw: object())
         result = runner.invoke(main, ["memory", "curate", "--state", str(tmp_path / "last")])
         assert result.exit_code == 0, result.output
@@ -1755,18 +1755,18 @@ class TestMemorySubcommands:
         def explode(**kw):
             raise AssertionError("built a mem0 client while not due")
 
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", explode)
+        monkeypatch.setattr("ww.memory.mem0_client.Mem0Client.from_config", explode)
         result = runner.invoke(main, ["memory", "curate", "--if-due", "--state", str(state)])
         assert result.exit_code == 0, result.output
         assert "not due" in result.output.lower()
 
     def test_curate_if_due_runs_when_due_and_records(self, monkeypatch, tmp_path):
         state = tmp_path / "last"  # never written → due
-        monkeypatch.setattr("coworker.memory.curator.run_curator",
+        monkeypatch.setattr("ww.memory.curator.run_curator",
                             lambda client, **kw: {"stale_marked": 0, "archived": 0,
                                                   "exported_entries": 0, "scored": 0,
                                                   "errors": []})
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config",
+        monkeypatch.setattr("ww.memory.mem0_client.Mem0Client.from_config",
                             lambda **kw: object())
         result = runner.invoke(main, ["memory", "curate", "--if-due", "--state", str(state)])
         assert result.exit_code == 0, result.output
@@ -1784,8 +1784,8 @@ class TestShortPath:
 
     def test_shortens_a_path_under_the_working_directory(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
-        target = tmp_path / "src" / "coworker" / "cli.py"
-        assert _short_path(str(target)) == "src/coworker/cli.py"
+        target = tmp_path / "src" / "ww" / "cli.py"
+        assert _short_path(str(target)) == "src/ww/cli.py"
 
     def test_leaves_a_path_outside_the_working_directory_alone(
         self, tmp_path, monkeypatch
@@ -1804,15 +1804,15 @@ class TestKnowledgeCommands:
 
     def _patch(self, monkeypatch, summarize, sessions=None):
         monkeypatch.setattr(
-            "coworker.analytics.cli_knowledge.summarize_session", summarize
+            "ww.analytics.cli_knowledge.summarize_session", summarize
         )
-        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+        monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
         # These sessions are names only; what the database holds of them is tested in test_knowledge.py.
-        monkeypatch.setattr("coworker.analytics.cli_knowledge.sessions_with_content",
+        monkeypatch.setattr("ww.analytics.cli_knowledge.sessions_with_content",
                             lambda: {"ok1", "broken", "ok2", "noted", "new"})
         if sessions is not None:
             monkeypatch.setattr(
-                "coworker.analytics.cli_knowledge.get_all_sessions_since",
+                "ww.analytics.cli_knowledge.get_all_sessions_since",
                 lambda since="yesterday": sessions,
             )
 
@@ -1877,9 +1877,9 @@ class TestKnowledgeCommands:
         """Each one would be sent to the model again, and its notes replaced (memory-platform QUES-Z)."""
         calls, windows = [], []
         self._patch(monkeypatch, lambda session_id, llm=None: calls.append(session_id) or {"cards": 0}, sessions=[])
-        monkeypatch.setattr("coworker.analytics.cli_knowledge.get_all_sessions_since",
+        monkeypatch.setattr("ww.analytics.cli_knowledge.get_all_sessions_since",
                             lambda since: windows.append(since) or ["noted", "new"])
-        monkeypatch.setattr("coworker.analytics.cli_knowledge.sessions_with_notes", lambda: {"noted", "elsewhere"})
+        monkeypatch.setattr("ww.analytics.cli_knowledge.sessions_with_notes", lambda: {"noted", "elsewhere"})
 
         result = runner.invoke(main, ["knowledge", "analyze", *args])
 
@@ -1889,7 +1889,7 @@ class TestKnowledgeCommands:
 
     def test_analyze_has_nothing_to_do_when_all_have_notes(self, monkeypatch):
         self._patch(monkeypatch, lambda session_id, llm=None: pytest.fail("no session is asked about"), sessions=["noted"])
-        monkeypatch.setattr("coworker.analytics.cli_knowledge.sessions_with_notes", lambda: {"noted"})
+        monkeypatch.setattr("ww.analytics.cli_knowledge.sessions_with_notes", lambda: {"noted"})
 
         result = runner.invoke(main, ["knowledge", "analyze"])
 
@@ -1906,7 +1906,7 @@ class TestMemoryMetricsCommand:
 
     def test_metrics_prints_the_report(self, monkeypatch):
         monkeypatch.setattr(
-            "coworker.memory.metrics.get_metrics_report",
+            "ww.memory.metrics.get_metrics_report",
             lambda: "Evolution Score: 42/100\n",
         )
         result = runner.invoke(main, ["memory", "metrics"])
@@ -1961,7 +1961,7 @@ class TestSyncReportsFailureHonestly:
     """
 
     def _fail_claude(self, monkeypatch):
-        import coworker.adapters.claude as claude
+        import ww.adapters.claude as claude
 
         def raise_error(config, project_dir=None):
             raise RuntimeError("disk full")
@@ -1978,7 +1978,7 @@ class TestSyncReportsFailureHonestly:
         assert "disk full" in result.output
 
     def test_clean_run_still_says_done(self, monkeypatch, temp_coworker_dir):
-        import coworker.adapters.claude as claude
+        import ww.adapters.claude as claude
 
         monkeypatch.setattr(
             claude, "sync", lambda config, project_dir=None: ["claude: synced"]
@@ -2004,19 +2004,19 @@ class TestMemoryCaptureCommand:
             seen.update(kw)
             return result
 
-        monkeypatch.setattr("coworker.memory.capture.process_session_end", fake)
+        monkeypatch.setattr("ww.memory.capture.process_session_end", fake)
         monkeypatch.setattr(
-            "coworker.memory.mem0_client.Mem0Client.from_config",
+            "ww.memory.mem0_client.Mem0Client.from_config",
             lambda **kw: object(),
         )
-        monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda *a, **k: object())
-        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+        monkeypatch.setattr("ww.memory.llm.LLMClient", lambda *a, **k: object())
+        monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
         return seen
 
     def test_summarises_the_session_named_on_stdin(self, monkeypatch, tmp_path):
         import json
 
-        from coworker.memory.capture import SessionEndResult
+        from ww.memory.capture import SessionEndResult
 
         transcript = tmp_path / "t.txt"
         transcript.write_text("x" * 600)
@@ -2034,7 +2034,7 @@ class TestMemoryCaptureCommand:
         """The OpenCode plugin's transcript names no cwd; its payload does."""
         import json
 
-        from coworker.memory.capture import SessionEndResult
+        from ww.memory.capture import SessionEndResult
 
         transcript = tmp_path / "t.json"
         transcript.write_text("{}")
@@ -2057,7 +2057,7 @@ class TestMemoryCaptureCommand:
     def test_payload_without_a_transcript_is_an_error(self, monkeypatch):
         import json
 
-        from coworker.memory.capture import SessionEndResult
+        from ww.memory.capture import SessionEndResult
 
         self._patch(monkeypatch, SessionEndResult(reconciled=0))
         result = runner.invoke(
@@ -2073,7 +2073,7 @@ class TestMemoryCaptureCommand:
         """PRD-Z, the owner on 2026-12-26: it adds to the memory like any other."""
         import json
 
-        from coworker.memory.capture import SessionEndResult
+        from ww.memory.capture import SessionEndResult
 
         transcript = tmp_path / "t.jsonl"
         seen = self._patch(monkeypatch, SessionEndResult(reconciled=1, lessons=[{}]))
@@ -2092,7 +2092,7 @@ class TestMemoryCaptureUnderTheStopHook:
     """
 
     def test_a_machine_without_a_model_skips_quietly(self, monkeypatch):
-        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: False)
+        monkeypatch.setattr("ww.memory.llm.model_available", lambda: False)
 
         result = runner.invoke(
             main, ["memory", "capture"],
@@ -2105,8 +2105,8 @@ class TestMemoryCaptureUnderTheStopHook:
         def boom(**kw):
             raise RuntimeError("vector store is corrupt")
 
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", boom)
-        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+        monkeypatch.setattr("ww.memory.mem0_client.Mem0Client.from_config", boom)
+        monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
 
         result = runner.invoke(
             main, ["memory", "capture"],
@@ -2155,18 +2155,18 @@ class TestMemoryInitDoesNotClobberTheGraph:
     """
 
     def _populate(self, monkeypatch, tmp_path):
-        from coworker.memory.graph import Graph, Node
-        from coworker.memory.storage import save_graph
+        from ww.memory.graph import Graph, Node
+        from ww.memory.storage import save_graph
 
         path = tmp_path / "graph.json"
         g = Graph()
         g.nodes.append(Node(id="kept", type="session", provenance="capture", label="a real node"))
         save_graph(g, path)
-        monkeypatch.setattr("coworker.memory.storage.GRAPH_PATH", path)
+        monkeypatch.setattr("ww.memory.storage.GRAPH_PATH", path)
         return path
 
     def test_refuses_to_overwrite_a_populated_graph(self, monkeypatch, tmp_path):
-        from coworker.memory.storage import load_graph
+        from ww.memory.storage import load_graph
 
         path = self._populate(monkeypatch, tmp_path)
 
@@ -2177,7 +2177,7 @@ class TestMemoryInitDoesNotClobberTheGraph:
         assert [n.id for n in load_graph(path).nodes] == ["kept"]
 
     def test_force_rebuilds(self, monkeypatch, tmp_path):
-        from coworker.memory.storage import load_graph
+        from ww.memory.storage import load_graph
 
         path = self._populate(monkeypatch, tmp_path)
 
@@ -2196,12 +2196,12 @@ class TestMemoryCloseHonoursItsArgument:
     """
 
     def _patch(self, monkeypatch, tmp_path):
-        import coworker.memory.merge_worker as mw
+        import ww.memory.merge_worker as mw
 
         calls = {}
         # close resolves the directory from storage, so patching only
         # merge_worker would leave it looking at the real pending dir.
-        monkeypatch.setattr("coworker.memory.storage.PENDING_DIR", tmp_path)
+        monkeypatch.setattr("ww.memory.storage.PENDING_DIR", tmp_path)
         monkeypatch.setattr(mw, "PENDING_DIR", tmp_path)
         monkeypatch.setattr(
             mw, "process_pending",
@@ -2335,9 +2335,9 @@ class TestFeatureRemoveSweepsOtherProjects:
     def test_the_block_is_cleared_elsewhere_too(
         self, temp_features_dir, tmp_path, monkeypatch
     ):
-        from coworker.models import FeatureConfig, ProjectCatalog, ProjectEntry
-        from coworker.config import save_feature, save_project_catalog
-        from coworker.adapters.claude import inject_feature
+        from ww.models import FeatureConfig, ProjectCatalog, ProjectEntry
+        from ww.config import save_feature, save_project_catalog
+        from ww.adapters.claude import inject_feature
 
         here, other = tmp_path / "here", tmp_path / "other"
         here.mkdir()
@@ -2371,8 +2371,8 @@ class TestFeatureRemoveReportsKeptDocs:
     """
 
     def test_the_kept_docs_are_named(self, temp_features_dir, tmp_path, monkeypatch):
-        from coworker.config import save_feature
-        from coworker.models import FeatureConfig
+        from ww.config import save_feature
+        from ww.models import FeatureConfig
 
         proj = tmp_path / "proj"
         (proj / "docs" / "features" / "doomed" / "prd").mkdir(parents=True)
@@ -2406,7 +2406,7 @@ class TestMem0UnavailableIsConsistent:
         def boom(**kw):
             raise RuntimeError("DEEPSEEK_API_KEY environment variable is required")
 
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", boom)
+        monkeypatch.setattr("ww.memory.mem0_client.Mem0Client.from_config", boom)
 
     def test_search_fails_when_mem0_is_unavailable(self, monkeypatch, temp_coworker_dir):
         self._no_mem0(monkeypatch)
@@ -2434,7 +2434,7 @@ class TestSearchInAProject:
 
     @pytest.fixture
     def search(self, monkeypatch, temp_coworker_dir):
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
 
         class Store:
             notes = [{"memory": "tabs, not spaces", "metadata": {"project": "stock", "topic": "style"}}]
@@ -2482,7 +2482,7 @@ class TestQueryVectorDoesNotNeedAGraph:
         self, monkeypatch, temp_coworker_dir
     ):
         monkeypatch.setattr(
-            "coworker.memory.storage.load_graph", lambda *a, **k: _EmptyGraph()
+            "ww.memory.storage.load_graph", lambda *a, **k: _EmptyGraph()
         )
         result = runner.invoke(main, ["memory", "query", "--mode", "vector", "x"])
 
@@ -2539,7 +2539,7 @@ class TestRestoreCommand:
     """
 
     def _backup(self, tmp_path, monkeypatch, content="ORIGINAL"):
-        from coworker import backup
+        from ww import backup
 
         home = tmp_path / "home"
         home.mkdir(exist_ok=True)
@@ -2596,7 +2596,7 @@ class TestRestoreCommand:
 
     def test_a_hand_made_folder_is_refused(self, tmp_path, monkeypatch):
         """`ww restore pristine` listed CLAUDE.md and would have written /CLAUDE.md."""
-        from coworker import backup
+        from ww import backup
 
         target, _ = self._backup(tmp_path, monkeypatch)
         hand_made = backup.BACKUP_ROOT / "pristine"
@@ -2611,7 +2611,7 @@ class TestRestoreCommand:
 
     def test_claude_state_is_listed_as_server_list_only(self, tmp_path, monkeypatch):
         import json
-        from coworker import backup
+        from ww import backup
 
         self._backup(tmp_path, monkeypatch)
         state = tmp_path / "home" / ".claude.json"
@@ -2688,8 +2688,8 @@ class TestStatusHonoursTheConfiguredDatabase:
     def test_the_scan_reads_the_resolved_path(self, tmp_path, monkeypatch):
         import sqlite3
 
-        from coworker import cli as cli_mod
-        from coworker.analytics.db import SCHEMA
+        from ww import cli as cli_mod
+        from ww.analytics.db import SCHEMA
 
         db = tmp_path / "configured.db"
         conn = sqlite3.connect(db)
@@ -2703,9 +2703,9 @@ class TestStatusHonoursTheConfiguredDatabase:
         conn.close()
 
         monkeypatch.setattr(
-            "coworker.analytics.db._default_db_path", lambda: db
+            "ww.analytics.db._default_db_path", lambda: db
         )
-        from coworker.models import FeatureConfig
+        from ww.models import FeatureConfig
 
         result = cli_mod._scan_feature_progress(
             "feat", tmp_path, FeatureConfig(name="feat")
@@ -2719,15 +2719,15 @@ class TestStatusHonoursTheConfiguredDatabase:
         """A session is stored under the repo's name; the folder of a worktree has another."""
         import sqlite3
 
-        from coworker import cli as cli_mod
-        from coworker.analytics.db import SCHEMA
-        from coworker.models import FeatureConfig
+        from ww import cli as cli_mod
+        from ww.analytics.db import SCHEMA
+        from ww.models import FeatureConfig
 
         db = tmp_path / "configured.db"
         with sqlite3.connect(db) as conn:
             conn.executescript(SCHEMA)
             conn.execute("INSERT INTO sessions (id, ide, project, feature, created_at) VALUES ('s1','claude','shop','feat','2026-01-01')")
-        monkeypatch.setattr("coworker.analytics.db._default_db_path", lambda: db)
+        monkeypatch.setattr("ww.analytics.db._default_db_path", lambda: db)
         for folder in ("shop", "shop/src", "shop-worktrees/shop-fix"):
             at = tmp_path / "project" / folder
             at.mkdir(parents=True)
@@ -2735,6 +2735,6 @@ class TestStatusHonoursTheConfiguredDatabase:
 
 
 def test_tests_never_see_the_real_project_catalog():
-    from coworker import config
+    from ww import config
 
     assert Path.home() / ".ww" not in config.PROJECT_CATALOG_PATH.parents

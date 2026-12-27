@@ -5,7 +5,7 @@ import re
 
 from playwright.sync_api import expect
 
-from coworker import look
+from ww import look
 
 
 def painted(element, name: str = "color") -> str:

@@ -26,7 +26,7 @@ from pathlib import Path
 from qdrant_client import QdrantClient, models
 
 # This script runs without the package, so it takes the one place for our folder's name by its path.
-_spec = importlib.util.spec_from_file_location("places", Path(__file__).resolve().parents[1] / "src/coworker/places.py")
+_spec = importlib.util.spec_from_file_location("places", Path(__file__).resolve().parents[1] / "src/ww/places.py")
 places = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(places)
 

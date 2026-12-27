@@ -12,7 +12,7 @@ Dry-run by default; pass --apply to perform the move.
 Usage:  python3 scripts/migrate_features.py [--apply]
 
 Deprecated, remove after 0.2.0 together with LEGACY_FEATURES_DIR in
-src/coworker/config.py.
+src/ww/config.py.
 """
 import argparse
 import importlib.util
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # This script runs without the package, so it takes the one place for our folder's name by its path.
-_spec = importlib.util.spec_from_file_location("places", Path(__file__).resolve().parents[1] / "src/coworker/places.py")
+_spec = importlib.util.spec_from_file_location("places", Path(__file__).resolve().parents[1] / "src/ww/places.py")
 places = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(places)
 

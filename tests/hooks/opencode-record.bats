@@ -11,7 +11,7 @@ setup() {
   mkdir "$HOME"
   # OpenCode's plugin calls our program by the old name of the folder, on every machine (walter-worker DSGN-L):
   # here it is the link that a new machine has.
-  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/coworker/analytics/hooks/places.sh"
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/ww/analytics/hooks/places.sh"
   ww_make_folder
   LINK="$_ww_old"
   [ -L "$LINK" ]

@@ -1,11 +1,11 @@
-"""Tests for coworker.memory.engine — evolution engine."""
+"""Tests for ww.memory.engine — evolution engine."""
 
 from __future__ import annotations
 
 import os
 
 import pytest
-from coworker.memory.engine import ExtractionResult, extract_and_store, reconcile
+from ww.memory.engine import ExtractionResult, extract_and_store, reconcile
 
 
 class TestExtractionResult:
@@ -81,7 +81,7 @@ class TestReconcileDelegatesToCapture:
         return _M()
 
     def test_backfills_through_capture(self, tmp_path, monkeypatch):
-        from coworker.memory.capture import SessionEndResult
+        from ww.memory.capture import SessionEndResult
 
         path = tmp_path / "t.txt"
         path.write_text("x" * 600)
@@ -93,9 +93,9 @@ class TestReconcileDelegatesToCapture:
             return SessionEndResult(reconciled=3)
 
         monkeypatch.setattr(
-            "coworker.memory.capture.process_session_end", fake_session_end
+            "ww.memory.capture.process_session_end", fake_session_end
         )
-        monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda *a, **k: object())
+        monkeypatch.setattr("ww.memory.llm.LLMClient", lambda *a, **k: object())
 
         assert reconcile(self._fake_mem0(), "s1", str(path)) == 3
         assert seen["session_id"] == "s1"
@@ -107,7 +107,7 @@ class TestReconcileDelegatesToCapture:
         def explode(**kw):
             raise AssertionError("must not call the model for a tiny transcript")
 
-        monkeypatch.setattr("coworker.memory.capture.process_session_end", explode)
+        monkeypatch.setattr("ww.memory.capture.process_session_end", explode)
         path = tmp_path / "t.txt"
         path.write_text("hi")
 

@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-HOOKS_DIR = REPO / "src" / "coworker" / "analytics" / "hooks"
+HOOKS_DIR = REPO / "src" / "ww" / "analytics" / "hooks"
 HOOKS_JSON = json.loads((REPO / "hooks" / "hooks.json").read_text())["hooks"]
 PLUGIN = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())
 MARKETPLACE = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text())
@@ -184,7 +184,7 @@ def test_plugin_options():
     assert cloud["type"] == "string" and cloud["default"] == "off"
     assert cloud["options"] == ["off", "deepseek", "gemini"]
     assert "sends session content" in cloud["description"] and "Haiku" in cloud["description"]
-    from coworker.options import CLOUD_LLM_VALUES, DEFAULTS
+    from ww.options import CLOUD_LLM_VALUES, DEFAULTS
     assert tuple(cloud["options"]) == CLOUD_LLM_VALUES
     assert {k: v["default"] for k, v in config.items()} == DEFAULTS
 
@@ -234,8 +234,8 @@ def _plugin_copy(tmp_path: Path, installer_output: str) -> Path:
     root = tmp_path / "plugin"
     (root / "hooks").mkdir(parents=True)
     shutil.copy(REPO / "hooks" / "session-start.sh", root / "hooks")
-    shutil.copytree(HOOKS_DIR, root / "src" / "coworker" / "analytics" / "hooks")
-    shutil.copy(REPO / "src" / "coworker" / "places.py", root / "src" / "coworker")
+    shutil.copytree(HOOKS_DIR, root / "src" / "ww" / "analytics" / "hooks")
+    shutil.copy(REPO / "src" / "ww" / "places.py", root / "src" / "ww")
     (root / "setup").mkdir()
     (root / "setup" / "coworker-installer.sh").write_text(
         f'cat > "{tmp_path}/installer-stdin"\n'
@@ -362,6 +362,6 @@ def test_the_inline_step_of_hooks_json_works_by_the_link(machine):
 def test_the_dashboard_starts_in_an_install_without_the_memory_extra():
     """The base install has no openai (it comes with the [memory] extra); only the cloud model needs it."""
     asked = subprocess.run(
-        [sys.executable, "-c", "import sys; sys.modules['openai'] = None; import coworker.dashboard.app"],
+        [sys.executable, "-c", "import sys; sys.modules['openai'] = None; import ww.dashboard.app"],
         capture_output=True, text=True)
     assert asked.returncode == 0, asked.stderr[-400:]

@@ -4,8 +4,8 @@ import datetime
 import pytest
 from click.testing import CliRunner
 
-from coworker import places
-from coworker.cli import main
+from ww import places
+from ww.cli import main
 
 
 def test_state_update_noop_outside_coworker(tmp_path, monkeypatch):

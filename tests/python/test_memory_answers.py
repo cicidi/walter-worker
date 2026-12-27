@@ -6,16 +6,16 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from coworker.memory.graph import Graph, Node
+from ww.memory.graph import Graph, Node
 
 NOTE = "Read [/etc/shop] with list[int], never [bold]twice[/bold], and keep " + "/a/long/path" * 12 + " in one piece"
 
 
 @pytest.fixture
 def run(monkeypatch, temp_coworker_dir, tmp_path):
-    from coworker.cli import main
-    from coworker.memory import storage
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.cli import main
+    from ww.memory import storage
+    from ww.memory.mem0_client import Mem0Client
 
     class Backend:
         """In the place of mem0's Memory."""
@@ -39,7 +39,7 @@ def run(monkeypatch, temp_coworker_dir, tmp_path):
 
 
 def _graph(tmp_path, *labels):
-    from coworker.memory.storage import graph_to_dict
+    from ww.memory.storage import graph_to_dict
 
     nodes = [Node(id=str(i), type="concept", provenance="capture", label=label, source_file="src/[/a]/pay.py")
              for i, label in enumerate(labels)]
@@ -47,7 +47,7 @@ def _graph(tmp_path, *labels):
 
 
 def _ask(name, **arguments):
-    from coworker.memory.mcp_server import handle_request
+    from ww.memory.mcp_server import handle_request
 
     return handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                            "params": {"name": name, "arguments": arguments}})["result"]
@@ -96,7 +96,7 @@ def test_a_question_that_cannot_be_answered_is_an_error(run, args):
 
 
 def test_one_long_fact_does_not_hide_the_others():
-    from coworker.memory.query import _cut_by_budget
+    from ww.memory.query import _cut_by_budget
 
     cut = _cut_by_budget([{"label": "x" * 9000}, {"label": "short"}], 2000)
     assert [c["label"] for c in cut] == ["short"]
@@ -116,8 +116,8 @@ def test_the_server_tells_a_failure_from_an_empty_answer(run, tmp_path):
 
 
 def test_status_prints_the_goal_as_it_was_written(monkeypatch, temp_coworker_dir, tmp_path):
-    from coworker import cli
-    from coworker.config import FeatureConfig
+    from ww import cli
+    from ww.config import FeatureConfig
 
     config = FeatureConfig(name="f", goal="serve [/v1/pay]", approach="use list[int]")
     monkeypatch.chdir(tmp_path)

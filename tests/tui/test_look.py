@@ -12,12 +12,12 @@ from rich.text import Text
 from textual.content import Content
 from textual.widgets import Button, Static
 
-from coworker import look
-from coworker.dashboard import app as web
-from coworker.dashboard import look_sample as sample
-from coworker.tui import blocks as b
-from coworker.tui import board as boards
-from coworker.tui import pages
+from ww import look
+from ww.dashboard import app as web
+from ww.dashboard import look_sample as sample
+from ww.tui import blocks as b
+from ww.tui import board as boards
+from ww.tui import pages
 
 from test_tui import drive, seen, settle, until
 

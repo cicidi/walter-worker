@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/skill_gate.py"
+GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/skill_gate.py"
 RULES = "implement:\n  requires: [spec-write, spec-review]\ncommit: [code-review]\n"
 
 

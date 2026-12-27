@@ -1,6 +1,6 @@
 import tempfile
 from pathlib import Path
-from src.coworker.analytics.db import init_db
+from src.ww.analytics.db import init_db
 from tests.analytics.test_data import generate_test_dataset
 
 
@@ -50,14 +50,14 @@ def test_dashboard_api():
 
     try:
         import importlib
-        import src.coworker.analytics.db as db_mod
-        import src.coworker.dashboard.queries as q_mod
-        import src.coworker.dashboard.app as app_mod
+        import src.ww.analytics.db as db_mod
+        import src.ww.dashboard.queries as q_mod
+        import src.ww.dashboard.app as app_mod
         importlib.reload(db_mod)
         importlib.reload(q_mod)
         importlib.reload(app_mod)
 
-        from src.coworker.dashboard.app import app
+        from src.ww.dashboard.app import app
         from fastapi.testclient import TestClient
         client = TestClient(app, base_url="http://localhost")
 

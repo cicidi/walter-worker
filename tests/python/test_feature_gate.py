@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from coworker import places
+from ww import places
 
-GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/feature_gate.py"
+GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/feature_gate.py"
 BLOCK = "<!-- FEATURE:{0} START -->\n## Active Feature: {0}\n<!-- FEATURE:{0} END -->\n"
 
 
@@ -174,7 +174,7 @@ def test_a_broken_payload_lets_the_call_through(box):
     assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
 
 
-# ── the user's settings (coworker/settings.py, PRD 2026-12-23 P1-8) ─────────
+# ── the user's settings (ww/settings.py, PRD 2026-12-23 P1-8) ─────────
 
 
 def settings(folder, **hooks):

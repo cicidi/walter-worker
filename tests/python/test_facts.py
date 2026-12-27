@@ -8,11 +8,11 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import facts as f
-from coworker import places
-from coworker.cli import main
-from coworker.memory.capture import resolve_project
-from coworker.models import FeatureConfig, FeatureProjectRef, ProjectCatalog, ProjectEntry
+from ww import facts as f
+from ww import places
+from ww.cli import main
+from ww.memory.capture import resolve_project
+from ww.models import FeatureConfig, FeatureProjectRef, ProjectCatalog, ProjectEntry
 
 
 def git(cwd, *args):
@@ -97,7 +97,7 @@ def test_a_project_folder_that_cannot_be_scanned_costs_only_its_stack(box, monke
 
     def broken(path):
         raise PermissionError(path)
-    monkeypatch.setattr("coworker.cli._scan_project", broken)
+    monkeypatch.setattr("ww.cli._scan_project", broken)
     assert "- Context of listed: team payments\n" in f.facts("pay", str(box.tree)) + "\n"
 
 
@@ -183,7 +183,7 @@ def test_the_folder_of_the_worktrees_and_a_removed_worktree_keep_notes_under_the
 
 
 def test_edit_records_people_and_dependencies_once(monkeypatch, tmp_path):
-    from coworker import config
+    from ww import config
     monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
     run = CliRunner().invoke
     run(main, ["feature", "activate", "one", "--create", "-p", str(tmp_path)])
@@ -194,7 +194,7 @@ def test_edit_records_people_and_dependencies_once(monkeypatch, tmp_path):
     assert [(p.name, p.note) for p in saved.people] == [("Ann", "owner"), ("Bo", "")]
 
 
-HOOK = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks" / "on-session-start.sh"
+HOOK = Path(__file__).resolve().parents[2] / "src" / "ww" / "analytics" / "hooks" / "on-session-start.sh"
 
 
 @pytest.fixture

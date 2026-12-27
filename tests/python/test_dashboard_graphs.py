@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from coworker import settings
-from coworker.dashboard import graphs
-from coworker.models import ProjectCatalog, ProjectEntry
+from ww import settings
+from ww.dashboard import graphs
+from ww.models import ProjectCatalog, ProjectEntry
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def test_a_file_the_parser_chokes_on_is_a_problem_and_not_an_error(text):
 
 
 def test_a_name_that_cannot_be_sent_as_text_does_not_break_the_route():
-    from coworker.dashboard import app as dashboard
+    from ww.dashboard import app as dashboard
 
     rules('{"a": ["\\ud800"]}', name="order.json")
     assert TestClient(dashboard.app).get("/api/v2/skills/order").status_code == 200
@@ -104,7 +104,7 @@ def test_the_order_is_read_as_the_skill_gate_reads_it(monkeypatch):
 
 
 def test_the_page_can_ask_for_both(catalog):
-    from coworker.dashboard import app as dashboard
+    from ww.dashboard import app as dashboard
 
     rules("b: [a]\n")
     client = TestClient(dashboard.app)

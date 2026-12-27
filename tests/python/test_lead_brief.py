@@ -37,7 +37,7 @@ def machine(tmp_path):
 @pytest.fixture(autouse=True)
 def tracker(tmp_path, monkeypatch):
     """The tracker's handoffs by feature, instead of GitHub: no test asks the real one."""
-    from coworker import handoff
+    from ww import handoff
 
     kept: dict[str, list] = {}
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
@@ -49,14 +49,14 @@ def tracker(tmp_path, monkeypatch):
         return json.dumps({"comments": kept.get("search", [])})
 
     monkeypatch.setattr(handoff, "_gh", gh)
-    monkeypatch.setattr("coworker.tracker._gh", gh)
+    monkeypatch.setattr("ww.tracker._gh", gh)
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
     return kept
 
 
 @pytest.fixture
 def db():
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA)
@@ -71,7 +71,7 @@ def _session(conn, sid, cwd, last, name=""):
 
 def test_brief_is_of_one_feature(machine, db):
     """TST-A: the checkout with its branch, its feature, the tracker issue and the unfinished lines, and no other checkout."""
-    from coworker import lead
+    from ww import lead
 
     data = lead.brief(db, [], machine["second"], now=NOW)
 
@@ -86,7 +86,7 @@ def test_brief_is_of_one_feature(machine, db):
 
 def test_a_checkout_without_a_feature_says_so(machine, db):
     """TST-B"""
-    from coworker import lead
+    from ww import lead
 
     text = lead.render(lead.brief(db, [], machine["app"], now=NOW))
     assert text.startswith("# Brief of a checkout with no feature at ") and "none is named in CLAUDE.local.md" in text
@@ -94,7 +94,7 @@ def test_a_checkout_without_a_feature_says_so(machine, db):
 
 def test_sessions_recent_first_and_window(machine, db):
     """TST-C: newest first, only those of this checkout; older than 10 days left out, back with 30 days and with all."""
-    from coworker import lead
+    from ww import lead
 
     second = machine["second"]
     inner = second / ".claude" / "worktrees" / "try"  # a checkout of another feature that lies inside this one
@@ -125,7 +125,7 @@ def test_sessions_recent_first_and_window(machine, db):
 
 def test_a_running_session_is_listed_before_the_importer_has_stored_it(machine, db):
     """TST-C: the Live records name a session the database does not hold yet, or holds outside the window."""
-    from coworker import lead
+    from ww import lead
 
     _session(db, "s-long", machine["second"], "2026-12-01T09:00:00.000Z", "idle for weeks, still open")
     live = [{"id": "s-new", "state": "working", "cwd": str(machine["second"]), "name": "just started", "last": NOW.timestamp() - 60},
@@ -139,8 +139,8 @@ def test_a_running_session_is_listed_before_the_importer_has_stored_it(machine, 
 @pytest.fixture
 def run(machine, db, monkeypatch):
     """`ww lead brief` in a folder, with the test's database and no running session."""
-    from coworker import cli_lead
-    from coworker.cli import main
+    from ww import cli_lead
+    from ww.cli import main
 
     class Kept:
         """The test's database, which the command must not close for the other tests."""
@@ -152,7 +152,7 @@ def run(machine, db, monkeypatch):
     _session(db, "s-lib", machine["lib"], now, "in lib")
     _session(db, "s-app", machine["second"], now, "in app")
     monkeypatch.setattr(cli_lead, "_live", lambda: [])
-    monkeypatch.setattr("coworker.analytics.db.get_db", lambda *a, **k: Kept())
+    monkeypatch.setattr("ww.analytics.db.get_db", lambda *a, **k: Kept())
 
     def brief(folder, *options):
         monkeypatch.chdir(folder)
@@ -197,7 +197,7 @@ def _handoff(at, text, task=""):
 
 def test_the_brief_shows_the_handoff_that_show_gives(machine, db, tracker):
     """TST-AC: the newer of the two places with the other's date, a task's handoff beside it, and nothing changed."""
-    from coworker import handoff, lead
+    from ww import handoff, lead
 
     second = machine["second"]
     with open(second / "CLAUDE.local.md", "a") as f:
@@ -220,7 +220,7 @@ def test_the_brief_shows_the_handoff_that_show_gives(machine, db, tracker):
 
 
 def test_a_brief_whose_tracker_is_silent_says_so(machine, db, monkeypatch):
-    from coworker import handoff, lead
+    from ww import handoff, lead
 
     def silent(*_, **__):
         raise RuntimeError("no network")
@@ -234,8 +234,8 @@ def test_a_brief_whose_tracker_is_silent_says_so(machine, db, monkeypatch):
 
 def test_a_session_that_runs_in_tmux_has_the_id_of_its_pane(machine, db, monkeypatch):
     """TST-AO: the id, which stays when another pane closes, beside the place; none for a session that ended or runs outside tmux."""
-    from coworker import lead
-    from coworker.dashboard import live
+    from ww import lead
+    from ww.dashboard import live
 
     for sid in ("s-pane", "s-plain", "s-ended"):
         _session(db, sid, machine["second"], "2026-12-24T09:00:00.000Z")

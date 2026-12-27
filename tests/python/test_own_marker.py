@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from coworker import lead, purge
-from coworker.adapters import claude
-from coworker.dashboard import spec_progress
-from coworker.features import manager
-from coworker.models import FeatureConfig
-from coworker.semantic_merge import KEEP, classify_sections
-from coworker.templates import local_claude_md
+from ww import lead, purge
+from ww.adapters import claude
+from ww.dashboard import spec_progress
+from ww.features import manager
+from ww.models import FeatureConfig
+from ww.semantic_merge import KEEP, classify_sections
+from ww.templates import local_claude_md
 
-GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/feature_gate.py"
+GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/feature_gate.py"
 OWN = "<!-- WW-FEATURE:mine START -->\n## Active Feature: mine\n<!-- WW-FEATURE:mine END -->\n"
 SHARED = "<!-- FEATURE:theirs START -->\n## Active Feature: theirs\n<!-- FEATURE:theirs END -->\n"
 
@@ -135,7 +135,7 @@ def test_an_open_block_stops_activation_and_deactivation_and_is_named(tmp_path, 
 
 
 def test_an_upgrade_does_not_change_which_feature_is_active():
-    from coworker.marker_migration import migrate_text
+    from ww.marker_migration import migrate_text
 
     old = "<!-- INITIATIVE:old START -->\n<!-- INITIATIVE:old END -->\n"
     assert local_claude_md.active_feature(migrate_text(SHARED + old)) == "theirs"

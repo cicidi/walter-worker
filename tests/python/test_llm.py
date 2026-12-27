@@ -1,4 +1,4 @@
-"""Tests for coworker.memory.llm — LLMClient: Haiku, then only the cloud model cloud_llm allows.
+"""Tests for ww.memory.llm — LLMClient: Haiku, then only the cloud model cloud_llm allows.
 
 Tier 1 deterministic tests: real LLM calls (marked @pytest.mark.real).
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 
 import pytest
-from coworker.memory.llm import FALLBACK_CHAIN, LLMClient, LLMResponse, ModelUnavailable
+from ww.memory.llm import FALLBACK_CHAIN, LLMClient, LLMResponse, ModelUnavailable
 
 
 # ---------------------------------------------------------------------------
@@ -195,7 +195,7 @@ class TestLLMClientBuildProviderList:
     @pytest.mark.parametrize("cloud, names", [("off", ["claude"]), ("bogus", ["claude"]),
                                               ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
     def test_claude_then_only_the_allowed_cloud_model(self, monkeypatch, set_cloud_llm, cloud, names):
-        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+        monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
         set_cloud_llm(cloud)
         assert [p["provider"] for p in LLMClient()._build_provider_list()] == names
 
@@ -204,13 +204,13 @@ class TestLLMClientBuildProviderList:
         assert [p["provider"] for p in LLMClient()._build_provider_list()] == ["gemini"]
 
     def test_the_cloud_model_needs_its_key(self, monkeypatch, set_cloud_llm):
-        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+        monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
         monkeypatch.delenv("DEEPSEEK_API_KEY")
         set_cloud_llm("deepseek")
         assert [p["provider"] for p in LLMClient()._build_provider_list()] == ["claude"]
 
     def test_a_narrower_fallback_list_still_needs_cloud_llm(self, monkeypatch, set_cloud_llm):
-        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+        monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
         set_cloud_llm("gemini")
         assert [p["provider"] for p in LLMClient(fallback=("deepseek",))._build_provider_list()] == ["claude"]
         assert [p["provider"] for p in LLMClient(fallback=False)._build_provider_list()] == ["claude"]
@@ -230,7 +230,7 @@ class TestFallbackModelIsNotAPinnedVersion:
     """
 
     def test_no_fallback_pins_an_exact_gemini_version(self):
-        from coworker.memory.llm import FALLBACK_CHAIN
+        from ww.memory.llm import FALLBACK_CHAIN
 
         for entry in FALLBACK_CHAIN:
             model = entry.get("model", "")
@@ -257,7 +257,7 @@ class TestTheErrorMessageNamesRealProviders:
     def test_every_key_in_the_message_belongs_to_a_provider(self, monkeypatch, set_cloud_llm):
         import re
 
-        from coworker.memory.llm import FALLBACK_CHAIN, LLMClient
+        from ww.memory.llm import FALLBACK_CHAIN, LLMClient
 
         monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
         monkeypatch.delenv("GEMINI_API_KEY", raising=False)
@@ -293,8 +293,8 @@ class TestClaudeCli:
             seen.update(cmd=cmd, **kw)
             return subprocess.CompletedProcess(cmd, returncode, stdout=stdout, stderr="boom")
 
-        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
-        monkeypatch.setattr("coworker.memory.llm.subprocess.run", fake_run)
+        monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: "/bin/claude")
+        monkeypatch.setattr("ww.memory.llm.subprocess.run", fake_run)
         return seen
 
     def test_asks_haiku_with_the_system_prompt_and_no_routing(self, monkeypatch):

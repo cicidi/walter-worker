@@ -13,9 +13,9 @@ import pytest
 from click.testing import CliRunner
 from tmux_server import tmux_server
 
-from coworker import backup, places, service, setup_steps, tmux_block
-from coworker import cli_check as cc
-from coworker.cli import main
+from ww import backup, places, service, setup_steps, tmux_block
+from ww import cli_check as cc
+from ww.cli import main
 
 
 def _write(path, text):
@@ -509,7 +509,7 @@ def test_a_tool_that_is_missing_is_no_python_error(tmp_path):
 
 def _installed_package(tmp_path, monkeypatch):
     """coworker as an installed package: its folder has no tests beside it."""
-    site = tmp_path / "lib" / "site-packages" / "coworker"
+    site = tmp_path / "lib" / "site-packages" / "ww"
     site.mkdir(parents=True)
     monkeypatch.setattr(cc, "__file__", str(site / "cli_check.py"))
     monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)

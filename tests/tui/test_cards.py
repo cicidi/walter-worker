@@ -6,9 +6,9 @@ import pytest
 from textual import events
 from textual.widgets import Button, Static
 
-from coworker import look
-from coworker.dashboard import look_sample as sample
-from coworker.tui import board as boards
+from ww import look
+from ww.dashboard import look_sample as sample
+from ww.tui import board as boards
 
 _spec = importlib.util.spec_from_file_location("motion_tests", Path(__file__).with_name("test_motion.py"))
 _motion = importlib.util.module_from_spec(_spec)

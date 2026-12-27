@@ -14,13 +14,13 @@ def temp_coworker_dir(monkeypatch):
         coworker_dir = Path(tmp) / ".coworker"
         coworker_dir.mkdir()
         monkeypatch.setattr(
-            "coworker.config.GLOBAL_DIR", coworker_dir
+            "ww.config.GLOBAL_DIR", coworker_dir
         )
         monkeypatch.setattr(
-            "coworker.cli.GLOBAL_DIR", coworker_dir
+            "ww.cli.GLOBAL_DIR", coworker_dir
         )
         monkeypatch.setattr(
-            "coworker.config.PROJECT_CATALOG_PATH",
+            "ww.config.PROJECT_CATALOG_PATH",
             coworker_dir / "project.yaml",
         )
         yield coworker_dir
@@ -43,12 +43,12 @@ def temp_project_dir():
 @pytest.fixture
 def temp_features_dir(monkeypatch, tmp_path):
     """Redirect FEATURES_DIR to a temp directory for isolated tests."""
-    import coworker.config as cfg
+    import ww.config as cfg
     init_dir = tmp_path / "features"
     init_dir.mkdir()
     monkeypatch.setattr(cfg, "FEATURES_DIR", init_dir)
     monkeypatch.setattr(
-        "coworker.features.manager.FEATURES_DIR", init_dir
+        "ww.features.manager.FEATURES_DIR", init_dir
     )
     yield init_dir
 
@@ -80,7 +80,7 @@ def clean_mem0(tmp_path, _mem0_session_dir):
     between tests.  Each test still gets its own vector store on disk.
     """
     import os
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.memory.mem0_client import Mem0Client
 
     # mem0 first, then the key. A venv built with `pip install -e ".[test]"`
     # has no mem0 even when the shell exports DEEPSEEK_API_KEY, and checking
@@ -157,7 +157,7 @@ def populated_mem0(clean_mem0):
 def real_llm():
     """Real DeepSeek Flash LLMClient. Requires DEEPSEEK_API_KEY."""
     import os
-    from coworker.memory.llm import LLMClient
+    from ww.memory.llm import LLMClient
 
     if "DEEPSEEK_API_KEY" not in os.environ:
         pytest.skip("DEEPSEEK_API_KEY not set")
@@ -178,7 +178,7 @@ def _isolate_managed_mcp_store(tmp_path, monkeypatch):
     a hundred stale keys in it.
     """
     monkeypatch.setattr(
-        "coworker.adapters.claude._managed_mcp_path",
+        "ww.adapters.claude._managed_mcp_path",
         lambda: tmp_path / "mcp-managed.json",
     )
 
@@ -192,7 +192,7 @@ def _no_background_notes_refresh(monkeypatch, request):
     with the `real_notes_refresh` marker.
     """
     if "real_notes_refresh" not in request.keywords:
-        monkeypatch.setattr("coworker.memory.inject.refresh_in_background", lambda feature: False)
+        monkeypatch.setattr("ww.memory.inject.refresh_in_background", lambda feature: False)
 
 
 @pytest.fixture(autouse=True)
@@ -203,14 +203,14 @@ def _no_real_claude(monkeypatch, request):
     machine as one without Claude. Tests marked `real` keep it.
     """
     if "real" not in request.keywords:
-        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)
+        monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: None)
 
 
 @pytest.fixture(autouse=True)
 def _no_download_of_the_search_model(monkeypatch, request):
     """No test downloads the 66 MB model: to a test it is there, and a process it starts finds no network for it."""
     if "real" not in request.keywords:
-        monkeypatch.setattr("coworker.memory.search_model.ready", lambda: True)
+        monkeypatch.setattr("ww.memory.search_model.ready", lambda: True)
         monkeypatch.setenv("HF_HUB_OFFLINE", "1")
 
 
@@ -246,4 +246,4 @@ def _isolate_project_catalog(tmp_path, monkeypatch):
     the developer's own ~/.coworker/project.yaml in reach, a test that flips a
     switch would write its test rules into their real project folders.
     """
-    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", tmp_path / "project.yaml")
+    monkeypatch.setattr("ww.config.PROJECT_CATALOG_PATH", tmp_path / "project.yaml")

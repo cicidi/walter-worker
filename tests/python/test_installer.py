@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import installer, places
-from coworker.cli import main as cli_main
+from ww import installer, places
+from ww.cli import main as cli_main
 
 REPO = Path(__file__).resolve().parents[2]
-INSTALLER = REPO / "src" / "coworker" / "installer.py"
+INSTALLER = REPO / "src" / "ww" / "installer.py"
 ENTRY = REPO / "setup" / "coworker-installer.sh"
 
 FAKE_UV = r"""#!/bin/sh
@@ -45,9 +45,9 @@ fi
 
 
 def make_source(path: Path, text: str = "v1") -> Path:
-    (path / "src" / "coworker").mkdir(parents=True, exist_ok=True)
+    (path / "src" / "ww").mkdir(parents=True, exist_ok=True)
     (path / "pyproject.toml").write_text('[project]\nname = "walter-worker"\n')
-    (path / "src" / "coworker" / "__init__.py").write_text(f"VERSION = {text!r}\n")
+    (path / "src" / "ww" / "__init__.py").write_text(f"VERSION = {text!r}\n")
     return path
 
 
@@ -111,13 +111,13 @@ def test_build_key_follows_pyproject_and_src_only(tmp_path):
     (src / "docs" / "a.md").write_text("doc")
     (src / "tests").mkdir()
     (src / "tests" / "test_x.py").write_text("x")
-    cache = src / "src" / "coworker" / "__pycache__"
+    cache = src / "src" / "ww" / "__pycache__"
     cache.mkdir()
     (cache / "m.cpython-312.pyc").write_bytes(b"\0")
     (src / "src" / "walter_worker.egg-info").mkdir()
     (src / "src" / "walter_worker.egg-info" / "PKG-INFO").write_text("x")
     assert installer.build_key(src) == key
-    (src / "src" / "coworker" / "__init__.py").write_text("VERSION = 'v2'\n")
+    (src / "src" / "ww" / "__init__.py").write_text("VERSION = 'v2'\n")
     assert installer.build_key(src) != key
     make_source(src)
     (src / "pyproject.toml").write_text('[project]\nname = "walter-worker"\nversion = "2"\n')
@@ -646,10 +646,10 @@ def test_entry_script_defaults_to_its_own_checkout(env, tmp_path):
     checkout = make_source(tmp_path / "wc")
     (checkout / "setup").mkdir()
     shutil.copy(ENTRY, checkout / "setup")
-    (checkout / "src" / "coworker" / "installer.py").write_text(INSTALLER.read_text())
-    (checkout / "src" / "coworker" / "analytics" / "hooks").mkdir(parents=True)
+    (checkout / "src" / "ww" / "installer.py").write_text(INSTALLER.read_text())
+    (checkout / "src" / "ww" / "analytics" / "hooks").mkdir(parents=True)
     for name in ("places.py", "analytics/hooks/places.sh"):
-        shutil.copy(INSTALLER.parent / name, checkout / "src" / "coworker" / name)
+        shutil.copy(INSTALLER.parent / name, checkout / "src" / "ww" / name)
     run_env = dict(os.environ)
     r = subprocess.run(["sh", str(checkout / "setup" / "coworker-installer.sh"), "script"],
                        capture_output=True, text=True, env=run_env, timeout=60)

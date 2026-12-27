@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
 import yaml
 
-from coworker.models import (
+from ww.models import (
     CoworkerConfig,
     McpServer,
     Permissions,
@@ -14,8 +14,8 @@ from coworker.models import (
     FeatureConfig,
     Skill,
 )
-import coworker.config as cfg
-from coworker.places import FOLDER, OLD_FOLDER
+import ww.config as cfg
+from ww.places import FOLDER, OLD_FOLDER
 
 
 class TestProjectCatalogConfig:

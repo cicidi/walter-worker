@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from tmux_server import tmux_server
 
-from coworker import backup, places, setup_steps, tmux_block
-from coworker.tmux_block import BLOCK, END, START
+from ww import backup, places, setup_steps, tmux_block
+from ww.tmux_block import BLOCK, END, START
 
 BY_HAND = (Path(__file__).parent / "fixtures" / "tmux_by_hand.conf").read_bytes()
 MINE = b"# m\xff\xe9 own\r\nset -g base-index 1\n\n\x0cset -g history-limit 9000"      # no UTF-8, no last newline

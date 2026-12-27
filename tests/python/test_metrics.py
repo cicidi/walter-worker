@@ -1,8 +1,8 @@
-"""Tests for coworker.memory.metrics: the evolution score, and no figure that nothing measures."""
+"""Tests for ww.memory.metrics: the evolution score, and no figure that nothing measures."""
 
 from __future__ import annotations
 
-from coworker.memory.metrics import compute_evolution_score, get_metrics_report
+from ww.memory.metrics import compute_evolution_score, get_metrics_report
 
 
 def test_no_data_scores_zero():
@@ -14,7 +14,7 @@ def test_no_data_scores_zero():
 
 
 def test_the_score_is_the_dashboards():
-    from coworker.dashboard.queries_evolution import evolution_inputs, evolution_score
+    from ww.dashboard.queries_evolution import evolution_inputs, evolution_score
 
     assert compute_evolution_score() == evolution_score(*evolution_inputs())
 

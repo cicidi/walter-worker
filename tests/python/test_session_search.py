@@ -19,12 +19,12 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import settings
-from coworker.analytics import search as search_mod
-from coworker.analytics.db import get_db
-from coworker.analytics.search import NoDatabase, search, snippet, terms_of
-from coworker.cli import main as cli_main
-from coworker.dashboard.app import app
+from ww import settings
+from ww.analytics import search as search_mod
+from ww.analytics.db import get_db
+from ww.analytics.search import NoDatabase, search, snippet, terms_of
+from ww.cli import main as cli_main
+from ww.dashboard.app import app
 
 REPO = Path(__file__).resolve().parents[2]
 KEY = "sk-" + "a1B2c3D4e5F6g7H8i9J0k1L2"   # has the form of a key and opens nothing
@@ -135,7 +135,7 @@ def _transcript(folder: Path, *replies: str) -> Path:
 
 def test_a_message_of_the_transcript_import_is_found_at_once(tmp_path):
     """A transcript only grows, and this import adds the rows that are new."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
     conn = get_db()
     import_claude_jsonl(_transcript(tmp_path / "proj", "the heron stood in the reeds"), conn)
     conn.commit()
@@ -150,7 +150,7 @@ def test_a_message_of_the_transcript_import_is_found_at_once(tmp_path):
 
 @pytest.mark.parametrize("bad", [b'{"type":"user","mess\xe7\xbc', b"null", b'[1]\n"text"\n7', b'{"type":"user","mess'])
 def test_a_damaged_line_does_not_hide_the_rest_of_the_transcript(tmp_path, bad):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
     file = _transcript(tmp_path / "proj", "the heron stood in the reeds", "then a kestrel came")
     first, *rest = file.read_bytes().split(b"\n")
     file.write_bytes(b"\n".join([first, bad, *rest]))
@@ -161,7 +161,7 @@ def test_a_damaged_line_does_not_hide_the_rest_of_the_transcript(tmp_path, bad):
 
 
 def test_half_an_emoji_does_not_hide_the_transcript(tmp_path):
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
     conn = get_db()
     import_claude_jsonl(_transcript(tmp_path / "proj", "a heron \ud83d", "a whole \U0001f426 kestrel"), conn)
     conn.close()
@@ -169,7 +169,7 @@ def test_half_an_emoji_does_not_hide_the_transcript(tmp_path):
 
 
 def test_a_message_of_the_hook_folder_import_is_found_at_once(tmp_path):
-    from coworker.analytics.auto_import import import_claude_hooks
+    from ww.analytics.auto_import import import_claude_hooks
     folder = tmp_path / "hook-session"
     folder.mkdir()
     (folder / "session.yaml").write_text(
@@ -186,7 +186,7 @@ def test_a_message_of_the_hook_folder_import_is_found_at_once(tmp_path):
 
 
 def test_a_hook_message_is_ordered_and_limited_by_its_real_time(tmp_path, pacific):
-    from coworker.analytics.auto_import import import_claude_hooks
+    from ww.analytics.auto_import import import_claude_hooks
     folder = tmp_path / "hook-session"
     folder.mkdir()
     (folder / "session.yaml").write_text('session_id: ses-hooks\nproject: p\ncwd: /w\ncreated: 2026-12-24\nide: "claude-code"\n')
@@ -222,7 +222,7 @@ def _opencode_db(path: Path, text: str, updated: int) -> Path:
 
 
 def test_a_message_of_the_opencode_import_is_found_at_once_and_its_old_text_is_gone(tmp_path, monkeypatch):
-    from coworker.analytics import auto_import
+    from ww.analytics import auto_import
     monkeypatch.setattr(auto_import, "OPCODE_DB", _opencode_db(tmp_path / "opencode.db", "a curlew called", 1700000060000))
     conn = get_db()
     assert auto_import.import_opencode(conn) == 1
@@ -237,7 +237,7 @@ def test_a_message_of_the_opencode_import_is_found_at_once_and_its_old_text_is_g
 
 
 def test_the_text_of_a_session_that_repair_removes_is_not_found(tmp_path, monkeypatch):
-    from coworker.analytics import auto_import, repair
+    from ww.analytics import auto_import, repair
     _store([
         ("claude-20260610T173400-631", "claude", "seeded", "/x", [("user", "a seeded plover", "2026-06-10T09:34:00.000Z")]),
         ("kept", "claude-code", "alpha", "/work/alpha", [("user", "a real plover", "2026-06-11T09:34:00.000Z")]),
@@ -275,7 +275,7 @@ def test_a_search_adds_nothing_to_the_database(words):
 
 def test_ww_and_coworker_start_the_same_program():
     scripts = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["scripts"]
-    assert scripts == {**scripts, "ww": "coworker.cli:main", "coworker": "coworker.cli:old_name"}
+    assert scripts == {**scripts, "ww": "ww.cli:main", "coworker": "ww.cli:old_name"}
 
 
 def test_the_help_of_both_names_lists_the_same_commands(words):
@@ -623,7 +623,7 @@ def test_the_page_search_answers_with_every_column(words, monkeypatch):
         assert ids(q="orca", ide="opencode") == ["apart"]
         assert ids(q="orca", model="none") == []
         assert ids(q="前缀") == ["chinese"]
-        monkeypatch.setattr("coworker.dashboard.queries_v2.ran_by_script", lambda: ("apart",))
+        monkeypatch.setattr("ww.dashboard.queries_v2.ran_by_script", lambda: ("apart",))
         assert ids(q="orca") == ["apart", "english"] and ids(q="orca", mine="true") == ["english"]
         assert ids(q="") == ids(q="   ") == ids(q="' OR 1=1 --") == []
 

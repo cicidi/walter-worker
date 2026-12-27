@@ -15,10 +15,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from coworker import places
+from ww import places
 
 REPO = Path(__file__).resolve().parents[2]
-HOOKS = REPO / "src" / "coworker" / "analytics" / "hooks"
+HOOKS = REPO / "src" / "ww" / "analytics" / "hooks"
 
 
 def _home_env(home: Path) -> dict:
