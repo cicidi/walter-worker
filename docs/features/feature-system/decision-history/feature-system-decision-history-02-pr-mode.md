@@ -15,6 +15,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-W | 2026-12-27 | A call that would switch the mode is not held back any more. The owner. It takes out the check behind ARD-S. |
 | ARD-V | 2026-12-27 | Without a setting the mode is `auto`. It is still `ask` where the repository cannot be told, or where a settings file cannot be read. It replaces the default of ARD-R. The owner. |
 | ARD-U | 2026-12-26 | The settings are files under `~/.coworker/`, not in the repository. |
 | ARD-T | 2026-12-26 | A shell script is read before it runs, and an error while judging a call asks. Calls that another program makes are accepted as a known limit for now (design QUES-T). |
@@ -23,6 +24,12 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 | ARD-Q | 2026-12-26 | A hook asks before a pull request is opened or merged. The mode is `ask` or `auto`. |
 
 ## Evidence Appendix
+
+### ARD-W
+
+**Depends on:** ARD-S
+
+Until now each tool call that seemed to change the mode waited for the owner's yes, in both modes. On 2026-12-27 it came up in `auto` for a command that only edited a test which names the settings file. The owner said: "I do not want that to pop up any more" and "it is of no use and wastes my time". So the check is taken out whole. What is given up: in `ask`, nothing but the text of the skills keeps Claude from switching the mode by itself. Rejected: keeping the check in `ask` only, and refusing such a call without a question, because both leave the same false alarms, in one mode or as a refusal.
 
 ### ARD-V
 
@@ -63,3 +70,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 | 0.1 | 2026-12-26 | Created with ARD-Q to ARD-U |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.2.0 | 2026-12-27 | ARD-V: the default is `auto` |
+| 0.3.0 | 2026-12-27 | ARD-W: no question for a call that would switch the mode |

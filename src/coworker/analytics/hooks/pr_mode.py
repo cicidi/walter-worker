@@ -13,16 +13,14 @@ and so does one in a project without a mode while a file with modes cannot be re
     pr_mode.py prompt         UserPromptSubmit payload on stdin: carries out /pr-mode
     pr_mode.py show SID DIR   "ask repo", for a status line; nothing where nothing is checked
 
-Only the user switches the mode: there is no coworker command for it, and a tool call that
-would change it asks too. A shell script is read before it runs. This stops a mistake, not
+Only the user switches the mode: there is no coworker command for it. No call is checked for
+that (feature-system ARD-W). A shell script is read before it runs. This stops a mistake, not
 a call that is hidden, such as one made by a Python program.
 
 Only the standard library, like every hook.
 """
 import contextlib
 import fcntl
-import fnmatch
-import glob
 import json
 import os
 import re
@@ -65,18 +63,8 @@ VALUES = {"pr": ("aBbFHlmprTtAR", ("assignee", "base", "body", "body-file", "hea
                                "hostname", "repo"))}
 OPENERS = ("create", "new", "merge", "revert")  # what `gh pr` opens or merges a pull request with
 RUNNERS = ("Bash", "Monitor")
-EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 # The tools that open or merge a pull request on an MCP server for GitHub.
 MCP = re.compile(r"mcp__.*(?:create_pull_request|merge_pull_request|enable_pull_request_auto_?merge)", re.I)
-# What a shell command that changes the mode holds: its files, this script, or the command typed into a terminal.
-SWITCHES = re.compile(r"\bpr-mode\.json\b|sessions/[^/\s]+/pr-mode\b|pr_mode(?:\.py)?[\"']?\s+prompt|"
-                      r"send-keys.*/(?:walter-worker:)?pr-mode\b", re.S)
-HANDS_ON = re.compile(r"pr_mode(?:\.py)?[\"']?\s+prompt")
-# Programs that change no file but the one their output is sent to, and git and gh, whose texts may name the files.
-READERS = ("cat", "grep", "egrep", "rg", "ls", "stat", "head", "tail", "wc", "jq", "less", "file", "test", "[", "[[", "diff",
-           "echo", "printf", "cd", "git", "gh")
-REMOVERS = ("rm", "mv", "unlink", "trash")
-LATER = re.compile(r"\s*/(?:walter-worker:)?pr-mode\b")  # a prompt that a tool sends as if the user typed it
 
 
 # How Reader marks a $ that stood in double quotes, and one that is no variable: in single quotes, or $( ).
@@ -507,15 +495,14 @@ class Where:
 
 
 class Run:
-    """One program that a shell text starts: its words, the whole command they stand in, the folder, the
-    variables, what the command before it said, which `| bash` runs, and whether a script on the disk starts it."""
+    """One program that a shell text starts: its words, the folder and the variables."""
 
-    def __init__(self, words, line, folder, known, spoken, filed):
-        self.words, self.line, self.folder, self.known, self.spoken, self.filed = words, line, folder, known, spoken, filed
+    def __init__(self, words, folder, known):
+        self.words, self.folder, self.known = words, folder, known
         self.name = os.path.basename(words[0])
 
 
-def runs(text, folder, known=None, depth=0, read=None, filed=False, disk=True):
+def runs(text, folder, known=None, depth=0, read=None, disk=True):
     """Every program the shell text starts, also through another shell or a script; without `disk`, through no script
     that was there before."""
     where, known, written, spoken = Where(folder), dict(known or {}), {}, []
@@ -538,7 +525,7 @@ def runs(text, folder, known=None, depth=0, read=None, filed=False, disk=True):
         for words in found:
             ahead = line[:len(line) - len(words)]  # GH_REPO=a/b gh pr merge 5: for this command only
             here = {**known, **dict(m.groups() for m in map(ASSIGNMENT.fullmatch, ahead) if m)}
-            one = Run(words, line, where.now, here, spoken, filed)
+            one = Run(words, where.now, here)
             yield one
             if one.name in ("cd", "pushd", "popd"):
                 where.step(words)
@@ -552,7 +539,7 @@ def runs(text, folder, known=None, depth=0, read=None, filed=False, disk=True):
             elif one.name in TEXT_WRAPPERS:
                 texts += [b for a, b in zip(words, words[1:]) if " " in b or re.fullmatch(r"-\w*c", a)]
             for more in texts if depth < 5 else []:
-                yield from runs(more, where.now, here, depth + 1, read, filed or more is said, disk)
+                yield from runs(more, where.now, here, depth + 1, read, disk)
         first, body = os.path.basename(line[0]), [b for a, b in zip(line, line[1:]) if a == "<<<"]
         spoken = line[1:] if first in ("echo", "printf") else body if first == "cat" else []
         if ">" in line[:-1]:
@@ -580,63 +567,12 @@ def asks_at(session, folder, name):
     return (mode_at(session, folder) or ("auto",))[0] == "ask"
 
 
-def sessions():
-    return os.path.join(feature_gate.HOME, ".coworker", "analytics", "sessions")
-
-
-def holds_mode(path):
-    """Whether a mode is kept in the file `path`."""
-    path = os.path.realpath(path)
-    return path == os.path.realpath(repo_file()) or (
-        os.path.basename(path) == "pr-mode" and feature_gate.inside(path, os.path.realpath(sessions())))
-
-
-def takes_mode(path):
-    """Whether deleting or moving `path`, which can hold *, takes away a file in which a mode is kept."""
-    for kept in [repo_file(), *glob.glob(os.path.join(glob.escape(sessions()), "*", "pr-mode"))]:
-        while os.path.exists(kept) and len(kept) > 1:
-            if kept.count("/") == path.count("/") and fnmatch.fnmatchcase(kept, path):
-                return True
-            kept = os.path.dirname(kept)
-    return False
-
-
-def switches(run, typed):
-    """Whether a program that a shell command starts could change the mode. Reading its files, or writing about them, does not."""
-    def named(words):
-        return any("pr-mode" in w[-20:] and holds_mode(place(run.folder, w)) for w in words)
-
-    sent = [b for a, b in zip(run.line, run.line[1:]) if a == ">"]
-    if any(map(SWITCHES.search, sent)) or named(sent):
-        return True
-    if run.name == "claude" and any(LATER.match(w) for w in run.words[1:] + run.spoken):
-        return True
-    if run.name in REMOVERS and any(takes_mode(place(run.folder, w)) for w in run.words[1:]):
-        return True
-    if run.name in READERS:
-        return False
-    text = " ".join(run.line)
-    if run.filed and "pr-mode" not in typed:  # on-user-prompt.sh hands on what it is given: here, no switch
-        text = HANDS_ON.sub("", text)
-    return SWITCHES.search(text) is not None or named(run.words[1:])
-
-
-def changes_mode(tool, args):
-    """Whether another tool than a shell would change the mode."""
-    if tool in EDITORS:
-        return holds_mode(os.path.expanduser(str(args.get("file_path") or "")))
-    return any(isinstance(v, str) and LATER.match(v) for v in args.values())
-
-
 def gate(payload):
     tool, args = str(payload.get("tool_name") or ""), payload.get("tool_input") or {}
     session, folder = str(payload.get("session_id") or ""), payload.get("cwd") or os.getcwd()
     typed = str(args.get("command") or "") if tool in RUNNERS else ""
-    started_here = list(runs(typed, folder))
-    if any(switches(run, typed) for run in started_here) if tool in RUNNERS else changes_mode(tool, args):
-        return "This would switch the PR mode, which only the user does (they type /pr-mode)."
     found = []  # the folder and the owner/repo, or "", of each pull request that is opened or merged
-    for run in started_here:
+    for run in runs(typed, folder):
         hit, repo = pull_request(run.words[1:]) if run.name == "gh" else (False, "")
         if hit:
             found.append((run.folder, repo or run.known.get("GH_REPO") or os.environ.get("GH_REPO") or ""))

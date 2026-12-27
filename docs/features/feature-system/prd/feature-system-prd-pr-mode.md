@@ -22,7 +22,7 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | Goal | Success metric |
 |---|---|
 | No pull request without the user | In `ask`, no call of the kinds in PRD-AI runs before the user has said yes |
-| No question where none is wanted | In `auto`, and for commands that open or merge nothing, the PR mode asks nothing. The exceptions are PRD-AG and a call that names another repository (PRD-AE) |
+| No question where none is wanted | In `auto`, and for commands that open or merge nothing, the PR mode asks nothing. The exception is a call that names another repository (PRD-AE) |
 | The user knows which mode holds | The status line shows the mode and what set it |
 
 ## User Stories
@@ -39,7 +39,7 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | **PRD-AD** | The mode is set for one session, or for one repository with all its git worktrees. The session's setting wins over the repository's. Each can be dropped again. |
 | **PRD-AE** | With neither setting, the mode is `auto` in a project of the project catalog (ARD-V). Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to `auto`. |
 | **PRD-AF** | The user switches the mode by typing `/pr-mode` or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds. |
-| **PRD-AG** | Claude does not switch the mode by itself. A tool call that would change it waits for the user's yes, in both modes. A program that hides it is not found (Out of Scope). |
+| ~~**PRD-AG**~~ | Dropped by ARD-W: a tool call that would change the mode is not held back any more. |
 | **PRD-AH** | walter-worker's status line shows the mode and whether the session, the repository or the default set it. It shows nothing where nothing is checked. |
 | **PRD-AI** | The calls are found in the forms Claude uses: the GitHub command line program `gh`, its `api` command, the GitHub tools of an MCP server, and shell scripts and other shells that run `gh`. What another program sends by itself, such as `curl` or a Python program, is not found (ARD-T). A command that only mentions such a call goes on. |
 | **PRD-AJ** | The settings stay on the machine and are never part of a repository. While a settings file that cannot be read is there, a project without a mode asks (ARD-V). |
@@ -67,3 +67,4 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | 0.2 | 2026-12-26 | PRD-AG, PRD-AI and PRD-AJ are met: the sentences about the gaps are gone (IMPL-T) |
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.0 | 2026-12-27 | PRD-AE, PRD-AJ and the user stories: the default is `auto` (ARD-V) |
+| 0.4.0 | 2026-12-27 | PRD-AG dropped (ARD-W) |

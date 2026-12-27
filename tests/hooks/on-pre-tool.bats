@@ -127,10 +127,6 @@ export C='pr merge 5'@gh $C
 if ./ship; then ls; fi
 G=gh; $G pr merge 5
 GH_REPO=them/app gh pr merge 5
-claude -p '/pr-mode auto'
-cd ~/.coworker/analytics/sessions/s1 && echo auto > pr-mode
-rm -rf ~/.coworker/analytics/sessions/s1
-cd ~/.coworker/analytics/sessions; rm -rf s1
 EOF
   while IFS= read -r command; do
     _bash "$command"
@@ -142,6 +138,7 @@ timeout 60 cat ./ship
 C='gh pr merge 5'; echo $C
 rm -rf ./build
 ls ~/.coworker/analytics/sessions/s1
+echo '{}' > ~/.coworker/pr-mode.json.new
 /usr/bin/env true
 EOF
 }
