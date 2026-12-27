@@ -40,6 +40,7 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-U** | PRD-S | One form of time, one tool name | `test_analytics_normalize.py` `test_utc_iso_accepts_every_stored_format`, `test_canonical_tool_and_minutes` | pass 2026-12-26 |
 | **TST-V** | PRD-S | Hook records with a local time and its offset are stored in UTC, also a file operation and the use of a skill; a text that is no time stays; `repair` corrects rows stored before and leaves the others | `test_import_data.py` `test_the_calls_of_hook_records_are_stored_in_utc`; `test_analytics_normalize.py` `test_repair_moves_local_hook_times_to_utc` | pass 2026-12-26 |
 | **TST-W** | PRD-D | An OpenCode session with a prompt, a tool call and a compaction leaves nothing under `~/.coworker/analytics/`, and the compaction still asks for the state file | `tests/hooks/opencode-record.bats` | pass 2026-12-26 |
+| **TST-X** | PRD-E | A transcript with a line cut inside a character, a line cut short, lines that are no JSON object, or half an emoji is imported with all its other messages | `tests/python/test_session_search.py` `test_a_damaged_line_does_not_hide_the_rest_of_the_transcript`, `test_half_an_emoji_does_not_hide_the_transcript` | pass 2026-12-27 |
 
 The following behavior is not covered by any test today:
 
@@ -67,7 +68,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-B | TST-B |
 | PRD-C | TST-C |
 | PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W |
-| PRD-E | TST-E |
+| PRD-E | TST-E, TST-X |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
 | PRD-H | TST-H |
@@ -102,3 +103,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.3 | 2026-12-26 | TST-S added: the state file holds no command |
 | 1.4 | 2026-12-26 | TST-T and TST-U added; TST-C and the threshold corrected |
 | 1.5 | 2026-12-26 | TST-V and TST-W added (QUES-R, QUES-S) |
+| 1.6 | 2026-12-27 | TST-X added: damaged lines of a transcript |

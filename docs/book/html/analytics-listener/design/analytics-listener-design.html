@@ -90,6 +90,7 @@
 <a id="dsgn-c--import-into-the-database"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Import into the database</h4>
 <p>The database is <code>$COWORKER_ANALYTICS_DB</code> if set, else <code>~/.coworker/analytics/analytics.db</code>. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old <code>initiative</code> column to <code>feature</code>. This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a>. The main tables are <code>sessions</code>, <code>session_relations</code> (how two sessions relate, <a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-sessions.html">web dashboard</a>, DSGN-EF), <code>messages</code>, <code>tool_calls</code>, <code>file_ops</code>, <code>session_stats</code>, <code>replies</code> (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, <a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-board.html">analytics dashboard</a>, DSGN-CX), <code>skills</code>, <code>knowledge</code>, and <code>session_summaries</code>.</p>
 <p>The <code>ww analytics</code> commands run the importers. Only <code>repair</code> takes an option.</p>
+<p>One damaged line does not cost a session. A line of a transcript that is not a JSON object is left out, and a byte or half an emoji that is no character is stored as a replacement sign; every other line is imported.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Command</th>
 <th>Behavior</th>
@@ -518,6 +519,11 @@
 <td>0.22</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the times of hook records are stored in UTC; the OpenCode plugin writes no session folder; <a class="id-ref" href="#QUES-R">QUES-R</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> answered</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a damaged line of a transcript no longer keeps the whole session out</td>
 </tr>
 </tbody></table></div>
       </div>

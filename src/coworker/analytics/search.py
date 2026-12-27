@@ -53,7 +53,7 @@ def terms_of(text: str) -> list[str]:
     return [t for phrase, word in re.findall(r'"([^"]+)"|(\S+)', text) if (t := phrase or word).strip()]
 
 
-def _since_utc(day: date) -> str:
+def since_utc(day: date) -> str:
     """The first moment of `day` in this machine's local time, written as the database writes UTC times."""
     start = datetime(day.year, day.month, day.day).astimezone(timezone.utc)
     return start.strftime("%Y-%m-%dT%H:%M:%S")
@@ -85,6 +85,17 @@ def snippet(text: str, terms: list[str], size: int = SNIPPET) -> str:
             + text[at + length:end] + ("…" if end < len(text) else "")).strip()
 
 
+def projects(db_path: str | Path | None = None) -> list[str]:
+    """The names of the projects that have recorded sessions, the one with most of them first."""
+    path = Path(db_path) if db_path else _default_db_path()
+    conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=WAIT_SECONDS)
+    try:
+        return [name for (name,) in conn.execute(
+            "SELECT project FROM sessions WHERE project != '' GROUP BY project ORDER BY COUNT(*) DESC, project")]
+    finally:
+        conn.close()
+
+
 def search(terms: list[str], project: str | None = None, since: date | None = None,
            limit: int = 10, db_path: str | Path | None = None,
            within: tuple[str, list] | None = None) -> list[dict]:
@@ -108,7 +119,7 @@ def search(terms: list[str], project: str | None = None, since: date | None = No
     values: list = list(terms)
     if since is not None:
         holds += " AND m.ts >= ?"
-        values.append(_since_utc(since))
+        values.append(since_utc(since))
     of_project, project_value = ("", [])
     if project is not None:
         of_project, project_value = " AND s.project = ?", [project]

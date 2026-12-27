@@ -117,6 +117,21 @@ def _count_jsonl_skill_calls(path: Path) -> set:
     return skills
 
 
+def _entry(line: str) -> dict:
+    """The entry a transcript's line holds, or {} for a line that holds none: one cut short, say.
+
+    A tool's output can be cut inside an emoji. What is left of it is no
+    character, SQLite refuses the text, and with it the whole session was lost.
+    """
+    try:
+        obj = json.loads(line)
+        if "\\ud" in line or "\\uD" in line:
+            obj = json.loads(json.dumps(obj, ensure_ascii=False).encode("utf-8", "replace"))
+    except ValueError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
+
+
 def _first_cwd(lines: list[str]) -> str:
     """The first cwd recorded in a transcript, or ""."""
     for line in lines:
@@ -160,11 +175,8 @@ def _conversation(file: Path):
         for line in lines:
             if '"api-request-blob"' in line[:400]:
                 continue
-            try:
-                obj = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(obj, dict) and obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
+            obj = _entry(line)
+            if obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
                 yield obj
 
 
@@ -176,7 +188,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     included, so reading them counted one session's 437 tool calls as 838.
     """
     sid = jsonl_file.stem
-    lines = jsonl_file.read_text().strip().split("\n")
+    # A program that is killed can leave half a character behind; the other lines still count.
+    lines = jsonl_file.read_text(encoding="utf-8", errors="replace").strip().split("\n")
 
     created = ""
     last_ts = ""
@@ -263,11 +276,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                 )
 
     for seq, line in enumerate(lines):
-        try:
-            obj = json.loads(line)
-        except json.JSONDecodeError:
-            clock.append(clock[-1] if clock else "")
-            continue
+        obj = _entry(line)
         etype = obj.get("type")
         ts = obj.get("timestamp", "")
         clock.append(max(ts or "", clock[-1] if clock else ""))
