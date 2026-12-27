@@ -47,7 +47,7 @@
 <td id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-D">PRD-D</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a></td>
 <td>a clean Linux machine with Claude Code</td>
-<td><code>claude plugin marketplace add cicidi/walter-worker</code>, then <code>claude plugin install walter-worker@walter-worker</code> is the only command; after the first session start <code>~/.coworker/bin/coworker</code> and the <code>~/.local/bin/coworker</code> link exist, the-super-lab skills are listed as <code>the-super-lab:</code>, wayfinder and implement as <code>mattpocock-skills:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>), humanizer as <code>blader-humanizer:</code> and humanizer-zh as <code>op7418-humanizer-zh:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>), no personal skill is listed</td>
+<td><code>claude plugin marketplace add cicidi/walter-worker</code>, then <code>claude plugin install walter-worker@walter-worker</code> are the only commands; after the first session start <code>~/.coworker/bin/coworker</code> and the <code>~/.local/bin/coworker</code> link exist, the-super-lab skills are listed as <code>the-super-lab:</code>, wayfinder and implement as <code>mattpocock-skills:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>), humanizer as <code>blader-humanizer:</code> and humanizer-zh as <code>op7418-humanizer-zh:</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>), no personal skill is listed</td>
 <td>CI job in a container, plus by hand once</td>
 <td>部分通过：2026-12-16 临时 HOME 演练（真实 <code>claude plugin</code> 安装 + uv 构建，Linux）34/34；容器 CI 和真实会话未跑。2026-12-25 改成四个 plugin 后在临时 HOME 重跑安装和卸载：<code>the-super-lab</code> 13 个 skill，<code>mattpocock-skills</code> 4 个，<code>--prune</code> 一并删除。2026-12-25 合并后从 GitHub 的 master 在空的临时 HOME 安装：两个依赖 13 和 4 个 skill，个人包另装后 9 个。2026-12-27 用 the-super-lab PR 85 的分支在临时 HOME 装三个导入包：4、1、1 个 skill</td>
 </tr>
@@ -95,7 +95,7 @@
 <td id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a></td>
 <td>a queued job whose Haiku call keeps failing</td>
-<td>it is retried on three days and then dropped with one log line; many runs on one day count once, ask the model for one job each, and drop nothing; a job that never gets an answer does not hold up the others; a job file that cannot be used is dropped and the next one runs</td>
+<td>it is retried on three days and then dropped with one log line; many runs on one day count once, each asks the model for one job, and they drop nothing; a job that never gets an answer does not hold up the others; a job file that cannot be used is dropped and the next one runs</td>
 <td>pytest</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a>（2026-12-27）</td>
 </tr>
@@ -118,7 +118,7 @@
 <tr>
 <td id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-B">PRD-B</a></td>
-<td><code>tracker_repo</code> is empty; then a project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line, also with a comment, an empty value or bytes that are no UTF-8</td>
+<td><code>tracker_repo</code> is empty; then a project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line, including one with a comment, an empty value or bytes that are not UTF-8</td>
 <td>a handoff is appended to <code>~/.coworker/tracker/&lt;feature&gt;/map.md</code> (the folder where the skills keep <code>issues/NN-&lt;slug&gt;.md</code>) and <code>gh</code> is never called; with the project line, the project line wins</td>
 <td>pytest with <code>gh</code> mocked to fail if called</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_tracker.py"><code>tests/python/test_tracker.py</code></a>（2026-12-16）</td>
@@ -199,7 +199,7 @@
 <td id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a></td>
 <td>two sessions start at once; then a rebuild runs with the network cut</td>
-<td>one build happens; the failed rebuild leaves the old build working and <code>build.json</code> unchanged; with a real file at <code>~/.local/bin/coworker</code> it is left and the user is told; the short name <code>ww</code> is linked under the same rule (analytics-dashboard TST-FM)</td>
+<td>one build happens; the failed rebuild leaves the old build working and <code>build.json</code> unchanged; a real file at <code>~/.local/bin/coworker</code> is left alone and the user is told; the short name <code>ww</code> is linked under the same rule (analytics-dashboard TST-FM)</td>
 <td>pytest on the installer</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2026-12-16）；<code>ww</code> 的链接：pytest 通过（2026-12-25）</td>
 </tr>
@@ -238,8 +238,8 @@
 <tr>
 <td id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-BA">PRD-BA</a></td>
-<td>a build and installed plugins, one of them for a project and for the user, and one of another marketplace</td>
-<td>the commit, the build and each plugin of walter-worker with the user&#x27;s version; without a build that is said</td>
+<td>a build and installed plugins, one of them installed for a project and for the user, and one from another marketplace</td>
+<td>the commit, the build and each plugin of walter-worker with the user&#x27;s version; when there is no build, the output says so</td>
 <td><code>test_cli.py</code> <code>test_the_versions_to_compare_two_machines</code></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -446,6 +446,16 @@
 <td>0.17.1</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-O">TST-O</a>: a <code>settings.json</code> that cannot be read, and a home folder with an apostrophe</td>
+</tr>
+<tr>
+<td>0.17.2</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.17.3</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>: two commands, not one</td>
 </tr>
 </tbody></table></div>
       </div>
