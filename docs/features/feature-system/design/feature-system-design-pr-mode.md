@@ -80,7 +80,7 @@ This implements PRD-AC and PRD-AG.
 
 The question holds in Claude Code's default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in `claude -p` and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (ARD-Q). The reason therefore tells Claude to stop and report instead of trying another way.
 
-A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. One that names another repository than the `origin` of its folder's checkout asks, unless the session itself is set to `auto`. In a fork, the original repository is therefore another one (QUES-X). An error while the call is judged asks too. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
+A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. One that names another repository than the `origin` of its folder's checkout asks, unless the session itself is set to `auto`. So does a `gh api` path with a variable whose value the command does not give, such as `repos/$REPO/pulls`. In a fork, the original repository is therefore another one (QUES-X). An error while the call is judged asks too. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
 
 These calls would switch the mode and ask in both modes:
 
@@ -99,20 +99,22 @@ This implements PRD-AI.
 
 | Kind | Calls that count |
 |---|---|
-| `gh pr` | `create`, `new` and `merge`, with any options; not with `--help` |
-| `gh api` | `POST` to `repos/<owner>/<name>/pulls`; `PUT` to `…/pulls/<number>/merge`; the GraphQL requests that create a pull request, merge one, or switch on merging by itself |
+| `gh pr` | `create`, `new`, `merge` and `revert`, which opens one, with any options; not with `--help`. Each is read with its own options: `-r` and `-m` take a value in `create` and none in `merge` |
+| `gh api` | `POST` to `repos/<owner>/<name>/pulls`; `PUT` to `…/pulls/<number>/merge`; the GraphQL requests that create a pull request, revert or merge one, put one in the merge queue, or switch on merging by itself |
 | MCP tools | The tools of a GitHub server that create or merge a pull request or switch on merging by itself |
 
 In the tools `Bash` and `Monitor` the class `Reader` splits the shell text into its commands. Text in quotes stays one word, so a commit message that mentions `gh pr merge` is not a call. The search goes on inside these places, up to five levels deep:
 
-- command substitutions, and programs that start another one, such as `sudo`, `timeout`, `xargs`, `find` and `ssh`;
+- command substitutions, and programs that start another one, such as `sudo`, `timeout`, `xargs`, `find`, `ssh` and `tmux`;
 - the text given to `bash -c` or `eval`, sent to a shell through a pipe, or written in a here-document (lines of input inside the command itself);
 - a shell script that the command runs: as the argument of a shell, also after its options (`bash -o pipefail ship`), with `source` or `.`, or by its path (`./ship`), also behind another program (`timeout 60 ./ship`). The file is read first, up to 200,000 bytes. One started by its path counts as a shell script when its name ends in `.sh`, when its first line names a shell, or when it has no such line and is text. A script that the same command writes just before is known from its text;
 - a variable whose value the same command gave, as in `C='gh pr merge 5'; $C`.
 
+Text in `$'…'` is read as one word, also with `\'` in it, and `<<` inside `(( ))` starts no here-document.
+
 `cd`, `cd -`, `pushd`, `popd` and the end of a subshell are followed, so that a call is judged by the folder it runs in. A `cd` inside `eval` or inside a script read with `source` holds only there.
 
-Calls that other programs make are not found. On 2026-12-26 the gate let `curl -X POST` to GitHub's address for pull requests, `python3 -c` with `gh pr create` inside, and `hub pull-request` go on. This stays so (ARD-T).
+Calls that other programs make are not found. On 2026-12-26 the gate let `curl -X POST` to GitHub's address for pull requests, `python3 -c` with `gh pr create` inside, and `hub pull-request` go on. This stays so (ARD-T). A program that is not in the list of those that start another one, such as `op run --`, hides the call as well.
 
 ### DSGN-U The mode in the status line
 
@@ -159,3 +161,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 |---|---|---|
 | 0.1 | 2026-12-26 | Written from the code at `f723df5a`, after walter-worker PRs #177 and #180 |
 | 0.2 | 2026-12-26 | DSGN-Q to DSGN-U: the gaps of QUES-T to QUES-Z are closed (IMPL-T) |
+| 0.3 | 2026-12-26 | DSGN-S, DSGN-T: more forms are found, and `gh pr merge` is read with its own options (TST-BK) |

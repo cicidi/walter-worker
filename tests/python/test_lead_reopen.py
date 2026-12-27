@@ -7,6 +7,9 @@ import sqlite3
 import pytest
 from click.testing import CliRunner
 
+from coworker.dashboard import resume as resume_module
+
+PLACE = resume_module.place
 SID = "30ac9916-feb1-43aa-b1b4-c0f6edd5b32a"
 CWD = "/home/u/project/app-worktrees/search"
 
@@ -16,6 +19,7 @@ def reopen(monkeypatch):
     from coworker import cli_lead
     from coworker.analytics.db import SCHEMA
     from coworker.cli import main
+    from coworker.dashboard import resume
 
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA)
@@ -31,6 +35,7 @@ def reopen(monkeypatch):
     monkeypatch.setattr("coworker.analytics.db.get_db", lambda *a, **k: type("Kept", (), {
         "execute": conn.execute, "close": lambda self: None})())
     monkeypatch.setattr(cli_lead, "_live", lambda: live)
+    monkeypatch.setattr(resume, "place", lambda sid, cwd: (cwd, ""))  # these folders are names only; `real` has others
     monkeypatch.setattr("subprocess.run", lambda *a, **k: ran.append(a))
     monkeypatch.setattr("subprocess.Popen", lambda *a, **k: ran.append(a))
     monkeypatch.setattr("os.execvp", lambda *a: ran.append(a))
@@ -125,3 +130,62 @@ def test_the_sessions_of_this_checkout_come_first(tmp_path):
     conn.execute("UPDATE sessions SET agent_name = 'other' WHERE id = 'new'")
     assert found("other", here)[0] == "other"  # a whole id is no name
     conn.close()
+
+
+@pytest.fixture
+def real(reopen, tmp_path, monkeypatch):
+    """`reopen` with sessions whose folders and transcripts are on the disk, or not."""
+    from coworker.analytics.db import get_db
+    from coworker.dashboard import resume
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(resume, "place", PLACE)
+
+    def add(sid, cwd, transcript_of=None):
+        get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at, name) VALUES (?, 'claude-code', ?, '2026-12-26T10:00:00Z', ?)",
+                         (sid, str(cwd), sid))
+        if transcript_of:
+            kept = tmp_path / ".claude" / "projects" / resume._slug(str(transcript_of)) / f"{sid}.jsonl"
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text("{}")
+    return reopen[0], add
+
+
+def test_a_session_without_a_transcript_is_refused(real, tmp_path):
+    """Claude Code removes old transcripts: the printed command opened a tmux session that ended at once, without a word."""
+    run, add = real
+    add("sid-old", tmp_path)
+    out = run("sid-old")
+    assert out.exit_code != 0 and "transcript is no longer on this machine" in out.output and "tmux" not in out.output
+
+
+def test_a_session_whose_folder_is_gone_is_refused(real, tmp_path):
+    """tmux opens the home folder instead, and says nothing."""
+    run, add = real
+    add("sid-gone", tmp_path / "gone", tmp_path / "gone")
+    out = run("sid-gone")
+    assert out.exit_code != 0 and f"{tmp_path / 'gone'}" in out.output and "no longer exists" in out.output and "tmux" not in out.output
+
+
+def test_a_checkout_that_moved_is_found(real, tmp_path):
+    run, add = real
+    (tmp_path / "new place").mkdir()
+    add("sid-moved", tmp_path / "old", tmp_path / "new place")
+    argv = shlex.split(run("sid-moved").stdout.strip())
+    assert argv[argv.index("-c") + 1] == str(tmp_path / "new place")
+
+
+def test_a_tmux_session_of_that_name_gets_a_window(reopen):
+    """The command failed with `duplicate session`, and a checkout's tmux session is there more often than not."""
+    said = reopen[0](SID).stdout.strip()
+    first, _, second = said.partition(" 2>/dev/null || ")
+    assert shlex.split(first)[:2] == ["tmux", "new-session"]
+    assert shlex.split(second) == ["tmux", "new-window", "-t", "=search:", "-c", CWD, f"claude --resume {SID}"]
+    assert "'=search:'" in second
+
+
+@pytest.mark.parametrize("wanted", ["", " ", "%", "3%", "_0ac9916"])
+def test_what_is_no_id_and_no_name_finds_nothing(reopen, wanted):
+    """An empty word and the signs SQL reads as "anything" meant the newest session of all."""
+    out = reopen[0](wanted)
+    assert out.exit_code != 0 and "No session has the id or the name" in out.output

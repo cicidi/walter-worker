@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import look, settings
+from .spec_progress import BUILT_S
 
 SITE = Path("docs/book/html")
 FEATURES = Path("docs/features")
@@ -76,7 +77,7 @@ def discover(root: Path) -> tuple[list[dict], list[str]]:
             "features": sum(1 for p in (repo / FEATURES).iterdir() if p.is_dir()),
             "build": version.read_text(encoding="utf-8").strip() if version.is_file() else "",
             "updated": datetime.fromtimestamp(index.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
-            "stale": _newest_spec(repo) > index.stat().st_mtime,
+            "stale": _newest_spec(repo) > index.stat().st_mtime + BUILT_S,
         })
     return built, unbuilt
 

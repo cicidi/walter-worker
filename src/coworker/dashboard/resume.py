@@ -72,6 +72,22 @@ def _opencode(sid: str, cwd: str, held: set[str]) -> dict:
     return {"command": command, "reason": "The folder it ran in no longer exists. The chat opens all the same."}
 
 
+def place(sid: str, cwd: str, where: dict[str, str] | None = None, folders: dict | None = None) -> tuple[str | None, str]:
+    """The folder to resume a session of Claude Code in, or None and the reason there is none.
+
+    `where` is what _transcripts gives, and `folders` keeps what was looked up, for a caller with many sessions.
+    """
+    name = (_transcripts() if where is None else where).get(sid)
+    if name is None:
+        return None, "Its transcript is no longer on this machine, so it cannot be resumed."
+    if _slug(cwd) == name and os.path.isdir(cwd):
+        return cwd, ""
+    folders = {} if folders is None else folders
+    if name not in folders:
+        folders[name] = _folder(name)
+    return folders[name], "" if folders[name] else "The folder it ran in no longer exists, so it cannot be resumed there."
+
+
 def commands(sessions: list[dict]) -> dict[str, dict]:
     """For each session of Claude Code and OpenCode its command, or the reason there is none.
 
@@ -84,18 +100,9 @@ def commands(sessions: list[dict]) -> dict[str, dict]:
             out[s["id"]] = _opencode(s["id"], s["cwd"] or "", held)
         if s["ide"] != "claude-code":
             continue
-        name, cwd = where.get(s["id"]), s["cwd"] or ""
-        if name is None:
-            out[s["id"]] = {"command": None, "reason": "Its transcript is no longer on this machine, so it cannot be resumed."}
-            continue
-        if _slug(cwd) == name and os.path.isdir(cwd):
-            folder = cwd
-        else:
-            if name not in folders:
-                folders[name] = _folder(name)
-            folder = folders[name]
+        folder, reason = place(s["id"], s["cwd"] or "", where, folders)
         if folder is None:
-            out[s["id"]] = {"command": None, "reason": "The folder it ran in no longer exists, so it cannot be resumed there."}
+            out[s["id"]] = {"command": None, "reason": reason}
         else:
             out[s["id"]] = {"command": f"cd {shlex.quote(folder)} && claude --resume {shlex.quote(s['id'])}", "reason": None}
     return out

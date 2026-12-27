@@ -28,6 +28,7 @@ Unless another file is named, the tests are in `tests/python/test_pr_mode.py`. T
 | TST-AW | PRD-AH, PRD-AJ | The status line shows the mode and what set it, for the default and a session; a broken repository settings file counts as no setting | `tests/python/test_draw_status.py` `test_it_shows_the_pr_mode_and_what_set_it`; `test_a_broken_file_counts_as_no_setting` | pass 2026-12-26 |
 | TST-AX | PRD-AC, PRD-AF, PRD-AH | In a live Claude Code session the question appears in the default, auto and bypassPermissions modes, both shortcuts switch the mode, and the status line follows | by hand: put a harmless program named `gh` first in the `PATH`, start Claude Code in `tmux`, let it run `gh pr create` in each permission mode, then press the shortcuts and watch the status line | pass 2026-12-26 |
 | **TST-BF** | PRD-AC, PRD-AE, PRD-AG, PRD-AH, PRD-AI, PRD-AJ | Each form named in QUES-T, QUES-X and QUES-Y asks, and harmless commands beside them go on; a gate that fails asks; switches at the same moment are all kept; a file that is no text stops nothing; the edit gate's note is shown with the question; `ww statusline on` writes `refreshInterval` | `test_the_forms_that_went_through_unseen_ask`, `test_harmless_commands_beside_those_forms_go_on`, `test_the_text_of_a_quoted_variable_is_no_option`, `test_a_script_that_calls_itself_ends`, `test_a_call_is_judged_by_the_folder_it_runs_in`, `test_only_the_origin_is_the_repositorys_own`, `test_the_repo_named_in_gh_repo_counts`, `test_the_other_ways_to_switch_the_mode_ask`, `test_harmless_commands_beside_those_ways_go_on`, `test_running_the_hook_by_hand_asks_only_with_the_command_in_it`, `test_repos_set_at_the_same_moment_are_all_kept`, `test_a_session_file_that_is_no_text_counts_as_no_setting`, `test_the_note_of_the_edit_gate_is_kept_with_the_question`; `tests/hooks/on-pre-tool.bats` "each form of the call reaches the gate, and commands beside them print nothing", "a gate that cannot start or read its input asks; for other commands nothing is said", "the note of the edit gate is shown together with the question"; `tests/python/test_draw_status.py` `test_on_has_the_line_drawn_again_every_five_seconds` | pass 2026-12-26 |
+| **TST-BK** | PRD-AC, PRD-AE, PRD-AI | `$'…'` with a quote in it, `<<` in arithmetic, a variable in the path of `gh api`, `gh pr revert`, the merge queue, `tmux` and `noglob` hide no call. Another repository is seen behind `-r` and `-m` of `gh pr merge`. Harmless commands beside them go on | `test_more_forms_that_went_through_unseen_ask`, `test_harmless_commands_beside_these_go_on`, `test_another_repo_is_seen_behind_the_options_of_each_command` | pass 2026-12-26 |
 
 No test covers:
 
@@ -49,13 +50,13 @@ Every case must pass.
 
 | Requirement | Test cases |
 |---|---|
-| PRD-AC | TST-AO, TST-AV, TST-AX, TST-BF |
+| PRD-AC | TST-AO, TST-AV, TST-AX, TST-BF, TST-BK |
 | PRD-AD | TST-AS, TST-AT |
-| PRD-AE | TST-AT, TST-BF |
+| PRD-AE | TST-AT, TST-BF, TST-BK |
 | PRD-AF | TST-AS, TST-AV, TST-AX |
 | PRD-AG | TST-AU, TST-BF |
 | PRD-AH | TST-AW, TST-AX, TST-BF |
-| PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR, TST-BF |
+| PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR, TST-BF, TST-BK |
 | PRD-AJ | TST-AW, TST-BF |
 
 ## Change Log
@@ -65,3 +66,4 @@ Every case must pass.
 | 0.1 | 2026-12-26 | Written with one or more cases per requirement, from the tests of PRs #177 and #180 |
 | 0.2 | 2026-12-26 | TST-BF added |
 | 0.3 | 2026-12-26 | TST-BF names its tests and passes |
+| 0.4 | 2026-12-26 | TST-BK added |

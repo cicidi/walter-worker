@@ -108,7 +108,7 @@
 <tr>
 <td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
-<td>For an ended session the reopen command prints a command with the checkout&#x27;s folder and the session&#x27;s id, and starts no process. A session that runs now and a session of another tool are refused. A folder name with shell characters stays one argument</td>
+<td>For an ended session the reopen command prints a command with the checkout&#x27;s folder and the session&#x27;s id, and starts no process. A session that runs now, a session of another tool, and one whose transcript or folder is gone are refused. A folder name with shell characters stays one argument. A tmux session of the same name gets a window</td>
 <td><a href="../../../../../tests/python/test_lead_reopen.py"><code>tests/python/test_lead_reopen.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -634,6 +634,11 @@
 <td>1.9</td>
 <td>2026-12-26</td>
 <td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a>)</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>: sessions that cannot be resumed, and a tmux session of the same name</td>
 </tr>
 </tbody></table></div>
       </div>
