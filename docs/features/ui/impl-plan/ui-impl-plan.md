@@ -76,7 +76,7 @@ Files: `src/coworker/tui/motion.py` (new), `src/coworker/tui/board.py`, `src/cow
 
 Verify: TST-I passes.
 
-Status: in progress
+Status: done 2026-12-26 (commits `ac6aec00`, `4dbdb2e0`, `40f894e3`, `a058ca3f`, `d6cc015a`)
 
 ## IMPL-E — The line to type in
 
