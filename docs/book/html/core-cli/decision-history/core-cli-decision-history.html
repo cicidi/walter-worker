@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-P">ARD-P</a></td>
+<td>2026-12-27</td>
+<td>A skill that <code>sync</code> installed is bound to its source: it is removed when it is dropped there or from the configuration. Skills of <code>personal-skills/</code> are not bound.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-O">ARD-O</a></td>
 <td>2026-12-26</td>
 <td>The status line stays part of walter-worker and stays off until the user switches it on, which the README says plainly. It shows the installed version of walter-worker, the path of the project, and the name and the ID of the session apart.</td>
@@ -116,6 +121,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The owner on 2026-12-27: a skill that walter-worker brought in and later removed is to be removed too, and the same holds for the-super-lab except its personal folder. <code>sync</code> could not tell its own skills from the user&#x27;s, so it now keeps a record, as it does for MCP servers. The AI&#x27;s choices: an edited copy is removed as well, but always after a backup; a skill that only a project named is left by a global <code>sync</code>, because from another folder it is always missing from the configuration; when the whole source folder is away, nothing is removed. Rejected: removing by name without a record, which could delete a skill the user made. Skills installed as plugins need nothing here: Claude Code replaces the plugin&#x27;s folder.</p>
 <h4 id="ARD-O"><a id="ard-o"></a><a class="id-ref" href="#ARD-O">ARD-O</a></h4>
 <p><strong>后来的修改。</strong> claude-status-bar <a class="id-ref" href="#ARD-C">ARD-C</a> (2026-12-26): <code>coworker setup</code> switches the status line on.</p>
 <p>The owner asked for the version in the status line, for the status line&#x27;s code to be in walter-worker, and for it not to be installed by default, with a plain statement of how to install it (session <code>fc763524</code>, 2026-12-26). The code has been here since 2026-12-25 and was off by default already; the version, the colors in the design, and the plain statement are new. Showing the commit and the day is the AI&#x27;s choice, because the package&#x27;s version number does not change.</p>
@@ -194,6 +202,11 @@
 <td>0.7.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-P">ARD-P</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

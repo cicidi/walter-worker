@@ -283,3 +283,88 @@ def test_empty_values_in_the_settings_do_not_stop_the_sync(tmp_path, monkeypatch
     claude.sync(_fresh_config(permissions=Permissions(allow=["a"], deny=["b"])))
 
     assert json.loads((home / ".claude" / "settings.json").read_text())["permissions"] == {"allow": ["a"], "deny": ["b"]}
+
+
+@pytest.fixture
+def sync_home(tmp_path, monkeypatch):
+    home = _temp_home(tmp_path, monkeypatch)
+    monkeypatch.setenv("HOME", str(home))
+    return home
+
+
+def test_a_skill_dropped_from_the_configuration_is_removed_with_a_backup(tmp_path, sync_home):
+    installed = sync_home / ".claude" / "skills"
+    one, two = _skill(tmp_path / "src", "one"), _skill(tmp_path / "src", "two")
+    (tmp_path / "src/one/scripts").mkdir()
+    (tmp_path / "src/one/scripts/a.py").write_text("a")
+    _skill(installed, "mine")
+    claude.sync(_fresh_config(skills=[one, two]))
+    (installed / "one/SKILL.md").write_text("edited")
+
+    actions = claude.sync(_fresh_config(skills=[two]))
+
+    assert sorted(p.name for p in installed.iterdir()) == ["mine", "two"], "a skill sync did not install stays"
+    assert [a for a in actions if "removed skill 'one'" in a]
+    assert [f.read_text() for f in (sync_home / ".coworker/backups").rglob("one/SKILL.md")] == ["edited"]
+    assert not [a for a in claude.sync(_fresh_config(skills=[two])) if "removed" in a]
+
+
+def test_a_skill_switched_off_or_deleted_at_its_source_is_removed(tmp_path, sync_home):
+    installed = sync_home / ".claude" / "skills"
+    one, two, personal = (_skill(tmp_path / d, n) for d, n in (("src", "one"), ("src", "two"), ("personal-skills", "own")))
+    claude.sync(_fresh_config(skills=[one, two, personal]))
+    (tmp_path / "src/one/SKILL.md").unlink()
+    (tmp_path / "src/one").rmdir()
+    claude.sync(_fresh_config(skills=[one, two.model_copy(update={"enabled": False})]))
+    assert [p.name for p in installed.iterdir()] == ["own"], "a personal skill is never removed"
+
+
+def test_a_skill_whose_whole_source_is_away_stays(tmp_path, sync_home):
+    one = _skill(tmp_path / "src", "one")
+    claude.sync(_fresh_config(skills=[one]))
+    for _ in range(2):
+        (tmp_path / "src").rename(tmp_path / "away") if (tmp_path / "src").exists() else None
+        claude.sync(_fresh_config(skills=[one]))
+        assert (sync_home / ".claude/skills/one/SKILL.md").is_file()
+    claude.sync(_fresh_config())
+    assert not (sync_home / ".claude/skills/one").exists(), "it was still known as sync's own"
+
+
+def test_files_and_links_of_the_user_in_a_dropped_skill_stay(tmp_path, sync_home):
+    installed = sync_home / ".claude" / "skills"
+    one, two = _skill(tmp_path / "src", "one"), _skill(tmp_path / "src", "two")
+    claude.sync(_fresh_config(skills=[one, two]))
+    (installed / "one/notes.md").write_text("mine")
+    (installed / "two/SKILL.md").unlink()
+    (installed / "two").rmdir()
+    (installed / "two").symlink_to(tmp_path / "src/two")
+
+    actions = claude.sync(_fresh_config())
+
+    assert [p.name for p in (installed / "one").iterdir()] == ["notes.md"]
+    assert [a for a in actions if "others are left" in a]
+    assert (installed / "two").is_symlink() and (tmp_path / "src/two/SKILL.md").is_file()
+
+
+def test_a_skill_of_another_project_is_not_removed_by_a_global_sync(tmp_path, sync_home):
+    one = _skill(tmp_path / "p", "one").model_copy(update={"base": tmp_path / "p"})
+    claude.sync(_fresh_config(skills=[one]))
+    claude.sync(_fresh_config())
+    assert (sync_home / ".claude/skills/one/SKILL.md").is_file()
+
+
+def test_servers_in_settings_move_to_the_file_claude_code_reads(tmp_path, sync_home):
+    settings, state = sync_home / ".claude/settings.json", sync_home / ".claude.json"
+    settings.parent.mkdir()
+    settings.write_text(json.dumps({"model": "x", "mcpServers": {"a": {"command": "a"}, "b": {"command": "old"}}}))
+    state.write_text("{ broken")
+
+    claude.sync(_fresh_config())
+    assert set(json.loads(settings.read_text())["mcpServers"]) == {"a", "b"}, "they stay while they cannot move"
+
+    state.write_text(json.dumps({"projects": {}, "mcpServers": {"b": {"command": "new"}}}))
+    actions = claude.sync(_fresh_config())
+    assert json.loads(settings.read_text()) == {"model": "x"}
+    assert json.loads(state.read_text()) == {"projects": {}, "mcpServers": {"b": {"command": "new"}, "a": {"command": "a"}}}
+    assert [a for a in actions if "moved from settings.json" in a and a.endswith(": a")]
+    assert [a for a in actions if "others of the same name: b" in a]

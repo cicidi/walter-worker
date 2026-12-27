@@ -222,8 +222,11 @@ def _save_managed_mcp(mcp_path: Path, entries: dict) -> None:
         raise
 
 
-def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
+def _sync_mcp(config: CoworkerConfig, mcp_path: Path, moved: dict | None = None) -> list[str]:
     """Write MCP servers to mcp_path, and retire the ones we no longer ship.
+
+    `moved` are servers found in settings.json, where Claude Code does not read
+    them (QUES-O). One whose name mcp_path has already is not taken.
 
     Merging by name alone meant a server dropped from coworker.yaml stayed in
     the user's config for ever, because removing entries risks deleting ones
@@ -245,8 +248,8 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
         if not isinstance(doc, dict):
             return [f"  [warn] MCP sync skipped: {mcp_path} does not hold a JSON object; left untouched"]
     servers = doc.get("mcpServers")
-    existing_mcp = dict(servers) if isinstance(servers, dict) else {}
-    before = dict(existing_mcp)
+    before = dict(servers) if isinstance(servers, dict) else {}
+    existing_mcp = {**before, **{k: v for k, v in (moved or {}).items() if k not in before}}
 
     ours = {}
     for server in config.mcp:
@@ -283,7 +286,41 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
         actions.append(f"MCP servers kept: {', '.join(updated)}")
     if removed:
         actions.append(f"MCP servers removed: {', '.join(sorted(removed))}")
+    if taken := [k for k in moved or {} if k in merged and k not in before and k not in ours]:
+        actions.append(f"MCP servers moved from settings.json to {mcp_path}: {', '.join(taken)}")
+    if left := [k for k, v in (moved or {}).items() if merged.get(k, v) != v]:
+        actions.append(f"MCP servers taken out of settings.json, because {mcp_path} has others of the same name: {', '.join(left)}")
     return actions
+
+
+def _managed_skills_path() -> Path:
+    """Where we remember which skill files sync installed (ARD-P)."""
+    return Path.home() / ".coworker" / "skills-managed.json"
+
+
+def _managed_skills() -> dict:
+    """{skills folder: {skill: [files below the skill's folder]}}"""
+    try:
+        doc = json.loads(_managed_skills_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _remove_skill(dest: Path, files: list) -> str:
+    """Take out the files sync installed, after a backup. A file somebody else put there stays, and so does its folder."""
+    ours = [dest / f for f in files if isinstance(f, str) and not leaves_folder(dest.name)
+            and (dest / f).is_file() and (dest / f).resolve().is_relative_to(dest.resolve())]
+    if ours:
+        backup.snapshot(ours, "skill-sync")
+    for file in ours:
+        file.unlink()
+    for folder in sorted({p for f in ours for p in f.parents if p.is_relative_to(dest)}, reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
+    if dest.exists():
+        return f"  removed the files of skill '{dest.name}'; others are left in {dest}"
+    return f"  removed skill '{dest.name}', which is no longer configured or no longer exists at its source"
 
 
 def _refresh_bundled_copy(name: str, central: Path) -> bool:
@@ -338,10 +375,14 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     # these files, NOT from settings.json).  Remove stale mcpServers from
     # settings.json if present. An empty list still runs when we wrote servers
     # there before: skipping it left the last server we shipped in place for good.
-    if config.mcp or _load_managed_mcp(mcp_path):
-        mcp_actions = _sync_mcp(config, mcp_path)
+    # The user's own servers in settings.json move there (QUES-O); while they cannot, they stay.
+    moved = existing.get("mcpServers")
+    moved = moved if isinstance(moved, dict) else {}
+    if config.mcp or moved or _load_managed_mcp(mcp_path):
+        mcp_actions = _sync_mcp(config, mcp_path, moved)
         actions.extend(mcp_actions)
-    existing.pop("mcpServers", None)
+    if not (moved and "[warn]" in actions[0]):
+        existing.pop("mcpServers", None)
     # effortLevel and skipDangerousModePermissionPrompt are deliberately not
     # touched: both are the user's own settings, and popping them made the
     # user's configuration disappear silently on every sync. mcpServers above
@@ -373,6 +414,10 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
 
     # --- skills ---
     skills_dir.mkdir(parents=True, exist_ok=True)
+    record = _managed_skills()
+    old = record.get(str(skills_dir))
+    old = old if isinstance(old, dict) else {}
+    managed, wanted = {}, set()  # what sync installed and still stands for; what must not be removed
     for skill in config.skills:
         if not skill.enabled:
             continue
@@ -388,9 +433,14 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 actions.append(
                     f"  refreshed '{skill.name}' from {BUNDLED_SKILLS / skill.name}"
                 )
+        # Skills of the-super-lab's personal-skills/ are not bound to it: sync never removes one (ARD-P).
+        personal = "personal-skills" in skill_path.parts
         if not skill_path.exists():
             actions.append(f"  [warn] skill path not found: {skill_path}")
+            if personal or not skill_path.parent.is_dir():  # not deleted at its source: the whole source is away
+                wanted.add(skill.name)
             continue
+        wanted.add(skill.name)
         dest = skills_dir / skill.name
         if dest.is_symlink():
             # The installer links this folder to the skill's source. Copying
@@ -417,6 +467,24 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
             actions.append(f"  [warn] skill '{skill.name}' not installed completely: {error}")
             continue
         actions.append(f"  installed skill '{skill.name}' → {dest}")
+        # A global sync also installs the skills of the project it runs in; from another folder they
+        # are not in the configuration, which does not mean that somebody dropped them.
+        if not personal and (project_dir or skill.base in (None, Path.home() / ".coworker")):
+            files = [skill_path.name] if skill_path.is_file() else [
+                f.relative_to(skill_path).as_posix() for f in skill_path.rglob("*")
+                if f.is_file() and not {".git", "__pycache__"} & set(f.relative_to(skill_path).parts)]
+            managed[skill.name] = sorted({*files, *old.get(skill.name, [])})
+
+    for name, files in old.items():
+        dest = skills_dir / name
+        if name in managed:
+            continue
+        if name in wanted:
+            managed[name] = files
+        elif dest.is_dir() and not dest.is_symlink():
+            actions.append(_remove_skill(dest, files))
+    if managed != old:
+        _write_json_atomic(_managed_skills_path(), {**record, str(skills_dir): managed})
 
     return actions
 

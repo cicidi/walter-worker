@@ -68,7 +68,7 @@ Tried the same day with the real `claude plugin` commands in a throwaway home: t
 
 Runs of `ww check` in temporary home folders on 2026-12-27 passed in four cases where the thing was broken. Claude Code's replies had been lost for 30 hours, and a newer message of OpenCode in the same database, or a newer prompt, hid it. The dashboard was down, and the proxy named in `http_proxy` answered with its error page. The plugin was turned off, or `disableAllHooks` was set, so no hook ran. The PRD's first goal is that a check passes only when it looked.
 
-A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner has not confirmed it.
+A plugin that the user turned off on purpose now fails, as a stopped dashboard does (DSGN-O): the listener records nothing either way. Rejected: comparing the replies session by session, because a session from before the installation would fail for ever. With the new rule, none of the 2,119 finished replies of the last 30 days on the owner's machine is missing from the database, so it brings no false alarm there. The agent of the test loop chose this rule; the owner confirmed on 2026-12-27 that the check fails for a plugin turned off.
 
 **Depends on:** ARD-AG, ARD-AC
 
@@ -256,6 +256,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.1 | 2026-12-27 | ARD-AL confirmed by the owner |
 | 0.13.0 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |
 | 0.12 | 2026-12-27 | ARD-AL added: a check passes only on what it names |
 | 0.11 | 2026-12-27 | ARD-AK added: an outage counts once a day |
