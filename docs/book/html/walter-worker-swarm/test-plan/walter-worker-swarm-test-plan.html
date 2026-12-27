@@ -80,9 +80,9 @@
 <tr>
 <td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
-<td>The session whose id starts with the eight characters of a team&#x27;s name is found as its lead, and the team&#x27;s members are listed after the lead has ended</td>
-<td><code>tests/python/test_roster.py::test_lead_and_members</code></td>
-<td>pass 2026-12-25</td>
+<td>The session whose id starts with the eight characters of a team&#x27;s name is found as its lead, and the team&#x27;s members are listed after the lead has ended. After <code>/clear</code> the lead of a member is the session that started it, in whatever order the transcripts are imported, and a member that began before is still the old session&#x27;s</td>
+<td><code>tests/python/test_roster.py::test_lead_and_members</code>, <code>::test_after_clear_the_lead_is_the_session_that_started_the_member</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
@@ -115,9 +115,9 @@
 <tr>
 <td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a></td>
-<td>The Live data of a lead and two teammates carries the team and name of each teammate, the lead&#x27;s session, and the lead mark, and all three name one project and checkout</td>
-<td><code>tests/python/test_live_teams.py::test_team_fields_and_grouping</code></td>
-<td>pass 2026-12-25</td>
+<td>The Live data of a lead and two teammates carries the team and name of each teammate, the lead&#x27;s session, and the lead mark, and all three name one project and checkout. After <code>/clear</code> the new session has the lead mark and the old one has not</td>
+<td><code>tests/python/test_live_teams.py::test_team_fields_and_grouping</code>, <code>::test_after_clear_the_new_session_leads_and_the_old_one_does_not</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
@@ -362,9 +362,9 @@
 <tr>
 <td><strong id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
-<td>In a tmux server of its own the hook moves the panes of the lead&#x27;s teammates into the session <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, even when two hooks run at once or the session already exists; the lead, a pane of the owner and a teammate of another lead stay; the session ends with its last pane; a pane without room gets a window of its own; without a teammate, or with input it cannot read, nothing happens</td>
+<td>In a tmux server of its own the hook moves the panes of the lead&#x27;s teammates into the session <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, even when two hooks run at once or the session already exists; the lead, a pane of the owner and a teammate of another lead stay; the session ends with its last pane; a pane without room gets a window of its own; without a teammate, or with input it cannot read, nothing happens; after <code>/clear</code> the teammates move too. That was also tried on 2026-12-27 with a real lead and two teammates on Claude Code 2.1.349</td>
 <td><a href="../../../../../tests/python/test_team_panes.py"><code>tests/python/test_team_panes.py</code></a>; the name: <code>test_lead_start.py::test_the_teammates_session_names_the_project_once</code></td>
-<td>pass 2026-12-26</td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></strong></td>
@@ -656,6 +656,11 @@
 <td>1.11.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AD">TST-AD</a>: a database that cannot be read</td>
+</tr>
+<tr>
+<td>1.12.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-AS">TST-AS</a>: a lead that used <code>/clear</code></td>
 </tr>
 <tr>
 <td>1.13.0</td>

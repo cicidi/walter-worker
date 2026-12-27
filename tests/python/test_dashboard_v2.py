@@ -1012,7 +1012,7 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
             (100, 1, "pts/1"), (250, 100, "pts/1"), (300, 250, "pts/1"), (400, 1, "pts/3"), (410, 400, "pts/3"), (500, 1, "?"))),
     }
     monkeypatch.setattr(live, "_claude", lambda: "claude")
-    monkeypatch.setattr(live, "_run", lambda *command: answers[command[0]])
+    monkeypatch.setattr(live, "_run", lambda *command: answers.get(command[0], ""))  # a machine with WezTerm asks that too
     alive = live._ask_claude()
     assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": "work:0.1", "bare": None}
     assert {sid: e["pane"] for sid, e in alive.items()} == {"solo": "%1", "paired": "%3", "bare": None}  # where keys go

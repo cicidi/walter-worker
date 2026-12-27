@@ -51,9 +51,9 @@
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a></td>
-<td>The left of the bar holds the name of the session. The right holds the folder, with <code>~</code> for the home folder and the whole path elsewhere, including for a folder whose name begins like the home folder&#x27;s</td>
-<td>the same file</td>
-<td>pass 2026-12-26</td>
+<td>The left of the bar holds the name of the session. The right holds the folder, with <code>~</code> for the home folder and the whole path elsewhere, including for a folder whose name begins like the home folder&#x27;s. After it stand ❓ and the count of the project&#x27;s waiting sessions, and nothing without <code>ww</code>; the prefix key and <code>a</code> open them, and <code>ww setup --remove</code> takes the key back</td>
+<td>the same file; the key&#x27;s removal: <code>test_tmux_block.py::test_remove_unbinds_the_key_of_the_waiting_sessions</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
@@ -195,6 +195,11 @@
 <td>0.3.2</td>
 <td>2026-12-27</td>
 <td>Test Execution Order: <a class="id-ref" href="#TST-I">TST-I</a> runs by hand on a Mac, not in CI, as its row says</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-B">TST-B</a>: the count and the key</td>
 </tr>
 </tbody></table></div>
       </div>

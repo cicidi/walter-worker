@@ -34,7 +34,7 @@ Status: done 2026-12-26 (commits `b26e11bb` to `6b1c9a97`)
 
 Depends on: none
 
-Blocks: IMPL-C, IMPL-D
+Blocks: IMPL-C, IMPL-D, IMPL-E
 
 Verify: TST-A to TST-E pass.
 
@@ -74,6 +74,18 @@ Blocks: none
 
 Verify: TST-J passes. TST-K waits for the next restart of the machine.
 
+## IMPL-E — The waiting sessions in the bar
+
+Status: done 2026-12-27 (branch feat/tmux-waiting-count)
+
+Put the key and the count of `ww lead inbox` into the shipped configuration, and let `ww setup --remove` unbind the key (DSGN-B, ARD-G).
+
+Depends on: IMPL-A
+
+Blocks: none
+
+Verify: TST-B passes.
+
 
 ## Change Log
 
@@ -82,3 +94,4 @@ Verify: TST-J passes. TST-K waits for the next restart of the machine.
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | How the tests get a server of their own |
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.0 | 2026-12-27 | IMPL-E added and done |

@@ -91,8 +91,8 @@ source-file -q ~/.coworker/tmux/tmux.conf
 <a id="dsgn-b"></a>
 <a id="dsgn-b--the-settings"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — The settings</h4>
 <p>The shipped file sets what the owner&#x27;s file set (<a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a>): the terminal <code>tmux-256color</code> with 24-bit color, <code>allow-passthrough</code>, <code>COLORTERM</code> for new sessions, mouse and clipboard on. <code>tmux-256color</code> is used only where <code>infocmp</code> knows it, otherwise <code>screen-256color</code>. Entries of the lists <code>terminal-overrides</code> and <code>update-environment</code> are added only when they are missing, so that reading the file again adds nothing. The folder of <code>tmux</code> itself is added to the server&#x27;s <code>PATH</code>, because a server that a Mac&#x27;s terminal program starts may lack Homebrew&#x27;s folder.</p>
-<p>An option that an older tmux does not know is set with <code>set -q</code>, which says nothing. The prefix key followed by Ctrl-c opens <code>claude-tmux</code> in a pop-up; when the program is missing, the pop-up says how to install it (<a class="id-ref" href="../prd/tmux-prd.html#PRD-H">PRD-H</a>).</p>
-<p>The status bar (<a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a>) has the background <code>#102D46</code>. The name of the session is on the left, in yellow. The folder of the current pane is on the right. The folder is written by tmux&#x27;s own format, with the home folder replaced by <code>~</code>, so no script runs for it. Only <code>$HOME</code> itself or <code>$HOME/</code> is replaced: <code>/home/x2</code> is not <code>~2</code>. The current window has a yellow background. The colors are the palette of <a href="../../ui/prd/ui-prd.html#functional-requirements">ui PRD-C</a>.</p>
+<p>An option that an older tmux does not know is set with <code>set -q</code>, which says nothing. The prefix key followed by Ctrl-c opens <code>claude-tmux</code> in a pop-up; when the program is missing, the pop-up says how to install it (<a class="id-ref" href="../prd/tmux-prd.html#PRD-H">PRD-H</a>). The prefix key followed by <code>a</code> opens <code>ww lead inbox</code> for the project of the current pane (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm DSGN-N</a>).</p>
+<p>The status bar (<a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a>) has the background <code>#102D46</code>. The name of the session is on the left, in yellow. The folder of the current pane is on the right. The folder is written by tmux&#x27;s own format, with the home folder replaced by <code>~</code>, so no script runs for it. Only <code>$HOME</code> itself or <code>$HOME/</code> is replaced: <code>/home/x2</code> is not <code>~2</code>. After the folder come a yellow ❓ and the number that <code>ww lead inbox --count</code> prints, which tmux asks for again every 15 seconds; without <code>~/.coworker/bin/ww</code> nothing stands there. The current window has a yellow background. The colors are the palette of <a href="../../ui/prd/ui-prd.html#functional-requirements">ui PRD-C</a>.</p>
 <a id="dsgn-c"></a>
 <a id="dsgn-c--names"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Names</h4>
 <p><code>ww tmux open [FOLDER]</code> makes or enters the tmux session of a checkout. Its name is the name of the checkout&#x27;s folder, and a folder inside a checkout counts as the checkout. tmux does not allow a dot or a colon in a name and puts <code>_</code> in their place; the command does the same, so that it finds the session again. Inside tmux it switches to the session, outside it attaches. When a session of that name already exists in another folder, the command says so and accepts a name with <code>--name</code>. This meets <a class="id-ref" href="../prd/tmux-prd.html#PRD-B">PRD-B</a>.</p>
@@ -186,7 +186,7 @@ source-file -q ~/.coworker/tmux/tmux.conf
 <p>As in the <a href="../prd/tmux-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
 <p>The two scripts <code>status_info.sh</code> and <code>git_branch.sh</code> in the owner&#x27;s <code>~/.tmux/scripts/</code> are not taken over: tmux writes the folder itself, and nothing calls the second.</p>
-<p>walter-worker-swarm prints two lines for tmux, the key of its window and the count of waiting sessions, for the user to add. When its pull request 171 is merged, the shipped configuration can hold them (<a class="id-ref" href="#QUES-B">QUES-B</a>).</p>
+<p><code>ww lead inbox --tmux</code> prints the key and the count for a user who does not run <code>ww setup</code>. A user who added these two lines by hand takes them out after setup, or the count stands there twice.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <ul>
 <li>The block at the end of the user&#x27;s file. Rejected: walter-worker&#x27;s settings would then win over the user&#x27;s.</li>
@@ -237,7 +237,7 @@ source-file -q ~/.coworker/tmux/tmux.conf
 <tr>
 <td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
 <td>Should the shipped configuration hold the key and the count of the waiting sessions (walter-worker-swarm PRD-V to PRD-X)?</td>
-<td>Yes, by the AI&#x27;s choice, once pull request 171 is merged.</td>
+<td>Yes, by the AI&#x27;s choice; built on 2026-12-27 (<a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-G">ARD-G</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -296,6 +296,11 @@ source-file -q ~/.coworker/tmux/tmux.conf
 <td>0.7.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the key and the count of the waiting sessions (<a class="id-ref" href="#QUES-B">QUES-B</a>, <a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-G">ARD-G</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
