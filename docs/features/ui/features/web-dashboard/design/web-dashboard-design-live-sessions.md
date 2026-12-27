@@ -11,11 +11,11 @@ last_verified: 2026-12-26
 
 This is a part of the [web dashboard](web-dashboard-design.md). Requirements are in the [PRD](../prd/web-dashboard-prd-live-sessions.md). Decisions are in the [decision history](../decision-history/web-dashboard-decision-history-02-live-sessions.md). Terms used across walter-worker are in the [glossary](../../../../walter-worker/design/walter-worker-design.md#glossary).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](web-dashboard-design.md#dsgn-dw).
 
 ## Problem Statement
 
-The owner runs many Claude Code sessions at once, each in a tmux window, and had to open the windows one by one to learn which session works, waits, or is finished.
+The owner runs many Claude Code sessions at once, each in a tmux window, and had to open the windows one by one to learn which session is working, is waiting, or is finished.
 
 ## Solution
 
@@ -37,13 +37,13 @@ A session has four states (ARD-CC). Progress is read from the documents in the s
 
 ## Design
 
-DSGN-F and DSGN-J are the first design of the status line's figures and of the live state, of 2026-12-12. DSGN-CX and DSGN-CB in the board part say how they are built.
+DSGN-F and DSGN-J are the first design, from 2026-12-12, of the status line's figures and of the live state. DSGN-CX and DSGN-CB in the board part say how they are built.
 
 ### DSGN-F — Status line fields
 
 The status line is the block of text Claude Code prints under the prompt. Claude Code runs a command the user configures, hands it a JSON document that describes the session on standard input, and prints whatever the command writes. On this machine the command is the owner's script `~/.claude/statusline-command.sh`, which prints four lines. That script is not part of walter-worker: no file under `setup/` or `src/` refers to it at `a9ea197`.
 
-The owner first asked for all fields in the table below. What is built since is in the live part, [DSGN-CX](web-dashboard-design-live-board.md#dsgn-cx); where this clause differs, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
+The owner first asked for all fields in the table below. What has been built since is in the live part, [DSGN-CX](web-dashboard-design-live-board.md#dsgn-cx); where the two differ, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
 
 | Field | Where the status line gets it | In the database today |
 |---|---|---|
@@ -67,7 +67,7 @@ The fields in the lower half exist only while the status line script runs. To sh
 
 Three rules bound the snapshot. Writing it must not slow the status line or print anything, because Claude Code shows whatever the command prints. A field with no snapshot and no database value is shown as missing, not as zero (PRD-E). An OpenCode session has no status line, so it shows only the fields the database has.
 
-The script that has the data is outside walter-worker, so walter-worker ships the program that stores the snapshot, and the owner's script calls it. The status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database's. The page shows the status line's (ARD-CN).
+The script that has the data is outside walter-worker, so walter-worker ships the program that stores the snapshot, and the owner's script calls it. The status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database's. The page shows the status line's number (ARD-CN).
 
 ### DSGN-J — Live state
 
@@ -87,7 +87,7 @@ Claude Code gives no state value to read: the JSON document it hands the status 
 
 Each event replaces a small state record for the session: the state, the time the state began, the time of the last event, the tmux session name, and the folder. The page shows the state, how long the session has been in it, and the tmux session name, so the user can tell which terminal to go to.
 
-The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say "working" for ever. A record whose last event is older than a limit is shown as "unknown" with its age; the limit, and how often the page asks for fresh states, were open then and are answered (QUES-O). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show "waiting". This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state.
+The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say "working" for ever. A record whose last event is older than a limit is shown as "unknown" with its age; the limit, and how often the page asks for fresh states, were open then and have since been answered (QUES-O). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show "waiting". This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state.
 
 The existing `closed_at` value must not be used as the state. The `Stop` script writes the `closed` time at the end of every turn, not at the end of the session (`analytics/hooks/on-stop.sh`), so a running session already has one; session `b433a4a3` had a `closed_at` of 2026-12-13T01:59:57Z while it was still in use.
 
@@ -132,23 +132,23 @@ The state depends on the hooks and on the look of Claude Code's dialogs, so a ne
 
 ### DSGN-EF — How sessions relate
 
-The table `session_relations` holds two session ids, the kind, since when, and how it is known: `roster`, `feature` or `command`. A pair is stored once for each kind. For a parent the first id is the one that started the other, for an adversarial pair the one that argues, and for siblings the smaller id.
+The table `session_relations` holds two session ids, the kind of relation, since when it holds, and how it is known: `roster`, `feature` or `command`. A pair is stored once for each kind. For a parent the first id is the one that started the other, for an adversarial pair the one that argues, and for siblings the smaller id.
 
 | Kind | Where it comes from |
 |---|---|
 | parent | The roster: a teammate and its lead ([walter-worker-swarm DSGN-G](../../../../walter-worker-swarm/design/walter-worker-swarm-design.md)) |
 | sibling | Two sessions that worked on one feature and were at work at the same time, and neither is the parent of the other; those of one team are siblings too, at whatever time they ran |
-| adversarial | Written by who starts the review: `ww session relate <id> --against <id>`. It is never guessed |
+| adversarial | Written by whoever starts the review: `ww session relate <id> --against <id>`. It is never guessed |
 
 **One feature.** The features of a session are those of the files it changed, from the log of the feature gate (`edits.jsonl`). A session that changed nothing has none, so it is a sibling only through its team. The feature that old hooks stored in `sessions.feature` counts as well.
 
-**At work at the same time.** The start and the end of a session do not tell: some stay open for days. The times of its messages and calls make stretches, and a pause of more than 30 minutes ends one, as in the active minutes. Two sessions are siblings when a stretch of one overlaps a stretch of the other. So a session that begins when the one before it was cleared is no sibling of it.
+**At work at the same time.** The start and the end of a session do not tell this, because some sessions stay open for days. The times of its messages and calls form stretches, and a pause of more than 30 minutes ends a stretch, as in the active minutes. Two sessions are siblings when a stretch of one overlaps a stretch of the other. So a session that begins when the one before it was cleared is not a sibling of it.
 
-The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. `ww analytics repair` fills it for the old ones. On a copy of the owner's database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.
+The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. `ww analytics repair` fills it for the old sessions. On a copy of the owner's database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.
 
-The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 signs or more of a stored one.
+The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 characters or more of a stored one.
 
-A subagent inside a session is no session. No page draws the relations. This clause covers PRD-GC.
+A subagent inside a session is not a session. No page draws the relations. This clause covers PRD-GC.
 
 ## Open Questions
 
@@ -166,3 +166,4 @@ The state files are written anew by the hooks and can be deleted. An answer sent
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.3 | 2026-12-26 | DSGN-EF added: relations between sessions (PRD-GC) |
 | 0.4 | 2026-12-26 | DSGN-EF: how one feature and one time are decided, the direction of a pair, a pair once for each kind, and ids that are not stored yet |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

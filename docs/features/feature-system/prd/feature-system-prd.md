@@ -47,7 +47,7 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-E** | `activate` makes a feature the only active feature of one project, by writing its context block into that project's `CLAUDE.local.md`. `deactivate` removes the block. Text outside the block is never changed. |
 | **PRD-F** | `edit` adds projects, links, decisions, and reference documents, changes the description, or archives the feature. Every option given in one command takes effect, or none does. |
 | **PRD-G** | `list` and `show` display features without changing anything. |
-| **PRD-H** | `remove` asks for confirmation, deletes the record, removes the feature's block from every project in the project catalog (the list kept by `ww project`) and from every worktree of them that has it, and keeps the documentation folders. It names the feature's worktrees and branch that are left, with the commands to remove them, and deletes neither. |
+| **PRD-H** | `remove` asks for confirmation, deletes the record, removes the feature's block from every project in the project catalog (the list kept by `ww project`) and from every worktree of those projects that has it, and keeps the documentation folders. It names the feature's worktrees and branch that are left, with the commands to remove them, and deletes neither. |
 | **PRD-I** | Records, markers, and commands from the old "initiative" name keep working until they are removed after 0.2.0; `ww upgrade` migrates old markers in the known instruction files. |
 | **PRD-J** | A command that changes `CLAUDE.local.md` in a project other than the current one takes a backup first. |
 | **PRD-K** | Claude cannot change files or commit in a checkout that has no feature. The refusal says how to give it one. |
@@ -72,7 +72,7 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-AT** | `activate` can create a feature that does not exist yet, when the user asks for that with an option. |
 | **PRD-AU** | A decision is kept in four parts: the date, the decision, the reason, and who decided. |
 | **PRD-AV** | The worktree of a feature is made in the folder `<project>-worktrees`, beside the original checkout when that is there too. |
-| **PRD-AW** | The user can switch the behaviors that have a flag, and each skill in `~/.claude/skills`, on or off, also on the dashboard. Claude is refused a skill that is off. A behavior gets a switch when it costs money, sends content out or interrupts the user; the notes taken from a session, the handoff written at its end and being told of the other sessions have one, on by default. |
+| **PRD-AW** | The user can switch the behaviors that have a flag, and each skill in `~/.claude/skills`, on or off, also on the dashboard. Claude is refused a skill that is off. A behavior gets a switch when it costs money, sends content out or interrupts the user; the notes taken from a session, the handoff written at its end and being told of the other sessions each have such a switch, on by default. |
 | **PRD-AX** | Writing the standing rules loses nothing: comments and other keys in the rules file stay, after a backup; a `CLAUDE.local.md` whose block has no end marker is left as it is and named; a rule is written as its text stands. |
 | **PRD-AY** | In a git checkout, `start` gives the feature a worktree on the branch `feat/<name>`, or takes the one it has, and activates it there. The original stays as it is. |
 | **PRD-AZ** | When no branch is given, `start` records the branch that is checked out where the feature is activated, and none outside git. |
@@ -109,3 +109,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.16 | 2026-12-26 | PRD-AY and PRD-AZ added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.17 | 2026-12-26 | PRD-AW: which behaviors get a switch (cicidi/agent-job-tracker#154) |
 | 0.18 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |
+| 0.18.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

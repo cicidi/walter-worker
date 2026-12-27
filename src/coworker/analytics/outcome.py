@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ..memory.llm import ModelUnavailable
+from ..migrate import claude_dir
 from ..redact import redact
 from .db import get_db
 from .knowledge import _parse_summary
@@ -161,7 +162,7 @@ def killed() -> list[tuple[str, Path]]:
     found = []
     for sid in ids:
         if is_running(Path.home() / ".coworker" / "analytics" / "sessions" / sid) is False:  # None: not known
-            path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+            path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
             if path:
                 found.append((sid, path))
     return found

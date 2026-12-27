@@ -221,6 +221,53 @@ def test_what_was_taken_out_is_kept_readable(home):
     assert "".join(line for line, _ in lines).encode() == BY_HAND
 
 
+def test_lines_that_a_restore_brought_back_are_not_put_in_twice(home):
+    conf = home / ".tmux.conf"
+    conf.write_bytes(BY_HAND)
+    for _ in range(2):
+        setup(home, answer=True)
+        conf.write_bytes(BY_HAND)       # what `ww restore setup` does
+    remove(home)
+    assert conf.read_bytes() == BY_HAND
+
+
+def test_xdg_config_home_names_a_file_of_the_users(home, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / "xdg"))
+    conf = home / "xdg" / "tmux" / "tmux.conf"
+    conf.parent.mkdir(parents=True)
+    conf.write_text("set -g base-index 1\n")
+    setup(home)
+    assert conf.read_text() == BLOCK + "set -g base-index 1\n" and not (home / ".tmux.conf").exists()
+    # cron, which runs `ww check`, does not know the variable
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    assert tmux_block.conf_file(home) == conf
+
+
+def test_the_folder_of_the_saves_is_read_from_every_file_tmux_reads(home):
+    (home / ".tmux.conf").write_text("set -g base-index 1\n")
+    second = home / ".config" / "tmux" / "tmux.conf"
+    second.parent.mkdir(parents=True)
+    second.write_text("set -g @resurrect-dir '~/my-saves'\n")
+    setup(home)
+    assert stat.S_IMODE((home / "my-saves").stat().st_mode) == 0o700
+
+
+@pytest.mark.parametrize("name", [".tmux.conf", ".config/tmux/tmux.conf"])
+def test_a_file_that_cannot_be_read_is_named(home, monkeypatch, name):
+    path = home / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("set -g base-index 1\n")
+    read = Path.read_bytes
+
+    def refuse(self):
+        if self == path:
+            raise PermissionError(13, "Permission denied")
+        return read(self)
+    monkeypatch.setattr(Path, "read_bytes", refuse)
+    for step in (setup_steps.configuration_step(home), setup_steps.remove_steps(home)[0]):
+        assert step.failed and f"{path} cannot be read: Permission denied" in step.says
+
+
 # ── a running server ────────────────────────────────────────────────────────
 
 @pytest.fixture
@@ -251,6 +298,17 @@ def test_a_running_server_keeps_the_users_values_and_its_sessions(server):
     assert "continuum_save.sh" not in server.tmux("show", "-gv", "status-right")
     assert server.tmux("show", "-gv", "status-left") == "mine"
     assert server.tmux("list-sessions", "-F", "#{session_name}") == "work"
+
+
+def test_a_running_server_reads_all_of_the_users_files(server):
+    (server.home / ".tmux.conf").write_text("set -g base-index 1\n")
+    second = server.home / ".config" / "tmux" / "tmux.conf"
+    second.parent.mkdir(parents=True)
+    second.write_text("set -g mouse off\n")
+    server.start()
+    assert server.tmux("show", "-gv", "mouse") == "off"
+    setup(server.home)
+    assert server.tmux("show", "-gv", "mouse") == "off"
 
 
 def test_the_server_reads_the_old_setup_again_after_remove(server):

@@ -143,6 +143,24 @@ def test_files_changed_in_one_run_are_restored_as_one(fake_backup_root, tmp_path
     assert (a.read_text(), b.read_text()) == ("2", "2")
 
 
+def test_one_run_is_restored_as_one_when_the_second_changes_under_it(fake_backup_root, tmp_path, monkeypatch):
+    """The first file was copied in one second and the next file in the one after: only the later came back."""
+    a, b, c = (tmp_path / f"{n}.json" for n in "abc")
+    clock = [1_800_000_000.0]
+    monkeypatch.setattr(backup.time, "time", lambda: clock[0])
+    for f in (a, b):
+        f.write_text("before")
+        backup.snapshot([f], "json-sync")
+        f.write_text("changed")
+        clock[0] += 1.2
+    assert len(backup.restore("json-sync")) == 2
+    assert (a.read_text(), b.read_text()) == ("before", "before")
+    clock[0] += 600  # a program that runs for hours: what it changes later is another run
+    c.write_text("before")
+    backup.snapshot([c], "json-sync")
+    assert backup.restore("json-sync") == [c]
+
+
 def test_a_restore_can_be_undone_at_once(fake_backup_root, tmp_path):
     f = tmp_path / "a.txt"
     f.write_text("old")

@@ -9,12 +9,12 @@ last_verified: 2026-12-25
 
 # Memory Platform — Implementation Plan, part 02 (the knowledge commands)
 
-This is a part of the [implementation plan](memory-platform-impl-plan.md). It splits IMPL-G there into the pieces of work that built the [PRD part on the knowledge commands](../prd/memory-platform-prd-session-knowledge.md), all of them shipped. Identifiers go on from the entry file, which ends at IMPL-S.
+This is a part of the [implementation plan](memory-platform-impl-plan.md). It splits IMPL-G there into the pieces of work that built the [PRD part on the knowledge commands](../prd/memory-platform-prd-session-knowledge.md), all of them shipped. Identifiers continue from the entry file, which ends at IMPL-S.
 
 ## Global Constraints
 
 - The commands run only on request, never from a hook.
-- No test sends a request: each test puts a stand-in where the model is, and uses a temporary database.
+- No test sends a request: each test puts a stand-in in place of the model and uses a temporary database.
 
 ## Acceptance Criteria
 
@@ -70,7 +70,7 @@ Verify: TST-AD, TST-AH and TST-AJ pass.
 
 ## IMPL-Y — The knowledge commands do what they say
 
-QUES-T to QUES-V and QUES-Y to QUES-AB: real times in the window, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.
+QUES-T to QUES-V and QUES-Y to QUES-AB: the window uses real times, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.
 
 Depends on: IMPL-X. Blocks: nothing.
 
@@ -88,3 +88,4 @@ Status: done 2026-12-26 (PR #196)
 | 0.2 | 2026-12-26 | IMPL-Y added |
 | 0.3 | 2026-12-26 | QUES-X closed |
 | 0.4 | 2026-12-26 | IMPL-Y done |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

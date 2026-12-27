@@ -653,6 +653,8 @@ def api_v2_flag_set(name: str, on: bool):
         return {"name": name, "on": set_flag(name, on)}
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Flag '{name}' not found")
+    except settings.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
 
 
 @app.post("/api/v2/switches/{name}", dependencies=[RequireDashboard])

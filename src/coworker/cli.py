@@ -898,8 +898,10 @@ def skill_pending(approve_all, item_type):
     from .memory.pending import list_pending, batch_approve
 
     if approve_all:
-        count = batch_approve(item_type)
+        count, refused = batch_approve(item_type)
         console.print(f"[green]Approved {count} pending items[/green]")
+        for skill_id, why in refused.items():
+            click.echo(f"Not approved: {skill_id}. {why}")
         return
 
     items = list_pending()
@@ -910,11 +912,13 @@ def skill_pending(approve_all, item_type):
     for item in items:
         status_color = "yellow" if item.get("status") == "pending" else "green" if item.get("status") == "approved" else "red"
         console.print(
-            f"[bold]{item['name']}[/bold] "
+            f"[bold]{item['id']}[/bold] "
             f"[{status_color}]{item.get('status', '?')}[/{status_color}] "
             f"[dim](calls: {item.get('tool_call_count', 0)}, "
-            f"staged: {item.get('staged_at', '?')[:10]})[/dim]"
+            f"staged: {item.get('staged_at', '?')[:10]}, session: {item.get('source_session') or '?'})[/dim]"
         )
+        # Not through rich: it drops what stands in square brackets.
+        click.echo(f"  {item.get('description') or '(no description)'}")
 
 
 @skill.command("approve")
@@ -925,7 +929,8 @@ def skill_approve(skill_id):
     if approve(skill_id):
         console.print(f"[green]Approved: {skill_id}[/green]")
     elif why := refusal(skill_id):
-        console.print(f"[red]Not approved:[/red] {why}")
+        console.print("[red]Not approved:[/red]", end=" ")
+        click.echo(why)
     else:
         console.print(f"[red]Not found: {skill_id}[/red]")
 
@@ -934,9 +939,13 @@ def skill_approve(skill_id):
 @click.argument("skill_id")
 def skill_reject(skill_id):
     """Reject a pending skill."""
-    from .memory.pending import reject
+    from .memory.pending import find, reject
+    approved = (find(skill_id) or {}).get("status") == "approved"
     if reject(skill_id):
         console.print(f"[yellow]Rejected: {skill_id}[/yellow]")
+        if approved:
+            click.echo(f"It was approved before and stays installed. To remove it, delete ~/.claude/commands/{skill_id}.md "
+                       f"and ~/.coworker/skills/{skill_id}/")
     else:
         console.print(f"[red]Not found: {skill_id}[/red]")
 
@@ -1668,7 +1677,9 @@ def flag():
 @flag.command("list")
 def flag_list():
     """Every flag, whether it is on, and what it switches."""
-    from .flags import listing
+    from .flags import listing, problem
+    if wrong := problem():
+        click.echo(f"Warning: {wrong}", err=True)
     for row in listing():
         mark = "on " if row["on"] else "off"
         click.echo(f"{mark}  {row['name']}" + (f"  — {row['what']}" if row["what"] else ""))
@@ -1677,8 +1688,13 @@ def flag_list():
 @flag.command("is")
 @click.argument("name")
 def flag_is(name):
-    """Print on or off; exit 0 when on, 1 when off (for scripts)."""
-    from .flags import is_on
+    """Print on or off; exit 0 when on, 1 when off, 2 when there is no such flag (for scripts)."""
+    from .flags import is_on, known, problem
+    if wrong := problem():
+        click.echo(f"Warning: {wrong}", err=True)
+    if not known(name):
+        click.echo(f"Error: No flag named {name}; see `ww flag list`", err=True)
+        sys.exit(2)
     on = is_on(name)
     click.echo("on" if on else "off")
     sys.exit(0 if on else 1)
@@ -1686,10 +1702,13 @@ def flag_is(name):
 
 def _flag_set(name: str, on: bool) -> None:
     from .flags import set_flag
+    from .settings import Refused
     try:
         set_flag(name, on)
     except KeyError:
         raise click.ClickException(f"No flag named {name}; see `ww flag list`")
+    except Refused as reason:
+        raise click.ClickException(str(reason))
     click.echo(f"{name}: {'on' if on else 'off'}")
 
 

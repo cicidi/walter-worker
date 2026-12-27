@@ -15,7 +15,7 @@ This is a sub-feature of [ui](../../../prd/ui-prd.md). It was the feature `analy
 
 This document states what the dashboard must do. The [design](../design/web-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-What concerns the whole site is here; what concerns one part of it is in a part of this document. Which one holds a requirement is in the [design, DSGN-DW](../design/web-dashboard-design.md#dsgn-dw).
+This document holds what concerns the whole site; what concerns one part of the site is in a part of this document. Which of them holds a given requirement is in the [design, DSGN-DW](../design/web-dashboard-design.md#dsgn-dw).
 
 | Part | What the user gets |
 |---|---|
@@ -52,18 +52,18 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 | **PRD-CA** | The site has a home page with one entry for the specs and one for the dashboard. Every page has a link that leads back up. |
 | **PRD-CQ** | The site keeps the colors of the owner's theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app. |
 | **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it. |
-| **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
+| **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change to the code changes the design, the implementation plan, and the test plan in the same delivery. |
 | **PRD-FN** | Wherever a total of tokens or cost comes from only some of the sessions, the page says from how many of how many. |
 | **PRD-FQ** | Whenever sessions that a script started are left out, the page says how many. The Live board leaves them out and can list them; every other page leaves them out only with "Only mine" (PRD-GA). |
 | **PRD-FR** | An address from before a change of the site's paths leads to the new address. |
-| **PRD-FS** | The home page of the specs is made anew from the projects on the disk at each opening. A project that is gone has no link there. |
+| **PRD-FS** | The home page of the specs is rebuilt from the projects on the disk each time it is opened. A project that is gone has no link there. |
 | **PRD-FT** | Without a password, the server answers only requests made to the machine's own names, so no other website can read the data. |
 | **PRD-FU** | Spec pages and the files in them are kept apart from the dashboard: a script in them cannot read its data with the user's login. |
-| **PRD-FV** | On every page of the dashboard, recorded text, names and file contents are shown as text and never run. Spec pages are apart (PRD-FU). |
+| **PRD-FV** | On every page of the dashboard, recorded text, names and file contents are shown as text and never run. Spec pages are handled separately (PRD-FU). |
 | **PRD-FW** | When the data of a page, of the Live page or of a search fails to load, the page says why and offers a button to try again. The Live page keeps its last states and says that they are old; it never takes missing data for "no session runs". |
 | **PRD-FX** | When a proposed skill is approved but fails the safety check, the page shows the reason. |
-| **PRD-FY** | The Data health page shows the last 30 days beside all time. |
-| **PRD-GA** | Every total counts all sessions, also those a script ran. A filter "Only mine" leaves those out, and it holds for all pages with filters (ARD-DW). |
+| **PRD-FY** | The Data health page shows the last 30 days next to all time. |
+| **PRD-GA** | Every total counts all sessions, including those a script ran. A filter "Only mine" leaves those out, and it applies to all pages with filters (ARD-DW). |
 | **PRD-GB** | The switches of walter-worker stand on one page: those of features that cost money, send content out, or interrupt the user, and every switch that exists already. |
 | **PRD-GD** | Beyond this machine the dashboard is open only with a password. When one is set, every request needs it, and an address that guesses wrong too often has to wait. |
 
@@ -100,3 +100,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.19 | 2026-12-26 | PRD-FN on every page; PRD-FW: the Live page and the search too; PRD-GA and PRD-GB added |
 | 0.20 | 2026-12-26 | PRD-GD, the password, added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.21 | 2026-12-26 | PRD-FQ and PRD-FY follow PRD-GA: a script's sessions are left out only on the Live board and with "Only mine" |
+| 0.21.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

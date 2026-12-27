@@ -30,7 +30,7 @@ IMPL-R needs the settings file (core-cli IMPL-M). IMPL-V and IMPL-W depend on no
 
 **状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `a7fe068`）
 
-`setup/opencode-cursor.sh` links the-super-lab's `personal-skills/` only when `profile` is `personal`. The option `--personal` writes that profile. A machine that already has the links and no profile is recorded as personal once, and a machine on which the user set the profile to `work` loses the links at the next update (DSGN-G).
+`setup/opencode-cursor.sh` links the-super-lab's `personal-skills/` only when `profile` is `personal`. The option `--personal` writes that profile. A machine that already has the links but no profile is recorded as personal once, and a machine on which the user set the profile to `work` loses the links at the next update (DSGN-G).
 
 **依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
 **挡住：** 无
@@ -40,7 +40,7 @@ IMPL-R needs the settings file (core-cli IMPL-M). IMPL-V and IMPL-W depend on no
 
 **状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `f7d58a5`）
 
-`hooks/session-start.sh` builds `coworker` only when a session starts fresh, which means new, and not resumed, cleared or compacted (DSGN-B). When a session that is not fresh finds no built `coworker`, the hook now tells the user that it is not built and that a new session builds it. The hook and the opencode plugin in `.opencode/coworker-analytics/` call only the `coworker` that walter-worker built, never one found on the `PATH` (DSGN-B).
+`hooks/session-start.sh` builds `coworker` only when a session starts fresh, which means that it is new and was not resumed, cleared or compacted (DSGN-B). When a session that is not fresh finds no built `coworker`, the hook now tells the user that it is not built and that a new session builds it. The hook and the opencode plugin in `.opencode/coworker-analytics/` call only the `coworker` that walter-worker built, never one found on the `PATH` (DSGN-B).
 
 **依赖：** 无
 **挡住：** 无
@@ -64,3 +64,4 @@ IMPL-R needs the settings file (core-cli IMPL-M). IMPL-V and IMPL-W depend on no
 | 0.2 | 2026-12-25 | Acceptance Criteria: TST-AI passed |
 | 0.1 | 2026-12-25 | First draft, written after walter-worker PR #144 was merged: IMPL-O to IMPL-W |
 | 0.2 | 2026-12-25 | IMPL-Q: `off` no longer stops Haiku |
+| 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

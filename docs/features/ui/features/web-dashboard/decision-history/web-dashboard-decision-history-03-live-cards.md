@@ -27,13 +27,13 @@ This is a part of the [decision history](web-dashboard-decision-history-02-live-
 
 ### ARD-DA
 
-The owner found the new windows that the tiles opened tiring to look at, and asked for a box that drifts in with a movement, floats over the right half of the screen, has a half see-through ground, fits the size of the screen, and scrolls. It replaces the new tab of DSGN-CR. The owner said the box comes "from left to right" and floats on the right half; the AI read it as a drawer from the right edge, which the owner can change.
+The owner found the new windows that the tiles opened tiring to look at, and asked for a box that drifts in with a movement, floats over the right half of the screen, has a half-transparent background, fits the size of the screen, and scrolls. It replaces the new tab of DSGN-CR. The owner said the box comes "from left to right" and floats on the right half; the AI read it as a drawer from the right edge, which the owner can change.
 
 Rejected: a new window or tab for every file, as before. Evidence: the owner's message of 2026-12-15 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#75.
 
 ### ARD-CZ
 
-The owner asked that the tmux session's name be a label with a small ground of its own color, the same for one tmux session and different between sessions, the colors chosen at random. The color is worked out from the name, so it looks random but stays the same after a reload.
+The owner asked that the tmux session's name be a label with a small background of its own color, the same for one tmux session and different between sessions, with the colors chosen at random. The color is worked out from the name, so it looks random but stays the same after a reload.
 
 Rejected: a color drawn anew on each load, which would change under the user's eyes. Evidence: the owner's message of 2026-12-15 in session 6aa508bf.
 
@@ -65,7 +65,7 @@ Rejected: the status line's own context bar, which has three colors at 50% and 8
 
 ### ARD-CT
 
-The owner asked that the cards be ordered by session name in the order of the alphabet. Before, closed sessions went last in the view by project, and in the view by state the session that came to its state last stood first, so a card moved whenever a state changed.
+The owner asked that the cards be in alphabetical order by session name. Before, closed sessions went last in the view by project, and in the view by state the session that had entered its state most recently stood first, so a card moved whenever a state changed.
 
 Rejected: keeping closed sessions last; the newest state first in a column. Evidence: the owner's instruction of 2026-12-15 in session `6cfefe81`; DSGN-CZ.
 
@@ -78,3 +78,4 @@ Rejected: keeping closed sessions last; the newest state first in a column. Evid
 | 0.3 | 2026-12-15 | ARD-CZ, the tmux label, and ARD-DA, the file panel |
 | 0.4 | 2026-12-26 | Moved from part 04 of the analytics-dashboard decision history (ARD-DO); ARD-CY, the way back on spec pages, stays with the site |
 | 0.5 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

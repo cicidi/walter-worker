@@ -11,11 +11,11 @@ last_verified: 2026-12-25
 
 This is a part of the [install and uninstall PRD](install-and-uninstall-prd.md). It holds the requirements for `ww check`, the command that says whether the walter-worker installation on this machine still works. The behavior is in the [design part](../design/install-and-uninstall-design-health-check.md). The code and its messages call it the harness check.
 
-Identifiers go on from the part [settings and switches](install-and-uninstall-prd-settings.md), which ends at PRD-AA.
+Identifiers continue from the part [settings and switches](install-and-uninstall-prd-settings.md), which ends at PRD-AA.
 
 ## Overview
 
-Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). `ww check` replaces them: it runs on a schedule, and the next session start shows its result.
+Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it no longer used and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). `ww check` replaces them: it runs on a schedule, and the next session start shows its result.
 
 It is not the dashboard's Data health page, which shows how completely each field is recorded and belongs to [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md).
 
@@ -41,14 +41,14 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 |---|---|
 | PRD-AB | `ww check` runs the quick checks and prints one line per check: the time, the verdict, the check's name and one short sentence. A check that does not apply on this machine is skipped and named as skipped; it neither passes nor fails. A check that breaks is a failed check. The exit status is 1 when a check failed, and 0 otherwise. |
 | PRD-AC | The dashboard check asks the dashboard on the port its service is set to, not on a fixed one, and counts a reply that asks for a password as up. It is skipped when no dashboard service is installed. |
-| PRD-AD | The hooks check covers the hooks of the plugin and those of the old install. It fails when a listed hook names a file that does not exist, and when an installed machine lists no walter-worker hook at all. |
-| PRD-AE | The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Days without a session, a session that was only opened, and a reply that is still running are no failures. |
+| PRD-AD | The hooks check covers the hooks of the plugin and those of the old install. It fails when a listed hook names a file that does not exist, when an installed machine lists no walter-worker hook at all, and when the user's settings keep Claude Code from running them. |
+| PRD-AE | The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Only Claude Code's stored replies count for this; what another tool stored does not. Days without a session, a session that was only opened, and a reply that is still running are not failures. |
 | PRD-AF | The Claude Code state check fails when `~/.claude.json` holds nothing but MCP servers (the outside tools Claude Code can call), or cannot be read as a JSON object. |
-| PRD-AG | `ww check --tests` runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools' output. A run that takes longer than its time limit is a failure. |
+| PRD-AG | `ww check --tests` runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools' output. A run that takes longer than its time limit is a failure and is stopped with every process it started. |
 | PRD-AH | Each run writes its result and its time to a file under `~/.coworker/status/`. A reader never sees half a file. The quick checks and the test run do not overwrite each other's result. |
 | PRD-AI | At session start, when every recent result passed, the user sees one line and the model gets nothing. When no check ever ran, nothing is shown. A run in which every check was skipped is not called passed. |
 | PRD-AJ | At session start, a failure names the failed checks, with the time of their own run, to the user and to the model. The model is told that it concerns this machine's installation and not the session's project, and not to investigate or fix it unless the user asks. |
-| PRD-AK | A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep is no such case. A result that cannot be read is reported, and the rest of the session-start message stays. The user is told both in every folder, not only in a catalog project. |
+| PRD-AK | A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep does not count as such a case. A result that cannot be read is reported, and the rest of the session-start message stays. The user is told of both in every folder, not only in a catalog project. |
 | PRD-AL | The quick checks work in the bare environment of a scheduler, where the command search path is only `/usr/bin:/bin` and the user's session services cannot be reached. |
 | PRD-AM | On a machine where the services are installed, the quick checks run every half hour. The test run is added, twice a day, only where the user names a source checkout. |
 | PRD-AY | A service started from a Claude session uses the system's own `rm`, not the stand-in that guards Claude's commands. |
@@ -75,3 +75,5 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | 0.1 | 2026-12-25 | First version: PRD-AB to PRD-AM, from the draft in walter-worker PR #141, checked against the code at `07fe388` |
 | 0.2 | 2026-12-26 | PRD-AY added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.3 | 2026-12-26 | PRD-AB, PRD-AI, PRD-AJ, PRD-AK say what the answers to QUES-H to QUES-M decided |
+| 0.4 | 2026-12-27 | PRD-AD, PRD-AE, PRD-AG: hooks that are turned off, replies of another tool, a run that is given up (ARD-AL) |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

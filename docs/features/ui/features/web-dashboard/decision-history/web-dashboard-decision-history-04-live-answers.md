@@ -27,9 +27,9 @@ This is a part of the [decision history](web-dashboard-decision-history-02-live-
 
 ### ARD-DM
 
-The owner, 2026-12-25, in the feature walter-worker-swarm (its ARD-AC), where the reason and the rejected options are written in full.
+The owner decided this on 2026-12-25 in the feature walter-worker-swarm (its ARD-AC), where the reason and the rejected options are written in full.
 
-Until now the card left the command out, because it can hold a secret (DSGN-DF). So the owner allowed a command unseen, and two like prompts in a row had the same mark.
+Until now the card left the command out, because it can hold a secret (DSGN-DF). So the owner allowed a command without seeing it, and two similar prompts in a row had the same mark.
 
 Answered for the owner: the command goes only to this machine and is kept nowhere; a prompt whose whole command the reader cannot be sure to show is answered in the terminal; a new prompt on the page takes no click for a moment; another machine gets no mark of it.
 
@@ -37,7 +37,7 @@ Rejected: showing the command to every machine that opens the page. Evidence: th
 
 ### ARD-DH
 
-The owner saw that working was the one state without a figure and asked for one. A person at a laptop, 🧑‍💻, rocks a little as if typing. It changes ARD-DF's list of states; closed and unknown keep their dot.
+The owner saw that working was the one state without a figure and asked for one. A person at a laptop, 🧑‍💻, rocks a little as if typing. This changes ARD-DF's list of states; closed and unknown keep their dot.
 
 Rejected: 👷 and 🏃, which do not say the work is at a keyboard. Evidence: the owner's message of 2026-12-16 in session 6aa508bf.
 
@@ -69,7 +69,7 @@ Rejected: asking a model to find the answers, which costs money and sends the te
 
 ### ARD-DB
 
-The owner wants a waiting card to say what it waits for, offer the answers and a recommendation, and send the answer the owner clicks back to the session, for all four ways of waiting: choice dialogs, text questions, permission prompts, and a box of free text. On 2026-12-13 the owner had removed the answer buttons of PR #80 (ARD-CB), because seeing the answers was enough and no request of the dashboard should act on a session; this decision turns that round, with the limits of ARD-DD. The keys that answer each kind were measured first (DSGN-DE).
+The owner wants a waiting card to say what it waits for, offer the answers and a recommendation, and send the answer the owner clicks back to the session, for all four ways of waiting: choice dialogs, text questions, permission prompts, and a box of free text. On 2026-12-13 the owner had removed the answer buttons of PR #80 (ARD-CB), because seeing the answers was enough and no request of the dashboard should act on a session; this decision reverses that, with the limits of ARD-DD. The keys that answer each kind were measured first (DSGN-DE).
 
 Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's message and answers of 2026-12-16 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#76; PRs #80 and #81.
 
@@ -84,3 +84,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.5 | 2026-12-25 | Added ARD-DM: the command of a permission prompt is read and shown on this machine |
 | 0.6 | 2026-12-26 | Moved from part 05 of the analytics-dashboard decision history (ARD-DO); ARD-DG, the wave of a skill's use, is in usage-graphs |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

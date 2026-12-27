@@ -1174,3 +1174,37 @@ def test_import_session_replaces_a_slug_project_with_the_cwd_name(tmp_path):
     import_session(session_dir, conn)
 
     assert conn.execute("SELECT project FROM sessions WHERE id = 's-slug'").fetchone()[0] == "repo"
+
+
+def test_a_damaged_line_of_the_hook_records_costs_only_itself(import_db, tmp_path):
+    from coworker.analytics.import_data import import_session
+
+    d = tmp_path / "s1"
+    d.mkdir()
+    (d / "session.yaml").write_bytes(b'session_id: "s1"\nproject: "caf\xc3"\n')
+    (d / "messages.jsonl").write_bytes(
+        b'{"seq": 1, "type": "user", "content": "one"}\nnull\n{"seq": 2, "type": "user", "content": "\xff two"}\n'
+        b'{"seq": 3, "type": "user", "content": "cut \\ud83d"}\n')
+    (d / "tools.jsonl").write_bytes(
+        b'[]\n{"seq": 4, "phase": "before", "call_id": "a", "tool": "Read", "args": ["x"]}\n'
+        b'{"seq": 5, "phase": "before", "call_id": "b", "tool": "Read", "args": {"file_path": "/x.py"}}\n')
+    import_session(d, import_db)
+    assert [r[0] for r in import_db.execute("SELECT content FROM messages ORDER BY seq")] == ["one", "\ufffd two", "cut ?"]
+    assert [r[0] for r in import_db.execute("SELECT call_id FROM tool_calls ORDER BY call_id")] == ["a", "b"]
+    assert [r[0] for r in import_db.execute("SELECT path FROM file_ops")] == ["/x.py"]
+
+
+def test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one(import_db, tmp_path, monkeypatch):
+    import subprocess
+    from coworker.analytics.import_data import import_session
+
+    here = tmp_path / "other"
+    here.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "feat/other-work", str(here)], check=True)
+    (here / "CLAUDE.local.md").write_text("## Active Feature: other-work\n")
+    monkeypatch.chdir(here)
+    d = tmp_path / "s1"
+    d.mkdir()
+    (d / "session.yaml").write_text('session_id: "s1"\nproject: "repo"\n')
+    import_session(d, import_db)
+    assert tuple(import_db.execute("SELECT branch, feature FROM sessions").fetchone()) == ("", "")

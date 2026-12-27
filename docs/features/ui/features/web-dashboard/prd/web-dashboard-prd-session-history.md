@@ -13,7 +13,7 @@ last_verified: 2026-12-26
 
 This is a part of the [web dashboard](web-dashboard-prd.md). The Session history lists every recorded session. An opened session shows what happened in it, what came out of it, and how to go back into it. Finding a session by words that were said in it, PRD-DN to PRD-DU and PRD-DY, is in the part [search](web-dashboard-prd-session-search.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 The behavior is in the [design](../design/web-dashboard-design-session-history.md), and the decisions are in the [decision history](../decision-history/web-dashboard-decision-history-05-session-history.md).
 
@@ -39,9 +39,9 @@ As a developer who runs several sessions at once, I want each session's state, o
 | **PRD-J** | A Regenerate button asks Claude Haiku, or the cloud model the user allowed, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
 | **PRD-K** | Each session of Claude Code and OpenCode offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
 | **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. An accepted one waits with the proposed skills, and is active only after the user approves it there (ARD-CP). |
-| **PRD-EX** | A long model name in a table of sessions is cut so that it does not widen the table, and the pointer shows it whole. |
+| **PRD-EX** | A long model name in a table of sessions is cut so that it does not widen the table, and pointing at it shows the whole name. |
 | **PRD-EY** | The user can drag the edge of a column of the session table to change its width, and the page remembers it. |
-| **PRD-EZ** | When a session's record is gone, or the folder of a Claude Code session, the page says why it cannot be resumed and offers no command. |
+| **PRD-EZ** | When a session's record is gone, or the folder of a Claude Code session is gone, the page says why it cannot be resumed and offers no command. |
 | **PRD-FA** | A message that the system put in is marked as such in the timeline, is not counted as a prompt, and is not given to the summary as the user's words. |
 | **PRD-FB** | The list shows the name of each session that has one. A name the user gave comes before one that was made up. |
 | **PRD-FC** | The list reaches every recorded session that matches the filters, up to 10,000, and sorting covers all of them. |
@@ -55,7 +55,7 @@ The page never runs the command that resumes a session (ARD-I). The search bar i
 
 ## Resources Needed
 
-PRD-J needs the `claude` command, or a cloud model the user allowed with its key. The rest is that of the [dashboard](web-dashboard-prd.md#resources-needed).
+PRD-J needs the `claude` command, or a cloud model the user allowed with its key. The other resources are those of the [dashboard](web-dashboard-prd.md#resources-needed).
 
 ## Change Log
 
@@ -65,3 +65,4 @@ PRD-J needs the `claude` command, or a cloud model the user allowed with its key
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.3 | 2026-12-26 | PRD-EX to PRD-FZ added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.4 | 2026-12-26 | PRD-J and Resources: Claude Haiku, no key of DeepSeek |
+| 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

@@ -34,7 +34,7 @@
         <h2 id="web-dashboard--prd-session-history">Web Dashboard — PRD: session history</h2>
 <h3 id="overview">Overview</h3>
 <p>This is a part of the <a href="web-dashboard-prd.html">web dashboard</a>. The Session history lists every recorded session. An opened session shows what happened in it, what came out of it, and how to go back into it. Finding a session by words that were said in it, <a class="id-ref" href="web-dashboard-prd-session-search.html#PRD-DN">PRD-DN</a> to <a class="id-ref" href="web-dashboard-prd-session-search.html#PRD-DU">PRD-DU</a> and <a class="id-ref" href="web-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a>, is in the part <a href="web-dashboard-prd-session-search.html">search</a>.</p>
-<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not in a row here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
+<p><strong>Identifiers are those of the whole dashboard.</strong> They kept their letters when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>), so they are not consecutive here. Which part holds which is in the <a href="../design/web-dashboard-design.html#dsgn-dw">entry design</a>.</p>
 <p>The behavior is in the <a href="../design/web-dashboard-design-session-history.html">design</a>, and the decisions are in the <a href="../decision-history/web-dashboard-decision-history-05-session-history.html">decision history</a>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -80,7 +80,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-EX"><a id="prd-ex"></a><a class="id-ref" href="#PRD-EX">PRD-EX</a></strong></td>
-<td>A long model name in a table of sessions is cut so that it does not widen the table, and the pointer shows it whole.</td>
+<td>A long model name in a table of sessions is cut so that it does not widen the table, and pointing at it shows the whole name.</td>
 </tr>
 <tr>
 <td><strong id="PRD-EY"><a id="prd-ey"></a><a class="id-ref" href="#PRD-EY">PRD-EY</a></strong></td>
@@ -88,7 +88,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-EZ"><a id="prd-ez"></a><a class="id-ref" href="#PRD-EZ">PRD-EZ</a></strong></td>
-<td>When a session&#x27;s record is gone, or the folder of a Claude Code session, the page says why it cannot be resumed and offers no command.</td>
+<td>When a session&#x27;s record is gone, or the folder of a Claude Code session is gone, the page says why it cannot be resumed and offers no command.</td>
 </tr>
 <tr>
 <td><strong id="PRD-FA"><a id="prd-fa"></a><a class="id-ref" href="#PRD-FA">PRD-FA</a></strong></td>
@@ -118,7 +118,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The page never runs the command that resumes a session (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-I">ARD-I</a>). The search bar is in the part on search (<a class="id-ref" href="web-dashboard-prd-session-search.html#PRD-DZ">PRD-DZ</a>). Recording and importing sessions is the <a href="../../../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>.</p>
 <h3 id="resources-needed">Resources Needed</h3>
-<p><a class="id-ref" href="#PRD-J">PRD-J</a> needs the <code>claude</code> command, or a cloud model the user allowed with its key. The rest is that of the <a href="web-dashboard-prd.html#resources-needed">dashboard</a>.</p>
+<p><a class="id-ref" href="#PRD-J">PRD-J</a> needs the <code>claude</code> command, or a cloud model the user allowed with its key. The other resources are those of the <a href="web-dashboard-prd.html#resources-needed">dashboard</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -144,6 +144,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-J">PRD-J</a> and Resources: Claude Haiku, no key of DeepSeek</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

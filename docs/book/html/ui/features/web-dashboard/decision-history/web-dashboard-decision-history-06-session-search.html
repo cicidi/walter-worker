@@ -74,14 +74,14 @@
 <p>The owner read the four open questions on 2026-12-25, after <code>ww search</code> was merged (pull request 158), and answered them together.</p>
 <p><a class="id-ref" href="../design/web-dashboard-design.html#QUES-CP">QUES-CP</a>: the note names the search. The same day the owner had the memory search taken out of the note (tracker ticket 99) and set the order in which earlier work is looked up: CLAUDE.local.md first, then the tracker, then what sessions said. The note keeps that order (<a class="id-ref" href="../design/web-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a>).</p>
 <p><a class="id-ref" href="../design/web-dashboard-design.html#QUES-CO">QUES-CO</a>, <a class="id-ref" href="../design/web-dashboard-design.html#QUES-CQ">QUES-CQ</a>, and <a class="id-ref" href="../design/web-dashboard-design.html#QUES-CR">QUES-CR</a>: the owner took the AI&#x27;s recommendation to keep what was built and to look again after some use. On the owner&#x27;s database a search takes about 0.15 seconds (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-session-search.html#TST-FQ">TST-FQ</a>).</p>
-<p>Rejected: a note that says nothing of the search, so that Claude searches only when told to. Evidence: the owner&#x27;s messages of 2026-12-25 in session <code>dcaf382f</code>; tracker ticket 126.</p>
+<p>Rejected: a note that says nothing about the search, so that Claude searches only when told to. Evidence: the owner&#x27;s messages of 2026-12-25 in session <code>dcaf382f</code>; tracker ticket 126.</p>
 <h4 id="ARD-DK"><a id="ard-dk"></a><a class="id-ref" href="#ARD-DK">ARD-DK</a></h4>
 <p>The first draft named the command <code>coworker analytics search</code>. The owner found that too long and asked for <code>ww search</code>, with <code>ww</code>, the first letters of walter-worker, as the prefix on the command line in place of <code>coworker</code>. No program named <code>ww</code> was on the owner&#x27;s machine on 2026-12-25.</p>
-<p>The owner wants the name <code>coworker</code> gone in the end: the short name is to be <code>ww</code> and the full name walter-worker. The word stands 6,613 times in 462 files of the repository at commit <code>f4fde25</code>, of which 2,227 are in generated HTML pages, and 398 times in the-super-lab. A data folder, a service, and scheduled jobs on the owner&#x27;s machine carry the name too. Renaming all of it would touch almost every file and collide with six open pull requests.</p>
+<p>The owner wants the name <code>coworker</code> gone in the end: the short name is to be <code>ww</code> and the full name walter-worker. The word appears 6,613 times in 462 files of the repository at commit <code>f4fde25</code>, of which 2,227 are in generated HTML pages, and 398 times in the-super-lab. A data folder, a service, and scheduled jobs on the owner&#x27;s machine carry the name too. Renaming all of it would touch almost every file and collide with six open pull requests.</p>
 <p>So the owner decided that for now <code>ww</code> and <code>coworker</code> are both names of the same program, and that the full renaming is a separate change for later. The installer links the name <code>coworker</code> into two folders, and the feature install-and-uninstall owns those links. The name <code>ww</code> is linked and removed the same way (<a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html#IMPL-DS">IMPL-DS</a>).</p>
 <p>Rejected: <code>coworker analytics search</code>, too long to type and to remember. Rejected for now: removing the name <code>coworker</code> in this work. Evidence: the owner&#x27;s messages of 2026-12-25 in session <code>dcaf382f</code>.</p>
 <h4 id="ARD-DJ"><a id="ard-dj"></a><a class="id-ref" href="#ARD-DJ">ARD-DJ</a></h4>
-<p>The owner said that the conversation with Claude and tmux are enough as an interface, and that an interface is not what is missing. The search is therefore a command that the owner and Claude both run. The function behind it can serve a page later without a change of this decision&#x27;s reason; a page would need a new decision.</p>
+<p>The owner said that the conversation with Claude and tmux are enough as an interface, and that an interface is not what is missing. The search is therefore a command that the owner and Claude both run. The function behind it can serve a page later without changing the reason for this decision; a page would need a new decision.</p>
 <p>Rejected: a search box on the Session history, which is what Orca offers beside its command. It would be built for a place the owner does not look. Evidence: the owner&#x27;s message of 2026-12-25 in session <code>dcaf382f</code>.</p>
 <h4 id="ARD-DI"><a id="ard-di"></a><a class="id-ref" href="#ARD-DI">ARD-DI</a></h4>
 <p>The owner compared walter-worker with Orca, an open-source program that runs many coding agents, and asked where Orca does better in what the owner cares about. One thing was found: Orca searches the words of past sessions and resumes a session that is found (<a href="https://github.com/stablyai/orca/blob/main/docs/site/content/docs/agents/session-history.mdx">Orca&#x27;s session history</a>, read on 2026-12-25). walter-worker had the resume command already (<a class="id-ref" href="web-dashboard-decision-history-05-session-history.html#ARD-I">ARD-I</a>, <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>) and no search of the words. The owner decided to build the search and to give the resume command with it, as one piece of work, with the specification first.</p>
@@ -127,6 +127,11 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td>Moved into web-dashboard as a part (<a class="id-ref" href="web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

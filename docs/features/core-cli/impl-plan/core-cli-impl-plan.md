@@ -81,7 +81,7 @@ Verify: `tests/python/test_state_update.py` `test_state_update_noop_outside_cowo
 
 Status: done 2026-12-25 (commits `0033511`, `c4e6f85`)
 
-The owners, on-call and deploy fields of a catalog entry, and the `project edit` options that set them and take them away (DSGN-E).
+The owners, on-call and deploy fields of a catalog entry, and the `project edit` options that set and remove them (DSGN-E).
 
 Depends on: IMPL-E. Blocks: nothing.
 
@@ -113,7 +113,7 @@ IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skil
 
 ## IMPL-R — One wrong entry, and names of skills
 
-Read each project of the catalog by itself and keep a wrong one in the file (PRD-AA). Check the name of a skill (PRD-AG).
+Read each project of the catalog by itself and keep a wrong entry in the file (PRD-AA). Check the name of a skill (PRD-AG).
 
 Depends on: nothing. Blocks: nothing.
 
@@ -139,3 +139,4 @@ Status: done 2026-12-26 (PR #190)
 | 0.11 | 2026-12-26 | IMPL-L moved to claude-status-bar (ui ARD-A) |
 | 0.12 | 2026-12-26 | IMPL-R added |
 | 0.13 | 2026-12-26 | IMPL-R is done |
+| 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

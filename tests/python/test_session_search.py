@@ -147,6 +147,26 @@ def test_a_message_of_the_transcript_import_is_found_at_once(tmp_path):
     assert _ids("kestrel") == ["ses-transcript"]
 
 
+@pytest.mark.parametrize("bad", [b'{"type":"user","mess\xe7\xbc', b"null", b'[1]\n"text"\n7', b'{"type":"user","mess'])
+def test_a_damaged_line_does_not_hide_the_rest_of_the_transcript(tmp_path, bad):
+    from coworker.analytics.auto_import import import_claude_jsonl
+    file = _transcript(tmp_path / "proj", "the heron stood in the reeds", "then a kestrel came")
+    first, *rest = file.read_bytes().split(b"\n")
+    file.write_bytes(b"\n".join([first, bad, *rest]))
+    conn = get_db()
+    import_claude_jsonl(file, conn)
+    conn.close()
+    assert _ids("importer") == _ids("heron") == _ids("kestrel") == ["ses-transcript"]
+
+
+def test_half_an_emoji_does_not_hide_the_transcript(tmp_path):
+    from coworker.analytics.auto_import import import_claude_jsonl
+    conn = get_db()
+    import_claude_jsonl(_transcript(tmp_path / "proj", "a heron \ud83d", "a whole \U0001f426 kestrel"), conn)
+    conn.close()
+    assert _ids("heron") == _ids("\U0001f426 kestrel") == ["ses-transcript"]
+
+
 def test_a_message_of_the_hook_folder_import_is_found_at_once(tmp_path):
     from coworker.analytics.auto_import import import_claude_hooks
     folder = tmp_path / "hook-session"
@@ -487,11 +507,41 @@ def test_words_no_message_holds_list_nothing(words):
 
 
 def test_the_line_for_no_finds_names_the_limits_that_were_given(words):
-    assert _run("orca", "--project", "Alpha").output.strip() == 'No recorded message holds "orca" in the project Alpha.'
+    assert _run("whale", "--project", "alpha").output.strip() == 'No recorded message holds "whale" in the project alpha.'
     assert _run("orca", "--since", "2030-01-01").output.strip() == 'No recorded message holds "orca" since 2030-01-01.'
-    both = _run("orca", "--project", "gamma", "--since", "2030-01-01")
+    both = _run("orca", "--project", "beta", "--since", "2030-01-01")
     assert both.exit_code == 0
-    assert both.output.strip() == 'No recorded message holds "orca" in the project gamma since 2030-01-01.'
+    assert both.output.strip() == 'No recorded message holds "orca" in the project beta since 2030-01-01.'
+
+
+@pytest.mark.parametrize("name", ["Alpha", "gamma"])
+def test_a_project_without_sessions_is_not_taken_for_words_without_finds(words, name):
+    result = _run("orca", "--project", name)
+    assert result.exit_code == 0 and "No recorded message" not in result.output
+    assert f"No sessions are recorded under the project {name}, so" in result.stderr
+    assert result.stderr.strip().endswith("with one of: alpha, beta")
+    as_json = _run("orca", "--project", name, "--json")
+    assert json.loads(as_json.stdout) == {"query": ["orca"], "sessions": []}
+    assert "with one of: alpha, beta" in as_json.stderr
+
+
+def test_the_folder_that_holds_the_checkouts_stands_for_its_project(words):
+    listed = json.loads(_run("orca", "--project", "beta-worktrees", "--json").stdout)["sessions"]
+    assert [s["id"] for s in listed] == ["apart"]
+
+
+@pytest.mark.parametrize("args", [["\udcff"], ["orca", "--project", "\udcff"],
+                                  ["orca", "--since", "0001-01-01"], ["orca", "--since", "9999-12-31"]])
+def test_what_cannot_be_searched_is_refused_without_a_python_error(words, args, monkeypatch):
+    # The first day begins before the year 1 in UTC east of Greenwich, the last ends after 9999 west of it.
+    for zone in ("Asia/Shanghai", "America/Los_Angeles"):
+        monkeypatch.setenv("TZ", zone)
+        time.tzset()
+        result = _run(*args)
+        assert result.exception is None or isinstance(result.exception, SystemExit)
+        assert result.exit_code in (0, 2)
+    monkeypatch.undo()
+    time.tzset()
 
 
 @pytest.mark.parametrize("args", [[], [""], ["   "], ["", " "], ["--limit", "3"]])

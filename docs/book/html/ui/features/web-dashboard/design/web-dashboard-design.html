@@ -266,7 +266,7 @@
 </tr>
 <tr>
 <td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
-<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name</td>
+<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/switches/{name}?value=</code></td>
@@ -1114,7 +1114,12 @@
 </tr>
 <tr>
 <td>0.47</td>
-<td>2026-12-26</td>
+<td>2026-12-27</td>
+<td><code>/api/v2/flags</code> names a flags file that cannot be read, and answers 409 to a switch (feature-system <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-J">DSGN-J</a>)</td>
+</tr>
+<tr>
+<td>0.48</td>
+<td>2026-12-27</td>
 <td><code>/api/v2/look</code>; the pages of the left column are keys (ui <a class="id-ref" href="#DSGN-D">DSGN-D</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a>)</td>
 </tr>
 </tbody></table></div>

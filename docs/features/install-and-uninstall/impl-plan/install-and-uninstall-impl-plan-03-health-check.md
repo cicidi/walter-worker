@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Install and Uninstall — Implementation Plan, part 03 (the health check)
 
-This is a part of the [implementation plan](install-and-uninstall-impl-plan.md). It records the tasks that built the [PRD part on the health check](../prd/install-and-uninstall-prd-health-check.md). All of them are merged. Identifiers go on from [part 02](install-and-uninstall-impl-plan-02-settings.md), which ends at IMPL-W. That the check finds the plugin's hooks was part of IMPL-G, and the half-hourly schedule part of IMPL-M.
+This is a part of the [implementation plan](install-and-uninstall-impl-plan.md). It records the tasks that built the [PRD part on the health check](../prd/install-and-uninstall-prd-health-check.md). All of them are merged. Identifiers continue from [part 02](install-and-uninstall-impl-plan-02-settings.md), which ends at IMPL-W. Making the check find the plugin's hooks was part of IMPL-G, and the half-hourly schedule was part of IMPL-M.
 
 ## Global Constraints
 
@@ -75,7 +75,7 @@ Verify: TST-AO and TST-AX pass.
 
 ## IMPL-AF — The health check tells every failure
 
-QUES-H to QUES-N: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and `CLAUDE_CONFIG_DIR` is followed. The same pull request makes `setup/opencode-cursor.sh` copy opencode's `config.json` before it changes it, and replace it in one step (DSGN-L).
+QUES-H to QUES-N: each result has its own time, both failures are reported, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and `CLAUDE_CONFIG_DIR` is followed. The same pull request makes `setup/opencode-cursor.sh` copy opencode's `config.json` before it changes it, and replace it in one step (DSGN-L).
 
 Depends on: nothing. Blocks: nothing.
 
@@ -92,3 +92,4 @@ Status: done 2026-12-26 (PR #197)
 | 0.1 | 2026-12-25 | First version: a record of shipped work, IMPL-X to IMPL-AA |
 | 0.2 | 2026-12-26 | IMPL-AF added |
 | 0.3 | 2026-12-26 | IMPL-AF done |
+| 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

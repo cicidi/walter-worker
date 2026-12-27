@@ -127,7 +127,7 @@ This clause covers PRD-FA, PRD-FY.
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown; 409 with the reason when a file it needs is wrong or cannot be read |
-| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name |
+| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written |
 | `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is no switch, 409 with the reason when nothing was changed |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
@@ -410,4 +410,5 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.44 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint `/api/v2/switches/{name}` in DSGN-D |
 | 0.45 | 2026-12-26 | `POST /api/evolution/approve/{id}` refuses an item that was rejected (core-cli QUES-Q) |
 | 0.46 | 2026-12-26 | `/api/v2/rules` answers 409 with the reason when the rules file is wrong (feature-system IMPL-U) |
-| 0.47 | 2026-12-26 | `/api/v2/look`; the pages of the left column are keys (ui DSGN-D, DSGN-E) |
+| 0.47 | 2026-12-27 | `/api/v2/flags` names a flags file that cannot be read, and answers 409 to a switch (feature-system DSGN-J) |
+| 0.48 | 2026-12-27 | `/api/v2/look`; the pages of the left column are keys (ui DSGN-D, DSGN-E) |

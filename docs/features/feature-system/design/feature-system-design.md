@@ -13,7 +13,7 @@ Requirements are in the [PRD](../prd/feature-system-prd.md). Decisions are in th
 
 ## Problem Statement
 
-Work that spans several repositories needs the same context in each: what the goal is, which projects are involved, what was decided, and where the documents are. Writing that by hand into every project's instruction file drifts, and a stale block from the last task misleads the AI in the next session.
+Work that spans several repositories needs the same context in each: what the goal is, which projects are involved, what was decided, and where the documents are. When that is written by hand into every project's instruction file, the copies drift apart, and a stale block from the last task misleads the AI in the next session.
 
 ## Solution
 
@@ -53,7 +53,7 @@ This clause covers PRD-AU.
 
 A missing feature in `edit`, `show`, `activate`, or `remove` is an error with exit status 1.
 
-**The worktree of `start`** (PRD-AY). A new branch `feat/<name>` begins at the remote's default branch, or at the original's `HEAD` when there is no remote. With `--no-worktree`, outside git, or when git refuses, which `start` reports, the feature is activated in the given folder. The branch checked out there is recorded (PRD-AZ). The `feature` skill then moves the session into the worktree.
+**The worktree of `start`** (PRD-AY). When the remote has the branch `feat/<name>` and this machine does not, another machine pushed it: the worktree uses that branch and follows it, and `start` says so. The command asks the remote, because a branch deleted there is still known on this machine. When the remote cannot be reached, what this machine knows counts. Otherwise a new branch `feat/<name>` begins at the remote's default branch, or at the original's `HEAD` when there is no remote. A worktree whose folder was deleted by hand is made again. With `--no-worktree`, outside git, or when git refuses, which `start` reports, the feature is activated in the given folder. The branch checked out there is recorded (PRD-AZ). The `feature` skill then moves the session into the worktree.
 
 This clause covers PRD-AT.
 
@@ -75,7 +75,7 @@ In a worktree with no `CLAUDE.local.md`, activation first copies the original ch
 
 1. It deactivates the feature in the current project if it is active there.
 2. It deletes the record. On a machine with only the old `initiatives/` folder this step fails today, after step 1 has already run (QUES-C).
-3. It removes the feature's block from every other `CLAUDE.local.md` that has the block: of each project in the project catalog (the list kept by `ww project`), and of each worktree of those projects and of the current one. Before changing each file it copies it into a backup folder `~/.coworker/backups/<timestamp>-feature-remove/` and prints that folder's name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.
+3. It removes the feature's block from every other `CLAUDE.local.md` that has the block: of each project in the project catalog (the list kept by `ww project`), and of each worktree of those projects and of the current one. Before it changes a file, it copies that file into a backup folder `~/.coworker/backups/<timestamp>-feature-remove/` and prints that folder's name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.
 4. It names the worktrees and the branch that are left, and prints the commands that remove them: `git worktree remove` and `git branch -d`. Git refuses both while work is not committed or not merged. The command never runs them, because a worktree or a branch can hold work that is nowhere else (QUES-AA). A worktree counts when it is the folder `start` makes, when it is on the branch `feat/<name>`, or when its `CLAUDE.local.md` had the block. Of the branches only `feat/<name>` is named.
 5. It prints the documentation folders it kept.
 
@@ -85,13 +85,17 @@ This implements PRD-H and PRD-J. Activation and deactivation in the current proj
 
 **The marker word (ARD-K).** This implements PRD-O. Activation writes `FEATURE` and replaces every earlier feature block, whatever its name and whichever of the three words it has: `FEATURE`, `WW-FEATURE` or `INITIATIVE`. `ww purge` removes the same blocks. `WW-FEATURE` was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the `WW-FEATURE` block is the active feature. A block ends only at its own END marker, and never past a second START of the same name: the text after a block without an END marker may be the user's. Activation and deactivation stop at such a block, change nothing and name its marker, because it would stay the active feature. Purge leaves it and says so. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The brief of a feature's lead keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
 
-When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. `ww upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the form written today in the home folder's `CLAUDE.md` and `CLAUDE.local.md` and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `ww initiative` group are deprecated and go after 0.2.0 (ARD-F). `ww initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
+When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. In the home folder's `CLAUDE.md` and `CLAUDE.local.md`, and in those of every checkout and worktree of every catalog project, `ww upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the form written today. It backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `ww initiative` group are deprecated and are removed after 0.2.0 (ARD-F). `ww initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
 
 ### DSGN-G — The feature gate
 
 The rules are PIPE-H-I to PIPE-H-K in the-super-lab's pipeline design part "feature context". `on-pre-tool.sh` hands each edit and each `git commit` to `feature_gate.py`. This implements PRD-K.
 
 The gate finds the checkout of the file, not of the session. It refuses when `CLAUDE.local.md` there does not hold exactly one feature block. Any error in the gate lets the call through.
+
+For a shell command the gate reads what the shell would run, with the reader of the PR mode (DSGN-Q). Each `git commit` is checked in the folder it runs in, even after `cd "$W"`, in a subshell, in `bash -c`, and in a script the same command wrote. One refused commit refuses the call, and then nothing is logged. Text that only names a commit is let through: a search, a message, a here-document. A script that existed before the command is not read, because a test script commits in folders it makes itself. A folder that does not exist yet and a function called after a `cd` are not followed.
+
+When the handoff cannot be read in 8 seconds, Claude is still told which feature the checkout belongs to, and the command that reads the handoff.
 
 Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.jsonl`. A worktree with no feature takes the one this session last used in the same repository, and Claude is told.
 
@@ -111,11 +115,11 @@ The rules are PIPE-H-L in the same part. `ww handoff show` prints what a new ses
 
 The session start hook saves the process id and start time of Claude in the session's `process` file. `sweep` takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.
 
-The unfinished work in an automatic handoff comes from git and not from the model. A commit counts as not pushed when no remote branch known here has it. So a branch pushed without `-u`, and a merged one whose remote branch was deleted, are not reported, and commits on no branch are.
+The unfinished work in an automatic handoff comes from git and not from the model. A commit counts as not pushed when no remote branch known here has it. So a branch pushed without `-u`, and a merged one whose remote branch was deleted, are not reported, but commits on no branch are.
 
-The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
+The main issue comes from the record's `tracker_issue` or, when there is none, from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
-`redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag `handoff-skeleton`).
+`redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`. When the model's reply is not JSON, the model is asked once more. After a second such reply the handoff is built from git alone and says what is missing (flag `handoff-skeleton`).
 
 This clause covers PRD-AL, PRD-AM, PRD-AO.
 
@@ -123,19 +127,19 @@ This clause covers PRD-AL, PRD-AM, PRD-AO.
 
 The rules are PIPE-H-M in the-super-lab. `ww feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N and PRD-Q.
 
-People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
+People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. Adding the same name again replaces the note. The rest is read when it is asked for, also from the repository's other checkouts, because the work can be on their branch.
 
-For each project in scope the facts have one line, `Context of <project>`, so that a feature's first session need not ask who owns a project. It holds what the project catalog says: team, owners, on-call, Slack channels, upstream, downstream and deploy facts (core CLI DSGN-E). It ends with the stack found in the project's folder: language, frameworks, test command and lint command, by the scan of `ww init`. The stack is a guess from the files, so the line says `stack by scan`. A part that is not known is left out, and a project of which nothing is known has no line. Upstream and downstream are read from both sides: when `api` names `web` downstream, `web` has `api` upstream.
+For each project in scope the facts have one line, `Context of <project>`, so that a feature's first session need not ask who owns a project. It holds what the project catalog says: team, owners, on-call, Slack channels, upstream, downstream and deploy facts (core CLI DSGN-E). It ends with the stack found in the project's folder: language, frameworks, test command and lint command, by the scan of `ww init`. The stack is a guess from the files, so the line says `stack by scan`. A part that is not known is left out, and a project about which nothing is known has no line. Upstream and downstream are read from both sides: when `api` names `web` downstream, `web` has `api` upstream.
 
-The lines stand before people, documents and decisions and share the 3000 characters with them. So one line ends at 260 characters and all of them at 900; a project that does not fit is named, with the command `ww project show`.
+The lines stand before people, documents and decisions and share the 3000 characters with them. So one line is limited to 260 characters and all of them together to 900; a project that does not fit is named, with the command `ww project show`.
 
-A project in scope that the catalog does not hold is named in one line with the command that records it, `ww project add`. A catalog that cannot be read is said in one line; the other facts are still given.
+A project in scope that the catalog does not hold is named in one line with the command that records it, `ww project add`. When the catalog cannot be read, one line says so; the other facts are still given.
 
 `feature create` makes a feature that has no project yet, so it has nothing to load. The lines come at the first session start after a project is in scope, and the feature skill reads them before the first research step.
 
-A session's notes are stored under the folder name of the repository's original checkout, for every worktree. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
+A session's notes are stored under the folder name of the repository's original checkout, for every worktree. The folder that holds the checkouts, `<repo>-worktrees`, goes by the repository's name too, and so does a worktree that was removed before its session ended. The dashboard names projects by the same rule.
 
-Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-P.
+Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder (a project or a folder that holds checkouts) has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-P.
 
 When these facts or the handoff cannot be loaded, the session is told so, with the command that reads them (PRD-AN).
 
@@ -149,7 +153,9 @@ This clause covers PRD-AQ, PRD-AR.
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `ww flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
 
-Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
+Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses a skill that is switched off when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
+
+A `flags.json` that cannot be read stops no work: every flag then has its default. `ww flag` and the page say so, and no switch replaces the file. Switches made at the same moment are all kept. A name in the file can be switched even when its folder is gone, because the hook still refuses a plugin's skill of that name. `ww flag is` ends with 2 for a name that is not a flag.
 
 This clause covers PRD-AW.
 
@@ -159,9 +165,9 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **The gate and the skills kept on.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 
-**The handoff written at the end.** With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. One that was killed meanwhile is still found by the next sweep.
+**The handoff written at the end.** With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. A session that was killed meanwhile is still found by the next sweep.
 
-**Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
+**Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. When one of those skills is switched off, the refusal tells the session to ask the user, who can switch it on or type it, because a call of it would be refused too. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
 This clause covers PRD-AK and PRD-AW.
 
@@ -243,6 +249,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | They ask. Built by IMPL-T. Tried on the gate on 2026-12-26, not live. | cicidi | no |
 | QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Read such a file as if it were not there, and show the note together with the question. Built by IMPL-T. Tried on 2026-12-26. | cicidi | no |
 | QUES-AA | `remove` leaves the feature's worktree, its branch and the block in the worktree's `CLAUDE.local.md`. Should it clear the block, or name what is left? | Tried on 2026-12-26. **Answer (2026-12-26, the lead, on the owner's order to decide):** both; it never deletes a worktree or a branch itself. Built (DSGN-E). | cicidi | no |
+| QUES-AB | A plugin's skill has no flag of its own: `ww flag off skill:the-super-lab:research` is refused, although the hook would obey it. Most skills are now installed by plugins. Should they get one? | Read from `flags.py` and tried on 2026-12-27; PRD-AW names only `~/.claude/skills`. Proposal: yes, for each skill of an installed plugin. | cicidi | no |
 
 ## Reversibility
 
@@ -284,3 +291,8 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.20 | 2026-12-26 | QUES-O to QUES-R are built (IMPL-U); QUES-R: the page says it, not a comment in the file |
 | 1.21 | 2026-12-26 | ARD-K: activation and deactivation stop at a feature block without an END marker of its own |
 | 1.22 | 2026-12-26 | DSGN-H: what counts as not pushed |
+| 1.23 | 2026-12-26 | DSGN-C: `start` takes up a branch another machine pushed, and makes a deleted worktree folder again |
+| 1.24 | 2026-12-27 | DSGN-J: a damaged `flags.json` is said and never replaced, switches at one moment are all kept, a skill without a folder can be switched; QUES-AB |
+| 1.25 | 2026-12-27 | DSGN-G: which commits of a shell command are checked, and where; a handoff that cannot be read |
+| 1.25.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 1.25.2 | 2026-12-27 | DSGN-K: what the skill gate says when a needed skill is switched off |

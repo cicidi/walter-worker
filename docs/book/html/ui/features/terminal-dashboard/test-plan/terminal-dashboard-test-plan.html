@@ -45,7 +45,7 @@
 <tr>
 <td><strong id="TST-GB"><a id="tst-gb"></a><a class="id-ref" href="#TST-GB">TST-GB</a></strong></td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EB">PRD-EB</a>, <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EC">PRD-EC</a>, <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EG">PRD-EG</a></td>
-<td>At 160 by 50 and at 80 by 24 every page opens and says what its data says; every part that folds and one row of every table opens; a page that fails says why and is tried again; a page that comes late takes no key; the Overview loads again only when something changed and nobody uses it; quitting does not wait for a model; without a terminal, or with a name that is no page, the command refuses</td>
+<td>At 160 by 50 and at 80 by 24 every page opens and says what its data says; every part that folds and one row of every table opens; a page that fails says why and is tried again; a page that comes late takes no key; the Overview loads again only when something changed and nobody uses it; quitting does not wait for a model; without a terminal, or with a name that is not a page, the command refuses</td>
 <td><a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -108,14 +108,14 @@
 <tr>
 <td><strong id="TST-GK"><a id="tst-gk"></a><a class="id-ref" href="#TST-GK">TST-GK</a></strong></td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EF">PRD-EF</a></td>
-<td>The board groups by project and by state; an opened card stays open in the other view; its documents open, also when the session was started in another checkout; the title of the window counts who waits; a closed session keeps its name; views changed while the board is laid, and a machine that needs longer than a poll, still give a whole board</td>
+<td>The board groups by project and by state; an opened card stays open in the other view; its documents open, even when the session was started in another checkout; the title of the window counts who waits; a closed session keeps its name; views changed while the board is being laid out, and a machine that needs longer than a poll, still give a whole board</td>
 <td><a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-GL"><a id="tst-gl"></a><a class="id-ref" href="#TST-GL">TST-GL</a></strong></td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EE">PRD-EE</a>, <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EF">PRD-EF</a></td>
-<td>A button sends its key and the line its text, each with the mark of the question; a refusal is shown; what is typed survives a refresh, a new session, a reload, and another page; when the question changes or goes away meanwhile, the text is not sent to another, the keys do nothing, and the text can be taken back; the outcome of an answer is told whatever the board does</td>
+<td>A button sends its key and the line sends its text, each with the mark of the question; a refusal is shown; what is typed survives a refresh, a new session, a reload, and another page; when the question changes or goes away meanwhile, the text is not sent to another, the keys do nothing, and the text can be taken back; the outcome of an answer is told whatever the board does</td>
 <td><a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -157,14 +157,14 @@
 <tr>
 <td><strong id="TST-GR"><a id="tst-gr"></a><a class="id-ref" href="#TST-GR">TST-GR</a></strong></td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EC">PRD-EC</a>, <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EG">PRD-EG</a></td>
-<td>The minute&#x27;s refresh does not stop an Overview that is loading; words typed after <code>/</code> before the page is there come into the search line, also in one burst and while the page arrives, and Enter sends them; a page that ends loading does not take the keys from a line in it</td>
+<td>The minute&#x27;s refresh does not stop an Overview that is loading; words typed after <code>/</code> before the page is there go into the search line, even in one burst and while the page arrives, and Enter sends them; a page that ends loading does not take the keys from a line in it</td>
 <td><a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-GS"><a id="tst-gs"></a><a class="id-ref" href="#TST-GS">TST-GS</a></strong></td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EE">PRD-EE</a></td>
-<td>A switch that was saved does not take the keys back from another control; an action that ends after another row was opened makes its own screen anew, not the one on top</td>
+<td>A switch that was saved does not take the keys back from another control; an action that ends after another row was opened rebuilds its own screen, not the one on top</td>
 <td><a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -192,7 +192,7 @@
 <tr>
 <td><strong id="TST-GW"><a id="tst-gw"></a><a class="id-ref" href="#TST-GW">TST-GW</a></strong></td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EJ">PRD-EJ</a></td>
-<td>The specs open from project to document in the order of writing, with sub-features beside; a sequence diagram is drawn, also with Chinese names; one that cannot be drawn shows its source</td>
+<td>The specs open from project to document in the order of writing, with sub-features beside; a sequence diagram is drawn, including one with Chinese names; one that cannot be drawn shows its source</td>
 <td><a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -308,6 +308,11 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EC">PRD-EC</a>: the cases of the web dashboard that also run in the terminal</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

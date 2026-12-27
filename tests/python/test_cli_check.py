@@ -3,6 +3,8 @@ import http.server
 import json
 import os
 import sqlite3
+import subprocess
+import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -72,6 +74,14 @@ def test_dashboard_that_does_not_answer_is_down(tmp_path):
     assert not ok and "port 1" in detail
 
 
+def test_a_proxy_does_not_answer_for_the_dashboard(tmp_path, server_401, monkeypatch):
+    monkeypatch.setenv("http_proxy", f"http://127.0.0.1:{server_401}")
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    _unit(tmp_path, 1)
+    assert cc.check_dashboard(tmp_path)[0] is False
+
+
 # ── hooks ────────────────────────────────────────────────────────────────────
 
 
@@ -104,16 +114,36 @@ def test_hooks_are_skipped_on_a_machine_that_never_installed(tmp_path):
     assert cc.check_hooks(tmp_path) is None
 
 
+@pytest.mark.parametrize("settings, said", [
+    ({"enabledPlugins": {"walter-worker@walter-worker": True}}, None),
+    ({"enabledPlugins": {"walter-worker@old": False, "walter-worker@walter-worker": True}}, None),
+    ({"enabledPlugins": {"another@walter-worker": False}}, None),
+    ({"enabledPlugins": {"walter-worker@walter-worker": False}}, "turned off"),
+    ({"disableAllHooks": True}, "disableAllHooks")])
+def test_hooks_that_claude_code_does_not_run_are_no_pass(tmp_path, settings, said):
+    root = tmp_path / "plugin"
+    _write(root / "hooks" / "hooks.json", json.dumps({"hooks": {"Stop": [{"hooks": [{"command": "true"}]}]}}))
+    _write(tmp_path / ".claude" / "plugins" / "installed_plugins.json",
+           json.dumps({"plugins": {"walter-worker@walter-worker": [{"installPath": str(root)}]}}))
+    _write(tmp_path / ".claude" / "settings.json", json.dumps(settings))
+    ok, detail = cc.check_hooks(tmp_path)
+    assert ok is (said is None) and (said or "") in detail
+
+
 # ── session data ─────────────────────────────────────────────────────────────
 
 
-def _db(home, stored_epoch, monkeypatch):
+def _db(home, stored_epoch, monkeypatch, *others):
+    """A database whose newest reply of Claude Code is of `stored_epoch`; others: (ide, type, epoch)."""
     db = home / ".coworker" / "analytics" / "analytics.db"
     db.parent.mkdir(parents=True)
     con = sqlite3.connect(db)
-    con.execute("create table messages (ts text)")
-    ts = datetime.fromtimestamp(stored_epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    con.execute("insert into messages values (?)", (ts,))
+    con.execute("create table sessions (id text, ide text)")
+    con.execute("create table messages (session_id text, type text, ts text)")
+    for n, (ide, kind, epoch) in enumerate([("claude-code", "assistant", stored_epoch), *others]):
+        ts = datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        con.execute("insert into sessions values (?, ?)", (str(n), ide))
+        con.execute("insert into messages values (?, ?, ?)", (str(n), kind, ts))
     con.commit()
     con.close()
     monkeypatch.delenv("COWORKER_ANALYTICS_DB", raising=False)
@@ -154,6 +184,14 @@ def test_session_data_fails_when_a_finished_reply_is_not_stored(tmp_path, monkey
     now = time.time()
     _transcript(tmp_path, now - 5 * 3600)
     _db(tmp_path, now - 9 * 3600, monkeypatch)
+    ok, detail = cc.check_session_data(tmp_path)
+    assert not ok and "5 hours" in detail
+
+
+def test_session_data_is_not_judged_by_another_tool_or_a_prompt(tmp_path, monkeypatch):
+    now = time.time()
+    _transcript(tmp_path, now - 5 * 3600)
+    _db(tmp_path, now - 9 * 3600, monkeypatch, ("opencode", "assistant", now), ("claude-code", "user", now))
     ok, detail = cc.check_session_data(tmp_path)
     assert not ok and "5 hours" in detail
 
@@ -414,6 +452,20 @@ def test_test_run_that_times_out_is_a_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(cc, "_python_for", lambda repo: (["py"], ["py"]))
     result = cc.run_tests(tmp_path)
     assert result["ok"] is False and "timed out" in result["detail"]
+
+
+def test_a_run_that_is_given_up_leaves_no_process(tmp_path):
+    """`uv run` is only the parent of pytest: killing it alone left pytest running."""
+    child = "import os, time; open('pid', 'w').write(str(os.getpid())); time.sleep(60)"
+    parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
+    assert cc._run([sys.executable, "-c", parent], tmp_path, 3) == (-1, "")
+    pid = (tmp_path / "pid").read_text()
+    for _ in range(50):  # init takes a moment to clear a killed process away
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        if not state or state.startswith("Z"):
+            return
+        time.sleep(0.1)
+    pytest.fail(f"process {pid} is still running")
 
 
 @pytest.mark.parametrize("ruff, said", [

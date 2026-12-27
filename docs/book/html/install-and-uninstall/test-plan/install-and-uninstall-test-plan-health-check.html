@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="install-and-uninstall--test-plan-the-health-check">Install and Uninstall — Test Plan: the health check</h2>
-<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-health-check.html">PRD part on the health check</a> and the <a href="../design/install-and-uninstall-design-health-check.html">design part</a>. Identifiers go on from the part <a href="install-and-uninstall-test-plan-settings.html">settings and switches</a>; the last one used was TST-AI.</p>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-health-check.html">PRD part on the health check</a> and the <a href="../design/install-and-uninstall-design-health-check.html">design part</a>. Identifiers continue from the part <a href="install-and-uninstall-test-plan-settings.html">settings and switches</a>; the last one used was TST-AI.</p>
 <p>Three test files hold most automated cases: <a href="../../../../../tests/python/test_cli_check.py"><code>tests/python/test_cli_check.py</code></a> (called &quot;check&quot; below), <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a> (&quot;service&quot;) and <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a> (&quot;bats&quot;). A pass on 2026-12-25 means that the named tests, or the steps by hand, passed that day on Linux at <code>07fe388</code>. The runs by hand used a temporary home folder.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -143,7 +143,7 @@
 <td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
 <td>the quick result cannot be read, and the test run failed</td>
-<td>both are told</td>
+<td>both are reported</td>
 <td>bats: &quot;a result that cannot be read does not hide a failure in the other one&quot;</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -175,9 +175,17 @@
 <td id="TST-FN"><a id="tst-fn"></a><a class="id-ref" href="#TST-FN">TST-FN</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
 <td>each case of <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in a temporary home folder</td>
-<td>the sentence has the right time, both failures are named, nothing checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is told outside the catalog too</td>
+<td>the sentence has the right time, both failures are named, a run in which nothing was checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is reported outside the catalog too</td>
 <td>check: <code>test_a_skipped_check_is_named_and_nothing_checked_is_no_pass</code>, <code>test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run</code>, <code>test_the_checks_follow_claude_config_dir</code>, <code>test_test_run_says_what_happened_to_ruff</code>, <code>test_test_run_keeps_no_error_text_of_git_as_the_commit</code>, <code>test_a_tool_that_is_missing_is_no_python_error</code>; service: <code>test_the_services_look_in_the_claude_folder_of_the_shell_that_installed_them</code>; bats: the tests of <a class="id-ref" href="#TST-AU">TST-AU</a> to <a class="id-ref" href="#TST-AW">TST-AW</a>, &quot;a failing harness check names the checks and says it is not about this project&quot;, &quot;a run in which nothing was checked is not called passed&quot;, &quot;a test run that stopped is named as such, with its own time&quot;</td>
 <td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-FP"><a id="tst-fp"></a><a class="id-ref" href="#TST-FP">TST-FP</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
+<td>the dashboard is down and a proxy answers; the plugin is turned off, or <code>disableAllHooks</code> is set; a reply is missing and OpenCode or a prompt stored something newer; a run that is given up had started another process</td>
+<td>fail; fail; fail; no process is left</td>
+<td>check: <code>test_a_proxy_does_not_answer_for_the_dashboard</code>, <code>test_hooks_that_claude_code_does_not_run_are_no_pass</code>, <code>test_session_data_is_not_judged_by_another_tool_or_a_prompt</code>, <code>test_a_run_that_is_given_up_leaves_no_process</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 </tbody></table></div>
 <p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
@@ -196,15 +204,15 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AK">TST-AK</a></td>
+<td><a class="id-ref" href="#TST-AK">TST-AK</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AD">PRD-AD</a></td>
-<td><a class="id-ref" href="#TST-AL">TST-AL</a></td>
+<td><a class="id-ref" href="#TST-AL">TST-AL</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+<td><a class="id-ref" href="#TST-AM">TST-AM</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AF">PRD-AF</a></td>
@@ -212,7 +220,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-FP">TST-FP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a></td>
@@ -268,6 +276,16 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a> and <a class="id-ref" href="#TST-FN">TST-FN</a> pass (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html#IMPL-AF">IMPL-AF</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-FP">TST-FP</a> added (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AL">ARD-AL</a>)</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

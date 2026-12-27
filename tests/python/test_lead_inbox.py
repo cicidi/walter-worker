@@ -174,6 +174,20 @@ def test_no_waiting_session_gives_a_window_that_says_so(machine):
     assert owner.press("\x1b[C") is None and owner.press("q") == ("close",)
 
 
+def test_a_reading_that_fails_is_said_until_one_works(three):
+    window = inbox.Window("app", 100, 30)
+    owner = Owner(three)
+    for window, before in ((window, "Reading the sessions"), (owner.window, "name-a")):
+        def text(w=window):
+            return "\n".join("".join(part for part, _ in row) for row in w.rows(owner.now))
+        assert before in text()
+        window.trouble = "The sessions could not be read (DatabaseError: file is not a database)."
+        assert "file is not a database" in text()
+        assert ("What is shown is old." in text()) == window.loaded
+        window.update(inbox.reading("app", three.catalog), owner.now)
+        assert "could not be read" not in text() and "name-a" in text()
+
+
 def test_a_session_outside_tmux_is_shown_with_the_remark_and_gets_nothing(machine):
     machine.session("a", "app", question="Merge now?")
     owner = Owner(machine)
@@ -192,6 +206,9 @@ def test_a_flagged_prompt_is_shown_with_its_reason_and_no_answer(machine):
         assert owner.press(key) is None
     assert machine.tmux.sent == []
     assert owner.press("\r") == ("go", "%1")
+    ask = {"kind": "permission", "question": "", "flag": answers.CUT, "answers": [], "free": None, "mark": "m"}
+    owner.window.tab["ask"] = ask
+    assert "It shows a permission prompt." in owner.text() and "empty prompt" not in owner.text()
 
 
 def test_a_pane_that_shows_no_question_that_can_be_read_sends_to_the_pane(machine):
@@ -600,9 +617,16 @@ def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
 def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, monkeypatch):
-    """The real loop in a pane of a tmux server of its own, on a machine with no session."""
-    (tmp_path / "home").mkdir()
-    env = {**os.environ, "TMUX_TMPDIR": str(tmp_path), "HOME": str(tmp_path / "home"), "PATH": "/usr/bin:/bin",
+    """The real loop in a pane of a tmux server of its own, on a machine where no session waits."""
+    (tmp_path / "home/.coworker/analytics/live").mkdir(parents=True)
+    # A session that runs and does not wait; the page's code reads its totals from the database.
+    (tmp_path / "home/.coworker/analytics/live/a").write_text(f"state=idle\nsince={int(time.time())}\nlast={int(time.time())}\ncwd=/\n")
+    (tmp_path / "claude").write_text(f"""#!/bin/sh\necho '[{{"sessionId": "a", "pid": {os.getpid()}, "status": "idle", "cwd": "/"}}]'\n""")
+    (tmp_path / "claude").chmod(0o755)
+    database = tmp_path / "analytics.db"
+    database.write_text("no database " * 100)
+    env = {**os.environ, "TMUX_TMPDIR": str(tmp_path), "HOME": str(tmp_path / "home"), "PATH": f"{tmp_path}:/usr/bin:/bin",
+           "COWORKER_ANALYTICS_DB": str(database),
            "PYTHONPATH": str(Path(inbox.__file__).parents[1])}
     env.pop("TMUX", None)
 
@@ -617,7 +641,9 @@ def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, mon
     try:
         tmux("-f", "/dev/null", "new-session", "-d", "-s", "t", "-x", "40", "-y", "12",
              f"sh -c '{sys.executable} -c \"from coworker.cli import main; main()\" lead inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
-        assert "No session waits for you." in until("No session")
+        assert "could not be read (DatabaseError" in " ".join(until("could not be read").split())
+        database.unlink()  # it can be read again
+        assert "No session waits for you." in (shown := until("No session")) and "could not" not in shown
         tmux("send-keys", "-t", "t", "q")
         assert "echo" in (shown := until("left")) and "left" in shown and "No session" not in shown
     finally:

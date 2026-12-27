@@ -30,7 +30,7 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
 | `bats` | `bats tests/setup/ tests/hooks/` on Linux, with `bun` installed | A failing test of the old uninstall script, a session hook, or the OpenCode plugin |
 
-No job runs on a Mac (ARD-N). Who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. A command that works on Linux only is therefore found when somebody works on a Mac, and no longer by GitHub.
+No job runs on a Mac (ARD-N). Anyone who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. A command that works only on Linux is therefore found when somebody works on a Mac, and no longer by GitHub.
 
 Ruff's version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (QUES-H). `test_skill_versions.py` checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.
 
@@ -49,13 +49,13 @@ This implements PRD-K and PRD-L, except for QUES-I.
 
 **Skips.** A test that needs mem0, a key, a checkout of the-super-lab, `bun`, `tmux` or a browser checks for it and skips. The `test` extra holds `openai` and `networkx`, because modules that the suite loads import them.
 
-**A plain run holds no key and asks no model** (QUES-J). `pytest_configure` in `tests/conftest.py` takes every variable whose name contains `API_KEY` or ends in `_TOKEN` out of the environment before a test file is loaded, and gives them back only to a test marked `real`. It leaves the tests marked `real` out unless the choice after `-m` names that marker, also when it names another one: `-m "not integration"` runs none of them. So `python -m pytest tests/` sends nothing to a model, whatever the developer has exported, and `python -m pytest tests/ -m real` runs only the tests that ask one. Those send fixed test text; one in `TestSDKSubagent` of `tests/memory/test_subagent_memory.py` can also send results from the developer's memory store to Claude.
+**A plain run holds no key and asks no model** (QUES-J). `pytest_configure` in `tests/conftest.py` takes every variable whose name contains `API_KEY` or ends in `_TOKEN` out of the environment before a test file is loaded, and gives them back only to a test marked `real`. It leaves out the tests marked `real` unless the choice after `-m` names that marker, even when the choice names another one: `-m "not integration"` runs none of them. So `python -m pytest tests/` sends nothing to a model, whatever the developer has exported, and `python -m pytest tests/ -m real` runs only the tests that ask one. Those send fixed test text; one in `TestSDKSubagent` of `tests/memory/test_subagent_memory.py` can also send results from the developer's memory store to Claude.
 
 **Each test has a home folder of its own** (QUES-F). Before a test file is loaded, `pytest_configure` in `tests/conftest.py` sets `HOME` to a new temporary folder, so a path that a module fixes when it is loaded leads there too. After each test the folder is emptied, and after the run it is deleted. Two folders in the real home are only read, and their places are kept in variables: the browser of the page tests (`PLAYWRIGHT_BROWSERS_PATH`) and the checkout of the-super-lab (`THE_SUPER_LAB_DIR`).
 
-A run that asks for `real` or `integration` after `-m` keeps the real home folder: the first needs the login of `claude`, the second the real memory store and graph. In a plain run, also in the scheduled one, the tests marked `integration` that need a filled store skip.
+A run that asks for `real` or `integration` after `-m` keeps the real home folder: the first needs the login of `claude`, the second the real memory store and graph. In a plain run, including the scheduled one, the tests marked `integration` that need a filled store are skipped.
 
-**Kept away from real data.** Fixtures, pieces of setup that pytest runs around a test, also replace single paths. They were there before the home folder was replaced, and they still count for a run with the real one.
+**Kept away from real data.** Fixtures, pieces of setup that pytest runs around a test, also replace individual paths. They were there before the home folder was replaced, and they still apply to a run with the real one.
 
 | Where | What every test there gets |
 |---|---|
@@ -73,7 +73,7 @@ On a developer's machine the checks are `ruff check src tests`, `python -m pytes
 
 ### DSGN-H — Guard tests
 
-This implements PRD-N. A guard test reads the repository itself and fails when a known silent mistake is back.
+This implements PRD-N. A guard test reads the repository itself and fails when a known silent mistake comes back.
 
 | Test | Fails when |
 |---|---|
@@ -85,20 +85,20 @@ This implements PRD-N. A guard test reads the repository itself and fails when a
 | `test_every_file_a_hook_writes_is_one_an_importer_reads` | A hook writes a file that no importer reads |
 | `test_reference_integrity.py` `test_all_script_skill_refs_resolve_in_cli` | A script in `setup/` runs a `ww` command whose first word is not real |
 
-All but the last are in `test_repo_hygiene.py`. The guards on the text of skills are in [core-cli](../../core-cli/design/core-cli-design-skills.md) DSGN-N. `test_coverage_sweep.py` is no guard: its three tests only prove that one import pass and the insertion of a feature's block run without an error.
+All but the last are in `test_repo_hygiene.py`. The guards on the text of skills are in [core-cli](../../core-cli/design/core-cli-design-skills.md) DSGN-N. `test_coverage_sweep.py` is not a guard: its three tests only prove that one import pass and the insertion of a feature's block run without an error.
 
 No test guards PRD-W, the rule on personal data. It is checked by hand (TST-W).
 
 ### DSGN-I — The commit hook for skill versions
 
-`.githooks/pre-commit` implements [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. It looks at each `skills/*/SKILL.md` that was there before and whose text changed, and refuses when the `version:` line of its header did not change too. It names the file and the reason, also when the header has no such line. A new skill, a deleted one and a change of the file's mode alone pass.
+`.githooks/pre-commit` implements [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. It looks at each `skills/*/SKILL.md` that existed before and whose text changed, and refuses when the `version:` line of its header did not change too. It names the file and the reason, even when the header has no such line. A new skill and a deleted one pass, and so does a change of the file's mode alone.
 
 | Who runs it | What it compares |
 |---|---|
 | CI, in the job `lint` of each pull request: `.githooks/pre-commit origin/<base>` | The branch with the commit where it left the base |
 | Git, before a commit, where the setting `core.hooksPath` is `.githooks` | The staged file, not the one in the working folder, with the last commit |
 
-Nothing in the repository sets `core.hooksPath` (ARD-J), and nobody has to, because CI makes the same check.
+Nothing in the repository sets `core.hooksPath` (ARD-J), and nobody has to set it, because CI makes the same check.
 
 ### DSGN-J — The scripts
 
@@ -109,12 +109,12 @@ This implements PRD-O and PRD-P. The five files in `scripts/` are not part of th
 | `migrate_mem0_to_qdrant_server.py` | Copies the memory store in `~/.coworker/memory/vector` to a Qdrant server; exits 1 when a count is too low | Writes to the server at `--url`, by default on this machine | The steps that `ww memory qdrant-steps` prints, and `setup/qdrant/README.md` |
 | `migrate_features.py` | Moves `~/.coworker/initiatives/` to `~/.coworker/features/`; only lists without `--apply`, and refuses when the target exists | Moves the folder | None; a comment in `src/coworker/config.py` names it. To be removed after version 0.2.0 |
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
-| `seed_dashboard.py` | Fills an analytics database named for it with invented sessions | See below | None |
+| `seed_dashboard.py` | Fills the analytics database it is given with invented sessions | See below | None |
 | `bridge_to_obsidian.py` | Writes the analytics database as notes for the program Obsidian | Under `~/obsidian/coworker-brain/wiki/` it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy | None |
 
-Five more files went on 2026-12-26, because they no longer fitted the repository (QUES-E): the decision extractor and the gap filler, which wrote to `docs/<name>/` instead of `docs/features/<name>/`, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit `08b78233`. No script sends anything to a model now.
+Five more files were removed on 2026-12-26, because they no longer fitted the repository (QUES-E): the decision extractor and the gap filler, which wrote to `docs/<name>/` instead of `docs/features/<name>/`, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit `08b78233`. No script sends anything to a model now.
 
-**`seed_dashboard.py`** empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that `COWORKER_ANALYTICS_DB` names, and refuses the database in use before it opens anything (QUES-D). The database in use is the one that `session.storage.path` gives without that variable, and always `~/.coworker/analytics/analytics.db`; a link to either is refused too. A developer who has set the variable for every shell has named that file and gets no question.
+**`seed_dashboard.py`** empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that `COWORKER_ANALYTICS_DB` names, and refuses the database in use before it opens anything (QUES-D). The database in use is the one that `session.storage.path` gives without that variable. `~/.coworker/analytics/analytics.db` always counts as in use too. A link to either is also refused. A developer who has set the variable for every shell has named that file and gets no question.
 
 The refusal is needed because the deletion has no other check. In one transaction the script runs `DELETE` without a condition on `file_ops`, `tool_calls`, `messages`, `session_summaries`, `session_stats`, `knowledge`, `skills` and `sessions`. It fails only when `replies`, `graph_queries` or `knowledge_sessions` holds a row that refers to a session or card.
 
@@ -126,7 +126,7 @@ The cases are in the [test plan part](../test-plan/walter-worker-test-plan-dev-t
 
 ## Alternatives Considered
 
-Running the shell tests by hand was the state before commit `543c7c2`; nine of sixteen were failing unnoticed (ARD-H). Leaving ruff's version open was rejected (ARD-I). Turning the commit hook on was put off (ARD-J).
+Before commit `543c7c2` the shell tests were run by hand, and nine of sixteen were failing unnoticed (ARD-H). Leaving ruff's version open was rejected (ARD-I). Turning the commit hook on was put off (ARD-J).
 
 ## Drawbacks
 
@@ -170,3 +170,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.5 | 2026-12-26 | DSGN-I: the versions of skills are checked in every pull request (core-cli IMPL-S) |
 | 0.6 | 2026-12-26 | DSGN-E: the skill check in CI, the fixed shellcheck. DSGN-F: a home folder for each test. DSGN-G: no format check is asked for. DSGN-I: the three defects of the hook are mended. DSGN-J: five scripts left (IMPL-I) |
 | 0.7 | 2026-12-26 | The program is called `ww` |
+| 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

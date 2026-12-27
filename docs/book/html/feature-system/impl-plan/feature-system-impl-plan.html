@@ -68,7 +68,7 @@
 <p>Verify: <a href="../../../../../tests/python/test_facts.py"><code>tests/python/test_facts.py</code></a> and <code>bats tests/hooks/on-session-start.bats</code> pass.</p>
 <a id="impl-h--readers-of-the-own-marker"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Readers of the own marker</h3>
 <p>Status: done 2026-12-25 (walter-worker PR #145)</p>
-<p>Every reader of the feature block also knows <code>WW-FEATURE</code>, and its block counts before a <code>FEATURE</code> block in the same file (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-I">ARD-I</a>).</p>
+<p>Every reader of the feature block also knows <code>WW-FEATURE</code>, and its block takes precedence over a <code>FEATURE</code> block in the same file (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-I">ARD-I</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> passes.</p>
@@ -86,7 +86,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-V">TST-V</a> passes.</p>
 <a id="impl-k-switches-of-the-edit-gate"></a><h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> Switches of the edit gate</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>9814763</code>；后续修正提交 <code>aa83cd1</code>）</p>
-<p><a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a> reads <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code> and <code>hooks.sdd_scope</code> from the settings file. A catalog project&#x27;s own file is asked before the user&#x27;s, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not asked. The folders of the skip list need no feature whenever the gate is on, also when a settings file says <code>hooks.feature_gate: true</code>; until commit <code>aa83cd1</code> such a line made the gate pass over the list (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>).</p>
+<p><a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a> reads <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code> and <code>hooks.sdd_scope</code> from the settings file. A catalog project&#x27;s own file is consulted before the user&#x27;s, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not consulted. The folders of the skip list need no feature whenever the gate is on, even when a settings file says <code>hooks.feature_gate: true</code>; until commit <code>aa83cd1</code> such a line made the gate ignore the list (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-W">TST-W</a> passes.</p>
 <a id="impl-l-skill-order-rules"></a><h3 id="IMPL-L"><a id="impl-l"></a><a class="id-ref" href="#IMPL-L">IMPL-L</a> Skill order rules</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>1f98d60</code>）</p>
@@ -98,7 +98,7 @@
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-X">TST-X</a> passes.</p>
 <a id="impl-n-feature-written-again"></a><h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> <code>FEATURE</code> written again</h3>
 <p>Status: done 2026-12-25 (commit <code>b434f87</code>)</p>
-<p><code>ww feature activate</code> and the migration in <code>ww upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>ww purge</code> no longer ask whose a <code>FEATURE</code> block is. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
+<p><code>ww feature activate</code> and the migration in <code>ww upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>ww purge</code> no longer ask who owns a <code>FEATURE</code> block. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> pass.</p>
@@ -110,7 +110,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BE">TST-BE</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #192)</p>
 <a id="impl-u--a-wrong-rules-file-stops-nothing-halfway"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — A wrong rules file stops nothing halfway</h3>
-<p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the Rules page says where a switch goes and when an edit made by hand counts.</p>
+<p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the Rules page says where a switch goes and when an edit made by hand takes effect.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-S">IMPL-S</a>. Blocks: nothing.</p>
 <p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>, <a href="../../../../../src/coworker/features/manager.py"><code>src/coworker/features/manager.py</code></a>, <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a>, the page Rules in the browser and in the terminal</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BG">TST-BG</a> passes.</p>
@@ -221,6 +221,11 @@
 <td>0.19</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-U">IMPL-U</a> is done</td>
+</tr>
+<tr>
+<td>0.19.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

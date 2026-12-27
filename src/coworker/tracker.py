@@ -30,7 +30,7 @@ from .config import FEATURE_NAME_RE
 from .machine import host_label
 from .options import read_options
 
-LINE = re.compile(r"(?m)^tracker:\s*(\S+)\s*$")
+LINE = re.compile(r"(?m)^tracker:[ \t]*(\S+)[ \t]*(?:#.*)?\r?$")
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
 VISIBILITY_TTL = 24 * 3600
 GH_TIMEOUT = 5
@@ -63,7 +63,7 @@ def _line(checkout: str) -> tuple[str, str] | None:
     for source, path in (("project", Path(checkout) / "CLAUDE.local.md"),
                          ("global-claude-md", Path.home() / ".claude" / "CLAUDE.md")):
         try:
-            found = LINE.search(path.read_text(encoding="utf-8"))
+            found = LINE.search(path.read_text(encoding="utf-8-sig", errors="replace"))
         except OSError:
             continue
         if found:

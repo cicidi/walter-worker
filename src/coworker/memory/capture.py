@@ -391,7 +391,7 @@ def process_session_end(
 
     # Read transcript
     try:
-        transcript_text = Path(transcript_path).read_text()
+        transcript_text = Path(transcript_path).read_text(encoding="utf-8", errors="replace")
     except Exception as exc:
         logger.error("Failed to read transcript: %s", exc)
         if audit_path:

@@ -27,19 +27,21 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-H** | PRD-H | A directory whose session id is in the database and that is older than 30 days is pruned; a recent one and one the database never saw are kept. No test checks that the directory itself was imported (QUES-K) | `tests/python/test_curator.py` `test_an_imported_old_session_is_pruned`, `test_an_imported_recent_session_is_kept`, `test_a_session_the_database_never_saw_is_kept` | pass 2026-12-25 |
 | **TST-I** | PRD-D | A transcript whose typed prompt is a plain string stores that prompt | `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_typed_prompt_string`, `test_import_claude_jsonl_typed_prompt_without_prompt_source` | pass 2026-12-25 |
 | **TST-J** | PRD-A | A newline in a payload field and parallel tool calls give valid lines with unique numbers; no test sends a non-JSON payload or a null duration | `tests/analytics/test_hooks.py` `test_tool_id_with_newline_keeps_fields_in_place`, `test_parallel_tool_calls_get_valid_unique_seqs` | pass 2026-12-25 |
-| **TST-K** | PRD-D | The end of a session imports a turn the user interrupted, also of another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored | `tests/python/test_auto_import.py` `test_the_end_of_a_session_catches_up_on_interrupted_turns`, `test_a_session_in_which_nothing_happened_is_not_stored`, `test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing`; `tests/hooks/on-session-end.bats` | pass 2026-12-25 |
-| **TST-M** | PRD-D | The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again | `tests/python/test_auto_import.py` `test_what_a_sub_agent_did_counts_in_its_session`, `test_import_opencode_full_session` | pass 2026-12-25 |
+| **TST-K** | PRD-D | The end of a session imports a turn the user interrupted, including one in another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored | `tests/python/test_auto_import.py` `test_the_end_of_a_session_catches_up_on_interrupted_turns`, `test_a_session_in_which_nothing_happened_is_not_stored`, `test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing`; `tests/hooks/on-session-end.bats` | pass 2026-12-25 |
+| **TST-M** | PRD-D | The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are not counted as a prompt, and only a sub-agent that has continued is read again | `tests/python/test_auto_import.py` `test_what_a_sub_agent_did_counts_in_its_session`, `test_import_opencode_full_session` | pass 2026-12-25 |
 | **TST-L** | PRD-D | A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost | `tests/python/test_auto_import.py` `test_import_claude_jsonl_records_tool_errors`, `test_import_claude_jsonl_ignores_replayed_tool_calls`, `test_import_opencode_full_session`; `tests/python/test_analytics_normalize.py` `test_a_model_has_its_own_name` | pass 2026-12-25 |
-| **TST-N** | PRD-D | Hook records: each skill call counts once, also after a second import | `tests/python/test_import_data.py` `test_import_session_counts_every_skill_call`, `test_import_session_again_adds_only_new_skill_calls` | pass 2026-12-25 |
+| **TST-N** | PRD-D | Hook records: each skill call counts once, even after a second import | `tests/python/test_import_data.py` `test_import_session_counts_every_skill_call`, `test_import_session_again_adds_only_new_skill_calls` | pass 2026-12-25 |
 | **TST-O** | PRD-I | The state follows the events | `tests/analytics/test_hooks.py` `test_the_live_state_follows_the_events` | pass 2026-12-26 |
 | **TST-P** | PRD-J | The project of a folder | `test_analytics_normalize.py` `test_project_from_cwd` | pass 2026-12-26 |
 | **TST-Q** | PRD-M | A repair keeps what it cannot import again | `test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans` | pass 2026-12-26 |
 | **TST-R** | PRD-P | The cost comes from the status line | `test_status_line.py` `test_the_cost_of_a_session_comes_from_the_status_line` | pass 2026-12-26 |
-| **TST-S** | PRD-I | The state file holds no text of a command or of its output, at the prompt, before, during and after a call that waits for permission; for a call with a description it holds that | `tests/analytics/test_hooks.py` `test_the_live_state_holds_no_text_of_a_command` | pass 2026-12-26 |
+| **TST-S** | PRD-I | The state file holds no text of a command or of its output, at the prompt, before, during and after a call that waits for permission; for a call with a description it holds that description | `tests/analytics/test_hooks.py` `test_the_live_state_holds_no_text_of_a_command` | pass 2026-12-26 |
 | **TST-T** | PRD-R | The alert names folder and message, comes once in 30 seconds, and each switch stops it | `tests/analytics/test_notification_hook.py`, all tests | pass 2026-12-26 |
 | **TST-U** | PRD-S | One form of time, one tool name | `test_analytics_normalize.py` `test_utc_iso_accepts_every_stored_format`, `test_canonical_tool_and_minutes` | pass 2026-12-26 |
-| **TST-V** | PRD-S | Hook records with a local time and its offset are stored in UTC, also a file operation and the use of a skill; a text that is no time stays; `repair` corrects rows stored before and leaves the others | `test_import_data.py` `test_the_calls_of_hook_records_are_stored_in_utc`; `test_analytics_normalize.py` `test_repair_moves_local_hook_times_to_utc` | pass 2026-12-26 |
+| **TST-V** | PRD-S | Hook records with a local time and its offset are stored in UTC, including a file operation and the use of a skill; a text that is not a time stays as it is; `repair` corrects rows stored before and leaves the others | `test_import_data.py` `test_the_calls_of_hook_records_are_stored_in_utc`; `test_analytics_normalize.py` `test_repair_moves_local_hook_times_to_utc` | pass 2026-12-26 |
 | **TST-W** | PRD-D | An OpenCode session with a prompt, a tool call and a compaction leaves nothing under `~/.coworker/analytics/`, and the compaction still asks for the state file | `tests/hooks/opencode-record.bats` | pass 2026-12-26 |
+| **TST-X** | PRD-E | A transcript with a line cut inside a character, a line cut short, lines that are not a JSON object, or half an emoji is imported with all its other messages | `tests/python/test_session_search.py` `test_a_damaged_line_does_not_hide_the_rest_of_the_transcript`, `test_half_an_emoji_does_not_hide_the_transcript` | pass 2026-12-27 |
+| **TST-Y** | PRD-D | A damaged hook record or OpenCode entry affects only itself; an OpenCode session that fails leaves nothing and is tried again; undone parts are removed and their tokens stay; `CLAUDE_CONFIG_DIR` and `XDG_DATA_HOME` are followed; a session without a folder gets no branch | `test_auto_import.py` `test_a_damaged_entry_of_opencode_keeps_no_session_out`, `test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again`, `test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay`, `test_the_sources_are_looked_for_where_the_programs_keep_them`; `test_import_data.py` `test_a_damaged_line_of_the_hook_records_costs_only_itself`, `test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one` | pass 2026-12-27 |
 
 The following behavior is not covered by any test today:
 
@@ -67,7 +69,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-B | TST-B |
 | PRD-C | TST-C |
 | PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W |
-| PRD-E | TST-E |
+| PRD-E | TST-E, TST-X |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
 | PRD-H | TST-H |
@@ -102,3 +104,6 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.3 | 2026-12-26 | TST-S added: the state file holds no command |
 | 1.4 | 2026-12-26 | TST-T and TST-U added; TST-C and the threshold corrected |
 | 1.5 | 2026-12-26 | TST-V and TST-W added (QUES-R, QUES-S) |
+| 1.6 | 2026-12-27 | TST-X added: damaged lines of a transcript |
+| 1.7 | 2026-12-27 | TST-Y added: damaged records, undone parts, moved folders |
+| 1.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

@@ -76,6 +76,26 @@ def test_another_session_starts_with_nothing(box):
     assert "needs code-review" in box.call("commit", session="s2")
 
 
+def test_a_needed_skill_that_is_switched_off_goes_to_the_user(box):
+    (box.home / ".coworker/flags.json").write_text(json.dumps({"skill:spec-review": False}))
+    reason = box.call("implement")
+    assert "needs spec-write, spec-review" in reason and "Run them" not in reason
+    assert "switched off spec-review" in reason and "type /spec-review" in reason
+    box.record("messages.jsonl", {"type": "user", "content": "/spec-review"})
+    assert "Run it, then call implement again" in box.call("implement")
+
+
+def test_the_refusal_names_the_flag_that_is_off(box):
+    (box.home / ".coworker/flags.json").write_text(json.dumps({"skill:lab:bug": False, "skill:commit": False}))
+    assert "`ww flag on skill:lab:bug`" in box.call("lab:bug")
+    assert "`ww flag on skill:commit`" in box.call("lab:commit")
+
+
+def test_spaces_around_the_file_name_do_not_switch_the_order_off(box):
+    (box.home / ".coworker/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": " ~/skill-rules.yaml "}}))
+    assert "needs code-review" in box.call("commit")
+
+
 def test_a_skill_with_no_rule_runs(box):
     assert box.call("research") == ""
 

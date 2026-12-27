@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="auto-worker--prd">Auto-worker — PRD</h2>
 <h3 id="overview">Overview</h3>
-<p>The auto-worker runs unattended review of a project. <code>ww run --loop</code> repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round&#x27;s report is appended to a dated state file. <code>ww find-issues run</code> is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.</p>
+<p>The auto-worker runs unattended reviews of a project. <code>ww run --loop</code> repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found. Each round&#x27;s report is appended to a dated state file. <code>ww find-issues run</code> is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.</p>
 <p>This document states what the auto-worker must do. The <a href="../design/autoworker-design.html">design</a> states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -91,7 +91,6 @@
 <p>What the agent changes in the repository is governed by the user&#x27;s Claude Code permission settings, not by this feature. The rule classes for gap checking in <a href="../../../../../src/coworker/autoworker/rules.py"><code>src/coworker/autoworker/rules.py</code></a> are not called by either command and are not part of this contract. Creating GitHub issues, commits, or branches is not done by the Python code.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <p>The <code>claude</code> command-line tool on the path for <code>run</code>; Python with pytest for <code>find-issues</code>. Tests are under <code>tests/python/</code>.</p>
-<p><code>run --loop</code> also needs the <code>memory</code> optional extra from <code>pyproject.toml</code>, because it imports the <code>openai</code> package. Without the extra, it stops with <code>ModuleNotFoundError</code> before any round runs (see the design&#x27;s <a class="id-ref" href="../design/autoworker-design.html#QUES-G">QUES-G</a>).</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -112,6 +111,16 @@
 <td>0.3</td>
 <td>2026-11-24</td>
 <td>Review fixes: the <code>memory</code> extra added to Resources Needed; wrong-history defined; requirements unchanged (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-D">ARD-D</a>, <a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-E">ARD-E</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>Resources Needed: the <code>memory</code> extra is not needed for <code>run --loop</code>; requirements unchanged</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

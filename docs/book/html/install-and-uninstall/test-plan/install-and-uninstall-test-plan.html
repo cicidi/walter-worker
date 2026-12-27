@@ -95,9 +95,9 @@
 <td id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a></td>
 <td>a queued job whose Haiku call keeps failing</td>
-<td>it is retried at three later session events and then dropped with one log line</td>
+<td>it is retried on three days and then dropped with one log line; many runs on one day count once, ask the model for one job each, and drop nothing; a job that never gets an answer does not hold up the others; a job file that cannot be used is dropped and the next one runs</td>
 <td>pytest</td>
-<td>通过：pytest <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a>（2026-12-16）</td>
+<td>通过：pytest <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a>（2026-12-27）</td>
 </tr>
 <tr>
 <td id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></td>
@@ -118,7 +118,7 @@
 <tr>
 <td id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-B">PRD-B</a></td>
-<td><code>tracker_repo</code> is empty; then a project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line</td>
+<td><code>tracker_repo</code> is empty; then a project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line, also with a comment, an empty value or bytes that are no UTF-8</td>
 <td>a handoff is appended to <code>~/.coworker/tracker/&lt;feature&gt;/map.md</code> (the folder where the skills keep <code>issues/NN-&lt;slug&gt;.md</code>) and <code>gh</code> is never called; with the project line, the project line wins</td>
 <td>pytest with <code>gh</code> mocked to fail if called</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_tracker.py"><code>tests/python/test_tracker.py</code></a>（2026-12-16）</td>
@@ -215,7 +215,7 @@
 <td id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a></td>
 <td>a clean Linux and a clean macOS machine</td>
-<td><code>ww service install</code> starts the dashboard and schedules <code>ww check</code>; <code>remove</code> stops and removes both</td>
+<td><code>ww service install</code> starts the dashboard and schedules <code>ww check</code>; <code>remove</code> stops and removes both; when systemd cannot be reached, it deletes the files, says that the services still run, and exits 1</td>
 <td>automated shell test on each system</td>
 <td>部分通过：pytest <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a>（模拟）；2026-12-25 业主机器（Linux systemd）<code>ww service install</code> 后 dashboard 和 check 定时器都是 active；<code>remove</code> 和 launchd 未跑</td>
 </tr>
@@ -426,6 +426,16 @@
 <td>0.14</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-BJ">TST-BJ</a> added; <a class="id-ref" href="#TST-K">TST-K</a> passed by hand</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>: odd <code>tracker:</code> lines; <a class="id-ref" href="#TST-U">TST-U</a>: <code>remove</code> without systemd</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-G">TST-G</a>: an outage, a job that never gets an answer, a damaged job file (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AK">ARD-AK</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

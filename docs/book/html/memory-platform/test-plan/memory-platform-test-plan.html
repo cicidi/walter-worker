@@ -50,20 +50,20 @@
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a></td>
-<td>Nodes are folded, edges are weighted, writes are atomic, and a named session merges only its own dump. Facts lie under their real session, edges of a folded node are kept, a repeated fact is there once, a bad dump stops nothing, and sessions that end together lose nothing</td>
+<td>Nodes are folded, edges are weighted, writes are atomic, and a named session merges only its own dump. Facts lie under their real session, edges of a folded node are kept, a repeated fact is stored once, a bad dump stops nothing, and sessions that end together lose nothing</td>
 <td><a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestFactsKeepTheirSession</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestNodeDedup</code>, <code>TestEdgeEnrichment</code>, <code>TestAtomicWrite</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_named_session_processes_only_that_dump</code></td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
-<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts is one in its project, and a project without notes is named as such. A failed search is not reported as an empty one, a damaged graph is named, and brackets in a note are printed as text</td>
+<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts counts as a search in its project, and a project without notes is reported as such. A failed search is not reported as an empty one, a damaged graph is named, and brackets in a note are printed as text</td>
 <td><a href="../../../../../tests/python/test_memory_answers.py"><code>tests/python/test_memory_answers.py</code></a>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestSearchInAProject</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-D">PRD-D</a></td>
-<td>The due check works, decay runs, imported old sessions are pruned, and the hook path stays quiet</td>
-<td><a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>TestDueCheck</code>, <code>TestDecayActuallyRuns</code>, <code>test_an_imported_old_session_is_pruned</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_curate_stays_quiet_on_the_hook_path</code></td>
+<td>The due check works, decay runs, imported old sessions are pruned but a resumed one is not, every memory is looked at, a memory that is used again becomes active again, a store that does not answer leaves <code>MEMORY.md</code> as it is, and the hook path stays quiet</td>
+<td><a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>TestDueCheck</code>, <code>TestDecayActuallyRuns</code>, <code>test_an_imported_old_session_is_pruned</code>, <code>test_a_session_resumed_after_a_month_is_kept</code>, <code>test_a_store_that_does_not_answer_leaves_the_last_export</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_curate_stays_quiet_on_the_hook_path</code></td>
 </tr>
 <tr>
 <td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
@@ -111,7 +111,7 @@
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-K">PRD-K</a>, install-and-uninstall <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a></td>
-<td>Given <code>llm.provider</code> is <code>off</code>; then <code>off</code> with a cloud model in <code>llm.fallback</code> whose key is set; then <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name a cloud model: with <code>off</code> the model client asks Haiku and never the cloud model, also where there is no <code>claude</code> command; the cloud model, its address and its key come from the file</td>
+<td>Given <code>llm.provider</code> is <code>off</code>; then <code>off</code> with a cloud model in <code>llm.fallback</code> whose key is set; then <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name a cloud model: with <code>off</code> the model client asks Haiku and never the cloud model, even where there is no <code>claude</code> command; the cloud model, its address and its key come from the file</td>
 <td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_llm_provider_off_still_asks_claude</code>, <code>test_llm_provider_off_stops_the_fallback_model_too</code>, <code>test_the_fallback_model_its_address_and_its_key_come_from_the_file</code></td>
 <td>通过 2026-12-25</td>
 </tr>
@@ -126,20 +126,20 @@
 <td><strong id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AB">PRD-AB</a></td>
 <td>A job is tried three times, then dropped</td>
-<td><code>test_cloud_switch.py</code> <code>test_tst_g_a_job_is_retried_at_three_session_events_then_dropped_with_one_line</code></td>
-<td>pass 2026-12-26</td>
+<td><code>test_cloud_switch.py</code> <code>test_tst_g_a_job_is_retried_on_three_days_without_an_answer_then_dropped_with_one_line</code></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a></td>
-<td>The transcript of a script&#x27;s session, also of one in a temporary folder, is captured and summarised; walter-worker&#x27;s own calls of <code>claude</code> are not, and no model is asked for them</td>
+<td>The transcript of a script&#x27;s session, including one in a temporary folder, is captured and summarised; walter-worker&#x27;s own calls of <code>claude</code> are not, and no model is asked for them</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_session_of_a_script_or_in_a_temporary_folder_teaches_too</code>; <a href="../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_session_a_script_ran_in_a_temporary_folder_gets_its_summary</code>; <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a> <code>test_walter_workers_own_calls_of_claude_are_no_sessions</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a></td>
-<td>Without the model: start and stop hooks return at once, one download runs, and the work put off is done later; a failed or half download is made again; without the memory extra none is made</td>
+<td>Without the model: start and stop hooks return at once, one download runs, and the work put off is done later; a failed or incomplete download is made again; without the memory extra nothing is downloaded</td>
 <td><a href="../../../../../tests/python/test_search_model.py"><code>tests/python/test_search_model.py</code></a>, with a stand-in for the download. By hand, with a temporary home folder: the real download, one killed in the middle, a lost model file, two at once, and no network</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -153,14 +153,14 @@
 <tr>
 <td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
-<td>Eight hours ahead of UTC a session of 01:00 is in the window of <code>today</code> and not in that of <code>yesterday</code>; a session with notes is skipped unless <code>--all</code> is given; the same card twice counts one and has one link row</td>
+<td>Eight hours ahead of UTC, a session from 01:00 is in the window of <code>today</code> and not in that of <code>yesterday</code>; a session with notes is skipped unless <code>--all</code> is given; the same card twice counts one and has one link row</td>
 <td><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AC">TST-AC</a> and <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AG">TST-AG</a> of the part on the knowledge commands; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_analyze_skips_sessions_that_have_notes</code>, <code>test_analyze_has_nothing_to_do_when_all_have_notes</code>; <a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a> <code>test_a_session_with_only_an_outcome_has_no_notes</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
-<td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure and no text of the session; a run that hangs ends at the limit; a machine that is not set up leaves no line</td>
+<td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is not JSON each leave one audit line with the kind of failure and no text of the session; a run that hangs ends at the limit; a machine that is not set up leaves no line</td>
 <td><a href="../../../../../tests/python/test_capture_failures.py"><code>tests/python/test_capture_failures.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -430,6 +430,21 @@
 <td>0.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-Y">TST-Y</a> without the polish loop, which is gone (walter-worker <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>: more than 1,000 memories, one used again, a failed listing, a resumed session</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AM">TST-AM</a>: the test has a new name; an outage counts once a day (install-and-uninstall ARD-AK)</td>
+</tr>
+<tr>
+<td>0.23.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

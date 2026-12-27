@@ -1,10 +1,12 @@
 """Auto-import daemon: scan sessions, store metadata + stats only. Raw data lives at source."""
 import json
+import os
 import time
 from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
 from . import copies, relations, roster, status_line
+from ..migrate import claude_dir
 from .db import get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
@@ -12,8 +14,8 @@ from .normalize import canonical_tool, minutes_between, model_name, project_from
 HOME = Path.home()
 BASE = HOME / ".coworker" / "analytics"
 SESSIONS = BASE / "sessions"
-OPCODE_DB = HOME / ".local" / "share" / "opencode" / "opencode.db"
-CLAUDE_PROJECTS = HOME / ".claude" / "projects"
+OPCODE_DB = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local" / "share") / "opencode" / "opencode.db"
+CLAUDE_PROJECTS = claude_dir(HOME) / "projects"
 POLL_INTERVAL = 1800
 LOOKUP_LIMIT = 30_000  # characters; a lookup can stand at the end of a long command, and Claude Code cuts output here
 
@@ -22,7 +24,7 @@ def _parse_session_id(session_dir: Path) -> str:
     """Read session_id from session.yaml, falling back to directory name."""
     yaml_file = session_dir / "session.yaml"
     if yaml_file.exists():
-        for line in yaml_file.read_text(encoding="utf-8").strip().split("\n"):
+        for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
             if line.startswith("session_id:"):
                 val = line.split(":", 1)[1].strip().strip('"')
                 if val:
@@ -94,7 +96,7 @@ def _get_skills(jsonl_file: Path) -> set:
 def _count_jsonl_lines(path: Path) -> int:
     if not path.exists():
         return 0
-    return len([line for line in path.read_text().strip().split("\n") if line.strip()])
+    return len([line for line in path.read_text(encoding="utf-8", errors="replace").strip().split("\n") if line.strip()])
 
 
 def _count_jsonl_skill_calls(path: Path) -> set:
@@ -115,6 +117,21 @@ def _count_jsonl_skill_calls(path: Path) -> set:
         except json.JSONDecodeError:
             continue
     return skills
+
+
+def _entry(line: str) -> dict:
+    """The entry a transcript's line holds, or {} for a line that holds none: one cut short, say.
+
+    A tool's output can be cut inside an emoji. What is left of it is no
+    character, SQLite refuses the text, and with it the whole session was lost.
+    """
+    try:
+        obj = json.loads(line)
+        if "\\ud" in line or "\\uD" in line:
+            obj = json.loads(json.dumps(obj, ensure_ascii=False).encode("utf-8", "replace"))
+    except ValueError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
 
 
 def _first_cwd(lines: list[str]) -> str:
@@ -160,11 +177,8 @@ def _conversation(file: Path):
         for line in lines:
             if '"api-request-blob"' in line[:400]:
                 continue
-            try:
-                obj = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(obj, dict) and obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
+            obj = _entry(line)
+            if obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
                 yield obj
 
 
@@ -176,7 +190,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     included, so reading them counted one session's 437 tool calls as 838.
     """
     sid = jsonl_file.stem
-    lines = jsonl_file.read_text().strip().split("\n")
+    # A program that is killed can leave half a character behind; the other lines still count.
+    lines = jsonl_file.read_text(encoding="utf-8", errors="replace").strip().split("\n")
 
     created = ""
     last_ts = ""
@@ -263,11 +278,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                 )
 
     for seq, line in enumerate(lines):
-        try:
-            obj = json.loads(line)
-        except json.JSONDecodeError:
-            clock.append(clock[-1] if clock else "")
-            continue
+        obj = _entry(line)
         etype = obj.get("type")
         ts = obj.get("timestamp", "")
         clock.append(max(ts or "", clock[-1] if clock else ""))
@@ -478,7 +489,7 @@ def import_claude_hooks(session_dir: Path, conn):
 
     info = {}
     if yaml_file.exists():
-        for line in yaml_file.read_text().strip().split("\n"):
+        for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
             if ":" in line:
                 k, _, v = line.partition(":")
                 info[k.strip()] = v.strip().strip('"')
@@ -488,11 +499,12 @@ def import_claude_hooks(session_dir: Path, conn):
     try:
         full_import(session_dir, conn)
     except Exception:
-        # Fallback: minimal metadata import if full import fails
+        # Fallback: minimal metadata import if full import fails. Not beside half of what it stored.
+        conn.rollback()
         conn.execute(
             """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, created_at)
                VALUES (?, 'claude-code', ?, ?, ?, ?)""",
-            (sid, info.get("project", ""), info.get("cwd", ""), info.get("model", ""), info.get("created", "")),
+            (sid, info.get("project", ""), info.get("cwd", ""), info.get("model", ""), utc_iso(info.get("created", ""))),
         )
         conn.execute(
             """INSERT OR REPLACE INTO session_stats
@@ -514,7 +526,118 @@ def _oc_model(raw) -> str:
     return (m.get("id") or m.get("modelID") or "") if isinstance(m, dict) else str(m)
 
 
-def import_opencode(conn, force: bool = False) -> int:
+def _import_opencode_session(oc, conn, root, members, last_update: str) -> None:
+    """Store one session of OpenCode with its sub-agents (`members`, the root among them). The caller commits."""
+    root_id = root["id"]
+    ids = [m["id"] for m in members]
+    marks = ",".join("?" * len(ids))
+    # CASE, because json_extract refuses the whole query for one entry that is cut short.
+    msgs = oc.execute(
+        f"SELECT id, session_id, time_created, json_extract(d,'$.role') AS role, "
+        f"json_extract(d,'$.modelID') AS model, json_extract(d,'$.tokens') AS tokens, "
+        f"json_extract(d,'$.cost') AS cost "
+        f"FROM (SELECT *, CASE WHEN json_valid(data) THEN data END AS d FROM message WHERE session_id IN ({marks})) "
+        f"ORDER BY time_created", ids).fetchall()
+    parts = oc.execute(
+        f"SELECT id, message_id, session_id, time_created, data FROM part WHERE session_id IN ({marks}) "
+        f"AND CASE WHEN json_valid(data) THEN json_extract(data,'$.type') END IN ('text','tool') "
+        f"ORDER BY time_created, id", ids).fetchall()
+
+    cwd = root["directory"] or ""
+    created = utc_iso(root["time_created"])
+    model = next((m["model"] for m in reversed(msgs)
+                  if m["session_id"] == root_id and m["role"] == "assistant" and m["model"]),
+                 "") or _oc_model(root["model"])
+    conn.execute(
+        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
+           VALUES (?, 'opencode', ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET ide='opencode', project=excluded.project,
+               cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
+               closed_at=excluded.closed_at, name=excluded.name""",
+        (root_id, project_from_cwd(cwd), cwd, model, created, last_update,
+         # "New session - <time>" stands until OpenCode finds a name.
+         None if (root["title"] or "").startswith("New session - ") else root["title"] or None),
+    )
+
+    # Text of the root conversation only: a sub-agent's prompts are tool
+    # traffic, not the user's conversation.
+    role_of = {m["id"]: m["role"] for m in msgs}
+    texts: dict[str, list[str]] = {}
+    msg_ts: dict[str, int] = {m["id"]: m["time_created"] for m in msgs}
+    read_c = write_c = bash_c = 0
+    calls: set[str] = set()
+    for seq, p in enumerate(parts):
+        d = _entry(p["data"])
+        if d.get("type") == "text":
+            if p["session_id"] == root_id and not d.get("synthetic") and (d.get("text") or "").strip():
+                texts.setdefault(p["message_id"], []).append(d["text"].strip())
+            continue
+        st = d.get("state")
+        st = st if isinstance(st, dict) else {}
+        tool = canonical_tool(d.get("tool", ""))
+        args = st.get("input") or {}
+        t = st.get("time") or {}
+        dur = (t.get("end") - t.get("start")) if t.get("end") and t.get("start") else None
+        out = st.get("output") if st.get("status") != "error" else st.get("error")
+        ts = utc_iso(p["time_created"])
+        call_id = d.get("callID") or p["id"]
+        calls.add(call_id)
+        conn.execute(
+            """INSERT INTO tool_calls
+               (session_id, call_id, tool, tool_type, server_name, parent_call_id, args, result,
+                duration_ms, seq_before, seq_after, ts, is_error)
+               VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(session_id, call_id) DO UPDATE SET result=excluded.result,
+                   duration_ms=excluded.duration_ms, is_error=excluded.is_error, parent_call_id=excluded.parent_call_id""",
+            # OpenCode does not name the call that started a sub-agent here; its session stands for it.
+            (root_id, call_id, tool, "builtin", None if p["session_id"] == root_id else p["session_id"], json.dumps(args),
+             (str(out) if out is not None else "")[:2000], dur, seq, seq, ts,
+             {"error": 1, "completed": 0}.get(st.get("status"))),
+        )
+        if tool in ("Read", "Glob"):
+            read_c += 1
+        elif tool in ("Write", "Edit"):
+            write_c += 1
+        elif tool == "Bash":
+            bash_c += 1
+        fpath = (args.get("filePath") or args.get("file_path") or args.get("path")) if isinstance(args, dict) else None
+        if fpath and isinstance(fpath, str) and tool in ("Read", "Write", "Edit", "Glob"):
+            conn.execute(
+                """INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, seq, ts)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (root_id, call_id, tool.lower(), fpath, Path(fpath).suffix.lstrip(".") or None,
+                 project_from_cwd(cwd), seq, ts),
+            )
+    for seq, (mid, chunks) in enumerate(sorted(texts.items(), key=lambda kv: msg_ts.get(kv[0], 0))):
+        conn.execute(
+            "INSERT OR REPLACE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
+            (root_id, seq, role_of.get(mid) or "assistant", "\n".join(chunks), utc_iso(msg_ts.get(mid))),
+        )
+
+    # What the user took back in OpenCode is gone there. Its replies stay: their tokens were used.
+    gone = [(root_id, c) for (c,) in conn.execute("SELECT call_id FROM tool_calls WHERE session_id = ?", (root_id,)) if c not in calls]
+    conn.executemany("DELETE FROM file_ops WHERE session_id = ? AND call_id = ?", gone)
+    conn.executemany("DELETE FROM tool_calls WHERE session_id = ? AND call_id = ?", gone)
+    conn.execute("DELETE FROM messages WHERE session_id = ? AND seq >= ?", (root_id, len(texts)))
+
+    used = {m["id"]: json.loads(m["tokens"]) for m in msgs if m["tokens"]}
+    _write_replies(conn, root_id, [
+        (m["id"], None if m["session_id"] == root_id else m["session_id"], m["cost"], None, utc_iso(m["time_created"]), model_name(m["model"]),
+         u.get("input"), u.get("output"), *((u.get("cache") or {}).get(k) for k in ("read", "write")), u.get("reasoning"))
+        for m in msgs if (u := used.get(m["id"]))])
+
+    def tot(col):
+        return sum(m[col] or 0 for m in members)
+    _write_stats(conn, root_id, read_c, write_c, bash_c, minutes_between(created, last_update),
+                 tokens=(tot("tokens_input"), tot("tokens_output"), tot("tokens_reasoning"),
+                         tot("tokens_cache_read"), tot("tokens_cache_write")),
+                 cost=round(tot("cost"), 6))
+    # updated_at doubles as the "imported up to" mark compared above.
+    conn.execute("UPDATE session_stats SET updated_at = ? WHERE session_id = ?",
+                 (last_update, root_id))
+
+
+def import_opencode(conn, force: bool = False, verbose: bool = False) -> int:
     """Import OpenCode sessions, with their messages and tool calls, from opencode.db.
 
     opencode.db is the only source for OpenCode: the old importer stored the
@@ -525,6 +648,8 @@ def import_opencode(conn, force: bool = False) -> int:
     way a Claude Code sub-agent belongs to the session that started it: its
     tool calls and token spend count there, and it is not a session of its own.
     A session is re-imported when OpenCode has updated it since the last import.
+    What the user took back there (/undo) goes here too. One that cannot be read
+    does not stop the others, and is tried again next time.
     """
     if not OPCODE_DB.exists():
         return 0
@@ -536,7 +661,9 @@ def import_opencode(conn, force: bool = False) -> int:
             "SELECT id, parent_id, title, directory, model, cost, tokens_input, tokens_output, "
             "tokens_reasoning, tokens_cache_read, tokens_cache_write, time_created, time_updated "
             "FROM session").fetchall()
-    except sqlite3.Error:
+    except sqlite3.Error as e:
+        if verbose:
+            print(f"  [opencode] cannot read {OPCODE_DB}: {e}")
         return 0
 
     by_id = {r["id"]: r for r in sessions}
@@ -565,116 +692,21 @@ def import_opencode(conn, force: bool = False) -> int:
         prev = imported.get(root_id)
         if prev and not force and prev >= last_update:
             continue
-        ids = [m["id"] for m in members]
-        marks = ",".join("?" * len(ids))
         try:
-            msgs = oc.execute(
-                f"SELECT id, session_id, time_created, json_extract(data,'$.role') AS role, "
-                f"json_extract(data,'$.modelID') AS model, json_extract(data,'$.tokens') AS tokens, "
-                f"json_extract(data,'$.cost') AS cost FROM message "
-                f"WHERE session_id IN ({marks}) ORDER BY time_created", ids).fetchall()
-            parts = oc.execute(
-                f"SELECT id, message_id, session_id, time_created, data FROM part "
-                f"WHERE session_id IN ({marks}) AND json_extract(data,'$.type') IN ('text','tool') "
-                f"ORDER BY time_created, id", ids).fetchall()
-        except sqlite3.Error:
-            continue
-
-        cwd = root["directory"] or ""
-        created = utc_iso(root["time_created"])
-        model = next((m["model"] for m in reversed(msgs)
-                      if m["session_id"] == root_id and m["role"] == "assistant" and m["model"]),
-                     "") or _oc_model(root["model"])
-        conn.execute(
-            """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
-               VALUES (?, 'opencode', ?, ?, ?, ?, ?, ?)
-               ON CONFLICT(id) DO UPDATE SET ide='opencode', project=excluded.project,
-                   cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
-                   closed_at=excluded.closed_at, name=excluded.name""",
-            (root_id, project_from_cwd(cwd), cwd, model, created, last_update,
-             # "New session - <time>" stands until OpenCode finds a name.
-             None if (root["title"] or "").startswith("New session - ") else root["title"] or None),
-        )
-
-        # Text of the root conversation only: a sub-agent's prompts are tool
-        # traffic, not the user's conversation.
-        role_of = {m["id"]: m["role"] for m in msgs}
-        texts: dict[str, list[str]] = {}
-        msg_ts: dict[str, int] = {m["id"]: m["time_created"] for m in msgs}
-        read_c = write_c = bash_c = 0
-        for seq, p in enumerate(parts):
-            try:
-                d = json.loads(p["data"])
-            except (TypeError, ValueError):
-                continue
-            if d.get("type") == "text":
-                if p["session_id"] == root_id and not d.get("synthetic") and (d.get("text") or "").strip():
-                    texts.setdefault(p["message_id"], []).append(d["text"].strip())
-                continue
-            st = d.get("state") or {}
-            tool = canonical_tool(d.get("tool", ""))
-            args = st.get("input") or {}
-            t = st.get("time") or {}
-            dur = (t.get("end") - t.get("start")) if t.get("end") and t.get("start") else None
-            out = st.get("output") if st.get("status") != "error" else st.get("error")
-            ts = utc_iso(p["time_created"])
-            call_id = d.get("callID") or p["id"]
-            conn.execute(
-                """INSERT INTO tool_calls
-                   (session_id, call_id, tool, tool_type, server_name, parent_call_id, args, result,
-                    duration_ms, seq_before, seq_after, ts, is_error)
-                   VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
-                   ON CONFLICT(session_id, call_id) DO UPDATE SET result=excluded.result,
-                       duration_ms=excluded.duration_ms, is_error=excluded.is_error, parent_call_id=excluded.parent_call_id""",
-                # OpenCode does not name the call that started a sub-agent here; its session stands for it.
-                (root_id, call_id, tool, "builtin", None if p["session_id"] == root_id else p["session_id"], json.dumps(args),
-                 (str(out) if out is not None else "")[:2000], dur, seq, seq, ts,
-                 {"error": 1, "completed": 0}.get(st.get("status"))),
-            )
-            if tool in ("Read", "Glob"):
-                read_c += 1
-            elif tool in ("Write", "Edit"):
-                write_c += 1
-            elif tool == "Bash":
-                bash_c += 1
-            fpath = args.get("filePath") or args.get("file_path") or args.get("path") or ""
-            if fpath and tool in ("Read", "Write", "Edit", "Glob"):
-                conn.execute(
-                    """INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, seq, ts)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (root_id, call_id, tool.lower(), fpath, Path(fpath).suffix.lstrip(".") or None,
-                     project_from_cwd(cwd), seq, ts),
-                )
-        for seq, (mid, chunks) in enumerate(sorted(texts.items(), key=lambda kv: msg_ts.get(kv[0], 0))):
-            conn.execute(
-                "INSERT OR REPLACE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
-                (root_id, seq, role_of.get(mid) or "assistant", "\n".join(chunks), utc_iso(msg_ts.get(mid))),
-            )
-
-        used = {m["id"]: json.loads(m["tokens"]) for m in msgs if m["tokens"]}
-        _write_replies(conn, root_id, [
-            (m["id"], None if m["session_id"] == root_id else m["session_id"], m["cost"], None, utc_iso(m["time_created"]), model_name(m["model"]),
-             u.get("input"), u.get("output"), *((u.get("cache") or {}).get(k) for k in ("read", "write")), u.get("reasoning"))
-            for m in msgs if (u := used.get(m["id"]))])
-
-        def tot(col):
-            return sum(m[col] or 0 for m in members)
-        _write_stats(conn, root_id, read_c, write_c, bash_c, minutes_between(created, last_update),
-                     tokens=(tot("tokens_input"), tot("tokens_output"), tot("tokens_reasoning"),
-                             tot("tokens_cache_read"), tot("tokens_cache_write")),
-                     cost=round(tot("cost"), 6))
-        # updated_at doubles as the "imported up to" mark compared above.
-        conn.execute("UPDATE session_stats SET updated_at = ? WHERE session_id = ?",
-                     (last_update, root_id))
-        count += 1
+            _import_opencode_session(oc, conn, root, members, last_update)
+            conn.commit()
+            count += 1
+        except Exception as e:
+            conn.rollback()
+            if verbose:
+                print(f"  [opencode] fail {root_id}: {e}")
     oc.close()
-    conn.commit()
     return count
 
 
 def _hook_ide(session_dir: Path) -> str:
     yaml_file = session_dir / "session.yaml"
-    for line in yaml_file.read_text(encoding="utf-8").splitlines():
+    for line in yaml_file.read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("ide:"):
             return line.split(":", 1)[1].strip().strip('"')
     return ""
@@ -772,7 +804,7 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
     # --- OpenCode (only where this machine turned it on) ---
     from ..config import opencode_enabled
     if opencode_enabled():
-        stats["opencode"] = import_opencode(conn, force=force)
+        stats["opencode"] = import_opencode(conn, force=force, verbose=verbose)
 
     conn.close()
     return stats

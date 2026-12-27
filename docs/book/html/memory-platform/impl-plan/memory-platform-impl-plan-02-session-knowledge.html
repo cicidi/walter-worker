@@ -32,11 +32,11 @@
       
       <div class="doc-body">
         <h2 id="memory-platform--implementation-plan-part-02-the-knowledge-commands">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</h2>
-<p>This is a part of the <a href="memory-platform-impl-plan.html">implementation plan</a>. It splits <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-G">IMPL-G</a> there into the pieces of work that built the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>, all of them shipped. Identifiers go on from the entry file, which ends at <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-S">IMPL-S</a>.</p>
+<p>This is a part of the <a href="memory-platform-impl-plan.html">implementation plan</a>. It splits <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-G">IMPL-G</a> there into the pieces of work that built the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>, all of them shipped. Identifiers continue from the entry file, which ends at <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-S">IMPL-S</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>The commands run only on request, never from a hook.</li>
-<li>No test sends a request: each test puts a stand-in where the model is, and uses a temporary database.</li>
+<li>No test sends a request: each test puts a stand-in in place of the model and uses a temporary database.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The tasks are done and their Verify lines pass. <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a>, a long session sent without its instruction, was closed by <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-X">IMPL-X</a> of the <a href="memory-platform-impl-plan.html">entry file</a>.</p>
@@ -63,7 +63,7 @@
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a> <strong>Blocks:</strong> nothing</p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AJ">TST-AJ</a> pass.</p>
 <a id="impl-y--the-knowledge-commands-do-what-they-say"></a><h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> — The knowledge commands do what they say</h3>
-<p><a class="id-ref" href="../design/memory-platform-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-V">QUES-V</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-Y">QUES-Y</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-AB">QUES-AB</a>: real times in the window, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.</p>
+<p><a class="id-ref" href="../design/memory-platform-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-V">QUES-V</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-Y">QUES-Y</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-AB">QUES-AB</a>: the window uses real times, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.</p>
 <p>Depends on: <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>. Blocks: nothing.</p>
 <p>Files: <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <a href="../../../../../src/coworker/analytics/cli_knowledge.py"><code>src/coworker/analytics/cli_knowledge.py</code></a>, <a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AQ">TST-AQ</a> passes.</p>
@@ -93,6 +93,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> done</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

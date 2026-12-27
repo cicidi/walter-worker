@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -51,12 +52,57 @@ def test_a_broken_file_counts_as_no_file(box):
     assert flags.is_on("handoff-skeleton")
 
 
+def test_a_file_that_cannot_be_read_is_said_and_never_replaced(box):
+    broken = '{"skill:wayfinder": false,}'
+    (box / "flags.json").write_text(broken)
+    run = CliRunner().invoke
+    said = run(main, ["flag", "list"]).output
+    assert "cannot be read" in said and "a skill you switched off runs" in said
+    assert "cannot be read" in run(main, ["flag", "is", "skill:wayfinder"]).output
+    result = run(main, ["flag", "off", "skill:spec-write"])
+    assert result.exit_code == 1 and "cannot be read" in result.output and "Traceback" not in result.output
+    client = TestClient(app)
+    assert any("flags.json cannot be read" in p for p in client.get("/api/v2/flags").json()["problems"])
+    assert client.post("/api/v2/flags/skill:spec-write?on=false", headers=HEADERS).status_code == 409
+    assert (box / "flags.json").read_text() == broken
+
+
+def test_a_skill_that_is_off_can_be_switched_on_again_when_its_folder_is_gone(box):
+    flags.set_flag("skill:wayfinder", False)
+    (box / "skills/wayfinder/SKILL.md").unlink()
+    row = flags.listing()[-1]
+    assert (row["name"], row["on"]) == ("skill:wayfinder", False) and "plugin's skill" in row["what"]
+    assert "deny" in gate(box, "my-plugin:wayfinder")
+    assert CliRunner().invoke(main, ["flag", "on", "skill:wayfinder"]).exit_code == 0
+    assert gate(box, "my-plugin:wayfinder") == ""
+
+
+def test_switches_at_the_same_moment_are_all_kept(box):
+    names = [f"skill:s{i}" for i in range(12)]
+    for name in names:
+        (box / "skills" / name[6:]).mkdir()
+        (box / "skills" / name[6:] / "SKILL.md").write_text("x")
+    with ThreadPoolExecutor(12) as pool:
+        list(pool.map(lambda name: flags.set_flag(name, False), names))
+    assert flags.load() == dict.fromkeys(names, False)
+
+
+def test_a_linked_file_stays_a_link_and_other_values_stay(box):
+    (box / "dotfiles.json").write_text('{"note": "mine"}')
+    (box / "flags.json").symlink_to(box / "dotfiles.json")
+    flags.set_flag("judge-strict", True)
+    assert (box / "flags.json").is_symlink()
+    assert json.loads((box / "dotfiles.json").read_text()) == {"judge-strict": True, "note": "mine"}
+
+
 def test_the_cli_switches_and_answers_with_an_exit_code(box):
     run = CliRunner().invoke
     assert run(main, ["flag", "off", "skill:wayfinder"]).output == "skill:wayfinder: off\n"
     r = run(main, ["flag", "is", "skill:wayfinder"])
     assert (r.output, r.exit_code) == ("off\n", 1)
     assert run(main, ["flag", "is", "handoff-skeleton"]).exit_code == 0
+    r = run(main, ["flag", "is", "handoff-skeletton"])
+    assert r.exit_code == 2 and "No flag named" in r.output
     assert "off  skill:wayfinder" in run(main, ["flag", "list"]).output
     assert run(main, ["flag", "on", "nope"]).exit_code != 0
 

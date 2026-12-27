@@ -81,7 +81,7 @@ Verify: `tests/memory/test_graph_core.py` `TestFactsKeepTheirSession` passes. St
 
 ## IMPL-J — The weekly scan of the code
 
-`memory sync --scan`, its weekly repeat in the curator, and starting points of their own for facts and code (DSGN-C, DSGN-D, DSGN-I, ARD-I). Depends on: IMPL-D, IMPL-H. Blocks: nothing.
+`memory sync --scan`, its weekly repeat in the curator, and separate starting points for facts and code (DSGN-C, DSGN-D, DSGN-I, ARD-I). Depends on: IMPL-D, IMPL-H. Blocks: nothing.
 
 Verify: `tests/memory/test_graph_core.py` `TestScan` and `tests/memory/test_query_quality.py` `test_code_does_not_take_the_places_of_the_facts` pass. Status: done 2026-12-14.
 
@@ -97,7 +97,7 @@ Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chine
 
 **状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `64f4ae8`、`3d80853` 和 `15ae1cd`；后续修正提交 `aa83cd1` 和 `772b102`）
 
-`LLMClient.chat` in `src/coworker/memory/llm.py` is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it, so the redaction does not reach them: the auto-worker and `ww memory validate` start a whole Claude Code agent with `claude -p` (QUES-S in the design). It now passes every message, except the system message that holds the caller's own instructions, through `coworker.redact`, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller's own list unchanged. With `llm.provider` set to `off` it asks Haiku and never the cloud model of `llm.fallback`. Between PR #144 and commit `772b102` it did not ask Haiku either, which was not what the owner meant. `llm.fallback`, `llm.base_url` and `llm.auth` name the cloud model that may stand in, and are asked before the `cloud_llm` option. `scripts/polish-loop-driver.sh`, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (core-cli DSGN-K, install-and-uninstall DSGN-D).
+`LLMClient.chat` in `src/coworker/memory/llm.py` is the model client: the one place through which the memory, summary, handoff and knowledge code ask a model. Two commands do not use it, so the redaction does not reach them: the auto-worker and `ww memory validate` start a whole Claude Code agent with `claude -p` (QUES-S in the design). Before any model is asked, the model client now passes every message, except the system message that holds the caller's own instructions, through `coworker.redact`, which takes out known forms of keys and passwords. It leaves the caller's own list unchanged. With `llm.provider` set to `off` it asks Haiku and never the cloud model of `llm.fallback`. Between PR #144 and commit `772b102` it did not ask Haiku either, which was not what the owner meant. `llm.fallback`, `llm.base_url` and `llm.auth` name the cloud model that may stand in, and are read before the `cloud_llm` option. `scripts/polish-loop-driver.sh`, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (core-cli DSGN-K, install-and-uninstall DSGN-D).
 
 **依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
 **挡住：** 无
@@ -158,3 +158,4 @@ Status: done 2026-12-26 (PR #201)
 | 0.13 | 2026-12-26 | IMPL-X done; QUES-X left the done bar |
 | 0.14 | 2026-12-26 | IMPL-Z done |
 | 0.15 | 2026-12-26 | IMPL-AA added and done |
+| 0.15.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

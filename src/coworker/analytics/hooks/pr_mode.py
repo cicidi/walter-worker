@@ -422,8 +422,9 @@ def pull_request(words):
     return method == ("PUT" if path[2] else "POST"), "" if path[1] == "{owner}/{repo}" else path[1]
 
 
-def script(words, folder, written):
-    """(its path, its text) of the shell script a command runs, or ("", ""). `written` holds the files the same text wrote before."""
+def script(words, folder, written, disk=True):
+    """(its path, its text) of the shell script a command runs, or ("", ""). `written` holds the files the same text wrote before.
+    Without `disk` only those are read."""
     name, plain = os.path.basename(words[0]), words[1:]
     by_path = name not in (*SHELLS, "source", ".")
     if name in SHELLS:
@@ -439,7 +440,7 @@ def script(words, folder, written):
     text = written.get(path)
     if text is None:
         try:
-            if not os.path.isfile(path):
+            if not disk or not os.path.isfile(path):
                 return "", ""
             with open(path, "rb") as f:
                 text = f.read(200_000).decode("utf-8", "replace")
@@ -495,8 +496,9 @@ class Run:
         self.name = os.path.basename(words[0])
 
 
-def runs(text, folder, known=None, depth=0, read=None, filed=False):
-    """Every program the shell text starts, also through another shell or a script."""
+def runs(text, folder, known=None, depth=0, read=None, filed=False, disk=True):
+    """Every program the shell text starts, also through another shell or a script; without `disk`, through no script
+    that was there before."""
     where, known, written, spoken = Where(folder), dict(known or {}), {}, []
     around, read = [], set() if read is None else read  # read: the scripts already read, each in its folder
     for line in Reader(text).read():
@@ -521,7 +523,7 @@ def runs(text, folder, known=None, depth=0, read=None, filed=False):
             yield one
             if one.name in ("cd", "pushd", "popd"):
                 where.step(words)
-            path, said = script(words, where.now, written)
+            path, said = script(words, where.now, written, disk)
             texts = [] if not path or (path, where.now) in read else [said]
             read.add((path, where.now))
             if one.name == "eval":
@@ -531,7 +533,7 @@ def runs(text, folder, known=None, depth=0, read=None, filed=False):
             elif one.name in TEXT_WRAPPERS:
                 texts += [b for a, b in zip(words, words[1:]) if " " in b or re.fullmatch(r"-\w*c", a)]
             for more in texts if depth < 5 else []:
-                yield from runs(more, where.now, here, depth + 1, read, filed or more is said)
+                yield from runs(more, where.now, here, depth + 1, read, filed or more is said, disk)
         first, body = os.path.basename(line[0]), [b for a, b in zip(line, line[1:]) if a == "<<<"]
         spoken = line[1:] if first in ("echo", "printf") else body if first == "cat" else []
         if ">" in line[:-1]:

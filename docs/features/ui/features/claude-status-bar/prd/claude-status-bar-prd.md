@@ -11,7 +11,7 @@ last_verified: 2026-12-26
 
 ## Overview
 
-Claude Code can show the output of a command under its prompt. walter-worker ships such a command. It shows four rows about the session: where it works, how much it has used, what changed, and which session it is. The owner used a shell script of their own for this since the summer of 2026; walter-worker's version was written from that script on 2026-12-25 with the Python standard library, so that it is the same on Linux and on a Mac. These requirements were core-cli PRD-N until 2026-12-26.
+Claude Code can show the output of a command under its prompt. walter-worker ships such a command. It shows four rows about the session: where it works, how much it has used, what changed, and which session it is. The owner had used a shell script of their own for this since the summer of 2026; walter-worker's version was written from that script on 2026-12-25 with the Python standard library, so that it is the same on Linux and on a Mac. These requirements were core-cli PRD-N until 2026-12-26.
 
 ## Goals and Success Metrics
 
@@ -30,8 +30,8 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | The bar shows, in four rows: the project's path, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; session name, session ID, the folder when it is another one, and the installed version. Where the PR mode is checked, the mode is in it too. |
-| **PRD-B** | It looks the same on Linux and on a Mac. In a narrow terminal a row goes on in the next line, and no item is split. |
+| **PRD-A** | The bar shows, in four rows: the project's path, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; session name, session ID, the folder when it is another one, and the installed version. Where the PR mode is checked, the bar shows the mode too. |
+| **PRD-B** | It looks the same on Linux and on a Mac. In a narrow terminal a row continues on the next line, and no item is split. |
 | **PRD-C** | For a model that a router put in Claude's place, the cost is worked out from that model's own prices and the context is measured against its own size. |
 | **PRD-D** | The user switches the bar on and off with one command. Switching changes only this one setting, after a backup. |
 | **PRD-E** | A status line of the user's own is replaced only when the user says so. |
@@ -58,3 +58,4 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | PRD-A: the path, the PR mode and the installed version, as built on master |
+| 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

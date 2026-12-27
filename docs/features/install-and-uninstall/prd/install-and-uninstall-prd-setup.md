@@ -37,7 +37,7 @@ A Claude Code plugin cannot install a system program and must not change a user'
 | **PRD-AQ** | Every file of the user's is backed up before it is changed, and can be brought back with `ww restore`. |
 | **PRD-AR** | Setup can be run again at any time. What is in place is left alone. |
 | **PRD-AS** | The plugins are fetched at a fixed commit, which is checked after the download. |
-| **PRD-AT** | `ww setup --remove` takes out what setup put in, and leaves tmux itself, the saved tmux sessions and everything of the user's own. |
+| **PRD-AT** | `ww setup --remove` takes out what setup put in, and leaves tmux itself, the saved tmux sessions and everything that belongs to the user. |
 | **PRD-AU** | `ww check` reports when tmux, a plugin or the block in `~/.tmux.conf` is missing, and when nothing is being saved. |
 
 
@@ -48,10 +48,11 @@ A Claude Code plugin cannot install a system program and must not change a user'
 
 ## Resources Needed
 
-As in the [entry file](install-and-uninstall-prd.md#resources-needed), and in addition git for the plugins, and `cargo` for a user who wants `claude-tmux`.
+The same as in the [entry file](install-and-uninstall-prd.md#resources-needed), plus git for the plugins and `cargo` for a user who wants `claude-tmux`.
 
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

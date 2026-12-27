@@ -24,7 +24,7 @@ This document states what the memory platform must do. The [design](../design/me
 | Sessions leave memories | After a session ends on a configured machine, its lessons can be found with `ww memory search` |
 | Memory never gets in the way | A missing key, a missing library, or a bad dump never stops a session or blocks later captures |
 | The user knows what leaves the machine | Every place session content is sent to an outside service is documented, and nothing else is sent |
-| Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first | With `llm.provider` set to `off` the model client asks no model but Claude, whatever else is set; always, a key of a known form in a session's text is not in what the client sends |
+| Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first | With `llm.provider` set to `off` the model client asks no model but Claude, whatever else is set; in every case, a key of a known form in a session's text is not in what the client sends |
 
 ## User Stories
 
@@ -50,20 +50,20 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-F** | Candidate skills are staged for human approval, at most three per day, and never promoted without approval. |
 | **PRD-G** | `knowledge summarize` and `knowledge analyze` turn recorded sessions into summaries and knowledge cards in the analytics database. |
 | **PRD-H** | Keys are read from the environment only. The user can delete stored memories. |
-| **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository goes from the graph. |
-| **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` rebuilds only. |
+| **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository is removed from the graph. |
+| **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` only rebuilds it. |
 | **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `ww memory validate` still run (design QUES-S). |
-| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `ww memory validate`, are not covered. |
+| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret in a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `ww memory validate`, are not covered. |
 | **PRD-V** | Each fact added to the graph since 2026-12-14 names the sessions it came from. |
-| **PRD-W** | `memory query` picks its starting points for facts and for code apart, so that code does not crowd out facts. |
+| **PRD-W** | `memory query` picks its starting points for facts and for code separately, so that code does not crowd out facts. |
 | **PRD-X** | Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name. |
 | **PRD-Y** | `memory search` for a project that has no notes says so. |
 | **PRD-Z** | A session that a script ran, or that ran in a temporary folder, adds to the memory like any other. |
-| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times. |
+| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day. |
 | **PRD-AC** | The model is asked to describe a candidate skill in Simplified Chinese and, at the end of a session, to give it a short English name. |
 | **PRD-AD** | The model that finds notes by meaning is downloaded in the background. No session waits for it; until it is there, the steps that need it are put off, not lost. |
 | **PRD-AE** | Good notes are never replaced by an answer that cannot be read, and a long session is sent with its whole instruction; what is cut is the conversation. |
-| **PRD-AF** | A lesson that is stored already is not stored a second time. The stored one notes the session in which it came up again. |
+| **PRD-AF** | A lesson that is stored already is not stored a second time. The stored lesson records the session in which it came up again. |
 | **PRD-AG** | When the model's answer at the end of a session is cut off, the lessons that arrived whole are kept. |
 | **PRD-AH** | A session of a feature starts with up to five notes about it: only what the user said, dated, with a warning that a note can be out of date. One setting turns this off. |
 | **PRD-AI** | Looking at a note does not count as using it: the dashboard, the curator, the check for copies and the pick of notes for a feature leave its use count alone. |
@@ -93,3 +93,5 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.9 | 2026-12-26 | PRD-V to PRD-AC added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.10 | 2026-12-26 | PRD-Z turned around by the owner; PRD-AD and PRD-AE added |
 | 0.11 | 2026-12-26 | PRD-AF to PRD-AI added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
+| 0.12 | 2026-12-27 | PRD-AB: a model that does not answer counts once a day |
+| 0.12.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

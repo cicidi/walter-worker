@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Feature System — Implementation Plan, part 03 (the PR mode)
 
-This is a part of the [implementation plan](feature-system-impl-plan.md). It records the tasks that built the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Identifiers go on from [part 02](feature-system-impl-plan-02-standing-rules.md), which ends at IMPL-P.
+This is a part of the [implementation plan](feature-system-impl-plan.md). It records the tasks that built the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Identifiers continue from [part 02](feature-system-impl-plan-02-standing-rules.md), which ends at IMPL-P.
 
 ## Global Constraints
 
@@ -53,7 +53,7 @@ Verify: TST-AO, TST-AP, TST-AQ and TST-AU pass.
 
 Status: done 2026-12-26 (PR #198)
 
-What the answers of QUES-T to QUES-Z in the [design](../design/feature-system-design.md#open-questions) say (cicidi/agent-job-tracker#135 to #142).
+This task builds what the answers to QUES-T to QUES-Z in the [design](../design/feature-system-design.md#open-questions) say (cicidi/agent-job-tracker#135 to #142).
 
 Depends on: IMPL-R.
 
@@ -68,3 +68,4 @@ Verify: TST-BF passes.
 | 0.1 | 2026-12-26 | Record of the shipped work of PRs #177 and #180 |
 | 0.2 | 2026-12-26 | IMPL-T added |
 | 0.3 | 2026-12-26 | IMPL-T is done |
+| 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

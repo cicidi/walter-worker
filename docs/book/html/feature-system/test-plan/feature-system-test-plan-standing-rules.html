@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="feature-system--test-plan-the-standing-rules">Feature System — Test Plan: the standing rules</h2>
-<p>This is a part of the <a href="feature-system-test-plan.html">test plan</a>. It tests the <a href="../prd/feature-system-prd-standing-rules.html">PRD part on the standing rules</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="feature-system-test-plan.html#TST-Y">TST-Y</a>.</p>
+<p>This is a part of the <a href="feature-system-test-plan.html">test plan</a>. It tests the <a href="../prd/feature-system-prd-standing-rules.html">PRD part on the standing rules</a>. Identifiers continue from the entry file, which ends at <a class="id-ref" href="feature-system-test-plan.html#TST-Y">TST-Y</a>.</p>
 <p>The automated tests are in <a href="../../../../../tests/python/test_rules.py"><code>tests/python/test_rules.py</code></a>, except the one named in <a class="id-ref" href="#TST-AD">TST-AD</a>. They ran on 2026-12-25 against commit <code>07fe388</code>. The cases that say &quot;by hand&quot; were run on the same day with a script and scratch files in a temporary home folder.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -59,7 +59,7 @@
 <tr>
 <td id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-W">PRD-W</a></td>
-<td>Activating twice keeps one block with the same text; with every rule off the block goes and the feature&#x27;s block stays</td>
+<td>Activating twice keeps one block with the same text; with every rule off the block is removed and the feature&#x27;s block stays</td>
 <td><code>test_activating_twice_keeps_one_block</code>, <code>test_switching_every_rule_off_removes_the_block</code></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -211,6 +211,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AL">TST-AL</a> have tests and pass (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-U">IMPL-U</a>)</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

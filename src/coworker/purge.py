@@ -299,7 +299,7 @@ def execute(p: Plan, home: Path, platform: str | None = None) -> list[str]:
         try:
             service.remove(home, platform)
         except service.ServiceError as exc:
-            problems.append(f"stopping the services: {exc}; their files are deleted anyway")
+            problems.append(f"stopping the services: {exc}")
         for f in p.services:
             if f.exists():
                 try:

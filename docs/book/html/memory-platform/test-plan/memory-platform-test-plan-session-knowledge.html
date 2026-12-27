@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="memory-platform--test-plan-the-knowledge-commands">Memory Platform — Test Plan: the knowledge commands</h2>
-<p>This is a part of the <a href="memory-platform-test-plan.html">test plan</a>. It tests the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="memory-platform-test-plan.html#TST-Z">TST-Z</a>.</p>
+<p>This is a part of the <a href="memory-platform-test-plan.html">test plan</a>. It tests the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>. Identifiers continue from the entry file, which ends at <a class="id-ref" href="memory-platform-test-plan.html#TST-Z">TST-Z</a>.</p>
 <p>The automated tests ran on 2026-12-25 at <code>07fe388</code>, without the tests marked <code>real</code>. The cases by hand ran the same day with a temporary home folder, a temporary database and a stand-in for the model, so nothing was sent. Tests named without a file are in <a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a>; those with &quot;CLI&quot; are in the class <code>TestKnowledgeCommands</code> of <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a>. A result of &quot;fail&quot; is a known gap, with its open question.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -45,7 +45,7 @@
 <tr>
 <td><strong id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-M">PRD-M</a></td>
-<td>A recorded session gets its notes, and the command names it and exits 0; an unknown id is told apart before the model is asked</td>
+<td>A recorded session gets its notes, and the command names it and exits 0; an unknown id is recognized before the model is asked</td>
 <td><code>test_summarize_session_writes_the_summary</code>, <code>test_summarize_session_unknown_id_returns_none</code>, <code>test_get_session_data_found</code>, <code>test_get_session_data_not_found</code>; CLI <code>test_summarize_reports_the_session</code></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -59,7 +59,7 @@
 <tr>
 <td><strong id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a></td>
-<td>With the clock eight hours ahead of UTC, a session of 01:00 local time is in the window of <code>--since today</code></td>
+<td>With the clock eight hours ahead of UTC, a session from 01:00 local time is in the window of <code>--since today</code></td>
 <td><code>test_a_window_is_the_days_of_this_machines_clock</code>, in three time zones</td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -87,7 +87,7 @@
 <tr>
 <td><strong id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
-<td>The notes hold the four fields; a card has one link to its session, and one that is there already is neither stored nor counted</td>
+<td>The notes hold the four fields; a card has one link to its session, and a card that is there already is neither stored again nor counted</td>
 <td><code>test_write_summary</code>, <code>test_write_knowledge_skips_duplicate</code>, <code>test_summarize_counts_only_the_cards_it_stored</code></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -186,6 +186,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AC">TST-AC</a> and <a class="id-ref" href="#TST-AG">TST-AG</a> pass (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>)</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

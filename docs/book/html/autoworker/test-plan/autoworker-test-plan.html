@@ -44,13 +44,13 @@
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-A">PRD-A</a></td>
 <td><code>run</code> without <code>--loop</code> does nothing</td>
-<td>No test yet</td>
+<td><a href="../../../../../tests/python/test_autoworker_engine.py"><code>tests/python/test_autoworker_engine.py</code></a> <code>test_without_loop_nothing_happens</code></td>
 </tr>
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-B">PRD-B</a></td>
 <td>The loop stops on its time budget and round cap</td>
-<td>No test yet</td>
+<td><a href="../../../../../tests/python/test_autoworker_engine.py"><code>tests/python/test_autoworker_engine.py</code></a> <code>test_the_loop_stops_at_its_round_cap</code>, <code>test_no_time_at_all_is_no_failure</code></td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
@@ -60,9 +60,9 @@
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
-<td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a> (partial)</td>
-<td>A missing <code>claude</code> command makes the agent start report failure, and its reason names the command</td>
-<td><a href="../../../../../tests/python/test_autoworker_engine.py"><code>tests/python/test_autoworker_engine.py</code></a> <code>test_missing_cli_does_not_report_success</code>, <code>test_the_reason_names_the_missing_cli</code></td>
+<td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a></td>
+<td>A missing <code>claude</code> command and a result marked as an error are failures with their reason; a failed round is recorded in the state file; a run whose rounds all failed exits 1, and one with a good round exits 0</td>
+<td><a href="../../../../../tests/python/test_autoworker_engine.py"><code>tests/python/test_autoworker_engine.py</code></a> <code>test_missing_cli_does_not_report_success</code>, <code>test_the_reason_names_the_missing_cli</code>, <code>test_an_error_result_is_a_failure_with_its_reason</code>, <code>test_a_failed_round_is_recorded_and_all_failed_exits_non_zero</code>, <code>test_one_good_round_is_enough_to_exit_zero</code></td>
 </tr>
 <tr>
 <td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
@@ -76,13 +76,25 @@
 <td>Critical wrong-history entries reach the agent before the first round</td>
 <td>No test yet</td>
 </tr>
+<tr>
+<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
+<td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a></td>
+<td>Every run keeps its reports: a second run on the same day, a run past midnight, and a report that contains the word <code>in_progress</code></td>
+<td><a href="../../../../../tests/python/test_autoworker_engine.py"><code>tests/python/test_autoworker_engine.py</code></a> <code>test_a_second_run_on_the_same_day_keeps_its_reports</code>, <code>test_a_run_over_midnight_stays_in_one_file</code>, <code>test_what_the_agent_wrote_is_not_changed</code></td>
+</tr>
+<tr>
+<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
+<td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-E">PRD-E</a></td>
+<td>An empty <code>--phases</code> is an error; tests that do not end are reported</td>
+<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_no_phase_at_all_is_an_error</code>, <code>test_tests_that_do_not_end_are_reported</code></td>
+</tr>
 </tbody></table></div>
-<p><a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-D">TST-D</a> are partial. <a class="id-ref" href="#TST-C">TST-C</a> checks only the command line, the working folder, and the time limit. It does not test that the specifications and the prior state reach the agent as context, or that the report is appended to the state file. <a class="id-ref" href="#TST-D">TST-D</a> checks only that <code>_spawn_agent</code>, the function that starts the agent, returns failure. It does not test that the failed round is recorded, or that a run whose rounds all failed exits non-zero. Those two <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a> clauses are unmet today (<a class="id-ref" href="../design/autoworker-design.html#QUES-A">QUES-A</a>), and the context clause of <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a> is met only partly (<a class="id-ref" href="../design/autoworker-design.html#QUES-C">QUES-C</a>).</p>
-<p>Not covered today: the loop and the <code>run</code> command as a whole, an empty <code>--phases</code> value (<a class="id-ref" href="../design/autoworker-design.html#QUES-J">QUES-J</a>), the exit status of a fully failed run (<a class="id-ref" href="../design/autoworker-design.html#QUES-A">QUES-A</a>), and the <code>find-issues</code> timeout (<a class="id-ref" href="../design/autoworker-design.html#QUES-B">QUES-B</a>). <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a> and <code>test_autoworker_state.py</code> test code no command calls (<a class="id-ref" href="../design/autoworker-design.html#QUES-F">QUES-F</a>). The open questions are in the <a href="../design/autoworker-design.html#open-questions">design</a>.</p>
+<p><a class="id-ref" href="#TST-C">TST-C</a> is partial. It checks only the command line, the working folder, and the time limit. It does not test that the specifications and the prior state reach the agent as context; that clause of <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a> is met only partly (<a class="id-ref" href="../design/autoworker-design.html#QUES-C">QUES-C</a>).</p>
+<p>Not covered today: the injection of the wrong-history (<a class="id-ref" href="#TST-F">TST-F</a>). <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a> and <code>test_autoworker_state.py</code> test code no command calls (<a class="id-ref" href="../design/autoworker-design.html#QUES-F">QUES-F</a>). The open questions are in the <a href="../design/autoworker-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_autoworker_engine.py</code> first, then the <code>find-issues</code> classes in <code>test_cli.py</code>. The order does not matter for correctness; each test is independent.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, and <a class="id-ref" href="#TST-F">TST-F</a> have no test, and <a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-D">TST-D</a> are partial. So <a class="id-ref" href="../prd/autoworker-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a>, and <a class="id-ref" href="../prd/autoworker-prd.html#PRD-F">PRD-F</a> are not verified by automation. A 100% pass today does not mean <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a> holds.</p>
+<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-F">TST-F</a> has no test and <a class="id-ref" href="#TST-C">TST-C</a> is partial, so <a class="id-ref" href="../prd/autoworker-prd.html#PRD-F">PRD-F</a> and the context clause of <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a> are not verified by automation.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -90,23 +102,23 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-A">PRD-A</a></td>
-<td><a class="id-ref" href="#TST-A">TST-A</a> (no test yet)</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-B">PRD-B</a></td>
-<td><a class="id-ref" href="#TST-B">TST-B</a> (no test yet)</td>
+<td><a class="id-ref" href="#TST-B">TST-B</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a></td>
-<td><a class="id-ref" href="#TST-C">TST-C</a> (partial)</td>
+<td><a class="id-ref" href="#TST-C">TST-C</a> (partial); <a class="id-ref" href="#TST-G">TST-G</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a> (partial)</td>
+<td><a class="id-ref" href="#TST-D">TST-D</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-E">PRD-E</a></td>
-<td><a class="id-ref" href="#TST-E">TST-E</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>; <a class="id-ref" href="#TST-H">TST-H</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-F">PRD-F</a></td>
@@ -133,6 +145,16 @@
 <td>0.3</td>
 <td>2026-11-24</td>
 <td>Review fixes: <a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-D">TST-D</a> marked partial with their untested clauses named; <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a> and <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a> listed as not verified by automation; Traceability shows coverage status (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-E">ARD-E</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a> and <a class="id-ref" href="#TST-D">TST-D</a> have tests; <a class="id-ref" href="#TST-G">TST-G</a> and <a class="id-ref" href="#TST-H">TST-H</a> added</td>
+</tr>
+<tr>
+<td>0.4.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Feature System — Decision History, part 02 (the PR mode)
 
-This is a part of the [decision history](feature-system-decision-history.md). It holds the decisions of 2026-12-26 about the PR mode. The behavior is in the [design part](../design/feature-system-design-pr-mode.md). Identifiers go on from the entry file, which ends at ARD-P. All of them were made in session f38101fc.
+This is a part of the [decision history](feature-system-decision-history.md). It holds the decisions of 2026-12-26 about the PR mode. The behavior is in the [design part](../design/feature-system-design-pr-mode.md). Identifiers continue from the entry file, which ends at ARD-P. All of these decisions were made in session f38101fc.
 
 ## Decision Log
 
@@ -25,7 +25,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 ### ARD-U
 
-The mode is one person's wish on one machine. In the repository it would reach everyone who works there. The AI proposed this in the plan the owner approved. Rejected: a setting in the project's configuration file.
+The mode is one person's wish on one machine. If it were kept in the repository, it would reach everyone who works there. The AI proposed this in the plan the owner approved. Rejected: a setting in the project's configuration file.
 
 ### ARD-T
 
@@ -39,11 +39,11 @@ The owner first asked for something like the switch of Claude Code's own modes, 
 
 ### ARD-R
 
-The owner asked for both levels. The order and the default were in the plan the owner approved. The default holds only in the catalog because walter-worker leaves projects alone that were not given to it, as its edit gate does (DSGN-G). Rejected: `ask` in every repository on the machine.
+The owner asked for both levels. The order and the default were in the plan the owner approved. The default holds only in the catalog because walter-worker leaves alone the projects that were not given to it, as its edit gate does (DSGN-G). Rejected: `ask` in every repository on the machine.
 
 ### ARD-Q
 
-Before this, the wish stood only in written rules, in the skill `walter-worker-fix` and in the owner's own instructions, and nothing enforced it. The owner asked for a switch and said that `ask` has to stop and wait.
+Before this, the wish was only in written rules, in the skill `walter-worker-fix` and in the owner's own instructions, and nothing enforced it. The owner asked for a switch and said that `ask` has to stop and wait.
 
 Rejected: a hook that refuses the call (`deny`), because the user could then not say yes on the spot. Trials in live sessions on 2026-12-26 showed that `ask` stops the call in the default, auto and bypassPermissions modes, and that the call does not run in `claude -p` or in a subagent. The transcripts of the trials are not kept in this repository.
 
@@ -52,3 +52,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with ARD-Q to ARD-U |
+| 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

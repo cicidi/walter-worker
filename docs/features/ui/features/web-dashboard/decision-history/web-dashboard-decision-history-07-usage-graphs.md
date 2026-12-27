@@ -11,7 +11,7 @@ last_verified: 2026-12-26
 
 Decisions about the pages that count and draw what was used. The behavior is in the [design](../design/web-dashboard-design-usage-graphs.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not consecutive here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Decision Log
 
@@ -37,7 +37,7 @@ Rejected: leaving them out. Evidence: the owner's instruction of 2026-12-14 in s
 
 ### ARD-CM
 
-The page first gave the graph as two tables. The owner asked for a picture, then for one that turns, and then why it held less than before. It was reported as done, but the picture was flat and could not be turned; the review of 2026-12-14 found that, and wrote the decision down here.
+The page first gave the graph as two tables. The owner asked for a picture, then for one that turns, and then asked why it held less than before. The picture was reported as done, but it was flat and could not be turned; the review of 2026-12-14 found that and recorded the decision here.
 
 Rejected: the 2.5 MB page that Graphify makes, and a picture of 400 of the points. Evidence: the owner's three instructions of 2026-07-27 in session `7711aae7`; DSGN-CV.
 
@@ -47,3 +47,4 @@ Rejected: the 2.5 MB page that Graphify makes, and a picture of 400 of the point
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with ARD-CM, ARD-CS and ARD-DG, moved from the analytics-dashboard decision history (ARD-DO) |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
