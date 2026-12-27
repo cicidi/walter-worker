@@ -241,3 +241,94 @@ def test_the_scope_in_the_settings_file_wins_over_coworker_yaml(box):
 def test_a_settings_file_that_cannot_be_read_changes_nothing(box):
     (box.home / ".coworker/walter-worker.json").write_text("{ not json")
     assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+# ── which commits a shell command makes, and where ──────────────────────────
+
+
+@pytest.mark.parametrize("command", [
+    "rg 'git commit' docs", 'echo "then run git commit -m x"', "git log --grep 'git commit'", "# git commit\nls",
+    "cat > note.md <<'E'\nrun git commit -m x\nE", "git commit-graph write"])
+def test_a_command_that_only_names_a_commit_is_let_through(box, command):
+    assert box.call("Bash", command=command, cwd=box.repo) == {}
+
+
+@pytest.fixture
+def other(box):
+    """A second catalog repo, which has a feature."""
+    folder = box.home / "project" / "other"
+    folder.mkdir()
+    subprocess.run(["git", "init", "-q", str(folder)], check=True)
+    with open(box.home / ".coworker/project.yaml", "a") as f:
+        f.write(f"- name: other\n  local_path: {folder}  # the second one\n")
+    (folder / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    return folder
+
+
+@pytest.mark.parametrize("command", [
+    "W={repo} && cd $W && git commit -m x", "W={repo}; git -C \"$W\" commit -m x",
+    "cd {other} && git commit -m x && cd {repo} && git commit -m x", "(cd {other} && ls); cd {repo} && git commit",
+    "bash -c 'cd {repo} && git commit -m x'", "pushd {repo} && git commit -m x",
+    "git --git-dir {repo}/.git -C {repo} commit -m x",
+    "cat > /tmp/ww-gate-ship.sh <<'E'\ncd {repo}\ngit commit -m x\nE\nbash /tmp/ww-gate-ship.sh"])
+def test_every_commit_is_checked_in_its_own_folder(box, other, command):
+    reply = box.call("Bash", command=command.format(repo=box.repo, other=other), cwd=other)
+    assert denied(reply) and str(box.repo) in reply["permissionDecisionReason"]
+    assert not (box.home / ".coworker/analytics/sessions/s1/edits.jsonl").exists(), "a refused call changed nothing"
+
+
+def test_a_script_that_was_there_before_is_not_read(box):
+    """A test script commits in folders it makes itself; which, cannot be told."""
+    (box.repo / "test.sh").write_text("cd $(mktemp -d) && git init && git commit --allow-empty -m x\n")
+    assert box.call("Bash", command="bash test.sh  # it does a commit", cwd=box.repo) == {}
+
+
+def test_a_commit_after_a_subshell_is_in_the_folder_before_it(box, other):
+    reply = box.call("Bash", command=f"(cd {box.repo} && ls); git commit -m x", cwd=other)
+    assert not denied(reply) and [r["checkout"] for r in box.log()] == [str(other)]
+
+
+def test_two_commits_are_both_logged(box, other):
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("app"))
+    reply = box.call("Bash", command=f"git commit -m x; cd {box.repo} && git commit -m x", cwd=other)
+    assert "feature pay" in reply["additionalContext"] and "feature app" in reply["additionalContext"]
+    assert [r["feature"] for r in box.log()] == ["pay", "app"]
+
+
+# ── where a checkout is ─────────────────────────────────────────────────────
+
+
+def test_a_worktree_of_a_repo_in_a_folder_named_modules_is_checked(box):
+    repo = box.home / "modules" / "app"
+    repo.parent.mkdir()
+    box.repo.rename(repo)
+    (box.home / ".coworker/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    tree = box.home / "work" / "fix"
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(tree)], check=True)
+    assert denied(box.call("Edit", file_path=tree / "a.py"))
+
+
+@pytest.mark.parametrize("target", ["../../.git/modules/lib", "/x/.git/worktrees/fix/modules/lib"])
+def test_a_submodule_belongs_to_the_checkout_around_it(box, target):
+    (box.repo / "lib").mkdir()
+    (box.repo / "lib/.git").write_text(f"gitdir: {target}\n")
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    box.call("Edit", file_path=box.repo / "lib/a.c")
+    assert [r["checkout"] for r in box.log()] == [str(box.repo)]
+
+
+def test_a_local_file_that_is_a_link_can_be_changed(box):
+    (box.repo / "notes.md").write_text("")
+    (box.repo / "CLAUDE.local.md").symlink_to(box.repo / "notes.md")
+    assert box.call("Edit", file_path=box.repo / "CLAUDE.local.md") == {}
+
+
+def test_a_handoff_that_cannot_be_read_costs_only_the_handoff(box):
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    (box.tmp / "bin/ww").write_text("#!/bin/sh\nexit 3\n")
+    said = box.call("Edit", file_path=box.repo / "a.py")["additionalContext"]
+    assert "belongs to the feature pay" in said and f"ww handoff show pay -p {box.repo}" in said
+    box.call("Edit", file_path=box.repo / "a.py", session="s2", env={"CW": "/no/such/program"})
+    assert box.log("s2")
+    reply = box.call("Edit", file_path=box.repo / "a.py", session="s3", env={"CW": "/no/such/program"})
+    assert "belongs to the feature pay" in reply["additionalContext"]
