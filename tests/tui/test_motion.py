@@ -1,6 +1,5 @@
 """TST-I: what moves in the terminal dashboard. The signs blink, each state has its figure, and a card glides (ui DSGN-F)."""
 import asyncio
-import gc
 import time
 
 import pytest
@@ -79,49 +78,45 @@ def figure(app, n) -> str:
     return card(app, n).query_one(motion.Figure).render().plain
 
 
-async def watched(look_at, seconds) -> list:
-    """What `look_at` gives, each time it is another, with the time since the one before."""
-    seen, start = [], time.monotonic()
-    while (now := time.monotonic()) < start + seconds:
-        if not seen or seen[-1][0] != (value := look_at()):
-            seen.append((look_at() if not seen else value, now))
-        await asyncio.sleep(0.02)
+async def beats(at, pilot, look_at, count) -> dict:
+    """What `look_at` gives at each of the next beats. They are made by hand: a busy machine makes them late, not wrong."""
+    await until(lambda: at.beat > 1)  # the timer itself works
+    assert at.pulse._interval == motion.BEAT_S == 0.5
+    at.pulse.stop()
+    seen = {}
+    for beat in range(at.beat + 1, at.beat + 1 + count):
+        while at.beat < beat:  # none is made while the board is laid
+            at.step()
+            await pilot.pause()
+        seen[beat] = look_at()
     return seen
 
 
 # ── The signs ────────────────────────────────────────────────────────────────
 
 def test_working_blinks_once_a_second_and_waiting_once_in_two(board, monkeypatch):
+    """A beat is half a second: working changes at each, waiting at every second one, the others never."""
     async def steps(app, pilot):
-        seen = await watched(lambda: tuple(sign(app, n) for n in range(4)), 6)
-        for n, (state, half) in enumerate({"working": 0.5, "waiting": 1.0, "ready": None, "idle": None}.items()):
-            signs = [(signs[n], at) for signs, at in seen]
-            changes = [at for (one, _), (other, at) in zip(signs, signs[1:]) if one != other]
-            assert {mark for (mark, _), _ in signs} == {boards.LABEL[state][0]}  # it is always there, lit or dark
-            colors = {color for (_, color), _ in signs}
-            if half is None:
-                assert colors == {b.TONE[look.STATE[state]]}, state
-                continue
-            assert colors == {b.TONE[look.STATE[state]], look.tint(look.STATE[state], motion.DARK)}, state
-            apart = (changes[-1] - changes[0]) / (len(changes) - 1)
-            assert half * 0.8 < apart < half * 1.25, (state, apart)
+        seen = await beats(app.screen.query_one(boards.Board), pilot, lambda: [sign(app, n) for n in range(4)], 8)
+        for n, (state, half) in enumerate({"working": 1, "waiting": 2, "ready": None, "idle": None}.items()):
+            hue = look.STATE[state]
+            for beat, signs in seen.items():
+                lit = half is None or beat // half % 2 == 0
+                assert signs[n] == (boards.LABEL[state][0], b.TONE[hue] if lit else look.tint(hue, motion.DARK)), (state, beat)  # it is always there
     drive(monkeypatch, [made(n, state) for n, state in enumerate(STATES)], steps)
 
 
 def test_the_signs_blink_in_the_session_history(board, monkeypatch):
-    """Only the sign: the word beside it, the row, and what was scrolled to stay."""
+    """Only the sign: the word beside it stays as it is."""
     async def steps(app, pilot):
         grid = next(iter(app.screen.query(Grid)))
         at = next(i for i, row in enumerate(grid.order) if row["id"] == "alpha-1")
 
         def cell():
             text = grid.get_cell_at((at, 0))
-            return text.plain, text.get_style_at_offset(app.console, 1).color.triplet.hex, text.get_style_at_offset(app.console, 3).color.triplet.hex
-        seen = await watched(cell, 3)
-        sky = b.TONE["sky"]
-        assert {text.strip() for (text, *_), _ in seen} == {pages.STATE["working"]}
-        assert {color for (_, color, _), _ in seen} == {sky, look.tint("sky", motion.DARK)} and {word for (*_, word), _ in seen} == {sky}
-        assert len(seen) >= 5
+            return text.plain.strip(), *(text.get_style_at_offset(app.console, x).color.triplet.hex for x in (1, 3))
+        for beat, seen in (await beats(app.screen.query_one(motion.Signs), pilot, cell, 4)).items():
+            assert seen == (pages.STATE["working"], look.tint("sky", motion.DARK) if beat % 2 else b.TONE["sky"], b.TONE["sky"]), beat
     drive(monkeypatch, [made(0, "working", id="alpha-1")], steps, start="sessions")
 
 
@@ -139,6 +134,7 @@ def test_each_state_has_its_figure_of_one_width():
 def test_the_figures_move_and_no_text_does(board, monkeypatch, size, by_state):
     """The figure stands before the first words of the card, on every card, whatever its width. No word is under it."""
     async def steps(app, pilot):
+        at = app.screen.query_one(boards.Board)
         for n, state in enumerate(STATES):
             card(app, n).scroll_visible(animate=False)
             await pilot.pause(0.1)
@@ -147,9 +143,9 @@ def test_the_figures_move_and_no_text_does(board, monkeypatch, size, by_state):
             def painted():
                 rows = [text[region.x:region.right] for text, _ in screen(app)[region.y:region.bottom]]
                 return rows[0][:motion.WIDE], (rows[0][motion.WIDE:], *rows[1:])
-            seen = await watched(painted, 2.6)
-            assert {picture for (picture, _), _ in seen} == set(motion.FIGURES[state][0]), state
-            texts = {text for (_, text), _ in seen}
+            seen = (await beats(at, pilot, painted, 6)).values()
+            assert {picture for picture, _ in seen} == set(motion.FIGURES[state][0]), state
+            texts = {text for _, text in seen}
             assert len(texts) == 1, state
             first = next(iter(texts))[0]
             assert first.startswith(f" card {n}" if by_state else (" you: Read my notes", " claude: I have read")), first
@@ -187,30 +183,42 @@ def places_of(monkeypatch) -> list:
         taken.append((self.card.s["id"], time.monotonic(), at))
         real(self, at)
     monkeypatch.setattr(motion.Flight, "offset_to", offset_to)
+    monkeypatch.setattr(motion, "GLIDE_S", 3)  # long enough to do something meanwhile, on a busy machine too
     return taken
 
 
 def test_a_card_passes_the_places_between(board, monkeypatch):
-    """It changes its column: from where it stood, over many rows and columns, to where it stands, in less than a second."""
+    """It changes its column: from where it stood, over the rows and columns between, to where it stands, in less than a second."""
+    assert 0.5 < motion.GLIDE_S < 1  # shorter is a jump
     taken = places_of(monkeypatch)
+    set_off = motion.Flight.set_off
+    monkeypatch.setattr(motion.Flight, "set_off", lambda self: None)
     sessions = [made(0, "idle"), *(made(n, "working") for n in range(1, 4))]
 
     async def steps(app, pilot):
-        at, start = app.screen.query_one(boards.Board), motion.place(card(app, 0), app.screen.query_one(boards.Board))
+        at = app.screen.query_one(boards.Board)
+        start = motion.place(card(app, 0), at)
         sessions[0].update(state="working", name="card 9")
-        await until(lambda: any(sid == "made-0" for sid, *_ in taken))
-        there = card(app, 0)
-        assert there.opacity == 0  # one card, not two
-        await until(lambda: not app.screen.query(motion.Flight))
-        way = [(when, place) for sid, when, place in taken if sid == "made-0"]
+        await until(lambda: app.screen.query(motion.Flight) and app.screen.query(motion.Flight).last().is_mounted)
+        flight, there = next(f for f in app.screen.query(motion.Flight) if f.card.s["id"] == "made-0"), card(app, 0)
+        await pilot.pause(0.1)
         end = motion.place(there, at)
-        rows, columns = [place.y for _, place in way], [place.x for _, place in way]
-        assert way[0][1] == start and way[-1][1] == end and end.x > start.x and end.y > start.y + 10
-        assert rows == sorted(rows) and columns == sorted(columns)
-        assert len(set(rows)) > 6 and len(set(columns)) > 6
-        moved = [when for (_, before), (when, place) in zip(way, way[1:]) if before != place]
-        assert moved[-1] - moved[0] < 1
-        assert there.opacity == 1 and gc.isenabled()
+        assert there.opacity == 0 and end.x > start.x + 10 and end.y > start.y + 10  # one card is seen, not two
+        way = []
+        for step in range(11):
+            flight.way = step / 10
+            await pilot.pause()
+            way.append(motion.place(flight, at))  # where it is on the screen
+        assert way == [start.blend(end, step / 10) for step in range(11)]
+        rows = {place.y for place in way}
+        assert way[0] == start and way[-1] == end and len(rows) == 11
+        flight.way = 0.0
+        taken.clear()
+        set_off(flight)  # and by itself
+        await until(lambda: there.opacity == 1)
+        own = [place for sid, _, place in taken if sid == "made-0"]
+        assert own[-1] == end and any(start.y < place.y < end.y for place in own)
+        assert [place.y for place in own] == sorted(place.y for place in own)
     drive(monkeypatch, sessions, steps, by_state=True)
 
 
@@ -273,6 +281,30 @@ def test_a_card_in_use_is_not_moved(board, monkeypatch, use):
     drive(monkeypatch, sessions, steps)
 
 
+def test_a_flight_that_is_ended_early_gives_its_card_back(board, monkeypatch):
+    """The card is unseen while its picture flies. It is seen again when the picture goes before it has landed."""
+    taken, sessions = places_of(monkeypatch), [made(0, "working"), made(1, "working")]
+
+    async def steps(app, pilot):
+        monkeypatch.setattr(motion.Flight, "land", lambda self: None)
+        sessions[0]["name"] = "card 9"
+        await until(lambda: taken)
+        assert card(app, 0).opacity == 0
+        await app.screen.query(motion.Flight).remove()
+        assert card(app, 0).opacity == card(app, 1).opacity == 1
+    drive(monkeypatch, sessions, steps)
+
+
+def test_the_program_can_end_during_a_flight(board, monkeypatch):
+    taken, sessions = places_of(monkeypatch), [made(0, "working"), made(1, "working")]
+
+    async def steps(app, pilot):
+        sessions[0]["name"] = "card 9"
+        await until(lambda: taken)
+        app.exit()
+    drive(monkeypatch, sessions, steps)
+
+
 def test_a_page_left_during_a_flight_ends_nothing(board, monkeypatch):
     taken, sessions = places_of(monkeypatch), [made(0, "working"), made(1, "working")]
 
@@ -282,7 +314,7 @@ def test_a_page_left_during_a_flight_ends_nothing(board, monkeypatch):
         app.go("rules")
         await until(lambda: not app.screen.query(boards.Board))
         await pilot.pause(1)
-        assert app.is_running and gc.isenabled() and not motion.Flight.aloft
+        assert app.is_running
     drive(monkeypatch, sessions, steps)
 
 
@@ -294,9 +326,12 @@ def test_without_animations_nothing_moves(board, monkeypatch):
     sessions = [made(n, state) for n, state in enumerate(STATES)]
 
     async def steps(app, pilot):
-        seen = await watched(lambda: tuple((sign(app, n), figure(app, n)) for n in range(4)), 2.5)
-        assert len(seen) == 1
-        for (mark, color), picture, state in zip(*zip(*seen[0][0]), STATES):
+        def shown():
+            return [(sign(app, n), figure(app, n)) for n in range(4)]
+        first = shown()
+        await pilot.pause(2.5)
+        assert shown() == first and app.screen.query_one(boards.Board).beat == 0
+        for ((mark, color), picture), state in zip(first, STATES):
             assert (mark, color, picture) == (boards.LABEL[state][0], b.TONE[look.STATE[state]], motion.FIGURES[state][0][0])
         before = card(app, 0)
         sessions[0]["name"] = "card 9"

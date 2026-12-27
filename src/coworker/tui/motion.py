@@ -5,8 +5,6 @@ With TEXTUAL_ANIMATIONS=none, Textual's own setting, nothing here moves.
 """
 from __future__ import annotations
 
-import gc
-
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Vertical
@@ -92,7 +90,6 @@ class Flight(Vertical):
 
     DEFAULT_CSS = "Flight { layer: flight; position: absolute; padding: 0 1; }"
     way = reactive(0.0, repaint=False)  # from 0, where the card stood, to 1, where it stands
-    aloft: set[Flight] = set()
 
     def __init__(self, card: Widget, start: Offset, inside: list[Widget]):
         super().__init__()
@@ -106,17 +103,13 @@ class Flight(Vertical):
         yield from self.inside
 
     def on_mount(self) -> None:
-        self.aloft.add(self)
-        gc.disable()  # looking for memory to free stops everything for a tenth of a second and more
         self.call_after_refresh(self.set_off)  # painting a new board takes a while, and its time is not that of the flight
 
     def set_off(self) -> None:
         self.animate("way", 1.0, duration=GLIDE_S, easing="in_out_cubic", on_complete=self.land, level="basic")
 
     def on_unmount(self) -> None:
-        self.aloft.discard(self)
-        if not self.aloft:
-            gc.enable()
+        self.card.styles.opacity = None  # however the flight ends, the card is seen again
 
     def offset_to(self, at: Offset) -> None:
         self.styles.offset = (at.x, at.y)
@@ -129,7 +122,7 @@ class Flight(Vertical):
             self.offset_to(self.start.blend(place(self.card, self.parent), way))
 
     def land(self) -> None:
-        self.card.styles.opacity = None
+        self.card.styles.opacity = None  # at once: the flight itself goes a moment later
         self.remove()
 
 
@@ -156,8 +149,7 @@ class Signs(Widget):
         self.states, self.label, self.beat = states, label, 0
 
     def on_mount(self) -> None:
-        if moves(self.app):
-            self.set_interval(BEAT_S, self.step)
+        self.pulse = self.set_interval(BEAT_S, self.step, pause=not moves(self.app))
 
     def step(self) -> None:
         self.beat += 1
