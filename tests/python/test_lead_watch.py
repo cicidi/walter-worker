@@ -1,4 +1,4 @@
-"""`ww lead watch`: which issues wait for a lead, and what is printed when (walter-worker-swarm TST-AT)."""
+"""`ww lead watch`: which issues wait for a lead, and what is printed when (walter-worker-swarm TST-AU)."""
 from __future__ import annotations
 
 import json

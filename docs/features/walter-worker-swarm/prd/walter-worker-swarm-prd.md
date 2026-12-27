@@ -163,4 +163,4 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.9 | 2026-12-26 | PRD-I: the panes of the teammates stand in a tmux session of their own (ARD-AG) |
 | 0.10 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
-| 0.11.0 | 2026-12-27 | PRD-AG to PRD-AI: a lead watches a source and handles its work (ARD-AH) |
+| 0.12.0 | 2026-12-27 | PRD-AG to PRD-AI: a lead watches a source and handles its work (ARD-AH) |

@@ -475,4 +475,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 1.14.0 | 2026-12-27 | DSGN-N: the window says when the sessions cannot be read, and why |
 | 1.14.1 | 2026-12-27 | Outdated statements corrected. QUES-J: the owner accepted ARD-AB and the marked details of ARD-AC and ARD-AD. DSGN-K: the lead also looks at the teammates' own tmux session (ARD-AG). DSGN-M: one skill, not two. DSGN-M, DSGN-N, QUES-O and the table of sub-questions: what was called today's reader is the one before IMPL-S. Drawbacks: handoffs are in DSGN-M. QUES-K: `ww lead tell`. In this table two rows of 2026-12-25 carry the version 0.3, and the one about the spec review stands above 0.2 |
-| 1.15.0 | 2026-12-27 | DSGN-P: a lead watches a source (ARD-AH); QUES-P |
+| 1.17.0 | 2026-12-27 | DSGN-P: a lead watches a source (ARD-AH); QUES-P |

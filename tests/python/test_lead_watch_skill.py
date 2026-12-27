@@ -1,4 +1,4 @@
-"""TST-AU: the skill `lead-watch` states the rules of design DSGN-P, and what it names exists."""
+"""TST-AV: the skill `lead-watch` states the rules of design DSGN-P, and what it names exists."""
 import re
 from pathlib import Path
 

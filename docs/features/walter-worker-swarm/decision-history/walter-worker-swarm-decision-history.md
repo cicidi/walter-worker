@@ -349,4 +349,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.10 | 2026-12-26 | ARD-AG: teammates in a tmux session of their own |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.2 | 2026-12-27 | The introduction says which answered decisions the owner was shown and which the owner accepted. ARD-AB, ARD-AD and ARD-AF: a line on the command's name `ww`. ARD-AC: a line on the changed reader |
-| 0.11.0 | 2026-12-27 | ARD-AH: a lead watches a source |
+| 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
