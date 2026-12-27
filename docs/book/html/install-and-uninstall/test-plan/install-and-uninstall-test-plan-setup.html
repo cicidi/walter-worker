@@ -65,9 +65,9 @@
 <tr>
 <td><strong id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AR">PRD-AR</a></td>
-<td>The block goes to the top of an existing file, into a new one, into the target of a link, and into <code>~/.config/tmux/tmux.conf</code> when only that is there; the text of the user stays byte for byte; a second run changes nothing; <code>ww restore setup</code> brings the old file back; the saves are for the user only; a running server keeps the user&#x27;s own values</td>
+<td>The block goes to the top of an existing file, into a new one, into the target of a link, and into <code>~/.config/tmux/tmux.conf</code> when only that is there; the text of the user stays byte for byte; a second run changes nothing; <code>ww restore setup</code> brings the old file back; the saves are for the user only; a running server keeps the user&#x27;s own values; the file <code>XDG_CONFIG_HOME</code> names is found, also by a program that does not know it; the server reads every file of the user&#x27;s; a file that cannot be read is named</td>
 <td><a href="../../../../../tests/python/test_tmux_block.py"><code>tests/python/test_tmux_block.py</code></a></td>
-<td>pass 2026-12-26</td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a></strong></td>
@@ -79,9 +79,9 @@
 <tr>
 <td><strong id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a></strong></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a></td>
-<td><code>--remove</code> gives back the file as it was before setup, byte for byte, also when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes</td>
-<td>the same file</td>
-<td>pass 2026-12-26</td>
+<td><code>--remove</code> gives back the file as it was before setup, byte for byte, also when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes; after a restore no line is there twice; a status bar setup could not switch on stays when the user does</td>
+<td>the same file, <a href="../../../../../tests/python/test_setup.py"><code>tests/python/test_setup.py</code></a></td>
+<td>pass 2026-12-27</td>
 </tr>
 <tr>
 <td><strong id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a></strong></td>
@@ -117,6 +117,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>After the spec review: cases for what is kept and put back</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-BB">TST-BB</a> and <a class="id-ref" href="#TST-BD">TST-BD</a>: more than one file, a restore before <code>--remove</code>, a file that cannot be read</td>
 </tr>
 </tbody></table></div>
       </div>

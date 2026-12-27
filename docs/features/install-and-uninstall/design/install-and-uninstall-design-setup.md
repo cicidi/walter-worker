@@ -47,15 +47,17 @@ The command goes through these steps. It first looks at all of them, prints one 
 
 Setup backs the file up under the label `setup` and puts the block of [tmux DSGN-A](../../tmux/design/tmux-design.md#dsgn-a) at its top (PRD-AQ). When the block is there, it is brought up to date in place. The file is written in one step, so that an interruption leaves the old one. A file that is a link is followed, and the file it points to is changed.
 
+A starting tmux reads every one of these files that is there, in this order: `~/.tmux.conf`, `$XDG_CONFIG_HOME/tmux/tmux.conf`, `~/.config/tmux/tmux.conf` (seen with tmux 3.4). The block goes into the first one the user has, or into a new `~/.tmux.conf`. Setup notes the file in `~/.coworker/setup.json`, because a program that cron starts does not have `XDG_CONFIG_HOME`. The folder of the saves is looked up in all of them; needless lines only in the file with the block. A file that cannot be read is named, and nothing is changed in it.
+
 A user who had such a setup by hand, as the owner did, has lines that do the same as the shipped file: the same options with the same values, the loading of the two plugins, and a call of `restore_on_start.sh`. Two more kinds of line belong to them although their value differs: a `status-right` that calls `continuum_save.sh`, shown with what replaces it, and `@continuum-restore on`, which would restore a second time. Setup shows them all and asks whether to take them out. On no, or with `--yes` alone, they stay: the restore still runs once, because both scripts use the same mark, and the user's values win. A line of the user's that does something similar in other words, such as their own key for `claude-tmux`, is not among them and wins. When the user sets an option twice, with different values, none of its lines is shown. A comment that stands directly above lines that all go is taken out with them.
 
 The lines taken out, and a status line that was replaced, are kept in `~/.coworker/setup.json`.
 
 tmux-continuum switches off the user service `tmux.service` of systemd when it is loaded without `@continuum-boot on` (`systemd_disable.sh` at `0698e8f`). A user can have a service of that name of their own. When it is enabled, setup says so in the printed steps, before the question. When its file is a regular one in `~/.config/systemd/user/`, setup also says how to keep it: `set -g @continuum-boot on` above the block, put there after setup, because a new block goes above everything. For a service from elsewhere this advice is not given, because the plugin would then write a file of its own over it (`systemd_enable.sh`).
 
-When the server named `default` runs, setup lets it read the user's whole file, not the shipped one alone, so that the user's values win there too. No session is closed.
+When the server named `default` runs, setup lets it read all of the user's files, not the shipped one alone, so that the user's values win there too. No session is closed.
 
-`--remove` takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. When setup switched the status bar on, it switches it off and puts the kept status line back; one that the user switched on by hand stays. In the running server it unsets the two hooks of tmux-resurrect and those of its two keys that call a script in `~/.coworker/tmux/`, because they would point to files that are gone, and then lets the server read the file. Then it deletes `~/.coworker/tmux/` except the notes, and `setup.json`, and names the folder of the saves, which stays (PRD-AT). `ww purge` stops and names `ww setup --remove` while the block is there.
+`--remove` takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. A kept line that is back already, as after `ww restore setup`, is not put in again. When setup switched the status bar on, it switches it off and puts the kept status line back; one that the user switched on by hand stays. In the running server it unsets the two hooks of tmux-resurrect and those of its two keys that call a script in `~/.coworker/tmux/`, because they would point to files that are gone, and then lets the server read the file. Then it deletes `~/.coworker/tmux/` except the notes, and `setup.json`, and names the folder of the saves, which stays (PRD-AT). `ww purge` stops and names `ww setup --remove` while the block is there.
 
 <a id="dsgn-u"></a>
 
@@ -78,3 +80,4 @@ When the server named `default` runs, setup lets it read the user's whole file, 
 | 0.4 | 2026-12-26 | A `tmux.service` of the user's is named before the question |
 | 0.5 | 2026-12-26 | DSGN-U: when a save counts as missing, and only a fresh start renews the files |
 | 0.6 | 2026-12-26 | DSGN-T: how a user keeps a `tmux.service` |
+| 0.7 | 2026-12-27 | DSGN-T: which files tmux reads, and that all of them count; a line that a restore brought back is not put in twice |
