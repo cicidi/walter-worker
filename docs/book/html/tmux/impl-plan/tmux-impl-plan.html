@@ -65,13 +65,13 @@
 <p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-G">TST-G</a> and <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-H">TST-H</a> pass.</p>
 <a id="impl-d--the-owners-machine-changes-over"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — The owner&#x27;s machine changes over</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-27 (842e0ec7, the version that was installed)</p>
 <p>Run <code>ww setup</code> there: after a backup, the block goes into <code>~/.tmux.conf</code> and the lines that the shipped file replaces come out. The running server reads the user&#x27;s whole file and no session is closed.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, and install-and-uninstall IMPL-AC</p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-J">TST-J</a> passes. <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-K">TST-K</a> waits for the next restart of the machine.</p>
 <a id="impl-e--the-waiting-sessions-in-the-bar"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — The waiting sessions in the bar</h3>
-<p>Status: done 2026-12-27 (branch feat/tmux-waiting-count)</p>
+<p>Status: done 2026-12-27 (<a href="https://github.com/cicidi/walter-worker/pull/235">PR 235</a>)</p>
 <p>Put the key and the count of <code>ww lead inbox</code> into the shipped configuration, and let <code>ww setup --remove</code> unbind the key (<a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-G">ARD-G</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
 <p>Blocks: none</p>
@@ -101,6 +101,11 @@
 <td>0.3.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#IMPL-E">IMPL-E</a> added and done</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#IMPL-D">IMPL-D</a> done; <a class="id-ref" href="#IMPL-E">IMPL-E</a>: its pull request</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -64,7 +64,7 @@ Verify: TST-G and TST-H pass.
 
 ## IMPL-D — The owner's machine changes over
 
-Status: todo
+Status: done 2026-12-27 (842e0ec7, the version that was installed)
 
 Run `ww setup` there: after a backup, the block goes into `~/.tmux.conf` and the lines that the shipped file replaces come out. The running server reads the user's whole file and no session is closed.
 
@@ -76,7 +76,7 @@ Verify: TST-J passes. TST-K waits for the next restart of the machine.
 
 ## IMPL-E — The waiting sessions in the bar
 
-Status: done 2026-12-27 (branch feat/tmux-waiting-count)
+Status: done 2026-12-27 ([PR 235](https://github.com/cicidi/walter-worker/pull/235))
 
 Put the key and the count of `ww lead inbox` into the shipped configuration, and let `ww setup --remove` unbind the key (DSGN-B, ARD-G).
 
@@ -95,3 +95,4 @@ Verify: TST-B passes.
 | 0.2 | 2026-12-26 | How the tests get a server of their own |
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.0 | 2026-12-27 | IMPL-E added and done |
+| 0.3.1 | 2026-12-27 | IMPL-D done; IMPL-E: its pull request |
