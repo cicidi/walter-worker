@@ -165,7 +165,7 @@ Files: `src/coworker/analytics/` without `hooks/`, `src/coworker/dashboard/`, `s
 
 Verify: TST-AB passes, and the tests of the dashboards pass.
 
-Status: in progress
+Status: done 2026-12-27 (commits `4606e86d` to `b466b3d6`)
 
 ## IMPL-N — Memory, features and the other commands use it
 
@@ -191,7 +191,7 @@ Files: `src/coworker/migrate.py`, `cli_migrate.py`, `installer.py`, `cli_self_in
 
 Verify: TST-AC passes. TST-AD needs the hooks and commands of IMPL-L to IMPL-N, so it is run when all four are in.
 
-Status: in progress
+Status: done 2026-12-27 (commits `7406e722` to `f8ac2af0`)
 
 ## IMPL-P — The package `ww`
 
