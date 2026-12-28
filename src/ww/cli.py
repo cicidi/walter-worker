@@ -45,6 +45,7 @@ from .cli_migrate import register_migrate
 from .cli_search import register_search
 from .cli_session import register_session
 from .cli_tmux import register_tmux
+from .cli_task import register_task
 from .cli_tui import register_tui
 
 console = Console()
@@ -1624,7 +1625,7 @@ def handoff():
 @click.argument("feature_name")
 @click.option("--project", "-p", "proj_dir", default=".", help="The checkout (default: current)")
 @click.option("--file", "-f", "text", type=click.File(encoding="utf-8"), default="-", help="The text (default: stdin)")
-@click.option("--session", envvar="CLAUDE_CODE_SESSION_ID", default="", help="The session that writes it")
+@click.option("--session", envvar=["CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID"], default="", help="The session that writes it")
 def handoff_write(feature_name, proj_dir, text, session):
     """Add a handoff to the checkout's diary and to the feature's issue on the tracker.
 
@@ -1784,4 +1785,5 @@ register_migrate(main)
 register_search(main)
 register_session(main)
 register_tmux(main)
+register_task(main)
 register_tui(main)

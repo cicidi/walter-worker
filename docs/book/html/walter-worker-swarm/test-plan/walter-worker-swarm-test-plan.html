@@ -255,7 +255,7 @@
 <tr>
 <td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AE">PRD-AE</a></td>
-<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> or with <code>issue-</code> and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only IMPL-AA, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; <code>lead:</code> passes then too. When the script itself fails, every task is refused. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
+<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> or with <code>issue-</code> and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-AA">IMPL-AA</a>, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; <code>lead:</code> passes then too. When the script itself fails, every task is refused. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
 <td><a href="../../../../../tests/python/test_task_gate.py"><code>tests/python/test_task_gate.py</code></a>, <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -272,6 +272,20 @@
 <td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, its mark is the one the command looks for, and the command and options it names exist; the skill <code>worktree-lead</code> leads to it</td>
 <td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
 <td>pass 2026-12-27</td>
+</tr>
+<tr>
+<td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
+<td>With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines</td>
+<td><a href="../../../../../tests/python/test_tasks.py"><code>tests/python/test_tasks.py</code></a>, <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
+<td>pass 2026-12-28</td>
+</tr>
+<tr>
+<td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AK">PRD-AK</a></td>
+<td>With a stand-in for <code>codex</code>: what it is told and with which options, its report in the issue without keys or home folder, a run that fails, one that is stopped with all it started, and what is refused</td>
+<td><a href="../../../../../tests/python/test_tasks.py"><code>tests/python/test_tasks.py</code></a>; by hand with the real <code>codex exec</code> 0.154.0 and a stand-in for its model, and with the real <code>claude -p</code>, from the claim to the close</td>
+<td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
 <h4 id="field-tests-and-by-hand">Field tests and by hand</h4>
@@ -574,6 +588,14 @@
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AK">PRD-AK</a></td>
+<td><a class="id-ref" href="#TST-AY">TST-AY</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -720,6 +742,11 @@
 <td>1.16.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a>: replies on pull requests and closed issues</td>
+</tr>
+<tr>
+<td>1.17.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a> and <a class="id-ref" href="#TST-AY">TST-AY</a> added: tasks for Claude Code and Codex</td>
 </tr>
 </tbody></table></div>
       </div>

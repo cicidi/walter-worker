@@ -379,11 +379,25 @@ Status: done 2026-12-27 (6f655cc0)
 
 Depends on: IMPL-Y
 
-Blocks: nothing
+Blocks: IMPL-AA
 
 Files: `src/ww/watch.py`, `skills/lead-watch/SKILL.md`, and their tests.
 
 Verify: TST-AU and TST-AV pass.
+
+## IMPL-AA — Tasks for Claude Code and Codex
+
+Status: done 2026-12-28 (cicidi/walter-worker#252)
+
+The command `ww task`, the sentence a new session is told, and the part of the skill `worktree-lead` on an agent outside the team (design DSGN-Q, ARD-AI).
+
+Depends on: IMPL-Z
+
+Blocks: nothing
+
+Files: `src/ww/tasks.py`, `src/ww/cli_task.py`, `src/ww/analytics/hooks/on-session-start.sh`, `skills/worktree-lead/SKILL.md`, and their tests.
+
+Verify: TST-AX and TST-AY pass.
 
 ## Change Log
 
@@ -409,3 +423,4 @@ Verify: TST-AU and TST-AV pass.
 | 1.5.1 | 2026-12-27 | IMPL-Y: TST-AW is run in part |
 | 1.6.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 1.7.0 | 2026-12-27 | IMPL-Z added and done |
+| 1.8.0 | 2026-12-28 | IMPL-AA added and done |

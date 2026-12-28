@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.3.3
+version: 0.4.0
 description: Use when one session should lead one feature - know where it stands and which sessions work on it, and have its implementation plan worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `ww lead start`.
 triggers:
   - worktree lead
@@ -129,6 +129,24 @@ see them: `tmux switch-client -t <session>`. Do not move panes yourself.
 A teammate starts in your permission mode, and its permission prompts appear in
 your session. Pass such a prompt on to the owner as it is; do not approve for a
 teammate what you would have to ask the owner for yourself.
+
+### A task for an agent outside the team
+
+Codex cannot be a teammate, but it can do one task. Do this when the owner asks for
+Codex, or for a second Claude Code that is not in the team:
+
+1. The task needs a ticket on the tracker that the owner's account wrote. `ww task list`
+   shows the tickets, and whether each is free, blocked or taken.
+2. Run `ww task run <number> --with codex` in the background (`--with claude` for Claude
+   Code). It claims the ticket, starts the agent in this checkout with the owner's own
+   settings of it, waits, and writes the agent's report into the ticket. Options after
+   `--` go to the agent. Never add one that takes away a sandbox or a permission prompt
+   unless the owner told you to.
+3. It works in your folder and on your branch, so it counts as one that has the files of
+   its task: give no teammate the same files meanwhile.
+4. Its report is a claim, like a teammate's "done". It may also have made no commit.
+   Check the work as in step 4, set the task's status in the plan, then run
+   `ww task done <number>`; or give it back with `ww task release <number> --note "…"`.
 
 ### 3. While teammates work
 

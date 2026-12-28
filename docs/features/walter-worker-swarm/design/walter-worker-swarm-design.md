@@ -294,6 +294,26 @@ The owner names a source in a prompt to a running lead. The skill `lead-watch` t
 
 A lead watches only while its session is open. Two leads that watch one repository are kept apart by the claim on each issue.
 
+### DSGN-Q — Tasks for more than one kind of agent
+
+`ww task` reads and writes the issues of the tracker through `gh`. This covers PRD-AJ and PRD-AK. Without `--repo` the repository is the checkout's tracker, and the tasks are the issues with the label of its feature.
+
+| Command | What it does |
+|---|---|
+| `ww task list` | Each open issue as free, blocked by another one, or claimed and by whom |
+| `ww task claim <number>` | Takes a free task, prints it, and adds its line to `docs/state/todo.md` |
+| `ww task done <number>` | Closes it with the commit and ticks its line. A title such as `[cart] IMPL-B — …` names a step of a plan, which must be marked done first |
+| `ww task release <number>` | Gives it back, with `--note` for the next one |
+| `ww task run <number> --with codex` | Claims it for the other agent, starts that one and writes its report into the issue |
+
+**The claim.** It is the comment `claimed-by: <branch> @ <folder> <time> (<agent> <session>)` with the label `claimed`. The agent is read from the names that Codex and Claude Code give their commands: `CODEX_THREAD_ID` and `CLAUDECODE`. A claim holds for 24 hours, until `handed-off:` or its own `released:` follows. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.
+
+**Starting the other agent.** `run` gives `codex exec` or `claude -p` the text of the issue and the owner's own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After `--minutes` it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.
+
+**Limits.** Only trackers on GitHub are supported; a local or a Jira one is still used as the skill spec-ticket says. Inside the sandbox of Codex a command has no network by default, so a Codex session asks its user before `ww task` reaches GitHub. A Linux that forbids programs to open a sandbox of their own makes every command of `codex exec` fail; the report then says so (seen on Ubuntu, 2026-12-28).
+
+A new session of a feature whose tracker is on GitHub is told of `list`, `claim` and `done`.
+
 ## Testing Decisions
 
 Three kinds of test are used, and the [test plan](../test-plan/walter-worker-swarm-test-plan.md) says which case uses which.
@@ -488,3 +508,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.18.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 1.19.0 | 2026-12-27 | DSGN-P: replies on pull requests and closed issues |
 | 1.20.0 | 2026-12-28 | DSGN-L: a lead without teammates is marked too |
+| 1.21.0 | 2026-12-28 | DSGN-Q: tasks for Claude Code and Codex (ARD-AI) |

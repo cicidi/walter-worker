@@ -288,6 +288,37 @@
 <p><strong>The task check.</strong> The hook of <a class="id-ref" href="#DSGN-H">DSGN-H</a> also lets through a title that begins with <code>issue-</code> and a number. It cannot tell whether the lead was told to watch anything; like <code>lead:</code>, it checks the label only.</p>
 <p><strong>The five minutes.</strong> The lead asks in plain text and runs <code>sleep 300</code> in the background. The end of that command wakes the session. A question asked with the tool <code>AskUserQuestion</code> would hold the session until it is answered.</p>
 <p>A lead watches only while its session is open. Two leads that watch one repository are kept apart by the claim on each issue.</p>
+<a id="dsgn-q--tasks-for-more-than-one-kind-of-agent"></a><h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="#DSGN-Q">DSGN-Q</a> — Tasks for more than one kind of agent</h4>
+<p><code>ww task</code> reads and writes the issues of the tracker through <code>gh</code>. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AK">PRD-AK</a>. Without <code>--repo</code> the repository is the checkout&#x27;s tracker, and the tasks are the issues with the label of its feature.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Command</th>
+<th>What it does</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ww task list</code></td>
+<td>Each open issue as free, blocked by another one, or claimed and by whom</td>
+</tr>
+<tr>
+<td><code>ww task claim &lt;number&gt;</code></td>
+<td>Takes a free task, prints it, and adds its line to <code>docs/state/todo.md</code></td>
+</tr>
+<tr>
+<td><code>ww task done &lt;number&gt;</code></td>
+<td>Closes it with the commit and ticks its line. A title such as <code>[cart] IMPL-B — …</code> names a step of a plan, which must be marked done first</td>
+</tr>
+<tr>
+<td><code>ww task release &lt;number&gt;</code></td>
+<td>Gives it back, with <code>--note</code> for the next one</td>
+</tr>
+<tr>
+<td><code>ww task run &lt;number&gt; --with codex</code></td>
+<td>Claims it for the other agent, starts that one and writes its report into the issue</td>
+</tr>
+</tbody></table></div>
+<p><strong>The claim.</strong> It is the comment <code>claimed-by: &lt;branch&gt; @ &lt;folder&gt; &lt;time&gt; (&lt;agent&gt; &lt;session&gt;)</code> with the label <code>claimed</code>. The agent is read from the names that Codex and Claude Code give their commands: <code>CODEX_THREAD_ID</code> and <code>CLAUDECODE</code>. A claim holds for 24 hours, until <code>handed-off:</code> or its own <code>released:</code> follows. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.</p>
+<p><strong>Starting the other agent.</strong> <code>run</code> gives <code>codex exec</code> or <code>claude -p</code> the text of the issue and the owner&#x27;s own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After <code>--minutes</code> it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.</p>
+<p><strong>Limits.</strong> Only trackers on GitHub are supported; a local or a Jira one is still used as the skill spec-ticket says. Inside the sandbox of Codex a command has no network by default, so a Codex session asks its user before <code>ww task</code> reaches GitHub. A Linux that forbids programs to open a sandbox of their own makes every command of <code>codex exec</code> fail; the report then says so (seen on Ubuntu, 2026-12-28).</p>
+<p>A new session of a feature whose tracker is on GitHub is told of <code>list</code>, <code>claim</code> and <code>done</code>.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>Three kinds of test are used, and the <a href="../test-plan/walter-worker-swarm-test-plan.html">test plan</a> says which case uses which.</p>
 <ul>
@@ -950,6 +981,11 @@
 <td>1.20.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: a lead without teammates is marked too</td>
+</tr>
+<tr>
+<td>1.21.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: tasks for Claude Code and Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
