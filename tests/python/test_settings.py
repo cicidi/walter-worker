@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -334,7 +335,7 @@ def hook(home, script, payload, **env):
     """Run one hook with the interpreter and the program it finds in the home folder."""
     built = home / ".ww" / "bin"
     built.mkdir(exist_ok=True)
-    for name, target in (("ww", "/bin/true"), ("python", sys.executable)):
+    for name, target in (("ww", shutil.which("true")), ("python", sys.executable)):
         if not (built / name).exists():
             (built / name).symlink_to(target)
     tools = home / "tools"
