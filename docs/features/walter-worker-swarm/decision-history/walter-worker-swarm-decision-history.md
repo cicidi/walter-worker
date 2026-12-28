@@ -17,6 +17,15 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AR | 2026-12-28 | Answered for the owner: ten details of asking models, listed in the appendix. Among them: one seat that fails the check stops the whole call, `llm.provider: off` means an offline machine, and the seats that come with walter-worker ask at the level `high`. |
+| ARD-AQ | 2026-12-28 | The agent: the list of models is refreshed after seven days, the commands are `ww ask`, `ww team` and `ww models`, and no seat is ever changed by itself. |
+| ARD-AP | 2026-12-28 | For asking models, the documents are written first, Astra reviews each of them, and Astra writes the test plan from the PRD and the decision history alone. Only then it is built. The owner. |
+| ARD-AO | 2026-12-28 | Teams of roles with a default. All providers are allowed unless the owner switches one off, and then the call ends with an error and never goes to another model. The owner. |
+| ARD-AN | 2026-12-28 | OpenAI is used with an API key first, and perhaps with a subscription later. Both are a login of Codex, so the seat stays the same. The owner. |
+| ARD-AM | 2026-12-28 | Astra is the model of OpenAI that is used by default, at the second highest price and not the highest. The owner. The agent read this as `gpt-6.3-astra`. |
+| ARD-AL | 2026-12-28 | walter-worker keeps a list of models that is refreshed from time to time. The owner. |
+| ARD-AK | 2026-12-28 | No bet on one tool: the main session can be one of Claude Code, of Codex or of OpenCode, and the models it asks return only text. The owner. Leading a team of sessions stays with Claude Code (ARD-AI). |
+| ARD-AJ | 2026-12-28 | Models are asked through Claude Code, Codex and OpenCode, and models and tools can be switched freely. DeepSeek and GLM go through OpenCode, OpenAI's models through Codex. The owner. |
 | ARD-AI | 2026-12-28 | Claude Code and Codex share the tasks of the tracker: a task is an issue, and the free agent claims it. The lead can also start the other agent for one task. Two running agents do not talk to each other. The owner. |
 | ARD-AH | 2026-12-27 | A lead can be told to watch a source, such as the issues of a GitHub repository or a Slack channel, and handles what arrives by itself. It asks only when it does not understand, first the owner and after five minutes the source. The owner. It adds an exception to ARD-Q, ARD-AD and ARD-AF. |
 | ARD-AG | 2026-12-26 | The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner. |
@@ -55,6 +64,109 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-ar"></a>
+
+### ARD-AR — Details of asking models
+
+**Status.** Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each one (design QUES-R).
+
+**Depends on:** ARD-AJ, ARD-AK, ARD-AL, ARD-AM, ARD-AO
+
+1. **One seat that fails the check stops the whole call.** Reason: cicidi/walter-worker#272 says that every seat is checked before the first text is sent, and cicidi/the-super-lab#133 that a seat that does not work stops the run before it starts. **Rejected:** asking the good seats anyway (a team without its critic would go unnoticed, and it costs money).
+2. **A machine is offline when `llm.provider` is `off`, and then Claude is not asked either.** Reason: walter-worker has no other setting that keeps text on the machine, and the issue asks that no program is started. It is stricter than what the owner decided for that setting on 2026-12-25, where Claude is still asked for summaries (memory-platform QUES-S). **Rejected:** a new setting for it (a second switch for one wish); letting Claude's seats through (the issue says that nothing is sent). Design QUES-Q asks the owner.
+3. **A seat names an exact model, never a word such as `opus` that the tool resolves.** Reason: the tool decides what such a word means. Claude Code 2.1.349 took `opus` for `claude-opus-5-5`, while `claude-opus-5-6` was out. The switch of ARD-AO, the check of the level and the comparison with the model that answered need one name. "The newest Opus" of the issue is therefore the newest one on 2026-12-28, and a newer one is named after a refresh. **Rejected:** the word, which would follow new models by itself.
+4. **The seats that come with walter-worker ask at the level `high`.** Reason: the default of a tool can be low (Codex 0.154.0 has `low` for `gpt-6-astra`), and cicidi/the-super-lab#133 puts finding a mistake before money and time. **Rejected:** no level (the facts could then only say "unknown").
+5. **The level `ultra` of Codex is refused.** Reason: it works with several agents. With those switched off, Codex sent `xhigh` instead, without a word. **Rejected:** letting Codex choose the nearest level.
+6. **An answer that comes from another model than the one asked is a failure, and is not handed over.** Reason: ARD-AO. **Rejected:** handing it over with a remark (a reader of the answer file does not see the remark).
+7. **Seats and switches stand only in the user's file. A project can set teams, and a team names seats, never a model.** Reason: a repository that is cloned must not decide where text goes, which is the rule of the settings file already. **Rejected:** seats in a project's file.
+8. **`big-group` has no role `judge`.** Reason: the table of cicidi/the-super-lab#133 names three roles. The same issue says that its main model judges the test plans, and that a team that names a judge lets it decide on points the author refused. The author would then judge its own refusals. **Rejected:** `judge` = `opus`.
+9. **The time limit is 20 minutes for a seat, and a call does not write over an earlier answer.** Reason: a review of a long document takes minutes, and an old answer in the folder must not be taken for a new one. How long a review takes was not measured.
+10. **walter-worker fetches the list from models.dev itself.** Reason: OpenCode, which the issue's draft names for it, said "Models cache refreshed" and ended with 0 when there was no network, and the file it writes is described nowhere. The list is the same one, and a machine without OpenCode gets it too. **Rejected:** `opencode models --refresh` as the only source.
+
+What the tools do, as named above, was tried on 2026-12-28 without a real model: `../raw/research/2026-12-28-ask-tools-trial.md`.
+
+<a id="ard-aq"></a>
+
+### ARD-AQ — Seven days, the commands, no automatic change
+
+**Status.** The agent, in the table of decisions of cicidi/walter-worker#272. `ww team` was added by the session that wrote the documents, because that issue asks for a command that prints a team and names none.
+
+**Depends on:** ARD-AL, ARD-AO
+
+**Reason.** The issue gives none for the seven days and the names. That a refresh changes no seat follows from ARD-AO: a model is replaced only by the owner's word. **Rejected:** none is recorded.
+
+<a id="ard-ap"></a>
+
+### ARD-AP — The order of work
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272, for that issue.
+
+**Depends on:** none
+
+**Reason.** It is the way of working that the skill `model-team` will automate, done by hand this time. Its aim is to find mistakes before code is written, by letting a model of another kind check each document. The test plan is written without the design and the code, so that the tests follow what was asked and not how it was built (cicidi/the-super-lab#133). The lead answers every point of the review, and what it refuses goes to the owner. When Astra cannot be reached, the work stops and the owner is told. **Rejected:** another model in Astra's place.
+
+<a id="ard-ao"></a>
+
+### ARD-AO — Teams, and everything allowed unless switched off
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272. The three teams and their members are the owner's, in cicidi/the-super-lab#133; Astra as the critic of `big-group` is the agent's there.
+
+**Depends on:** ARD-AJ
+
+**Reason.** The owner gave none for the default that allows everything. For the error: no other model takes a seat's place without the user's word. **Rejected:** a model that steps in for one that is switched off or does not work.
+
+<a id="ard-an"></a>
+
+### ARD-AN — OpenAI with an API key first
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272.
+
+**Depends on:** ARD-AJ
+
+**Reason.** The owner gave none. walter-worker sees no difference: it asks Codex whether it is logged in and does not ask how. **Rejected:** none is recorded.
+
+<a id="ard-am"></a>
+
+### ARD-AM — Astra by default
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272. The exact model is the agent's reading.
+
+**Depends on:** ARD-AJ
+
+**Reason.** The owner asked for the second highest price, not the highest. `gpt-6-astra` costs $10 for a million tokens read and $50 for a million written, `gpt-6.3-astra` $8 and $40 (<https://models.dev/api.json>, 2026-12-28). **Rejected:** `gpt-6-astra`, for its price. `gpt-6.2-astra` costs the same as `gpt-6.3-astra` and is older (2026-11-17 against 2026-12-11).
+
+<a id="ard-al"></a>
+
+### ARD-AL — A list of models that is refreshed
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272.
+
+**Depends on:** ARD-AJ
+
+**Reason.** The issue states the problem: nothing knows which models exist and which of them work on this machine, and a model that came out last week is unknown. **Rejected:** none is recorded.
+
+<a id="ard-ak"></a>
+
+### ARD-AK — Any of the three tools can be the main one
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272. It replaces an earlier text of the same issue, which made Claude Code the only main tool and was never part of these documents.
+
+**Depends on:** ARD-AI
+
+**Reason.** The owner does not want to depend on one vendor's model being the best (cicidi/the-super-lab#133). One session is the main one, and the others only return text.
+
+ARD-AI stays as it is: only Claude Code leads a team of sessions, and a session of Codex starts no other agent for a task. A model that is asked here is not such an agent. It has no tools, sees no checkout, changes nothing and ends with its answer. **Rejected:** a lead in Codex or OpenCode that directs several sessions; the issue puts it out of scope.
+
+<a id="ard-aj"></a>
+
+### ARD-AJ — Three tools, switched freely
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272.
+
+**Depends on:** none
+
+**Reason.** The owner wants to give roles to different models in one sentence. The issue names that DeepSeek and GLM are used through OpenCode; for OpenAI's models through Codex the owner gave no reason. **Rejected:** none is recorded. OpenCode can reach OpenAI's models too, so a seat can be set that way when Codex cannot be used; that is a choice in the settings and not the default.
+
 ### ARD-AI — Tasks for more than one kind of agent
 
 **Status.** The owner, 2026-12-28, in cicidi/walter-worker#252, from three ways that were put to them.
@@ -72,6 +184,8 @@ Answered for the owner, who can change it:
 5. A session of Codex starts no other agent, because only Claude Code leads (cicidi/walter-worker#251).
 
 **Rejected:** two agents that talk while both run. The interface of Codex for that was experimental on 2026-12-28.
+
+**后来的修改。** Point 5 is about an agent that does a task in a checkout. Any session may ask a model for text (ARD-AK).
 
 ### ARD-AH — A lead watches a source
 
@@ -373,3 +487,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.11.0 | 2026-12-27 | The owner accepted the details of ARD-AF and ARD-AG, and decided on an even layout of the panes |
 | 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
 | 0.13.0 | 2026-12-28 | ARD-AI: tasks for Claude Code and Codex |
+| 0.14.0 | 2026-12-28 | ARD-AJ to ARD-AR: asking other models (cicidi/walter-worker#272); a line in ARD-AI |
