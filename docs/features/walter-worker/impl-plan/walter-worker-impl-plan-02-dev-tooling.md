@@ -275,7 +275,7 @@ Files: `.opencode/coworker-analytics/index.ts`, `.opencode/coworker-analytics/ho
 
 Verify: TST-AH passes.
 
-Status: todo
+Status: done 2026-12-28 (54886121, 03032b36)
 
 ## Change Log
 
@@ -294,3 +294,4 @@ Status: todo
 | 0.10.0 | 2026-12-27 | IMPL-T added and done |
 | 0.11.0 | 2026-12-28 | IMPL-U added and done |
 | 0.12.0 | 2026-12-28 | IMPL-V added |
+| 0.12.1 | 2026-12-28 | IMPL-V is done |

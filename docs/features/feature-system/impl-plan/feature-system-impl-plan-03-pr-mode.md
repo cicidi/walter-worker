@@ -75,7 +75,7 @@ Verify: TST-BN passes.
 
 ## IMPL-X The two checks in OpenCode
 
-Status: todo
+Status: done 2026-12-28 (54886121, 03032b36)
 
 The two hook scripts know a call of OpenCode, and the plugin of OpenCode calls them (DSGN-G, DSGN-R, DSGN-S, ARD-Z; cicidi/walter-worker#273).
 
@@ -95,3 +95,4 @@ Verify: TST-BO passes.
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.4.0 | 2026-12-27 | IMPL-W added and done |
 | 0.5.0 | 2026-12-28 | IMPL-X added |
+| 0.5.1 | 2026-12-28 | IMPL-X is done |
