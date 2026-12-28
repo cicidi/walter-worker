@@ -215,7 +215,7 @@ Files: `README.md`, `CLAUDE.md`, `web/README.md`, `CHANGELOG.md`, `coworker-blue
 
 Verify: TST-AA passes with the short list, and the specification check reports no new finding.
 
-Status: in progress
+Status: done 2026-12-27 (commits `fa3dce6a`, `860e7291`, `67afbff2`)
 
 ## IMPL-R — The command `coworker` goes
 
