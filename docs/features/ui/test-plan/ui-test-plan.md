@@ -26,8 +26,8 @@ last_verified: 2026-12-26
 | **TST-K** | PRD-I | On both dashboards, by project and by state, a card says the tab, the project or its worktree, the session, both last sentences and then the status items, in this order; a long tab name does not cut the state; the tab is found through tmux and without it; nothing fails when the terminal program is missing or answers nonsense | `tests/python/test_live_tabs.py`, `tests/tui/test_cards.py`, `tests/browser/test_pages.py` | pass 2026-12-26 |
 | **TST-L** | PRD-I | On a Mac with iTerm2 the name of the tab stands on the card | By hand, by the owner | not run |
 | **TST-M** | PRD-J | The four arrow keys lead to the nearest card on that side, `←` from the first card to the list of pages, `→` from there back to the card chosen last, `↑` from the top row to the views and `↓` back; the chosen card has a thick border | `tests/tui/test_cards.py` | pass 2026-12-26 |
-| **TST-N** | PRD-K | `look.py` and `app.css` have the same two backgrounds, different from each other and from the card; both texts reach 4.5 to 1. In both dashboards each side has its bar, its side and its type, Codex like Claude; the line stands between the two in both orders, and one side alone has neither a line nor an empty box. In the terminal a folded card is one row higher than before, and the edges of a box are straight at 60, 100 and 160 columns, with Chinese text too | `tests/tui/test_look.py`, `tests/tui/test_cards.py`, `tests/browser/test_pages.py` | not run |
-| **TST-O** | PRD-K | The cards of both sample pages in the four states, folded and open, with a card chosen, at a normal and a narrow width: one look tells who said what | By eye, with screenshots | not run |
+| **TST-N** | PRD-K | `look.py` and `app.css` have the same two backgrounds, different from each other and from the card; both texts reach 4.5 to 1. In both dashboards each side has its bar, its side and its type, Codex like Claude; the line stands between the two in both orders, and one side alone has neither a line nor an empty box. In the terminal a folded card is one row higher than before, and the edges of a box are straight at 60, 100 and 160 columns, with Chinese text too | `tests/tui/test_look.py`, `tests/tui/test_cards.py`, `tests/browser/test_pages.py` | pass 2026-12-28 |
+| **TST-O** | PRD-K | The cards of both sample pages in the four states, folded and open, with a card chosen, at a normal and a narrow width: one look tells who said what | By eye, with screenshots | pass 2026-12-28, seen by the AI; the owner has not judged it yet |
 
 ## Test Execution Order
 
@@ -64,3 +64,4 @@ Every case passes.
 | 0.4 | 2026-12-26 | TST-K to TST-M (ARD-D) |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.0 | 2026-12-28 | TST-N and TST-O (ARD-E) |
+| 0.5.1 | 2026-12-28 | TST-N and TST-O run |

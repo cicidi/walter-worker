@@ -118,7 +118,7 @@ Files: `src/ww/look.py`, `src/ww/tui/board.py`, `src/ww/dashboard/static/app.css
 
 Verify: TST-N, TST-O and web-dashboard TST-EL pass.
 
-Status: in progress
+Status: done 2026-12-28 (commit `d6f6bb17`)
 
 ## Change Log
 
@@ -128,3 +128,4 @@ Status: in progress
 | 0.2 | 2026-12-26 | IMPL-B to IMPL-E: one look (ARD-C) |
 | 0.3 | 2026-12-26 | IMPL-F: the order on a card, the arrow keys (ARD-D) |
 | 0.4.0 | 2026-12-28 | IMPL-G: the two sides of the talk (ARD-E) |
+| 0.4.1 | 2026-12-28 | IMPL-G is done |
