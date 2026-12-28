@@ -38,6 +38,7 @@ These cases belong to no area:
 | **TST-AC** | PRD-X | The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder `~/.ww` that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it | `tests/python/test_new_name.py` | pass 2026-12-27 on Linux, on a clean clone of `f8ac2af0`; the swap call on a Mac was not tried |
 | **TST-AD** | PRD-X | A new installation has `~/.ww`, with `~/.coworker` as a link to it; the purge removes both; the uninstall leaves both | `tests/python/test_new_name.py`, `tests/setup/` | pass 2026-12-27 on Linux, on a clean clone of `cd6b4a0a` |
 | **TST-AE** | PRD-X | `python -m coworker.<module>` of an older hook runs the module of the package `ww`, and both names give the same module object; a new hook works with a build that has no `ww` | `tests/python/test_new_name.py` | pass 2026-12-27, Linux |
+| **TST-AG** | PRD-AA | `CLAUDE.md` holds one line; Codex gets the private file first, a long one cut, and Claude Code does not; `ww init` prints the command | `test_hooks.py`, `test_repo_hygiene.py`, `test_init_command.py`; a real Codex by hand | pass 2026-12-28, Codex 0.154.0 |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -64,6 +65,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-I | TST-I |
 | PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability); PRD-K and PRD-P also TST-X |
 | PRD-X | TST-V, TST-Z, TST-AA to TST-AE |
+| PRD-AA | TST-AG |
 
 ## Change Log
 
@@ -83,3 +85,4 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | 0.12 | 2026-12-26 | TST-AA to TST-AE added |
 | 0.13 | 2026-12-26 | TST-AA to TST-AE after the review of DSGN-L (ARD-Q) |
 | 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.14.0 | 2026-12-28 | TST-AG added |

@@ -837,3 +837,48 @@ def test_with_the_old_install_only_its_own_copies_go_on(tmp_path, kind):
     for n, name in enumerate(p for p in places.FOLDERS if (tmp_path / p).exists()):
         _hook(tmp_path, "on-post-tool.sh", root=tmp_path / name / "analytics/hooks", session_id=f"by-{n}")
         assert (own / f"analytics/sessions/by-{n}/tools.jsonl").is_file(), name
+
+
+# ---- walter-worker TST-AG: the rules of a project in Codex ----
+
+ROLLOUT = {"transcript_path": "/home/u/.codex/sessions/2026/12/28/rollout-2026-12-28T00-00-00-1.jsonl"}
+
+
+def _told_at_the_start(home: Path, local: str = "", rules=(), **payload) -> str:
+    """What the model is told in a project of the catalog that has these files."""
+    if not (home / ".ww").exists():
+        _layout(home, "new")
+    repo = home / "project/app"
+    repo.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (home / ".ww/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    for name in rules:
+        (repo / name).write_text("the rules\n")
+    if local:
+        (repo / "CLAUDE.local.md").write_text(local)
+    said = json.loads(_hook(home, "on-session-start.sh", cwd=str(repo), source="resume", **payload))
+    return said["hookSpecificOutput"].get("additionalContext", "")
+
+
+def test_codex_is_given_the_private_file_and_claude_is_not(tmp_path):
+    local = "Answer in French.\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n"
+    told = _told_at_the_start(tmp_path, local, ["AGENTS.md", "CLAUDE.md"], **ROLLOUT)
+    assert told.index("Answer in French.") < told.index("Feature: shop")
+    assert "does not load" not in told.replace("which Codex does not load by itself", "")
+    assert "Answer in French." not in _told_at_the_start(tmp_path, transcript_path="/home/u/.claude/projects/x/s1.jsonl")
+
+
+def test_a_long_private_file_is_cut_and_says_so(tmp_path):
+    told = _told_at_the_start(tmp_path, "x" * 12000 + "THE END", **ROLLOUT)
+    assert "THE END" not in told and "cut at 12000 characters" in told
+
+
+def test_codex_is_pointed_to_rules_that_only_claude_loads(tmp_path):
+    assert "CLAUDE.md, the rules of this project" in _told_at_the_start(tmp_path, rules=["CLAUDE.md"], **ROLLOUT)
+    assert "the rules of this project" not in _told_at_the_start(tmp_path)
+
+
+def test_codex_is_not_told_of_a_parents_file_that_it_never_loads(tmp_path):
+    (tmp_path / "CLAUDE.local.md").write_text("of the home folder\n")
+    assert "comes from a parent folder" not in _told_at_the_start(tmp_path, **ROLLOUT)
+    assert "comes from a parent folder" in _told_at_the_start(tmp_path)

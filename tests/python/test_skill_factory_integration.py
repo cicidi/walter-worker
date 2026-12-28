@@ -169,7 +169,7 @@ class TestDeployConsistency:
 
 class TestClaudeMdReferences:
     def test_claude_md_no_dead_template_paths(self):
-        claude_md = ROOT / "CLAUDE.md"
+        claude_md = ROOT / "AGENTS.md"
         content = claude_md.read_text()
 
         # Find all potential paths referenced (looking for patterns like
@@ -187,7 +187,7 @@ class TestClaudeMdReferences:
                 )
 
     def test_claude_md_super_lab_references_accurate(self):
-        claude_md = ROOT / "CLAUDE.md"
+        claude_md = ROOT / "AGENTS.md"
         content = claude_md.read_text()
 
         # The CLAUDE.md should mention the the-super-lab workflow
@@ -198,7 +198,7 @@ class TestClaudeMdReferences:
 
     def test_claude_md_self_healing_traces_dir_configured(self):
         traces_dir = ROOT / ".self-healing" / "traces"
-        if "self-heal" in (ROOT / "CLAUDE.md").read_text():
+        if "self-heal" in (ROOT / "AGENTS.md").read_text():
             # self-heal directory should exist if referenced
             # (it's created on first use, so just check it's not a file)
             if traces_dir.exists():

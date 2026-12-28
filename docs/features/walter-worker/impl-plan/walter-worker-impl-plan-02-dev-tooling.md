@@ -253,6 +253,18 @@ Verify: TST-AF passes.
 
 Status: done 2026-12-27 (06699154, cicidi/walter-worker#253)
 
+## IMPL-U — One file of rules for every agent
+
+DSGN-M: `AGENTS.md` and the one line in `CLAUDE.md`, the private file for Codex at the start of a session, and the hint of `ww init`.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `hooks/hooks.json`, `src/ww/analytics/hooks/on-session-start.sh`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/cli.py`, `src/ww/dashboard/local_files.py`
+
+Verify: TST-AG passes.
+
+Status: done 2026-12-28 (cicidi/walter-worker#251)
+
 ## Change Log
 
 | Version | Date | Description |
@@ -268,3 +280,4 @@ Status: done 2026-12-27 (06699154, cicidi/walter-worker#253)
 | 0.9 | 2026-12-26 | IMPL-K to IMPL-R after the review of DSGN-L; IMPL-S added (ARD-Q) |
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.0 | 2026-12-27 | IMPL-T added and done |
+| 0.11.0 | 2026-12-28 | IMPL-U added and done |

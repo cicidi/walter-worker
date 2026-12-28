@@ -8,6 +8,7 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
             "timeout": 180,
+            "additionalContextLimit": 12000,
             "statusMessage": "walter-worker: checking its program"
           }
         ]
