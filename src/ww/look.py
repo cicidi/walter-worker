@@ -20,6 +20,7 @@ PALETTE = {
     "clay": "#d98a3a", "clay-dim": "#9a6128", "crayon": "#f2c94c", "forest": "#86b573", "forest-dim": "#4f7a45", "brick": "#d9725f",
     "sky": "#8cc0ee", "sky-dim": "#3b6f9c", "rose": "#ee8f7d", "mint": "#6fc7b8", "lilac": "#b9a8ea", "apricot": "#eba75f",
     "bark": "#b98d63", "claude": "#d97757", "you": "#ffffff", "tag-ink": "#f4f7fa",
+    "you-ground": "#254059", "claude-ground": "#38333c", "claude-ink": "#eea183",
     "key-down": "#050f1a", "key-dark": "#01050a",
     "heat-1": "#4a3a2c", "heat-2": "#7d5229", "heat-3": "#b06e2a",
 }
@@ -39,6 +40,8 @@ CHIP = {"decisions": "apricot", "done": "forest", "open": "crayon", "failed": "r
 # Tasks and tests: the words, and the stretch of the bar. One not named here has the first color.
 PROGRESS = {"": "ink-2", "done": "forest", "doing": "sky", "failed": "rose"}
 PROGRESS_BAR = {"": "ocean-500", "done": "forest", "doing": "sky", "failed": "brick"}
+# What was said last on a card: the words of each side, the ground they stand on, and the bar at its edge.
+SIDE = {"you": ("you", "you-ground", "sky"), "claude": ("claude-ink", "claude-ground", "claude")}
 # The status block: an item not named here is ink-2, or has the color of its level.
 STATUS = {"project": "sky", "feature": "crayon", "model": "claude", "start": "ink-3", "session": "ink-3", "branch": "forest", "folder": "clay"}
 LEVEL = {"low": "forest", "mid": "crayon", "high": "clay", "full": "rose", "max": "lilac"}

@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-E">ARD-E</a></td>
+<td>2026-12-28</td>
+<td>On a card the user&#x27;s words and Claude&#x27;s each get a background of their own, in different colors, with a line between them. The web and the terminal change together; there is no layout for phones.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
 <td>2026-12-26</td>
 <td>Every card of a running session has one order: the terminal&#x27;s tab, the project or its worktree, the session&#x27;s name, what was said last, then the status bar&#x27;s items. The arrow keys choose a card.</td>
@@ -61,6 +66,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
+<p>The owner could not easily tell the own prompt from Claude&#x27;s reply on a card. In the terminal both were plain lines in two colors; on the web both boxes had the same background, place and type. The owner wrote it down with its requirements in cicidi/walter-worker#270 and chose the second of the solutions drawn there.</p>
+<p>The owner decided the two backgrounds, that both dashboards change together, that phones get no layout of their own, and the line between the sides. The AI proposed two more things and the owner agreed: bars in the terminal, and italics for the user&#x27;s words only, because replies are longer and read better upright. The exact colors are the AI&#x27;s and may move to keep the contrast.</p>
+<p>Rejected: edges drawn around the boxes in the terminal, which would cost up to four rows a card; another typeface, such as a Chinese running script, which a program in a terminal cannot choose.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-C">ARD-C</a> (one look for the two dashboards), <a class="id-ref" href="#ARD-D">ARD-D</a> (the order on a card).</p>
 <h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
 <p>The owner tried the terminal dashboard on 2026-12-26 (session <code>8fc81250</code>) and said that the arrow keys cannot choose a card. The owner also said what a card has to say first, on either dashboard: first the project or the name of the project&#x27;s worktree, without <code>~/project</code>, then the session&#x27;s name, then the last sentence of Claude or of the user, and only then the items of the Claude status bar. A minute later the owner put the name of the WezTerm or iTerm tab before all of these.</p>
 <p>The AI&#x27;s reading, kept beside this order: the state and its clock stay in the first line, and both last sentences are shown, not only the newer one, because they were there before and the owner did not ask to remove them.</p>
@@ -97,6 +107,11 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-E">ARD-E</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -233,7 +233,8 @@
 <p>No item reaches past the edge of the card. A value too long for its line goes on the next line and may break inside a word, which a long folder path needs. On 2026-12-15 the owner saw a folder path run out of the card, because each item was kept on one line whatever its length; this rule removes that fault (<a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html#IMPL-DF">IMPL-DF</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DA">PRD-DA</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EN">PRD-EN</a>.</p>
 <a id="dsgn-dc--the-two-sunken-boxes"></a><h3 id="DSGN-DC"><a id="dsgn-dc"></a><a class="id-ref" href="#DSGN-DC">DSGN-DC</a> — The two sunken boxes</h3>
-<p>What the user said last and what Claude said last each stand in a small box of their own. A box has a background darker than the card, rounded corners, and a shadow on its inner edge, so that it looks pressed into the card. The text keeps the colors of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>, white for the user and clay for Claude, and the rules of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CF">DSGN-CF</a>: the one who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of <a class="id-ref" href="web-dashboard-design.html#DSGN-CN">DSGN-CN</a>. This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DB">PRD-DB</a>.</p>
+<p>What the user said last and what Claude said last each stand in a small box of their own. A box has rounded corners and a shadow on its inner edge, so that it looks pressed into the card. Its background differs from the card&#x27;s and from the other box&#x27;s; the colors are those of <a href="../../../design/ui-design.html#dsgn-d">ui DSGN-D</a>. The text follows the rules of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CF">DSGN-CF</a>: the one who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of <a class="id-ref" href="web-dashboard-design.html#DSGN-CN">DSGN-CN</a>. This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DB">PRD-DB</a>.</p>
+<p>Claude&#x27;s box stands at the left with a bar on its left edge, the user&#x27;s at the right with a bar on its right edge. A box is as wide as its words and at most nine tenths of the card, so the free tenth shows the side also when the words are long. The user&#x27;s words are in italics. A thin line stands between the boxes, whichever of them is below, and only when there are two. A folded and an open card are the same in this. This implements ui <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-K">PRD-K</a>; the terminal&#x27;s form is in <a href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard DSGN-EC</a>.</p>
 <a id="dsgn-dd--the-folded-card-and-the-open-card"></a><h3 id="DSGN-DD"><a id="dsgn-dd"></a><a class="id-ref" href="#DSGN-DD">DSGN-DD</a> — The folded card and the open card</h3>
 <p>A card is folded unless something opens it. The folded card shows only what is needed to know where to go next (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CV">ARD-CV</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>).</p>
 <div class="table-wrap"><table><thead><tr>
@@ -412,6 +413,11 @@
 <td>0.6.2</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-DC">DSGN-DC</a>: a background, a side and a bar for each box, and the line between them (ui <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-E">ARD-E</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

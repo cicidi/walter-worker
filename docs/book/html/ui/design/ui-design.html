@@ -40,7 +40,7 @@
 <h3 id="user-stories">User Stories</h3>
 <p>The stories are in the <a href="../prd/ui-prd.html#user-stories">PRD</a>.</p>
 <h3 id="implementation-decisions">Implementation Decisions</h3>
-<p><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-A">ARD-A</a>, <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a> and <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a> in the <a href="../decision-history/ui-decision-history.html">decision history</a>.</p>
+<p><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-A">ARD-A</a> and <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-C">ARD-C</a> to <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-E">ARD-E</a> in the <a href="../decision-history/ui-decision-history.html">decision history</a>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a"></a>
 <a id="dsgn-a--the-three-places"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — The three places</h4>
@@ -80,6 +80,27 @@
 <a id="dsgn-d"></a>
 <a id="dsgn-d--one-look"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — One look</h4>
 <p><a href="../../../../../src/ww/look.py"><code>src/ww/look.py</code></a> holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for <code>blocks.py</code> and as variables of <code>app.tcss</code>. The web page keeps its variables in <code>app.css</code>, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session&#x27;s name, which is worked out from the name. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-E">PRD-E</a>.</p>
+<p>What was said last has these colors, in <code>SIDE</code> of <code>look.py</code>. A session of Codex has those of Claude&#x27;s side.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Side</th>
+<th>Background</th>
+<th>Words, and their contrast on it</th>
+<th>Bar</th>
+</tr></thead><tbody>
+<tr>
+<td>The user</td>
+<td><code>you-ground</code>, bluish</td>
+<td><code>you</code>, 10.7 to 1</td>
+<td><code>sky</code></td>
+</tr>
+<tr>
+<td>Claude</td>
+<td><code>claude-ground</code>, a warm brown</td>
+<td><code>claude-ink</code>, 5.9 to 1</td>
+<td><code>claude</code></td>
+</tr>
+</tbody></table></div>
+<p>The words of Claude&#x27;s side are lighter than <code>claude</code>, which reaches only 3.9 to 1 on that background. The backgrounds let nothing shine through, so the contrast is the same on a chosen card. The background of a chosen card in the terminal is close to the user&#x27;s; there the bar shows where the box is. This implements the colors of <a class="id-ref" href="../prd/ui-prd.html#PRD-K">PRD-K</a>.</p>
 <p>The states keep their colors: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project&#x27;s name stands on a background of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-F">PRD-F</a>.</p>
 <p>The sample page is the address <code>/dashboard/#/look</code> on the web, to which <code>/dashboard/look</code> leads, and <code>ww dashboard look</code> in the terminal. Neither is in the left column. The sample page calls the functions that draw the real pages, gives them made-up data, and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.</p>
 <a id="dsgn-e--the-left-column"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The left column</h4>
@@ -126,8 +147,8 @@
 </tr>
 <tr>
 <td>4</td>
-<td>What the user and what Claude said last. Whoever spoke last stands below</td>
-<td>web-dashboard DSGN-CF</td>
+<td>What the user and what Claude said last, the user&#x27;s at the right and Claude&#x27;s at the left, with a thin line between them (<a class="id-ref" href="../prd/ui-prd.html#PRD-K">PRD-K</a>). Whoever spoke last stands below</td>
+<td>web-dashboard DSGN-CF, DSGN-DC; terminal-dashboard DSGN-EC</td>
 </tr>
 <tr>
 <td>5</td>
@@ -162,6 +183,11 @@
 <td>The order on a card, and the arrow keys</td>
 <td>人决定</td>
 <td><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a></td>
+</tr>
+<tr>
+<td>How the two sides of the talk are told apart</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-E">ARD-E</a></td>
 </tr>
 <tr>
 <td>How the name of a tab is found, and what stands there when there is none</td>
@@ -267,6 +293,11 @@
 <td>0.6.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a>: the two sides of the talk (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-E">ARD-E</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

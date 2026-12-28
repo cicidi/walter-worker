@@ -15,12 +15,23 @@ Decisions about what is the same in the three places. Newest first.
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-E | 2026-12-28 | On a card the user's words and Claude's each get a background of their own, in different colors, with a line between them. The web and the terminal change together; there is no layout for phones. |
 | ARD-D | 2026-12-26 | Every card of a running session has one order: the terminal's tab, the project or its worktree, the session's name, what was said last, then the status bar's items. The arrow keys choose a card. |
 | ARD-C | 2026-12-26 | The two dashboards get one look, described once in this feature with a sample page, and not in Figma. The four states keep their colors; no red state is added. Replaces ARD-B. |
 | ARD-B | 2026-12-26 | This round puts existing work in order and changes no look and no function of the dashboards. Improvements are discussed later. |
 | ARD-A | 2026-12-26 | One feature `ui` with three sub-features in this order: the Claude status bar, the web dashboard, the terminal dashboard. tmux is a feature of its own. |
 
 ## Evidence Appendix
+
+### ARD-E
+
+The owner could not easily tell the own prompt from Claude's reply on a card. In the terminal both were plain lines in two colors; on the web both boxes had the same background, place and type. The owner wrote it down with its requirements in cicidi/walter-worker#270 and chose the second of the solutions drawn there.
+
+The owner decided the two backgrounds, that both dashboards change together, that phones get no layout of their own, and the line between the sides. The AI proposed two more things and the owner agreed: bars in the terminal, and italics for the user's words only, because replies are longer and read better upright. The exact colors are the AI's and may move to keep the contrast.
+
+Rejected: edges drawn around the boxes in the terminal, which would cost up to four rows a card; another typeface, such as a Chinese running script, which a program in a terminal cannot choose.
+
+**Depends on:** ARD-C (one look for the two dashboards), ARD-D (the order on a card).
 
 ### ARD-D
 
@@ -62,3 +73,4 @@ Rejected: tmux as a fourth sub-feature, and a third level.
 | 0.1 | 2026-12-26 | First version |
 | 0.4 | 2026-12-26 | ARD-D |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-28 | ARD-E |
