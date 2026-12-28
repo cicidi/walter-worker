@@ -323,6 +323,7 @@ CODEX_LEFT = "To continue this session, run codex resume"  # the row /new, /clea
 LEFT = "another conversation is open in its window"
 TYPED = "a text stands on its line already"
 NO_PANE = "it was not found in a tmux pane"
+SERVER = "Codex runs it in its background server, which does not tell its window"
 
 
 def _styled(screen: str) -> tuple[list[str], list[list[frozenset]]]:

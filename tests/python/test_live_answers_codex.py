@@ -73,6 +73,19 @@ def test_an_approval_is_read_with_its_command_and_answers(name, question, comman
     assert ask["free"] == str(len(labels))  # "No", then what Codex should do instead
 
 
+def test_the_approvals_of_codex_0_180_are_read_and_its_line_is_not():
+    """The line stands between two rules there, and /new or its Command Center puts another session behind it without a word."""
+    assert reading(screen("cmd_180"))["command"] == reading(screen("cmd"))["command"]
+    edit = reading(screen("edit_180"))
+    assert edit["flag"] is None and edit["command"].startswith("Added /var/tmp/ww-275/outside.txt (+2 -0)\n  1 +hello\n  2 +there")
+    edit, removal = reading(screen("editold_180")), reading(screen("delete_180"))  # of files that were there
+    assert edit["flag"] is removal["flag"] is None
+    assert edit["command"].startswith("Edited /var/tmp/ww-275/other/notes180.txt (+1 -1)\n  2 -two\n  2 +2")
+    assert removal["command"].startswith("Deleted /var/tmp/ww-275/other/gone180.txt (+0 -1)\n  1 -bye")
+    assert reading(screen("line_180"), waiting=False) is None
+    assert reading(screen("line_180"), "Go on?")["flag"] == answers.UNKNOWN
+
+
 def test_a_long_command_and_a_long_answer_are_read_whole():
     ask = reading(screen("wide"))
     assert " ".join(ask["command"].split()) == "echo " + " ".join(f"word{n}" for n in range(80)) + " > wide.txt"
@@ -240,6 +253,7 @@ class Machine:
     def __init__(self, home: Path):
         self.home, self.sent, self.next = home, [], []
         self.shown, self.terminal, self.panes = raw("cmd"), "pts/7", "50\tcx\t0.0\t%9\t/dev/pts/7\n"
+        self.command = "codex"
         self.started = subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getpid())], capture_output=True, text=True,
                                       env={**os.environ, "LC_ALL": "C"}).stdout.strip()
 
@@ -257,7 +271,7 @@ class Machine:
 
     def run(self, *command: str) -> str:
         if command[0] == "ps":
-            return f"   50     1 {self.terminal} 01:00 zsh\n{os.getpid()}    50 {self.terminal} 01:00 codex\n"
+            return f"   50     1 {self.terminal} 01:00 zsh\n{os.getpid()}    50 {self.terminal} 01:00 {self.command}\n"
         return self.panes if command[1] == "list-panes" else ""
 
     def tmux(self, *args, data=None):
@@ -313,6 +327,19 @@ def test_a_session_outside_tmux_says_answer_in_the_terminal(machine, why):
     ask = shown()["ask"]
     assert ask["flag"] == answers.NO_PANE and ask["answers"] == [] and ask["free"] is None
     assert post({"mark": ask["mark"], "key": "1"}).status_code == 409 and machine.sent == []
+
+
+def test_a_session_in_the_background_server_of_codex_says_so(machine):
+    """Codex 0.180.0 runs the hooks of all sessions in one server. It keeps the terminal and the tmux name of the window that started it."""
+    machine.command = "/c/packages/app-server-daemon/releases/0.180.0/bin/codex app-server --listen unix:// --managed-daemon"
+    for sid in ("s1", "s2"):
+        machine.session(sid)
+        session = shown(sid)
+        assert session["ask"]["flag"] == answers.SERVER and session["ask"]["answers"] == [] and session["ask"]["free"] is None
+        assert session["tmux"] is None  # the name written down is that of another window
+        assert post({"mark": session["ask"]["mark"], "key": "1"}, sid).status_code == 409 and machine.sent == []
+    machine.session("s1", state="idle")
+    assert shown()["ask"] is None
 
 
 def test_an_idle_session_outside_tmux_has_nothing_to_say(machine):
