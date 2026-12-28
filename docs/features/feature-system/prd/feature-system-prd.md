@@ -50,7 +50,7 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-H** | `remove` asks for confirmation, deletes the record, removes the feature's block from every project in the project catalog (the list kept by `ww project`) and from every worktree of those projects that has it, and keeps the documentation folders. It names the feature's worktrees and branch that are left, with the commands to remove them, and deletes neither. |
 | **PRD-I** | Records, markers, and commands from the old "initiative" name keep working until they are removed after 0.2.0; `ww upgrade` migrates old markers in the known instruction files. |
 | **PRD-J** | A command that changes `CLAUDE.local.md` in a project other than the current one takes a backup first. |
-| **PRD-K** | Claude cannot change files or commit in a checkout that has no feature. The refusal says how to give it one. |
+| **PRD-K** | Claude and Codex cannot change files or commit in a checkout that has no feature. The refusal says how to give it one. |
 | **PRD-L** | A new session is given its feature's latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes. |
 | **PRD-M** | An automatic handoff goes only to a private repository, and known forms of keys and passwords are taken out first. |
 | **PRD-N** | A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions. |
@@ -110,3 +110,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.17 | 2026-12-26 | PRD-AW: which behaviors get a switch (cicidi/agent-job-tracker#154) |
 | 0.18 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |
 | 0.18.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.19.0 | 2026-12-27 | PRD-K holds in Codex too (ARD-Y) |

@@ -15,6 +15,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-Y | 2026-12-27 | The feature gate and the PR mode hold in Codex too. Codex cannot ask, so in `ask` it refuses the call. |
 | ARD-X | 2026-12-27 | In `auto` no call asks because it names another repository or runs outside any. Only a repository that is itself set to `ask` still asks. The owner. It replaces the first exception of ARD-V. |
 | ARD-W | 2026-12-27 | A call that would switch the mode is not held back any more. The owner. It takes out the check behind ARD-S. |
 | ARD-V | 2026-12-27 | Without a setting the mode is `auto`. It is still `ask` where the repository cannot be told, or where a settings file cannot be read. It replaces the default of ARD-R. The owner. |
@@ -25,6 +26,12 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 | ARD-Q | 2026-12-26 | A hook asks before a pull request is opened or merged. The mode is `ask` or `auto`. |
 
 ## Evidence Appendix
+
+### ARD-Y
+
+**Depends on:** ARD-X
+
+The owner asked for Codex as a second agent in cicidi/walter-worker#251, and answered there that Codex takes tasks while Claude leads. In a run of Codex 0.154.0 on 2026-12-27 its edits passed the feature gate unseen, and `gh pr create` ran in the mode `ask`. That a call is refused where Codex cannot ask was chosen by the AI: a mode that says `ask` and lets everything through is worse than one that stops too much. Rejected: using Codex's own approval prompt, because a hook can answer that prompt and cannot raise it, and because it does not appear at all when Codex runs without approvals.
 
 ### ARD-X
 
@@ -81,3 +88,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 | 0.2.0 | 2026-12-27 | ARD-V: the default is `auto` |
 | 0.3.0 | 2026-12-27 | ARD-W: no question for a call that would switch the mode |
 | 0.4.0 | 2026-12-27 | ARD-X: in `auto` no question for another repository or none |
+| 0.5.0 | 2026-12-27 | ARD-Y: the two checks in Codex |
