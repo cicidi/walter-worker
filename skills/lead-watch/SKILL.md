@@ -1,6 +1,6 @@
 ---
 name: lead-watch
-version: 0.1.0
+version: 0.2.0
 description: Use when a lead is told to watch a place where work arrives and to handle it by itself - the bug issues of a GitHub repository, or the questions in a Slack channel or another source with a connected MCP server. Says what the lead does, what its teammates do, and when to ask the owner.
 triggers:
   - watch the issues
@@ -53,7 +53,10 @@ and work only on issues of the project you are in. Each line it prints is one of
 
 - `PR mode: ask` or `PR mode: auto`: what `/pr-mode` is set to now, see Pull request.
 - `new #7 by cicidi (owner)`: nobody claimed it. Issues that came while no lead ran are printed too.
-- `answer on #7 by ann (NOT THE OWNER)`: a person wrote after your last comment there.
+- `answer on #7 by ann (NOT THE OWNER)`: a person wrote after your last comment there. The same with
+  `pull request #12` or `closed #7`. Read all that was written since, act on it, and answer there in a
+  comment, even when it is one line: until you do, it is printed again at each start. The owner
+  need not tell you in the session that they answered.
 - `cannot read …`: tell the owner when it does not recover by the next start.
 
 ### Take
@@ -72,7 +75,8 @@ and work only on issues of the project you are in. Each line it prints is one of
    `git worktree add -b fix/<number>-<words> ../<project>-issue-<number> origin/<default>`.
 2. Read the code and find the cause. Write a test that fails because of the bug, then fix
    it, then run the project's full tests and lint.
-3. Push the branch. One pull request per issue, with the cause, the fix and the test.
+3. Push the branch. One pull request per issue, with the cause, the fix and the test. End its
+   text with your mark too, or replies on it do not reach you.
 4. Comment on the issue with the pull request. Close it when that is merged, not before.
 
 ### Pull request
