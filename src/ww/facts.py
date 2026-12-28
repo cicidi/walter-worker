@@ -21,6 +21,7 @@ LIMIT = 3000        # characters given to a session
 CONTEXT = 900       # of them, the most the context of the projects in scope takes
 CONTEXT_LINE = 260  # and the most one project's context takes
 DECISIONS = 5
+DECISION = 220      # and the most one of them takes
 FILES = 14
 FEW = 4
 TYPES = ("prd", "proposal", "design", "synthesis", "spec", "decision-history", "judgment-log", "impl-plan", "test-plan")
@@ -135,6 +136,8 @@ def state_notes(root: str) -> list[str]:
 
 def decisions(config, folder: Path | None) -> list[str]:
     """The latest decisions of the record and of the Decision Log, newest first."""
+    from .dashboard.spec_progress import _CELLS
+
     rows = [(d.date, f"{d.date} {d.decision}" + (f" — {d.rationale}" if d.rationale else ""))
             for d in (config.decisions if config else [])]
     for path in [*folder.glob("decision-history/*.md"), *folder.glob("judgment-log/*.md")] if folder else []:
@@ -142,12 +145,15 @@ def decisions(config, folder: Path | None) -> list[str]:
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("## "):
                 in_log = bool(re.match(r"## (Decision|Judgment) Log", line))
-            elif in_log and line.startswith("|") and "~~" not in line and (date := DATE.search(line)):
-                cells = [c.strip().strip("*") for c in line.strip("|").split("|")]
+            elif in_log and line.startswith("|") and (date := DATE.search(line)):
+                cells = [c.replace("\\|", "|").strip().strip("*") for c in _CELLS.split(line.removeprefix("|"))]
+                if cells[0].startswith("~~"):
+                    continue  # overturned: such a row is struck from its id on
                 said = [c for c in cells[1:] if c != date[0]]
                 rows.append((date[0], f"{date[0]} {cells[0]}: {max(said, key=len, default='')}"))
     rows.sort(key=lambda r: r[0], reverse=True)
-    return [" ".join(text.split())[:220] for _, text in rows[:DECISIONS]]
+    said = [" ".join(text.split()) for _, text in rows[:DECISIONS]]
+    return [text if len(text) <= DECISION else text[:DECISION - 1].rstrip() + "…" for text in said]
 
 
 def context(name: str, entries: dict, path: str) -> str:

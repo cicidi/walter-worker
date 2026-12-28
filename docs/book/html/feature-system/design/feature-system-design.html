@@ -134,6 +134,7 @@
 <p>When the tracker is a local folder, the note gives the number of tickets of the feature that are not done (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AP">PRD-AP</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AR">PRD-AR</a>.</p>
 <p><code>--tracker-issue</code> of <code>edit</code> sets the main issue. A state note with nothing in it is left out.</p>
+<p>Of the decisions the five newest are given. One whose id is struck was overturned and is left out. One longer than 220 characters is cut and ends with &quot;…&quot;.</p>
 <a id="dsgn-j--feature-flags"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Feature flags</h4>
 <p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.ww/flags.json</code>; a name it does not hold has its default. <code>ww flag</code> and the dashboard&#x27;s Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-ee">DSGN-EE</a>).</p>
 <p>Every folder in <code>~/.claude/skills</code> is a flag <code>skill:&lt;name&gt;</code>, on by default. <code>skill_gate.py</code> refuses a skill that is switched off when Claude calls it. It also refuses a skill until the skills that the user&#x27;s rules file names for it have run (<a class="id-ref" href="#DSGN-K">DSGN-K</a>). Hooks and tools read the file with the standard library.</p>
@@ -618,6 +619,11 @@
 <td>1.26.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>1.26.1</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: which decisions the facts give, and how a long one ends</td>
 </tr>
 </tbody></table></div>
       </div>
