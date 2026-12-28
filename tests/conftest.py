@@ -52,6 +52,14 @@ def pytest_unconfigure(config):
         shutil.rmtree(_OWN_HOME, ignore_errors=True)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _no_temporary_files_stay(request, tmp_path_factory):
+    """A full run makes about 150,000 files and folders. Three kept runs of a few checkouts used up the inodes of /tmp."""
+    yield
+    if not request.config.option.basetemp:
+        shutil.rmtree(tmp_path_factory.getbasetemp(), ignore_errors=True)
+
+
 @pytest.fixture(autouse=True)
 def _a_home_of_its_own():
     """What a test leaves in the home folder is gone before the next one starts."""
