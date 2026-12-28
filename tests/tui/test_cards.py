@@ -3,11 +3,14 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from rich.cells import cell_len
+from rich.text import Text
 from textual import events
 from textual.widgets import Button, Static
 
 from ww import look
 from ww.dashboard import look_sample as sample
+from ww.tui import blocks as b
 from ww.tui import board as boards
 
 _spec = importlib.util.spec_from_file_location("motion_tests", Path(__file__).with_name("test_motion.py"))
@@ -24,6 +27,113 @@ def test_a_card_says_things_in_one_order(state, open_):
     talk = ["claude: ", "you: "] if state == "working" else ["you: ", "claude: "]  # who spoke last stands last
     places = [text.index(words) for words in (" shop-pay ", "invoices lead", *talk, "model Opus 5")]
     assert places == sorted(places), text
+
+
+# ── The two sides of the talk (ui TST-N) ─────────────────────────────────────
+
+LONG = {"en": "Add an index to the table of the orders, and say how long the search takes before and after it. " * 9,
+        "zh": "给订单表加一个索引，并且说明加之前和加之后搜索各要多长时间，不要改动别的表。" * 9,
+        "mixed": "给 orders 表加一个 index，然后 run the tests；说明 before 和 after 各要多久（以 ms 计）。" * 9}
+RULE = "─"
+
+
+def talk(width, open_=False, **over) -> list[Text]:
+    return boards.Face({**sample.SESSIONS[0], **over}, sample.SESSIONS, open_).lines(width)
+
+
+def cells(line: Text) -> list[tuple[str, str | None, bool]]:
+    """What each cell of a line shows: the sign, the color behind it, and whether it is slanted."""
+    out = []
+    for at, sign in enumerate(line.plain):
+        style = line.get_style_at_offset(b.CONSOLE, at)
+        out += [(sign, style.bgcolor and style.bgcolor.name, bool(style.italic))] * cell_len(sign)
+    return out
+
+
+def boxes(lines, side) -> list[tuple[int, int, str, bool, str]]:
+    """The rows of one side's box: its first cell and the one after its last, the bar, whether the words are slanted, and the words."""
+    ground = b.TONE[look.SIDE[side][1]]
+    out = []
+    for line in lines:
+        row = cells(line)
+        at = [n for n, (_, behind, _) in enumerate(row) if behind == ground]
+        if at:
+            assert at == list(range(at[0], at[-1] + 1))
+            bar = row[at.pop(0 if side == "claude" else -1)]
+            assert not bar[2]  # a slanted bar has steps from row to row
+            slanted = {row[n][2] for n in at if row[n][0] != " "}
+            assert len(slanted) == 1
+            out.append((min(at) - (side == "claude"), max(at) + 1 + (side == "you"), bar[0], slanted.pop(), "".join(row[n][0] for n in at)))
+    return out
+
+
+@pytest.mark.parametrize("open_", [False, True], ids=["folded", "open"])
+@pytest.mark.parametrize("state", ["working", "waiting", "ready", "idle", "ended"])
+@pytest.mark.parametrize("agent", ["claude", "codex"])
+def test_each_side_has_its_ground_its_bar_and_its_type(state, open_, agent):
+    lines = talk(70, open_, state=state, agent=agent, prompt="Build it.", reply="It is built.")
+    (you,), (claude,) = boxes(lines, "you"), boxes(lines, "claude")
+    assert you[1:4] == (70, "▐", True) and "you: Build it." in you[4] and you[0] > 35
+    assert claude[0] == 0 and claude[2:4] == ("▌", False) and f"{agent}: It is built." in claude[4] and claude[1] < 35
+    first, second = ("claude", "you") if state == "working" else ("you", "claude")
+    rows = {side: next(n for n, line in enumerate(lines) if boxes([line], side)) for side in ("you", "claude")}
+    assert rows[second] == rows[first] + 2 and lines[rows[first] + 1].plain == RULE * 70
+
+
+@pytest.mark.parametrize("silent, side", [("reply", "you"), ("prompt", "claude")])
+def test_one_side_alone_has_no_line_and_no_empty_box(silent, side):
+    lines = talk(70, **{silent: None})
+    assert boxes(lines, side) and not boxes(lines, "you" if side == "claude" else "claude")
+    assert not any(RULE * 3 in line.plain for line in lines)
+
+
+@pytest.mark.parametrize("width", [60, 100, 160])
+def test_a_folded_card_grows_by_the_line_only(width):
+    """Each side was one row when its words fit; nothing but the line came to them."""
+    few = {"prompt": "Build it.", "reply": "It is built."}
+    none, both = talk(width, prompt=None, reply=None), talk(width, **few)
+    assert len(talk(width, prompt="Build it.", reply=None)) == len(talk(width, prompt=None, reply="It is built.")) == len(none) + 1
+    assert len(both) == len(none) + 2 + 1
+
+
+@pytest.mark.parametrize("words", LONG)
+@pytest.mark.parametrize("width", [60, 100, 160])
+def test_the_edges_of_a_box_are_straight(width, words):
+    for open_, most in ((False, {"you": 2, "claude": 3}), (True, {"you": 6, "claude": 30})):
+        lines = talk(width, open_, prompt=LONG[words], reply=LONG[words])
+        for side, rows in most.items():
+            box = boxes(lines, side)
+            assert 1 < len(box) <= rows and len({(left, right) for left, right, *_ in box}) == 1, (side, box)
+            left, right = box[0][:2]
+            assert (right == width and left >= width // 10) if side == "you" else (left == 0 and right <= width - width // 10)
+        assert boxes(lines, "you")[-1][4].rstrip().endswith("…") or open_
+        assert all(line.cell_len <= width for line in lines if boxes([line], "you") or boxes([line], "claude"))
+
+
+@pytest.mark.parametrize("width", [10, 17, 24])
+def test_a_narrow_card_still_holds_its_boxes(width):
+    lines = talk(width, prompt=LONG["mixed"], reply=LONG["zh"])
+    assert all(line.cell_len <= width for line in lines if boxes([line], "you") or boxes([line], "claude"))
+    assert all(len({row[:2] for row in boxes(lines, side)}) == 1 for side in ("you", "claude"))
+
+
+@pytest.mark.parametrize("size", [(60, 60), (100, 60), (160, 60)], ids=lambda s: str(s[0]))
+def test_the_boxes_stand_straight_on_the_screen(board, monkeypatch, size):
+    """As they are painted, on a chosen card and on another."""
+    async def steps(app, pilot):
+        app.screen.query(boards.Card).first().focus()
+        await pilot.pause(0.1)
+        strips = app.screen._compositor.render_strips()
+        for n, card in enumerate(app.screen.query(boards.Card)):
+            face, rows = card.query_one(".face").region, {"you": [], "claude": []}
+            for y in range(face.y, face.bottom):
+                line = Text.assemble(*((part.text, part.style) for part in strips[y].crop(face.x, face.right)))
+                for side in rows:
+                    rows[side] += boxes([line], side)
+            assert len(rows["you"]) == 2 and len(rows["claude"]) == 3, n
+            assert {row[1:4] for row in rows["you"]} == {(face.width, "▐", True)} and len({row[0] for row in rows["you"]}) == 1
+            assert {(row[0], *row[2:4]) for row in rows["claude"]} == {(0, "▌", False)} and len({row[1] for row in rows["claude"]}) == 1
+    drive(monkeypatch, [made(n, "idle", prompt=LONG["mixed"], reply=LONG["zh"]) for n in range(2)], steps, size=size)
 
 
 @pytest.mark.parametrize("by_state", [False, True], ids=["by project", "by state"])

@@ -25,7 +25,7 @@ The stories are in the [PRD](../prd/ui-prd.md#user-stories).
 
 ## Implementation Decisions
 
-ARD-A, ARD-C and ARD-D in the [decision history](../decision-history/ui-decision-history.md).
+ARD-A and ARD-C to ARD-E in the [decision history](../decision-history/ui-decision-history.md).
 
 ## Design
 
@@ -61,6 +61,15 @@ None of the three opens a connection to another machine by itself: the status ba
 
 `src/ww/look.py` holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session's name, which is worked out from the name. This implements PRD-E.
 
+What was said last has these colors, in `SIDE` of `look.py`. A session of Codex has those of Claude's side.
+
+| Side | Background | Words, and their contrast on it | Bar |
+|---|---|---|---|
+| The user | `you-ground`, bluish | `you`, 10.7 to 1 | `sky` |
+| Claude | `claude-ground`, a warm brown | `claude-ink`, 5.9 to 1 | `claude` |
+
+The words of Claude's side are lighter than `claude`, which reaches only 3.9 to 1 on that background. The backgrounds let nothing shine through, so the contrast is the same on a chosen card. The background of a chosen card in the terminal is close to the user's; there the bar shows where the box is. This implements the colors of PRD-K.
+
 The states keep their colors: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a background of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
 
 The sample page is the address `/dashboard/#/look` on the web, to which `/dashboard/look` leads, and `ww dashboard look` in the terminal. Neither is in the left column. The sample page calls the functions that draw the real pages, gives them made-up data, and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.
@@ -86,7 +95,7 @@ On the Live page one timer drives the signs and the figures, and it stops when n
 | 1 | The name of the terminal's tab, then the state and the time in it | `src/ww/dashboard/tabs.py` |
 | 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name is shown there, without its path | `place` in `live.py` |
 | 3 | The session's name; the mark of a lead or a teammate | Claude Code's list |
-| 4 | What the user and what Claude said last. Whoever spoke last stands below | web-dashboard DSGN-CF |
+| 4 | What the user and what Claude said last, the user's at the right and Claude's at the left, with a thin line between them (PRD-K). Whoever spoke last stands below | web-dashboard DSGN-CF, DSGN-DC; terminal-dashboard DSGN-EC |
 | 5 | The task of a teammate, the question with its answers, what it does now, and the status block | web-dashboard DSGN-DB, DSGN-DG |
 
 The order is the same whether the cards stand by project or by state, and whether a card is folded or open. In the terminal, line 1 is the upper border of the card. When the line is too short, the smaller part of the clock is dropped first, and then the tab's name is cut; the state is never cut. The place in tmux stands in the lower border in the terminal, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.
@@ -101,6 +110,7 @@ The tab is found through the terminal it shows. `wezterm cli list` gives each ta
 | Whether the looks change now, and in which way | 人决定 | ARD-C |
 | Where the colors stand, the shape of a key, the pictures of a figure | AI 决定 | DSGN-D to DSGN-F |
 | The order on a card, and the arrow keys | 人决定 | ARD-D |
+| How the two sides of the talk are told apart | 人决定 | ARD-E |
 | How the name of a tab is found, and what stands there when there is none | AI 决定 | DSGN-G |
 | Where the dashboard's three former sub-features go | AI 查完人决定 | ARD-A |
 
@@ -155,3 +165,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | The decisions named include ARD-D |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.7.0 | 2026-12-28 | DSGN-D, DSGN-G: the two sides of the talk (ARD-E) |

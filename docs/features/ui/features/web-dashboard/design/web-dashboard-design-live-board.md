@@ -100,8 +100,8 @@ The board has two views, chosen with two buttons above it and remembered in the 
 | Session name | the page's text color, bold |
 | tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row counts from 1 and says "lab · screen 2"; it names the window only when it is not the first. The exact place shows on hover |
 | Feature, files, and progress | DSGN-CQ; hidden while the card is folded (DSGN-DD, ARD-CV) |
-| What Claude said last | clay |
-| What the user said last | white |
+| What Claude said last | light clay on a brown background ([ui DSGN-D](../../../design/ui-design.md#dsgn-d)) |
+| What the user said last | white on a bluish background |
 | Context, turn, tool calls, and the rest of the status line | [DSGN-DB](web-dashboard-design-live-cards.md#dsgn-db) |
 
 A session that opens comes in with a movement, and one that closes fades. A change of state is marked by a short flash, and a count that rises is marked too. A card that changes place glides there (DSGN-DA). None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
@@ -356,3 +356,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.45.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.46.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.47.0 | 2026-12-27 | DSGN-CB: walter-worker's own model calls are not on the board |
+| 0.47.1 | 2026-12-28 | DSGN-CE: the colors of what was said last (ui ARD-E) |
