@@ -75,7 +75,7 @@ Verify: `tests/python/test_cli.py` `test_it_restores_by_label` and `test_an_unkn
 
 The managed-project gate and the daily state file (DSGN-I). Depends on: nothing. Blocks: nothing.
 
-Verify: `tests/python/test_state_update.py` `test_state_update_noop_outside_coworker` and `test_two_stops_one_file` pass, and `tests/python/test_cli.py` `test_writes_to_the_root_not_the_cwd` passes.
+Verify: `tests/python/test_state_update.py` passes, and `tests/python/test_cli.py` `test_writes_to_the_root_not_the_cwd` passes.
 
 ## IMPL-J — Who owns a project and where it runs
 

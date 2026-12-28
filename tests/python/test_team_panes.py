@@ -140,6 +140,13 @@ def test_a_session_of_that_name_is_used_again(home):
     assert home.places() == {home.lead: "home:0", old: "shop-pay-swarm:0", mate: "shop-pay-swarm:0"}
 
 
+def test_a_number_sign_in_the_name_is_no_format(home, monkeypatch):
+    mate = home.mate("impl-a")
+    monkeypatch.setenv("TMUX", home.socket)
+    team_panes.move([mate], home.lead, "C#Project-swarm", "/")
+    assert home.places()[mate] == "C#Project-swarm:0"
+
+
 def test_without_a_teammate_nothing_is_made(home):
     home.run()
     assert home.places() == {home.lead: "home:0"}

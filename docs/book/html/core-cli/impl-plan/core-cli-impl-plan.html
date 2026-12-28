@@ -65,7 +65,7 @@
 <p>Verify: <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_it_restores_by_label</code> and <code>test_an_unknown_backup_is_an_error</code> pass.</p>
 <a id="impl-i--state-update"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — <code>state-update</code></h3>
 <p>The managed-project gate and the daily state file (<a class="id-ref" href="../design/core-cli-design.html#DSGN-I">DSGN-I</a>). Depends on: nothing. Blocks: nothing.</p>
-<p>Verify: <a href="../../../../../tests/python/test_state_update.py"><code>tests/python/test_state_update.py</code></a> <code>test_state_update_noop_outside_coworker</code> and <code>test_two_stops_one_file</code> pass, and <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_writes_to_the_root_not_the_cwd</code> passes.</p>
+<p>Verify: <a href="../../../../../tests/python/test_state_update.py"><code>tests/python/test_state_update.py</code></a> passes, and <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_writes_to_the_root_not_the_cwd</code> passes.</p>
 <a id="impl-j--who-owns-a-project-and-where-it-runs"></a><h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — Who owns a project and where it runs</h3>
 <p>Status: done 2026-12-25 (commits <code>0033511</code>, <code>c4e6f85</code>)</p>
 <p>The owners, on-call and deploy fields of a catalog entry, and the <code>project edit</code> options that set and remove them (<a class="id-ref" href="../design/core-cli-design.html#DSGN-E">DSGN-E</a>).</p>

@@ -19,7 +19,7 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .cli_tmux import session_name
+from .cli_tmux import literal, session_name
 
 DAYS = 10  # the window of the brief (ARD-J)
 TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
@@ -274,11 +274,11 @@ def reopen_command(session: dict, live: list[dict]) -> str:
             if s.get("state") != "ended" and cwd in (s.get("checkout"), s.get("cwd")) and s.get("tmux")]
     if here:
         # The space makes shlex quote the target: zsh would take a bare =app for the path of a program.
-        return f"tmux split-window -t {shlex.quote(' =' + here[0].split(':')[0] + ':').replace(' ', '', 1)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+        return f"tmux split-window -t {shlex.quote(' =' + here[0].split(':')[0] + ':').replace(' ', '', 1)} -c {shlex.quote(literal(cwd))} {shlex.quote(resume)}"
     name = session_name(Path(cwd).name)
-    then = f"-c {shlex.quote(cwd)} {shlex.quote(resume)}"
+    then = f"-c {shlex.quote(literal(cwd))} {shlex.quote(resume)}"
     # A tmux session of that name is there already, more often than not, and takes the session as a new window.
-    return (f"tmux new-session -d -s {shlex.quote(name)} {then} 2>/dev/null || "
+    return (f"tmux new-session -d -s {shlex.quote(literal(name))} {then} 2>/dev/null || "
             f"tmux new-window -t {shlex.quote(' =' + name + ':').replace(' ', '', 1)} {then}")
 
 
@@ -482,7 +482,7 @@ def enter_command(checkout: str | Path) -> str:
     # "=" asks for this exact name. It stands in quotes, because zsh reads a bare =word as the path of a program.
     target = "'='" + shlex.quote(name + ":")
     return (f"tmux has-session -t {target} 2>/dev/null || "
-            f"tmux new-session -d -s {shlex.quote(name)} -c {shlex.quote(str(checkout))}; "
+            f"tmux new-session -d -s {shlex.quote(literal(name))} -c {shlex.quote(literal(str(checkout)))}; "
             f'if [ -n "$TMUX" ]; then tmux switch-client -t {target}; else tmux attach-session -t {target}; fi')
 
 

@@ -121,8 +121,8 @@
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a></td>
-<td>State update writes nothing from an unmanaged repository under a home folder that has <code>~/.ww/</code></td>
-<td>No test yet; fails today (<a class="id-ref" href="../design/core-cli-design.html#QUES-L">QUES-L</a>)</td>
+<td>State update writes nothing from an unmanaged repository under a home folder that has <code>~/.ww/</code>, writes the summary into a new file, and stays in its folder for a task with a slash</td>
+<td><code>test_state_update.py</code> <code>test_the_home_folder_is_no_project</code>, <code>test_the_first_summary_is_written_too</code>, <code>test_a_slash_in_the_task_makes_no_folder</code></td>
 </tr>
 <tr>
 <td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
@@ -518,6 +518,11 @@
 <td>0.24.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.25.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-N">TST-N</a> has tests now (<a class="id-ref" href="../design/core-cli-design.html#QUES-H">QUES-H</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-L">QUES-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

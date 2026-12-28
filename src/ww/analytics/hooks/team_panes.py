@@ -115,8 +115,9 @@ def move(panes, lead, name, folder):
     if panes and run("tmux", "has-session", "-t", at) is None:
         width, height = (run("tmux", "display-message", "-p", "-t", lead, "#{window_width} #{window_height}") or "200 50").split()
         # A session cannot be made without a pane. This one goes when a teammate has come.
-        first = run("tmux", "new-session", "-d", "-P", "-F", "#{pane_id}", "-s", name, "-x", width, "-y", height,
-                    "-c", folder, "sleep 60")
+        # tmux reads #P in a name or a folder as a format, and ## as a plain #.
+        first = run("tmux", "new-session", "-d", "-P", "-F", "#{pane_id}", "-s", name.replace("#", "##"), "-x", width, "-y", height,
+                    "-c", folder.replace("#", "##"), "sleep 60")
     for pane in panes:
         if run("tmux", "join-pane", "-d", "-s", pane, "-t", at) is None:
             run("tmux", "break-pane", "-d", "-s", pane, "-t", at)  # no room beside the others: a window of its own
