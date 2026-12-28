@@ -106,6 +106,7 @@ The endpoints below are older. The page reads all of them but `/api/sessions/{id
 | `/api/sessions/{id}` | One session's messages, tool calls, file operations, summary, and statistics |
 | `/api/sessions/{id}/summary` | What the session did, with any offers, the time, and the model; `POST` writes it again (DSGN-H) |
 | `POST /api/sessions/{id}/offers?name=` | Puts an offered method with the skills that wait for approval (DSGN-L) |
+| `/api/sessions/{id}/notes` | The notes that `ww knowledge summarize` stored for the session, or null (DSGN-G) |
 | `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order; `prompt` holds the user's own words and is null for every other event |
 | `/api/sessions/{id}/messages` | One session's messages |
 | `/api/graph`, `/api/evolution/overview` (mine), `/api/evolution/skills` (mine), `/api/evolution/skills/{name}`, `/api/evolution/pending` | The memory graph and the skill evolution views |
@@ -142,6 +143,8 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 | Failures of a session | It made no tool call, or the outcome of none is known | The failures among the calls whose outcome is known; 0 is a real 0 |
 | Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
 | Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
+
+Active time is the sum of the gaps between two events of a session, without the gaps over 30 minutes (`active_minutes` in `src/ww/analytics/db.py`). Every way into the database uses it. Until 2026-12-27 a session imported from the hook files got the whole span from start to end instead, 105 hours for one that was worked on for 196 minutes (`new-issues-2026-12-27.md`, ww-n04). The first opening of the database after the update corrects such rows once.
 
 The average number of tool calls per model is taken over the sessions that made a tool call. The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollar amounts are not cut.
 
@@ -256,7 +259,7 @@ A server-rendered page per view was rejected in favor of one static page over a 
 
 ## Drawbacks
 
-The interface has 46 endpoints in two families: 32 under `/api/v2/` and 14 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
+The interface has 47 endpoints in two families: 32 under `/api/v2/` and 15 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
 
 ## Risks and Mitigations
 
@@ -414,3 +417,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.48.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.48.3 | 2026-12-27 | DSGN-C: `flags` and `health` stand once; 46 endpoints counted in the code; DSGN-DW places PRD-FM and PRD-GD |
 | 0.49.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.50.0 | 2026-12-27 | DSGN-C: the notes endpoint; DSGN-E: active time is counted one way |

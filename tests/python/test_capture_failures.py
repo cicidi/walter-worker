@@ -13,7 +13,7 @@ from ww import config, llm_queue
 from ww.cli import main
 from ww.memory import capture
 from ww.memory.llm import LLMClient, ModelUnavailable
-from ww.memory.mem0_client import ConfigError, Mem0Client
+from ww.memory.mem0_client import Mem0Client, StoreBusy
 
 PRIVATE = "the user said a private thing"
 
@@ -24,7 +24,7 @@ def run(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(config, "GLOBAL_DIR", tmp_path / ".ww")
     monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
-    monkeypatch.setattr(Mem0Client, "from_config", lambda **kw: SimpleNamespace(search=lambda **k: []))
+    monkeypatch.setattr(Mem0Client, "from_config", lambda **kw: SimpleNamespace(search=lambda **k: [], close=lambda: None))
     transcript = tmp_path / "t.jsonl"
     transcript.write_text(json.dumps({"type": "user", "content": PRIVATE}))
 
@@ -51,11 +51,32 @@ def _reason(lines):
 
 
 def test_a_store_held_open_elsewhere(run, monkeypatch):
-    monkeypatch.setattr(Mem0Client, "from_config", _fail(ConfigError(
-        "Failed to initialize mem0: Storage folder /x is already accessed by another instance of Qdrant client.")))
+    """Nothing was tried, so it waits in the queue; it was counted as a failure and the lessons were lost."""
+    asked = []
+    monkeypatch.setattr(LLMClient, "chat", lambda *a, **kw: asked.append(a))
+    monkeypatch.setattr(Mem0Client, "from_config", _fail(StoreBusy("another process has it")))
     done, lines = run()
-    assert done.exit_code == 1
-    assert _reason(lines) == "the store is held open by another process"
+    assert done.exit_code == 0 and "Queued" in done.output
+    assert lines == [] and asked == []
+    for _ in range(llm_queue.MAX_ATTEMPTS + 1):
+        assert llm_queue.retry() == []
+    assert llm_queue.count() == 1, "waiting for the store is no failed attempt"
+
+
+def test_a_store_taken_while_the_model_answered(run, monkeypatch):
+    """The lessons were made, and then the store was busy: the session waits too."""
+    stores = iter([SimpleNamespace(close=lambda: None)])
+
+    def from_config(**kw):
+        try:
+            return next(stores)
+        except StopIteration:
+            raise StoreBusy("another process has it") from None
+
+    monkeypatch.setattr(Mem0Client, "from_config", from_config)
+    monkeypatch.setattr(LLMClient, "chat", lambda *a, **kw: SimpleNamespace(content='{"lessons": [{"memory": "x"}]}'))
+    done, _ = run()
+    assert done.exit_code == 0 and llm_queue.count() == 1, done.output
 
 
 def test_a_store_that_does_not_open(run, monkeypatch):

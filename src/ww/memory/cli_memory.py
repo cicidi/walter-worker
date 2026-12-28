@@ -104,7 +104,8 @@ def register_memory_commands(main_group: click.Group) -> None:
             gf_path = gf_path / "graph.json" if gf_path.is_dir() else gf_path
 
         graph = init_graph_from_graphify(gf_path)
-        if not graph.nodes:
+        # A graph that cannot be read is of no use to anybody, so an empty one may take its place.
+        if not graph.nodes and existing is not None:
             raise click.ClickException("No Graphify output found, so nothing was changed. Run 'graphify .' first.")
         with graph_lock():
             if GRAPH_PATH.exists():
@@ -114,6 +115,9 @@ def register_memory_commands(main_group: click.Group) -> None:
             f"[green]Graph initialized:[/green] {len(graph.nodes)} nodes, "
             f"{len(graph.links)} edges (schema v{graph.schema_version})"
         )
+        if not graph.nodes:
+            console.print("It is empty, because no Graphify output was found. The facts of sessions come in as they end; "
+                          "for the code, run 'graphify .', then: ww memory sync")
 
     @memory.command("sync")
     @click.option("--graphify-dir", default=None, help="Path to graphify-out/ directory")
@@ -361,7 +365,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         from ww.llm_queue import put
         from ww.memory.capture import capture_session
         from ww.memory.llm import model_available
-        from ww.memory.mem0_client import SearchModelMissing
+        from ww.memory.mem0_client import SearchModelMissing, StoreBusy
 
         job = {"session_id": session_id, "transcript_path": transcript_path, "cwd": payload.get("cwd") or ""}
 
@@ -372,6 +376,10 @@ def register_memory_commands(main_group: click.Group) -> None:
         except SearchModelMissing:
             put("capture", session_id, job)
             console.print("Queued: the search model is still to be fetched; done at a later session start or end.")
+            return
+        except StoreBusy:
+            put("capture", session_id, job)
+            console.print("Queued: another process has the lesson store open; done at a later session start or end.")
             return
         except Exception as exc:
             raise click.ClickException(f"{session_id}: {exc}")
@@ -667,7 +675,7 @@ def register_memory_commands(main_group: click.Group) -> None:
     def memory_train(limit, target_skills, target_experiences, skip_existing):
         """Batch-train mem0 from all past sessions in analytics.db."""
         from ww.memory.train import run_training_pipeline
-        from ww.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import BriefClient, Mem0Client
         from ww.memory.llm import LLMClient, model_available
         from ww.analytics.db import get_db
 
@@ -676,7 +684,8 @@ def register_memory_commands(main_group: click.Group) -> None:
                           "cloud_llm allows no cloud model with its key set.[/red]")
             return
         try:
-            mem0 = Mem0Client.from_config()
+            Mem0Client.from_config().close()
+            mem0 = BriefClient()  # others read the store while the model works
             llm = LLMClient()
             db = get_db()
         except Exception as e:

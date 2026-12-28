@@ -137,7 +137,7 @@ function resize() {
 
 async function load() {
   const answer = await fetch(location.origin + "/api/graph");
-  if (!answer.ok) throw new Error(`the server answered ${answer.status}`);
+  if (!answer.ok) throw new Error((await answer.json().catch(() => ({}))).detail || `the server answered ${answer.status}`);
   const g = await answer.json();
   if (!g.nodes.length) return panel.replaceChildren(el("p", "The graph is empty. It fills when sessions end."));
   const byId = new Map(g.nodes.map((n) => [n.id, { label: n.label, type: n.type, file: n.source_file, group: n.community, sessions: n.sessions || [], links: [] }]));

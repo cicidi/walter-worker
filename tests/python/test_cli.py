@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 import pytest
 import yaml
 from click.testing import CliRunner
@@ -2007,7 +2008,7 @@ class TestMemoryCaptureCommand:
         monkeypatch.setattr("ww.memory.capture.process_session_end", fake)
         monkeypatch.setattr(
             "ww.memory.mem0_client.Mem0Client.from_config",
-            lambda **kw: object(),
+            lambda **kw: SimpleNamespace(close=lambda: None),
         )
         monkeypatch.setattr("ww.memory.llm.LLMClient", lambda *a, **k: object())
         monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)

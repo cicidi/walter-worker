@@ -11,6 +11,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from .. import language
+
 # ---------------------------------------------------------------------------
 # Shared types
 # ---------------------------------------------------------------------------
@@ -273,17 +275,17 @@ class VisionCheck:
     """R5: Verify a change aligns with the product vision."""
 
     VISION_PROMPT = (
-        "Self-evolving agent 的愿景是让 agent 越来越聪明——"
-        "通过跨 session 记忆积累、技能自动生成、自主质量检测，"
-        "使 AI 编程助手在每次使用后变得更强大、更准确、更个性化。\n\n"
-        "这个改动是否靠近此愿景？请用中文回答。\n"
-        "改动描述: {change_description}\n"
-        '返回 JSON: {{"verdict": "proceed|skip", "reason": "..."}}'
+        "The vision of the self-evolving agent is an agent that gets smarter: it keeps what it learned across "
+        "sessions, makes skills by itself and checks its own quality, so that the coding assistant is more able, "
+        "more exact and more personal after every use.\n\n"
+        "Does this change bring it nearer to that vision? Write the reason in {language}.\n"
+        "The change: {change_description}\n"
+        'Reply with JSON: {{"verdict": "proceed|skip", "reason": "..."}}'
     )
 
     @staticmethod
     def evaluate(llm_client, change_description: str) -> Finding:
-        prompt = VisionCheck.VISION_PROMPT.format(change_description=change_description)
+        prompt = VisionCheck.VISION_PROMPT.format(change_description=change_description, language=language.for_prompt())
         try:
             resp = llm_client.chat(
                 messages=[{"role": "user", "content": prompt}],

@@ -58,3 +58,34 @@ def test_a_dump_set_aside_is_said(run, tmp_path):
     assert result.exit_code == 1 and "s3" in result.output
     (pending / "s4.json").write_text("{broken")
     assert "No pending" not in run("close").output
+
+
+def test_force_repairs_it_without_graphify(run, tmp_path, monkeypatch):
+    """Most machines have no Graphify, and then no command could repair the file."""
+    from ww.memory import graphify_sync
+
+    monkeypatch.setattr(graphify_sync, "DEFAULT_GRAPHIFY_FILE", tmp_path / "nowhere" / "graph.json")
+    monkeypatch.setattr(graphify_sync, "load_graphify_output", lambda path=None: None)
+    (tmp_path / "graph.json").write_text("{broken")
+    assert run("init").exit_code == 1 and (tmp_path / "graph.json").read_text() == "{broken"
+    result = run("init", "--force")
+    assert result.exit_code == 0 and "It is empty" in result.output, result.output
+    assert [p.read_text() for p in (tmp_path / "backups").rglob("graph.json")] == ["{broken"]
+    assert run("close").exit_code == 0 and [n.label for n in storage.load_graph().nodes] == ["A"]
+
+    whole = (tmp_path / "graph.json").read_text()
+    result = run("init", "--force")
+    assert result.exit_code == 1 and "nothing was changed" in result.output
+    assert (tmp_path / "graph.json").read_text() == whole, "a graph that can be read is never replaced by an empty one"
+
+
+@pytest.mark.parametrize("path", ["/api/graph", "/api/v2/memory/graph-answer?q=cart"])
+def test_the_dashboard_says_it_too(run, tmp_path, path):
+    from fastapi.testclient import TestClient
+
+    from ww.dashboard.app import app
+
+    (tmp_path / "graph.json").write_text("{broken")
+    answer = TestClient(app, base_url="http://localhost", raise_server_exceptions=False).get(path)
+    assert answer.status_code == 409
+    assert str(tmp_path / "graph.json") in answer.json()["detail"] and "ww memory init --force" in answer.json()["detail"]

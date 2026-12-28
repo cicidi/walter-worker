@@ -176,6 +176,8 @@ The hook that already runs when a session starts gives its session id to `ww fea
 
 A session that came first would never learn of one that came later, so it is told again (PRD-AC). The hook that runs when the owner types a message to a session compares the sessions that run now in the checkout with the set this session was last told, which is kept in a small file per session under `~/.ww/`. When the two differ it adds the same lines as at the start, with who came and who left, and stores the new set. When they are the same it adds nothing, so an unchanged checkout costs no tokens. The lines are information: nothing makes the session ask before it changes a file (ARD-X). With the setting `hooks.peers: false` a session is told of nobody, neither at its start nor at a message. If only the start were left out, its first message would bring the whole list.
 
+This runs before every message, so it must be quick. It reads the files in which Claude Code keeps its running processes, `~/.claude/sessions/*.json`, and the state records; it starts no `claude agents` and does not ask the terminal for the names of its tabs. `ps` runs only when a teammate may be running that the files do not name. When the files are missing, `claude agents` is asked as before. Before 2026-12-27 it ran all three programs. On a Mac they took about 2.7 seconds, the hook stops after 2, and so the lines never arrived (`new-issues-2026-12-27.md`, ww-n02).
+
 A session's own team is left out only of this later comparison, for a lead and for a teammate alike, because Claude Code tells a team itself who came and who left. At its start a session is still told of everyone who shares its files, including its team, and when somebody else comes or goes, the list that follows names everyone who is running.
 
 ### DSGN-K — After a lead ends
@@ -484,3 +486,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.17.0 | 2026-12-27 | DSGN-P: a lead watches a source (ARD-AH); QUES-P |
 | 1.17.1 | 2026-12-27 | DSGN-P: how a session's comment is known, and capitals of a label |
 | 1.18.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 1.19.0 | 2026-12-27 | DSGN-J: the hook reads files and starts no program |

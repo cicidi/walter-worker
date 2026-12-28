@@ -5,7 +5,8 @@ from __future__ import annotations
 import os
 
 import pytest
-from ww.memory.capture import EXTRACTION_PROMPT, SESSION_END_PROMPT, TurnResult, SessionEndResult, process_turn
+from ww import settings
+from ww.memory.capture import EXTRACTION_PROMPT, SESSION_END_PROMPT, session_end_prompt, TurnResult, SessionEndResult, process_turn
 
 
 class TestTurnResult:
@@ -46,10 +47,11 @@ class TestPrompts:
         assert "lessons" in SESSION_END_PROMPT.lower()
         assert "skill_candidates" in SESSION_END_PROMPT.lower()
 
-    def test_a_skill_draft_is_described_in_chinese_under_an_english_name(self):
-        """The owner reads the drafts on the Evolution page (memory-platform ARD-T)."""
-        rule = SESSION_END_PROMPT.split("2. Skill candidates")[1].split("3. Graph nodes")[0]
-        assert "description in Simplified Chinese" in rule
+    def test_a_skill_draft_is_described_in_the_language_of_the_user_under_an_english_name(self):
+        """The owner reads the drafts on the Evolution page (memory-platform ARD-T, ARD-Y)."""
+        settings.set_user("output.language", "Simplified Chinese")
+        rule = session_end_prompt().split("2. Skill candidates")[1].split("3. Graph nodes")[0]
+        assert "description in Simplified Chinese:" in rule
         assert "name a short English name" in rule
 
 

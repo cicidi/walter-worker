@@ -109,6 +109,8 @@ exit $(cat "{m.claude_rc}")
     m.mem0_configs, m.mem0_adds = [], []
 
     class Memory:
+        vector_store = types.SimpleNamespace(client=types.SimpleNamespace(close=lambda: None))
+
         @classmethod
         def from_config(cls, cfg):
             m.mem0_configs.append(cfg)
@@ -165,7 +167,7 @@ def tracker(machine, session, monkeypatch):
     # The tracker module asks gh on its own (login, visibility); it must never reach the real one.
     monkeypatch.setattr(tracker_mod, "_gh", lambda *args, timeout=20, cwd=None: gh(*args, timeout=timeout))
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
-    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
+    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True, chinese=True: "无")
     folder = machine.home / ".ww/analytics/sessions/s1"
     folder.mkdir(parents=True)
     (folder / "edits.jsonl").write_text(json.dumps({

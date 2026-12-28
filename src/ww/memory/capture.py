@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import places, settings
+from .. import language, places, settings
 from ..redact import redact
 from .llm import ModelUnavailable
 
@@ -166,8 +166,7 @@ Read the full session transcript and produce:
 2. Skill candidates — if any task pattern in this session is reusable, describe it as a skill.
    - A skill-worthy task must involve >= 10 tool calls.
    - Include: skill name, one-line description, tool call count.
-   - Write the description in Simplified Chinese, whatever language the session is in: the user
-     reads it to approve the skill. Leave commands, file names and code as they are.
+   - Write the description in {language}: the user reads it to approve the skill. Leave commands, file names and code as they are.
    - Keep the name a short English name in lowercase with hyphens: it becomes a folder.
 
 3. Graph nodes — key entities this session touched (files, concepts, decisions).
@@ -188,6 +187,11 @@ Respond with JSON:
   "session_edges": [{{"source": "tried_bearer_auth", "target": "token_refresh", "relation": "discusses", "confidence": "EXTRACTED"}}]
 }}
 """
+
+
+def session_end_prompt() -> str:
+    return SESSION_END_PROMPT.replace("{language}", language.for_prompt())
+
 
 # ---------------------------------------------------------------------------
 # Data classes
@@ -335,11 +339,12 @@ def capture_session(session_id: str, transcript_path: str, cwd: str = "",
                     audit_dir: str | None = None) -> SessionEndResult:
     """One run of session-end capture, at most RUN_LIMIT_SECONDS long. A run that fails leaves one audit line.
 
-    Raises SearchModelMissing when the search model is still to be fetched: nothing was tried then.
+    Raises SearchModelMissing when the search model is still to be fetched, and StoreBusy when another process has
+    the store: nothing was tried then.
     """
     from .audit import write_audit_record
     from .llm import LLMClient
-    from .mem0_client import Mem0Client, SearchModelMissing
+    from .mem0_client import BriefClient, Mem0Client, SearchModelMissing, StoreBusy
 
     start = time.time()
     audit_dir = audit_dir or str(places.folder() / "memory")
@@ -352,17 +357,15 @@ def capture_session(session_id: str, transcript_path: str, cwd: str = "",
     try:
         with _time_limit():
             try:
-                mem0 = Mem0Client.from_config()
-            except SearchModelMissing:
+                Mem0Client.from_config().close()  # before the model is asked: whether the lessons could be stored
+            except (SearchModelMissing, StoreBusy):
                 raise
             except Exception as exc:
                 message = f"mem0 unavailable: {exc}"
                 if isinstance(exc, ModuleNotFoundError) and exc.name == "mem0":
                     return SessionEndResult(error=message)  # the memory extra is not installed: a choice, no failure
-                held = "already accessed by another instance" in str(exc)
-                return failed("the store is held open by another process" if held
-                              else f"the store does not open ({failure_kind(exc.__cause__ or exc)})", message)
-            return process_session_end(mem0_client=mem0, llm_client=LLMClient(), session_id=session_id,
+                return failed(f"the store does not open ({failure_kind(exc.__cause__ or exc)})", message)
+            return process_session_end(mem0_client=BriefClient(), llm_client=LLMClient(), session_id=session_id,
                                        transcript_path=transcript_path, audit_dir=audit_dir, cwd=cwd)
     except _TimeUp as exc:
         return failed(failure_kind(exc), f"stopped after {RUN_LIMIT_SECONDS} seconds")
@@ -386,6 +389,7 @@ def process_session_end(
     one JSON document, not lines carrying a cwd the way Claude Code's are.
     """
     from ww.memory.audit import write_audit_record
+    from ww.memory.mem0_client import StoreBusy
 
     start = time.time()
     audit_path = str(Path(audit_dir) / "audit.log") if audit_dir else None
@@ -402,7 +406,7 @@ def process_session_end(
 
     transcript_text = end_of(transcript_text)
 
-    prompt = SESSION_END_PROMPT
+    prompt = session_end_prompt()
 
     try:
         response = llm_client.chat(
@@ -450,6 +454,8 @@ def process_session_end(
                     infer=False,
                 )
                 stored += 1
+            except StoreBusy:
+                raise  # the whole capture is done later; what is stored already is found again then
             except Exception as exc:
                 logger.error("Failed to store session-end lesson: %s", exc)
 
@@ -494,6 +500,8 @@ def process_session_end(
             graph_edges=graph_edges_count,
         )
 
+    except StoreBusy:
+        raise
     except Exception as exc:
         ms = int((time.time() - start) * 1000)
         unavailable = exc if isinstance(exc, ModelUnavailable) else None

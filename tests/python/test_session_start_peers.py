@@ -28,7 +28,7 @@ def _facts(monkeypatch, tmp_path, live, root=HERE):
     from ww.dashboard import live as live_module
 
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr(live_module, "live_sessions", lambda: {"now": 0, "sessions": live})
+    monkeypatch.setattr(live_module, "live_sessions", lambda quick=False: {"now": 0, "sessions": live})
     monkeypatch.setattr(facts, "load_feature", lambda name: None)
     monkeypatch.setattr(facts, "checkout", lambda root: [f"- This checkout: {root}"])
     monkeypatch.setattr(facts, "other_checkouts", lambda feature, root: [])
@@ -74,7 +74,7 @@ def told(monkeypatch, tmp_path):
     places.mkdir(places.folder() / "analytics" / "sessions" / ME)
 
     def at_message(live, root=HERE):
-        monkeypatch.setattr(live_module, "live_sessions", lambda: {"now": 0, "sessions": live})
+        monkeypatch.setattr(live_module, "live_sessions", lambda quick=False: {"now": 0, "sessions": live})
         return facts.told_again(root, ME)
 
     return at_message

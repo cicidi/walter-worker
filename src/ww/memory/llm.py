@@ -19,7 +19,6 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import time
 from dataclasses import dataclass, field
 
@@ -358,8 +357,9 @@ class LLMClient:
         last_error: Exception | None = None
         for attempt in range(self._max_retries):
             try:
+                places.mkdir(places.model_calls())
                 proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
-                                      cwd=tempfile.gettempdir(), timeout=self._timeout)
+                                      cwd=places.model_calls(), timeout=self._timeout)
                 out = json.loads(proc.stdout or "{}")
                 if proc.returncode != 0 or out.get("is_error") or "result" not in out:
                     raise RuntimeError(f"claude exited {proc.returncode}: {(out.get('result') or proc.stderr)[:300]}")

@@ -92,6 +92,30 @@ def test_a_slash_offers_the_commands_and_skills_on_the_disk(tmp_path, monkeypatc
     assert offered("see /gra", prompts, commands=found) is None  # only at the start
 
 
+def test_a_plugin_that_shares_its_folder_offers_only_the_skills_the_marketplace_lists(tmp_path, monkeypatch):
+    """Three plugins are made from one folder of imported skills, so twelve commands were offered that do not exist."""
+    claude, shared = tmp_path / "claude", tmp_path / "import-skills"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude))
+    for name in ("humanizer", "wayfinder", "implement"):
+        (shared / name).mkdir(parents=True)
+        (shared / name / "SKILL.md").write_text("x")
+    listed = {"one": ["./humanizer"], "two": ["./wayfinder", "./implement"], "all": ["./"]}
+    market = claude / "plugins/marketplaces/market/.claude-plugin/marketplace.json"
+    market.parent.mkdir(parents=True)
+    market.write_text(json.dumps({"plugins": [{"name": name, "skills": skills} for name, skills in listed.items()]}))
+    (claude / "plugins/installed_plugins.json").write_text(json.dumps({"plugins": {
+        f"{name}@market": [{"installPath": str(shared)}] for name in listed}}))
+
+    def offered_by(*names):
+        (claude / "settings.json").write_text(json.dumps({"enabledPlugins": {f"{name}@market": True for name in names}}))
+        return hints.commands()
+
+    assert offered_by("one", "two") == ["/humanizer", "/implement", "/one:humanizer", "/two:implement", "/two:wayfinder", "/wayfinder"]
+    assert offered_by("all") == ["/all:humanizer", "/all:implement", "/all:wayfinder", "/humanizer", "/implement", "/wayfinder"]
+    market.write_text("{broken")
+    assert "/one:wayfinder" in offered_by("one"), "without the list, every skill in the folder"
+
+
 # ── The keys ─────────────────────────────────────────────────────────────────
 
 def test_tab_takes_the_rest_and_else_goes_on(board, monkeypatch):

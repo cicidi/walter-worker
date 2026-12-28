@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from ww import places
+from ww import places, settings
 from ww.analytics import knowledge, outcome
 from ww.analytics.db import get_db
 from ww.dashboard.app import app
@@ -234,10 +234,21 @@ def drafts(db, tmp_path, monkeypatch):
     return pending
 
 
-def test_the_method_of_an_offer_is_asked_for_in_chinese():
-    """It becomes the description of a skill draft, which the owner reads (memory-platform ARD-T)."""
-    method = outcome.TASK.split("method:")[1]
-    assert "in Simplified Chinese" in method.split(".")[0]
+def test_the_summary_and_the_method_of_an_offer_are_in_the_language_chosen(db):
+    """The method becomes the description of a skill draft, which the owner reads (memory-platform ARD-T, ARD-Y)."""
+    assert "in the language of the outcome" in outcome.TASK.split("method:")[1].split(".")[0]
+    asked = []
+
+    class Asked(Model):
+        def chat(self, messages, **kw):
+            asked.append(messages[0]["content"])
+            return super().chat(messages, **kw)
+
+    outcome.generate("s1", Asked(GOOD))
+    settings.set_user("output.language", "Simplified Chinese")
+    outcome.generate("s1", Asked(GOOD))
+    assert "one paragraph, in the language most of the user's messages are written in," in asked[0]
+    assert "one paragraph, in Simplified Chinese," in asked[1]
 
 
 def test_an_accepted_offer_waits_for_approval(drafts):

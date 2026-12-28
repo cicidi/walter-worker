@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime
 from .. import places
 from .auto_import import _entry
-from .db import get_db
+from .db import active_minutes, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
 BASE = places.folder() / "analytics"
@@ -274,6 +274,9 @@ def import_session(session_dir: Path, conn_or_path=None):
             duration_min = int((c2 - c1).total_seconds() / 60)
         except (ValueError, TypeError):
             pass
+
+    if (active := active_minutes(conn, session_id)) is not None:  # else nothing but the span is known
+        duration_min = active
 
     conn.execute(
         """INSERT OR REPLACE INTO session_stats

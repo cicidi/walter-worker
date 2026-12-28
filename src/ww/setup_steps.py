@@ -214,6 +214,7 @@ def configuration_step(home: Path) -> Step:
         found = tmux_block.found_in(home)
         tmux_block.load_kept(home)
         late = tmux_block.too_late(home)
+        silent = tmux_block.stops_saving(home)
         block, files = tmux_block.block_current(home), not tmux_block.shipped_differ(home)
         private = tmux_block.are_private(home)
         saves = tmux_block.saves(home)
@@ -227,6 +228,13 @@ def configuration_step(home: Path) -> Step:
               "Move it above the block." for option in late]
     if not ready or missing_plugins(home):
         notes += tmux_service_notes(home)
+    if silent:
+        notes.append(f"This line of yours in {conf} replaces the status-right that saves the tmux sessions, so nothing is saved:")
+        notes.append(f"  {shlex.join(silent.words)}")
+        notes.append("It can stay. Setup asks whether to put this line below it, which saves and shows nothing:" if not silent.inside
+                     else "It can stay. Put this line below it, which saves and shows nothing:")
+        notes.append(f"  {tmux_block.save_line().rstrip()}")
+        silent = None if silent.inside else silent
     if found:
         notes.append(f"These lines of yours in {conf} do what walter-worker's file does. Setup asks whether to take "
                      "them out; they are kept for `ww setup --remove`:")
@@ -238,13 +246,17 @@ def configuration_step(home: Path) -> Step:
     def act(ask: Ask) -> bool:
         try:
             taken = found if found and ask(f"Take the lines listed above out of {conf}?") else None
-            if ready and not taken:
+            saving = bool(silent) and ask(f"Put the line that saves the sessions below your status-right in {conf}?")
+            if ready and not taken and not saving:
                 return True
             tmux_block.copy_shipped(home)
             tmux_block.make_private(home)
             tmux_block.put_block(home, taken)
+            if saving:
+                tmux_block.add_save_line(home)
             click.echo(f"{conf} reads walter-worker's tmux configuration."
-                       + (" The lines were taken out." if taken else ""))
+                       + (" The lines were taken out." if taken else "")
+                       + (" Your status-right saves the sessions now." if saving else ""))
             if tmux_block.server_runs():
                 wrong = tmux_block.reload(home)
                 click.echo(f"The running tmux server read {', '.join(map(str, tmux_block.conf_files(home)))}" + (f", and said: {wrong}" if wrong else "."))
@@ -254,7 +266,7 @@ def configuration_step(home: Path) -> Step:
         return True
 
     if ready:
-        return Step(name, f"in place ({conf})", act if found else None, choice=bool(found), notes=notes)
+        return Step(name, f"in place ({conf})", act if found or silent else None, choice=bool(found or silent), notes=notes)
     does = [] if files else [f"write {tmux_block.folder(home)}"]
     does += [] if block else [f"put a block of three lines at the top of {conf}"]
     does += [] if private else [f"let only you read {saves}"]
