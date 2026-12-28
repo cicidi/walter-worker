@@ -12,6 +12,8 @@ doing=$(echo "$raw" | "$PY" "${0%/*}/record.py" before "$SEQ_FILE" "$SESSIONS/$S
 tool="" detail="" spec=""
 { IFS= read -r tool; IFS= read -r detail; IFS= read -r spec; } <<< "$doing" || true
 record_state tool-start "$tool" "$detail" "$spec"
+# A session that uses a skill of a lead is one: the status bar and the Live page say so (roster.py). A subagent is not.
+if [[ "$tool" == Skill && "$detail" =~ ^$LEAD_SKILL$ && "$raw" != *'"agent_id"'* ]]; then : > "$SESSIONS/$SESSION_ID/lead"; fi
 
 # The calls that change files: refused in a checkout with no feature. What it
 # prints is the reply to Claude Code (see feature_gate.py).

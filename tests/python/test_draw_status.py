@@ -235,3 +235,23 @@ def test_it_shows_the_pr_mode_and_what_set_it(home, tmp_path, monkeypatch):
     kept.parent.mkdir(parents=True)
     kept.write_text("ask\n")
     assert "PR: ask (session)" in draw(told(folder))
+
+
+def test_it_says_whether_the_session_is_a_lead(home, tmp_path):
+    from ww.analytics.db import init_db
+
+    assert "Agent Lead: false" in draw(told(tmp_path)), "without a store"
+    assert "Agent Lead: true" in draw(told(tmp_path, session_name="shop-lead"))
+    conn = init_db()
+    add = "INSERT INTO sessions (id, ide, created_at, team, agent_name, lead_session) VALUES (?, 'claude-code', '2026-12-28', ?, 'page', ?)"
+    conn.execute(add, ("m1", "session-other", "another"))
+    conn.commit()
+    assert "Agent Lead: false" in draw(told(tmp_path))
+    conn.execute(add, ("m2", "session-old", "abc-123"))
+    conn.commit()
+    assert "Agent Lead: true" in draw(told(tmp_path)), "it has a teammate"
+    assert "Agent Lead: false" in draw(told(tmp_path, session_id="m2")), "a teammate is no lead"
+    mark = home / ".ww/analytics/sessions/s9/lead"
+    mark.parent.mkdir(parents=True)
+    mark.touch()
+    assert "Agent Lead: true" in draw(told(tmp_path, session_id="s9")), "it used a skill of a lead"

@@ -542,7 +542,8 @@ def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, d
 
     The database has the first three for a teammate. A session leads a team when a member there names it as its
     lead, or when the team its id names has a member whose lead is not known. A lead whose row is not stored yet is looked for among the sessions given. `seen`
-    has the team and the name of the teammates that run, which stand in for a row not stored yet.
+    has the team and the name of the teammates that run, which stand in for a row not stored yet. A session that used a
+    skill of a lead is one too, before it has a teammate.
     """
     if not sids:
         return {}
@@ -566,7 +567,7 @@ def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, d
             lead = next((other for other in sids if other != sid and other.startswith(prefix)), None)
         if team and name and team not in doing:
             doing[team] = _tasks(team)
-        found[sid] = {"team": team, "agent_name": name, "lead": sid in led or roster.PREFIX + sid[:8] in led, "lead_session": lead,
+        found[sid] = {"team": team, "agent_name": name, "lead": sid in led or roster.PREFIX + sid[:8] in led or not team and roster.marked(sid), "lead_session": lead,
                       "task": doing[team].get(name) if team and name else None}
     return found
 

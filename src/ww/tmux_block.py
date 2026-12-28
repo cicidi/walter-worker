@@ -299,6 +299,8 @@ def setting(words: list[str]) -> Setting | None:
         flags += rest.pop(0)[1:]
     if len(rest) != 2 or not set(flags) <= set("gswaqo") or not set(flags) & set("gs"):
         return None
+    if rest[0].endswith("-style"):  # a color is the same in capitals, and the shipped file needs one in small letters
+        rest[1] = re.sub(r"#[0-9a-fA-F]{6}\b", lambda color: color[0].lower(), rest[1])
     append = "a" in flags
     return Setting(rest[0], rest[1].strip(", ") if append else rest[1], append)
 

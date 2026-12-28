@@ -6,6 +6,27 @@
 
 ---
 
+## Features
+
+| Feature | What it does | Picture |
+|---|---|---|
+| **Setup in one command** | Installs and configures tmux, its plugins and the status bar. It shows every step first and takes its work out again; `ww check` says later whether all still works. | <a href="pic/features/setup.png"><img src="pic/features/setup.png" alt="Setup in one command" width="320"></a> |
+| **tmux sessions that come back** | One tmux session for each checkout, with the folder and the number of waiting sessions in the bar. After a restart the windows are back, each with the command that resumes its Claude session. | <a href="pic/features/tmux.png"><img src="pic/features/tmux.png" alt="tmux sessions that come back" width="320"></a> |
+| **Project catalog and one settings file** | Your projects with their folders, owners and dependencies, and every setting with its value and where it came from. | <a href="pic/features/settings.png"><img src="pic/features/settings.png" alt="Project catalog and one settings file" width="320"></a> |
+| **Features** | A piece of work has a name, a worktree, a branch and documents. A new session is told what they are, the latest decisions and the last handoff. | <a href="pic/features/feature.png"><img src="pic/features/feature.png" alt="Features" width="320"></a> |
+| **Edit gate** | Claude cannot change a file in a checkout that has no feature, and is told how to give it one. | <a href="pic/features/edit-gate.png"><img src="pic/features/edit-gate.png" alt="Edit gate" width="320"></a> |
+| **Standing rules** | Sentences every session has to follow, each with a switch. A changed switch reaches every checkout at once. | <a href="pic/features/standing-rules.png"><img src="pic/features/standing-rules.png" alt="Standing rules" width="320"></a> |
+| **Claude status bar** | Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code, and whether the session is an agent lead. | <a href="pic/features/status-bar.png"><img src="pic/features/status-bar.png" alt="Claude status bar" width="320"></a> |
+| **Live page** | Every running session on one page in the browser: what it does, which ones wait for you, and buttons to answer them. | <a href="pic/features/live-page.png"><img src="pic/features/live-page.png" alt="Live page" width="320"></a> |
+| **Recorded sessions and their use** | Prompts, tool calls, tokens and cost of every session, recorded on this machine: when you work, what fails, what it costs. | <a href="pic/features/overview.png"><img src="pic/features/overview.png" alt="Recorded sessions and their use" width="320"></a> |
+| **Session history and search** | Find an earlier session by the words said in it, and get the command that resumes it. | <a href="pic/features/session-history.png"><img src="pic/features/session-history.png" alt="Session history and search" width="320"></a> |
+| **Dashboard in the terminal** | The pages and actions of the web dashboard, without a server or a browser. | <a href="pic/features/terminal-dashboard.png"><img src="pic/features/terminal-dashboard.png" alt="Dashboard in the terminal" width="320"></a> |
+| **Memory across sessions** | Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used. | <a href="pic/features/memory.png"><img src="pic/features/memory.png" alt="Memory across sessions" width="320"></a> |
+| **A lead and its team** | One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository. | <a href="pic/features/lead.png"><img src="pic/features/lead.png" alt="A lead and its team" width="320"></a> |
+| **Unattended review** | A look through a project's requirements, design and tests that writes down what it found, once or in a loop. | <a href="pic/features/review-loop.png"><img src="pic/features/review-loop.png" alt="Unattended review" width="320"></a> |
+
+The data on the pictures is made up. What each feature does in detail is in the [specification](docs/features/walter-worker/prd/walter-worker-prd-feature-list.md).
+
 ## What It Tracks
 
 | Signal | Skill | What It Does |

@@ -27,6 +27,9 @@
 # It names the search of what earlier sessions said, ww search, for when
 # CLAUDE.local.md and the tracker do not answer (analytics-dashboard DSGN-DV).
 #
+# Codex reads AGENTS.md and no CLAUDE.md or CLAUDE.local.md. A session there gets the
+# text of the project's CLAUDE.local.md from this hook, first of all (walter-worker DSGN-M).
+#
 # When notes were picked for the feature (ww memory feature-notes
 # --write), it gives up to five of them to the session.
 #
@@ -157,15 +160,16 @@ try:
 except Exception:  # the session start never fails because of this
     pass
 try:
-    cwd = json.loads(os.environ["RAW"]).get("cwd") or os.getcwd()
+    payload = json.loads(os.environ["RAW"])
 except ValueError:
-    cwd = os.getcwd()
+    payload = {}
+cwd = payload.get("cwd") or os.getcwd()
 r = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
                    capture_output=True, text=True)
 in_repo = r.returncode == 0 and bool(r.stdout.strip())
 project = r.stdout.strip() if in_repo else cwd
 local_md = os.path.join(project, "CLAUDE.local.md")
-name = None
+name, local_text = None, ""
 if os.path.isfile(local_md):
     with open(local_md, encoding="utf-8", errors="replace") as f:
         local_text = f.read()
@@ -228,7 +232,16 @@ else:
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
     )
-# Claude Code loads the CLAUDE.local.md of every folder above the session. A
+codex = False
+try:
+    sys.path.insert(0, os.environ["HOOKS"])
+    from feature_gate import catalogued, in_codex, own_settings
+    codex = in_codex(payload)
+    opted = catalogued(project) or any(catalogued(h) for h in held)
+    own_file = own_settings(project) if in_repo else ""
+except Exception:  # an error tells the model nothing, as outside the catalog
+    opted, own_file = False, ""
+# Claude Code loads the CLAUDE.local.md of every folder above the session; Codex loads none. A
 # folder with none of its own still gets one that way, and it reads as this
 # folder file. The file is named; the feature in it is not.
 above, folder = [], project.rstrip("/")
@@ -236,17 +249,18 @@ while not os.path.isfile(local_md) and os.path.dirname(folder) != folder:
     folder = os.path.dirname(folder)
     if os.path.isfile(os.path.join(folder, "CLAUDE.local.md")):
         above.append(os.path.join(folder, "CLAUDE.local.md"))
-if above:
+if above and not codex:
     msg += (" {} has no CLAUDE.local.md of its own. The CLAUDE.local.md that Claude Code loaded "
             "comes from a parent folder: {}. It belongs to that folder, not to this one. "
             "Tell the user so in one line and name the file.").format(project, ", ".join(above))
-try:
-    sys.path.insert(0, os.environ["HOOKS"])
-    from feature_gate import catalogued, own_settings
-    opted = catalogued(project) or any(catalogued(h) for h in held)
-    own_file = own_settings(project) if in_repo else ""
-except Exception:  # an error tells the model nothing, as outside the catalog
-    opted, own_file = False, ""
+if codex:
+    if not of_checkouts and os.path.isfile(os.path.join(project, "CLAUDE.md")) and not os.path.isfile(os.path.join(project, "AGENTS.md")):
+        msg += f" Codex does not load {project}/CLAUDE.md, the rules of this project: read that file before you change anything."
+    if local_text.strip():
+        limit = 12000
+        rest = f"\n[cut at {limit} characters; read the rest in the file]" if len(local_text) > limit else ""
+        msg = (f"What the user wrote for this project in {local_md}, which Codex does not load by itself. "
+               f"Follow it as you follow AGENTS.md:\n{local_text[:limit].strip()}{rest}\n[end of {local_md}]\n\n{msg}")
 # One value of walter-worker.json (ww/settings.py), None when it is not there.
 user_file = os.environ["SETTINGS"]
 def setting(path, section, key):

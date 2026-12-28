@@ -104,6 +104,8 @@ cd '<folder>' && opencode -s <session-id>
 
 `opencode --help` lists `-s` as "session id to continue" (version 1.19.5, 2026-12-14). On a copy of OpenCode's database, the command opened a session from the session's own folder and from another one, and also a session whose folder was gone. For an unknown id it ends with "Session not found". What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from `~/.local/share/opencode/opencode.db`. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.
 
+A session of Codex follows the same three cases with `codex resume <session-id>`. Codex holds a session when its file is there ([analytics listener](../../../../analytics-listener/design/analytics-listener-design.md), DSGN-G). On 2026-12-28 `codex exec resume` of version 0.154.0 went on with a session from another folder and after its own folder was gone; `codex resume`, which opens the window, was not tried.
+
 A session from any other tool shows no command.
 
 This clause covers PRD-EZ.
@@ -184,4 +186,5 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.15.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.15.2 | 2026-12-27 | Terms: DeepSeek is a fallback the user has to allow, as DSGN-G says |
 | 0.16.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
-| 0.17.0 | 2026-12-27 | DSGN-G: the notes are shown; the language is a setting |
+| 0.17.0 | 2026-12-28 | DSGN-I: the command of a Codex session |
+| 0.18.0 | 2026-12-27 | DSGN-G: the notes are shown; the language is a setting |

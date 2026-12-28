@@ -252,3 +252,10 @@ def test_every_file_a_hook_writes_is_one_an_importer_reads():
     assert not orphans, (
         f"hooks write files no importer reads: {orphans}. Importers read {sorted(read)}."
     )
+
+
+def test_every_agent_reads_the_same_rules():
+    """AGENTS.md holds them and CLAUDE.md only takes them in (walter-worker ARD-S)."""
+    tracked = subprocess.run(["git", "ls-files", "AGENTS.md", "CLAUDE.md"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    assert tracked == ["AGENTS.md", "CLAUDE.md"]
+    assert (ROOT / "CLAUDE.md").read_text(encoding="utf-8") == "@AGENTS.md\n"

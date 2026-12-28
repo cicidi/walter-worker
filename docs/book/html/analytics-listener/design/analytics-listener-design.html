@@ -106,7 +106,7 @@
 </tr>
 <tr>
 <td><code>once</code></td>
-<td>One pass: Claude Code transcripts under <code>~/.claude/projects/</code>, then hook directories, then OpenCode sessions from <code>opencode.db</code>. A transcript or an OpenCode session is imported again when it changed after its last import; a hook directory is skipped when its session is in the database, has a transcript, or comes from OpenCode (<code>run_once</code> in <code>auto_import.py</code>)</td>
+<td>One pass: Claude Code transcripts under <code>~/.claude/projects/</code>, then sessions of Codex (<a class="id-ref" href="#DSGN-G">DSGN-G</a>), then hook directories, then OpenCode sessions from <code>opencode.db</code>. A transcript or an OpenCode session is imported again when it changed after its last import; a hook directory is skipped when its session is in the database, has a transcript, or comes from OpenCode (<code>run_once</code> in <code>auto_import.py</code>)</td>
 </tr>
 <tr>
 <td><code>repair</code></td>
@@ -144,6 +144,40 @@
 <a id="dsgn-f--the-desktop-alert"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The desktop alert</h4>
 <p>Claude Code sends the event <code>Notification</code> when it waits for a permission, an answer or the next prompt. <code>on-notification.sh</code> then shows one alert with <code>notify-send</code>, or with <code>osascript</code> on macOS. The title holds the folder&#x27;s name and, in tmux, the session&#x27;s; the message is passed as it is, never through a shell.</p>
 <p>No alert comes within 30 seconds of the last one of the same session, in a terminal that raises its own (ghostty, kitty, iTerm), or without a notifier. The setting <code>hooks.notify</code>, <code>WW_NOTIFY=0</code> or the file <code>~/.ww/notify-off</code> switches it off. The hook always exits 0. This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-R">PRD-R</a>.</p>
+<a id="dsgn-g--sessions-of-codex"></a><h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Sessions of Codex</h4>
+<p>This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a>. Codex keeps one file for each session, <code>sessions/&lt;year&gt;/&lt;month&gt;/&lt;day&gt;/rollout-&lt;time&gt;-&lt;id&gt;.jsonl</code>, in <code>~/.codex</code> or in the folder that <code>CODEX_HOME</code> names. It only adds lines to the file. <code>codex.py</code> reads it; what is said here was read from files of Codex 0.154.0.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Stored</th>
+<th>Taken from</th>
+</tr></thead><tbody>
+<tr>
+<td>Prompts and replies</td>
+<td>The items <code>UserMessage</code> and <code>AgentMessage</code>. The conversation that is sent to the model is not used, because it also holds texts that Codex added</td>
+</tr>
+<tr>
+<td>Tool calls</td>
+<td>The calls and their outputs. A shell command is stored as <code>Bash</code> and a patch as <code>Edit</code>, so that the pages count them with those of the other agents</td>
+</tr>
+<tr>
+<td>Error and duration</td>
+<td>The item of the finished command or patch. Without one, the exit code in the output; a call that a hook refused is an error</td>
+</tr>
+<tr>
+<td>Changed files</td>
+<td>The item <code>FileChange</code></td>
+</tr>
+<tr>
+<td>Tokens</td>
+<td>One record for each reply. Codex counts tokens from the cache as input too; they are taken out, as they are for the other agents</td>
+</tr>
+<tr>
+<td>Model, folder, branch</td>
+<td>The first line and the start of each turn</td>
+</tr>
+</tbody></table></div>
+<p>A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a> asks. A file of a review or another task that Codex starts for itself names no session and is left out.</p>
+<p>The Stop hook and <code>once</code> import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.</p>
+<p>Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -394,6 +428,10 @@
 <td>Another AI coding tool in the terminal; walter-worker reads its sessions from its database</td>
 </tr>
 <tr>
+<td>Codex</td>
+<td>The coding agent of OpenAI; walter-worker reads its sessions from the files Codex keeps</td>
+</tr>
+<tr>
 <td>SessionEnd</td>
 <td>The Claude Code event fired once when a session ends; the memory platform&#x27;s summary hook runs on it</td>
 </tr>
@@ -546,6 +584,11 @@
 <td>0.25.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.26.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: sessions of Codex (cicidi/walter-worker#251)</td>
 </tr>
 </tbody></table></div>
       </div>

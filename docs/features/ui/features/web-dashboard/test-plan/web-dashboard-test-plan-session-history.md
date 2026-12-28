@@ -18,7 +18,7 @@ This part holds the cases for the [PRD](../prd/web-dashboard-prd-session-history
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
 | **TST-G** | PRD-G | One session's detail and its merged timeline are returned in time order | `tests/python/test_dashboard.py` `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, `test_returns_interleaved_timeline`, `test_ordered_by_ts_and_seq` | pass 2026-12-13 |
-| **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, even after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; an OpenCode session is opened by OpenCode, even when its folder is gone; another agent's session has no command | `tests/python/test_resume.py` | pass 2026-12-14 |
+| **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, even after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; an OpenCode session is opened by OpenCode, even when its folder is gone; a session of Codex has its own command; another agent's session has none | `tests/python/test_resume.py`, `test_codex_sessions.py` | pass 2026-12-14 |
 | **TST-I** | PRD-K | The button of a row copies the command, with and without the browser's clipboard object; a running session has no button; the opened row shows the command or the reason | `tests/browser/test_pages.py` `test_a_session_gives_the_command_that_resumes_it`, `test_the_command_is_copied_without_a_clipboard_object` | pass 2026-12-14 |
 | **TST-K** | PRD-I | The model gets every prompt whole and one sentence of each reply, without keys or Claude Code's own notes, and only an allowed model is asked; the row shows the outcome | `tests/python/test_outcome.py`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
 | **TST-L** | PRD-J | A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused | `tests/python/test_outcome.py` `test_a_new_one_replaces_the_old_with_its_offers`, `test_a_failure_leaves_the_stored_summary`, `test_the_answers_of_the_endpoint`, `test_a_second_press_is_refused_while_the_first_runs` | pass 2026-12-14 |
@@ -69,3 +69,4 @@ Every case must pass; the threshold is 100%.
 | 0.4 | 2026-12-26 | TST-ED: a script's session is summarised too |
 | 0.5 | 2026-12-26 | TST-ED: the test of a script's session, which IMPL-X of memory-platform built |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.6.0 | 2026-12-28 | TST-H: a session of Codex |

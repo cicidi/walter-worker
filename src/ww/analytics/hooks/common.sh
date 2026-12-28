@@ -31,6 +31,10 @@ done
 PY="$OURS/bin/python"; [[ -x "$PY" ]] || PY=python3
 export CW
 
+# The skills that make a session a lead.
+# shellcheck disable=SC2034  # read by the hooks that source this file
+LEAD_SKILL='(walter-worker:)?(worktree-lead|lead-watch)'
+
 generate_session_id() {
   echo "$(date +%Y-%m-%d-T%H%M%S)-$(openssl rand -hex 3)"
 }

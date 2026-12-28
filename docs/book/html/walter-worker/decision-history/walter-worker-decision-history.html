@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -39,6 +39,16 @@
 <th>Date</th>
 <th>Decision</th>
 </tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-S">ARD-S</a></td>
+<td>2026-12-28</td>
+<td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the rules of a project for every agent, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> only takes them in. The private context stays in <code>CLAUDE.local.md</code>. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-R">ARD-R</a></td>
+<td>2026-12-27</td>
+<td>The list of walter-worker&#x27;s features stands in the specification, the README shows it, and a feature that is completed gets a picture. The owner.</td>
+</tr>
 <tr>
 <td><a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
 <td>2026-12-26</td>
@@ -126,6 +136,16 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-s"></a>
+<h4 id="ARD-S"><a class="id-ref" href="#ARD-S">ARD-S</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The owner chose it in cicidi/walter-worker#251 on 2026-12-28. Codex, Cursor, Gemini CLI and OpenCode share the name <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, so one file serves all of them, and Claude Code takes it in with one line.</p>
+<p>Rejected: <code>agent.md</code>, <code>~/.agent.md</code> and <code>agent.local.md</code>, the names first written in the issue, because Codex read none of them when tried.</p>
+<a id="ard-r"></a>
+<h4 id="ARD-R"><a class="id-ref" href="#ARD-R">ARD-R</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The owner asked for it in cicidi/walter-worker#253: the README should have a feature list, the list should be in the specification, and a feature that is completed should also have a picture. That a test compares the two copies, and that a script draws the pictures with invented data, was chosen by the session that built it: the repository is public (<a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a>), and a picture made by hand is not made again when the program changes.</p>
+<p>Rejected: a list in the README alone, because the owner wants it in the specification; pictures of the owner&#x27;s own dashboard, because they show real sessions.</p>
 <h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a></h4>
 <p>The owner said yes to all three on 2026-12-26 (session 3b33cd4c), after a review had argued against <a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>. The link: the-super-lab reads <code>~/.coworker</code> in its skill spec-publish and in its commit check, so a new machine without the link breaks them. Rejected: changing the-super-lab first and waiting for it. The project&#x27;s folder: three checkouts on the owner&#x27;s machine hold a <code>coworker.yaml</code> there. Rejected: leaving that folder on the old name. The end: <a class="id-ref" href="#ARD-P">ARD-P</a> rejects keeping both names, and the plan named no end for the link, the package and the variables. Rejected: deciding it when <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-R">IMPL-R</a> comes up.</p>
 <h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a></h4>
@@ -240,10 +260,20 @@
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-R">ARD-R</a> added</td>
+</tr>
+<tr>
+<td>0.13.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-S">ARD-S</a> added</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/walter-worker-prd-dev-tooling.html"><span class="label">Previous</span>walter-worker — PRD: developer tooling</a><a class="next" href="../design/walter-worker-design.html"><span class="label">Next</span>walter-worker — Design</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/walter-worker-prd-other-agents.html"><span class="label">Previous</span>walter-worker — PRD: agents beside Claude Code</a><a class="next" href="../design/walter-worker-design.html"><span class="label">Next</span>walter-worker — Design</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

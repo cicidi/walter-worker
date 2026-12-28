@@ -161,6 +161,7 @@
 </tr>
 </tbody></table></div>
 <p><code>opencode --help</code> lists <code>-s</code> as &quot;session id to continue&quot; (version 1.19.5, 2026-12-14). On a copy of OpenCode&#x27;s database, the command opened a session from the session&#x27;s own folder and from another one, and also a session whose folder was gone. For an unknown id it ends with &quot;Session not found&quot;. What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from <code>~/.local/share/opencode/opencode.db</code>. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.</p>
+<p>A session of Codex follows the same three cases with <code>codex resume &lt;session-id&gt;</code>. Codex holds a session when its file is there (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a>). On 2026-12-28 <code>codex exec resume</code> of version 0.154.0 went on with a session from another folder and after its own folder was gone; <code>codex resume</code>, which opens the window, was not tried.</p>
 <p>A session from any other tool shows no command.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EZ">PRD-EZ</a>.</p>
 <a id="dsgn-k--placement-on-the-page"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Placement on the page</h4>
@@ -358,6 +359,11 @@
 </tr>
 <tr>
 <td>0.17.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the command of a Codex session</td>
+</tr>
+<tr>
+<td>0.18.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: the notes are shown; the language is a setting</td>
 </tr>

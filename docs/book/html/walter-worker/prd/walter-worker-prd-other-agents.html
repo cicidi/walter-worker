@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker — PRD: agents beside Claude Code · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-other-agents.html" aria-current="page">walter-worker — PRD: agents beside Claude Code</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>prd</span> / <span>walter-worker — PRD: agents beside Claude Code</span></nav>
+    <article class="doc" data-doc="walter-worker/prd/walter-worker-prd-other-agents">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>walter-worker — PRD: agents beside Claude Code</h1>
+        <p class="source">Canonical: docs/features/walter-worker/prd/walter-worker-prd-other-agents.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker--prd-agents-beside-claude-code">walter-worker — PRD: agents beside Claude Code</h2>
+<p>This is a part of the <a href="walter-worker-prd.html">parent PRD</a>. It says what walter-worker does for a session of an agent that is not Claude Code. Codex, the coding agent of OpenAI, is the first of them; OpenCode has its own requirements in the areas that support it.</p>
+<h3 id="overview">Overview</h3>
+<p>walter-worker was built for Claude Code. Codex can install the same plugin and runs most of its hooks, which are the scripts an agent starts at fixed moments of a session. It reads other files, though, and sends other data, so what holds in Claude Code did not hold there. The owner wants every agent to work by the same rules and to show up in the same places (cicidi/walter-worker#251).</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>The rules of a project are written once and every agent follows them</td>
+<td>A session of Codex and one of Claude Code in the same checkout are given the same text</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As somebody who uses Claude Code and Codex in one project, I want to write a rule once, so that the two do not drift apart.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
+<td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the shared rules of a project, and its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> only takes them in with the line <code>@AGENTS.md</code>. The user&#x27;s private rules and the feature stay in <code>CLAUDE.local.md</code>, and a session of Codex is given that file too (<a href="../decision-history/walter-worker-decision-history.html#ard-s">ARD-S</a>, design <a href="../design/walter-worker-design-other-agents.html">DSGN-M</a>).</td>
+</tr>
+</tbody></table></div>
+<p>The two checks before a change, for a feature and for the pull request mode, hold in Codex by <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and PRD-AF of <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>A lead that runs in Codex: only Claude Code leads a team for now, and Codex takes tasks. The owner decided it in cicidi/walter-worker#251.</li>
+<li>Rules for all projects of a user, which Codex reads from the user&#x27;s own <code>~/.codex/AGENTS.md</code>.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> Codex draws only its own items in its status bar, and it cannot be a member of a Claude Code agent team; both were seen in Codex 0.154.0.</li>
+<li><strong>Preferences:</strong> the rules stand under the file name that most agents read.</li>
+<li><strong>Time:</strong> not apply; the owner set no date.</li>
+<li><strong>Resources:</strong> not apply.</li>
+<li><strong>Tools:</strong> the Codex program, to try a change in a real session.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AA">PRD-AA</a> (cicidi/walter-worker#251)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-prd-feature-list.html"><span class="label">Previous</span>walter-worker — PRD: feature list</a><a class="next" href="../decision-history/walter-worker-decision-history.html"><span class="label">Next</span>walter-worker — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
