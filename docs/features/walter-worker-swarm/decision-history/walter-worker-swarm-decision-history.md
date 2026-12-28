@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AT | 2026-12-28 | This feature is built with the team `claude`: Fable, not Astra, reviews the documents that are left and writes the test plan. Codex with the API key is used only for tests with the real program, in few and short calls. The owner. It replaces the model in ARD-AP. |
 | ARD-AS | 2026-12-28 | The code and the settings of `model-team` belong in walter-worker. the-super-lab holds only the text of the skill. The owner. |
 | ARD-AR | 2026-12-28 | Answered for the owner: eleven details of asking models, listed in the appendix. Among them: one seat that fails the check stops the whole call, `llm.provider: off` means an offline machine, and the seats that come with walter-worker ask at the level `high`. |
 | ARD-AQ | 2026-12-28 | The agent: the list of models is refreshed after seven days, the commands are `ww ask`, `ww team show` and `ww models`, and no seat is ever changed by itself. |
@@ -64,6 +65,16 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-at"></a>
+
+### ARD-AT — The team `claude` builds this feature
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272, whose order of work was changed.
+
+**Depends on:** ARD-AO, ARD-AP
+
+**Reason.** The owner wants to spare the OpenAI key: every call with it is paid by use. The order of ARD-AP stays, and so does the rule that the author and the critic are different models. Astra had reviewed the PRD part and the decisions before this. It did not review the design or the implementation plan. **Rejected:** the team `claude-codex` for this feature, for now.
 
 <a id="ard-as"></a>
 
@@ -118,6 +129,8 @@ What the tools do, as named above, was tried on 2026-12-28 without a real model:
 **What it says.** (1) The lead writes the PRD, the design and the decision history, then the implementation plan. (2) `gpt-6.3-astra`, this model and no other, reviews each of them. (3) It writes the test plan from the PRD and the decision history alone, without the design, the implementation plan or the code. (4) Then it is built. Until `ww ask` exists it is called by hand and gets text only, without access to the checkout; while Codex is not logged in, through OpenCode.
 
 **Reason.** It is the way of working that `model-team` (ARD-AS) will automate, done by hand this time. Its aim is to find mistakes before code is written, by letting a model of another kind check each document. The test plan is written without the design and the code, so that the tests follow what was asked and not how it was built (cicidi/the-super-lab#133). The lead answers every point of the review, and what it refuses goes to the owner. When Astra cannot be reached, the work stops and the owner is told. **Rejected:** another model in Astra's place.
+
+**后来的修改。** The model is now Fable (ARD-AT). The order stays.
 
 <a id="ard-ao"></a>
 
@@ -510,3 +523,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.14.0 | 2026-12-28 | ARD-AJ to ARD-AR: asking other models (cicidi/walter-worker#272); a line in ARD-AI |
 | 0.15.0 | 2026-12-28 | ARD-AS: `model-team` is a part of walter-worker |
 | 0.16.0 | 2026-12-28 | After the review by Astra: ARD-AR points 3, 6 and 7 clearer and point 11 new; ARD-AM, ARD-AO and ARD-AP say more exactly what was decided |
+| 0.17.0 | 2026-12-28 | ARD-AT: the team `claude` builds this feature; a line in ARD-AP |

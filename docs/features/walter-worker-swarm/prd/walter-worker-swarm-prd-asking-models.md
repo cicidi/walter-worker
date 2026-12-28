@@ -147,7 +147,7 @@ The model gets the text as the message of the user, and this one sentence of wal
 - The text is sent as it is. Only two things may change it: the keys that are taken out (PRD-AQ), and an empty line before a text that begins with `/`.
 - Naming a file or a command in the text does not bring its content to the model. This holds for a plain path, `@/path`, `@../path`, a `file://` address, a markdown link, a command in backquotes with `!` before it, and `$name` of an installed skill.
 - A text that begins with `/`, such as `/usage`, is sent as text and not carried out as a command of the tool.
-- The user's own instruction files (`CLAUDE.md`, `AGENTS.md`), notes, skills, plugins and hooks are not sent and do not run. This holds for the user's settings folders for the folder in which `ww ask` is called, and for every folder above the tool's working folder.
+- The user's own instruction files (`CLAUDE.md`, `AGENTS.md`), notes, skills, plugins and hooks are not sent and do not run. This holds for the user's settings folders, for the folder in which `ww ask` is called, and for every folder above the tool's working folder.
 - The tool itself may add its own name, the model's name, the date, the operating system, the shell and the path of its working folder, in which no file of the user's lies. Nothing else.
 - No other model gets the text, also not for a side task such as making a title.
 - The call leaves no conversation in the history of the tool.
@@ -378,8 +378,8 @@ The setting `ask.off` is a list of what may not be asked. By default it is empty
 - **Limits:** a text goes to the services the seats name, so they must be ones the owner agrees to (PRD-AX). A model that is asked costs money or part of a subscription. Codex's sandbox (PRD-AV).
 - **Preferences:** the tools are used as they are, with the logins that exist; walter-worker asks for no key and keeps none.
 - **Time:** not given in cicidi/walter-worker#272.
-- **Resources:** not given: no budget was named for the calls that try this with real models. The owner decides about them. On 2026-12-28 the owner allowed the OpenAI key for the review of these documents and one test plan, not for more (cicidi/walter-worker#279).
-- **Tools:** Claude Code, Codex and OpenCode, each logged in, for the trials with real programs. On 2026-12-28 only `openai/gpt-6.3-astra` had answered, through OpenCode; the owner's Codex was not logged in, and its version 0.154.0 does not know the model of the seat `astra`. The automated tests use stand-ins and need neither the tools nor a network.
+- **Resources:** not given: no budget was named for the calls that try this with real models. The owner decides about them. The OpenAI key is for tests of the feature only, in few and short calls (ARD-AT).
+- **Tools:** Claude Code, Codex and OpenCode, each logged in, for the trials with real programs. On 2026-12-28 only `openai/gpt-6.3-astra` had answered, through OpenCode. The owner's Codex was updated on that day to 0.180.0, which has a login and knows the model of the seat `astra`; it was not asked yet. The automated tests use stand-ins and need neither the tools nor a network.
 
 ## Change Log
 
