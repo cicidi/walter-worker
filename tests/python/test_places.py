@@ -311,14 +311,6 @@ KEEPS_THE_OLD_NAME = {
 #: Files that still have to change, under the task that does it. Only the lead edits this list: when a task is
 #: accepted its files go, and one that names the old name on purpose moves to the list above with its reason.
 WAITS_FOR = {
-    "IMPL-P": """
-        .github/workflows/ci.yml
-        tests/field/drive.py
-        tests/field/evidence.py
-        tests/field/selftest.py
-        tests/field/world.py
-        tests/python/conftest.py
-    """,
     "IMPL-Q": """
         .claude-plugin/plugin.json
         .gitignore
