@@ -33,6 +33,8 @@ The decisions are ARD-A to ARD-AM in the [decision history](../decision-history/
 
 ### DSGN-A Marketplace and plugins
 
+Every source outside this repository is a full `https://` address. The short form `owner/repo` is cloned over SSH, which fails on a machine without an SSH key for GitHub (tried 2026-12-27 with SSH switched off: none of three plugins could be installed; with the address all three could).
+
 The walter-worker repository holds `.claude-plugin/marketplace.json`, which lists six plugins (ARD-H, ARD-J, ARD-W, ARD-AM, PRD-A, PRD-M):
 
 | Plugin | Source | Skill folders | Installed |
@@ -408,3 +410,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.39.3 | 2026-12-27 | Outdated facts: three values of `cloud_llm`, the services run `bin/ww`, purge removes both links, macOS tests, the old `install.sh` is gone |
 | 0.40.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.41.0 | 2026-12-27 | DSGN-E: `ww tracker resolve` works from any folder of the checkout; a `tracker:` line in a comment or a code block does not count |
+| 0.42.0 | 2026-12-27 | DSGN-A: the plugins of the-super-lab are fetched over https |

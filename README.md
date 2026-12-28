@@ -15,7 +15,7 @@
 | **File I/O** | `/dashboard` | Files read/written per session — spot hot files, churn, accidental writes |
 | **Skills** | `/dashboard` | Which slash commands get used, how often, by which project |
 | **Memory** | `/memory` `/knowledge` | Cross-session vector recall — lessons, patterns, wrong-history, knowledge graph |
-| **Cost & Tokens** | `/dashboard` | Per-session, per-model token counts and cost estimates |
+| **Cost & Tokens** | `/dashboard` | Per-session, per-model token counts, and the cost, which Claude Code tells only through the status line: switch it on with `ww setup` |
 
 ## Install
 
@@ -34,6 +34,9 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 | 2. Set up the terminal | `ww setup`, in a terminal ([what it does](#set-up-the-terminal)) |
 | Update | `claude plugin update walter-worker@walter-worker`, then start a new session |
 | Uninstall | `ww setup --remove`, then `claude plugin uninstall walter-worker@walter-worker --prune -y` |
+
+Claude Code clones `cicidi/walter-worker` over SSH when it can. Without an SSH key for GitHub, name the
+address in step 1: `claude plugin marketplace add https://github.com/cicidi/walter-worker.git`.
 
 Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it: its own as
 `/the-super-lab:<name>`, and imported ones under the name of the

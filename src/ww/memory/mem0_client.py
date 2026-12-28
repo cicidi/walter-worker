@@ -24,6 +24,11 @@ logger = logging.getLogger(__name__)
 os.environ.setdefault("MEM0_TELEMETRY", "true" if settings.get("memory.telemetry") else "false")
 
 
+# mem0 also looks for a spaCy model, which walter-worker does not install, and warned at every search
+# that it is not there. Its own search works without it.
+logging.getLogger("mem0.utils.spacy_models").setLevel(logging.ERROR)
+
+
 def models_dir() -> Path:
     """Where the fastembed embedding model is kept: ~/.ww/models/.
 

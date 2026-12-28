@@ -337,3 +337,12 @@ class TestClaudeCli:
                             lambda cfg, *a: real(cfg, *a) if cfg["provider"] == "claude" else fake_openai(None, cfg, *a))
         assert client.chat([{"role": "user", "content": "hi"}]).provider == "deepseek"
         assert used == ["deepseek"]
+
+
+def test_the_variables_of_a_gateway_are_kept_only_when_the_user_says_so(monkeypatch):
+    from ww.memory import llm
+
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://gateway.example")
+    assert "ANTHROPIC_BASE_URL" not in llm.claude_env()
+    monkeypatch.setattr(llm.settings, "get", lambda key: key == "llm.keep_claude_env")
+    assert llm.claude_env()["ANTHROPIC_BASE_URL"] == "https://gateway.example"

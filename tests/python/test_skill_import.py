@@ -183,3 +183,9 @@ def test_a_repository_with_a_skill_file_at_its_top_gives_the_skills_below(home, 
     skill(tmp_path, "repo")
     skill(tmp_path / "repo/skills", "deploy")
     assert "deploy: imported" in run(tmp_path / "repo").output
+
+
+def test_a_skill_file_in_small_letters_is_the_skill_file(tmp_path):
+    """A Mac finds skill.md when asked for SKILL.md, so the folder counts as a skill there; it was then left out as a link."""
+    (tmp_path / "skill.md").write_text("text")
+    assert skill_import._files(tmp_path) == {"SKILL.md": tmp_path / "skill.md"}

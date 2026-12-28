@@ -131,7 +131,10 @@ _MAX_MESSAGE_CHARS = 1500
 #: What the summariser must return. write_summary reads these keys by name.
 _SUMMARY_FIELDS = (
     '{"context_to_remember": "", "efficiency_tip": "", '
-    '"memory_keywords": "", "efficiency_score": 0.0}'
+    '"memory_keywords": "", "efficiency_score": 0.0, '
+    '"cards": [{"type": "", "title": "", "summary": ""}]}\n'
+    "cards: at most 3 insights that help in later sessions too; type is one of "
+    "pattern, pitfall, decision, how-to. An empty list when there is none."
 )
 _NOTES = ("context_to_remember", "efficiency_tip", "memory_keywords")
 

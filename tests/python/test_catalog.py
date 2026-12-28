@@ -147,3 +147,13 @@ def test_the_hooks_still_know_the_other_projects(tmp_path, monkeypatch):
     said = subprocess.run([sys.executable, "-c", code, str(good)], cwd=HOOKS, env={"HOME": str(home), "PATH": "/usr/bin:/bin"},
                           capture_output=True, text=True, check=True).stdout
     assert said.split() == ["True", "False"]
+
+
+def test_a_folder_in_place_of_the_name_is_added_under_its_own_name(tmp_path):
+    """`ww project add ~/code/shop` made a project called "/home/me/code/shop"."""
+    (tmp_path / "shop").mkdir()
+    assert CliRunner().invoke(main, ["project", "add", str(tmp_path / "shop")]).exit_code == 0
+    assert [(p.name, p.local_path) for p in config.load_project_catalog().projects if p.name == "shop"] == [
+        ("shop", str((tmp_path / "shop").resolve()))]
+    said = CliRunner().invoke(main, ["project", "add", str(tmp_path / "none")])
+    assert said.exit_code == 1 and "--path" in said.output

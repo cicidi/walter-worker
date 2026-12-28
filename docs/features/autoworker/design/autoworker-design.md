@@ -60,7 +60,7 @@ The date in the file name is the UTC date on which the run started, so a run tha
 | Phase | What it does |
 |---|---|
 | `prd` | Counts lines in `docs/features/<project>/prd/*.md` that start with `- R` or contain `R1` or `R2` anywhere |
-| `spec` | Counts section lines starting `## §` in `docs/features/<project>/spec/*.md` |
+| `spec` | Counts section lines starting `## §` in `docs/features/<project>/design/*.md`, or, when that has none, in `spec/*.md` |
 | `web` | Writes a fixed note to search the web interactively |
 | `code` | Runs `python3 -m pytest tests/python/ -q --tb=no` with a 600-second limit and counts modified files from `git status` |
 
@@ -113,7 +113,7 @@ Because the audit lives in a prompt, its quality cannot be tested, and the super
 | **QUES-B** | A test run longer than 600 seconds ends `find-issues` with an uncaught error and no report. Catch it and report a timeout? | Fixed 2026-12-26 in the bug loop: the report says that the tests did not finish, and the command exits 1 (DSGN-D). | cicidi | no |
 | **QUES-C** | The supervisor loads no specification; the agent is only told to read them. Rounds 2 and later also get no mission and no report labels. Load the project's specifications as context in every round, as PRD-C asks, or relax PRD-C? | Found in the code at `a0f4ce0`. The later-round part was added by the 2026-11-24 review. | cicidi | no |
 | **QUES-D** | State always goes to the self-evolving-agent folder in the current directory, whatever `--project` says, and that folder is not ignored by git. Write per project, and ignore it? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-E** | The `prd` phase of `find-issues` counts lines starting `- R` or containing `R1` or `R2`, and the `spec` phase looks for `spec/` and `## §` headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases? | Found in the code at `a0f4ce0`. The `prd` part was added by the 2026-11-24 review. | cicidi | no |
+| **QUES-E** | The `prd` phase of `find-issues` counts lines starting `- R` or containing `R1` or `R2`, and the `spec` phase looks for `## §` headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases? | Found in the code at `a0f4ce0`. The `prd` part was added by the 2026-11-24 review. | cicidi | no |
 | **QUES-F** | The rule classes and state helpers are tested but never called. Wire them in, or remove them? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-G** | `run --loop` imports the `openai` package before its reduced-mode error handling, so an install without the `memory` extra stops with `ModuleNotFoundError` before any round. Move the imports inside the error handling, or declare the extra required? | No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in `src/ww/memory/llm.py`. | cicidi | no |
 | **QUES-H** | Wrong-history injection needs one critical entry but then writes critical and high rules. It writes to `~/CLAUDE.local.md`, which reaches the agent only when the working folder is inside the home folder, and an error is only logged. Change the trigger, the content, or the target so PRD-F holds for every project? | Found by the 2026-11-24 review. The agent's own lessons are recorded as high, so they never trigger an injection. | cicidi | no |
@@ -143,3 +143,4 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.5 | 2026-12-26 | DSGN-C: failed rounds are recorded and a fully failed run exits 1; one file and one header for each run; the reason `claude` gives. DSGN-D: a test timeout is reported, an empty `--phases` refused. QUES-A, B, G, I, J answered |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.7.0 | 2026-12-27 | DSGN-D: the `spec` phase reads `design/`, then `spec/`; the report has the date of this machine and its full path is printed |

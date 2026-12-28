@@ -122,6 +122,9 @@ KEYS: tuple[Key, ...] = (
         "off: never a cloud model through an API, whatever llm.fallback says; Haiku is still asked.",
         choices=("claude", "off"), user_only=True),
     Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True),
+    Key("llm.keep_claude_env", False, "Whether the `claude` that walter-worker starts gets ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, "
+        "ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN of the shell. On where Claude is reached only through a company gateway.",
+        user_only=True),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
         "session content to that service.", choices=("off", "deepseek", "gemini"), user_only=True,
         old=_old_cloud_llm),

@@ -3,7 +3,7 @@
 
 # Documentation structure — organized by feature, then by doc type:
 #   docs/features/<feature-name>/prd/              ← product requirements
-#   docs/features/<feature-name>/spec/             ← technical spec, incl. design
+#   docs/features/<feature-name>/design/           ← how it is built; `ww lead start` asks for it
 #   docs/features/<feature-name>/impl-plan/        ← implementation plan
 #   docs/features/<feature-name>/test-plan/        ← how it is verified
 #   docs/features/<feature-name>/decision-history/ ← every decision, in order
@@ -12,7 +12,7 @@
 # and deliberately not scaffolded as a committed type.
 DOCS_DISCIPLINES = (
     "prd",
-    "spec",
+    "design",
     "impl-plan",
     "test-plan",
     "decision-history",

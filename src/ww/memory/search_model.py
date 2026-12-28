@@ -56,6 +56,12 @@ def _load() -> None:
     from .mem0_client import _set_model_cache
 
     _set_model_cache()
+    try:  # the certificates the system trusts, such as those of a company's proxy, and the system's way to check them
+        import truststore
+
+        truststore.inject_into_ssl()
+    except ImportError:
+        pass
     from fastembed import SparseTextEmbedding, TextEmbedding
 
     TextEmbedding(NAME)

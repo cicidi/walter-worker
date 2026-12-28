@@ -747,3 +747,9 @@ def test_one_day_ago_is_understood():
     from ww.analytics.knowledge import _window
 
     assert _window("1 day ago") == _window("1 days ago")
+
+
+def test_the_prompt_asks_for_cards():
+    from ww.analytics.knowledge import build_summary_prompt
+
+    assert '"cards"' in build_summary_prompt({"messages": [], "tool_calls": []}).split("## Task")[1]

@@ -323,3 +323,15 @@ class TestProjectFolder:
         monkeypatch.setenv("HOME", str(tmp_path))
         (tmp_path / FOLDER).mkdir()  # not ours: it has no marker
         assert cfg.project_config_here(tmp_path) == tmp_path / OLD_FOLDER / "coworker.yaml"
+
+
+def test_the_file_of_the_home_folder_is_no_project_file(tmp_path, monkeypatch):
+    """`ww status` showed the global file a second time, as that of the project."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for folder in (FOLDER, OLD_FOLDER):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "coworker.yaml").write_text("scope: global\n")
+    (tmp_path / "work").mkdir()
+    for here in (tmp_path / "work", tmp_path):
+        monkeypatch.chdir(here)
+        assert cfg.find_project_config() is None

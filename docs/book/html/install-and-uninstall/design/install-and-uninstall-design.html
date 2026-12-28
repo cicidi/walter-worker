@@ -44,6 +44,7 @@
 <p>The decisions are <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a> in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>. The clauses below state how each one behaves.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a-marketplace-and-plugins"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> Marketplace and plugins</h4>
+<p>Every source outside this repository is a full <code>https://</code> address. The short form <code>owner/repo</code> is cloned over SSH, which fails on a machine without an SSH key for GitHub (tried 2026-12-27 with SSH switched off: none of three plugins could be installed; with the address all three could).</p>
 <p>The walter-worker repository holds <code>.claude-plugin/marketplace.json</code>, which lists six plugins (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AM">ARD-AM</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a>):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Plugin</th>
@@ -951,6 +952,11 @@
 <td>0.41.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: <code>ww tracker resolve</code> works from any folder of the checkout; a <code>tracker:</code> line in a comment or a code block does not count</td>
+</tr>
+<tr>
+<td>0.42.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: the plugins of the-super-lab are fetched over https</td>
 </tr>
 </tbody></table></div>
       </div>
