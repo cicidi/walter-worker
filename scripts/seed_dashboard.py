@@ -494,8 +494,8 @@ def _named_database() -> Path:
     return path
 
 
-def seed_dashboard(num_sessions: int = 25):
-    """Generate synthetic sessions and populate the database named for them."""
+def seed_dashboard(num_sessions: int = 25, base_time: datetime = datetime(2026, 6, 1, 8, 0, 0)):
+    """Generate synthetic sessions, in the two weeks after `base_time`, and populate the database named for them."""
     db_path = _named_database()
     print(f"Initializing database at {db_path}...")
     conn = init_db(db_path)
@@ -512,7 +512,6 @@ def seed_dashboard(num_sessions: int = 25):
     conn.commit()
     print("Cleared existing data.")
 
-    base_time = datetime(2026, 6, 1, 8, 0, 0)
     sessions_generated = 0
     temp_dirs = []
 
