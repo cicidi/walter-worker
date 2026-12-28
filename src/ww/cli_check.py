@@ -288,8 +288,8 @@ def check_tmux(home: Path) -> Result:
         if tmux_block.server_runs():
             if "continuum_save.sh" not in tmux_block._tmux("show-options", "-gv", "status-right").stdout:
                 beyond.append("tmux saves nothing, because its status-right does not call continuum_save.sh. A status-right "
-                              f"below walter-worker's block in {conf} replaces the one that saves: take such a line out, "
-                              f"then run: tmux source-file {conf}")
+                              f"below walter-worker's block in {conf} replaces the one that saves. "
+                              "To keep it and save all the same: ww setup, which offers the line to put below it")
             elif unsaved := _unsaved_sessions(home):
                 beyond.append(f"not in the last save of tmux: {', '.join(unsaved)}")
     except (OSError, subprocess.TimeoutExpired) as e:

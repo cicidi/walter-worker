@@ -229,7 +229,7 @@ def _peers(root: str, session: str) -> tuple[dict[str, tuple[str, str]], set[str
     from .analytics.roster import PREFIX
     from .dashboard import live
 
-    sessions = live.live_sessions()["sessions"]
+    sessions = live.live_sessions(quick=True)["sessions"]
     me = next((s for s in sessions if s["id"] == session), {})
     teams = {me.get("team") or PREFIX + session[:8], PREFIX + session[:8]}
     own = {s["id"] for s in sessions if s.get("team") in teams or s["id"] == me.get("lead_session") or s.get("lead_session") == session}

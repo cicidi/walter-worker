@@ -23,6 +23,7 @@ A result of 通过 2026-12-25 means that the tests named in the row passed on th
 | TST-Z | PRD-O, install-and-uninstall PRD-C, install-and-uninstall PRD-I | a catalog project's own file that names a cloud model; a settings file that names a public tracker repository; a catalog project's own file that names a tracker | the project's file cannot switch a cloud model on, set its address or key, or change the profile; a public repository named in a settings file gets nothing, as install-and-uninstall PRD-I asks; the project's tracker is used for that project only; the user's file is asked after a project's own `tracker:` line and before the global `tracker:` line and the `tracker_repo` option | `tests/python/test_settings.py` `test_a_projects_file_cannot_decide_where_data_goes`; `tests/python/test_tracker.py`: `test_the_users_settings_file_is_asked_before_the_older_places`, `test_a_repository_in_the_settings_file_must_be_private_too`, `test_a_catalog_projects_own_settings_file_decides_for_that_project`, `test_with_no_settings_file_nothing_changed` | 通过 2026-12-25 |
 | TST-AA | PRD-O, PRD-P | the owner's Linux machine after the merge, with the `ww` the dashboard runs from | `ww config show` lists every setting with a source; `ww config set` of a setting in a scratch file writes it, and a plain-text secret is refused | by hand: run `ww config show`; then, with `WW_CONFIG` naming a scratch file, `ww config set hooks.sdd_scope all` and `ww config set llm.auth <text>` | 通过 2026-12-25 |
 | TST-AY | PRD-O, PRD-P | a value under its dotted name, as a word that means off, as text with commas, in capitals; a settings file that is a link; a word that is neither true nor false | the notification hook, the edit gate, the skill gate and the session-start hook do what `ww config show` says; `config set` replaces the old value, keeps the link and refuses the word | `tests/python/test_settings.py`, from `test_the_notification_hook_agrees_with_config_show` on; `tests/hooks/on-session-start.bats` | 通过 2026-12-26 |
+| TST-BA | PRD-O | no language chosen; then a language chosen; then a prompt in the code that names a language | a prompt asks for the language of the user's messages, or for the one chosen; the headings of a handoff follow; a project's file cannot set it; the test names the prompt | `tests/python/test_language.py`; `tests/python/test_handoff.py` `test_the_headings_are_in_the_language_of_the_text_or_the_one_chosen`; `tests/python/test_outcome.py` `test_the_summary_and_the_method_of_an_offer_are_in_the_language_chosen` | 通过 2026-12-27 |
 
 ## Test Execution Order
 
@@ -36,7 +37,7 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 
 | Requirement | Cases |
 |---|---|
-| PRD-O | TST-W, TST-Z, TST-AA, TST-AY |
+| PRD-O | TST-W, TST-Z, TST-AA, TST-AY, TST-BA |
 | PRD-P | TST-X, TST-AA, TST-AY |
 | PRD-Q | TST-Y |
 
@@ -49,3 +50,4 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | 0.3 | 2026-12-26 | TST-AY added |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.4.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.5.0 | 2026-12-27 | TST-BA added: the language of generated text |

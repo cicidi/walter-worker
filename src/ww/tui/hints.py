@@ -23,6 +23,25 @@ def _names(folder: Path) -> set[str]:
     return {p.parent.name for p in folder.glob("skills/*/SKILL.md")} | {p.stem for p in folder.glob("commands/*.md")}
 
 
+def _listed(home: Path, key: str) -> list[str] | None:
+    """The skill folders a marketplace names for a plugin (`name@marketplace`); None when it names none."""
+    name, _, market = key.partition("@")
+    at = migrate.claude_dir(home) / "plugins" / "marketplaces" / market / ".claude-plugin" / "marketplace.json"
+    try:
+        entry = next(p for p in json.loads(at.read_text(encoding="utf-8"))["plugins"] if p["name"] == name)
+        return [entry["skills"]] if isinstance(entry.get("skills"), str) else entry.get("skills")
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, StopIteration):
+        return None
+
+
+def _top(folder: Path, listed: list[str] | None) -> set[str]:
+    """The skills that stand outside skills/. Several plugins can share one folder, and then each lists its own."""
+    if listed is None:
+        return {p.parent.name for p in folder.glob("*/SKILL.md")}
+    found = [folder / str(at) for at in listed]
+    return {p.parent.resolve().name for at in found for p in (*at.glob("SKILL.md"), *at.glob("*/SKILL.md"))}
+
+
 def commands() -> list[str]:
     """The user's own commands and skills and those of the plugins that are switched on, by their names on the disk.
 
@@ -32,12 +51,13 @@ def commands() -> list[str]:
     found = _names(migrate.claude_dir(home))
     try:
         plugins = json.loads(migrate.settings_path(home).read_text(encoding="utf-8"))["enabledPlugins"]
-        on = {key.split("@")[0] for key, value in plugins.items() if value}
+        on = {key for key, value in plugins.items() if value}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         on = set()
-    for plugin in on:
+    for key in on:
+        plugin, listed = key.split("@")[0], _listed(home, key)
         for folder in migrate.installed_paths(home, plugin):
-            names = _names(folder) | {p.parent.name for p in folder.glob("*/SKILL.md")}  # some have their skills at the top
+            names = _names(folder) | _top(folder, listed)
             found |= names | {f"{plugin}:{name}" for name in names}
     return clean(sorted("/" + name for name in found))
 

@@ -5,6 +5,7 @@ import json
 import hashlib
 from datetime import date, datetime, timedelta
 
+from .. import language
 from ..redact import redact
 from .db import get_db
 from .normalize import utc_iso
@@ -194,7 +195,7 @@ def build_summary_prompt(data: dict) -> str:
         called.append(f"[tool] {name}{suffix} {_clip(args, 400)}".rstrip())
 
     title = "\n## Transcript\n" if said or called else ""
-    task = f"\n\n## Task\nSummarise the session above. Reply with JSON only:\n{_SUMMARY_FIELDS}\n"
+    task = f"\n\n## Task\nSummarise the session above. Write every text in {language.for_prompt()}. Reply with JSON only:\n{_SUMMARY_FIELDS}\n"
     room = MAX_PROMPT_CHARS - len(header) - len(title) - len(task) - 1
     conversation, calls = "\n".join(said), "\n".join(called)
     calls = _clip(calls, max(room // 2, room - len(conversation)))
@@ -216,6 +217,17 @@ def _number(value) -> float:
         return float(value)
     except (TypeError, ValueError):
         return 0.0
+
+
+def read_notes(session_id: str) -> dict | None:
+    """The notes `ww knowledge summarize` stored of a session, for later ones; None when there are none."""
+    conn = get_db()
+    try:
+        row = conn.execute(f"SELECT {', '.join(_NOTES)}, generated_at FROM session_summaries WHERE session_id = ?",
+                           (session_id,)).fetchone()
+    finally:
+        conn.close()
+    return dict(row) if row and any(row[key] for key in _NOTES) else None
 
 
 def write_summary(session_id: str, result: dict):

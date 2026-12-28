@@ -158,7 +158,7 @@
 <td>Earlier searches since the program started; for a word in Latin letters, the words the user&#x27;s prompts use most; short prompts</td>
 </tr>
 </tbody></table></div>
-<p>Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user&#x27;s own and those of the plugins that are switched on. The ones built into Claude Code and those in a project&#x27;s own <code>.claude</code> folder are not among them.</p>
+<p>Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user&#x27;s own and those of the plugins that are switched on. When several plugins share one folder of skills, each has only the ones its marketplace lists for it. The ones built into Claude Code and those in a project&#x27;s own <code>.claude</code> folder are not among them.</p>
 <p>An empty line of a session shows Claude Code&#x27;s whole suggestion, and <code>→</code> or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts used are the 3,000 newest ones that have one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EI">PRD-EI</a>.</p>
 <h5 id="the-specs">The specs</h5>
 <p>The Spec page is a tree of the projects that have a <code>docs/features</code> folder. A project opens to its features, and a feature to its kinds of documents in the order in which they are written: PRD, design, implementation plan, test plan, decision history. Sub-features stand beside them, without the folder <code>features</code> in between. A kind with one document opens it at once. The documents of a running session are shown in the same way.</p>
@@ -362,6 +362,11 @@
 <td>0.12.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.13.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-EB">DSGN-EB</a>: only the skills a plugin&#x27;s marketplace lists</td>
 </tr>
 </tbody></table></div>
       </div>

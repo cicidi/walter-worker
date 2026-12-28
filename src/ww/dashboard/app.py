@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .. import look, settings
-from ..analytics import outcome
+from ..analytics import knowledge, outcome
 from . import link_specs, live, local_files, look_sample, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 from .. import places
@@ -223,6 +223,12 @@ def api_session_summary(session_id: str):
     return outcome.read(session_id)
 
 
+@app.get("/api/sessions/{session_id}/notes")
+def api_session_notes(session_id: str):
+    """The notes for later sessions, as `ww knowledge summarize` stored them; null when there are none."""
+    return knowledge.read_notes(session_id)
+
+
 @app.post("/api/sessions/{session_id}/summary", dependencies=[RequireDashboard])
 def api_session_summary_write(session_id: str):
     """Ask Claude Haiku (the cloud model cloud_llm allows as backup) for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
@@ -260,6 +266,16 @@ def api_session_offer_accept(session_id: str, name: str):
 # ---------------------------------------------------------------------------
 
 
+def _readable(ask, *args):
+    """What `ask` gives. A damaged graph file is said, with its name, and is not an error of the server."""
+    from ww.memory.storage import DamagedGraph
+
+    try:
+        return ask(*args)
+    except DamagedGraph as error:
+        raise HTTPException(status_code=409, detail=f"{error}. To put it right: ww memory init --force, which copies it to the backups first.")
+
+
 @app.get("/api/graph")
 def api_graph():
     """Return memory graph data for visualization.
@@ -270,7 +286,7 @@ def api_graph():
     from ww.memory.storage import load_graph
     from ww.memory.decay import compute_effective_weight, query_filter
 
-    graph = load_graph()
+    graph = _readable(load_graph)
     nodes_out = []
     edges_out = []
 
@@ -591,7 +607,7 @@ def api_v2_memory_roi(mine: bool = False):
 
 @app.get("/api/v2/memory/graph-answer")
 def api_v2_graph_answer(q: str):
-    return queries_memory_roi.graph_answer(q)
+    return _readable(queries_memory_roi.graph_answer, q)
 
 
 @app.get("/api/v2/memories")

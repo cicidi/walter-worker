@@ -44,14 +44,14 @@ def extract_and_store(
     Returns:
         ExtractionResult with lessons, skill_candidates, and stats.
     """
-    from ww.memory.capture import SESSION_END_PROMPT, _get_skill_threshold, end_of
+    from ww.memory.capture import _get_skill_threshold, end_of, session_end_prompt
 
     transcript = end_of(transcript)
 
     try:
         response = llm_client.chat(
             messages=[
-                {"role": "system", "content": SESSION_END_PROMPT},
+                {"role": "system", "content": session_end_prompt()},
                 {"role": "user", "content": f"Session transcript:\n{transcript}"},
             ],
             temperature=0.2,
@@ -82,7 +82,7 @@ def extract_and_store(
             try:
                 response2 = llm_client.chat(
                     messages=[
-                        {"role": "system", "content": SESSION_END_PROMPT},
+                        {"role": "system", "content": session_end_prompt()},
                         {"role": "user", "content": f"Session transcript:\n{transcript[:30000]}"},
                     ],
                     temperature=0.2,

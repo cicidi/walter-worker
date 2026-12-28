@@ -105,7 +105,7 @@ def test_import_session_basic(import_db, tmp_path):
     )
     _make_jsonl(d / "messages.jsonl", [
         {"seq": 1, "type": "user", "content": "hello", "ts": "2025-01-01T10:00:00"},
-        {"seq": 2, "type": "assistant", "content": "hi there", "ts": "2025-01-01T10:00:05"},
+        {"seq": 2, "type": "assistant", "content": "hi there", "ts": "2025-01-01T10:29:05"},
     ])
     _make_jsonl(d / "tools.jsonl", [
         {
@@ -177,7 +177,7 @@ def test_import_session_basic(import_db, tmp_path):
     assert stats["read_count"] == 1
     assert stats["write_count"] == 0
     assert stats["bash_count"] == 0
-    assert stats["duration_min"] == 30
+    assert stats["duration_min"] == 29  # from the first event to the last
 
 
 def test_the_calls_of_hook_records_are_stored_in_utc(import_db, tmp_path):

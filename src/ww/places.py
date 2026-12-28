@@ -89,6 +89,12 @@ def mkdir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
 
 
+def model_calls() -> Path:
+    """The folder `claude -p` is started in to ask the model (memory/llm.py). dashboard/live.py knows these calls by it,
+    and does not take them for sessions."""
+    return folder() / "model-calls"
+
+
 def leads_into(link: Path, sub: str) -> bool:
     """Whether `link` is a link to something in <our folder>/<sub>, whichever of the two names it says.
 

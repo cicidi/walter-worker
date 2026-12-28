@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from .. import places
 from . import copies, relations, roster, status_line
 from ..migrate import claude_dir
-from .db import get_db
+from .db import active_minutes, get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
 
@@ -462,15 +462,7 @@ def _write_stats(conn, sid, read_count, write_count, bash_count, duration_min,
         "SELECT COUNT(*) FROM tool_calls WHERE session_id = ? AND tool = 'Skill'", (sid,)).fetchone()[0]
     turns = conn.execute(
         "SELECT COUNT(*) FROM messages WHERE session_id = ? AND type = 'user'", (sid,)).fetchone()[0]
-    # Active minutes: gaps over 30 minutes between events are idle time. The
-    # first-to-last span made a session resumed a week later read as 10,000m.
-    active = conn.execute(
-        """SELECT CAST(SUM(CASE WHEN gap <= 1800 THEN gap ELSE 0 END) / 60 AS INTEGER) FROM (
-               SELECT (julianday(ts) - julianday(LAG(ts) OVER (ORDER BY ts))) * 86400 AS gap
-               FROM (SELECT ts FROM messages WHERE session_id = ? AND ts != ''
-                     UNION ALL SELECT ts FROM tool_calls WHERE session_id = ? AND ts != ''))""",
-        (sid, sid)).fetchone()[0]
-    if active is not None:
+    if (active := active_minutes(conn, sid)) is not None:
         duration_min = active
     conn.execute(
         """INSERT OR REPLACE INTO session_stats

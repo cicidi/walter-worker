@@ -109,6 +109,24 @@ class TestPulse:
         assert sum(d["sessions"] for d in daily) == 2
 
 
+class TestSessionNotes:
+    """What `ww knowledge summarize` stored was shown nowhere, and the pages said there was no summary (TST-HM)."""
+
+    def test_the_session_page_gets_them_and_health_counts_them_apart(self, db, monkeypatch):
+        from fastapi.testclient import TestClient
+
+        from ww.analytics import knowledge
+        from ww.dashboard.app import app
+
+        monkeypatch.setattr(knowledge, "get_db", db)
+        client = TestClient(app, base_url="http://localhost")
+        notes = client.get("/api/sessions/a/notes").json()
+        assert notes["context_to_remember"] == "remember this" and notes["memory_keywords"] == "k1" and notes["generated_at"]
+        assert client.get("/api/sessions/b/notes").json() is None
+        checks = {c["name"]: c["covered"] for c in v2.health()["checks"]}
+        assert (checks["Session notes"], checks["Session summary"]) == (1, 0)
+
+
 class TestUsageByPeriod:
     """Today, the last 7 and 30 days, and all time, side by side (PRD 2026-12-23 P2-4)."""
 

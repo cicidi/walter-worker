@@ -820,6 +820,8 @@ _FIELDS = (  # name, table, when it is recorded, what it affects
     ("Project name normalized", "sessions", "COALESCE(s.project, '') != '' AND s.project NOT LIKE '-%'",
      "Names starting with '-' are raw folder slugs, so one project can appear twice"),
     ("Session summary", "sessions", "COALESCE(x.outcome, '') != ''", "Written when a session ends, since 2026-12-14, or by the button on its row"),
+    ("Session notes", "sessions", "COALESCE(x.context_to_remember, '') || COALESCE(x.efficiency_tip, '') || COALESCE(x.memory_keywords, '') != ''",
+     "Written by `ww knowledge summarize` for later sessions, and shown on the session's row; it is not the summary"),
     ("Tool call outcome known", "calls", "tc.is_error IS NOT NULL", "Error rates are computed over these calls only"),
     ("Tool call duration", "calls", "tc.duration_ms > 0", "The median time of a tool uses these calls only"),
 )

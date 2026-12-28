@@ -74,7 +74,7 @@ def test_capture_waits_in_the_queue_and_is_not_dropped(home, monkeypatch, tmp_pa
     assert json.loads(job.read_text())["payload"] == payload and json.loads(job.read_text())["attempts"] == 0
 
     seen = {}
-    monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: object()))
+    monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: SimpleNamespace(close=lambda: None)))
     monkeypatch.setattr(capture, "process_session_end", lambda **kw: seen.update(kw) or SimpleNamespace(error=None))
     assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "capture-s1"]]
     assert seen["session_id"] == "s1" and not job.exists()
