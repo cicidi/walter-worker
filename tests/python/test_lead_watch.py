@@ -92,6 +92,45 @@ def test_a_deleted_account():
     assert "a deleted account (NOT THE OWNER)" in _lines({**_issue(login="ghost"), "author": None})[0]
 
 
+def _said(body, at, id="c1", login="cicidi"):
+    return {**_comment(body, id, login), "createdAt": f"2026-12-27T{at}:00Z"}
+
+
+def _pull(body=f"The fix\n\n{watch.mark(ME)}", comments=(), reviews=(), threads=()):
+    return {**_issue(12, labels=(), title="fix: it breaks"), "id": "p12", "body": body, "createdAt": "2026-12-27T10:00:00Z",
+            "comments": {"nodes": list(comments)}, "reviews": {"nodes": list(reviews)},
+            "reviewThreads": {"nodes": [{"comments": {"nodes": list(t)}} for t in threads]}}
+
+
+def _later(monkeypatch, pulls=(), closed=()):
+    """The lines for pull requests and closed issues, as GitHub gives them."""
+    answer = {"data": {"repository": {"pullRequests": {"nodes": list(pulls)}, "issues": {"nodes": list(closed)}}}}
+    monkeypatch.setattr(watch.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, 0, json.dumps(answer), ""))
+    return _lines(*watch.finished("o/r"), labels=("bug",))
+
+
+@pytest.mark.parametrize("where", ["comments", "reviews", "threads"])
+def test_a_reply_on_the_leads_pull_request_waits(monkeypatch, where):
+    reply = _said("Not in Safari", "11:00")
+    said = {where: [[reply]] if where == "threads" else [reply]}
+    assert _later(monkeypatch, [_pull(**said)]) == ["answer on pull request #12 by cicidi (owner): fix: it breaks https://github.com/o/r/issues/12"]
+    done = _said(f"Mended\n{watch.mark(ME)}", "11:30", "c2")
+    assert _later(monkeypatch, [_pull(**{**said, "comments": [*said.get("comments", []), done]})]) == [], "the lead answered"
+
+
+def test_a_pull_request_with_nothing_for_the_lead_does_not_wait(monkeypatch):
+    reply = _said("Not in Safari", "11:00")
+    assert _later(monkeypatch, [_pull(body="Of another session", comments=[reply])]) == []
+    assert _later(monkeypatch, [_pull()]) == []
+    assert _later(monkeypatch, [_pull(reviews=[_said("", "11:00")])]) == [], "an approval without a word"
+
+
+def test_a_reply_on_a_closed_issue_waits(monkeypatch):
+    closed = _issue(labels=(), comments=[ASKED, _comment("It is back")])
+    assert _later(monkeypatch, closed=[closed]) == ["answer on closed #7 by cicidi (owner): It breaks https://github.com/o/r/issues/7"]
+    assert _later(monkeypatch, closed=[_issue(labels=("bug",))]) == [], "a closed one is never new"
+
+
 class _Stop(Exception):
     pass
 
@@ -112,6 +151,7 @@ def _run(monkeypatch, readings, *args, modes=("ask",)):
             raise _Stop
 
     monkeypatch.setattr(watch, "issues", read)
+    monkeypatch.setattr(watch, "finished", lambda _repo: [])
     monkeypatch.setattr(watch.time, "sleep", sleep)
     return CliRunner().invoke(main, ["lead", "watch", "o/r", *args])
 
