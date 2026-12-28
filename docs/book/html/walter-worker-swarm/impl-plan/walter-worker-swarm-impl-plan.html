@@ -221,9 +221,16 @@
 <p>Status: done 2026-12-27 (6cc99c52). The field case <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AW">TST-AW</a> is run in part</p>
 <p>The command <code>ww lead watch</code>, the skill <code>lead-watch</code>, a sentence in the skill <code>worktree-lead</code> that leads to it, and the task check that lets <code>issue-&lt;number&gt;</code> through (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-T">IMPL-T</a> and <a class="id-ref" href="#IMPL-V">IMPL-V</a></p>
-<p>Blocks: nothing</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a></p>
 <p>Files: <code>src/coworker/watch.py</code>, <code>src/coworker/cli_lead.py</code>, <code>src/coworker/analytics/hooks/task_gate.py</code>, <a href="../../../../../skills/lead-watch/SKILL.md"><code>skills/lead-watch/SKILL.md</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, and their tests.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AU">TST-AU</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AV">TST-AV</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AQ">TST-AQ</a> pass; <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AW">TST-AW</a> is run with a real lead.</p>
+<a id="impl-z--replies-on-pull-requests-and-closed-issues"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — Replies on pull requests and closed issues</h3>
+<p>Status: done 2026-12-27 (6f655cc0)</p>
+<p><code>ww lead watch</code> also names a reply on a pull request of the lead and on a closed issue, and the skill <code>lead-watch</code> has the lead sign its pull requests and answer each reply where it was written (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
+<p>Blocks: nothing</p>
+<p>Files: <a href="../../../../../src/ww/watch.py"><code>src/ww/watch.py</code></a>, <a href="../../../../../skills/lead-watch/SKILL.md"><code>skills/lead-watch/SKILL.md</code></a>, and their tests.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AU">TST-AU</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AV">TST-AV</a> pass.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -324,6 +331,11 @@
 <td>1.6.0</td>
 <td>2026-12-27</td>
 <td>Global Constraints: <code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>1.7.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>
