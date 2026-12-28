@@ -55,6 +55,9 @@ OFF_WORDS = ("0", "false", "off", "no")
 # The coworker the hook found (common.sh), else the one on the PATH.
 COWORKER = os.environ.get("CW") or "ww"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
+# Codex changes files with one tool, or a shell command of the same name, whose text names each file.
+PATCH = "apply_patch"
+PATCHED = re.compile(r"(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+?)\s*$")
 # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
@@ -217,8 +220,18 @@ def commit_folder(words, folder):
     return folder if words[i:i + 1] == ["commit"] else ""
 
 
+def in_codex(payload):
+    """Whether Codex sent the payload and not Claude Code: its calls and prompts name their turn."""
+    return "turn_id" in payload
+
+
+def patched(text, folder):
+    """The files a patch of Codex changes; CLAUDE.local.md needs no feature, also when it is a link."""
+    return [os.path.realpath(os.path.join(folder, path)) for path in PATCHED.findall(text) if os.path.basename(path) != "CLAUDE.local.md"]
+
+
 def targets_of(payload):
-    """The paths the call changes, as far as we can tell: the file of an edit, the folder of each commit."""
+    """The paths the call changes, as far as we can tell: the files of an edit, the folder of each commit."""
     args = payload.get("tool_input") or {}
     cwd = payload.get("cwd") or os.getcwd()
     tool = payload.get("tool_name")
@@ -227,13 +240,21 @@ def targets_of(payload):
         if not path or os.path.basename(path) == "CLAUDE.local.md":  # also when it is a link
             return []
         return [os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))]
+    command = args.get("command") or ""
+    if tool == PATCH:
+        return list(dict.fromkeys(patched(command, cwd)))
     if tool != "Bash":
         return []
     import pr_mode  # here, because it imports this file
     # A script that was there before is not read: a test script commits in folders of its own.
-    folders = [commit_folder(run.words[1:], run.folder) for run in pr_mode.runs(args.get("command") or "", cwd, disk=False)
-               if run.name == "git"]
-    return list(dict.fromkeys(os.path.realpath(folder) for folder in folders if folder))
+    targets = []
+    for run in pr_mode.runs(command, cwd, disk=False):
+        if run.name == "git":
+            folder = commit_folder(run.words[1:], run.folder)
+            targets += [os.path.realpath(folder)] if folder else []
+        elif run.name == PATCH and in_codex(payload):
+            targets += patched(command, run.folder)
+    return list(dict.fromkeys(targets))
 
 
 def read_log(path):

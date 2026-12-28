@@ -2,6 +2,7 @@
 
 ask: the call waits for the user's yes, in every permission mode, also in auto mode.
 auto: the call goes on.
+Codex cannot ask, so there the call is refused in the mode ask.
 
 A mode is set for one session or for one repo and all its worktrees. The session wins
 over the repo. With neither, it is auto in a project of the catalog and outside any repo, and
@@ -37,7 +38,7 @@ else:
 MODES = ("ask", "auto")
 DEFAULT = "auto"  # in a project of the catalog for which nothing is set (feature-system ARD-V)
 USAGE = "/pr-mode [ask | auto | reset] [--repo]. With no word it switches to the other mode."
-PROMPT = re.compile(r"/(?:walter-worker:)?pr-mode((?:[ \t]+[^\s]+)*)\s*")
+PROMPT = re.compile(r"(/?)(?:walter-worker:)?pr-mode((?:[ \t]+[^\s]+)*)\s*")
 SHELLS = ("sh", "bash", "zsh", "dash")
 # Programs that run the command they are given as arguments, and those that take it as one text.
 WRAPPERS = ("sudo", "doas", "env", "command", "nohup", "exec", "time", "timeout", "xargs", "nice", "ionice", "stdbuf",
@@ -606,8 +607,8 @@ def main(args):
     payload = json.load(sys.stdin)
     if args[0] == "prompt":
         typed = PROMPT.fullmatch(str(payload.get("prompt") or ""))
-        if typed:
-            said = switch(typed[1].split(), str(payload.get("session_id") or ""), payload.get("cwd") or os.getcwd())
+        if typed and (typed[1] or feature_gate.in_codex(payload)):  # Codex keeps what starts with / for itself
+            said = switch(typed[2].split(), str(payload.get("session_id") or ""), payload.get("cwd") or os.getcwd())
             print(json.dumps({"decision": "block", "reason": said}))
         return
     try:
@@ -615,7 +616,11 @@ def main(args):
     except Exception as error:  # noqa: BLE001 - a call it cannot judge is the user's to judge
         reason = f"The PR mode could not be checked ({type(error).__name__}), so this call needs the user's yes."
     if reason:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
+        decision = "ask"
+        if feature_gate.in_codex(payload):  # it cannot ask: it reports an error and lets the call go on
+            decision = "deny"
+            reason += " Codex cannot ask for it. Tell the user: to allow it, they type pr-mode auto as a message; then repeat the call."
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
                                                  "permissionDecisionReason": reason, **note(*args[1:])}}))
 
 

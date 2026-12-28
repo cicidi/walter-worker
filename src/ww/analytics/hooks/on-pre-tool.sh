@@ -16,7 +16,7 @@ record_state tool-start "$tool" "$detail" "$spec"
 # The calls that change files: refused in a checkout with no feature. What it
 # prints is the reply to Claude Code (see feature_gate.py).
 said=""
-if [[ "$tool" =~ ^(Edit|Write|MultiEdit|NotebookEdit)$ || ( "$tool" == Bash && "$raw" == *commit* ) ]]; then
+if [[ "$tool" =~ ^(Edit|Write|MultiEdit|NotebookEdit|apply_patch)$ || ( "$tool" == Bash && ( "$raw" == *commit* || "$raw" == *apply_patch* ) ) ]]; then
   said=$(printf '%s' "$raw" | "$PY" "${0%/*}/feature_gate.py" 2>/dev/null) || true
 fi
 
@@ -37,6 +37,8 @@ fi
 if [[ -n "$looks" && "$said" != *'"deny"'* ]]; then
   asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate "$said" 2>/dev/null) ||
     asks='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "The PR mode could not be checked, so this call needs the user'"'"'s yes. If nobody can answer here, stop and report it."}}'
+  # Codex names the turn. It cannot ask and would let the call go on.
+  if [[ "$raw" == *'"turn_id"'* ]]; then asks=${asks/'"ask"'/'"deny"'}; fi
   [[ -n "$asks" ]] && said=$asks
 fi
 [[ -n "$said" ]] && printf '%s\n' "$said"

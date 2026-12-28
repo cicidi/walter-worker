@@ -102,6 +102,7 @@
 <a id="dsgn-s-the-question-before-a-call"></a><h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> The question before a call</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>.</p>
 <p><code>on-pre-tool.sh</code> first looks for a few words in the call, and for a program named by its path, so that most calls start no further program. A call that has them goes to <code>pr_mode.py gate</code>. When the user has to decide, the script prints <code>permissionDecision: &quot;ask&quot;</code> with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>) comes before the question, and a note from that gate is shown together with the question.</p>
+<p>Codex has no such question. It reports <code>ask</code> as an error and runs the call. When the data of a call has the key <code>turn_id</code>, which only Codex sends, the script prints <code>deny</code> instead, also when <code>pr_mode.py</code> cannot be started. The reason tells the model what the user can do: type <code>pr-mode auto</code> as a message. It has no slash, because Codex takes a message that begins with one for a command of its own.</p>
 <p>The question holds in Claude Code&#x27;s default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in <code>claude -p</code> and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a>). The reason therefore tells Claude to stop and report instead of trying another way.</p>
 <p>A call can name its repository with <code>-R</code>, with a link, or in the variable <code>GH_REPO</code>. When that is not the <code>origin</code> of its folder&#x27;s checkout and the session has no mode, the settings are searched for a checkout with that <code>origin</code>, and its mode holds. When there is none, the mode of the folder holds (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a>). A call made in a folder outside any repository, as after <code>cd /tmp</code>, is judged by the folder the session is in, so that leaving a repository set to <code>ask</code> hides nothing. The same goes for a <code>gh api</code> path with a variable whose value the command does not give, such as <code>repos/$REPO/pulls</code>. In a fork, the original repository counts as another one (<a class="id-ref" href="feature-system-design.html#QUES-X">QUES-X</a>). An error while the call is judged asks. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words <code>on-pre-tool.sh</code> looks for. Otherwise every command would ask while the script is broken (<a class="id-ref" href="feature-system-design.html#QUES-U">QUES-U</a>).</p>
 <p>A call that would switch the mode is not looked for since <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>. That Claude leaves the mode alone is written in the skills <code>pr-mode</code>, <code>walter-worker-fix</code> and <code>lead-watch</code>, and nothing enforces it.</p>
@@ -239,6 +240,11 @@
 <td>0.7.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-S">DSGN-S</a>: in Codex the call is refused (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Y">ARD-Y</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
