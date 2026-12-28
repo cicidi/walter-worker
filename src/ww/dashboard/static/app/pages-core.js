@@ -547,7 +547,7 @@ function restOf(input, sid) {
     // A text that fills the line moves aside, so that the rest or its beginning is seen.
     input.style.paddingRight = "";
     const { paddingLeft, paddingRight } = getComputedStyle(input);
-    const width = input.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), room = Math.min(rest.offsetWidth, width / 2);
+    const width = over.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), room = Math.min(rest.offsetWidth, width / 2);
     if (atEnd() && typed.offsetWidth + room > width) {
       input.style.paddingRight = `${parseFloat(paddingRight) + room}px`;
       input.scrollLeft = input.scrollWidth;

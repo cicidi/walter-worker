@@ -2287,6 +2287,56 @@ def test_an_answer_to_an_older_text_is_dropped(page, board, typing):
     assert held[0].request.post_data_json == {"text": "the"} and "the" not in held[0].request.url.split("/api/")[1]
 
 
+# Where the rest and the line stand, and where the typed text ends, measured apart from the element that shows the rest.
+REST_AT = """line => {
+    const over = line.nextElementSibling, box = line.getBoundingClientRect(), rest = over.lastChild.getBoundingClientRect();
+    const { borderLeftWidth, paddingLeft } = getComputedStyle(line);
+    const bare = line.cloneNode(); // another line with the same text and no width: all of it is out of sight, and it says how wide that is
+    bare.value = line.value;
+    bare.style.cssText = "position: absolute; width: 0; padding: 0; border: 0";
+    line.after(bare);
+    const wide = bare.scrollWidth;
+    bare.remove();
+    return { line: [box.left, box.right], rest: [rest.left, rest.right], middle: (rest.top + rest.bottom - box.top - box.bottom) / 2,
+             end: box.left + parseFloat(borderLeftWidth) + parseFloat(paddingLeft) + wide - line.scrollLeft };
+}"""
+
+
+@pytest.mark.parametrize("width", [1600, 360])
+@pytest.mark.parametrize("typed, whole_rest", [
+    ("the dash", True), ("改一下文", True), ("open the", False),
+    ("a text that is longer than the line on the card of a session, whatever the width of its window is, so look at the dash", True)],
+    ids=["short", "chinese", "a long rest", "a long text"])
+def test_the_rest_stands_right_behind_the_typed_text(page, board, typing, width, typed, whole_rest):
+    wrote(board, "open the dashboard and look whether every figure on it is the one that the database holds for this week and the last")
+    page.set_viewport_size({"width": width, "height": 900})
+    typing.line.press_sequentially(typed)
+    expect(typing.rest).to_be_visible()
+    at = typing.line.evaluate(REST_AT)
+    assert abs(at["rest"][0] - at["end"]) < 1.5 and abs(at["middle"]) < 1, at
+    seen = min(at["rest"][1], at["line"][1]) - at["rest"][0]
+    assert seen > 10 and (not whole_rest or at["rest"][1] <= at["line"][1]), at
+    if len(typed) > 60:
+        typing.line.press("Home")  # the line shows its beginning now, and the rest has gone out of it with the end
+        page.wait_for_timeout(100)
+        at = typing.line.evaluate(REST_AT)
+        assert abs(at["rest"][0] - at["end"]) < 1.5 and at["rest"][0] > at["line"][1], at
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_the_rest_can_be_read_and_is_not_taken_for_typed_text(page, board, typing):
+    typing.line.press_sequentially("the dash")
+    expect(typing.rest).to_be_visible()
+
+    def light(locator, what):
+        of = [int(n) / 255 for n in re.findall(r"\d+", locator.evaluate(f"e => getComputedStyle(e).{what}"))[:3]]
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in of)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
+    ground, typed, rest = light(typing.line, "backgroundColor"), light(typing.line, "color"), light(typing.rest, "color")
+    assert rest / ground >= 4.5 and typed / rest >= 2.5, (typed / ground, rest / ground, typed / rest)
+    assert typing.box.locator(".live-rest-typed").evaluate("e => getComputedStyle(e).visibility") == "hidden"  # drawn once, by the line
+
+
 def suggesting(text) -> str:
     """The screen of an empty prompt line in which Claude Code suggests a prompt."""
     lines = (ANSWER_SCREENS / "textq.txt").read_text().splitlines()

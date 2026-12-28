@@ -146,3 +146,11 @@ def test_the_search_leaves_the_event_loop_alone(typing, monkeypatch):
         return read(*args)
     monkeypatch.setattr(queries_v2, "earlier_prompts", off_the_loop)
     assert offered("deploy") == "deploy it now"
+
+
+def test_the_request_reaches_no_session(typing, monkeypatch):
+    """Only an answer presses keys in a pane (PRD-CH)."""
+    called = []
+    monkeypatch.setattr(answers, "_tmux", lambda *args, **kw: called.append(args))
+    monkeypatch.setattr(answers, "send", lambda *args: called.append(args))
+    assert offered("deploy") == "deploy it now" and called == []
