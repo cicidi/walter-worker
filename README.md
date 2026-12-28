@@ -289,6 +289,9 @@ pip install -e ".[test]"
 python -m pytest tests/ -v
 ```
 
+A run removes its temporary files. To look at those of a failed test, run it with
+`--basetemp=<folder>`; pytest empties that folder first.
+
 Tests that need `[memory]`, a `DEEPSEEK_API_KEY`, or a checkout of
 the-super-lab skip when those are absent, so the suite passes on a clean machine.
 The tests of the tmux configuration skip without tmux, and some also without

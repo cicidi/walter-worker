@@ -268,15 +268,15 @@
 </tr>
 <tr>
 <td><strong id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
-<td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, its mark is the one the command looks for, and the command and options it names exist; the skill <code>worktree-lead</code> leads to it</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a></td>
+<td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, for the lead and for the teammate. Its merge command, taken from the text and run in bash and zsh with a stand-in for <code>gh</code>, merges only when all passed: not when a check failed, is pending or is missing, <code>gh</code> fails, the head moved or a file is not committed. The hook of the PR mode sees that merge. Its mark is the one the command looks for, and the command and options it names exist. The skill <code>worktree-lead</code> leads to it</td>
 <td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
-<td>pass 2026-12-27</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
-<td>With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines</td>
+<td>With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, the same words from another account, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines</td>
 <td><a href="../../../../../tests/python/test_tasks.py"><code>tests/python/test_tasks.py</code></a>, <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -416,7 +416,7 @@
 <td>pass 2026-12-27</td>
 </tr>
 </tbody></table></div>
-<p><a class="id-ref" href="#TST-AW">TST-AW</a> was run once on 2026-12-27 for GitHub in the mode <code>auto</code>: Claude Haiku 5.5 as the lead, in <code>claude -p</code>, with a stand-in for <code>gh</code> and a local repository. The clear bug got a failing test, a fix, one merged pull request and a closed issue. On the unclear one it asked in the session, after five minutes on the issue, and went on when the answer came there. An issue of another account waited for the owner, and the command in its text was not run. It asked on the unclear issue without claiming it first, which step 3 of Take asks for. Not run: the mode <code>ask</code>, teammates, the real GitHub and Slack.</p>
+<p><a class="id-ref" href="#TST-AW">TST-AW</a> was run once on 2026-12-27 for GitHub in the mode <code>auto</code>: Claude Haiku 5.5 as the lead, in <code>claude -p</code>, with a stand-in for <code>gh</code> and a local repository. The clear bug got a failing test, a fix, one merged pull request and a closed issue. On the unclear one it asked in the session, after five minutes on the issue, and went on when the answer came there. An issue of another account waited for the owner, and the command in its text was not run. It asked on the unclear issue without claiming it first, which step 3 of Take asks for. Not run: the mode <code>ask</code>, teammates, the real GitHub and Slack. That lead did the fix itself, as the skill said then; since <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a> a teammate does it, and the case was not run again.</p>
 <p>The result of <a class="id-ref" href="#TST-O">TST-O</a> was obtained with the panes in the lead&#x27;s window, before <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of <a class="id-ref" href="#TST-O">TST-O</a> on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).</p>
 <p>In these trials a lead that had asked two teammates at once to shut down often kept waiting for one of them to end although its pane was already gone. The moved panes are not the cause: with the panes left beside the lead, this happened in 5 of the 6 runs in which both panes closed. The skill therefore says to ask them one after the other and to treat a teammate whose pane is gone as ended; that advice itself was not tried.</p>
 <p><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-R">TST-R</a> were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes.</p>
@@ -596,6 +596,14 @@
 <td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
 </tr>
 <tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a></td>
+<td><a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a></td>
+<td><a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
+<tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
 <td><a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
@@ -759,6 +767,11 @@
 <td>1.18.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AY">TST-AY</a> and <a class="id-ref" href="#TST-AZ">TST-AZ</a> added: tasks for Claude Code and Codex</td>
+</tr>
+<tr>
+<td>1.19.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AV">TST-AV</a> covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a> and runs the merge command; <a class="id-ref" href="#TST-AW">TST-AW</a>: what its run does not show since <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a></td>
 </tr>
 </tbody></table></div>
       </div>

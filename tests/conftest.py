@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from _pytest.pathlib import rm_rf
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 # It names the developer's own folder, whatever HOME a test has.
@@ -50,6 +51,35 @@ def _use_a_temporary_home() -> None:
 def pytest_unconfigure(config):
     if _OWN_HOME:
         shutil.rmtree(_OWN_HOME, ignore_errors=True)
+
+
+def _empty(folder, keep=""):
+    if folder.is_dir():
+        folder.chmod(0o700)
+        for left in list(folder.iterdir()):
+            if left.is_dir() and not left.is_symlink():
+                rm_rf(left)  # pytest's own: it also removes a folder that a test made read-only
+            elif left.name != keep:
+                left.unlink(missing_ok=True)
+
+
+# A full run makes about 150,000 files and folders, and pytest keeps three runs: that used up the inodes of /tmp.
+# To look at the files of a failed test, run it with --basetemp=<folder>: then they stay.
+@pytest.fixture
+def tmp_path(tmp_path, request):
+    yield tmp_path
+    if not request.config.option.basetemp:
+        _empty(tmp_path)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _no_temporary_files_stay(request, tmp_path_factory):
+    """The folder of the run stays, empty and locked. Without it a run that starts now gets the same number, and
+    pytest, which ends this run after us, removes the folder or the lock of that one. The setting
+    tmp_path_retention_policy "failed" and a count of 0 do the same harm."""
+    yield
+    if not request.config.option.basetemp:
+        _empty(tmp_path_factory.getbasetemp(), keep=".lock")
 
 
 @pytest.fixture(autouse=True)

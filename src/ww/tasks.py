@@ -69,9 +69,14 @@ def _labels(issue: dict) -> set[str]:
 
 
 def claims(issue: dict, now: datetime | None = None) -> list[dict]:
-    """The claims that hold, the oldest first: made in the last 24 hours, and not given back since."""
+    """The claims that hold, the oldest first: made in the last 24 hours, and not given back since.
+
+    Only the user's own account counts: on a public repository anybody can write these words.
+    """
     now, held = now or datetime.now(timezone.utc), []
     for comment in issue["comments"]["nodes"]:
+        if not comment["viewerDidAuthor"]:
+            continue
         said = CLAIM.match(comment["body"])
         if GIVEN_BACK.match(comment["body"]):
             held = []
