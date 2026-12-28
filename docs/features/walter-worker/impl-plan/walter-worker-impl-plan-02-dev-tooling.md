@@ -239,7 +239,7 @@ Files: in the repository the-super-lab: `skills/`, `import-skills/`, `tools/`
 
 Verify: its tests pass on a home folder with only `~/.ww`, and no skill or tool calls `coworker`.
 
-Status: todo
+Status: done 2026-12-27 ([the-super-lab#123](https://github.com/cicidi/the-super-lab/pull/123), commit `de7e1bc7`)
 
 ## IMPL-T — The feature list and its pictures
 
