@@ -34,3 +34,11 @@ _type() {
   [ "$status" -eq 0 ] && [ -z "$output" ]
   grep -q '^state=working' "$WW/analytics/live/s1"
 }
+
+@test "a session in which the user calls a skill of a lead is marked as one" {
+  _type "what does /lead-watch do"
+  _type "/lead-watcher"
+  [ ! -e "$WW/analytics/sessions/s1/lead" ]
+  _type "/walter-worker:lead-watch the issues"
+  [ -e "$WW/analytics/sessions/s1/lead" ]
+}

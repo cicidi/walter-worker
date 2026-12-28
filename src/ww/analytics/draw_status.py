@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .. import places
 from ..templates.local_claude_md import active_feature
+from . import roster
 from .hooks import pr_mode
 
 COLORS = {"green": 71, "red": 131, "orange": 172, "yellow": 220, "blue": 39, "soft": 108, "gray": 243, "silver": 250,
@@ -183,6 +184,15 @@ def pull_requests(data, folder: str) -> str:
         if found else ""
 
 
+def agent_lead(data) -> str:
+    """Whether this session leads other agents. Always shown: who asks must not take silence for an answer."""
+    try:
+        lead = roster.leads(str(at(data, "session_id", default="")), str(at(data, "session_name", default="")))
+    except (OSError, ValueError):
+        return ""
+    return item("👑 Agent Lead", paint("true", "yellow", True) if lead else paint("false", "silver"), "orange")
+
+
 def length(ms: float) -> str:
     seconds = int(ms // 1000)
     if seconds >= 3600:
@@ -275,6 +285,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     rows = [
         [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
+         agent_lead(data),
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
          item("🕐 start", paint(start, "silver"))],

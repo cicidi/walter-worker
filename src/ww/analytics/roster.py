@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import sqlite3
 
+from .. import places
+
 PREFIX = "session-"
 
 
@@ -19,6 +21,30 @@ def lead_prefix(team: str | None) -> str | None:
     if not team or not team.startswith(PREFIX) or len(team) == len(PREFIX):
         return None
     return team[len(PREFIX):]
+
+
+def marked(sid: str) -> bool:
+    """Whether the session used a skill of a lead, `worktree-lead` or `lead-watch`: the hooks then leave a mark."""
+    return bool(sid) and (places.folder() / "analytics" / "sessions" / sid / "lead").is_file()
+
+
+def leads(sid: str, name: str = "") -> bool:
+    """Whether the session is a lead: by the mark, by the name `ww lead start` gives, or because a teammate is stored for it."""
+    if marked(sid) or name.endswith("-lead"):
+        return True
+    from .db import _default_db_path
+
+    path = _default_db_path()
+    if not sid or not path.is_file():
+        return False
+    conn = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=0.2)
+    try:
+        return conn.execute("SELECT 1 FROM sessions WHERE lead_session = ? OR lead_session IS NULL AND team = ? LIMIT 1",
+                            (sid, PREFIX + sid[:8])).fetchone() is not None
+    except sqlite3.Error:  # busy, or a store from before the teams: it is asked again in five seconds
+        return False
+    finally:
+        conn.close()
 
 
 def link(conn: sqlite3.Connection, sid: str, team: str | None) -> None:

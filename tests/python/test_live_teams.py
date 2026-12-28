@@ -99,6 +99,18 @@ def test_team_fields_and_grouping(box):
     assert by_id[ALONE]["state"] == "working" and by_id[ALONE]["checkout"] == str(box.repo)
 
 
+def test_a_session_that_used_a_skill_of_a_lead_is_one_before_it_has_a_teammate(box):
+    box.store(ONE, TEAM, "impl-1")
+    for sid in (ALONE, ONE, TWO):
+        box.run(sid)
+    for sid in (ALONE, ONE):
+        mark = box.home / ".ww/analytics/sessions" / sid / "lead"
+        mark.parent.mkdir(parents=True)
+        mark.touch()
+    by_id = box.sessions()
+    assert [by_id[sid]["lead"] for sid in (ALONE, ONE, TWO)] == [True, False, False], "a teammate never is"
+
+
 def test_a_lead_that_is_not_stored_yet_is_found_among_the_running(box):
     """The import has seen the teammate and not its lead: the lead is the running session the team's name starts."""
     box.store(ONE, TEAM, "impl-1")
