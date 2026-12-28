@@ -141,6 +141,24 @@ def test_documents_and_the_latest_decisions(box):
     assert text.index("2026-03-01 ARD-B: take cards") < text.index("2026-01-01 old one")
 
 
+def test_a_decision_is_shown_as_it_was_written(box):
+    """A bar in the text cut off all before it, a row that names `~~` was left out, and a long row ended without a sign."""
+    folder = box.tree / "docs/features/pay/decision-history"
+    folder.mkdir(parents=True)
+    (folder / "pay-decision-history.md").write_text(
+        "## Decision Log\n\n| ID | Date | Decision |\n|---|---|---|\n"
+        "| ARD-D | 2026-03-04 | Use `a \\| b` as the separator, because the old one breaks |\n"
+        "| ARD-C | 2026-03-03 | An old name is shown between `~~` in the page |\n"
+        f"| ARD-B | 2026-03-02 | long {'x' * 300} |\n"
+        "| ~~**ARD-A**~~ | 2026-03-01 | ~~cash only~~ |\n")
+    text = f.facts("pay", str(box.tree))
+    assert "2026-03-04 ARD-D: Use `a | b` as the separator, because the old one breaks\n" in text
+    assert "ARD-C: An old name is shown between `~~` in the page" in text
+    row = next(line for line in text.splitlines() if "ARD-B" in line)
+    assert row.endswith("x…") and len(row) <= 224
+    assert "cash" not in text
+
+
 def test_the_other_checkouts_are_named_and_only_those_of_the_feature_when_there_are_many(box):
     second = box.repo.parent / "pay-2"
     git(box.repo, "worktree", "add", "-q", "-b", "feat/pay-2", str(second))

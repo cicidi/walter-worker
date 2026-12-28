@@ -149,6 +149,8 @@ This clause covers PRD-AQ, PRD-AR.
 
 `--tracker-issue` of `edit` sets the main issue. A state note with nothing in it is left out.
 
+Of the decisions the five newest are given. One whose id is struck was overturned and is left out. One longer than 220 characters is cut and ends with "…".
+
 ### DSGN-J — Feature flags
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.ww/flags.json`; a name it does not hold has its default. `ww flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
@@ -298,3 +300,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.25.2 | 2026-12-27 | DSGN-K: what the skill gate says when a needed skill is switched off |
 | 1.25.3 | 2026-12-27 | DSGN-D, QUES-K: an open block and extra spaces in a marker, as DSGN-F and the code have it; DSGN-F: nine subcommands; DSGN-F, QUES-B: the lookup reads the old marker too |
 | 1.26.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 1.26.1 | 2026-12-27 | DSGN-I: which decisions the facts give, and how a long one ends |
