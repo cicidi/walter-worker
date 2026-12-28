@@ -127,7 +127,8 @@ sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
 A skill name you already have is skipped, never replaced.
 
 A session of OpenCode gets your private `CLAUDE.local.md`, the feature with its last handoff, the edit gate and
-the PR mode, as one of Codex does. To switch the mode, type `/pr-mode`. The Live page does not show it yet.
+the PR mode, as one of Codex does. To switch the mode, type the command `/pr-mode`; `pr-mode` as a message does
+nothing there. The Live page does not show OpenCode yet.
 
 ### What it leaves alone
 
