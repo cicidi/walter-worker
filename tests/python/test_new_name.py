@@ -278,7 +278,11 @@ print(json.dumps([wrote, failed]))
 
 
 def test_processes_that_write_meanwhile_lose_nothing(home, way):
-    """What a writer was told is written is there afterwards. With the exchange no write even fails."""
+    """What a writer was told is written is there afterwards. With the exchange no write even fails.
+
+    Without it four writers that never pause can keep the link from being made for the whole of PATIENCE, on a slow
+    machine. The move then stops and says so, and the next run finishes it.
+    """
     before = fill(home)
     writers = [subprocess.Popen([sys.executable, "-c", WRITER, str(home), f"w{n}"], stdout=subprocess.PIPE, text=True)
                for n in range(4)]
@@ -286,11 +290,14 @@ def test_processes_that_write_meanwhile_lose_nothing(home, way):
         writer.stdout.readline()
     time.sleep(0.1)
     try:
-        names("--folder")
+        first = CliRunner().invoke(cli.main, ["migrate", "names", "--folder"])
         time.sleep(0.1)
     finally:
         (home / "stop").touch()
     results = [json.loads(writer.communicate(timeout=60)[0]) for writer in writers]
+    if first.exit_code:
+        assert way != "one call" and "keeps making the folder again" in first.output, first.output
+        names("--folder")
     assert os.readlink(home / ".coworker") == ".ww" and before.items() <= tree(home, ".ww").items()
     everywhere = {str(p).rpartition("/analytics/sessions/")[2] for p in (home / ".ww").rglob("*")}
     for wrote, failed in results:
