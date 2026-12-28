@@ -91,6 +91,14 @@
 <td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>, from <code>test_the_notification_hook_agrees_with_config_show</code> on; <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
 <td>通过 2026-12-26</td>
 </tr>
+<tr>
+<td id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a></td>
+<td>no language chosen; then a language chosen; then a prompt in the code that names a language</td>
+<td>a prompt asks for the language of the user&#x27;s messages, or for the one chosen; the headings of a handoff follow; a project&#x27;s file cannot set it; the test names the prompt</td>
+<td><a href="../../../../../tests/python/test_language.py"><code>tests/python/test_language.py</code></a>; <a href="../../../../../tests/python/test_handoff.py"><code>tests/python/test_handoff.py</code></a> <code>test_the_headings_are_in_the_language_of_the_text_or_the_one_chosen</code>; <a href="../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_the_summary_and_the_method_of_an_offer_are_in_the_language_chosen</code></td>
+<td>通过 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Z">TST-Z</a> first, because every other test of a setting builds on them, then the by-hand case <a class="id-ref" href="#TST-AA">TST-AA</a> on a real machine.</p>
@@ -103,7 +111,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a></td>
-<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a>, <a class="id-ref" href="#TST-AY">TST-AY</a></td>
+<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a>, <a class="id-ref" href="#TST-AY">TST-AY</a>, <a class="id-ref" href="#TST-BA">TST-BA</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
@@ -144,6 +152,11 @@
 <td>0.4.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a> added: the language of generated text</td>
 </tr>
 </tbody></table></div>
       </div>

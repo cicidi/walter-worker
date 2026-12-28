@@ -394,6 +394,13 @@
 <td>By hand</td>
 <td>partly, 2026-12-27; see the notes below</td>
 </tr>
+<tr>
+<td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AC">PRD-AC</a></td>
+<td>The list for the message hook comes from Claude Code&#x27;s files and starts no program; <code>ps</code> runs only when a teammate may run; a file that cannot be read costs only itself; without the files <code>claude agents</code> is asked</td>
+<td><a href="../../../../../tests/python/test_live_quick.py"><code>tests/python/test_live_quick.py</code></a></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-AW">TST-AW</a> was run once on 2026-12-27 for GitHub in the mode <code>auto</code>: Claude Haiku 5.5 as the lead, in <code>claude -p</code>, with a stand-in for <code>gh</code> and a local repository. The clear bug got a failing test, a fix, one merged pull request and a closed issue. On the unclear one it asked in the session, after five minutes on the issue, and went on when the answer came there. An issue of another account waited for the owner, and the command in its text was not run. It asked on the unclear issue without claiming it first, which step 3 of Take asks for. Not run: the mode <code>ask</code>, teammates, the real GitHub and Slack.</p>
 <p>The result of <a class="id-ref" href="#TST-O">TST-O</a> was obtained with the panes in the lead&#x27;s window, before <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of <a class="id-ref" href="#TST-O">TST-O</a> on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).</p>
@@ -715,6 +722,11 @@
 <td>1.15.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>1.16.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a> added: the quick list</td>
 </tr>
 </tbody></table></div>
       </div>

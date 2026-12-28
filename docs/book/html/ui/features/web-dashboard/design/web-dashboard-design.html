@@ -214,6 +214,10 @@
 <td>Puts an offered method with the skills that wait for approval (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 <tr>
+<td><code>/api/sessions/{id}/notes</code></td>
+<td>The notes that <code>ww knowledge summarize</code> stored for the session, or null (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>)</td>
+</tr>
+<tr>
 <td><code>/api/sessions/{id}/timeline</code></td>
 <td>Messages, tool calls, and file operations merged in time order; <code>prompt</code> holds the user&#x27;s own words and is null for every other event</td>
 </tr>
@@ -293,6 +297,7 @@
 <td>What was counted</td>
 </tr>
 </tbody></table></div>
+<p>Active time is the sum of the gaps between two events of a session, without the gaps over 30 minutes (<code>active_minutes</code> in <a href="../../../../../../../src/ww/analytics/db.py"><code>src/ww/analytics/db.py</code></a>). Every way into the database uses it. Until 2026-12-27 a session imported from the hook files got the whole span from start to end instead, 105 hours for one that was worked on for 196 minutes (<code>new-issues-2026-12-27.md</code>, ww-n04). The first opening of the database after the update corrects such rows once.</p>
 <p>The average number of tool calls per model is taken over the sessions that made a tool call. The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollar amounts are not cut.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FM">PRD-FM</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>.</p>
 <p>A made-up model name is replaced at the import (analytics-listener <a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
@@ -458,7 +463,7 @@
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for the loopback-only default; a password can be set, and has to be set when the server listens beyond loopback (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
-<p>The interface has 46 endpoints in two families: 32 under <code>/api/v2/</code> and 14 older ones beside them (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The page reads everything through the server, so nothing works when the server is stopped.</p>
+<p>The interface has 47 endpoints in two families: 32 under <code>/api/v2/</code> and 15 older ones beside them (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The page reads everything through the server, so nothing works when the server is stopped.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
@@ -1131,6 +1136,11 @@
 <td>0.49.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.50.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the notes endpoint; <a class="id-ref" href="#DSGN-E">DSGN-E</a>: active time is counted one way</td>
 </tr>
 </tbody></table></div>
       </div>

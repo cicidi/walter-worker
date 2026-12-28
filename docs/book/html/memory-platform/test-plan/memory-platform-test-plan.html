@@ -170,7 +170,7 @@
 <tr>
 <td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
-<td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is not JSON each leave one audit line with the kind of failure and no text of the session; a run that hangs ends at the limit; a machine that is not set up leaves no line</td>
+<td>An unreadable transcript, a provider that fails and an answer that is not JSON each leave one audit line with the kind of failure and no text of the session; a run that hangs ends at the limit; a machine that is not set up leaves no line</td>
 <td><a href="../../../../../tests/python/test_capture_failures.py"><code>tests/python/test_capture_failures.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -209,9 +209,23 @@
 <td><a href="../../../../../tests/python/test_metrics.py"><code>tests/python/test_metrics.py</code></a>; <code>test_cli.py</code> <code>TestMemoryMetricsCommand</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
+<td>The store is in use: an opening waits, then says so; another fault is said at once; a capture is queued, also when the store was taken while the model answered, and no attempt is counted; training does not hold the store while the model works</td>
+<td><a href="../../../../../tests/python/test_store_busy.py"><code>tests/python/test_store_busy.py</code></a>; <a href="../../../../../tests/python/test_capture_failures.py"><code>tests/python/test_capture_failures.py</code></a> <code>test_a_store_held_open_elsewhere</code>, <code>test_a_store_taken_while_the_model_answered</code></td>
+<td>pass 2026-12-27</td>
+</tr>
+<tr>
+<td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
+<td>A damaged <code>graph.json</code>: each command and both endpoints of the dashboard name the file and the way out; <code>init --force</code> keeps a backup and repairs it, with Graphify&#x27;s output and without; a graph that can be read is never replaced by an empty one</td>
+<td><a href="../../../../../tests/python/test_damaged_graph.py"><code>tests/python/test_damaged_graph.py</code></a></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> are in the part <a href="memory-platform-test-plan-session-knowledge.html">the knowledge commands</a>.</p>
-<p>Not covered today: <code>memory init</code>, <code>sync</code> and <code>close</code> with a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
+<p>The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> and <a href="../../../../../tests/python/test_mem0_client.py"><code>tests/python/test_mem0_client.py</code></a> first, because the stores underlie everything else. Then capture, curator, injection, safety, and knowledge tests, then the memory classes in <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -223,15 +237,15 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
-<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-AR">TST-AR</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a></td>
-<td><a class="id-ref" href="#TST-B">TST-B</a></td>
+<td><a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
-<td><a class="id-ref" href="#TST-C">TST-C</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-D">PRD-D</a></td>
@@ -465,6 +479,11 @@
 <td>0.24.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-J">TST-J</a> covers the place of the wrong-history entries (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-X">ARD-X</a>)</td>
+</tr>
+<tr>
+<td>0.25.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a> and <a class="id-ref" href="#TST-AY">TST-AY</a> added: a store in use, a damaged graph</td>
 </tr>
 </tbody></table></div>
       </div>

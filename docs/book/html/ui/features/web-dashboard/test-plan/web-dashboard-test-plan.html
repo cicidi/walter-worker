@@ -259,6 +259,20 @@
 <td><a href="../../../../../../../tests/python/test_dashboard_auth.py"><code>tests/python/test_dashboard_auth.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-HM"><a id="tst-hm"></a><a class="id-ref" href="#TST-HM">TST-HM</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-E">PRD-E</a></td>
+<td>The stored notes of a session are on its page and have a row of their own in Data health; active time leaves long gaps out on every way into the database, and old rows are corrected once</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestSessionNotes</code>; <a href="../../../../../../../tests/python/test_active_minutes.py"><code>tests/python/test_active_minutes.py</code></a></td>
+<td>pass 2026-12-27</td>
+</tr>
+<tr>
+<td><strong id="TST-HN"><a id="tst-hn"></a><a class="id-ref" href="#TST-HN">TST-HN</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a></td>
+<td>walter-worker&#x27;s own calls of <code>claude -p</code> are not on the board</td>
+<td><a href="../../../../../../../tests/python/test_live_quick.py"><code>tests/python/test_live_quick.py</code></a></td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <p>The open questions are in the <a href="../design/web-dashboard-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -553,6 +567,11 @@
 <td>0.35.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.36.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-HM">TST-HM</a> and <a class="id-ref" href="#TST-HN">TST-HN</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

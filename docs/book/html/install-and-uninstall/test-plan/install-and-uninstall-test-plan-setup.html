@@ -97,6 +97,13 @@
 <td><a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>, <a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-BK"><a id="tst-bk"></a><a class="id-ref" href="#TST-BK">TST-BK</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a></td>
+<td>A <code>status-right</code> that stops the saving is found, and one that saves is not; after a yes the user&#x27;s line stays and the running server calls the save once, also when it reads the file twice; after a no nothing changes; <code>--remove</code> gives the file back byte for byte</td>
+<td><a href="../../../../../tests/python/test_tmux_block.py"><code>tests/python/test_tmux_block.py</code></a>, from <code>test_a_status_right_that_stops_the_saving_is_found</code> on</td>
+<td>pass 2026-12-27</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>In the order of the table.</p>
@@ -127,6 +134,11 @@
 <td>0.3.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-BK">TST-BK</a> added: a <code>status-right</code> of the user&#x27;s own</td>
 </tr>
 </tbody></table></div>
       </div>

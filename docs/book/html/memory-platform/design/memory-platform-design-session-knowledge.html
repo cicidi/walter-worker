@@ -61,7 +61,7 @@
 <td>This part</td>
 </tr>
 </tbody></table></div>
-<p>No hook, setup script or service runs a <code>ww knowledge</code> command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes.</p>
+<p>No hook, setup script or service runs a <code>ww knowledge</code> command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes. Where notes exist, the session&#x27;s page shows them below the outcome, and Data health counts them in a row of their own.</p>
 <a id="dsgn-l--knowledge-summarize"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — <code>knowledge summarize</code></h4>
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-M">PRD-M</a> and the single-session half of <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-S">PRD-S</a>. The command takes four steps:</p>
 <ol>
@@ -148,7 +148,7 @@
 </tr>
 <tr>
 <td>Task</td>
-<td>The instruction to summarize and answer with JSON only, with the four field names, and at most three cards</td>
+<td>The instruction to summarize and answer with JSON only, with the four field names, at most three cards, and the language to write in (core-cli <a class="id-ref" href="#DSGN-K">DSGN-K</a>, <code>output.language</code>)</td>
 <td>none</td>
 </tr>
 <tr>
@@ -237,6 +237,11 @@
 <td>0.8.0</td>
 <td>2026-12-27</td>
 <td>The prompt asks for cards (<a class="id-ref" href="memory-platform-design.html#QUES-G">QUES-G</a>)</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: where the notes are shown; <a class="id-ref" href="#DSGN-O">DSGN-O</a>: the language of the answer</td>
 </tr>
 </tbody></table></div>
       </div>
