@@ -83,6 +83,30 @@ def test_only_exactly_one_block_counts(box, text):
     assert denied(box.call("Edit", file_path=box.repo / "a.py"))
 
 
+PATCH = "*** Begin Patch\n{0}\n*** End Patch"
+
+
+@pytest.mark.parametrize("change", ["*** Add File: a.py\n+x", "*** Update File: a.py\n@@\n-x\n+y", "*** Delete File: a.py",
+                                    "*** Update File: /tmp/a.py\n*** Move to: {repo}/a.py\n@@\n-x\n+y",
+                                    "*** Add File: /tmp/a.py\n+x\n*** Add File: a.py\n+x"])
+def test_an_edit_in_codex_is_checked(box, change):
+    patch = PATCH.format(change.replace("{repo}", str(box.repo)))
+    calls = [("apply_patch", box.repo, patch), ("Bash", box.repo, f"apply_patch <<'EOF'\n{patch}\nEOF"),
+             ("Bash", box.home, f"cd {box.repo} && apply_patch <<'EOF'\n{patch}\nEOF")]
+    for tool, cwd, command in calls:
+        assert denied(box.call(tool, cwd=cwd, command=command, turn_id="t1")), command
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    for tool, cwd, command in calls:
+        assert not denied(box.call(tool, cwd=cwd, command=command, turn_id="t1")), command
+    assert {r["path"] for r in box.log()} == {str(box.repo / "a.py")}
+
+
+def test_what_codex_may_change_without_a_feature(box):
+    text = PATCH.format("*** Add File: CLAUDE.local.md\n+*** Add File: a.py")
+    assert box.call("apply_patch", cwd=box.repo, command=text, turn_id="t1") == {}
+    assert box.call("Bash", cwd=box.repo, command=f"cat <<'EOF'\n{PATCH.format('*** Add File: a.py')}\nEOF", turn_id="t1") == {}, "only shown"
+
+
 def test_what_is_let_through(box):
     assert box.call("Write", file_path=box.repo / "CLAUDE.local.md") == {}
     assert box.call("Write", file_path="/tmp/x.py") == {}

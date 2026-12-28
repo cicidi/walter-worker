@@ -93,6 +93,8 @@ The rules are PIPE-H-I to PIPE-H-K in the-super-lab's pipeline design part "feat
 
 The gate finds the checkout of the file, not of the session. It refuses when `CLAUDE.local.md` there does not hold exactly one feature block. Any error in the gate lets the call through.
 
+Codex, the command line agent of OpenAI, runs the same hooks. It changes files with one tool, `apply_patch`, or with a shell command of that name, and the text of the patch names each file it adds, changes, deletes or moves. The gate checks them all, and one file without a feature refuses the whole patch. A call comes from Codex when its data has the key `turn_id`, which Claude Code does not send. When Codex starts a command in another folder than the session's, the hook is not told, and the gate judges by the session's folder.
+
 For a shell command the gate reads what the shell would run, with the reader of the PR mode (DSGN-Q). Each `git commit` is checked in the folder it runs in, even after `cd "$W"`, in a subshell, in `bash -c`, and in a script the same command wrote. One refused commit refuses the call, and then nothing is logged. Text that only names a commit is let through: a search, a message, a here-document. A script that existed before the command is not read, because a test script commits in folders it makes itself. A folder that does not exist yet and a function called after a `cd` are not followed.
 
 When the handoff cannot be read in 8 seconds, Claude is still told which feature the checkout belongs to, and the command that reads the handoff.
@@ -303,3 +305,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.26.1 | 2026-12-27 | DSGN-I: which decisions the facts give, and how a long one ends |
 | 1.27.0 | 2026-12-27 | `feature create` makes the folder `design`, which `ww lead start` asks for, and no longer `spec` |
 | 1.28.0 | 2026-12-27 | DSGN-F: `ww upgrade` keeps Windows line ends and goes on past a file it cannot write |
+| 1.29.0 | 2026-12-27 | DSGN-G: edits made by Codex (ARD-Y) |

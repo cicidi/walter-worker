@@ -75,6 +75,8 @@ This implements PRD-AC.
 
 `on-pre-tool.sh` first looks for a few words in the call, and for a program named by its path, so that most calls start no further program. A call that has them goes to `pr_mode.py gate`. When the user has to decide, the script prints `permissionDecision: "ask"` with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (DSGN-G) comes before the question, and a note from that gate is shown together with the question.
 
+Codex has no such question. It reports `ask` as an error and runs the call. When the data of a call has the key `turn_id`, which only Codex sends, the script prints `deny` instead, also when `pr_mode.py` cannot be started. The reason tells the model what the user can do: type `pr-mode auto` as a message. It has no slash, because Codex takes a message that begins with one for a command of its own.
+
 The question holds in Claude Code's default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in `claude -p` and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (ARD-Q). The reason therefore tells Claude to stop and report instead of trying another way.
 
 A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. When that is not the `origin` of its folder's checkout and the session has no mode, the settings are searched for a checkout with that `origin`, and its mode holds. When there is none, the mode of the folder holds (ARD-X). A call made in a folder outside any repository, as after `cd /tmp`, is judged by the folder the session is in, so that leaving a repository set to `ask` hides nothing. The same goes for a `gh api` path with a variable whose value the command does not give, such as `repos/$REPO/pulls`. In a fork, the original repository counts as another one (QUES-X). An error while the call is judged asks. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
@@ -156,3 +158,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.5.0 | 2026-12-27 | DSGN-S and the flow: no question for a call that would switch the mode (ARD-W) |
 | 0.6.0 | 2026-12-27 | DSGN-Q, DSGN-S and the flow: in `auto` another repository or none no longer asks (ARD-X) |
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.8.0 | 2026-12-27 | DSGN-S: in Codex the call is refused (ARD-Y) |

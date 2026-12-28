@@ -31,6 +31,7 @@ Unless another file is named, the tests are in `tests/python/test_pr_mode.py`. T
 | **TST-BK** | PRD-AC, PRD-AE, PRD-AI | `$'…'` with a quote in it, `<<` in arithmetic, a variable in the path of `gh api`, `gh pr revert`, the merge queue, `tmux` and `noglob` hide no call. Another repository is seen behind `-r` and `-m` of `gh pr merge`. Harmless commands beside them go on | `test_more_forms_that_went_through_unseen_ask`, `test_harmless_commands_beside_these_go_on`, `test_another_repo_is_seen_behind_the_options_of_each_command` | pass 2026-12-26 |
 | **TST-BL** | PRD-AE, PRD-AJ | With nothing set, the mode is `auto` in a project of the catalog and a pull request goes on, also outside any repository; while a settings file cannot be read, it asks | `test_the_session_wins_over_the_repo_and_the_repo_over_the_default`, `test_outside_any_repo_the_default_holds`, `test_a_session_file_that_is_no_text_asks`, `test_a_broken_file_asks_until_it_is_set_again`; `tests/hooks/on-pre-tool.bats` "with no mode set, opening a pull request goes on" | pass 2026-12-27 |
 | **TST-BM** | PRD-AC, PRD-AE | In `auto`, by default or set, a call for another repository, for one that cannot be told, or from outside any goes on. One that names a repository set to `ask` asks, unless the session is set to `auto` | `test_in_auto_nothing_asks`, `test_a_repo_set_to_ask_asks_from_everywhere_but_a_session_in_auto` | pass 2026-12-27 |
+| **TST-BN** | PRD-K, PRD-AC, PRD-AF | In Codex a patch that adds, changes, deletes or moves a file in a checkout without a feature is refused, as a tool and as a shell command, also after `cd`; with a feature it goes on. A pull request in `ask` is refused, also when the gate cannot start, and goes on after the message `pr-mode auto`, which does nothing in Claude Code | `test_an_edit_in_codex_is_checked`, `test_what_codex_may_change_without_a_feature`, `test_codex_gets_a_refusal_because_it_cannot_ask`, `on-pre-tool.bats`; by hand in Codex 0.154.0 with a stand-in for the model | pass 2026-12-27 |
 
 The cases that judge a call run in a project set to `ask`; in `auto` a call that was missed would look like one that may go on.
 
@@ -53,10 +54,10 @@ Every case must pass.
 
 | Requirement | Test cases |
 |---|---|
-| PRD-AC | TST-AO, TST-AU, TST-AV, TST-AX, TST-BF, TST-BK, TST-BM |
+| PRD-AC | TST-AO, TST-AU, TST-AV, TST-AX, TST-BF, TST-BK, TST-BM, TST-BN |
 | PRD-AD | TST-AS, TST-AT |
 | PRD-AE | TST-AT, TST-BF, TST-BK, TST-BL, TST-BM |
-| PRD-AF | TST-AS, TST-AV, TST-AX |
+| PRD-AF | TST-AS, TST-AV, TST-AX, TST-BN |
 | PRD-AH | TST-AW, TST-AX, TST-BF |
 | PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR, TST-BF, TST-BK |
 | PRD-AJ | TST-AW, TST-BF, TST-BL |
@@ -73,3 +74,4 @@ Every case must pass.
 | 0.5.0 | 2026-12-27 | TST-BL added; TST-AW and TST-BF name the tests of the new default (ARD-V) |
 | 0.6.0 | 2026-12-27 | TST-AU turned round and TST-BF without the ways to switch the mode (ARD-W) |
 | 0.7.0 | 2026-12-27 | TST-BM added; TST-AT and TST-BL follow ARD-X |
+| 0.8.0 | 2026-12-27 | TST-BN added |

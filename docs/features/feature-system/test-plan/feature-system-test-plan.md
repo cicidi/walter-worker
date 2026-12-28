@@ -83,7 +83,7 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-H | TST-I, TST-BJ |
 | PRD-I | TST-J |
 | PRD-J | TST-K |
-| PRD-K | TST-M, TST-P |
+| PRD-K | TST-M, TST-P, TST-BN |
 | PRD-L | TST-N, TST-P, TST-R |
 | PRD-M | TST-O |
 | PRD-N | TST-Q |
@@ -147,3 +147,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.20.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 1.20.2 | 2026-12-27 | TST-Y: a needed skill that is switched off |
 | 1.20.3 | 2026-12-27 | TST-W to TST-Y have a result (TST-X: the run of 2026-12-25); QUES-A is covered by TST-A, and QUES-B by `test_own_marker.py`; TST-BF and TST-BK are named in the pointer to the PR mode |
+| 1.20.4 | 2026-12-27 | PRD-K is covered by TST-BN too |
