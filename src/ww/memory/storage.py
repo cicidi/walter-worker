@@ -102,17 +102,26 @@ def _migrate(data: dict, from_version: str, to_version: str) -> dict:
     )
 
 
+class DamagedGraph(ValueError):
+    """The graph file is there and cannot be read. The message names it."""
+
+
 def load_graph(path: Path | None = None) -> Graph:
     """Load the memory graph from disk.
 
     If graph.json doesn't exist, returns an empty Graph (schema_version 1.0).
+    One that is there and holds no graph raises DamagedGraph.
     """
     path = path or GRAPH_PATH
     if not path.exists():
         return Graph(schema_version="1.0")
-    with open(path, "r") as f:
-        data = json.load(f)
-    return dict_to_graph(data)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("it does not hold a JSON object")
+        return dict_to_graph(data)
+    except (OSError, ValueError, TypeError) as exc:
+        raise DamagedGraph(f"The memory graph {path} cannot be read: {str(exc).splitlines()[0]}") from exc
 
 
 def save_graph(graph: Graph, path: Path | None = None) -> None:
