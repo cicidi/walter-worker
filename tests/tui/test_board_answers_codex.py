@@ -1,6 +1,6 @@
 """A waiting session of Codex on the board of the terminal dashboard (cicidi/walter-worker#275).
 
-The board draws and sends what `ask` holds, so it needs nothing of its own for Codex. These tests run it on the
+The board draws and sends what `ask` holds, so only the name in the empty line is its own for Codex. These tests run it on the
 screens captured from Codex, through the real reading and the real sending; only tmux is a stand-in.
 """
 from __future__ import annotations
@@ -58,6 +58,19 @@ def test_an_approval_is_shown_and_allowed(codex):
         assert "touch probe.txt && echo SECRET_TOKEN=abc123" in seen(app) and "1. Yes, proceed" in seen(app)
         press(app, "1. Yes, proceed")
         await until(pilot, lambda: tmux.keys() == ["1"])
+    drive_live(steps)
+
+
+def test_the_line_names_codex_and_offers_no_command_of_claude_code(codex):
+    codex("cmd")
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: app.screen.query(".ask Input"))
+        line = app.screen.query(".ask Input").first()
+        assert line.placeholder.startswith("No, and tell Codex what to do instead")
+        app.known.commands, app.known.prompts = ["/research"], [("rerun the tests", "")]
+        assert await line.suggester.get_suggestion("/re") is None
+        assert await line.suggester.get_suggestion("re") == "rerun the tests"
     drive_live(steps)
 
 

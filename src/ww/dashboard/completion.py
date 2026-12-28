@@ -120,12 +120,13 @@ def _word(typed: str, texts, shortest: int = 1, least: int = 2) -> str | None:
     return typed + rest if rest else None
 
 
-def complete(known: Known, project: str, suggested: str | None, value: str) -> str | None:
+def complete(known: Known, project: str, suggested: str | None, value: str, agent: str = "claude-code") -> str | None:
     """The whole text for what is typed in a session's line, or None. What Claude Code suggests there comes first, then the
     user's prompts in the same project, then the others: a whole prompt that begins so, else the word being typed. After `/`
-    at the start the commands and skills come before the prompts."""
+    at the start the commands and skills come before the prompts. They are Claude Code's, and so are the earlier prompts that
+    begin with `/` or `!`, so Codex is offered none of them."""
     typed = value.casefold()
-    if not typed.strip():
+    if not typed.strip() or (agent == "codex" and typed.lstrip().startswith(("/", "!"))):
         return None
     first = [suggested] if suggested else []
     here, everywhere = [t for t, of in known.prompts if of == project], [t for t, _ in known.prompts]

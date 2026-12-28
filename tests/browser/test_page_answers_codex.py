@@ -1,6 +1,6 @@
 """A waiting session of Codex on the Live page (cicidi/walter-worker#275).
 
-The page draws and sends what `ask` holds, so it needs nothing of its own for Codex. These tests run it on the
+The page draws and sends what `ask` holds, so only the name in the empty line is its own for Codex. These tests run it on the
 screens captured from Codex, through the real reading and the real sending; only tmux is a stand-in.
 """
 from __future__ import annotations
@@ -54,6 +54,11 @@ def test_an_approval_is_shown_with_its_command_and_allowed(page, board, tmux):
     box.get_by_role("button", name="1. Yes, proceed").click()
     expect(box.locator(".live-ask-note")).to_have_text("sent")
     assert tmux.sent == ["1"]
+
+
+def test_the_line_names_codex(page, board, tmux):
+    box = ask_box(page, board)
+    expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Codex what to do instead")
 
 
 def test_an_approval_is_refused_with_what_to_do_instead(page, board, tmux):

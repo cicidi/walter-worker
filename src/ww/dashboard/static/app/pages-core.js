@@ -627,7 +627,7 @@ function askParts(s, canSend, follows) {
   let line = null, input = null;
   if (canSend && ask.free !== null) {
     input = h("input", { type: "text", class: "live-free", maxlength: "2000", autocomplete: "off", "aria-label": prompt ? "A prompt for the session" : "Your answer",
-      placeholder: ask.kind === "permission" ? "No, and tell Claude what to do instead" : prompt ? "Send a prompt" : "Type an answer" });
+      placeholder: ask.kind === "permission" ? `No, and tell ${s.agent === "codex" ? "Codex" : "Claude"} what to do instead` : prompt ? "Send a prompt" : "Type an answer" });
     const button = h("button", { type: "submit" }, "Send");
     controls.push(input, button);
     line = h("form", { class: "live-free-line", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }); } },
