@@ -326,6 +326,9 @@ def init(is_global, is_project):
                         f.write("\n".join(new_entries) + "\n")
             console.print(f"[dim]Added CLAUDE.local.md, {STATE_DIR}/ to .gitignore[/dim]")
 
+        if Path("CLAUDE.md").is_file() and not Path("AGENTS.md").exists():
+            console.print("\nCodex, Cursor and OpenCode read AGENTS.md. To give them the rules of CLAUDE.md too, run:\n"
+                          "  mv CLAUDE.md AGENTS.md && echo @AGENTS.md > CLAUDE.md", soft_wrap=True, highlight=False)
         console.print("\n[bold green]Setup complete![/bold green] Run [cyan]ww sync[/cyan] to apply.")
 
 

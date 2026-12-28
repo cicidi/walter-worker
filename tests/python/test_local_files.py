@@ -44,6 +44,7 @@ def test_a_document_is_shown_as_it_is_on_the_disk_now(repo):
 def test_the_rule_files_are_shown_also_through_a_link(repo):
     client = TestClient(dashboard.app)
     assert "Agents" in client.get("/local/repo/CLAUDE.md").text
+    assert "Agents" in client.get("/local/repo/AGENTS.md").text
     assert "Local" in client.get("/local/repo/CLAUDE.local.md").text
 
 

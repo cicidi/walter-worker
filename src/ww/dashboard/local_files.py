@@ -15,7 +15,7 @@ from markdown_it import MarkdownIt
 
 from .. import look
 
-RULES = ("CLAUDE.md", "CLAUDE.local.md")  # at the top of a checkout; below docs/ every Markdown file can be read
+RULES = ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md")  # at the top of a checkout; below docs/ every Markdown file can be read
 HEADERS = {"Cache-Control": "no-cache", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"}
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # HTML inside a file is shown as text, never run.

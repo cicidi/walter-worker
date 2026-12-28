@@ -221,8 +221,9 @@ def commit_folder(words, folder):
 
 
 def in_codex(payload):
-    """Whether Codex sent the payload and not Claude Code: its calls and prompts name their turn."""
-    return "turn_id" in payload
+    """Whether Codex sent the payload and not Claude Code: its calls and prompts name their turn. The start
+    of a session has no turn yet; there the name of the session's file tells."""
+    return "turn_id" in payload or os.path.basename(str(payload.get("transcript_path"))).startswith("rollout-")
 
 
 def patched(text, folder):

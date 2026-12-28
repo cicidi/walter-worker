@@ -38,7 +38,11 @@ def test_init_leaves_a_handwritten_claude_md_alone(tmp_path, monkeypatch):
     result = CliRunner().invoke(main, ["init", "--project"], input="y\n")
     assert result.exit_code == 0, f"init failed: {result.output}"
     assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8") == original
-    assert "CLAUDE.md" not in result.output.replace("CLAUDE.local.md", "")
+    # It says how the other agents get these rules, and only until they do.
+    hint = "mv CLAUDE.md AGENTS.md && echo @AGENTS.md > CLAUDE.md"
+    assert hint in result.output
+    (tmp_path / "AGENTS.md").write_text(original, encoding="utf-8")
+    assert hint not in CliRunner().invoke(main, ["init", "--project"], input="y\n").output
 
 
 def test_a_second_init_keeps_the_users_own_config(tmp_path, monkeypatch):
