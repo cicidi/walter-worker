@@ -39,7 +39,7 @@
 <p>The six jobs report success on a pull request, and <code>seed_dashboard.py</code> cannot empty the database in use (<a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a> of the <a href="../design/walter-worker-design.html#open-questions">design</a>, built by <a class="id-ref" href="#IMPL-H">IMPL-H</a>).</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-C">IMPL-C</a> came first and gave the other checks a place to run. <a class="id-ref" href="#IMPL-A">IMPL-A</a> made its test job able to pass. The rest came in any order.</p>
-<p><a class="id-ref" href="#IMPL-K">IMPL-K</a> comes first and alone. <a class="id-ref" href="#IMPL-L">IMPL-L</a> to <a class="id-ref" href="#IMPL-O">IMPL-O</a> run at the same time, then <a class="id-ref" href="#IMPL-P">IMPL-P</a> alone, then <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>. <a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-Q">IMPL-Q</a> are one pull request, so no machine gets a part of them.</p>
+<p>Of the tasks for the new name, <a class="id-ref" href="#IMPL-K">IMPL-K</a> comes first and alone. <a class="id-ref" href="#IMPL-L">IMPL-L</a> to <a class="id-ref" href="#IMPL-O">IMPL-O</a> run at the same time, then <a class="id-ref" href="#IMPL-P">IMPL-P</a> alone, then <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>. <a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-Q">IMPL-Q</a> are one pull request, so no machine gets only some of them.</p>
 <a id="impl-a--a-suite-that-passes-on-a-clean-machine"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — A suite that passes on a clean machine</h3>
 <p><strong>Status:</strong> done 2026-09-25 (commits <code>f2086ae</code>, <code>663d189</code>, <code>f437a10</code>)</p>
 <p>The <code>test</code> extra gets what loading the suite needs, and tests that need something optional skip without it (<a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</p>
@@ -75,7 +75,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-X">TST-X</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #188)</p>
 <a id="impl-i--the-tools-of-the-repository"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — The tools of the repository</h3>
-<p><a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a> and <a class="id-ref" href="../design/walter-worker-design.html#QUES-E">QUES-E</a> to <a class="id-ref" href="../design/walter-worker-design.html#QUES-H">QUES-H</a>: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use go, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> asks only for the check that exists.</p>
+<p><a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a> and <a class="id-ref" href="../design/walter-worker-design.html#QUES-E">QUES-E</a> to <a class="id-ref" href="../design/walter-worker-design.html#QUES-H">QUES-H</a>: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use are deleted, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> asks only for the check that exists.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>. Blocks: nothing.</p>
 <p>Files: <code>.githooks/pre-commit</code>, <code>.github/workflows/ci.yml</code>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <a href="../../../../../tests/python/test_skill_versions.py"><code>tests/python/test_skill_versions.py</code></a>, <a href="../../../../../tests/python/test_no_harm.py"><code>tests/python/test_no_harm.py</code></a>, <code>scripts/</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-Y">TST-Y</a> passes.</p>
@@ -87,7 +87,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-V">TST-V</a> and <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-Z">TST-Z</a> pass.</p>
 <p>Status: done 2026-12-26 (PR #205)</p>
 <a id="impl-k--one-place-for-the-names"></a><h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> — One place for the names</h3>
-<p>A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (<a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>). The module also answers which folder counts and where a project&#x27;s folder is. Nothing else changes yet. The guard test is written with a list of the files that still name them; the files of each later task come off the list when it is accepted.</p>
+<p>A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (<a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>). The module also says which folder counts and where a project&#x27;s folder is. Nothing else changes yet. The guard test is written with a list of the files that still name them; the files of each later task come off the list when it is accepted.</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-L">IMPL-L</a>, <a class="id-ref" href="#IMPL-M">IMPL-M</a>, <a class="id-ref" href="#IMPL-N">IMPL-N</a>, <a class="id-ref" href="#IMPL-O">IMPL-O</a>.</p>
 <p>Files: <code>src/coworker/places.py</code> (new), <code>src/coworker/analytics/hooks/places.sh</code> (new), <a href="../../../../../tests/python/test_places.py"><code>tests/python/test_places.py</code></a> (new), <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a></p>
 <p>While <a class="id-ref" href="#IMPL-L">IMPL-L</a> to <a class="id-ref" href="#IMPL-O">IMPL-O</a> run, only the lead edits the guard&#x27;s list in <a href="../../../../../tests/python/test_places.py"><code>tests/python/test_places.py</code></a>, as each task is accepted.</p>
@@ -118,7 +118,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AC">TST-AC</a> passes. <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AD">TST-AD</a> needs the hooks and commands of <a class="id-ref" href="#IMPL-L">IMPL-L</a> to <a class="id-ref" href="#IMPL-N">IMPL-N</a>, so it is run when all four are in.</p>
 <p>Status: done 2026-12-27 (commits <code>7406e722</code> to <code>f8ac2af0</code>)</p>
 <a id="impl-p--the-package-ww"></a><h3 id="IMPL-P"><a id="impl-p"></a><a class="id-ref" href="#IMPL-P">IMPL-P</a> — The package <code>ww</code></h3>
-<p><code>src/coworker</code> becomes <code>src/ww</code>, with the small package that leads the old name to it. It touches nearly every file, so it runs alone. <code>on-user-prompt.sh</code> falls back to the source beside it, and the session hooks call <code>detach.py</code> by its path, so a new hook works with an older build.</p>
+<p><code>src/coworker</code> becomes <code>src/ww</code>, with the small package that points the old name to it. It touches nearly every file, so it runs alone. <code>on-user-prompt.sh</code> falls back to the source beside it, and the session hooks call <code>detach.py</code> by its path, so a new hook works with an older build.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-L">IMPL-L</a>, <a class="id-ref" href="#IMPL-M">IMPL-M</a>, <a class="id-ref" href="#IMPL-N">IMPL-N</a>, <a class="id-ref" href="#IMPL-O">IMPL-O</a>. Blocks: <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>.</p>
 <p>Files: <code>src/</code>, <code>tests/</code>, <code>hooks/</code>, <code>setup/</code>, <code>scripts/</code>, <code>pyproject.toml</code>, <code>.github/workflows/ci.yml</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AE">TST-AE</a> passes, and the whole suite passes.</p>
@@ -130,7 +130,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AA">TST-AA</a> passes with the short list, and the specification check reports no new finding.</p>
 <p>Status: done 2026-12-27 (commits <code>fa3dce6a</code>, <code>860e7291</code>, <code>67afbff2</code>)</p>
 <a id="impl-r--the-command-coworker-goes"></a><h3 id="IMPL-R"><a id="impl-r"></a><a class="id-ref" href="#IMPL-R">IMPL-R</a> — The command <code>coworker</code> goes</h3>
-<p>Step 4 of <a class="id-ref" href="../design/walter-worker-design.html#DSGN-B">DSGN-B</a>. It waits for the owner to say that the computer at work has steps 1 to 3 too. Not to be handed out before. The link, the package <code>coworker</code> and the variables <code>COWORKER_*</code> go with it when <code>ww check</code> finds no use of them on any machine of the owner (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</p>
+<p>Step 4 of <a class="id-ref" href="../design/walter-worker-design.html#DSGN-B">DSGN-B</a>. It waits for the owner to say that the computer at work has steps 1 to 3 too. It is not handed out before that. The link, the package <code>coworker</code> and the variables <code>COWORKER_*</code> go with it when <code>ww check</code> finds no use of them on any machine of the owner (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>, <a class="id-ref" href="#IMPL-S">IMPL-S</a>. Blocks: nothing.</p>
 <p>Files: <code>pyproject.toml</code>, <a href="../../../../../src/ww/installer.py"><code>src/ww/installer.py</code></a>, <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, their tests</p>
 <p>Verify: a new installation has no <code>coworker</code>, and <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-V">TST-V</a> is changed to say so.</p>
@@ -191,6 +191,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-R">IMPL-R</a> after the review of <a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>; <a class="id-ref" href="#IMPL-S">IMPL-S</a> added (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>)</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>

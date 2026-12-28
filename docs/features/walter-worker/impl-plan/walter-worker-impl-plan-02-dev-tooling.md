@@ -23,7 +23,7 @@ The six jobs report success on a pull request, and `seed_dashboard.py` cannot em
 
 IMPL-C came first and gave the other checks a place to run. IMPL-A made its test job able to pass. The rest came in any order.
 
-IMPL-K comes first and alone. IMPL-L to IMPL-O run at the same time, then IMPL-P alone, then IMPL-Q. IMPL-K to IMPL-Q are one pull request, so no machine gets a part of them.
+Of the tasks for the new name, IMPL-K comes first and alone. IMPL-L to IMPL-O run at the same time, then IMPL-P alone, then IMPL-Q. IMPL-K to IMPL-Q are one pull request, so no machine gets only some of them.
 
 ## IMPL-A — A suite that passes on a clean machine
 
@@ -109,7 +109,7 @@ Status: done 2026-12-26 (PR #188)
 
 ## IMPL-I — The tools of the repository
 
-QUES-C and QUES-E to QUES-H: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use go, and `CLAUDE.md` asks only for the check that exists.
+QUES-C and QUES-E to QUES-H: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use are deleted, and `CLAUDE.md` asks only for the check that exists.
 
 Depends on: IMPL-H. Blocks: nothing.
 
@@ -133,7 +133,7 @@ Status: done 2026-12-26 (PR #205)
 
 ## IMPL-K — One place for the names
 
-A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (DSGN-L). The module also answers which folder counts and where a project's folder is. Nothing else changes yet. The guard test is written with a list of the files that still name them; the files of each later task come off the list when it is accepted.
+A module gives the folder and the variables, the new name first and the old one after it; a shell file does the same for the hooks (DSGN-L). The module also says which folder counts and where a project's folder is. Nothing else changes yet. The guard test is written with a list of the files that still name them; the files of each later task come off the list when it is accepted.
 
 Depends on: nothing. Blocks: IMPL-L, IMPL-M, IMPL-N, IMPL-O.
 
@@ -195,7 +195,7 @@ Status: done 2026-12-27 (commits `7406e722` to `f8ac2af0`)
 
 ## IMPL-P — The package `ww`
 
-`src/coworker` becomes `src/ww`, with the small package that leads the old name to it. It touches nearly every file, so it runs alone. `on-user-prompt.sh` falls back to the source beside it, and the session hooks call `detach.py` by its path, so a new hook works with an older build.
+`src/coworker` becomes `src/ww`, with the small package that points the old name to it. It touches nearly every file, so it runs alone. `on-user-prompt.sh` falls back to the source beside it, and the session hooks call `detach.py` by its path, so a new hook works with an older build.
 
 Depends on: IMPL-L, IMPL-M, IMPL-N, IMPL-O. Blocks: IMPL-Q.
 
@@ -219,7 +219,7 @@ Status: done 2026-12-27 (commits `fa3dce6a`, `860e7291`, `67afbff2`)
 
 ## IMPL-R — The command `coworker` goes
 
-Step 4 of DSGN-B. It waits for the owner to say that the computer at work has steps 1 to 3 too. Not to be handed out before. The link, the package `coworker` and the variables `COWORKER_*` go with it when `ww check` finds no use of them on any machine of the owner (ARD-Q).
+Step 4 of DSGN-B. It waits for the owner to say that the computer at work has steps 1 to 3 too. It is not handed out before that. The link, the package `coworker` and the variables `COWORKER_*` go with it when `ww check` finds no use of them on any machine of the owner (ARD-Q).
 
 Depends on: IMPL-Q, IMPL-S. Blocks: nothing.
 
@@ -254,3 +254,4 @@ Status: todo
 | 0.7 | 2026-12-26 | IMPL-K to IMPL-R added: steps 3 and 4 of the new name |
 | 0.8 | 2026-12-26 | Files that no task named: IMPL-K, IMPL-L and IMPL-Q; who edits the guard's list |
 | 0.9 | 2026-12-26 | IMPL-K to IMPL-R after the review of DSGN-L; IMPL-S added (ARD-Q) |
+| 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

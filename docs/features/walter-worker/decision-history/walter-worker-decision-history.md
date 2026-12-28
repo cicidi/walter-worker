@@ -47,39 +47,39 @@ Rejected: keeping both names for good.
 
 ### ARD-N
 
-The owner decided it on 2026-12-26, so that a pull request no longer waits for another system. On that day the checks of pull request 171 waited for a free Mac at GitHub each time; two jobs were cancelled after 15 minutes, before a single test ran, and showed as failed (run 51927366214). walter-worker still has to work on macOS (install-and-uninstall PRD-A). What is given up: a change made on Linux that breaks on a Mac is not seen until somebody works on a Mac. Changes the systems of ARD-D's and ARD-H's jobs, and the macOS jobs of commit `45d7045`.
+The owner decided it on 2026-12-26, so that a pull request no longer waits for another system. On that day the checks of pull request 171 waited for a free Mac at GitHub each time; two jobs were cancelled after 15 minutes, before a single test ran, and showed as failed (run 51927366214). walter-worker still has to work on macOS (install-and-uninstall PRD-A). What is given up: a change made on Linux that breaks on a Mac is not seen until somebody works on a Mac. This changes the systems that the jobs of ARD-D and ARD-H run on, and the macOS jobs of commit `45d7045`.
 
 ### ARD-O
 
 The owner, 2026-12-26: a team lead is part of walter-worker, so tmux is needed on every machine, and what the user sees gets one feature. The reasons and the rejected options are in [tmux ARD-A](../../tmux/decision-history/tmux-decision-history.md) and [ui ARD-A](../../ui/decision-history/ui-decision-history.md).
 
-Changes ARD-M in one point: the chapter of the dashboard is the chapter `ui`, and the dashboard has no sub-features any more. The rest holds: two levels, at most three sub-features.
+This changes one point of ARD-M: the dashboard's chapter is now `ui`, and the dashboard has no sub-features any more. The rest holds: two levels, at most three sub-features.
 
 ### ARD-M
 
 **后来的修改。** ARD-O (2026-12-26) replaces the sentence that splits analytics-dashboard into live-sessions, session-history and usage-graphs.
 
-The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; one that has more gives them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.
+The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; a parent with more moves them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.
 
 The eight move to `docs/features/<name>/`. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs ([ARD-DO](../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md#ard-do)). No other feature is split.
 
-Changes ARD-C and walter-worker-swarm ARD-AE in one point, the place. The owner was told that this takes back a move of the day before, and agreed again. The rest of ARD-C holds: a requirement stands with the feature that owns its code, and no new feature is made for an area.
+This changes one point of ARD-C and walter-worker-swarm ARD-AE: where the features stand. The owner was told that this takes back a move of the day before, and agreed again. The rest of ARD-C holds: a requirement stands with the feature that owns its code, and no new feature is made for an area.
 
 Rejected: numbers in the folder names, because the names are used by the feature marker, the branches and the tracker labels; grouping the eight under three or four new parents, which makes a third level for the dashboard.
 
 ### ARD-L
 
-The owner asked on 2026-12-25 to clean up the specifications first and to delete what has nothing to do with walter-worker, and approved the list of 104 files. Deleted are claude-md, computer-config, setup-deploy, self-evolving-agent except its wrong-history folder, the research notes of memory-platform, and the early documents in this feature's own folders. The computer-config documents were copied to the computer-config repository first.
+The owner asked on 2026-12-25 to clean up the specifications first and to delete what has nothing to do with walter-worker, and approved the list of 104 files. The deleted documents are claude-md, computer-config, setup-deploy, self-evolving-agent except its wrong-history folder, the research notes of memory-platform, and the early documents in this feature's own folders. The computer-config documents were copied to the computer-config repository first.
 
 The 21 daily decision records were read before they were deleted. Most entries repeat a git commit and give "committed change" as the reason. Three decisions in them still hold, and each has its place today: a skill draft needs a person's approval (memory-platform ARD-E), the review loop ends by time and not by a budget (autoworker PRD-B), and no command writes a `CLAUDE.md` (install-and-uninstall ARD-K). The others were replaced later or concern other projects.
 
-Changes ARD-A and ARD-C: they kept the older documents in place, linked as parts and marked as history. Rejected: keeping them so, because they were about as many as the current documents and made these hard to find; and moving wrong-history as well, because the code names its folder.
+This changes ARD-A and ARD-C, which kept the older documents in place, linked as parts and marked as history. Rejected: keeping them that way, because there were about as many of them as of the current documents, which made the current ones hard to find; and moving wrong-history as well, because the code names its folder.
 
 ### ARD-K
 
 The owner decided this on 2026-12-25 (session beb7906e). The drafts of pull request 141 were written on 2026-12-12 from the code at `aee499f`; since then more than 300 commits had changed the code, and 23 of their ids had been given to other things. Each area was therefore checked against the code at `07fe388`, shortened, and given new ids. The pull request's additional pages for seven features that already existed are not taken over; they stay on its branch, `docs/30-spec-backfill`, unchecked.
 
-Rejected: five new features, because the owner wants none (ARD-C); merging the pull request and solving its conflicts, because its text describes older code.
+Rejected: five new features, because the owner wants none (ARD-C); merging the pull request and resolving its conflicts, because its text describes older code.
 
 ### ARD-C
 
@@ -146,3 +146,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.9 | 2026-12-26 | ARD-N: tests run on the system the work is done on |
 | 0.10 | 2026-12-26 | ARD-P added |
 | 0.11 | 2026-12-26 | ARD-Q added |
+| 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
