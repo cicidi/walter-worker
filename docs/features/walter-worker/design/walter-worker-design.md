@@ -67,7 +67,7 @@ The specifications have two levels, and a feature has at most three sub-features
 
 ### DSGN-B — Rules every area follows
 
-Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.ww/backups/<timestamp>-<label>/`, restorable with `ww restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
+Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this rule, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.ww/backups/<timestamp>-<label>/`, restorable with `ww restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
 
 The package installs one program under two names, `ww` and `coworker` (PRD-X). `coworker` is the older one and is taken out in steps (ARD-P):
 
@@ -99,10 +99,10 @@ Until 2026-12-27 the package was in `src/coworker`, so a citation of an earlier 
 
 ### DSGN-D — Which feature a change belongs to
 
-A change is specified in the feature that owns the code it changes, by the module map (DSGN-A). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository's own checks, tests and scripts are specified in this parent feature, in the part [developer tooling](walter-worker-design-dev-tooling.md). `prd-2026-12-23-fixes` was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:
+A change is specified in the feature that owns the code it changes, by the module map (DSGN-A). A batch of fixes that touches several areas is not a feature: each fix goes to its own area. The repository's own checks, tests and scripts are specified in this parent feature, in the part [developer tooling](walter-worker-design-dev-tooling.md). `prd-2026-12-23-fixes` was such a batch; it has no documents, and its pull requests are spread over the areas below. Four borders are easy to miss:
 
 - What a setting does is written with the feature that reads it; the file and the `config` commands are core-cli's.
-- A page of the dashboard is web-dashboard's, also when it shows another feature's data. The code, older pull requests and the list below call it `analytics-dashboard`, its name until 2026-12-26. Which of its parts holds an identifier is in its [DSGN-DW](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-dw).
+- A page of the dashboard is web-dashboard's, even when it shows another feature's data. The code, older pull requests and the list below call it `analytics-dashboard`, its name until 2026-12-26. Which of its parts holds an identifier is in its [DSGN-DW](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-dw).
 - What stands in tmux's configuration is tmux's; that `ww setup` installs it is install-and-uninstall's. How Claude Code's status bar looks is claude-status-bar's.
 - What a hook tells or refuses about features and skills is feature-system's; that the hook runs at all is install-and-uninstall's.
 
@@ -163,19 +163,19 @@ Step 3 of DSGN-B, which implements PRD-X. The hard part is that sessions run whi
 
 - **One place for the names.** One module answers where the folder is and what a variable holds; one shell file does the same for the hooks. A guard test finds other code that writes the folder's name or a variable's old name. The module uses only the standard library and runs on Python 3.9, so a script that runs before the package is built loads it by its path.
 - **The exceptions.** Some files can use neither: `hooks/hooks.json`, the two shipped tmux files and the block in the user's tmux file, `session-end.ts` for OpenCode, the Qdrant unit and `setup/opencode-cursor.sh`. They keep `~/.coworker`, which works on every machine as long as the link is there.
-- **The folder.** The new folder is `~/.ww`, and `~/.coworker` stays as a link to it, so a running session, an open database and an older hook go on. The move first makes the link under the new name and then swaps the two names in one call (`renameat2` with `RENAME_EXCHANGE`), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one. The move has been run on Linux only; the call for a Mac is written and was never tried.
+- **The folder.** The new folder is `~/.ww`, and `~/.coworker` stays as a link to it, so a running session, an open database and an older hook keep working. The move first makes the link under the new name and then swaps the two names in one call (`renameat2` with `RENAME_EXCHANGE`), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one. The move has been run on Linux only; the call for a Mac is written and was never tried.
 - **Without that call.** The folder is renamed and then the link is made. When a hook made a new `~/.coworker` in between, its files are moved in; a file that is in both goes to `backups/` and is named. When the link cannot be made, the folder is renamed back.
 - **Which folder counts.** Our folder holds a file `.walter-worker`, written when the folder is made or just before it is moved. `~/.ww` counts when it holds that file; otherwise `~/.coworker` counts, on a new machine too, and one line says why. When both are real folders, `ww check` names the second one.
 - **The removal.** Only `ww purge` removes the folder and the link. The uninstall leaves both, because it never deletes data (install-and-uninstall ARD-M).
 - **When it moves.** Only when the owner runs `ww migrate names --folder`, never by a plugin update on its own. A new machine gets `~/.ww` from the start, with the link `~/.coworker`, because the-super-lab still reads the old path (ARD-Q). Whatever makes the folder makes the link in the same step.
 - **What is rewritten.** After the move the status line, the services that `ww service install` wrote and the two links in `~/.local/bin` name `~/.ww`. The links to skills change at the next update of `opencode-cursor.sh`. Code that looks for a stored link compares the file name and the folder it leads to, not the text. What is written names the folder in use, never a fixed one.
 - **The folder in a project.** `<project>/.ww/` is read first and `<project>/.coworker/` after it, in each folder on the way up. The program never moves it, and the file keeps the name `coworker.yaml` (ARD-Q).
-- **The variables.** `WW_<NAME>` counts first and `COWORKER_<NAME>` after it, so a shell profile or a service file of the user goes on. `ww check` names each old one that is set. A program that ours starts gets both names, because its hooks can be older. `ww migrate names` renames the variable in our own services.
-- **The package.** `src/coworker` becomes `src/ww`. A small package `coworker` stays that leads to it, because hooks of an older plugin version run `python -m coworker.…` with the new build. It is an import hook that returns the real module of `ww`, so a module is never loaded twice; it can also run one with `-m`, and it leaves the module its own `__spec__` and `__loader__`.
-- **New hooks with an older build.** A resumed session does not build, so this is ordinary. The hooks then read the source that lies beside them in the plugin.
-- **Memory servers.** One that runs from an editable checkout has to be restarted when the renamed source reaches that checkout. The owner says when.
+- **The variables.** `WW_<NAME>` counts first and `COWORKER_<NAME>` after it, so the user's shell profile or service file keeps working. `ww check` names each old one that is set. A program that our program starts gets both names, because its hooks can be older. `ww migrate names` renames the variable in our own services.
+- **The package.** `src/coworker` becomes `src/ww`. A small package `coworker` stays and leads to it, because hooks of an older plugin version run `python -m coworker.…` with the new build. It is an import hook that returns the real module of `ww`, so a module is never loaded twice; it can also run one with `-m`, and it leaves the module its own `__spec__` and `__loader__`.
+- **New hooks with an older build.** A resumed session does not build, so this happens in normal use. The hooks then read the source that lies beside them in the plugin.
+- **Memory servers.** A memory server that runs from an editable checkout has to be restarted when the renamed source reaches that checkout. The owner says when.
 - **The service.** `coworker-qdrant.service` was made by hand from this repository's file. The file and the instructions get the new name, and the instructions say to disable and delete the old unit first, because two units would share one port and one store. The unit on a machine is the user's; `ww check` and `ww purge` look for both names.
-- **The end.** The link, the package `coworker` and the variables `COWORKER_*` go with step 4 or after it, when `ww check` finds no use of them on any machine of the owner. It looks at services and their drop-ins, tmux, cron and the memory server's entry (ARD-Q).
+- **The end.** The link, the package `coworker` and the variables `COWORKER_*` are removed with step 4 or after it, when `ww check` finds no use of them on any machine of the owner. It looks at services and their drop-ins, tmux, cron and the memory server's entry (ARD-Q).
 
 The names are taken from the owner's words, "use `ww` for all" (ARD-P). `walter-worker.json` and the services `walter-worker-*` keep the product's name.
 
@@ -184,7 +184,7 @@ The names are taken from the owner's words, "use `ww` for all" (ARD-P). `walter-
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the areas and removed, renamed to the current standard, or kept as they are? | Removed, by the owner's decision of 2026-12-26 (ARD-L). | cicidi | no |
-| **QUES-B** | The areas record 14 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each area design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
+| **QUES-B** | The areas record 7 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K; core-cli QUES-T, QUES-X; memory-platform QUES-A, QUES-J. Which are fixed first? | Counted in the area designs on 2026-12-27 (14 on 2026-12-25); earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
 | QUES-C | The commit hook `.githooks/pre-commit` refuses a deleted `SKILL.md`, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed? | All three were seen in a throwaway repository on 2026-12-25 (DSGN-I). Whether to install the hook is core-cli QUES-AC. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, and CI makes the same check, so nobody has to install the hook. Built 2026-12-26 (IMPL-I). | cicidi | no |
 | QUES-D | `scripts/seed_dashboard.py` deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it? | It refuses the database in use (DSGN-J, built by IMPL-H on 2026-12-26). | cicidi | no |
 | QUES-E | Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted? | Listed in DSGN-J. `migrate_frontmatter.py` has done its work and would now remove a key from three skills; `bridge_to_obsidian.py` deletes notes without a copy. **Answer (2026-12-26, the lead, on the owner's order to decide):** the three that no longer fit the repository go; the others stay. Built 2026-12-26 (IMPL-I). | cicidi | no |
@@ -233,13 +233,13 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | Graphify | A separate tool that maps a codebase and its documents into a graph file, by default `graphify-out/graph.json` |
 | Language-model provider | An outside service that runs a language model, such as DeepSeek or Gemini, reached over the network with an API key |
 | Card | The box on the dashboard's Live page that stands for one running session |
-| Folded card | A card that shows only what tells where to go next; it opens to show the rest |
+| Folded card | A card that shows only what tells the user where to go next; it opens to show the rest |
 | Status block | The bottom of a card, which shows what the session's status line shows in the terminal |
-| Stage color | One of green, yellow, orange, and red, which a value on a card takes by its size |
+| Stage color | One of green, yellow, orange, and red, which a value on a card takes depending on its size |
 | Glide | The slow movement of a card from the place it stood to its new place |
 | Reduced motion | A setting of the operating system by which a user asks web pages for fewer movements |
-| Disclosure button | A button that shows or hides a part of a page and tells screen readers which it is (`aria-expanded`) |
-| tmux | A program that keeps terminals running in named sessions, each with windows and panes, also when nobody looks at them |
+| Disclosure button | A button that shows or hides a part of a page and tells screen readers whether it is shown or hidden (`aria-expanded`) |
+| tmux | A program that keeps terminals running in named sessions, each with windows and panes, even when nobody looks at them |
 | Pop-up | A small window that tmux 3.2 and later draws over the panes |
 | Status bar | Two lines have this name: tmux's, at the foot of the terminal, and Claude Code's, under its prompt. The specifications say which |
 | tmux place | The tmux session, window, and pane a session runs in |
@@ -271,3 +271,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.21 | 2026-12-26 | DSGN-L: step 3 of the new name, planned |
 | 0.22 | 2026-12-26 | DSGN-L after its review: the link on a new machine, the swap, which folder counts, the folder in a project, the exceptions, the end (ARD-Q) |
 | 0.23.0 | 2026-12-27 | DSGN-B: step 3 is built. DSGN-C: `~/.ww` is the folder in use. DSGN-L: the move was run on Linux only |
+| 0.23.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning. DSGN-D: four borders, not three. QUES-B counted again: 7 blocking questions |

@@ -25,12 +25,12 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-H** | PRD-H | No session content leaves the machine except where documented | No automated test; checked by review of each design's privacy section |
 | **TST-I** | PRD-I | The lead of a feature, its team and the list of sessions behave as specified | [walter-worker-swarm test plan](../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md) |
 
-This case belongs to no area:
+These cases belong to no area:
 
 | ID | Covers | Case | Where | Result |
 |---|---|---|---|---|
 | **TST-V** | PRD-X | `ww` and `coworker` start the same program | by hand: `ww --help` and `coworker --help` | pass 2026-12-26 |
-| **TST-Z** | PRD-X | After `ww migrate names` the status line, the service and the tmux file that ran `coworker` run `ww`, with a copy of the settings; the user's own stays; without `bin/ww` nothing changes. The old name tells a person and no hook. A question to the memory counts under both names | `tests/python/test_new_name.py` | pass 2026-12-26 |
+| **TST-Z** | PRD-X | After `ww migrate names` the status line, the service and the tmux file that ran `coworker` run `ww`, with a copy of the settings; the user's own stays; without `bin/ww` nothing changes. Started under the old name, the program tells a person so, but not a hook. A question to the memory counts under both names | `tests/python/test_new_name.py` | pass 2026-12-26 |
 | **TST-X** | PRD-K, PRD-P | With keys in the environment a plain run sees none and leaves out the tests marked `real`; the seed script leaves the default database as it was | `tests/python/test_no_harm.py`: `test_only_a_test_marked_real_sees_a_key_and_only_when_asked_for`, `test_the_seed_script_refuses_the_database_in_use` | pass 2026-12-26 |
 | **TST-Y** | PRD-J | After the whole suite an empty home folder is still empty; the hook names the skill whose text changed without a new version, reads the staged file, and lets a deleted skill pass | TST-N and TST-Q of the [part on developer tooling](walter-worker-test-plan-dev-tooling.md) | pass 2026-12-26 |
 | **TST-AA** | PRD-X | The new folder and variable count before the old ones, in Python and in the shell, and both give the same folder; a `~/.ww` that is not ours does not count; a project's `.ww/` counts before its `.coworker/` in each folder on the way up; only the files on the guard's list name an old one | `tests/python/test_places.py` | pass 2026-12-27, Linux, with the short list |
@@ -47,7 +47,7 @@ Run `bats tests/setup/` first, because the installer sets up the files the other
 
 ## Expected Pass Threshold
 
-Every bats and pytest case must pass; the threshold is 100%. A area requirement without a test is listed in that area's test plan as not verified.
+Every bats and pytest case must pass; the threshold is 100%. An area requirement without a test is listed in that area's test plan as not verified.
 
 ## Traceability
 
@@ -82,3 +82,4 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | 0.11 | 2026-12-26 | TST-Z added |
 | 0.12 | 2026-12-26 | TST-AA to TST-AE added |
 | 0.13 | 2026-12-26 | TST-AA to TST-AE after the review of DSGN-L (ARD-Q) |
+| 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |

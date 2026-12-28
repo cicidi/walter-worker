@@ -182,7 +182,7 @@
 </tr>
 </tbody></table></div>
 <a id="dsgn-b--rules-every-area-follows"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
-<p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.ww/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>ww restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
+<p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this rule, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.ww/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>ww restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
 <p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). <code>coworker</code> is the older one and is taken out in steps (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Step</th>
@@ -245,10 +245,10 @@
 </tbody></table></div>
 <a id="dsgn-d"></a>
 <a id="dsgn-d--which-feature-a-change-belongs-to"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Which feature a change belongs to</h4>
-<p>A change is specified in the feature that owns the code it changes, by the module map (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository&#x27;s own checks, tests and scripts are specified in this parent feature, in the part <a href="walter-worker-design-dev-tooling.html">developer tooling</a>. <code>prd-2026-12-23-fixes</code> was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:</p>
+<p>A change is specified in the feature that owns the code it changes, by the module map (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). A batch of fixes that touches several areas is not a feature: each fix goes to its own area. The repository&#x27;s own checks, tests and scripts are specified in this parent feature, in the part <a href="walter-worker-design-dev-tooling.html">developer tooling</a>. <code>prd-2026-12-23-fixes</code> was such a batch; it has no documents, and its pull requests are spread over the areas below. Four borders are easy to miss:</p>
 <ul>
 <li>What a setting does is written with the feature that reads it; the file and the <code>config</code> commands are core-cli&#x27;s.</li>
-<li>A page of the dashboard is web-dashboard&#x27;s, also when it shows another feature&#x27;s data. The code, older pull requests and the list below call it <code>analytics-dashboard</code>, its name until 2026-12-26. Which of its parts holds an identifier is in its <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-dw">DSGN-DW</a>.</li>
+<li>A page of the dashboard is web-dashboard&#x27;s, even when it shows another feature&#x27;s data. The code, older pull requests and the list below call it <code>analytics-dashboard</code>, its name until 2026-12-26. Which of its parts holds an identifier is in its <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-dw">DSGN-DW</a>.</li>
 <li>What stands in tmux&#x27;s configuration is tmux&#x27;s; that <code>ww setup</code> installs it is install-and-uninstall&#x27;s. How Claude Code&#x27;s status bar looks is claude-status-bar&#x27;s.</li>
 <li>What a hook tells or refuses about features and skills is feature-system&#x27;s; that the hook runs at all is install-and-uninstall&#x27;s.</li>
 </ul>
@@ -366,19 +366,19 @@
 <ul>
 <li><strong>One place for the names.</strong> One module answers where the folder is and what a variable holds; one shell file does the same for the hooks. A guard test finds other code that writes the folder&#x27;s name or a variable&#x27;s old name. The module uses only the standard library and runs on Python 3.9, so a script that runs before the package is built loads it by its path.</li>
 <li><strong>The exceptions.</strong> Some files can use neither: <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>, the two shipped tmux files and the block in the user&#x27;s tmux file, <code>session-end.ts</code> for OpenCode, the Qdrant unit and <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a>. They keep <code>~/.coworker</code>, which works on every machine as long as the link is there.</li>
-<li><strong>The folder.</strong> The new folder is <code>~/.ww</code>, and <code>~/.coworker</code> stays as a link to it, so a running session, an open database and an older hook go on. The move first makes the link under the new name and then swaps the two names in one call (<code>renameat2</code> with <code>RENAME_EXCHANGE</code>), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one. The move has been run on Linux only; the call for a Mac is written and was never tried.</li>
+<li><strong>The folder.</strong> The new folder is <code>~/.ww</code>, and <code>~/.coworker</code> stays as a link to it, so a running session, an open database and an older hook keep working. The move first makes the link under the new name and then swaps the two names in one call (<code>renameat2</code> with <code>RENAME_EXCHANGE</code>), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one. The move has been run on Linux only; the call for a Mac is written and was never tried.</li>
 <li><strong>Without that call.</strong> The folder is renamed and then the link is made. When a hook made a new <code>~/.coworker</code> in between, its files are moved in; a file that is in both goes to <code>backups/</code> and is named. When the link cannot be made, the folder is renamed back.</li>
 <li><strong>Which folder counts.</strong> Our folder holds a file <code>.walter-worker</code>, written when the folder is made or just before it is moved. <code>~/.ww</code> counts when it holds that file; otherwise <code>~/.coworker</code> counts, on a new machine too, and one line says why. When both are real folders, <code>ww check</code> names the second one.</li>
 <li><strong>The removal.</strong> Only <code>ww purge</code> removes the folder and the link. The uninstall leaves both, because it never deletes data (install-and-uninstall <a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>).</li>
 <li><strong>When it moves.</strong> Only when the owner runs <code>ww migrate names --folder</code>, never by a plugin update on its own. A new machine gets <code>~/.ww</code> from the start, with the link <code>~/.coworker</code>, because the-super-lab still reads the old path (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>). Whatever makes the folder makes the link in the same step.</li>
 <li><strong>What is rewritten.</strong> After the move the status line, the services that <code>ww service install</code> wrote and the two links in <code>~/.local/bin</code> name <code>~/.ww</code>. The links to skills change at the next update of <code>opencode-cursor.sh</code>. Code that looks for a stored link compares the file name and the folder it leads to, not the text. What is written names the folder in use, never a fixed one.</li>
 <li><strong>The folder in a project.</strong> <code>&lt;project&gt;/.ww/</code> is read first and <code>&lt;project&gt;/.coworker/</code> after it, in each folder on the way up. The program never moves it, and the file keeps the name <code>coworker.yaml</code> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</li>
-<li><strong>The variables.</strong> <code>WW_&lt;NAME&gt;</code> counts first and <code>COWORKER_&lt;NAME&gt;</code> after it, so a shell profile or a service file of the user goes on. <code>ww check</code> names each old one that is set. A program that ours starts gets both names, because its hooks can be older. <code>ww migrate names</code> renames the variable in our own services.</li>
-<li><strong>The package.</strong> <code>src/coworker</code> becomes <code>src/ww</code>. A small package <code>coworker</code> stays that leads to it, because hooks of an older plugin version run <code>python -m coworker.…</code> with the new build. It is an import hook that returns the real module of <code>ww</code>, so a module is never loaded twice; it can also run one with <code>-m</code>, and it leaves the module its own <code>__spec__</code> and <code>__loader__</code>.</li>
-<li><strong>New hooks with an older build.</strong> A resumed session does not build, so this is ordinary. The hooks then read the source that lies beside them in the plugin.</li>
-<li><strong>Memory servers.</strong> One that runs from an editable checkout has to be restarted when the renamed source reaches that checkout. The owner says when.</li>
+<li><strong>The variables.</strong> <code>WW_&lt;NAME&gt;</code> counts first and <code>COWORKER_&lt;NAME&gt;</code> after it, so the user&#x27;s shell profile or service file keeps working. <code>ww check</code> names each old one that is set. A program that our program starts gets both names, because its hooks can be older. <code>ww migrate names</code> renames the variable in our own services.</li>
+<li><strong>The package.</strong> <code>src/coworker</code> becomes <code>src/ww</code>. A small package <code>coworker</code> stays and leads to it, because hooks of an older plugin version run <code>python -m coworker.…</code> with the new build. It is an import hook that returns the real module of <code>ww</code>, so a module is never loaded twice; it can also run one with <code>-m</code>, and it leaves the module its own <code>__spec__</code> and <code>__loader__</code>.</li>
+<li><strong>New hooks with an older build.</strong> A resumed session does not build, so this happens in normal use. The hooks then read the source that lies beside them in the plugin.</li>
+<li><strong>Memory servers.</strong> A memory server that runs from an editable checkout has to be restarted when the renamed source reaches that checkout. The owner says when.</li>
 <li><strong>The service.</strong> <code>coworker-qdrant.service</code> was made by hand from this repository&#x27;s file. The file and the instructions get the new name, and the instructions say to disable and delete the old unit first, because two units would share one port and one store. The unit on a machine is the user&#x27;s; <code>ww check</code> and <code>ww purge</code> look for both names.</li>
-<li><strong>The end.</strong> The link, the package <code>coworker</code> and the variables <code>COWORKER_*</code> go with step 4 or after it, when <code>ww check</code> finds no use of them on any machine of the owner. It looks at services and their drop-ins, tmux, cron and the memory server&#x27;s entry (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</li>
+<li><strong>The end.</strong> The link, the package <code>coworker</code> and the variables <code>COWORKER_*</code> are removed with step 4 or after it, when <code>ww check</code> finds no use of them on any machine of the owner. It looks at services and their drop-ins, tmux, cron and the memory server&#x27;s entry (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</li>
 </ul>
 <p>The names are taken from the owner&#x27;s words, &quot;use <code>ww</code> for all&quot; (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>). <code>walter-worker.json</code> and the services <code>walter-worker-*</code> keep the product&#x27;s name.</p>
 <h3 id="open-questions">Open Questions</h3>
@@ -398,8 +398,8 @@
 </tr>
 <tr>
 <td><strong id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></strong></td>
-<td>The areas record 14 blocking questions: analytics-listener <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-I">QUES-I</a>, QUES-K, QUES-P; autoworker <a class="id-ref" href="#QUES-A">QUES-A</a>; core-cli QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-J">QUES-J</a>, QUES-X. Which are fixed first?</td>
-<td>Listed in each area design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform <a class="id-ref" href="#QUES-I">QUES-I</a> and analytics-listener <a class="id-ref" href="#QUES-J">QUES-J</a>.</td>
+<td>The areas record 7 blocking questions: analytics-listener <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-I">QUES-I</a>, QUES-K; core-cli QUES-T, QUES-X; memory-platform <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-J">QUES-J</a>. Which are fixed first?</td>
+<td>Counted in the area designs on 2026-12-27 (14 on 2026-12-25); earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform <a class="id-ref" href="#QUES-I">QUES-I</a> and analytics-listener <a class="id-ref" href="#QUES-J">QUES-J</a>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -586,7 +586,7 @@
 </tr>
 <tr>
 <td>Folded card</td>
-<td>A card that shows only what tells where to go next; it opens to show the rest</td>
+<td>A card that shows only what tells the user where to go next; it opens to show the rest</td>
 </tr>
 <tr>
 <td>Status block</td>
@@ -594,7 +594,7 @@
 </tr>
 <tr>
 <td>Stage color</td>
-<td>One of green, yellow, orange, and red, which a value on a card takes by its size</td>
+<td>One of green, yellow, orange, and red, which a value on a card takes depending on its size</td>
 </tr>
 <tr>
 <td>Glide</td>
@@ -606,11 +606,11 @@
 </tr>
 <tr>
 <td>Disclosure button</td>
-<td>A button that shows or hides a part of a page and tells screen readers which it is (<code>aria-expanded</code>)</td>
+<td>A button that shows or hides a part of a page and tells screen readers whether it is shown or hidden (<code>aria-expanded</code>)</td>
 </tr>
 <tr>
 <td>tmux</td>
-<td>A program that keeps terminals running in named sessions, each with windows and panes, also when nobody looks at them</td>
+<td>A program that keeps terminals running in named sessions, each with windows and panes, even when nobody looks at them</td>
 </tr>
 <tr>
 <td>Pop-up</td>
@@ -745,6 +745,11 @@
 <td>0.23.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: step 3 is built. <a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>~/.ww</code> is the folder in use. <a class="id-ref" href="#DSGN-L">DSGN-L</a>: the move was run on Linux only</td>
+</tr>
+<tr>
+<td>0.23.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning. <a class="id-ref" href="#DSGN-D">DSGN-D</a>: four borders, not three. <a class="id-ref" href="#QUES-B">QUES-B</a> counted again: 7 blocking questions</td>
 </tr>
 </tbody></table></div>
       </div>

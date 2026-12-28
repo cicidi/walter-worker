@@ -95,7 +95,7 @@
 <td><a href="../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.html">walter-worker-swarm test plan</a></td>
 </tr>
 </tbody></table></div>
-<p>This case belongs to no area:</p>
+<p>These cases belong to no area:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Covers</th>
@@ -113,7 +113,7 @@
 <tr>
 <td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
-<td>After <code>ww migrate names</code> the status line, the service and the tmux file that ran <code>coworker</code> run <code>ww</code>, with a copy of the settings; the user&#x27;s own stays; without <code>bin/ww</code> nothing changes. The old name tells a person and no hook. A question to the memory counts under both names</td>
+<td>After <code>ww migrate names</code> the status line, the service and the tmux file that ran <code>coworker</code> run <code>ww</code>, with a copy of the settings; the user&#x27;s own stays; without <code>bin/ww</code> nothing changes. Started under the old name, the program tells a person so, but not a hook. A question to the memory counts under both names</td>
 <td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -171,7 +171,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>bats tests/setup/</code> first, because the installer sets up the files the other areas use. Then <code>python3 -m pytest tests/</code>, which covers every Python area. The order inside pytest does not matter.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every bats and pytest case must pass; the threshold is 100%. A area requirement without a test is listed in that area&#x27;s test plan as not verified.</p>
+<p>Every bats and pytest case must pass; the threshold is 100%. An area requirement without a test is listed in that area&#x27;s test plan as not verified.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -292,6 +292,11 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AA">TST-AA</a> to <a class="id-ref" href="#TST-AE">TST-AE</a> after the review of <a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>)</td>
+</tr>
+<tr>
+<td>0.13.1</td>
+<td>2026-12-27</td>
+<td>Wording made plainer with humanizer; no change of meaning</td>
 </tr>
 </tbody></table></div>
       </div>
