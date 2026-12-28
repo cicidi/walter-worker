@@ -1,6 +1,6 @@
 ---
 name: knowledge
-version: 0.2.3
+version: 0.2.4
 description: |
   Use when past sessions should be summarized into short notes and knowledge
   cards in the local analytics database: one session, or every session since a
@@ -72,7 +72,7 @@ goes on.
 - **Notes**, at most one set per session, in the table `session_summaries`:
   `context_to_remember`, `efficiency_tip`, `memory_keywords` and
   `efficiency_score` (a number the model picks; it has no fixed scale).
-- **Cards**, when the model's answer holds any, in the table `knowledge`: type,
+- **Cards**, at most three asked for, in the table `knowledge`: type,
   title, summary, evidence and project. A card comes from one session and is
   linked to it in `knowledge_sessions`. The same card is not stored twice for
   one session, and the printed number counts only the cards that were stored.

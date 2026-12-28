@@ -37,16 +37,18 @@ CLAUDE_CLI: dict[str, str] = {"provider": "claude", "model": "haiku"}
 
 # Variables that route `claude` to another endpoint or bill an API key. A hook
 # started from `claude-proxy deepseek` inherits them; dropped, the call runs on
-# the user's own Claude login, which is the point of asking Claude.
+# the user's own Claude login, which is the point of asking Claude. Where Claude is
+# reached only through a gateway, llm.keep_claude_env keeps them.
 _CLAUDE_ROUTING_ENV = ("ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
 
 
 def claude_env(extra: dict[str, str] | None = None) -> dict[str, str]:
-    """The environment for running `claude`, without the variables that route it elsewhere.
+    """The environment for running `claude`, without the variables that route it elsewhere (unless the user keeps them).
 
     Ours are in it under both names, because the hooks it runs can be older (walter-worker DSGN-L).
     """
-    env = {k: v for k, v in os.environ.items() if k not in _CLAUDE_ROUTING_ENV}
+    keep = settings.get("llm.keep_claude_env")
+    env = {k: v for k, v in os.environ.items() if keep or k not in _CLAUDE_ROUTING_ENV}
     return places.both_names(env | (extra or {}))
 
 
@@ -149,7 +151,7 @@ class LLMClient:
         model: str | None = None,
         base_url: str | None = None,
         api_key: str | None = None,
-        timeout: int = 30,
+        timeout: int = 120,
         max_retries: int = 3,
         fallback: bool | tuple[str, ...] = True,
     ):

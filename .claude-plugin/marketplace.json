@@ -12,35 +12,35 @@
     },
     {
       "name": "the-super-lab",
-      "source": { "source": "github", "repo": "cicidi/the-super-lab", "ref": "master" },
+      "source": { "source": "url", "url": "https://github.com/cicidi/the-super-lab.git", "ref": "master" },
       "description": "General skills (spec-driven development, research, TDD)",
       "strict": false,
       "skills": ["./skills/"]
     },
     {
       "name": "mattpocock-skills",
-      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
+      "source": { "source": "git-subdir", "url": "https://github.com/cicidi/the-super-lab.git", "path": "import-skills", "ref": "master" },
       "description": "the-super-lab's changed copies of skills imported from mattpocock/skills; not the author's own plugin of the same name",
       "strict": false,
       "skills": ["./domain-modeling", "./implement", "./prototype", "./wayfinder"]
     },
     {
       "name": "blader-humanizer",
-      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
+      "source": { "source": "git-subdir", "url": "https://github.com/cicidi/the-super-lab.git", "path": "import-skills", "ref": "master" },
       "description": "Edits English prose that sounds AI-written; imported from blader/humanizer",
       "strict": false,
       "skills": ["./humanizer"]
     },
     {
       "name": "op7418-humanizer-zh",
-      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
+      "source": { "source": "git-subdir", "url": "https://github.com/cicidi/the-super-lab.git", "path": "import-skills", "ref": "master" },
       "description": "Edits Chinese prose that sounds AI-written; imported from op7418/Humanizer-zh",
       "strict": false,
       "skills": ["./humanizer-zh"]
     },
     {
       "name": "the-super-lab-personal",
-      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "personal-skills", "ref": "master" },
+      "source": { "source": "git-subdir", "url": "https://github.com/cicidi/the-super-lab.git", "path": "personal-skills", "ref": "master" },
       "description": "Personal skills of the-super-lab (opt-in)",
       "strict": false,
       "skills": ["./"]

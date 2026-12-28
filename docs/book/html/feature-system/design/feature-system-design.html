@@ -54,7 +54,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>create NAME [-d] [-p DIR]</code></td>
-<td>Writes the record and creates <code>docs/features/&lt;name&gt;/</code> in the project with the folders <code>prd</code>, <code>spec</code>, <code>impl-plan</code>, <code>test-plan</code>, <code>decision-history</code>, and <code>how-to</code>. An existing name prints a message and exits 0. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-C">PRD-C</a>.</td>
+<td>Writes the record and creates <code>docs/features/&lt;name&gt;/</code> in the project with the folders <code>prd</code>, <code>design</code>, <code>impl-plan</code>, <code>test-plan</code>, <code>decision-history</code>, and <code>how-to</code>. An existing name prints a message and exits 0. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-C">PRD-C</a>.</td>
 </tr>
 <tr>
 <td><code>start NAME [-d] [-p DIR] [--role] [-b BRANCHES] [--no-worktree]</code></td>
@@ -624,6 +624,11 @@
 <td>1.26.1</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: which decisions the facts give, and how a long one ends</td>
+</tr>
+<tr>
+<td>1.27.0</td>
+<td>2026-12-27</td>
+<td><code>feature create</code> makes the folder <code>design</code>, which <code>ww lead start</code> asks for, and no longer <code>spec</code></td>
 </tr>
 </tbody></table></div>
       </div>

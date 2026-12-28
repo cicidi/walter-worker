@@ -556,7 +556,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
     # ── 5. Remaining work — derive heuristically if not set ─────────────
     if not result["remaining"] and config.goal:
         missing = []
-        if not result["artifacts"].get("prd") and not result["artifacts"].get("spec"):
+        if not any(result["artifacts"].get(kind) for kind in ("prd", "design", "spec")):
             missing.append("No spec/PRD docs found — define scope")
         if result["commits"] == 0:
             missing.append("No feature-related commits yet — start implementation")
@@ -654,7 +654,7 @@ def status(versions):
 
     artifact_labels = {
         "prd": "PRD",
-        "spec": "Spec / Design",
+        "spec": "Spec",
         "design": "Design",
         "plan": "Implementation Plan",
         "test-plan": "Test Plan",
@@ -678,7 +678,7 @@ def status(versions):
     for key, label in artifact_labels.items():
         if key not in seen:
             # Only show empty for top-level expected categories
-            if key in ("prd", "spec", "plan", "test-plan"):
+            if key in ("prd", "design", "impl-plan", "test-plan"):
                 atable.add_row(label, "[dim]⬜[/dim]", "—")
 
     if not artifacts:
@@ -1006,7 +1006,12 @@ def _full_path(path: str) -> str:
 @click.option("--repo", default=None, help="Git remote URL")
 @click.option("--team", default=None, help="Owning team")
 def project_add(name, local_path, repo, team):
-    """Add a project to the catalog."""
+    """Add a project to the catalog. A folder in place of NAME is added under the folder's own name."""
+    if "/" in name or name in (".", "..", "~"):
+        folder = Path(name).expanduser()
+        if local_path or not folder.is_dir():
+            raise click.ClickException(f"'{name}' is a path, not a name. Write: ww project add <name> --path <folder>")
+        local_path, name = name, folder.resolve().name
     catalog = load_project_catalog()
     for p in catalog.projects:
         if p.name == name:

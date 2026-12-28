@@ -43,7 +43,7 @@ This clause covers PRD-AU.
 
 | Command | Behavior |
 |---|---|
-| `create NAME [-d] [-p DIR]` | Writes the record and creates `docs/features/<name>/` in the project with the folders `prd`, `spec`, `impl-plan`, `test-plan`, `decision-history`, and `how-to`. An existing name prints a message and exits 0. Implements PRD-C. |
+| `create NAME [-d] [-p DIR]` | Writes the record and creates `docs/features/<name>/` in the project with the folders `prd`, `design`, `impl-plan`, `test-plan`, `decision-history`, and `how-to`. An existing name prints a message and exits 0. Implements PRD-C. |
 | `start NAME [-d] [-p DIR] [--role] [-b BRANCHES] [--no-worktree]` | The role defaults to `peer`. Makes or finds the worktree (below). Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
 | `activate NAME [-p DIR] [--create]` / `deactivate [-p DIR]` | See DSGN-D. `--create` registers a new name without making documentation folders. |
 | `edit NAME [-p DIR] [...]` | Changes the description, adds a project (`name:role:branches`), a link (`Title\|URL`), a decision (`date\|decision\|rationale\|by`; only the first three `\|` separate, and the block names nobody when `by` is left out), or a reference document (`Title\|path`), or archives. A project already in scope is refused with exit status 1, and then no option of the command is saved. It accepts `-p DIR` but ignores it, because the record is shared by all projects. Implements PRD-F. |
@@ -301,3 +301,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.25.3 | 2026-12-27 | DSGN-D, QUES-K: an open block and extra spaces in a marker, as DSGN-F and the code have it; DSGN-F: nine subcommands; DSGN-F, QUES-B: the lookup reads the old marker too |
 | 1.26.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 1.26.1 | 2026-12-27 | DSGN-I: which decisions the facts give, and how a long one ends |
+| 1.27.0 | 2026-12-27 | `feature create` makes the folder `design`, which `ww lead start` asks for, and no longer `spec` |

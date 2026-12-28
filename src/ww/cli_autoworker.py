@@ -36,10 +36,10 @@ def register_autoworker(main_group: click.Group) -> None:
         import os
 
         from .constants import SELF_EVOLVING_DOCS
-        from datetime import datetime, timezone
+        from datetime import datetime
 
 
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = datetime.now().strftime("%Y-%m-%d")
         out_path = (
             output
             or f"{SELF_EVOLVING_DOCS}/state/issues-found-{today}-auto.md"
@@ -49,7 +49,7 @@ def register_autoworker(main_group: click.Group) -> None:
         console.print("[bold]Find-Issues — QA inspection[/bold]")
         console.print(f"  Project: {project}")
         console.print(f"  Phases: {phases}")
-        console.print(f"  Output: {out_path}")
+        console.print(f"  Output: {os.path.abspath(out_path)}", soft_wrap=True)
 
         findings = []
         phases_list = [p.strip() for p in phases.split(",") if p.strip()]
@@ -97,7 +97,9 @@ def register_autoworker(main_group: click.Group) -> None:
                 findings.append(f"## PRD Scan: no PRD files under {prd_dir}")
 
         if "all" in phases_list or "spec" in phases_list:
-            spec_dir = os.path.join(docs_dir, "spec")
+            # design/ since 2026-12-27; a feature made before that has spec/
+            spec_dir = next((d for d in (os.path.join(docs_dir, k) for k in ("design", "spec")) if glob.glob(os.path.join(d, "*.md"))),
+                            os.path.join(docs_dir, "design"))
             spec_files = sorted(glob.glob(os.path.join(spec_dir, "*.md")))
             if spec_files:
                 sections = 0

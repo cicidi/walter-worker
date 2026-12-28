@@ -78,6 +78,10 @@ def _files(skill: Path) -> dict[str, Path]:
         # The file a link leads to counts too: notes.txt can be a link to .env.
         if not any(part.startswith(".") or part in LEFT_OUT for part in inside.parts + real.relative_to(root).parts):
             files[inside.as_posix()] = path
+    # A Mac finds a skill.md as SKILL.md; the copy gets the name every system finds.
+    other = next((name for name in files if name.lower() == "skill.md"), None)
+    if other and "SKILL.md" not in files:
+        files["SKILL.md"] = files.pop(other)
     return files
 
 

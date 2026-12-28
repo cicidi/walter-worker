@@ -66,7 +66,7 @@
 </tr>
 <tr>
 <td><code>spec</code></td>
-<td>Counts section lines starting <code>## §</code> in <code>docs/features/&lt;project&gt;/spec/*.md</code></td>
+<td>Counts section lines starting <code>## §</code> in <code>docs/features/&lt;project&gt;/design/*.md</code>, or, when that has none, in <code>spec/*.md</code></td>
 </tr>
 <tr>
 <td><code>web</code></td>
@@ -171,7 +171,7 @@
 </tr>
 <tr>
 <td><strong id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></strong></td>
-<td>The <code>prd</code> phase of <code>find-issues</code> counts lines starting <code>- R</code> or containing <code>R1</code> or <code>R2</code>, and the <code>spec</code> phase looks for <code>spec/</code> and <code>## §</code> headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases?</td>
+<td>The <code>prd</code> phase of <code>find-issues</code> counts lines starting <code>- R</code> or containing <code>R1</code> or <code>R2</code>, and the <code>spec</code> phase looks for <code>## §</code> headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases?</td>
 <td>Found in the code at <code>a0f4ce0</code>. The <code>prd</code> part was added by the 2026-11-24 review.</td>
 <td>cicidi</td>
 <td>no</td>
@@ -272,6 +272,11 @@
 <td>0.6.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a>: the <code>spec</code> phase reads <code>design/</code>, then <code>spec/</code>; the report has the date of this machine and its full path is printed</td>
 </tr>
 </tbody></table></div>
       </div>

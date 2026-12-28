@@ -281,3 +281,10 @@ class TestActiveName:
         local_md = temp_project_dir / "CLAUDE.local.md"
         local_md.write_text("# Personal Working Context\n\nNo active feature\n")
         assert manager.active_name() is None
+
+
+def test_a_new_feature_has_the_folders_a_lead_asks_for(tmp_path, monkeypatch):
+    from ww.lead import NEEDED
+
+    FeatureManager(project_dir=tmp_path)._scaffold_docs("shop")
+    assert set(NEEDED) <= {p.name for p in (tmp_path / "docs/features/shop").iterdir()}

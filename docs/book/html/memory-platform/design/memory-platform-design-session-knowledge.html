@@ -113,7 +113,7 @@
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a>. Everything goes into the analytics database; the prompt and the model&#x27;s raw answer are not kept.</p>
 <p><strong>The notes.</strong> The table <code>session_summaries</code> has one row per session, which the notes share with the outcome summary. The commands write only their own columns: <code>context_to_remember</code>, <code>efficiency_tip</code>, <code>memory_keywords</code> and <code>efficiency_score</code> from the answer, <code>last_guide_attempt</code>, which the prompt never asks for, and <code>generated_at</code>. A second run replaces these and leaves the outcome as it is. A field that the answer lacks becomes empty text, or 0.0 for the score. A list where text is expected is stored as text, joined by commas, and a score that is not a number is stored as 0.0. Until 2026-12-26 a list made the write fail.</p>
 <p>Nine more columns are written by no command: <code>sop_workflows</code>, <code>effective_operations</code>, <code>pitfalls_and_fixes</code>, <code>wasted_actions</code>, <code>bottlenecks</code>, <code>think_action_ratio</code>, <code>edit_redundancy</code>, <code>loop_count</code> and <code>user_wait_minutes</code>. The first five are fields that <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> asked for until 2026-12-26. The columns stay, because old rows may hold something in them. <code>efficiency_score</code> is a number that the model picks; it has no fixed scale (<a class="id-ref" href="memory-platform-design.html#QUES-T">QUES-T</a>).</p>
-<p><strong>The cards.</strong> Each entry of a list named <code>cards</code> in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt does not ask for cards (<a class="id-ref" href="memory-platform-design.html#QUES-G">QUES-G</a>). A candidate is compared only with the stored cards of the same session, in three stages:</p>
+<p><strong>The cards.</strong> Each entry of a list named <code>cards</code> in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt asks for at most three (<a class="id-ref" href="memory-platform-design.html#QUES-G">QUES-G</a>). A candidate is compared only with the stored cards of the same session, in three stages:</p>
 <ol>
 <li>A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.</li>
 <li>The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.</li>
@@ -148,7 +148,7 @@
 </tr>
 <tr>
 <td>Task</td>
-<td>The instruction to summarize and answer with JSON only, with the four field names</td>
+<td>The instruction to summarize and answer with JSON only, with the four field names, and at most three cards</td>
 <td>none</td>
 </tr>
 <tr>
@@ -232,6 +232,11 @@
 <td>0.7.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td>The prompt asks for cards (<a class="id-ref" href="memory-platform-design.html#QUES-G">QUES-G</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

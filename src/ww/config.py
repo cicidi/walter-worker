@@ -19,8 +19,11 @@ PROJECT_CONFIG_NAME = "coworker.yaml"
 
 
 def find_project_config() -> Path | None:
-    """Walk up from cwd to the nearest coworker.yaml in a .ww/ or, after it, a folder of the old name."""
-    return next(places.project_files(PROJECT_CONFIG_NAME), None)
+    """Walk up from cwd to the nearest coworker.yaml in a .ww/ or, after it, a folder of the old name.
+
+    The home folder is no project: the file there is the global one.
+    """
+    return next(places.project_files(PROJECT_CONFIG_NAME, stop=Path.home()), None)
 
 
 def project_config_here(project: Path) -> Path:

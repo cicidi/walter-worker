@@ -41,6 +41,7 @@ memory = [
     "networkx>=3.0",
     "fastembed>=0.3",
     "graphifyy>=0.9",
+    "truststore>=0.10",
 ]
 
 [project.scripts]

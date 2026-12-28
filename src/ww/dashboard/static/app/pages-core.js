@@ -254,7 +254,7 @@ function overviewParts(p, fr, ad, us, memory) {
       { label: "Active time", value: fmt.mins(k.active_minutes), sub: "idle gaps over 30 min left out" },
       { label: "Output tokens", value: fmt.compact(k.tokens_output), sub: from(k.sessions_with_tokens) },
       { label: "Served from cache", value: fmt.pct(cacheShare, 1), sub: "of input tokens" },
-      { label: "Cost", value: fmt.money(k.cost), sub: from(k.sessions_with_cost) },
+      { label: "Cost", value: fmt.money(k.cost), sub: k.sessions_with_cost ? from(k.sessions_with_cost) : "Claude Code tells it only through the status line: ww setup" },
       { label: "Tool failures", value: fmt.pct(k.error_rate), sub: `${fmt.n(k.errors)} of ${fmt.n(k.calls_known)} with a known outcome` },
     ]),
     section("What stands out", null, stand),

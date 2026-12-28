@@ -365,3 +365,10 @@ def test_the_dashboard_starts_in_an_install_without_the_memory_extra():
         [sys.executable, "-c", "import sys; sys.modules['openai'] = None; import ww.dashboard.app"],
         capture_output=True, text=True)
     assert asked.returncode == 0, asked.stderr[-400:]
+
+
+def test_the_other_repository_is_fetched_over_https():
+    """`owner/repo` is cloned over SSH, which a machine without a key for GitHub cannot."""
+    for plugin in MARKETPLACE["plugins"]:
+        if isinstance(plugin["source"], dict):
+            assert plugin["source"]["url"].startswith("https://github.com/"), plugin["name"]

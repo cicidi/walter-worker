@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 from ..constants import SELF_EVOLVING_DOCS
@@ -170,7 +170,7 @@ def record_entry(
     d = Path(WH_DIR) / "entries"
     d.mkdir(parents=True, exist_ok=True)
 
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today = datetime.now().strftime("%Y-%m-%d")
     slug = re.sub(r"[^\w.]+", "-", summary.lower()).strip("-")[:60]
     path = d / f"{today}-{slug}.md"
 

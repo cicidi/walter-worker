@@ -64,7 +64,7 @@ This implements PRD-O and PRD-P. Everything goes into the analytics database; th
 
 Nine more columns are written by no command: `sop_workflows`, `effective_operations`, `pitfalls_and_fixes`, `wasted_actions`, `bottlenecks`, `think_action_ratio`, `edit_redundancy`, `loop_count` and `user_wait_minutes`. The first five are fields that PRD-O asked for until 2026-12-26. The columns stay, because old rows may hold something in them. `efficiency_score` is a number that the model picks; it has no fixed scale (QUES-T).
 
-**The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt does not ask for cards (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
+**The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt asks for at most three (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
 
 1. A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.
 2. The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.
@@ -89,7 +89,7 @@ This implements PRD-Q. Two kinds of request are sent, both through the model cli
 | Header | The project's name, or the working folder when there is none; the feature; the number of messages and of tool calls | none |
 | Messages | Each stored message that has text, with its type | 1,500 characters each; together, what the tool calls leave free |
 | Tool calls | After all messages: each tool's name, its duration and its arguments. Results are not sent | 400 characters of arguments each; together, half of the room, or what the messages leave free when that is more |
-| Task | The instruction to summarize and answer with JSON only, with the four field names | none |
+| Task | The instruction to summarize and answer with JSON only, with the four field names, and at most three cards | none |
 | Whole prompt | Everything above | 12,000 characters |
 
 The room is what 12,000 characters leave after the header and the task. A part that is cut ends in `…[truncated]`. Known forms of secrets are taken out of each message and each tool call before it is cut ([DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction)). Until 2026-12-26 the end of the whole prompt was cut. That is where the task stands, so a session with eight long messages was sent without its instruction (QUES-X).
@@ -129,3 +129,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.6 | 2026-12-26 | DSGN-L, DSGN-M: a session that holds nothing is not sent. DSGN-N: lists are stored as text. DSGN-O: secrets are taken out before the cut |
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.8.0 | 2026-12-27 | The prompt asks for cards (QUES-G) |

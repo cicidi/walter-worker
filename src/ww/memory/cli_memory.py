@@ -743,7 +743,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         if action == "index":
             count, path = _rebuild_index()
             console.print(
-                f"[green]Wrong-history INDEX rebuilt:[/green] {count} entries -> {path}"
+                f"[green]Wrong-history INDEX rebuilt:[/green] {count} entries -> {path.resolve()}", soft_wrap=True
             )
             return
 
@@ -760,9 +760,9 @@ def register_memory_commands(main_group: click.Group) -> None:
                 fix=fix_desc,
             )
             if created:
-                click.echo(f"Created wrong-history entry: {path.name}")
+                click.echo(f"Created wrong-history entry: {path.resolve()}")
             elif path:
-                click.echo(f"Already recorded: {path.name}")
+                click.echo(f"Already recorded: {path.resolve()}")
             else:
                 console.print("[red]Failed to create entry[/red]")
 
