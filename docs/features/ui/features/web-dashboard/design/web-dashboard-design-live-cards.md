@@ -88,7 +88,9 @@ This clause covers PRD-EN.
 
 ## DSGN-DC — The two sunken boxes
 
-What the user said last and what Claude said last each stand in a small box of their own. A box has a background darker than the card, rounded corners, and a shadow on its inner edge, so that it looks pressed into the card. The text keeps the colors of DSGN-CE, white for the user and clay for Claude, and the rules of DSGN-CF: the one who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of DSGN-CN. This implements PRD-DB.
+What the user said last and what Claude said last each stand in a small box of their own. A box has rounded corners and a shadow on its inner edge, so that it looks pressed into the card. Its background differs from the card's and from the other box's; the colors are those of [ui DSGN-D](../../../design/ui-design.md#dsgn-d). The text follows the rules of DSGN-CF: the one who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of DSGN-CN. This implements PRD-DB.
+
+Claude's box stands at the left with a bar on its left edge, the user's at the right with a bar on its right edge. A box is as wide as its words and at most nine tenths of the card, so the free tenth shows the side also when the words are long. The user's words are in italics. A thin line stands between the boxes, whichever of them is below, and only when there are two. A folded and an open card are the same in this. This implements ui PRD-K; the terminal's form is in [terminal-dashboard DSGN-EC](../../terminal-dashboard/design/terminal-dashboard-design.md).
 
 ## DSGN-DD — The folded card and the open card
 
@@ -148,3 +150,4 @@ When a card opens, its hidden parts grow from no height to their full height and
 | 0.5 | 2026-12-26 | DSGN-DB, DSGN-DD: the order on a card, and the project in both views (ui IMPL-F) |
 | 0.6.1 | 2026-12-27 | The part numbers of the decision history and the plan (03) match their files |
 | 0.6.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.7.0 | 2026-12-28 | DSGN-DC: a background, a side and a bar for each box, and the line between them (ui ARD-E) |

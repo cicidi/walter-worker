@@ -131,9 +131,23 @@
 <td><a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-K">PRD-K</a></td>
+<td><code>look.py</code> and <code>app.css</code> have the same two backgrounds, different from each other and from the card; both texts reach 4.5 to 1. In both dashboards each side has its bar, its side and its type, Codex like Claude; the line stands between the two in both orders, and one side alone has neither a line nor an empty box. In the terminal a folded card is one row higher than before, and the edges of a box are straight at 60, 100 and 160 columns, with Chinese text too</td>
+<td><a href="../../../../../tests/tui/test_look.py"><code>tests/tui/test_look.py</code></a>, <a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a>, <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-K">PRD-K</a></td>
+<td>The cards of both sample pages in the four states, folded and open, with a card chosen, at a normal and a narrow width: one look tells who said what</td>
+<td>By eye, with screenshots</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p><a class="id-ref" href="#TST-A">TST-A</a> and <a class="id-ref" href="#TST-B">TST-B</a> with the move, then <a class="id-ref" href="#TST-C">TST-C</a> to <a class="id-ref" href="#TST-E">TST-E</a>, then <a class="id-ref" href="#TST-F">TST-F</a> to <a class="id-ref" href="#TST-M">TST-M</a> with their tasks.</p>
+<p><a class="id-ref" href="#TST-A">TST-A</a> and <a class="id-ref" href="#TST-B">TST-B</a> with the move, then <a class="id-ref" href="#TST-C">TST-C</a> to <a class="id-ref" href="#TST-E">TST-E</a>, then <a class="id-ref" href="#TST-F">TST-F</a> to <a class="id-ref" href="#TST-O">TST-O</a> with their tasks.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case passes.</p>
 <h3 id="traceability">Traceability</h3>
@@ -181,6 +195,10 @@
 <td><a class="id-ref" href="../prd/ui-prd.html#PRD-J">PRD-J</a></td>
 <td><a class="id-ref" href="#TST-M">TST-M</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/ui-prd.html#PRD-K">PRD-K</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-O">TST-O</a>; web-dashboard TST-EL</td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -212,6 +230,11 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-N">TST-N</a> and <a class="id-ref" href="#TST-O">TST-O</a> (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-E">ARD-E</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

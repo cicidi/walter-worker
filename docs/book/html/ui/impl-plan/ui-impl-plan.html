@@ -82,10 +82,17 @@
 <a id="impl-f--the-order-on-a-card-and-the-arrow-keys"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — The order on a card, and the arrow keys</h3>
 <p>Tickets: #180. <a class="id-ref" href="../design/ui-design.html#DSGN-G">DSGN-G</a>, and terminal-dashboard DSGN-EB for the keys.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
-<p>Blocks: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-G">IMPL-G</a></p>
 <p>Files: <code>src/coworker/dashboard/tabs.py</code> (new), <code>src/coworker/dashboard/live.py</code>, <code>src/coworker/dashboard/look_sample.py</code>, <code>src/coworker/dashboard/static/app/pages-core.js</code>, <code>src/coworker/dashboard/static/app.css</code>, <code>src/coworker/tui/board.py</code>, <code>src/coworker/tui/app.py</code>, <a href="../../../../../tests/python/test_live_tabs.py"><code>tests/python/test_live_tabs.py</code></a> (new), <a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a> (new), and the tests that named the old order</p>
 <p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-K">TST-K</a> and <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-M">TST-M</a> pass.</p>
 <p>Status: done 2026-12-26 (commits <code>0d7f6a0f</code>, <code>f1549156</code>, <code>126bb4e0</code>)</p>
+<a id="impl-g--the-two-sides-of-the-talk"></a><h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The two sides of the talk</h3>
+<p>Tickets: cicidi/walter-worker#270. <a class="id-ref" href="../design/ui-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/ui-design.html#DSGN-G">DSGN-G</a>, web-dashboard DSGN-DC, terminal-dashboard DSGN-EC.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/ww/look.py"><code>src/ww/look.py</code></a>, <a href="../../../../../src/ww/tui/board.py"><code>src/ww/tui/board.py</code></a>, <a href="../../../../../src/ww/dashboard/static/app.css"><code>src/ww/dashboard/static/app.css</code></a>, <a href="../../../../../src/ww/dashboard/static/app/pages-core.js"><code>src/ww/dashboard/static/app/pages-core.js</code></a>, <a href="../../../../../src/ww/dashboard/look_sample.py"><code>src/ww/dashboard/look_sample.py</code></a>, <a href="../../../../../tests/tui/test_look.py"><code>tests/tui/test_look.py</code></a>, <a href="../../../../../tests/tui/test_cards.py"><code>tests/tui/test_cards.py</code></a>, <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, <a href="../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-N">TST-N</a>, <a class="id-ref" href="../test-plan/ui-test-plan.html#TST-O">TST-O</a> and web-dashboard TST-EL pass.</p>
+<p>Status: in progress</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -106,6 +113,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-F">IMPL-F</a>: the order on a card, the arrow keys (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a>)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-G">IMPL-G</a>: the two sides of the talk (<a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-E">ARD-E</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
