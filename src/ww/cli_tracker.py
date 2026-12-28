@@ -15,12 +15,17 @@ def register_tracker(main_group: click.Group) -> None:
         """Where tracker items go: a tracker line, the tracker_repo option, or ~/.ww/tracker/."""
 
     @tracker.command("resolve")
-    @click.option("--project", "proj_dir", default=".", help="The checkout (default: current)")
+    @click.option("--project", "proj_dir", default=".", help="The checkout, or a folder in it (default: current)")
     def resolve_cmd(proj_dir):
         """Print the tracker of the checkout as one JSON object:
         kind, repo, path, host_label, source, message."""
+        from .dashboard.spec_progress import checkout_of
         from .tracker import resolve
-        click.echo(json.dumps(asdict(resolve(str(Path(proj_dir).resolve()))), ensure_ascii=False))
+
+        folder = Path(proj_dir).resolve()
+        if not folder.is_dir():
+            raise click.ClickException(f"There is no folder {folder}.")
+        click.echo(json.dumps(asdict(resolve(str(checkout_of(folder)))), ensure_ascii=False))
 
     @tracker.command("label")
     def label_cmd():
