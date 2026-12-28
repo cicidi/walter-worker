@@ -25,6 +25,7 @@ from ww.options import (
     read_options,
     set_opencode_enabled,
 )
+from ww.settings import KEYS
 
 REPO = Path(__file__).resolve().parents[2]
 HOOK = REPO / "src" / "ww" / "analytics" / "hooks" / "on-session-start.sh"
@@ -191,6 +192,14 @@ def test_mirror_under_the_plugin_resets_an_option_that_is_no_longer_set(tmp_path
     assert read_options(path) == Options("", "gemini")
 
 
+def test_a_session_of_codex_leaves_the_options_as_they_are(tmp_path):
+    """Codex sets CLAUDE_PLUGIN_ROOT too, but has no plugin options that could be missing."""
+    path = tmp_path / "coworker.yaml"
+    path.write_text("options:\n  tracker_repo: me/tracker\n  cloud_llm: gemini\n")
+    assert not mirror_plugin_options({"CLAUDE_PLUGIN_ROOT": "/plugin", "PLUGIN_ROOT": "/plugin"}, path)
+    assert read_options(path) == Options("me/tracker", "gemini")
+
+
 def test_mirror_stores_an_unknown_cloud_llm_as_off(tmp_path):
     path = tmp_path / "coworker.yaml"
     assert mirror_plugin_options({CLOUD: " Gemini ", TRACKER: " me/t "}, path)
@@ -246,6 +255,13 @@ def test_first_session_message_says_what_the_options_do(tmp_path):
     for words in ("tracker_repo", "cloud_llm", "/plugin configure walter-worker@walter-worker",
                   "private", "local folder", "DeepSeek", "Gemini", "Haiku is unavailable"):
         assert words in text, words
+
+
+def test_first_session_message_in_codex_names_settings_that_exist(tmp_path):
+    text = first_session_message({"CLAUDE_PLUGIN_ROOT": "/plugin", "PLUGIN_ROOT": "/plugin"}, tmp_path)
+    assert "/plugin configure" not in text and "ww config set" in text
+    for name in ("tracker.type", "tracker.project", "llm.fallback"):
+        assert name in text and name in {key.name for key in KEYS}
 
 
 def test_first_session_message_needs_the_plugin(tmp_path):

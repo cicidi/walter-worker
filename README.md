@@ -74,6 +74,24 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 | `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.ww/tracker/` |
 | `cloud_llm` | `off` (default), `deepseek` or `gemini`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
 
+### Codex
+
+| Step | Command |
+|---|---|
+| 1. Install | `codex plugin marketplace add cicidi/walter-worker` then `codex plugin add walter-worker@walter-worker` |
+| 2. Trust its hooks | Start `codex`, type `/hooks` and allow those of walter-worker. Until then none of them runs |
+| 3. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
+| Update | `codex plugin marketplace upgrade walter-worker`, then a new session |
+| Uninstall | `codex plugin remove walter-worker@walter-worker` |
+
+A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the feature with its last handoff,
+the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
+of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
+
+What is not the same in Codex: only Claude Code leads a team; the Live page shows a waiting session of Codex but
+does not answer it; no cost is recorded, because Codex tells none; and its status bar has only the items Codex
+brings, which you choose with `/statusline`.
+
 ### Set up the terminal
 
 walter-worker uses [tmux](https://github.com/tmux/tmux) 3.2 or later. `ww setup` shows what is

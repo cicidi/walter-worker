@@ -151,6 +151,7 @@
 </tbody></table></div>
 <p>Claude Code passes option values only to hooks, as environment variables named <code>CLAUDE_PLUGIN_OPTION_&lt;KEY&gt;</code>. At every session start the hook writes both values into the <code>options:</code> section of <code>~/.ww/coworker.yaml</code>. Every other part of walter-worker, including commands typed in a terminal, the dashboard, scheduled jobs and the scripts in <code>scripts/</code>, reads only that file. On a machine without Claude Code, the opencode/cursor script asks for the two values at install and writes the same section. A missing value counts as <code>off</code> and empty. <code>cloud_llm</code> lists its three values in the option&#x27;s <code>options</code> field, which Claude Code shows as a picker and checks; that field needs Claude Code v2.1.271 or later (<a href="https://code.claude.com/docs/en/plugins-reference#limit-a-field-to-fixed-options">manifest reference</a>). <code>claude plugin install --config tracker_repo=</code> with an empty value is refused, so an empty tracker is set by leaving the flag out.</p>
 <p><strong>First-session message (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-Q">ARD-Q</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a>).</strong> The first time the plugin&#x27;s session start runs on a machine, it shows the user one message, through the hook&#x27;s <code>systemMessage</code> field (text shown to the user rather than to the model). The message names both options and the command <code>/plugin configure walter-worker@walter-worker</code>. It says that the tracker repository must be private and that without one the tracker stays in a local folder. It also says that turning <code>cloud_llm</code> on sends session content to DeepSeek or Gemini whenever Haiku is unavailable. A marker file in <code>~/.ww/</code> keeps it from showing again. Every other message meant for the user (missing uv, old install, public repository, Qdrant steps) uses <code>systemMessage</code> too, because plain hook output goes to the model and is not shown.</p>
+<p><strong>Codex.</strong> It has no plugin options, so its hooks carry none of the two variables. They carry <code>CLAUDE_PLUGIN_ROOT</code>, though, by which a missing option was taken for one the user had cleared, and a session of Codex would have set both back to their defaults. Codex also sets <code>PLUGIN_ROOT</code>, which Claude Code does not: with it nothing is copied, and the first-session message names <code>ww config set</code> in place of <code>/plugin configure</code>.</p>
 <a id="dsgn-d-where-data-may-go"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> Where data may go</h4>
 <p>After this feature, each outbound path found by the <a href="../../../../features/install-and-uninstall/raw/research/outbound-data-paths.md">outbound research</a> behaves as follows:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -272,6 +273,29 @@
 </tr>
 </tbody></table></div>
 <p>Automatic updates are off by default for third-party marketplaces and are turned on in <code>/plugin</code> under Marketplaces (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §4).</p>
+<p><strong>Codex</strong>, tried with version 0.154.0, installs the same plugin from the same marketplace:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Action</th>
+<th>The one step</th>
+</tr></thead><tbody>
+<tr>
+<td>Install</td>
+<td><code>codex plugin marketplace add cicidi/walter-worker</code>, then <code>codex plugin add walter-worker@walter-worker</code></td>
+</tr>
+<tr>
+<td>Allow the hooks</td>
+<td><code>/hooks</code> in a session; Codex runs no hook of a plugin that the user has not trusted</td>
+</tr>
+<tr>
+<td>Update</td>
+<td><code>codex plugin marketplace upgrade walter-worker</code></td>
+</tr>
+<tr>
+<td>Uninstall</td>
+<td><code>codex plugin remove walter-worker@walter-worker</code></td>
+</tr>
+</tbody></table></div>
+<p>Its hooks build <code>ww</code> as those of Claude Code do. The other plugins of the marketplace are not installed with it.</p>
 <p><strong>opencode and cursor</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-C">ARD-C</a>): one script with <code>install</code>, <code>update</code> and <code>uninstall</code>.</p>
 <ul>
 <li><strong>Install</strong> clones walter-worker and the-super-lab from <code>master</code> into <code>~/.ww/src/</code>, runs the installer (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), asks for the two options when there is no Claude Code plugin (<a class="id-ref" href="#DSGN-C">DSGN-C</a>), links the walter-worker skills and the the-super-lab <code>skills/</code> and <code>import-skills/</code> into <code>~/.config/opencode/skills/</code> and <code>~/.cursor/skills/</code> (personal skills only on request), and registers the analytics plugin in opencode&#x27;s <code>config.json</code> (today&#x27;s logic: <code>setup/install.sh:763-786</code>; the file is created when it is missing). Running the script is itself the user&#x27;s choice, so the user no longer sets the old <code>opencode.enabled</code> switch by hand: install sets it to <code>true</code> when opencode is present, and uninstall sets it to <code>false</code>. A skill folder that is already there and is not the script&#x27;s own link (an old install copied skills) is left alone and named in the output. A folder of standards that skills read is linked too: it is enough that the folder holds any <code>.md</code> file. An entry that an earlier checkout left in <code>config.json</code> is dropped first.</li>
@@ -957,6 +981,11 @@
 <td>0.42.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: the plugins of the-super-lab are fetched over https</td>
+</tr>
+<tr>
+<td>0.43.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a>: installing for Codex, whose sessions leave the two options as they are (cicidi/walter-worker#251)</td>
 </tr>
 </tbody></table></div>
       </div>
