@@ -33,6 +33,9 @@
   --bark: #b98d63; /* tmux names */
   --claude: #d97757; /* what Claude says */
   --you: #ffffff; /* what the user says */
+  --you-ground: #254059; /* behind what each side said last, and Claude's words there */
+  --claude-ground: #38333c;
+  --claude-ink: #eea183;
   --tag-ink: #f4f7fa; /* a tmux session's name on its tag */
   --key-down: #050f1a; /* the ground of the key that is pressed in, and the edge of a key away from the light */
   --key-dark: #01050a;
@@ -265,12 +268,13 @@ tr.is-working > td { background: color-mix(in srgb, var(--sky) 8%, transparent);
   background: hsl(var(--tag-hue) 55% 30%); box-shadow: inset 0 0 0 1px hsl(var(--tag-hue) 55% 45% / 0.6); }
 /* The last words of each side, each in its own color. Who spoke last stands last. */
 .live-talk { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.45rem 0; }
-/* Each side in a small sunken box: a darker ground and a shadow on the inner edge (DSGN-DC). The box's top and
+/* Each side in a small sunken box: a ground of its own and a shadow on the inner edge (DSGN-DC). The box's top and
    bottom are transparent borders rather than padding, so a cut-off line cannot show through below the last one. */
 .live-talk > div { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
-  padding: 0 0.6rem; border-block: 0.35rem solid transparent; border-radius: 8px; background: var(--ocean-800);
+  max-width: 90%; padding: 0 0.6rem; border-block: 0.35rem solid transparent; border-radius: 8px;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
-.live-talk > div:has(> [data-live]:empty) { display: none; }
+.live-talk > hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line-strong); }
+.live-talk > div:has(> [data-live]:empty), .live-talk:has(> div > [data-live]:empty) > hr { display: none; }
 /* What a waiting session asks and its answers; shown on a folded card too (DSGN-DG). */
 .live-ask:empty { display: none; }
 .live-ask { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 0.45rem; font-size: 0.9rem; }
@@ -283,9 +287,14 @@ button.live-answer { cursor: pointer; }
 button.live-answer:hover:not(:disabled), button.live-answer:focus-visible { border-color: var(--clay); }
 .live-answer.is-recommended { border-color: var(--clay); background: color-mix(in srgb, var(--clay) 22%, transparent); }
 .live-answer:disabled, .live-free-line :disabled { opacity: 0.55; cursor: default; }
-.live-free-line { display: flex; gap: 0.35rem; }
-.live-free { flex: 1; min-width: 0; padding: 0.2rem 0.5rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
-  background: var(--ocean-800); color: inherit; font: inherit; }
+.live-free-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem; }
+.live-free { min-width: 0; padding: 0.2rem 0.5rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+  background: var(--ocean-800); color: var(--ink); font: inherit; }
+/* The likely rest of a typed text lies over the line, right behind the text, which it holds unseen to keep its place (DSGN-DG). */
+.live-free, .live-rest-line { grid-area: 1 / 1; }
+.live-rest-line { padding: 0.2rem 0.5rem; border: 1px solid transparent; overflow: hidden; white-space: pre; pointer-events: none; }
+.live-rest-typed { visibility: hidden; }
+.live-rest { color: var(--ink-3); }
 .live-free-line button { padding: 0.2rem 0.7rem; border: 1px solid var(--clay); border-radius: 6px; background: none; color: var(--clay); font: inherit; cursor: pointer; }
 .live-ask-note { color: var(--ink-3); font-size: 0.8rem; }
 /* The prompt Claude Code suggests, as dim as it is in the terminal (DSGN-DK). */
@@ -303,10 +312,11 @@ button.live-suggestion:hover, button.live-suggestion:focus-visible { border-colo
 .live-more > div { min-height: 0; overflow: hidden; }
 .live-item.is-open .live-more { grid-template-rows: 1fr; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .live-more { transition: none; } }
-.live-you { -webkit-line-clamp: 2; color: var(--you); }
-.live-claude { -webkit-line-clamp: 3; color: var(--claude); }
+.live-you { -webkit-line-clamp: 2; color: var(--you); background: var(--you-ground); align-self: flex-end; border-right: 3px solid var(--sky); font-style: italic; }
+.live-claude { -webkit-line-clamp: 3; color: var(--claude-ink); background: var(--claude-ground); align-self: flex-start; border-left: 3px solid var(--claude); }
 .live-claude.is-question { -webkit-line-clamp: none; }
-.live-talk.is-answered .live-you { order: 1; }
+.live-talk.is-answered > hr { order: 1; }
+.live-talk.is-answered .live-you { order: 2; }
 /* The session's feature and how far its spec has got. */
 .live-spec { margin: 0.45rem 0; padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--ocean-800); font-size: 0.86rem; color: var(--ink-2); overflow-wrap: anywhere; }
 .live-spec b { font-weight: 500; font-family: var(--mono); font-size: 0.94em; color: var(--ink); }

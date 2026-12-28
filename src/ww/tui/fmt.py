@@ -132,6 +132,16 @@ def harmless(text: str) -> str:
     return _UNSAFE.sub(" ", text)
 
 
+def clean(value):
+    if isinstance(value, str):
+        return harmless(value.replace("\r\n", "\n").replace("\t", "    "))
+    if isinstance(value, dict):
+        return {k: clean(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [clean(v) for v in value]
+    return value
+
+
 def pretty(text) -> str:
     """Tool arguments are stored as JSON text; indented when they parse. JSON can spell a control character in letters."""
     try:

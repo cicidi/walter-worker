@@ -27,6 +27,8 @@ This is a part of the [test plan](web-dashboard-test-plan-live-sessions.md). It 
 | **TST-FF** | PRD-DK | The suggestion is read from dim text after the prompt sign and not from typed text; an idle session at its empty prompt gives `ask` of kind `prompt` with it, and a prompt sent to it is pasted and entered | `tests/python/test_live_answers.py`, new | pass 2026-12-16 |
 | **TST-FG** | PRD-DK | An idle card shows the suggestion with 💡; → in the empty box or a click fills the box and sends nothing; Send sends | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
 | **TST-FH** | PRD-DL | The idle card shows 🧑‍🌾 with its animation, the waiting card 🙋, the working card 🧑‍💻 typing | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
+| **TST-HO** | PRD-GE | One table of typed texts, in English and Chinese, with commands and texts without a match, gives the same results from the shared module, the terminal's line and the web request. A prompt or a command that is new is offered without a restart. A request from another machine, through a proxy or without the page's header is refused and gets no prompt text. Nothing typed is logged, and no session is reached | `tests/python/test_completion.py` | pass 2026-12-28 |
+| **TST-HP** | PRD-GE | In each kind of line the rest is shown; `→` and Tab take it, and without one Tab goes to the next control; Enter and Send leave it out; Escape hides it. No rest and no key while a sign is composed; an older answer is dropped; a new suggestion moves neither cursor nor rest. The rest stands right behind the text, short or long, at 1600 and 360 pixels, with a contrast of at least 4.5 to 1 | `tests/browser/test_pages.py` | pass 2026-12-28 |
 
 ## Test Execution Order
 
@@ -49,6 +51,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DJ | TST-FA, TST-FB, TST-FE |
 | PRD-DK | TST-FF, TST-FG |
 | PRD-DL | TST-FH |
+| PRD-GE | TST-HO, TST-HP |
 | PRD-EW | TST-GZ; on the page `test_pages.py` `test_a_permission_prompt_shows_its_command_and_a_new_one_takes_no_click_at_once` |
 
 ## Change Log
@@ -65,3 +68,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.8 | 2026-12-26 | TST-EW reads the command of a permission prompt and the flag, built by IMPL-S of walter-worker-swarm |
 | 0.9 | 2026-12-26 | Traceability of PRD-EW |
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.0 | 2026-12-28 | TST-HO and TST-HP |

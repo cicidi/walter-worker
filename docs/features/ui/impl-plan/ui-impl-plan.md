@@ -98,13 +98,27 @@ Tickets: #180. DSGN-G, and terminal-dashboard DSGN-EB for the keys.
 
 Depends on: IMPL-D
 
-Blocks: none
+Blocks: IMPL-G
 
 Files: `src/coworker/dashboard/tabs.py` (new), `src/coworker/dashboard/live.py`, `src/coworker/dashboard/look_sample.py`, `src/coworker/dashboard/static/app/pages-core.js`, `src/coworker/dashboard/static/app.css`, `src/coworker/tui/board.py`, `src/coworker/tui/app.py`, `tests/python/test_live_tabs.py` (new), `tests/tui/test_cards.py` (new), and the tests that named the old order
 
 Verify: TST-K and TST-M pass.
 
 Status: done 2026-12-26 (commits `0d7f6a0f`, `f1549156`, `126bb4e0`)
+
+## IMPL-G — The two sides of the talk
+
+Tickets: cicidi/walter-worker#270. DSGN-D, DSGN-G, web-dashboard DSGN-DC, terminal-dashboard DSGN-EC.
+
+Depends on: IMPL-F
+
+Blocks: none
+
+Files: `src/ww/look.py`, `src/ww/tui/board.py`, `src/ww/dashboard/static/app.css`, `src/ww/dashboard/static/app/pages-core.js`, `src/ww/dashboard/look_sample.py`, `tests/tui/test_look.py`, `tests/tui/test_cards.py`, `tests/browser/test_pages.py`, `tests/python/test_dashboard_v2.py`
+
+Verify: TST-N, TST-O and web-dashboard TST-EL pass.
+
+Status: done 2026-12-28 (commit `d6f6bb17`)
 
 ## Change Log
 
@@ -113,3 +127,5 @@ Status: done 2026-12-26 (commits `0d7f6a0f`, `f1549156`, `126bb4e0`)
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | IMPL-B to IMPL-E: one look (ARD-C) |
 | 0.3 | 2026-12-26 | IMPL-F: the order on a card, the arrow keys (ARD-D) |
+| 0.4.0 | 2026-12-28 | IMPL-G: the two sides of the talk (ARD-E) |
+| 0.4.1 | 2026-12-28 | IMPL-G is done |

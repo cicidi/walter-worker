@@ -195,14 +195,27 @@ class Face(b.Drawn):
         # session, what was said last, and then what its status line shows. The first line begins after the figure.
         out = b.flowed([Text.assemble(" " * (motion.WIDE + 1) if s["state"] in motion.FIGURES else "", b.project_name(s["place"] or "no project"))], width)
 
-        def said(who, text, color, most):
+        def said(who, text, color, most, room=width):
             text = Text.assemble((who + ": ", f"bold {color}"), (" ".join(text.split()), color))
-            rows = text.wrap(b.CONSOLE, width)
+            rows = text.wrap(b.CONSOLE, room)
             if len(rows) > most:
                 rows = rows[:most]
-                rows[-1].truncate(width - 1)
-                rows[-1].append("…")
-            out.extend(rows)
+                rows[-1].truncate(room - 1)
+                rows[-1].append("…", color)
+            return rows
+
+        def box(side, who, text, most):
+            """One side of the talk on its own ground: Claude's at the left, the user's at the right, each with its bar at that edge (DSGN-EC)."""
+            words, ground, bar = (b.TONE[color] for color in look.SIDE[side])
+            rows = said(who, text, words, most, width - max(2, width // 10) - 3)  # a tenth stays free; the bar and a space on both sides take 3
+            wide = max(row.cell_len for row in rows)
+            for row in rows:
+                row = Text.assemble(" ", row, " " * (wide - row.cell_len + 1), style="italic" if side == "you" else "")
+                if side == "you":
+                    row = Text.assemble(row, ("▐", bar), style=f"on {ground}")
+                    out.append(Text(" " * (width - row.cell_len)).append_text(row))
+                else:
+                    out.append(Text.assemble(("▌", bar), row, style=f"on {ground}"))
 
         marks = [Text(called(s), style=f"bold {b.INK}")]
         if s["lead"]:
@@ -214,12 +227,14 @@ class Face(b.Drawn):
         elif s.get("agent") == "codex":
             marks.append(b.chip("Codex", pages.AGENT["codex"]))
         out += b.flowed(marks, width)
-        you = (("you", s["prompt"], b.TONE["you"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("codex" if s.get("agent") == "codex" else "claude", plain(s["reply"]), b.TONE["claude"], 30 if self.open or s["question"] else 3),) if s["reply"] else ()
-        for line in (*claude, *you) if s["state"] == "working" else (*you, *claude):  # who spoke last stands last
-            said(*line)
+        you = (("you", "you", s["prompt"], 6 if self.open else 2),) if s["prompt"] else ()
+        claude = (("claude", "codex" if s.get("agent") == "codex" else "claude", plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        for n, side in enumerate((*claude, *you) if s["state"] == "working" else (*you, *claude)):  # who spoke last stands last
+            if n:
+                out.append(Text("─" * width, style=b.LINE))
+            box(*side)
         if s["task"]:
-            said("task", s["task"], b.INK2, 1)
+            out += said("task", s["task"], b.INK2, 1)
         if s["background"]:
             out.append(Text("a program still runs in the background", style=b.INK3))
         elif s["state"] in ("working", "waiting") and not s["question"]:

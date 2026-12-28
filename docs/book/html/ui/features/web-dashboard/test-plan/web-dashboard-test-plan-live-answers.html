@@ -125,6 +125,20 @@
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_an_idle_card_offers_the_suggested_prompt</code></td>
 <td>pass 2026-12-16</td>
 </tr>
+<tr>
+<td><strong id="TST-HO"><a id="tst-ho"></a><a class="id-ref" href="#TST-HO">TST-HO</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GE">PRD-GE</a></td>
+<td>One table of typed texts, in English and Chinese, with commands and texts without a match, gives the same results from the shared module, the terminal&#x27;s line and the web request. A prompt or a command that is new is offered without a restart. A request from another machine, through a proxy or without the page&#x27;s header is refused and gets no prompt text. Nothing typed is logged, and no session is reached</td>
+<td><a href="../../../../../../../tests/python/test_completion.py"><code>tests/python/test_completion.py</code></a></td>
+<td>pass 2026-12-28</td>
+</tr>
+<tr>
+<td><strong id="TST-HP"><a id="tst-hp"></a><a class="id-ref" href="#TST-HP">TST-HP</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GE">PRD-GE</a></td>
+<td>In each kind of line the rest is shown; <code>→</code> and Tab take it, and without one Tab goes to the next control; Enter and Send leave it out; Escape hides it. No rest and no key while a sign is composed; an older answer is dropped; a new suggestion moves neither cursor nor rest. The rest stands right behind the text, short or long, at 1600 and 360 pixels, with a contrast of at least 4.5 to 1</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a></td>
+<td>pass 2026-12-28</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FE">TST-FE</a> runs last, on the branch&#x27;s dashboard before the merge.</p>
@@ -170,6 +184,10 @@
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a></td>
 <td><a class="id-ref" href="#TST-FH">TST-FH</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GE">PRD-GE</a></td>
+<td><a class="id-ref" href="#TST-HO">TST-HO</a>, <a class="id-ref" href="#TST-HP">TST-HP</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a></td>
@@ -231,6 +249,11 @@
 <td>0.9.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-HO">TST-HO</a> and <a class="id-ref" href="#TST-HP">TST-HP</a></td>
 </tr>
 </tbody></table></div>
       </div>

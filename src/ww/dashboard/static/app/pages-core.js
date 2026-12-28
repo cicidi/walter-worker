@@ -521,12 +521,78 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
       h("strong", null, liveSlot("name", id))), " ", liveSlot("team", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
+    h("hr"),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
   h("div", { class: "live-task" }, liveSlot("task", id)),
   h("div", { class: "live-ask", "data-live": "ask", "data-sid": id }),
   folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
   h("div", { class: "live-sub" }, liveSlot("doing", id)),
   h("div", { class: "live-status" }, statusLine(id, STATUS_LINES[0]), folding(id, 2, ...STATUS_LINES.slice(1).map((line) => statusLine(id, line)))));
+
+const REST_PAUSE_MS = 150; // how long the typing rests before the rest of the text is asked for
+// The likely rest of what is typed in a session's line, dim behind the cursor; → at the end or Tab takes it (DSGN-DG).
+// The server finds it. The element that shows it lies over the line, and no text of its own is ever sent.
+function restOf(input, sid) {
+  const typed = h("span", { class: "live-rest-typed" }), rest = h("span", { class: "live-rest" });
+  const over = h("span", { class: "live-rest-line", "aria-hidden": "true", hidden: true }, typed, rest);
+  let whole = "", timer = 0, turn = 0, composing = false;
+  const atEnd = () => input.selectionStart === input.value.length;
+  const follow = () => { over.scrollLeft = input.scrollLeft; };
+  const hide = () => { clearTimeout(timer); turn++; whole = ""; over.hidden = true; };
+  const show = (text) => {
+    whole = text;
+    typed.textContent = input.value;
+    rest.textContent = text.slice(input.value.length);
+    over.hidden = false;
+    // A text that fills the line moves aside, so that the rest or its beginning is seen.
+    input.style.paddingRight = "";
+    const { paddingLeft, paddingRight } = getComputedStyle(input);
+    const width = over.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), room = Math.min(rest.offsetWidth, width / 2);
+    if (atEnd() && typed.offsetWidth + room > width) {
+      input.style.paddingRight = `${parseFloat(paddingRight) + room}px`;
+      input.scrollLeft = input.scrollWidth;
+    }
+    follow();
+  };
+  const later = () => {
+    hide();
+    if (composing || !input.value.trim()) return;
+    const mine = turn;
+    timer = setTimeout(async () => {
+      if (document.activeElement !== input) return;
+      try {
+        const { text } = await post(`v2/sessions/${encodeURIComponent(sid)}/completion`, {}, { text: input.value });
+        if (text && mine === turn) show(text); // else it belongs to an older text
+      } catch { /* the line works without it */ }
+    }, REST_PAUSE_MS);
+  };
+  input.addEventListener("input", later);
+  input.addEventListener("focus", later);
+  input.addEventListener("blur", hide);
+  input.addEventListener("scroll", follow);
+  input.addEventListener("compositionstart", () => { composing = true; hide(); });
+  input.addEventListener("compositionend", () => { composing = false; later(); });
+  input.addEventListener("keydown", (e) => {
+    if (composing || e.isComposing) return;
+    if (e.key === "Enter") return void hide();
+    if (!whole) return;
+    if (e.key === "Escape") { e.stopPropagation(); hide(); } // the next one folds the card
+    else if ((e.key === "ArrowRight" || e.key === "Tab") && atEnd() && !(e.shiftKey || e.ctrlKey || e.altKey || e.metaKey)) {
+      e.preventDefault();
+      input.value = whole;
+      input.scrollLeft = input.scrollWidth;
+      later();
+    }
+  });
+  return over;
+}
+
+// The prompt Claude Code suggests, on its button. The button stays when the suggestion changes, and with it the line below.
+function suggest(button, text) {
+  button.value = text || "";
+  button.textContent = "💡 " + button.value;
+  button.hidden = !text;
+}
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
@@ -560,23 +626,22 @@ function askParts(s, canSend, follows) {
   });
   let line = null, input = null;
   if (canSend && ask.free !== null) {
-    input = h("input", { type: "text", class: "live-free", maxlength: "2000", "aria-label": prompt ? "A prompt for the session" : "Your answer",
+    input = h("input", { type: "text", class: "live-free", maxlength: "2000", autocomplete: "off", "aria-label": prompt ? "A prompt for the session" : "Your answer",
       placeholder: ask.kind === "permission" ? "No, and tell Claude what to do instead" : prompt ? "Send a prompt" : "Type an answer" });
     const button = h("button", { type: "submit" }, "Send");
     controls.push(input, button);
     line = h("form", { class: "live-free-line", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }); } },
-      input, button);
+      input, restOf(input, s.id), button);
   }
   // The prompt Claude Code suggests: a click, or → in the empty box, puts it in the box to send or change, as → does in the terminal.
   let offered = null;
-  if (ask.suggestion) {
-    const take = () => { input.value = ask.suggestion; input.focus(); };
-    offered = input
-      ? h("button", { type: "button", class: "live-suggestion", title: "Put it in the box", onclick: take }, "💡 " + ask.suggestion)
-      : h("span", { class: "live-suggestion" }, "💡 " + ask.suggestion);
-    input?.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" && !input.value) { e.preventDefault(); take(); } });
-    if (input) controls.push(offered);
-  }
+  if (input) {
+    const take = () => { input.value = offered.value; input.focus(); input.dispatchEvent(new Event("input")); };
+    offered = h("button", { type: "button", class: "live-suggestion", title: "Put it in the box", hidden: true, onclick: take });
+    suggest(offered, ask.suggestion);
+    input.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" && !input.value && offered.value && !e.isComposing) { e.preventDefault(); take(); } });
+    controls.push(offered);
+  } else if (ask.suggestion) offered = h("span", { class: "live-suggestion" }, "💡 " + ask.suggestion);
   const asked = ask.kind === "text" || prompt ? null : h("div", { class: "live-ask-q" },
     h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
   // The whole command, with no edge to scroll past: what is allowed here has been shown (walter-worker-swarm DSGN-N).
@@ -865,11 +930,17 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
     } else if (field === "ask") {
       // Rebuilt only when the question or the right to answer changes, so a line being typed is not lost.
+      // A new suggestion alone goes on its button, so that the cursor and the dim rest stay too.
       // Another machine gets no mark of a permission prompt, so its words count too.
-      const sign = s.ask ? JSON.stringify([s.ask.mark, data.can_send, s.ask.suggestion, s.ask.question, s.ask.answers]) : "";
+      const button = el.querySelector("button.live-suggestion");
+      if (s.ask && button && button.value !== (s.ask.suggestion || "")) {
+        if (button.disabled) el.dataset.sign = ""; // a prompt was sent, and the session is ready for the next one
+        else suggest(button, s.ask.suggestion);
+      }
+      const sign = s.ask ? JSON.stringify([s.ask.mark, data.can_send, data.can_send ? null : s.ask.suggestion, s.ask.question, s.ask.answers]) : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
-      const typed = el.querySelector(".live-free")?.value; // what is being typed outlives a new suggestion
+      const typed = el.querySelector(".live-free")?.value; // what is being typed outlives a new question
       const follows = el.dataset.mark !== undefined && el.dataset.mark !== s.ask?.mark; // it showed another question before
       if (s.ask) el.dataset.mark = s.ask.mark;
       el.replaceChildren(...(s.ask ? askParts(s, data.can_send, follows) : []));

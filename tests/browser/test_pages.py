@@ -964,19 +964,51 @@ def test_long_values_stay_inside_the_card(page, board):
 
 
 def test_each_side_of_the_talk_is_a_sunken_box(page, board):
-    """TST-EL: a ground darker than the card and a shadow inside the edge; a side with nothing said has no box."""
+    """TST-EL: a ground of its own and a shadow inside the edge; a side with nothing said has no box."""
     board.live.put("alpha-1", name="first", prompt="add the index", reply="I am adding it.")
     board.live.put("alpha-2", name="second", prompt="only asked")
     go(page, board, "live")
     looks = item(page, "first").evaluate("""(li) => [li, ...li.querySelectorAll('.live-talk > div')].map((el) => {
-      const s = getComputedStyle(el), [r, g, b] = s.backgroundColor.match(/\\d+/g).map(Number);
-      return { light: r + g + b, shadow: s.boxShadow }; })""")
+      const s = getComputedStyle(el);
+      return { ground: s.backgroundColor, shadow: s.boxShadow }; })""")
     card, *boxes = looks
     assert len(boxes) == 2
+    assert len({part["ground"] for part in looks}) == 3
     for box in boxes:
-        assert box["light"] < card["light"] and "inset" in box["shadow"]
+        assert "inset" in box["shadow"]
     expect(item(page, "second").locator(".live-claude")).to_be_hidden()
     expect(item(page, "second").locator(".live-you")).to_be_visible()
+
+
+@pytest.mark.parametrize("width", [1600, 420], ids=["wide", "narrow"])
+def test_the_two_sides_of_the_talk_are_told_apart(page, board, width):
+    """ui TST-N: Claude at the left and the user at the right, each with a bar at that edge, and a line between, whoever spoke last."""
+    long = "Add an index to the table of the orders, and say how long the search takes before and after it. " * 4
+    board.live.put("alpha-1", name="works", prompt=long, reply=long)
+    board.live.put("alpha-2", "idle", name="rests", prompt="add the index", reply="我加好了 index。")
+    board.live.put("alpha-3", name="asked", prompt="only asked")
+    board.live.put("alpha-4", "idle", name="told", reply="only told")
+    page.set_viewport_size({"width": width, "height": 900})
+    go(page, board, "live")
+    expect(page.locator(".live-item")).to_have_count(4)
+
+    def talk(name):
+        return item(page, name).locator(".live-talk").evaluate("""(talk) => {
+          const all = talk.getBoundingClientRect(), of = (at) => { const el = talk.querySelector(at), s = getComputedStyle(el), r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, left: r.left - all.left, right: all.right - r.right, height: r.height, wide: r.width / all.width, type: s.fontStyle,
+                     bars: [s.borderLeftWidth, s.borderRightWidth] }; };
+          return { you: of('.live-you'), claude: of('.live-claude'), line: of('hr') }; }""")
+    for name, order in (("works", ["claude", "line", "you"]), ("rests", ["you", "line", "claude"])):
+        parts = talk(name)
+        you, claude, line = parts["you"], parts["claude"], parts["line"]
+        assert sorted(parts, key=lambda part: parts[part]["top"]) == order
+        assert all(parts[above]["bottom"] <= parts[below]["top"] for above, below in zip(order, order[1:])) and line["wide"] == 1 and 0 < line["height"] <= 1
+        assert abs(claude["left"]) < 1 and abs(you["right"]) < 1 and claude["wide"] < 0.91 and you["wide"] < 0.91
+        assert (you["type"], claude["type"]) == ("italic", "normal")
+        assert you["bars"] == ["0px", "3px"] and claude["bars"] == ["3px", "0px"]
+    for name, silent in (("asked", ".live-claude"), ("told", ".live-you")):
+        expect(item(page, name).locator(silent)).to_be_hidden()
+        expect(item(page, name).locator(".live-talk hr")).to_be_hidden()
 
 
 def test_a_folded_card_shows_where_to_go_next(page, board):
@@ -2096,6 +2128,254 @@ def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):
     box.get_by_role("button", name="Send").click()
     expect(box.locator(".live-ask-note")).to_have_text("sent")
     assert [a[0] for a in tmux.sent] == ["load-buffer", "paste-buffer", "send-keys"]
+
+
+# ── The rest of a typed text (#271, DSGN-DG and DSGN-DK) ─────────────────────
+
+def wrote(board, *prompts):
+    """Prompts the user wrote before, in a session of another project."""
+    conn = sqlite3.connect(board.database)
+    at = conn.execute("SELECT MAX(seq) FROM messages").fetchone()[0] + 1
+    conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('beta-1', ?, 'user', ?, '2026-12-01T00:00:00.000Z')",
+                     [(at + n, text) for n, text in enumerate(prompts)])
+    conn.commit()
+    conn.close()
+
+
+@pytest.fixture
+def typing(page, board, asking):
+    """The line of a session at its empty prompt, with prompts to complete a text from."""
+    wrote(board, "open the dashboard", "把文档写完", "看看文档")
+    asking.name = "textq"
+    board.live.put("ask-1", "idle", name="asks")
+    board.live.alive["ask-1"]["pane"] = "%9"
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    return SimpleNamespace(tmux=asking, box=box, line=box.locator(".live-free"), rest=box.locator(".live-rest"))
+
+
+def sends(page, how) -> str:
+    """The text the page sends when `how` is done."""
+    with page.expect_request("**/answer") as sent:
+        how()
+    return sent.value.post_data_json["text"]
+
+
+def test_the_dim_rest_is_taken_with_right_or_tab_and_never_sent_untaken(page, board, typing):
+    line, rest, send = typing.line, typing.rest, typing.box.get_by_role("button", name="Send")
+    line.press_sequentially("now the dash")
+    expect(rest).to_have_text("board")
+    expect(line).to_have_value("now the dash")
+    line.press("ArrowRight")
+    expect(line).to_have_value("now the dashboard")
+    expect(rest).to_be_hidden()
+    line.press_sequentially(" 改一下文")
+    expect(rest).to_have_text("档")
+    line.press("ArrowLeft")
+    line.press("ArrowRight")  # the cursor was not at the end, so it only moved
+    expect(line).to_have_value("now the dashboard 改一下文")
+    line.press("Tab")
+    expect(line).to_have_value("now the dashboard 改一下文档")
+    expect(line).to_be_focused()
+    page.wait_for_timeout(500)
+    expect(rest).to_be_hidden()  # the word is whole
+    line.press("Tab")
+    expect(send).to_be_focused()
+    line.fill("OPEN the")
+    expect(rest).to_have_text(" dashboard")
+    line.press("Shift+Tab")  # back to the control before it, as ever
+    expect(line).not_to_be_focused()
+    expect(line).to_have_value("OPEN the")
+    expect(rest).to_be_hidden()  # no key takes it now
+    line.focus()
+    expect(rest).to_have_text(" dashboard")
+    assert sends(page, lambda: line.press("Enter")) == "OPEN the"
+    expect(rest).to_be_hidden()
+
+
+def test_send_leaves_the_dim_rest_out(page, board, typing):
+    typing.line.press_sequentially("the dash")
+    expect(typing.rest).to_have_text("board")
+    assert sends(page, lambda: typing.box.get_by_role("button", name="Send").click()) == "the dash"
+
+
+def test_escape_hides_the_rest_and_then_folds_the_card(page, board, typing):
+    card = page.locator(".live-item", has_text="asks")
+    card.locator(".live-toggle").press("Enter")
+    expect(card).to_have_class(re.compile("is-open"))
+    typing.line.press_sequentially("the dash")
+    expect(typing.rest).to_have_text("board")
+    typing.line.press("Escape")
+    expect(typing.rest).to_be_hidden()
+    expect(card).to_have_class(re.compile("is-open"))
+    expect(typing.line).to_be_focused()
+    page.wait_for_timeout(500)
+    expect(typing.rest).to_be_hidden()  # until something is typed again
+    typing.line.press("Tab")
+    expect(typing.line).to_have_value("the dash")
+    typing.line.press("Escape")
+    expect(card).not_to_have_class(re.compile("is-open"))
+
+
+@pytest.mark.parametrize("screen, state", [("textq", "idle"), ("textq", "waiting"), ("choice1", "waiting"), ("perm", "waiting")],
+                         ids=["a prompt", "a question", "a choice", "a permission prompt"])
+def test_every_line_of_a_card_is_completed(page, board, asking, screen, state):
+    wrote(board, "open the dashboard")
+    asking.name = screen
+    asked = {"state": "idle", "question": "Which one?", "reply": "Which one?"} if (screen, state) == ("textq", "waiting") else {}
+    board.live.put("ask-1", "idle" if asked else state, name="asks", **asked)
+    board.live.alive["ask-1"]["pane"] = "%9"
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    line, rest = box.locator(".live-free"), box.locator(".live-rest")
+    expect(line).to_have_attribute("placeholder", {"textq": "Type an answer" if asked else "Send a prompt", "choice1": "Type an answer",
+                                                   "perm": "No, and tell Claude what to do instead"}[screen])
+    line.press_sequentially("the dash")
+    expect(rest).to_have_text("board")
+    line.press("Tab")
+    expect(line).to_have_value("the dashboard")
+    page.route("**/answer", lambda route: route.fulfill(json={"sent": True}))  # the screen that stands still would open no line
+    assert sends(page, lambda: line.press("Enter")) == "the dashboard"
+
+
+def test_while_a_sign_is_composed_no_rest_is_shown_and_no_key_is_taken(page, board, typing):
+    line, rest = typing.line, typing.rest
+    asked = []
+    page.on("request", lambda r: asked.append(r) if r.url.endswith("/completion") else None)
+    line.press_sequentially("the dash")
+    expect(rest).to_have_text("board")
+    keyboard = page.context.new_cdp_session(page)
+    line.press_sequentially(" ")
+    page.wait_for_timeout(400)
+    before = len(asked)
+    keyboard.send("Input.imeSetComposition", {"text": "wen", "selectionStart": 3, "selectionEnd": 3})
+    expect(line).to_have_value("the dash wen")
+    page.wait_for_timeout(400)
+    expect(rest).to_be_hidden()
+    assert len(asked) == before
+    keyboard.send("Input.insertText", {"text": "看看文"})  # the input method gives its signs
+    expect(rest).to_have_text("档")
+    # A rest that is shown goes when a sign is begun, and the keys are the input method's until it is done.
+    left_alone = """(e, on) => { e.dispatchEvent(new CompositionEvent(on, { bubbles: true }));
+        return ["Tab", "ArrowRight", "Escape"].map((key) => e.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))); }"""
+    assert line.evaluate(left_alone, "compositionstart") == [True, True, True]
+    expect(rest).to_be_hidden()
+    expect(line).to_have_value("the dash 看看文")
+    line.evaluate("e => e.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))")
+    expect(rest).to_have_text("档")
+
+
+def test_an_answer_to_an_older_text_is_dropped(page, board, typing):
+    held = []
+    page.route("**/completion", lambda route: held.append(route))
+
+    def wait_for(count):
+        for _ in range(50):
+            if len(held) == count:
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError(f"{len(held)} requests, not {count}")
+    typing.line.press_sequentially("the")
+    wait_for(1)
+    typing.line.press_sequentially(" dash")
+    wait_for(2)
+    held[1].fulfill(json={"text": "the dashboard"})
+    expect(typing.rest).to_have_text("board")
+    held[0].fulfill(json={"text": "then something else"})
+    page.wait_for_timeout(300)
+    expect(typing.rest).to_have_text("board")
+    assert held[0].request.post_data_json == {"text": "the"} and "the" not in held[0].request.url.split("/api/")[1]
+
+
+# Where the rest and the line stand, and where the typed text ends, measured apart from the element that shows the rest.
+REST_AT = """line => {
+    const over = line.nextElementSibling, box = line.getBoundingClientRect(), rest = over.lastChild.getBoundingClientRect();
+    const { borderLeftWidth, paddingLeft } = getComputedStyle(line);
+    const bare = line.cloneNode(); // another line with the same text and no width: all of it is out of sight, and it says how wide that is
+    bare.value = line.value;
+    bare.style.cssText = "position: absolute; width: 0; padding: 0; border: 0";
+    line.after(bare);
+    const wide = bare.scrollWidth;
+    bare.remove();
+    return { line: [box.left, box.right], rest: [rest.left, rest.right], middle: (rest.top + rest.bottom - box.top - box.bottom) / 2,
+             end: box.left + parseFloat(borderLeftWidth) + parseFloat(paddingLeft) + wide - line.scrollLeft };
+}"""
+
+
+@pytest.mark.parametrize("width", [1600, 360])
+@pytest.mark.parametrize("typed, whole_rest", [
+    ("the dash", True), ("改一下文", True), ("open the", False),
+    ("a text that is longer than the line on the card of a session, whatever the width of its window is, so look at the dash", True)],
+    ids=["short", "chinese", "a long rest", "a long text"])
+def test_the_rest_stands_right_behind_the_typed_text(page, board, typing, width, typed, whole_rest):
+    wrote(board, "open the dashboard and look whether every figure on it is the one that the database holds for this week and the last")
+    page.set_viewport_size({"width": width, "height": 900})
+    typing.line.press_sequentially(typed)
+    expect(typing.rest).to_be_visible()
+    at = typing.line.evaluate(REST_AT)
+    assert abs(at["rest"][0] - at["end"]) < 1.5 and abs(at["middle"]) < 1, at
+    seen = min(at["rest"][1], at["line"][1]) - at["rest"][0]
+    assert seen > 10 and (not whole_rest or at["rest"][1] <= at["line"][1]), at
+    if len(typed) > 60:
+        typing.line.press("Home")  # the line shows its beginning now, and the rest has gone out of it with the end
+        page.wait_for_timeout(100)
+        at = typing.line.evaluate(REST_AT)
+        assert abs(at["rest"][0] - at["end"]) < 1.5 and at["rest"][0] > at["line"][1], at
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_the_rest_can_be_read_and_is_not_taken_for_typed_text(page, board, typing):
+    typing.line.press_sequentially("the dash")
+    expect(typing.rest).to_be_visible()
+
+    def light(locator, what):
+        of = [int(n) / 255 for n in re.findall(r"\d+", locator.evaluate(f"e => getComputedStyle(e).{what}"))[:3]]
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in of)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
+    ground, typed, rest = light(typing.line, "backgroundColor"), light(typing.line, "color"), light(typing.rest, "color")
+    assert rest / ground >= 4.5 and typed / rest >= 2.5, (typed / ground, rest / ground, typed / rest)
+    assert typing.box.locator(".live-rest-typed").evaluate("e => getComputedStyle(e).visibility") == "hidden"  # drawn once, by the line
+
+
+def suggesting(text) -> str:
+    """The screen of an empty prompt line in which Claude Code suggests a prompt."""
+    lines = (ANSWER_SCREENS / "textq.txt").read_text().splitlines()
+    at = max(i for i, line in enumerate(lines) if line.strip() == "❯")
+    return "\n".join(lines[:at] + [f"\x1b[39m❯\xa0\x1b[2m{text}\x1b[0m"] + lines[at + 1:])
+
+
+def test_a_new_suggestion_moves_neither_the_cursor_nor_the_rest(page, board, typing):
+    typing.line.press_sequentially("the dash")
+    expect(typing.rest).to_have_text("board")
+    typing.line.press("ArrowLeft")
+    for text in ("run the tests", "then merge"):
+        typing.tmux.text = suggesting(text)
+        expect(typing.box.locator(".live-suggestion")).to_have_text("💡 " + text, timeout=10_000)
+        expect(typing.line).to_be_focused()
+        expect(typing.line).to_have_value("the dash")
+        assert typing.line.evaluate("e => [e.selectionStart, e.selectionEnd]") == [7, 7]
+        expect(typing.rest).to_have_text("board")
+    typing.tmux.text = None
+    expect(typing.box.locator(".live-suggestion")).to_be_hidden(timeout=10_000)
+    expect(typing.rest).to_have_text("board")
+
+
+def test_a_new_suggestion_after_a_sent_prompt_frees_the_line(page, board, typing):
+    """A turn can end between two looks at the session, and then only its suggestion is another."""
+    typing.line.fill("run it")
+    typing.line.press("Enter")
+    expect(typing.box.locator(".live-ask-note")).to_have_text("sent")
+    expect(typing.line).to_be_disabled()
+    typing.tmux.text = suggesting("then merge")
+    expect(typing.box.locator(".live-suggestion")).to_have_text("💡 then merge", timeout=10_000)
+    expect(typing.line).to_be_enabled()
+
+
+def test_the_rest_is_text_and_never_part_of_the_page(page, board, typing):
+    wrote(board, "show <img src=x onerror=\"window.broken=1\"> here")
+    typing.line.press_sequentially("show")
+    expect(typing.rest).to_have_text(" <img src=x onerror=\"window.broken=1\"> here")
+    assert typing.box.locator("img").count() == 0 and page.evaluate("window.broken") is None
 
 
 def test_each_skill_has_its_wave_of_the_last_three_months(page, board):

@@ -81,7 +81,7 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 
 #### The rest of a typed text
 
-`hints.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. Textual shows the rest dim behind the cursor.
+`dashboard/completion.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. The web page uses the same module ([DSGN-DG](../../web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-dg)). `hints.py` hands the result to Textual, which shows the rest dim behind the cursor.
 
 | Line | Where the rest comes from, in this order |
 |---|---|
@@ -101,6 +101,8 @@ A block marked `mermaid` is drawn with characters by the package [termaid](https
 ### DSGN-EC — The Live page
 
 Every three seconds the states come from the function the web page asks; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows, in the same order ([ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card)): the terminal's tab, the project or its worktree, the session's name, the last prompt and reply, what runs now, and the status line. Enter opens the card to show the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
+
+What was said last stands in two boxes, as on the web ([web-dashboard DSGN-DC](../../web-dashboard/design/web-dashboard-design-live-cards.md)), with the same colors, sides and italics. A terminal has no shadow, so the background, the bar and the line do that work. The bar is half a cell wide: `▌` at the left of Claude's box, `▐` at the right of the user's. A box is as wide as its longest row and leaves at least a tenth of the card free, never less than two cells. Widths are counted in cells, because a Chinese character takes two. The boxes have no empty rows, so a card is one row higher than without them, the line, apart from words that wrap anew. Where the terminal's font has no Chinese italics, the other signs still tell the two apart. This implements ui PRD-K.
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../../web-dashboard/design/web-dashboard-design-live-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
 
@@ -195,3 +197,5 @@ Removing the folder `src/ww/tui`, `cli_tui.py`, its tests, and the package from 
 | 0.11.2 | 2026-12-27 | A card that changes its place moves there (ui DSGN-F); the decisions named are ARD-DQ to ARD-DU |
 | 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.13.0 | 2026-12-27 | DSGN-EB: only the skills a plugin's marketplace lists |
+| 0.14.0 | 2026-12-28 | DSGN-EC: the two boxes of what was said last (ui ARD-E) |
+| 0.14.1 | 2026-12-28 | DSGN-EB: the rules stand in a module that the web page uses too (cicidi/walter-worker#271) |

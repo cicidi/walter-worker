@@ -1109,8 +1109,8 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'liveSlot("prompt", id)' in page and '["🔄", "turns", "prompts"]' in page
     # What each side said last, each in its own color, with the one who spoke last below.
     assert 'liveSlot("reply", id)' in page and '(s.agent === "codex" ? "codex: " : "claude: ") + plain(s.reply)' in page and '"you: " + s.prompt' in page
-    assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
-    assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude); }" in css
+    assert ".live-you { -webkit-line-clamp: 2; color: var(--you); " in css and "--you: #ffffff;" in css
+    assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude-ink); " in css
     assert 'classList.toggle("is-answered", s.state === "working")' in page
     # Two views: one group per project, or one column per state whatever the project; the choice is kept.
     assert 'const COLUMNS = ["idle", "working", "waiting", "ready"];' in page and "localStorage.setItem(VIEW_KEY, key)" in page
@@ -1120,9 +1120,11 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'liveSlot(field, id)' in page and '["💭", "ctx", "context"]' in page and '["📁", "project", "project"]' in page
     for state, color in (("working", "sky"), ("waiting", "crayon"), ("idle", "ink-3"), ("ready", "forest")):
         assert f".live-{state} {{ color: var(--{color}); }}" in css
-    # The page sends nothing to a session but an answer (PRD-CH, ARD-DB): one call, to the answer route.
+    # The page sends nothing to a session but an answer (PRD-CH, ARD-DB): one call, to the answer route. The other call asks
+    # for the rest of a typed text, and its route reaches no session (test_completion.py).
     part = page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
-    assert part.count("post(") == 1 and "post(`v2/sessions/${encodeURIComponent(s.id)}/answer`" in part
+    assert part.count("post(") == 2 and "post(`v2/sessions/${encodeURIComponent(s.id)}/answer`" in part
+    assert "post(`v2/sessions/${encodeURIComponent(sid)}/completion`" in part
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert ".live-working .live-figure { animation: live-type " in css and "@keyframes live-type " in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.

@@ -73,6 +73,8 @@ _begun: dict[str, tuple | None] = {}  # session → its team, its name there and
 _sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
 checkouts: dict[str, Path] = {}  # the checkouts the board has named: their name in /checkouts/<name>/, and where they are
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
+# Session id → its project and the prompt Claude Code suggests in it, as the page last got them.
+_lines: dict[str, tuple[str, str | None]] = {}
 
 
 def live_dir() -> Path:
@@ -791,6 +793,8 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     ran = by_script([{"id": s["id"], "cwd": records[s["id"]].get("cwd"), "prompts": s["prompts"]} for s in sessions])
     for session in sessions:
         session["by_script"] = session["id"] in ran
+    global _lines
+    _lines = {s["id"]: (s["project"] or "", (s["ask"] or {}).get("suggestion")) for s in sessions}
     return {"now": now, "sessions": sessions}
 
 
@@ -798,6 +802,16 @@ def place(project: str | None, checkout: str | None, above: bool = False) -> str
     """The first name of a card: its project, or the folder of the worktree when that names the project too."""
     folder = Path(checkout).name if checkout and not above else ""
     return folder if not project or project.casefold() in folder.casefold() else project
+
+
+def line(sid: str) -> tuple[str, str | None] | None:
+    """What the line to type in on a session's card is completed for: the session's project, and the prompt suggested in it.
+
+    From the last live states, because reading every pane again at each pause in typing would take too long.
+    """
+    if sid not in _lines:
+        live_sessions()
+    return _lines.get(sid)
 
 
 def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int, str]:

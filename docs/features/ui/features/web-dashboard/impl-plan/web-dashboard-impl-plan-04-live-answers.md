@@ -79,7 +79,7 @@ The live states read the pane of an idle or ready session too, and give `ask` of
 
 **依赖：** IMPL-DO
 
-**挡住：** IMPL-DR
+**挡住：** IMPL-DR, IMPL-EJ
 
 **完成标准：** TST-FF, TST-FG and TST-FH pass, and the change is deployed on port 8099.
 
@@ -95,6 +95,18 @@ The working state shows 🧑‍💻 in place of its dot, rocking as if typing (D
 
 **完成标准：** TST-FH passes, and the change is deployed on port 8099.
 
+## IMPL-EJ — The rest of a typed text
+
+**状态：** 已完成 2026-12-28（commits `cc0ab640`, `8ad5aa80`, `a9891b1f`）
+
+The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/completion.py`, which loads without Textual. A new request gives the page the completed text (DSGN-DK). The page draws the rest over the line and takes the keys (DSGN-DG). Issue cicidi/walter-worker#271.
+
+**依赖：** IMPL-DP
+
+**挡住：** 无
+
+**完成标准：** TST-HO and TST-HP pass, and `tests/tui/test_typing.py` passes unchanged.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -109,3 +121,4 @@ The working state shows 🧑‍💻 in place of its dot, rocking as if typing (D
 | 0.8 | 2026-12-26 | Moved from part 05 of the analytics-dashboard implementation plan (ARD-DO); IMPL-DQ, the wave of a skill's use, is in usage-graphs |
 | 0.9 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.0 | 2026-12-28 | IMPL-EJ, done |

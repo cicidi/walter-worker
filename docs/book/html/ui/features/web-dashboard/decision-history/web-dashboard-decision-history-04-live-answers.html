@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-DX">ARD-DX</a></td>
+<td>2026-12-28</td>
+<td>The line to type in on a card of the web page completes a text as the terminal dashboard does. The search line of the page does not.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-DM">ARD-DM</a></td>
 <td>2026-12-25</td>
 <td>A permission prompt is read with the command in its box. The mark covers the command, and the card shows it to a browser on this machine only.</td>
@@ -76,6 +81,16 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DX"><a id="ard-dx"></a><a class="id-ref" href="#ARD-DX">ARD-DX</a></h4>
+<p>The terminal dashboard completed a typed text, and the web page offered only the one prompt Claude Code suggests. The owner wants the same completion in both (cicidi/walter-worker#271).</p>
+<p>The table of decisions in that issue names three more, each as the agent&#x27;s:</p>
+<ul>
+<li>One algorithm on the server, not a second one in JavaScript.</li>
+<li>Tab takes the rest only when one is shown, so the page stays usable by keyboard.</li>
+<li>The search line of the page is left out.</li>
+</ul>
+<p>Rejected: a second algorithm in JavaScript. Evidence: the issue, which the owner wrote, read on 2026-12-28.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-DD">ARD-DD</a> (only this machine), <a class="id-ref" href="#ARD-DE">ARD-DE</a> (a session at its empty prompt takes a new prompt), terminal-dashboard/<a class="id-ref" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html#ARD-DS">ARD-DS</a> (the rest of a typed text in the terminal).</p>
 <h4 id="ARD-DM"><a id="ard-dm"></a><a class="id-ref" href="#ARD-DM">ARD-DM</a></h4>
 <p>The owner decided this on 2026-12-25 in the feature walter-worker-swarm (its ARD-AC), where the reason and the rejected options are written in full.</p>
 <p>Until now the card left the command out, because it can hold a secret (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>). So the owner allowed a command without seeing it, and two similar prompts in a row had the same mark.</p>
@@ -145,6 +160,11 @@
 <td>0.7.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-DX">ARD-DX</a> (cicidi/walter-worker#271)</td>
 </tr>
 </tbody></table></div>
       </div>
