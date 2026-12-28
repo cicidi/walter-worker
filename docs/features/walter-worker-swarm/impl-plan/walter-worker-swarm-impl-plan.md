@@ -365,11 +365,25 @@ The command `ww lead watch`, the skill `lead-watch`, a sentence in the skill `wo
 
 Depends on: IMPL-T and IMPL-V
 
-Blocks: nothing
+Blocks: IMPL-Z
 
 Files: `src/coworker/watch.py`, `src/coworker/cli_lead.py`, `src/coworker/analytics/hooks/task_gate.py`, `skills/lead-watch/SKILL.md`, `skills/worktree-lead/SKILL.md`, and their tests.
 
 Verify: TST-AU, TST-AV and TST-AQ pass; TST-AW is run with a real lead.
+
+## IMPL-Z — Replies on pull requests and closed issues
+
+Status: done 2026-12-27 (6f655cc0)
+
+`ww lead watch` also names a reply on a pull request of the lead and on a closed issue, and the skill `lead-watch` has the lead sign its pull requests and answer each reply where it was written (design DSGN-P).
+
+Depends on: IMPL-Y
+
+Blocks: nothing
+
+Files: `src/ww/watch.py`, `skills/lead-watch/SKILL.md`, and their tests.
+
+Verify: TST-AU and TST-AV pass.
 
 ## Change Log
 
@@ -394,3 +408,4 @@ Verify: TST-AU, TST-AV and TST-AQ pass; TST-AW is run with a real lead.
 | 1.5.0 | 2026-12-27 | IMPL-Y: a lead watches a source (ARD-AH) |
 | 1.5.1 | 2026-12-27 | IMPL-Y: TST-AW is run in part |
 | 1.6.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 1.7.0 | 2026-12-27 | IMPL-Z added and done |
