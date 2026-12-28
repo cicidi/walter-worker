@@ -1,4 +1,7 @@
 from __future__ import annotations
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -24,6 +27,21 @@ def temp_coworker_dir(monkeypatch):
             coworker_dir / "project.yaml",
         )
         yield coworker_dir
+
+
+@pytest.fixture
+def tmux_folder():
+    """TMUX_TMPDIR for a tmux server of the test's own; what still runs there at the end is stopped.
+
+    In /tmp and not in tmp_path, because macOS allows about 104 characters for the path of a socket. Resolved, because
+    /tmp is a link there and tmux reports the real folder.
+    """
+    folder = Path(tempfile.mkdtemp(prefix="ww-tmux-", dir="/tmp")).resolve()
+    yield folder
+    # By the path of the socket, and before the folder goes: without the folder tmux falls back to the user's server.
+    for socket in folder.glob(f"tmux-{os.getuid()}/*"):
+        subprocess.run(["tmux", "-S", str(socket), "kill-server"], capture_output=True)
+    shutil.rmtree(folder, ignore_errors=True)
 
 
 @pytest.fixture

@@ -33,7 +33,7 @@ def home(tmp_path, monkeypatch):
     (folder / ".coworker/bin/ww").touch(0o755)
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
-    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(service, "_system", lambda platform=None: "systemd")  # not sys.platform: the move asks that
     monkeypatch.setattr(backup, "BACKUP_ROOT", tmp_path / "backups")
     monkeypatch.setattr(service, "_run", lambda cmd, check=True: subprocess.CompletedProcess(cmd, 0, "", ""))
     # No process that a test starts reads the machine's crontab or meets its services.
@@ -168,7 +168,7 @@ def moved(home, before, more=()):
 
 def test_the_exchange_works_here(home):
     """Else every test of it below would try the other way without saying so."""
-    if not sys.platform.startswith("linux") or os.environ.get("CI"):
+    if not sys.platform.startswith(("linux", "darwin")) or os.environ.get("CI"):
         pytest.skip("the other way is used where the system or the disk has no such call")
     (home / "a").mkdir()
     (home / "b").symlink_to("b")
@@ -183,6 +183,34 @@ def test_the_move_keeps_every_file_and_a_second_one_changes_nothing(home, way):
     assert f"folder {home}/.ww" in said
     whole = tree(home)
     assert names("--folder") == "Nothing runs the old name.\n" and tree(home) == whole
+
+
+@pytest.mark.parametrize("before", ["the older folder", "a move that was stopped", "nothing to move"])
+def test_a_dry_run_says_what_the_real_run_does_and_changes_nothing(home, before):
+    at = settings(home, OLD_LINE)
+    unit = service.systemd_dir(home) / service.SD_DASHBOARD
+    unit.parent.mkdir(parents=True)
+    unit.write_text(f"[Service]\nExecStart={home}/.coworker/bin/coworker analytics dashboard\n")
+    tmux_block.save_kept(home, {})
+    (home / ".local/bin").mkdir(parents=True)
+    (home / ".local/bin/ww").symlink_to(home / ".coworker/bin/ww")
+    if before != "the older folder":
+        names("--folder")
+        settings(home, OLD_LINE)
+    if before == "a move that was stopped":
+        (home / ".coworker").unlink()
+        (home / ".coworker/analytics").mkdir(parents=True)
+        (home / ".coworker/analytics/late").write_text("x")
+    whole = tree(home)
+    said = names("--folder", "--dry-run").splitlines()
+    assert tree(home) == whole and not list(home.glob(".ww/backups/*folder-move*"))
+    assert said.pop() == "Nothing was changed."
+    done = [line for line in names("--folder").splitlines() if line.startswith("Now: ")]
+    assert [line.removeprefix("Would change: ") for line in said if "is moved into" not in line] == \
+        [line.removeprefix("Now: ").partition(" (as it was:")[0] for line in done]
+    assert any("is moved into" in line for line in said) is (before == "a move that was stopped")
+    assert len(done) == {"the older folder": 6, "a move that was stopped": 2, "nothing to move": 1}[before], done
+    assert json.loads(at.read_text())["statusLine"]["command"] == "~/.ww/bin/ww statusline draw"
 
 
 def test_the_real_command_moves_it(tmp_path):

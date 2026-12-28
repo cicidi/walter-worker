@@ -32,17 +32,18 @@ class MoveError(Exception):
     """One line that says why the folder was not moved."""
 
 
-def move() -> list[str]:
-    """Move the folder. Returns a line for each thing done; none when nothing had to change."""
+def move(dry_run: bool = False) -> list[str]:
+    """Move the folder. Returns a line for each thing done; none when nothing had to change. A dry run only says them."""
     new, old = Path.home() / FOLDER, Path.home() / OLD_FOLDER
     with _alone(old, new):
         if _leads_to_new(old):
             if (new / MARKER).is_file():
                 return []
-            places.make_folder()  # making it was stopped halfway
+            if not dry_run:
+                places.make_folder()  # making it was stopped halfway
             return [f"{new} is walter-worker's folder now"]
         if (new / MARKER).is_file():
-            return _finish(new, old)
+            return _finish(new, old, dry_run)
         if os.path.lexists(new) and not _leads_to_new(new):
             raise MoveError(f"{new} is there and has no file {MARKER}, so it is not walter-worker's. Move it away and "
                             "run this again. Nothing was changed.")
@@ -50,7 +51,11 @@ def move() -> list[str]:
             return []
         if not old.is_dir():
             raise MoveError(f"{old} is no folder, or a link to one that is not there. Nothing was changed.")
-        return _move(new, old)
+        return [_moved(new, old)] if dry_run else _move(new, old)
+
+
+def _moved(new: Path, old: Path) -> str:
+    return f"folder {new}; {old} is a link to it"
 
 
 def _move(new: Path, old: Path) -> list[str]:
@@ -72,7 +77,7 @@ def _move(new: Path, old: Path) -> list[str]:
             with suppress(OSError):
                 (old / MARKER).unlink()
         raise MoveError(f"{old} could not be moved: {error.strerror or error}. Nothing was changed.") from None
-    return [f"folder {new}; {old} is a link to it", *kept]
+    return [_moved(new, old), *kept]
 
 
 def _swap(one: Path, other: Path) -> None:
@@ -82,7 +87,7 @@ def _swap(one: Path, other: Path) -> None:
     libc = ctypes.CDLL(None, use_errno=True)
     names, exchange = (os.fsencode(one), os.fsencode(other)), ctypes.c_uint(2)
     if sys.platform == "darwin":
-        failed = libc.renamex_np(*names, exchange)  # RENAME_SWAP; not tried on a Mac yet
+        failed = libc.renamex_np(*names, exchange)  # RENAME_SWAP
     else:
         here = -100  # AT_FDCWD
         failed = libc.renameat2(here, names[0], here, names[1], exchange)  # RENAME_EXCHANGE
@@ -104,13 +109,16 @@ def _rename_then_link(new: Path, old: Path) -> list[str]:
         raise
 
 
-def _finish(new: Path, old: Path) -> list[str]:
+def _finish(new: Path, old: Path, dry_run: bool) -> list[str]:
     """The new folder is ours and the older name is no link to it: an earlier run was stopped, or something made the folder again."""
     if os.path.lexists(old) and (old.is_symlink() or not old.is_dir()):
         raise MoveError(f"{new} is used, and {old} is there too and is no folder of its own. Move it away and run this "
                         "again. Nothing was changed.")
+    done = f"link {old} to {new}"
+    if dry_run:
+        return [done, *([f"what is in {old} is moved into {new}"] if old.is_dir() else [])]
     try:
-        return [f"link {old} to {new}", *_link(new, old)]
+        return [done, *_link(new, old)]
     except OSError as error:
         raise MoveError(f"{new} is used, but {old} could not be made a link to it: {error.strerror or error}. "
                         "Run this again to finish it.") from None
