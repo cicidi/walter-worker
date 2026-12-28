@@ -67,6 +67,15 @@ def box(fresh):
     return fresh
 
 
+@pytest.fixture
+def two(box):
+    """app is set to auto, and the checkout of them/app beside it to ask."""
+    subprocess.run(["git", "-C", str(box.other), "remote", "set-url", "origin", "https://github.com/them/app.git"], check=True)
+    box.typed("/pr-mode ask --repo", cwd=box.other)
+    box.typed("/pr-mode auto --repo")
+    return box
+
+
 @pytest.mark.parametrize("command", [
     "gh pr create --fill",
     "gh pr new",
@@ -192,8 +201,26 @@ def test_the_command_is_judged_by_the_repo_it_runs_in(box):
     box.typed("/pr-mode auto --repo")
     assert not box.asks(f"cd {box.repo} && gh pr create", cwd=box.home)
     assert not box.asks("gh pr merge https://github.com/me/app/pull/5")
-    assert box.asks("gh pr merge 5 -R me/elsewhere"), "another repo than the one it runs in"
-    assert box.asks("gh pr create", cwd=box.home), "no repo to be found"
+
+
+@pytest.mark.parametrize("switch", [None, "/pr-mode auto --repo", "/pr-mode auto"])
+def test_in_auto_nothing_asks(fresh, switch):
+    """Also not for a repo that has no mode or cannot be told, by default as well as when it was set (ARD-X)."""
+    if switch:
+        fresh.typed(switch)
+    for command in ("gh pr create --fill", "gh pr merge 5 --squash", "gh pr merge 5 -R me/elsewhere",
+                    "gh pr merge https://github.com/them/app/pull/5", "gh api -X PUT repos/$REPO/pulls/5/merge"):
+        assert not fresh.asks(command) and not fresh.asks(command, cwd=fresh.home), command
+    assert not fresh.asks(tool="mcp__github__merge_pull_request", owner="them", repo="app")
+
+
+def test_a_repo_set_to_ask_asks_from_everywhere_but_a_session_in_auto(two):
+    for cwd in (two.repo, two.home):
+        assert two.asks("gh pr merge 5 -R them/app", cwd=cwd)
+    assert not two.asks("gh pr merge 5 -R me/app", cwd=two.other), "app has a mode of its own"
+    assert two.asks("gh pr merge 5 -R me/elsewhere", cwd=two.other), "no mode of its own: the folder's"
+    two.typed("/pr-mode auto")
+    assert not two.asks("gh pr merge 5 -R them/app")
 
 
 def test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set(box):
@@ -346,9 +373,9 @@ def test_a_call_is_judged_by_the_folder_it_runs_in(box, command, asks):
     assert box.asks(command.format(other=box.other, repo=box.repo)) is asks
 
 
-def test_only_the_origin_is_the_repositorys_own(box):
+def test_only_the_origin_is_the_repositorys_own(two):
+    box = two
     subprocess.run(["git", "-C", str(box.repo), "remote", "add", "upstream", "https://github.com/them/app.git"], check=True)
-    box.typed("/pr-mode auto --repo")
     assert not box.asks("gh pr create -R me/app")
     assert not box.asks(tool="mcp__github__create_pull_request", owner="me", repo="app")
     assert box.asks("gh pr create -R them/app")
@@ -367,9 +394,8 @@ def test_only_the_origin_is_the_repositorys_own(box):
     ("GH_REPO=them/app gh pr merge 5 -R me/app", False),
     ("gh pr merge 5 --body GH_REPO=them/app", False),
 ])
-def test_the_repo_named_in_gh_repo_counts(box, command, asks):
-    box.typed("/pr-mode auto --repo")
-    assert box.asks(command) is asks
+def test_the_repo_named_in_gh_repo_counts(two, command, asks):
+    assert two.asks(command) is asks
 
 
 def test_repos_set_at_the_same_moment_are_all_kept(fresh):
@@ -396,8 +422,10 @@ def test_a_session_file_that_is_no_text_asks(fresh):
     assert "auto" in fresh.typed("/pr-mode") and fresh.show() == "auto session"
 
 
-def test_where_no_repo_can_be_told_it_asks(fresh):
-    assert fresh.show(cwd=fresh.home) == "ask no repo" and fresh.asks("gh pr create", cwd=fresh.home)
+def test_outside_any_repo_the_default_holds(fresh):
+    assert fresh.show(cwd=fresh.home) == "auto default" and not fresh.asks("gh pr create", cwd=fresh.home)
+    fresh.typed("/pr-mode ask")
+    assert fresh.asks("gh pr create", cwd=fresh.home)
 
 
 def test_the_note_of_the_edit_gate_is_kept_with_the_question(box):
@@ -453,12 +481,12 @@ def test_harmless_commands_beside_these_go_on(box, command):
     ("gh pr merge 5 -m -R me/app", False),
     ("gh pr merge 5 -t https://github.com/them/app/pull/6", False),
     ("gh pr create --fill -r bob -m v1", False),
-    ("gh api -X PUT repos/$R/pulls/5/merge", True),
-    ("gh api -X PUT repos/them/$R/pulls/5/merge", True),
+    ("gh api -X PUT repos/them/app/pulls/5/merge", True),
+    ("R=them/app; gh api -X PUT repos/$R/pulls/5/merge", True),
+    ("gh api -X PUT repos/$R/pulls/5/merge", False),
     ("gh api -X PUT repos/{owner}/{repo}/pulls/5/merge", False),
     ("R=me/app; gh api -X PUT repos/$R/pulls/5/merge", False),
 ])
-def test_another_repo_is_seen_behind_the_options_of_each_command(box, command, asks):
-    """-r and -m take a value in `gh pr create` and none in `gh pr merge`. A repo that cannot be told is another one."""
-    box.typed("/pr-mode auto --repo")
-    assert box.asks(command) is asks
+def test_another_repo_is_seen_behind_the_options_of_each_command(two, command, asks):
+    """-r and -m take a value in `gh pr create` and none in `gh pr merge`."""
+    assert two.asks(command) is asks

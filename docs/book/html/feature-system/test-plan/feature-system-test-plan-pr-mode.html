@@ -80,7 +80,7 @@
 <tr>
 <td id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
-<td>A repository&#x27;s setting holds in its worktrees and nowhere else; a call is judged by the repository it runs in; an unknown repository asks; one outside the catalog is left alone until it is set</td>
+<td>A repository&#x27;s setting holds in its worktrees and nowhere else; a call is judged by the repository it runs in; one outside the catalog is left alone until it is set</td>
 <td><code>test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else</code>, <code>test_the_command_is_judged_by_the_repo_it_runs_in</code>, <code>test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set</code></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -129,8 +129,15 @@
 <tr>
 <td><strong id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
-<td>With nothing set, the mode is <code>auto</code> in a project of the catalog and a pull request goes on; where no repository can be told, and while a settings file cannot be read, it asks</td>
-<td><code>test_the_session_wins_over_the_repo_and_the_repo_over_the_default</code>, <code>test_where_no_repo_can_be_told_it_asks</code>, <code>test_a_session_file_that_is_no_text_asks</code>, <code>test_a_broken_file_asks_until_it_is_set_again</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;with no mode set, opening a pull request goes on&quot;</td>
+<td>With nothing set, the mode is <code>auto</code> in a project of the catalog and a pull request goes on, also outside any repository; while a settings file cannot be read, it asks</td>
+<td><code>test_the_session_wins_over_the_repo_and_the_repo_over_the_default</code>, <code>test_outside_any_repo_the_default_holds</code>, <code>test_a_session_file_that_is_no_text_asks</code>, <code>test_a_broken_file_asks_until_it_is_set_again</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;with no mode set, opening a pull request goes on&quot;</td>
+<td>pass 2026-12-27</td>
+</tr>
+<tr>
+<td><strong id="TST-BM"><a id="tst-bm"></a><a class="id-ref" href="#TST-BM">TST-BM</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
+<td>In <code>auto</code>, by default or set, a call for another repository, for one that cannot be told, or from outside any goes on. One that names a repository set to <code>ask</code> asks, unless the session is set to <code>auto</code></td>
+<td><code>test_in_auto_nothing_asks</code>, <code>test_a_repo_set_to_ask_asks_from_everywhere_but_a_session_in_auto</code></td>
 <td>pass 2026-12-27</td>
 </tr>
 </tbody></table></div>
@@ -140,7 +147,6 @@
 <li>the calls of other programs, which stay unfound (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>), and <code>find &lt;folder&gt; -delete</code>;</li>
 <li>the GraphQL requests that create a pull request or switch on automatic merging, and the MCP tool that switches it on;</li>
 <li>an error while a call is judged;</li>
-<li>a call that names another repository in a session set to <code>auto</code>;</li>
 <li>the reply to <code>--repo</code> in a session with a setting of its own.</li>
 </ul>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -154,7 +160,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BM">TST-BM</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a></td>
@@ -162,7 +168,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
@@ -221,6 +227,11 @@
 <td>0.6.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a> turned round and <a class="id-ref" href="#TST-BF">TST-BF</a> without the ways to switch the mode (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-BM">TST-BM</a> added; <a class="id-ref" href="#TST-AT">TST-AT</a> and <a class="id-ref" href="#TST-BL">TST-BL</a> follow <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a></td>
 </tr>
 </tbody></table></div>
       </div>

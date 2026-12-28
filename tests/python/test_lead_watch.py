@@ -44,6 +44,11 @@ def test_only_issues_with_all_labels():
     assert [line[:6] for line in _lines(both, one, labels=("bug", "project:app"))] == ["new #1"]
 
 
+def test_a_label_is_the_same_in_capitals_as_on_github():
+    assert _lines(_issue(labels=("Bug",)), labels=("bug",)) and _lines(_issue(labels=("bug",)), labels=("BUG",))
+    assert _lines(_issue(labels=("bug", "Claimed"))) == []
+
+
 def test_an_issue_the_lead_asked_on_waits_only_when_a_person_answered():
     for labels in (("bug",), ("bug", "claimed")):
         assert _lines(_issue(labels=labels, comments=[ASKED])) == []
@@ -57,6 +62,14 @@ def test_an_issue_the_lead_asked_on_waits_only_when_a_person_answered():
                                   "Mine\n<!-- ww-lead:another -->"])
 def test_what_a_session_wrote_is_no_answer(body):
     assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "x")])) == []
+
+
+@pytest.mark.parametrize("body, waits", [("done: it was the cache", True), ("released: 1.2 was fine", True),
+                                         ("claimed-by: fix/7 @ app 2026-12-27T00:00:00Z", False), ("done: r@1a2b3c4", False),
+                                         ("done: merged\n<!-- session:1 -->", False)])
+def test_somebody_else_may_begin_with_a_sessions_word(body, waits):
+    assert bool(_lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a", "ann")]))) is waits
+    assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a")])) == [], "with the owner's account sessions write so"
 
 
 def test_an_issue_given_back_waits_again_once_the_label_is_off():

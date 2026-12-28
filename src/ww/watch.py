@@ -17,7 +17,8 @@ import time
 import click
 
 EVERY_S = 60
-MACHINE = re.compile(r"\s*(?:claimed-by|released|handed-off|done):|.*<!-- (?:session|ww-lead):", re.S)  # no person's words
+MARK = re.compile(r"<!-- (?:session|ww-lead):")
+WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):(.*)")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
 QUERY = """query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){
 issues(first:50,after:$endCursor,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){pageInfo{hasNextPage endCursor}
@@ -52,6 +53,13 @@ def _by(written: dict) -> str:
     return f"{who} ({'owner' if written['viewerDidAuthor'] else 'NOT THE OWNER'})"
 
 
+def _by_session(written: dict) -> bool:
+    """Whether a session wrote it, not a person. From another account a session's first word counts only with
+    the branch @ folder or repo@commit after it."""
+    word = WORD.match(written["body"])
+    return bool(MARK.search(written["body"]) or word and (written["viewerDidAuthor"] or "@" in word[1]))
+
+
 def _pr_mode() -> str:
     """The mode that /pr-mode set for this session or its repository, or its default."""
     from .analytics.hooks import pr_mode
@@ -62,14 +70,14 @@ def _pr_mode() -> str:
 
 def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[str, str]:
     """What waits for the lead `name` among issues that carry all `labels`: a key that changes with it, and its line."""
-    lines = {}
+    lines, asked = {}, {label.casefold() for label in labels}  # GitHub takes Bug and bug for one label
     for issue in found:
-        has = {label["name"] for label in issue["labels"]["nodes"]}
-        if not has.issuperset(labels):
+        has = {label["name"].casefold() for label in issue["labels"]["nodes"]}
+        if not has.issuperset(asked):
             continue
         comments = issue["comments"]["nodes"]
         own = [n for n, c in enumerate(comments) if mark(name) in c["body"]]
-        after = [c for c in comments[own[-1] + 1:] if not MACHINE.match(c["body"])] if own else []
+        after = [c for c in comments[own[-1] + 1:] if not _by_session(c)] if own else []
         if after:
             key, what = after[-1]["id"], f"answer on #{issue['number']} by {_by(after[-1])}"
         elif "claimed" not in has and (not own or GIVEN_BACK.match(comments[own[-1]]["body"])):
