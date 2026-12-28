@@ -78,6 +78,15 @@ def test_a_second_call_enters_the_session_also_with_a_dot_in_the_name(server, en
     assert entered == [["tmux", "switch-client", "-t", "=site_v2_x:"]] * 2
 
 
+def test_a_number_sign_in_the_name_is_no_format(server, entered):
+    """tmux reads #P as the number of a pane: the session got another name, and a folder that does not exist."""
+    at = _checkout(server, "C#Project")
+    for _ in range(2):
+        out = _open(at)
+        assert out.exit_code == 0, out.output
+    assert _sessions(server) == {"C#Project": str(at)}
+
+
 def test_a_name_that_only_begins_the_same_is_another_session(server, entered):
     _open(_checkout(server, "walter-worker-ui"))
     _open(_checkout(server, "walter-worker"))

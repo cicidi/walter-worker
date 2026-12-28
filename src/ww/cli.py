@@ -337,7 +337,8 @@ def state_update(task, summary):
 
     When no task name is given, writes one state file per DAY.
     Exits silently unless the cwd (or an ancestor) has our folder, under either name, or
-    CLAUDE.local.md — prevents littering non-coworker repos.
+    CLAUDE.local.md — prevents littering non-coworker repos. The home folder has our
+    folder on every machine and is no project, so the search ends below it.
 
     The file goes to the managed project's root, not to the cwd. Writing it
     beside the cwd meant a Stop hook firing from a subdirectory scattered
@@ -351,6 +352,8 @@ def state_update(task, summary):
     # Opt-in gate: only run inside a coworker-managed project
     root = None
     for p in [cwd, *cwd.parents]:
+        if p == Path.home().resolve():
+            break
         if any((p / name).is_dir() for name in places.FOLDERS) or (p / "CLAUDE.local.md").exists():
             root = p
             break
@@ -361,27 +364,24 @@ def state_update(task, summary):
     if not task:
         task = datetime.now().strftime("%Y-%m-%d")
 
-    state_path = root / STATE_DIR / f"state-{task}.md"
+    state_path = root / STATE_DIR / f"state-{task.replace('/', '-')}.md"
     state_path.parent.mkdir(parents=True, exist_ok=True)
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     if state_path.exists():
-        existing = state_path.read_text(encoding="utf-8")
-        entry = f"\n\n## Update — {now}\n\n"
-        if summary:
-            entry += f"{summary}\n"
-        else:
-            entry += "_Progress checkpoint._\n"
-        state_path.write_text(existing.rstrip() + entry, encoding="utf-8")
+        text = state_path.read_text(encoding="utf-8")
+        summary = summary or "_Progress checkpoint._"
     else:
-        state_path.write_text(f"# Task State: {task}\n\n"
-                              f"**Started:** {now}\n"
-                              f"**Status:** in progress\n\n"
-                              f"## Progress\n\n",
-                              encoding="utf-8")
+        text = (f"# Task State: {task}\n\n"
+                f"**Started:** {now}\n"
+                f"**Status:** in progress\n\n"
+                f"## Progress\n\n")
+    if summary:
+        text = text.rstrip() + f"\n\n## Update — {now}\n\n{summary}\n"
+    state_path.write_text(text, encoding="utf-8")
 
-    console.print(f"[green]State updated: {state_path}[/green]")
+    console.print(f"State updated: {state_path}", style="green", markup=False, highlight=False, soft_wrap=True)
 
 
 @main.command()

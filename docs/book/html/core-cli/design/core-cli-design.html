@@ -137,8 +137,8 @@
 <p>Backups are folders named <code>&lt;YYYYMMDD-HHMMSS&gt;-&lt;label&gt;</code> under <code>~/.ww/backups/</code>, each holding copies at their original absolute paths. At most twenty folders are kept per label; the <code>pristine</code> folder, the snapshot the installer takes before its first change and <code>uninstall --restore-pristine</code> restores, is never pruned. <code>restore BACKUP</code> accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under <code>~/.ww/backups/</code> takes precedence over a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless <code>-y</code> is given, and copies every file back. The files it overwrites are copied first, under the label <code>pre-restore</code>; it does not delete files absent from the backup. Backups with the same label share a folder when one program makes them within 5 seconds of each other, or when they fall in the same second. The files of one run therefore come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. A folder whose name is not <code>&lt;YYYYMMDD-HHMMSS&gt;-&lt;label&gt;</code>, such as <code>pristine</code>, is refused (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AK">PRD-AK</a>). So is a path to a folder that is not directly in <code>~/.ww/backups/</code> (<a class="id-ref" href="#QUES-V">QUES-V</a>). Of <code>~/.claude.json</code> only the key <code>mcpServers</code> is put back (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a>). This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AD">PRD-AD</a>.</p>
 <a id="dsgn-i--state-update"></a><h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — <code>state-update</code></h4>
-<p><code>state-update [TASK] [-s SUMMARY]</code> walks up from the current folder to the first folder containing a <code>.ww/</code> folder, a <code>.coworker/</code> folder from before, or a <code>CLAUDE.local.md</code> file, and exits silently with status 0 if none is found. It writes <code>&lt;root&gt;/docs/state/state-&lt;TASK&gt;.md</code>, where TASK defaults to today&#x27;s date. A new file gets a heading, a start time, a status line, and a <code>## Progress</code> section; an existing file gets a timestamped update with the summary.</p>
-<p>Once <code>~/.ww/</code> exists (<code>init --global</code> creates it), the walk from any folder under the home folder stops at the home folder at the latest. A repository that walter-worker does not manage therefore gets its note written to <code>~/docs/state/state-&lt;date&gt;.md</code> when someone runs the command there by hand (<a class="id-ref" href="#QUES-L">QUES-L</a>). Since <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>, no Stop hook runs it. <a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a> is therefore not met: it requires doing nothing outside a managed project. The summary is also ignored when the file is first created (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
+<p><code>state-update [TASK] [-s SUMMARY]</code> walks up from the current folder to the first folder containing a <code>.ww/</code> folder, a <code>.coworker/</code> folder from before, or a <code>CLAUDE.local.md</code> file, and exits silently with status 0 if none is found. It writes <code>&lt;root&gt;/docs/state/state-&lt;TASK&gt;.md</code>, where TASK defaults to today&#x27;s date; a slash in it becomes a dash, so the file stays in that folder. A new file gets a heading, a start time, a status line, and a <code>## Progress</code> section. An existing file gets a timestamped update. A summary is written as such an update into a new file too (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
+<p>The walk ends below the home folder, which has a <code>.ww/</code> folder on every machine and is no project. <a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a> is met this way (<a class="id-ref" href="#QUES-L">QUES-L</a>).</p>
 <a id="dsgn-j--statusline"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — <code>statusline</code></h4>
 <p>Moved on 2026-12-26 to <a href="../../ui/features/claude-status-bar/design/claude-status-bar-design.html#dsgn-a">claude-status-bar DSGN-A</a>.</p>
 <a id="dsgn-k--the-settings-file"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a> — The settings file</h4>
@@ -255,7 +255,7 @@
 <tr>
 <td><strong id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></strong></td>
 <td><code>state-update -s</code> is ignored when the state file is first created. Write the summary then too?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Yes, by the AI&#x27;s choice; built on 2026-12-27 (<a class="id-ref" href="#DSGN-I">DSGN-I</a>). Found in the code at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -283,7 +283,7 @@
 <tr>
 <td><strong id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></strong></td>
 <td><code>state-update</code> treats the home folder as a managed project whenever <code>~/.ww/</code> exists, so it writes <code>~/docs/state/</code> from any unmanaged repository under the home folder. Exclude the home folder, or require <code>.ww/coworker.yaml</code>?</td>
-<td>Reproduced by the 2026-11-24 review (C1). The existing test sets the home folder to a folder without <code>.ww/</code>, so it does not catch this. Since PR #19 (<code>b03f596</code>, <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>) no hook runs it, so only a manual run writes there.</td>
+<td>The home folder is excluded, by the AI&#x27;s choice; built on 2026-12-27 (<a class="id-ref" href="#DSGN-I">DSGN-I</a>). Reproduced by the 2026-11-24 review (C1). The test of that time set the home folder to a folder without <code>.ww/</code>, so it did not catch this. Since PR #19 (<code>b03f596</code>, <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>) no hook runs it, so only a manual run writes there.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -650,6 +650,11 @@
 <td>0.31.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.32.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the home folder is no project, the first summary is written, a slash in the task; <a class="id-ref" href="#QUES-H">QUES-H</a> and <a class="id-ref" href="#QUES-L">QUES-L</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>

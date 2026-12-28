@@ -98,6 +98,7 @@ source-file -q ~/.coworker/tmux/tmux.conf
 <a id="dsgn-c--names"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Names</h4>
 <p><code>ww tmux open [FOLDER]</code> makes or enters the tmux session of a checkout. Its name is the name of the checkout&#x27;s folder, and a folder inside a checkout counts as the checkout. tmux does not allow a dot or a colon in a name and puts <code>_</code> in their place; the command does the same, so that it finds the session again. Inside tmux it switches to the session, outside it attaches. When a session of that name already exists in another folder, the command says so and accepts a name with <code>--name</code>. This meets <a class="id-ref" href="../prd/tmux-prd.html#PRD-B">PRD-B</a>.</p>
 <p>Every command that names a session names it exactly, as <code>=name:</code>, or uses the id of a pane. Without <code>=</code>, tmux takes <code>walter-worker</code> for <code>walter-worker-ui</code> when only the second exists.</p>
+<p>Where tmux makes a session, window or pane, it reads a <code>#</code> followed by a letter, as in <code>C#Project</code>, as a format. Every <code>#</code> in the name and the folder is therefore doubled there, and only there: a target is read as it is.</p>
 <p>The start command of a team (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm DSGN-H</a>) uses the same rule for the name.</p>
 <a id="dsgn-d"></a>
 <a id="dsgn-d--saving"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Saving</h4>
@@ -307,6 +308,11 @@ source-file -q ~/.coworker/tmux/tmux.conf
 <td>0.9.0</td>
 <td>2026-12-27</td>
 <td>The folder is <code>~/.ww</code>; the shipped file says <code>~/.coworker</code>, which leads there (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a <code>#</code> in a name or a folder</td>
 </tr>
 </tbody></table></div>
       </div>

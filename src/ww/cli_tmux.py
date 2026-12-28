@@ -13,6 +13,11 @@ def session_name(text: str) -> str:
     return text.replace(".", "_").replace(":", "_")
 
 
+def literal(text: str) -> str:
+    """A name or a folder for tmux to make something with: it reads #P in one as a format, and ## as a plain #."""
+    return text.replace("#", "##")
+
+
 def _tmux(*args: str) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(["tmux", "-u", *args], capture_output=True, text=True, check=False)
@@ -55,7 +60,7 @@ def register_tmux(main_group: click.Group) -> None:
         checkout = checkout_of(Path(folder).resolve())
         name = session_name(name or checkout.name)
         if _tmux("has-session", "-t", f"={name}:").returncode:
-            made = _tmux("new-session", "-d", "-s", name, "-c", str(checkout))
+            made = _tmux("new-session", "-d", "-s", literal(name), "-c", literal(str(checkout)))
             if made.returncode:
                 raise click.ClickException(f"tmux made no session {name}: {made.stderr.strip()}")
         elif not _stands_in(name, checkout):

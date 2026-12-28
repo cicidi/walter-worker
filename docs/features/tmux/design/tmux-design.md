@@ -78,6 +78,8 @@ The status bar (PRD-C) has the background `#102D46`. The name of the session is 
 
 Every command that names a session names it exactly, as `=name:`, or uses the id of a pane. Without `=`, tmux takes `walter-worker` for `walter-worker-ui` when only the second exists.
 
+Where tmux makes a session, window or pane, it reads a `#` followed by a letter, as in `C#Project`, as a format. Every `#` in the name and the folder is therefore doubled there, and only there: a target is read as it is.
+
 The start command of a team ([walter-worker-swarm DSGN-H](../../walter-worker-swarm/design/walter-worker-swarm-design.md)) uses the same rule for the name.
 
 <a id="dsgn-d"></a>
@@ -206,3 +208,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | DSGN-B: the key and the count of the waiting sessions (QUES-B, ARD-G) |
 | 0.9.0 | 2026-12-27 | The folder is `~/.ww`; the shipped file says `~/.coworker`, which leads there (walter-worker DSGN-L) |
+| 0.10.0 | 2026-12-27 | DSGN-C: a `#` in a name or a folder |

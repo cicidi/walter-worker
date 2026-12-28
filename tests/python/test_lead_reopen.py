@@ -88,6 +88,19 @@ def test_the_tmux_session_has_the_name_tmux_keeps(reopen):
     assert argv[argv.index("-s") + 1] == "site_v2" and argv[argv.index("-c") + 1] == "/home/u/site.v2"
 
 
+def test_a_number_sign_is_no_format_for_tmux():
+    from ww import lead
+
+    session = {"id": SID, "cwd": "/home/u/C#Project"}
+    new, more = shlex.split(lead.reopen_command(session, []))[4:7], lead.reopen_command(session, []).split("||")[1]
+    assert new == ["C##Project", "-c", "/home/u/C##Project"]
+    assert "=C#Project:" in more and "-c '/home/u/C##Project'" in more  # a target is read as it is
+    beside = lead.reopen_command(session, [{"state": "idle", "cwd": session["cwd"], "tmux": "C#Project:1.0"}])
+    assert "=C#Project:" in beside and "-c '/home/u/C##Project'" in beside
+    enter = lead.enter_command(session["cwd"])
+    assert "-s 'C##Project' -c '/home/u/C##Project'" in enter and "'C#Project:'" in enter
+
+
 def test_an_unknown_session_is_an_error(reopen):
     out = reopen[0]("nobody")
     assert out.exit_code != 0 and "No session has the id or the name 'nobody'" in out.output
