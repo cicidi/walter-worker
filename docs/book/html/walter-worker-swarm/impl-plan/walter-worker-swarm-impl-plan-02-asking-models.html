@@ -35,7 +35,8 @@
 <p>This is a part of the <a href="walter-worker-swarm-impl-plan.html">implementation plan</a>. It builds the <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD part on asking other models</a> as the <a href="../design/walter-worker-swarm-design-asking-models.html">design part</a> says. The words seat, provider, level and check are explained in the PRD part. A stand-in is a small program or server that takes the place of a real one in a test.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
-<li>No task starts before the review by Astra is answered and its test plan stands (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a>). The tasks below name the requirements they meet; the names of the cases are added to <code>Verify</code> when the test plan is there.</li>
+<li>No task starts before the review of each document is answered and the test plan stands (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a>, <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-at">ARD-AT</a>). The tasks below name the requirements they meet; the names of the cases are added to <code>Verify</code> when the test plan is there.</li>
+<li>A call that is paid with the OpenAI key is made only to test the feature with the real program: few calls, short texts (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>).</li>
 <li>In each task the tests of its requirements are written first and seen to fail for the right reason.</li>
 <li>The automated tests start stand-ins for <code>claude</code>, <code>codex</code> and <code>opencode</code> and fetch the list from a prepared file. They need no network, no login and none of the three programs.</li>
 <li>Nothing changes a setting of the user&#x27;s tools, and nothing logs in, asks for a key or keeps one.</li>
@@ -59,7 +60,7 @@
 <p>Blocks: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a>, <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
 <p>Files: <a href="../../../../../src/ww/settings.py"><code>src/ww/settings.py</code></a>, a new <code>src/ww/seats.py</code>, and their tests.</p>
 <p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> are met as far as the settings and the names go; <code>ww config show</code> and <code>ww config set</code> work with the new keys; the existing tests of the settings pass unchanged.</p>
-<a id="impl-ac--ww-team"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> — <code>ww team</code></h3>
+<a id="impl-ac--ww-team-show"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> — <code>ww team show</code></h3>
 <p>Status: todo</p>
 <p>Prints a team as data (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-S">DSGN-S</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a></p>
@@ -100,6 +101,7 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a></p>
 <p>Files: a new <code>src/ww/ask_codex.py</code>, and tests.</p>
+<p>The trials of <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a> were made with Codex 0.154.0. The task begins by repeating them against the stand-in service with the installed version.</p>
 <p>Verify: as in <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, for Codex. The stand-in service also asks for commands, files, a patch and a subagent, and each is refused as an unsupported call and not by the sandbox. A router in <code>config.toml</code> gets nothing. An <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in Codex&#x27;s folder is named by the check.</p>
 <a id="impl-ai--ww-ask"></a><h3 id="IMPL-AI"><a id="impl-ai"></a><a class="id-ref" href="#IMPL-AI">IMPL-AI</a> — <code>ww ask</code></h3>
 <p>Status: todo</p>
@@ -124,7 +126,7 @@
 <p>Verify: the parts of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> that ask for the real programs are met, or are reported as open with the reason; <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-S">QUES-S</a> and <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-T">QUES-T</a> have their answers.</p>
 <a id="impl-al--telling-the-user"></a><h3 id="IMPL-AL"><a id="impl-al"></a><a class="id-ref" href="#IMPL-AL">IMPL-AL</a> — Telling the user</h3>
 <p>Status: todo</p>
-<p>The commands and settings in the README; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform&#x27;s sentence on <code>llm.provider: off</code>, which then has one more effect. The owner is told of the rule for Codex and adds it, if wanted.</p>
+<p>The commands and settings in the README; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform&#x27;s sentence on <code>llm.provider: off</code>, which then has one more effect.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AK">IMPL-AK</a></p>
 <p>Blocks: none</p>
 <p>Files: <a href="../../../../../README.md"><code>README.md</code></a>, <a href="../../../../../scripts/feature_pictures.py"><code>scripts/feature_pictures.py</code></a>, <code>pic/features/</code>, and the documents of <a href="../../walter-worker/prd/walter-worker-prd-feature-list.html">walter-worker</a>, <a href="../../core-cli/design/core-cli-design.html">core-cli</a> and <a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a>.</p>
@@ -139,6 +141,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> to <a class="id-ref" href="#IMPL-AL">IMPL-AL</a> (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-28</td>
+<td><code>ww team show</code>; the order of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>; no lasting rule for Codex</td>
 </tr>
 </tbody></table></div>
       </div>

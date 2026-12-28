@@ -32,10 +32,10 @@
       
       <div class="doc-body">
         <h2 id="walter-worker-swarm--prd-asking-other-models">walter-worker Swarm — PRD: asking other models</h2>
-<p>This is a part of the <a href="walter-worker-swarm-prd.html">PRD</a>. It says what the commands <code>ww ask</code>, <code>ww team</code> and <code>ww models</code> do. The test plan is written from this page and the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a> alone (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a>), so everything a test can observe stands here. How it is built is in the <a href="../design/walter-worker-swarm-design-asking-models.html">design</a>.</p>
+<p>This is a part of the <a href="walter-worker-swarm-prd.html">PRD</a>. A session of Claude Code (Opus 5.6) wrote it, and <code>gpt-6.3-astra</code> reviewed it on 2026-12-28 through OpenCode with OpenAI as the provider. It says what the commands <code>ww ask</code>, <code>ww team show</code> and <code>ww models</code> do. The test plan is written from this page and the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a> alone (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a>), so everything a test can observe stands here. How it is built is in the <a href="../design/walter-worker-swarm-design-asking-models.html">design</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>The owner wants to give roles to different models in one sentence, for example &quot;DeepSeek, GLM and Astra each write a test plan, Claude is the judge&quot; (cicidi/walter-worker#272). Today a session cannot do that. <code>ww task run</code> starts only Claude Code and Codex, needs an issue for every job, and lets the other agent see the whole checkout. Nothing knows which program a model belongs to, which models exist, or which of them work on this machine.</p>
-<p>With this part, a session gives a text to one or more models by a short name and gets each answer back as a file. The models return text and do nothing else. Who writes, who criticizes and who judges is decided by the skill <code>model-team</code> of the-super-lab (cicidi/the-super-lab#133), which calls these commands.</p>
+<p>With this part, a session gives a text to one or more models by a short name and gets each answer back as a file. The models return text and do nothing else. Who writes, who criticizes and who judges is the matter of <code>model-team</code>, a later part of walter-worker (cicidi/walter-worker#279) that is built on what this page describes (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-as">ARD-AS</a>). A skill in the-super-lab tells a session when to use it (cicidi/the-super-lab#133).</p>
 <p>These words are used throughout:</p>
 <ul>
 <li>A <strong>tool</strong> is one of the three programs through which a model is reached: Claude Code (<code>claude</code>), Codex (<code>codex</code>) and OpenCode (<code>opencode</code>).</li>
@@ -56,8 +56,8 @@
 <td>The same command, with only the seat&#x27;s name changed, brings an answer from a model of each of the three tools</td>
 </tr>
 <tr>
-<td>No model takes another one&#x27;s place unnoticed</td>
-<td>In every failure below, no answer is handed over under the seat&#x27;s name, and the reason is named</td>
+<td>walter-worker never puts another model in a seat&#x27;s place, and notices it when a tool says that it did</td>
+<td>In every failure below, no answer is handed over under the seat&#x27;s name, and the reason is named. When a tool does not say which model answered, the facts say &quot;unknown&quot;</td>
 </tr>
 <tr>
 <td>A model that is to judge a text knows only that text</td>
@@ -73,78 +73,107 @@
 <li>As the owner, I want to say which model does a job by a short name, so that I do not have to remember three command lines.</li>
 <li>As the owner, I want to be told that a seat does not work before anything is sent, so that no run is paid for and then thrown away.</li>
 <li>As a session that wrote a document, I want criticism from a model that sees only the document, so that it does not repeat my own opinion.</li>
-<li>As the author of the skill <code>model-team</code>, I want teams, results and reasons as data, so that a script can read them.</li>
+<li>As the author of <code>model-team</code>, I want teams, results and reasons as data, so that a program can read them.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
 <p>Each requirement is one section. The line <strong>Met when</strong> says what must be seen for it to count as met. &quot;The program is started&quot; means that the tool is started in order to send the text; the check starts the tools too, but never with the text.</p>
 <a id="prd-al--one-command-for-every-model"></a><h4 id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a> — One command for every model</h4>
 <p><code>ww ask SEAT... --input FILE --out FOLDER [--minutes N]</code> sends the text of the file to each seat and writes each answer into the folder. The form is the same for all three tools.</p>
 <ul>
-<li><code>--input -</code> reads the text from standard input. The text is UTF-8. A file that is missing or is not UTF-8, and a text that is empty or holds only spaces and line ends, is refused.</li>
-<li><code>--out</code> is made when it does not exist. When it already holds <code>facts.json</code> or a file with the name of an answer that this call would write, the call is refused, so that an old answer is never taken for a new one.</li>
-<li>The answer of a seat goes to <code>&lt;name&gt;.md</code>, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than letters, digits, <code>.</code>, <code>_</code> and <code>-</code> replaced by <code>-</code>. When two names of one call lead to the same file, the call is refused.</li>
+<li><code>--input -</code> reads the text from standard input. The text is UTF-8.</li>
+<li><code>--out</code> is made when it does not exist.</li>
+<li>The answer of a seat goes to <code>&lt;name&gt;.md</code>, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters <code>A</code> to <code>Z</code> and <code>a</code> to <code>z</code>, digits, <code>.</code>, <code>_</code> and <code>-</code> replaced by <code>-</code>.</li>
 <li><code>ww ask</code> prints one line per seat: its name, whether it answered, the time, and the file or the reason. It does not print the answers.</li>
-<li><code>--minutes</code> is the time limit for each seat, a whole number, 20 by default and at least 1. <a class="id-ref" href="#PRD-AN">PRD-AN</a> says what happens when it is reached.</li>
+<li><code>--minutes</code> is the time limit for each seat, a whole number, 20 by default and at least 1.</li>
 </ul>
+<p>A call goes through three stages, and each has its own end:</p>
 <div class="table-wrap"><table><thead><tr>
+<th>Stage</th>
+<th>What can end the call here</th>
 <th>Exit code</th>
-<th>Meaning</th>
+<th>Files</th>
 </tr></thead><tbody>
 <tr>
-<td>0</td>
-<td>Every seat answered</td>
-</tr>
-<tr>
-<td>1</td>
-<td>Text was sent, and at least one seat did not give a usable answer</td>
-</tr>
-<tr>
+<td>1. The call is read</td>
+<td>An unknown option or a wrong <code>--minutes</code>; a broken setting (<a class="id-ref" href="#PRD-AM">PRD-AM</a>); a name that is no seat and no model (<a class="id-ref" href="#PRD-AM">PRD-AM</a>); a text that is missing, is not UTF-8, or holds only spaces and line ends; an output folder that cannot be written; a <code>facts.json</code> or an answer of this call&#x27;s name that is there already; two names that lead to the same file, capital letters not counted</td>
 <td>2</td>
-<td>Nothing was sent: the call was refused, or the check failed. A refusal comes first, before any seat is checked</td>
+<td>None</td>
 </tr>
 <tr>
-<td>130</td>
-<td>The call was ended from outside (<a class="id-ref" href="#PRD-AN">PRD-AN</a>)</td>
+<td>2. The seats are checked</td>
+<td>A seat that fails the check (<a class="id-ref" href="#PRD-AP">PRD-AP</a>)</td>
+<td>2</td>
+<td>None</td>
+</tr>
+<tr>
+<td>3. The seats are asked</td>
+<td>Nothing: each seat answers or fails by itself (<a class="id-ref" href="#PRD-AN">PRD-AN</a>)</td>
+<td>0 when every seat answered, else 1</td>
+<td><code>facts.json</code> and one file for each answer</td>
 </tr>
 </tbody></table></div>
-<p><strong>Met when</strong> the same text and the same command bring an answer file from one seat of each tool, tried with the real programs, and each refusal above ends with code 2, sends nothing and writes no file.</p>
+<p>A call that is ended from outside ends with 130 in every stage.</p>
+<ul>
+<li><code>facts.json</code> is made at the beginning of stage 3, before any program gets the text, and only if no such file is there. So of two calls with the same folder at the same time, one is refused.</li>
+<li>An answer never goes over a file that is there, and does not follow a link. Nobody sees half an answer under its final name.</li>
+<li>An answer that cannot be saved, for example because the disk is full, makes its seat a failed one. When <code>facts.json</code> cannot be saved at the end, the command says so and ends with 1. The answers that were saved stay.</li>
+</ul>
+<p><strong>Met when</strong> the same text and the same command bring an answer file from one seat of each tool, tried with the real programs and the real services; when each case of stage 1 ends with code 2, sends nothing and writes no file; and when of two calls that start together with one folder exactly one is carried out.</p>
 <a id="prd-am--seats"></a><h4 id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a> — Seats</h4>
 <p>Seats stand in the setting <code>ask.seats</code> of <code>~/.ww/walter-worker.json</code>. A seat is written <code>&lt;tool&gt;:&lt;model&gt;[@&lt;level&gt;]</code>:</p>
 <pre><code>{&quot;ask&quot;: {&quot;seats&quot;: {&quot;astra&quot;: &quot;codex:gpt-6.3-astra@high&quot;, &quot;glm&quot;: &quot;opencode:zai-coding-plan/glm-5.4@high&quot;}}}</code></pre>
 <ul>
 <li><code>&lt;tool&gt;</code> is <code>claude</code>, <code>codex</code> or <code>opencode</code>. The model of OpenCode is written <code>&lt;provider&gt;/&lt;model&gt;</code>.</li>
-<li>Without a level the tool uses the model&#x27;s own default.</li>
-<li>A name holds only letters, digits, <code>_</code> and <code>-</code>.</li>
-<li>These seats come with walter-worker (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ar">ARD-AR</a>): <code>opus</code> = <code>claude:claude-opus-5-6@high</code>, <code>fable</code> = <code>claude:claude-fable-5-2@high</code>, <code>astra</code> = <code>codex:gpt-6.3-astra@high</code>, <code>deepseek</code> = <code>opencode:deepseek/deepseek-v4-pro@high</code>, <code>glm</code> = <code>opencode:zai-coding-plan/glm-5.4@high</code>. A seat in the setting replaces the one of the same name, and the others stay.</li>
+<li>Without a level the tool uses its own default for the model. A level in the user&#x27;s settings of the tool or in the calling session is not used.</li>
+<li>A seat&#x27;s name begins with a letter or a digit and holds only <code>A</code> to <code>Z</code>, <code>a</code> to <code>z</code>, digits, <code>_</code> and <code>-</code>.</li>
+<li>These seats come with walter-worker (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ar">ARD-AR</a>): <code>opus</code> = <code>claude:claude-opus-5-6@high</code>, <code>fable</code> = <code>claude:claude-fable-5-2@high</code>, <code>astra</code> = <code>codex:gpt-6.3-astra@high</code>, <code>deepseek</code> = <code>opencode:deepseek/deepseek-v4-pro@high</code>, <code>glm</code> = <code>opencode:zai-coding-plan/glm-5.4@high</code>. A seat in the setting replaces the one of the same name, and the others stay. Which of these five work on a machine depends on its logins and versions, and the check says so.</li>
 <li>The model is an exact name. A word that a tool resolves by itself, such as <code>claude:opus</code>, is not one, and is refused as an unknown model. <code>opus</code> alone is the seat.</li>
-<li>Instead of a seat a model can be named in the same form on the command line. The tool may be left out when the name shows it: a name with <code>/</code> belongs to OpenCode, one that begins with <code>claude-</code> to Claude Code, one that begins with <code>gpt-</code> to Codex. Any other name that is no seat is refused, and the message lists the seats. A seat&#x27;s name goes before a model&#x27;s.</li>
-<li>An ending <code>@&lt;letters&gt;</code> is always the level.</li>
-<li>The setting is read only from the user&#x27;s own file. In a project&#x27;s file it is ignored, and <code>ww config show</code> says so.</li>
-<li>A setting under <code>ask.</code> that cannot be used (a seat in a wrong form, an unknown tool, a file that is no valid JSON) stops <code>ww ask</code> and <code>ww team</code> with code 2 and the reason. The seats that come with walter-worker never step in for a setting that is broken. <code>ww models</code> still shows the list and names the broken setting.</li>
+<li>Instead of a seat a model can be named in the same form on the command line, and the tool may be left out when the name shows it. A name is read by the first of these rules that fits:</li>
 </ul>
+<p>  | Rule | Example | Meaning |   |---|---|---|   | It is the name of a seat | <code>astra</code> | That seat |   | <code>claude:</code>, <code>codex:</code> or <code>opencode:</code> stands before it | <code>codex:gpt-6.3-astra@high</code> | That tool |   | It holds a <code>/</code> | <code>deepseek/deepseek-v4-pro</code> | OpenCode; the provider is what stands before the first <code>/</code> |   | It begins with <code>claude-</code> | <code>claude-opus-5-6@max</code> | Claude Code |   | It begins with <code>gpt-</code> | <code>gpt-6.3-astra</code> | Codex |   | None of these | <code>astra@low</code>, <code>mistral</code> | Refused; the message lists the seats |</p>
+<ul>
+<li>What stands after the last <code>@</code> is the level. One case is different: when the list of models has a model of the whole name, <code>@</code> included, such as <code>requesty/gpt-6-luna@us</code>, that model is meant, without a level.</li>
+<li>A provider, a model or a level that is empty, holds a space, or begins with <code>-</code> is refused.</li>
+<li>The setting is read only from the user&#x27;s own file. In a project&#x27;s file it is ignored, and <code>ww config show</code> says so.</li>
+<li>A setting that cannot be used stops the command that needs it, with code 2 and the reason. The seats that come with walter-worker never step in for a setting that is broken:</li>
+</ul>
+<p>  | What is broken | <code>ww ask</code> | <code>ww team show</code> | <code>ww models</code> |   |---|---|---|---|   | <code>ask.seats</code>: one seat in a wrong form or with an unknown tool | Stops | Stops | Shows the list and names the setting |   | <code>ask.off</code>: not a list of texts | Stops | Goes on | Shows the list, with &quot;unknown&quot; for whether a model can be used |   | <code>ask.team</code> or <code>ask.teams</code> | Goes on | Stops when it is about the team that is asked for (<a class="id-ref" href="#PRD-AW">PRD-AW</a>) | Goes on |   | The user&#x27;s file cannot be read or is no valid JSON | Stops | Stops | Starts no tool and fetches nothing, because nobody knows whether the machine is offline. Shows the list it has, with &quot;unknown&quot; for whether a model can be used |   | The project&#x27;s file cannot be read or is no valid JSON | Goes on | Stops | Goes on |</p>
 <p><strong>Met when</strong> changing only the setting makes the next call go to the other tool, model or level; a model named directly is asked without a seat; and a broken setting stops the command and names what is wrong.</p>
 <a id="prd-an--several-seats-at-once"></a><h4 id="PRD-AN"><a id="prd-an"></a><a class="id-ref" href="#PRD-AN">PRD-AN</a> — Several seats at once</h4>
 <p>All seats of one call are asked at the same time, each with its own time limit. A seat that fails after the check does not stop the others.</p>
-<p>A seat has failed when one of these happens, and its reason says which:</p>
+<p>A seat has <strong>answered</strong> when all of these are true: its program ended with code 0, the tool reported the end of the answer and no error, and the answer holds more than spaces and line ends. The answer is the text that the tool gives as the model&#x27;s reply. What the tool marks as thinking, and what it writes about its own work, is not part of it. When the reply comes in several pieces, they are put together in their order.</p>
+<p>In every other case the seat has failed, and its reason says which:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>What happened</th>
 <th>The reason says</th>
 </tr></thead><tbody>
+<tr>
+<td>Its program could not be started</td>
+<td>The system&#x27;s own words</td>
+</tr>
 <tr>
 <td>The time limit was reached</td>
 <td>How many minutes, and that it was stopped</td>
 </tr>
 <tr>
 <td>The tool reported an error, such as a refused login or a full account</td>
-<td>The tool&#x27;s own words, at most 300 characters, with keys taken out (<a class="id-ref" href="#PRD-AQ">PRD-AQ</a>)</td>
+<td>The tool&#x27;s own words</td>
 </tr>
 <tr>
-<td>The tool ended without an answer, or with an empty one</td>
-<td>That there was no answer, and the exit code</td>
+<td>The tool ended without an answer, with an empty one, or with a code other than 0</td>
+<td>That, and the code</td>
 </tr>
 <tr>
-<td>The tool says that another model answered</td>
+<td>The tool says that the answer was cut off, for example because it grew too long</td>
+<td>That it is not complete</td>
+</tr>
+<tr>
+<td>The tool says that another model or another level was used</td>
 <td>Both names (<a class="id-ref" href="#PRD-AP">PRD-AP</a>)</td>
+</tr>
+<tr>
+<td>The answer could not be saved</td>
+<td>The system&#x27;s own words</td>
 </tr>
 <tr>
 <td>The call was ended from outside</td>
@@ -152,26 +181,37 @@
 </tr>
 </tbody></table></div>
 <ul>
+<li>An error counts before a text: when both came, the seat has failed.</li>
 <li>A failed seat has no answer file, even when part of an answer had arrived.</li>
+<li>Keys are taken out of a reason first (<a class="id-ref" href="#PRD-AQ">PRD-AQ</a>), and then it is cut to 300 characters.</li>
 <li>An answer is written as soon as its seat is done, so that a later failure takes nothing away.</li>
-<li>When a seat&#x27;s time is up, its program is ended together with every program that it started.</li>
-<li>When <code>ww ask</code> itself is ended by Ctrl-C, by the signal TERM or because its terminal closes, all started programs are ended the same way, the answers that are finished stay, and <code>facts.json</code> is written with the other seats as stopped.</li>
+<li>When the time of a program is up, it is ended together with every program that it started. This holds for the programs of the check too.</li>
+<li>When <code>ww ask</code> itself is ended by Ctrl-C, by the signal TERM or because its terminal closes, all started programs are ended the same way. In stage 3 the answers that are finished stay, and <code>facts.json</code> is written with the other seats as stopped. In the stages before it, and with <code>--check</code>, no file is written.</li>
 </ul>
-<p><strong>Met when</strong>, of three seats that pass the check and of which one then fails, two answer files and one reason come back with exit code 1; and when after a time limit, after Ctrl-C and after TERM no started program is left running.</p>
+<p><strong>Met when</strong>, of three seats that pass the check and of which one then fails, two answer files and one reason come back with exit code 1; when each row of the table gives its reason and no answer file; and when after a time limit, after Ctrl-C and after TERM, during the check and while asking, no started program is left running.</p>
 <a id="prd-ao--the-model-sees-only-the-text"></a><h4 id="PRD-AO"><a id="prd-ao"></a><a class="id-ref" href="#PRD-AO">PRD-AO</a> — The model sees only the text</h4>
-<p>The model gets the text and one fixed sentence of walter-worker that tells it to answer it. It has no tool: it cannot read a file, run a command, look something up on the web, start another agent, or change anything.</p>
+<p>The model gets the text as the message of the user, and this one sentence of walter-worker as the instruction: <code>Answer the text you are given. You have no tools and see no files.</code> It has no tool: it cannot read a file, run a command, look something up on the web, start another agent, or change anything.</p>
 <ul>
-<li>Naming a file or a command in the text does not bring its content to the model. This holds for a plain path, <code>@/path</code>, <code>@../path</code>, a <code>file://</code> address, a markdown link, a command in backquotes with <code>!</code> before it, and <code>$name</code> of an installed skill. The text itself is sent with these words unchanged.</li>
-<li>A text that begins with <code>/</code>, such as <code>/usage</code>, is sent as text and not carried out as a command of the tool. An empty line may stand before it.</li>
-<li>The user&#x27;s own instruction files (<a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>), notes, skills, plugins and hooks are not sent and do not run.</li>
+<li>The text is sent as it is. Only two things may change it: the keys that are taken out (<a class="id-ref" href="#PRD-AQ">PRD-AQ</a>), and an empty line before a text that begins with <code>/</code>.</li>
+<li>Naming a file or a command in the text does not bring its content to the model. This holds for a plain path, <code>@/path</code>, <code>@../path</code>, a <code>file://</code> address, a markdown link, a command in backquotes with <code>!</code> before it, and <code>$name</code> of an installed skill.</li>
+<li>A text that begins with <code>/</code>, such as <code>/usage</code>, is sent as text and not carried out as a command of the tool.</li>
+<li>The user&#x27;s own instruction files (<a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>), notes, skills, plugins and hooks are not sent and do not run. This holds for the user&#x27;s settings folders, for the folder in which <code>ww ask</code> is called, and for every folder above the tool&#x27;s working folder.</li>
 <li>The tool itself may add its own name, the model&#x27;s name, the date, the operating system, the shell and the path of its working folder, in which no file of the user&#x27;s lies. Nothing else.</li>
 <li>No other model gets the text, also not for a side task such as making a title.</li>
 <li>The call leaves no conversation in the history of the tool.</li>
-<li>When one of these points cannot be kept for a seat, the check says which one, on a line of its own under the seat, and so does the entry <code>limits</code> of <code>facts.json</code>. The seat stays usable. One case is known: Codex always sends the file <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of its own settings folder when there is one, so this is said when the file exists.</li>
 </ul>
-<p><strong>Met when</strong>, for each tool, a text that asks for a file outside the working folder in every way listed above brings an answer without the file&#x27;s content, and what the tool sends to its service holds none of it.</p>
+<p><strong>One exception is allowed</strong>, and no other (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ar">ARD-AR</a>, point 11): Codex always sends the file <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, or <code>AGENTS.override.md</code>, of its own settings folder when there is one. Then the check says so on a line of its own under the seat, <code>limits</code> in <code>facts.json</code> holds the same sentence, and the seat stays usable. When any other point of this section cannot be kept, the seat fails the check.</p>
+<p><strong>Met when</strong>, for each tool, all of these are seen with a service that a test controls:</p>
+<ul>
+<li>With a text that names a file outside the working folder in every way listed above, no request holds the file&#x27;s content.</li>
+<li>When the service asks for the tools to read a file, run a command, change a file, search the web and start an agent, none of it happens.</li>
+<li>With an instruction file, a skill and a hook in the user&#x27;s settings, in the calling folder and in the home folder, no request holds their words and the hook does not run. The exception above is the only one.</li>
+<li>One text leads to one request that holds it.</li>
+<li>Afterwards the history of the tool holds no new conversation.</li>
+</ul>
+<p>With the real services, a text that asks for the file brings an answer without its content.</p>
 <a id="prd-ap--checked-before-anything-is-sent"></a><h4 id="PRD-AP"><a id="prd-ap"></a><a class="id-ref" href="#PRD-AP">PRD-AP</a> — Checked before anything is sent</h4>
-<p>Before the first text is sent, every seat of the call is checked. When one seat fails the check, no seat is asked, no file is written, and the command ends with code 2 and one reason for each failed seat. <strong>No other model ever takes a seat&#x27;s place.</strong></p>
+<p>Before the first text is sent, every seat of the call is checked. When one seat fails the check, no seat is asked, no file is written, and the command ends with code 2 and one reason for each failed seat. <strong>walter-worker never puts another model in a seat&#x27;s place.</strong></p>
 <p>The points are checked in this order, and a seat&#x27;s reason is the first one that fails:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Point</th>
@@ -184,10 +224,6 @@
 <tr>
 <td>The command does not run in a sandbox without network (<a class="id-ref" href="#PRD-AV">PRD-AV</a>)</td>
 <td>That it must run outside the sandbox, and how</td>
-</tr>
-<tr>
-<td>The name is a seat or a model</td>
-<td>Which seats there are</td>
 </tr>
 <tr>
 <td>Neither the model nor its provider is switched off (<a class="id-ref" href="#PRD-AX">PRD-AX</a>)</td>
@@ -210,26 +246,123 @@
 <td>Which levels it has, or that it has none</td>
 </tr>
 </tbody></table></div>
-<p>An unknown model gets one of four messages. When the list of models knows it but the installed Codex does not, the message says to update Codex and names the installed version. When it is gone or marked as going away, and the tool no longer offers it, the message says so and names the newest model of its family (<a class="id-ref" href="#PRD-AU">PRD-AU</a>). When there is no list of models and none can be fetched, the message says that the model cannot be checked; this is a failure too. In every other case the message says that there is no such model.</p>
+<p><strong>Who knows whether a model and a level exist.</strong> For Codex and OpenCode it is the installed program. For Claude Code, which has no command that lists its models, it is the list of models (<a class="id-ref" href="#PRD-AS">PRD-AS</a>). What the other source says changes only the message:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Tool</th>
+<th>The program</th>
+<th>The list of models</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td>Codex</td>
+<td>Knows it</td>
+<td>Any</td>
+<td>Good, with the levels that Codex names</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>Does not</td>
+<td>Has it under <code>openai</code>, not as gone</td>
+<td>Fails: the installed Codex, with its version, does not know the model; update Codex</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>Offers it</td>
+<td>Any</td>
+<td>Good, with the levels that OpenCode names</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>Does not</td>
+<td>Has it, not as gone or going away</td>
+<td>Fails: OpenCode does not offer the model</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>Cannot say</td>
+<td>Has it under <code>anthropic</code>, not as gone</td>
+<td>Good, with the levels of the list</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>Cannot say</td>
+<td>There is no list, and none can be fetched</td>
+<td>Fails: the model cannot be checked</td>
+</tr>
+<tr>
+<td>Codex, OpenCode</td>
+<td>Does not</td>
+<td>Has it as gone or going away</td>
+<td>Fails: the model is gone or goes away; names the newest of its family (<a class="id-ref" href="#PRD-AU">PRD-AU</a>)</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>Cannot say</td>
+<td>Has it as gone</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Any</td>
+<td>Does not, or cannot say</td>
+<td>Does not have it</td>
+<td>Fails: there is no such model</td>
+</tr>
+</tbody></table></div>
 <ul>
 <li>A level a model does not have is always a failure, never the nearest level. The level <code>ultra</code> of Codex is refused for every model with its own message: it works with several agents, which a seat does not have.</li>
+<li>The text goes to the provider of the seat and to no other service. An address of another service, such as a router, in the user&#x27;s settings of the tool or in the environment is not used.</li>
 <li>The check asks the tool, not the service. A login that is there but that the service refuses, such as an expired key, is found only when the text is sent, and is then a failure of <a class="id-ref" href="#PRD-AN">PRD-AN</a>.</li>
-<li>A tool that does not answer a question of the check within 60 seconds fails the seat with that reason.</li>
-<li><code>ww ask --check SEAT...</code> only checks, writes no file, and needs neither <code>--input</code> nor <code>--out</code>. For a good seat it prints the tool, the provider, the model and the level. It ends with 0 when all seats are good and with 2 otherwise.</li>
-<li><code>--check --json</code> prints the same as a JSON list with an object for each seat: <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code>, <code>level</code>, <code>ok</code>, <code>reason</code>, <code>limits</code>, <code>notes</code>. A level that was not given is <code>null</code>. <code>notes</code> holds what <a class="id-ref" href="#PRD-AU">PRD-AU</a> says about the model.</li>
-<li>When a tool says after the call that another model answered than the one asked for, the seat has failed and its answer is not written. A name that only adds a date to the one asked for, such as <code>-20261221</code>, is the same model.</li>
+<li>A tool that does not answer a question of the check within 60 seconds is ended and fails the seat with that reason.</li>
 </ul>
-<p><strong>Met when</strong> a missing program, a missing login, an unknown model, an outdated Codex and an unknown level each give their own message; when one bad seat among good ones keeps every seat from being asked; and when an answer by another model is not handed over.</p>
+<p><code>ww ask --check SEAT...</code> only checks, writes no file, and needs neither <code>--input</code> nor <code>--out</code>. For a good seat it prints the tool, the provider, the model and the level. It ends with 0 when all seats are good and with 2 otherwise. With <code>--json</code> it prints a list with an object for each seat:</p>
+<pre><code>[{&quot;seat&quot;: &quot;astra&quot;, &quot;tool&quot;: &quot;codex&quot;, &quot;provider&quot;: &quot;openai&quot;, &quot;model&quot;: &quot;gpt-6.3-astra&quot;, &quot;level&quot;: &quot;high&quot;,
+  &quot;ok&quot;: false, &quot;reason&quot;: &quot;Codex 0.154.0 does not know gpt-6.3-astra; update Codex&quot;, &quot;limits&quot;: [], &quot;notes&quot;: []}]</code></pre>
+<p><code>level</code> is <code>null</code> when none was given, <code>reason</code> is an empty text for a good seat, and <code>limits</code> (<a class="id-ref" href="#PRD-AO">PRD-AO</a>) and <code>notes</code> (<a class="id-ref" href="#PRD-AU">PRD-AU</a>, <a class="id-ref" href="#PRD-AX">PRD-AX</a>) are lists of sentences.</p>
+<p><strong>With every <code>--json</code> of this page</strong> the standard output holds this one JSON value and nothing else. Remarks and refusals go to the error output; after a refusal the standard output is empty.</p>
+<p><strong>After the call</strong> the model is compared once more. When the tool says that another model answered than the one asked for, the seat has failed and its answer is not written. The same model is one of exactly the same name, or of this name with a date after it, <code>-</code> and eight digits or <code>-</code> and <code>YYYY-MM-DD</code>. When the tool does not say which model answered, the answer is handed over and <code>model_answered</code> is &quot;unknown&quot;. A change that is found this way is found after the text was sent.</p>
+<p><strong>Met when</strong> each row of both tables gives its own message; when one bad seat among good ones keeps every seat from being asked; when an answer by another model is not handed over; and when, with a router in the settings of each tool, the router gets nothing.</p>
 <a id="prd-aq--keys-and-offline-machines"></a><h4 id="PRD-AQ"><a id="prd-aq"></a><a class="id-ref" href="#PRD-AQ">PRD-AQ</a> — Keys and offline machines</h4>
+<p>Keys, tokens and passwords of these forms are taken out of the text before a program is started, and each is replaced by the mark <code>[已删除]</code>. They are the rules walter-worker uses for session summaries:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Form</th>
+<th>What is replaced</th>
+</tr></thead><tbody>
+<tr>
+<td>A private key between its lines <code>BEGIN</code> and <code>END</code></td>
+<td>All of it</td>
+</tr>
+<tr>
+<td>A key that begins with <code>sk-</code>, <code>ghp_</code> and its relatives, <code>github_pat_</code>, <code>glpat-</code>, <code>AKIA</code>, <code>ASIA</code>, <code>AIza</code>, <code>GOCSPX-</code>, <code>ya29.</code>, <code>xoxb-</code> and its relatives, <code>xapp-</code>, <code>sk_live_</code>, <code>sk_test_</code>, <code>rk_live_</code>, <code>rk_test_</code>, <code>hf_</code>, <code>npm_</code> or <code>SG.</code>, in the length such keys have; a Slack webhook address; the token of a Telegram bot; a JSON web token, which begins with <code>eyJ</code></td>
+<td>All of it</td>
+</tr>
+<tr>
+<td>A name that holds <code>password</code>, <code>passwd</code>, <code>passphrase</code>, <code>secret</code>, <code>token</code>, <code>api key</code>, <code>access key</code>, <code>private key</code>, <code>credential</code>, <code>密码</code> or <code>口令</code>, then <code>=</code>, <code>:</code>, <code>is</code> or <code>是</code>, then a value of at least four characters. The name may be part of a longer one, such as <code>DB_PASSWORD</code></td>
+<td>The value</td>
+</tr>
+<tr>
+<td>An option such as <code>--password</code> with its value</td>
+<td>The value</td>
+</tr>
+<tr>
+<td>The value after <code>Bearer</code> or <code>Basic</code>, and a cookie</td>
+<td>The value</td>
+</tr>
+<tr>
+<td>The password in an address between <code>:</code> and <code>@</code>, and after <code>curl -u</code> and a name</td>
+<td>The password</td>
+</tr>
+</tbody></table></div>
 <ul>
-<li>Keys, tokens and passwords of the usual forms are taken out of the text before a program is started, and each is replaced by the mark <code>[已删除]</code>. The rules are those walter-worker uses for session summaries. They find the usual forms and can miss others.</li>
+<li>A number after <code>tokens</code>, as in &quot;tokens: 1200&quot;, and the name of a variable, such as <code>$DB_PASSWORD</code>, stay.</li>
+<li><strong>A secret of another form is sent.</strong> <code>ww ask</code> is no safe way for a text that must not leave the machine.</li>
 <li>The program never gets the original text, neither on standard input nor in a file, nor in its arguments.</li>
-<li><code>facts.json</code> says whether something was taken out, and never what.</li>
-<li>A machine is kept offline when the setting <code>llm.provider</code> is <code>off</code> (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ar">ARD-AR</a>). Then <code>ww ask</code> starts no program, not even for the check, and every seat fails with that reason. <code>ww models</code> shows the list it has and fetches nothing, also with <code>--refresh</code>, and says why.</li>
+<li>What a tool says goes through the same rules before it is cut, printed or written: every reason, also those of the check and in JSON. An answer of a model is written as it is.</li>
+<li><code>facts.json</code> says whether something was taken out of the text, and never what.</li>
+<li>A machine is kept offline when the setting <code>llm.provider</code> is <code>off</code> (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ar">ARD-AR</a>). Then <code>ww ask</code> starts no program, not even for the check, and every seat fails with that reason. <code>ww models</code> shows the list it has, starts no tool and fetches nothing, also with <code>--refresh</code>, and says why.</li>
 </ul>
-<p><strong>Met when</strong> a text with a key reaches the started program without it, and with the setting on no program is started and no connection is opened by any of the three commands.</p>
+<p><strong>Met when</strong> a text with one secret of each form reaches the started program without them and otherwise unchanged; and with the setting on no program is started and no connection is opened by any of the three commands.</p>
 <a id="prd-ar--the-facts-of-each-answer"></a><h4 id="PRD-AR"><a id="prd-ar"></a><a class="id-ref" href="#PRD-AR">PRD-AR</a> — The facts of each answer</h4>
-<p>A call that has sent text writes <code>facts.json</code> into the folder, also when seats failed. It holds <code>started</code> and <code>ended</code> (UTC, as <code>2026-12-28T20:00:00Z</code>), <code>keys_removed</code> (true or false), and <code>seats</code>, a list in the order of the command line:</p>
+<p>A call that reaches stage 3 (<a class="id-ref" href="#PRD-AL">PRD-AL</a>) has <code>facts.json</code> in its folder, also when seats failed. It holds <code>started</code> and <code>ended</code> (UTC, as <code>2026-12-28T20:00:00Z</code>), <code>keys_removed</code> (true or false), and <code>seats</code>, a list in the order of the command line:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Field</th>
 <th>Value</th>
@@ -252,7 +385,7 @@
 </tr>
 <tr>
 <td><code>level</code></td>
-<td>The level that was passed on, or <code>&quot;unknown&quot;</code> when none was given</td>
+<td>The level that was asked for, or <code>&quot;unknown&quot;</code> when none was given. None of the three tools says which level the model really used</td>
 </tr>
 <tr>
 <td><code>ok</code>, <code>reason</code></td>
@@ -275,73 +408,90 @@
 <td>A list of sentences (<a class="id-ref" href="#PRD-AO">PRD-AO</a>), mostly empty</td>
 </tr>
 </tbody></table></div>
+<p>While the seats are being asked, <code>ended</code>, and <code>ok</code> and <code>seconds</code> of each seat, are <code>null</code>. So a file whose <code>ended</code> is still <code>null</code> after the command is gone belongs to a call that was killed.</p>
 <p>What the tool does not tell is <code>&quot;unknown&quot;</code>. The model that was asked for is never written as the one that answered only because nothing else is known.</p>
 <p><strong>Met when</strong> the file holds every field for an answered and for a failed seat, and a tool that does not name its model or its tokens leads to <code>&quot;unknown&quot;</code>.</p>
 <a id="prd-as--the-list-of-models"></a><h4 id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a> — The list of models</h4>
-<p><code>ww models</code> prints the models of the three tools: name, tool with provider, price, levels, release date, and whether this machine can use it.</p>
+<p><code>ww models</code> prints the models of the three tools: name, tool with provider, price, levels, release date, and whether this machine is ready to use it.</p>
 <ul>
-<li>The price is in US dollars for one million tokens, read and written, as it is for a text of ordinary length. Some models cost more above a certain length, which is not shown. A price that is not known is <code>unknown</code>, and so is a missing release date.</li>
-<li>&quot;Can use&quot; is <code>yes</code>, or the reason of <a class="id-ref" href="#PRD-AP">PRD-AP</a> why not. It is found out anew at every call and not kept.</li>
-<li>Without options these models are shown: for Claude Code those of Anthropic; for Codex those the installed Codex knows, and those of OpenAI that came out after the newest of these; for OpenCode those of the providers it is logged in to. Models marked as going away are left out, except one that a seat uses. The last line says how many are not shown.</li>
-<li><code>--all</code> shows every model of the list, for OpenCode those of all providers. <code>--tool claude|codex|opencode</code> shows one tool.</li>
-<li><code>--json</code> prints an object with <code>fetched</code> (the time of the list), <code>problem</code> (why it could not be refreshed, or an empty text), <code>new</code> and <code>gone</code> (<a class="id-ref" href="#PRD-AU">PRD-AU</a>), and <code>models</code>, each with <code>tool</code>, <code>provider</code>, <code>model</code>, <code>price_in</code>, <code>price_out</code>, <code>levels</code>, <code>released</code>, <code>going_away</code>, <code>usable</code> and <code>why</code>.</li>
-<li>A tool that is not installed does not stop the command: its models are shown with that reason, and for OpenCode, whose providers are then not known, a line says so.</li>
+<li>The price is in US dollars for one million tokens, read and written, as it is for a text of ordinary length. Some models cost more above a certain length, which is not shown.</li>
+<li><strong>Ready</strong> means that the points of <a class="id-ref" href="#PRD-AP">PRD-AP</a> hold on this machine, except the one about the level, because no level is chosen here. It is <code>yes</code>, or the reason why not, or <code>unknown</code> when it could not be checked. It is found out at every call and not kept. It does not say that the service accepts the login.</li>
+<li>Without options these models are shown, each only when it is not going away or a seat uses it:</li>
+</ul>
+<p>  | Tool | Shown | When the tool is missing, or does not answer |   |---|---|---|   | Claude Code | The models of <code>anthropic</code> in the list | The same, with that reason |   | Codex | Those the installed Codex knows; and those of <code>openai</code> in the list that have levels and came out after the newest of these | All of <code>openai</code> that have levels, with that reason |   | OpenCode | Those of the providers it is logged in to | None; a line says why |</p>
+<ul>
+<li>A tool without a login shows the same models as one with a login, with that reason. For OpenCode there are none then, and a line says that no provider has a login.</li>
+<li><code>--all</code> shows every model of the list, for OpenCode those of all providers. <code>--tool claude|codex|opencode</code> shows one tool. The last line says how many models are not shown.</li>
 <li>The command ends with 0 when a list could be shown, also an old one, and with 1 when there is none.</li>
 </ul>
-<p><strong>Met when</strong> models of all three tools are shown with these facts, and a tool without a login is shown as not usable with that reason.</p>
+<p><code>--json</code> prints one object. A value that is not known is <code>null</code>:</p>
+<pre><code>{&quot;fetched&quot;: &quot;2026-12-28T20:00:00Z&quot;, &quot;problem&quot;: &quot;&quot;, &quot;new&quot;: [&quot;openai/gpt-6.3-astra&quot;], &quot;gone&quot;: [], &quot;changes_not_shown&quot;: 12,
+ &quot;models&quot;: [{&quot;tool&quot;: &quot;codex&quot;, &quot;provider&quot;: &quot;openai&quot;, &quot;model&quot;: &quot;gpt-6.3-astra&quot;, &quot;price_in&quot;: 8, &quot;price_out&quot;: 40,
+             &quot;levels&quot;: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;xhigh&quot;, &quot;max&quot;], &quot;released&quot;: &quot;2026-12-11&quot;, &quot;going_away&quot;: false,
+             &quot;ready&quot;: false, &quot;why&quot;: &quot;Codex 0.154.0 does not know gpt-6.3-astra; update Codex&quot;}]}</code></pre>
+<p><code>problem</code> says why the list could not be refreshed. Without any list <code>fetched</code> is <code>null</code> and <code>models</code> is empty.</p>
+<p><strong>Met when</strong> models of all three tools are shown with these facts; when a tool without a login is shown as not ready with that reason; and when each row of the table is shown as it says with the tool missing.</p>
 <a id="prd-at--how-new-the-list-is"></a><h4 id="PRD-AT"><a id="prd-at"></a><a class="id-ref" href="#PRD-AT">PRD-AT</a> — How new the list is</h4>
 <ul>
 <li>The list is fetched when there is none, and when it is older than seven days at the moment <code>ww models</code>, <code>ww ask</code> or <code>ww ask --check</code> needs it. <code>ww models --refresh</code> fetches it at once.</li>
-<li>When it cannot be fetched, the old list is used. The command says how many days old it is and why it could not be fetched, and goes on. The next call tries again.</li>
-<li>An answer that is not a list of models counts as not fetched, and the old list stays as it was.</li>
+<li>When it cannot be fetched, the old list and its time stay as they were and are used. The command says how many days old the list is and why it could not be fetched, and goes on. The next call tries again only when the list is older than seven days or <code>--refresh</code> is given.</li>
+<li>What is fetched counts as a list when it is valid JSON and has the providers <code>anthropic</code> and <code>openai</code>, each with at least one model. Anything else counts as not fetched. A price, a family, a release date or levels may be missing for a model. An entry that is not in the form of a model is left out.</li>
+<li>A refresh that is broken off leaves the old list as it was.</li>
 <li>Nothing about the user or the machine is sent with the request, and no key is needed.</li>
 <li>Fetching may take at most 30 seconds.</li>
 </ul>
-<p><strong>Met when</strong> a list of eight days is replaced and one of six days is not; when without a network the old list is shown with its age; and when a broken answer leaves the old list in place.</p>
+<p><strong>Met when</strong> a list of eight days is replaced and one of six days is not; when without a network the old list is shown with its age; and when an empty answer, one without <code>openai</code>, and one that breaks off each leave the old list in place.</p>
 <a id="prd-au--what-is-new-and-what-is-gone"></a><h4 id="PRD-AU"><a id="prd-au"></a><a class="id-ref" href="#PRD-AU">PRD-AU</a> — What is new and what is gone</h4>
 <ul>
-<li>After a list was replaced, the command names the models that are new and those that are gone since the one before. Only Anthropic, OpenAI and the providers OpenCode is logged in to are compared. The first list is compared with nothing. <code>ww ask</code> prints this on the error output.</li>
+<li>When a list is replaced, that command compares the old with the new one and names the models that are new and those that are gone. The first list is compared with nothing.</li>
+<li>It names those of Anthropic, of OpenAI and of the providers OpenCode is logged in to, and says how many others there are. <code>ww models --all</code> names all of them. A login that comes or goes is no change of the list. <code>ww ask</code> prints this on the error output.</li>
 <li>A refresh never changes a seat, a team or any other setting.</li>
 <li>For a seat whose model is gone or marked as going away, <code>ww models</code>, <code>ww ask</code> and <code>ww ask --check</code> say so each time while it is the case, and name the newest model of the same family. A model that is only marked, and that its tool still offers, can be used.</li>
-<li>The newest of a family is the one of the same provider and family with the latest release date that is not going away itself; among several of one date, the one with the shortest name. When the family is not known, or nothing newer is in it, the message says that none was found.</li>
+<li>walter-worker remembers the model of a seat and its family after it is gone, through any number of refreshes, until it is in the list again or no seat has it. A model that never was in the list is not gone; there is no such model (<a class="id-ref" href="#PRD-AP">PRD-AP</a>).</li>
+<li>The family of a model, its release date and the mark come from the list. The newest of a family is the one of the same provider and family with the latest release date that is not going away itself; among several of one date, the one with the shortest name, and then the first by the alphabet. A model without a release date counts as the oldest.</li>
+<li>When the newest one is switched off (<a class="id-ref" href="#PRD-AX">PRD-AX</a>), the message says so. When the family is not known, or no other model is in it, the message says that none was found.</li>
 </ul>
-<p><strong>Met when</strong> with a prepared older list the new and the gone models are named, a seat with a gone model gets its message with the name of the newest one, and the settings file is byte for byte what it was.</p>
+<p><strong>Met when</strong> with a prepared older list the new and the gone models are named; when a seat with a gone model gets its message with the name of the newest one, also after a second refresh; and when the settings file is byte for byte what it was.</p>
 <a id="prd-av--from-a-session-of-each-tool"></a><h4 id="PRD-AV"><a id="prd-av"></a><a class="id-ref" href="#PRD-AV">PRD-AV</a> — From a session of each tool</h4>
 <p>The three commands work the same when a session of Claude Code, Codex or OpenCode runs them, and when a person does.</p>
 <ul>
 <li>What the calling session sets for its own commands changes neither the model nor the level nor the text of a seat. A session can ask a seat of its own tool.</li>
-<li>Codex runs commands in a sandbox that has no network by default. There <code>ww ask</code> starts no program and sends nothing. It ends with code 2 and says that the command has to run outside the sandbox: once, by letting Codex ask the user for it, or for good, by a rule, which the message prints. <code>ww models</code> shows the list it has, and says that it could not refresh.</li>
+<li>Codex runs commands in a sandbox that has no network by default. There <code>ww ask</code> starts no program and sends nothing. It ends with code 2 and says that the command has to run outside the sandbox, and that Codex can ask the user to allow this for the one call. <code>ww models</code> shows the list it has, and says that it could not refresh.</li>
+<li>On a Linux that does not let programs open a sandbox, Codex cannot start any command in it, and so not <code>ww</code> either. The message is then Codex&#x27;s own, and the same step outside the sandbox helps.</li>
+<li>walter-worker neither writes nor recommends a rule that allows <code>ww ask</code> outside the sandbox for good. With such a rule a session could send any text it can read to the user&#x27;s seats without a question.</li>
 <li>Asking takes minutes. When the calling session ends the command, <a class="id-ref" href="#PRD-AN">PRD-AN</a> holds.</li>
 </ul>
-<p><strong>Met when</strong> the same call brings an answer from inside a real session of each of the three tools, and inside Codex&#x27;s sandbox the message comes instead of an error of the network.</p>
+<p><strong>Met when</strong> the same call brings an answer from inside a real session of each of the three tools, in Codex after the user allowed it, and inside Codex&#x27;s sandbox without a network the message comes instead of an error of the network.</p>
 <a id="prd-aw--teams"></a><h4 id="PRD-AW"><a id="prd-aw"></a><a class="id-ref" href="#PRD-AW">PRD-AW</a> — Teams</h4>
 <p>A team maps names of roles to seats. Teams stand in the setting <code>ask.teams</code>, and <code>ask.team</code> names the one that is used when none is named. Both can stand in the user&#x27;s file, for all projects, and in a project&#x27;s own <code>.ww/walter-worker.json</code>, for that project. The project&#x27;s file is read only in a project of the catalog, as for every setting.</p>
 <pre><code>{&quot;ask&quot;: {&quot;team&quot;: &quot;mine&quot;, &quot;teams&quot;: {&quot;mine&quot;: {&quot;main&quot;: &quot;opus&quot;, &quot;critic&quot;: &quot;astra&quot;, &quot;test-plan&quot;: [&quot;glm&quot;, &quot;astra&quot;]}}}}</code></pre>
 <ul>
-<li>A role holds the name of one seat or a list of them, never a model named directly. So a project&#x27;s file can choose among the user&#x27;s seats and cannot bring in a service of its own.</li>
+<li>A role holds the name of one seat or a list of different ones, never a model named directly, and never none. A team has at least one role.</li>
+<li><strong>What a project may decide.</strong> The user puts a project into the catalog. From then on its file can choose any seat that the user has not switched off, those that come with walter-worker included, and so also the services that a text goes to. It cannot bring in a seat, a model or a service of its own, and it cannot undo a switch (<a class="id-ref" href="#PRD-AX">PRD-AX</a>).</li>
 <li>Three teams come with walter-worker, and <code>ask.team</code> is <code>claude</code> when nothing is set:</li>
 </ul>
 <p>  | Team | <code>main</code> | <code>critic</code> | <code>test-plan</code> |   |---|---|---|---|   | <code>claude</code> | <code>opus</code> | <code>fable</code> | <code>fable</code> |   | <code>claude-codex</code> | <code>opus</code> | <code>astra</code> | <code>astra</code> |   | <code>big-group</code> | <code>opus</code> | <code>astra</code> | <code>glm</code>, <code>deepseek</code>, <code>astra</code> |</p>
 <ul>
 <li>A team of the project replaces one of the user of the same name as a whole, and one of the user replaces one that comes with walter-worker. All others stay. The names of the roles are free; walter-worker gives them no meaning.</li>
-<li><code>ww team [NAME]</code> prints a team as JSON: <code>team</code> (its name), <code>from</code> (the file it stands in, or <code>walter-worker</code>), and <code>roles</code>, which maps each role to a list of seats, each with <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code> and <code>level</code> (<code>null</code> when none is given). A role with one seat is a list of one.</li>
-<li>It ends with 2 and a reason when there is no such team, naming those there are, or when a role names a seat that does not exist, naming the role and the seat. It does not check the seats as <a class="id-ref" href="#PRD-AP">PRD-AP</a> does.</li>
+<li><code>ww team show [NAME]</code> prints a team as JSON: <code>team</code> (its name), <code>from</code> (the file it stands in, or <code>walter-worker</code>), <code>chosen_by</code> (what named this team: <code>command line</code>, the file that holds <code>ask.team</code>, or <code>walter-worker</code>), and <code>roles</code>, which maps each role to a list of seats, each with <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code> and <code>level</code> (<code>null</code> when none is given). A role with one seat is a list of one.</li>
+<li>It ends with 2 and a reason when there is no such team, naming those there are, or when the team is not in the form above or a role names a seat that does not exist, naming the role and the seat. A mistake in another team does not matter. It does not check the seats as <a class="id-ref" href="#PRD-AP">PRD-AP</a> does.</li>
 </ul>
-<p><strong>Met when</strong> a team set for one project is printed in that project and the user&#x27;s elsewhere; the same for <code>ask.team</code>; and all three teams are printed with nothing set.</p>
+<p><strong>Met when</strong> a team set for one project is printed in that project and the user&#x27;s elsewhere; the same for <code>ask.team</code>; when <code>from</code> and <code>chosen_by</code> name the right file; when a broken team stops only the command that asks for it; and all three teams are printed with nothing set.</p>
 <a id="prd-ax--switching-off-a-model-or-a-provider"></a><h4 id="PRD-AX"><a id="prd-ax"></a><a class="id-ref" href="#PRD-AX">PRD-AX</a> — Switching off a model or a provider</h4>
 <p>The setting <code>ask.off</code> is a list of what may not be asked. By default it is empty and everything is allowed.</p>
 <ul>
 <li>An entry with <code>/</code> names one model at one provider, such as <code>deepseek/deepseek-v4-pro</code> or <code>openai/gpt-6.3-astra</code>.</li>
 <li>An entry without <code>/</code> names a provider, such as <code>deepseek</code>, or a model at every provider, such as <code>gpt-6.3-astra</code>.</li>
-<li>Capital letters do not matter. An entry that fits nothing in the list of models is named by the check as a note, because it may be a typing error; it stops nothing.</li>
+<li>Capital letters do not matter. An entry without <code>/</code> that is the name of a provider and of a model switches off both.</li>
+<li>An entry is compared with the provider and the model of the seat itself. It works the same when the list of models is old, is missing, or does not have the model or the provider. The check adds a note for an entry that fits nothing in the list, because it may be a typing error; the entry stays in force.</li>
 <li>A provider that passes the text on to another one counts under its own name. With <code>openai</code> switched off, <code>opencode:opencode/gpt-6.3-astra</code> is still allowed, because OpenCode&#x27;s own service gets that text.</li>
 <li>A seat that is switched off fails the check with that reason, and nothing is sent (<a class="id-ref" href="#PRD-AP">PRD-AP</a>). <code>ww models</code> shows the model with that reason.</li>
 <li>The setting is read only from the user&#x27;s own file.</li>
 </ul>
-<p><strong>Met when</strong>, with a provider switched off, each seat of it fails the check with that reason, no program is started for any seat of the call, and a seat of another provider asked alone still answers.</p>
+<p><strong>Met when</strong>, with a provider switched off, each seat of it fails the check with that reason, no program is started for any seat of the call, and a seat of another provider asked alone still answers; and when an entry stops a model that is not in the list.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
-<li>Deciding who does what, and writing, criticizing or judging a document. That is the skill <code>model-team</code> (cicidi/the-super-lab#133).</li>
+<li>Deciding who does what, and writing, criticizing or judging a document. That is <code>model-team</code>: its program is cicidi/walter-worker#279, and its skill is in the-super-lab (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AS">ARD-AS</a>).</li>
 <li>Showing on the Live page which models a session asked, and keeping what came of it (cicidi/walter-worker#277).</li>
 <li>The edit gate, the PR mode and the Live page for a session of OpenCode (cicidi/walter-worker#273).</li>
 <li>Leading several sessions. Only Claude Code does that, as <a href="walter-worker-swarm-prd.html">PRD-AK</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a> say. A seat is not a session that is led: it gets a text and returns one.</li>
@@ -354,8 +504,8 @@
 <li><strong>Limits:</strong> a text goes to the services the seats name, so they must be ones the owner agrees to (<a class="id-ref" href="#PRD-AX">PRD-AX</a>). A model that is asked costs money or part of a subscription. Codex&#x27;s sandbox (<a class="id-ref" href="#PRD-AV">PRD-AV</a>).</li>
 <li><strong>Preferences:</strong> the tools are used as they are, with the logins that exist; walter-worker asks for no key and keeps none.</li>
 <li><strong>Time:</strong> not given in cicidi/walter-worker#272.</li>
-<li><strong>Resources:</strong> not given: no budget was named for the calls that try this with real models.</li>
-<li><strong>Tools:</strong> Claude Code, Codex and OpenCode, each logged in, for the trials with real programs. The automated tests use stand-ins and need neither the tools nor a network.</li>
+<li><strong>Resources:</strong> not given: no budget was named for the calls that try this with real models. The owner decides about them. The OpenAI key is for tests of the feature only, in few and short calls (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>).</li>
+<li><strong>Tools:</strong> Claude Code, Codex and OpenCode, each logged in, for the trials with real programs. On 2026-12-28 only <code>openai/gpt-6.3-astra</code> had answered, through OpenCode. The owner&#x27;s Codex was updated on that day to 0.180.0, which has a login and knows the model of the seat <code>astra</code>; it was not asked yet. The automated tests use stand-ins and need neither the tools nor a network.</li>
 </ul>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -372,6 +522,16 @@
 <td>0.1.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AP">PRD-AP</a>: what the check cannot see</td>
+</tr>
+<tr>
+<td>0.1.2</td>
+<td>2026-12-28</td>
+<td>Where <code>model-team</code> belongs (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AS">ARD-AS</a>); <code>ww team show</code></td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After the review by Astra: three stages of a call, when an answer counts, one exception to <a class="id-ref" href="#PRD-AO">PRD-AO</a>, who knows which model exists, the forms of keys, a project&#x27;s rights, no lasting rule for Codex, and what a test needs of each</td>
 </tr>
 </tbody></table></div>
       </div>

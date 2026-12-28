@@ -321,7 +321,7 @@
 <p><strong>Limits.</strong> Only trackers on GitHub are supported; a local or a Jira one is still used as the skill spec-ticket says. Inside the sandbox of Codex a command has no network by default, so a Codex session asks its user before <code>ww task</code> reaches GitHub. A Linux that forbids programs to open a sandbox of their own makes every command of <code>codex exec</code> fail; the report then says so (seen on Ubuntu, 2026-12-28).</p>
 <p>A new session of a feature whose tracker is on GitHub is told of <code>list</code>, <code>claim</code> and <code>done</code>.</p>
 <h4 id="asking-other-models">Asking other models</h4>
-<p><a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-R">DSGN-R</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AA">DSGN-AA</a> are in the part <a href="walter-worker-swarm-design-asking-models.html">asking other models</a>: <code>ww ask</code>, <code>ww team</code> and <code>ww models</code>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a>.</p>
+<p><a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-R">DSGN-R</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AA">DSGN-AA</a> are in the part <a href="walter-worker-swarm-design-asking-models.html">asking other models</a>: <code>ww ask</code>, <code>ww team show</code> and <code>ww models</code>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a>.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>Three kinds of test are used, and the <a href="../test-plan/walter-worker-swarm-test-plan.html">test plan</a> says which case uses which.</p>
 <ul>
@@ -442,7 +442,7 @@
 </tr>
 <tr>
 <td>A project&#x27;s file chooses a team whose seats send the text to a service the owner did not expect</td>
-<td>It can only name the user&#x27;s seats, it is read only in a project of the catalog, and <code>ww team</code> prints which file the team came from (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a>)</td>
+<td>It can only name the user&#x27;s seats, it is read only in a project of the catalog, and <code>ww team show</code> prints which file the team came from (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a>)</td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -574,7 +574,7 @@
 </tr>
 <tr>
 <td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
-<td>Does the owner overturn one of the ten details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>?</td>
+<td>Does the owner overturn one of the eleven details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>?</td>
 <td>The owner has not seen them yet</td>
 <td>Owner</td>
 <td>no</td>
@@ -582,7 +582,7 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>Do the calls of <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-U">DSGN-U</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a> work with the real services, and does <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> hold there? Above all: does OpenAI accept a request of Codex with the changed catalog, and does Anthropic accept <code>claude-opus-5-6</code> from Claude Code 2.1.349?</td>
-<td>UNKNOWN. On 2026-12-28 one call went to OpenCode&#x27;s service for <code>gpt-6.3-astra</code> and was refused: the key had expired. All else is known from a stand-in only. It is tried with the real programs in <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AK">IMPL-AK</a></td>
+<td>Partly. On 2026-12-28 <code>openai/gpt-6.3-astra</code> answered through OpenCode with the call of <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-V">DSGN-V</a>: one request, and the model named no tool it could call. OpenCode&#x27;s events did not name the model. A text that asks for a file, Claude Code and Codex are known from a stand-in only. Codex was updated from 0.154.0 to 0.180.0 after the trials, and they were not repeated. It is tried with the real programs in <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AK">IMPL-AK</a></td>
 <td>AI</td>
 <td>no</td>
 </tr>
@@ -595,8 +595,15 @@
 </tr>
 <tr>
 <td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
-<td>How does the seat <code>astra</code> get to work on the owner&#x27;s machine? Codex is not logged in there, and version 0.154.0 does not know <code>gpt-6.3-astra</code></td>
-<td>Either the owner logs Codex in and updates it, or sets the seat to <code>opencode:opencode/gpt-6.3-astra@high</code>, which goes through OpenCode&#x27;s own service at the same price (&lt;https://models.dev/api.json&gt;, 2026-12-28) and needs a new key there, as the present one has expired. Recommended: the first one, because the owner wants OpenAI&#x27;s models through Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AJ">ARD-AJ</a>)</td>
+<td>How does the seat <code>astra</code> get to work on the owner&#x27;s machine?</td>
+<td>Answered on 2026-12-28: the owner logged Codex in with an API key and updated it to 0.180.0, whose built-in list has <code>gpt-6.3-astra</code>. Version 0.154.0 did not have it. A real call through Codex was not made yet (<a class="id-ref" href="#QUES-S">QUES-S</a>). <code>opencode:openai/gpt-6.3-astra@high</code> works too, with an OpenAI key in the environment</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
+<td>May <code>ww ask</code> run outside Codex&#x27;s sandbox for good, by a rule in Codex&#x27;s settings?</td>
+<td>The author chose no after the review: with the rule a session of Codex could send any text it can read to the seats without a question. Without it, Codex asks the owner at each call, and a run of Codex without a person cannot use <code>ww ask</code></td>
 <td>Owner</td>
 <td>no</td>
 </tr>
@@ -731,9 +738,9 @@
 <td>UNKNOWN (<a class="id-ref" href="#QUES-T">QUES-T</a>)</td>
 </tr>
 <tr>
-<td>Offline and Claude&#x27;s seats, the ten details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>, how the seat <code>astra</code> gets a login</td>
+<td>Offline and Claude&#x27;s seats, the eleven details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>, a lasting rule for Codex</td>
 <td>人决定</td>
-<td><a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-R">QUES-R</a>, <a class="id-ref" href="#QUES-U">QUES-U</a></td>
+<td><a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-R">QUES-R</a>, <a class="id-ref" href="#QUES-V">QUES-V</a></td>
 </tr>
 <tr>
 <td>What a lead does when the plan itself is wrong</td>
@@ -1073,7 +1080,12 @@
 <tr>
 <td>1.23.1</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#QUES-S">QUES-S</a> and <a class="id-ref" href="#QUES-U">QUES-U</a>: the first call to a real service</td>
+<td><a class="id-ref" href="#QUES-S">QUES-S</a> and <a class="id-ref" href="#QUES-U">QUES-U</a>: the first calls to a real service</td>
+</tr>
+<tr>
+<td>1.23.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-V">QUES-V</a>: a lasting rule for Codex; <a class="id-ref" href="#QUES-U">QUES-U</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>
