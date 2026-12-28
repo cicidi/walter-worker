@@ -55,6 +55,7 @@ ensure_session() {
   local sid=""
   AGENT=claude-code
   TOOL=""
+  # shellcheck disable=SC2034  # on-pre-tool.sh reads TOOL
   { IFS= read -r sid; IFS= read -r AGENT; IFS= read -r TOOL; } < <(_parse_session "$input") || true
   # Nothing is recorded for OpenCode: its sessions come from its own database (analytics-listener QUES-S).
   if [[ "$AGENT" == opencode ]]; then SESSION_ID="$sid"; return 0; fi
