@@ -28,7 +28,7 @@ OPTIONS = {
     "status-left-length": "40",
     "status-left": "#[fg=#F2C94C]#{session_name} #[fg=#5F8D4E]● ",
     "status-right-length": "200",
-    "window-status-current-style": "fg=#102D46,bg=#F2C94C,bold",
+    "window-status-current-style": "fg=#102D46,bg=#f2c94c,bold",
     "window-status-current-format": " #I:#W#F ",
     "window-status-style": "fg=#8EA2AF,bg=#102D46",
     "window-status-format": " #I:#W#F ",
@@ -130,6 +130,13 @@ def test_the_bar_shows_the_session_and_the_folder(server, folder, shown):
     )
     assert bar(server, "status-left") == "main ● "
     assert bar(server, "status-right") == f"📂 {shown or path} "
+
+
+def test_the_colors_of_the_window_names_reach_the_bar(server):
+    """tmux expands these two styles as formats, where #F stands for the marks of a window."""
+    server.start()
+    for option in ("window-status-current-style", "window-status-style"):
+        assert server.tmux("display", "-p", "-t", "=main:", f"#{{E:{option}}}") == OPTIONS[option]
 
 
 def test_the_bar_counts_the_waiting_sessions_and_a_key_opens_them(server):
