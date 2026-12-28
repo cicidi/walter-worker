@@ -160,7 +160,7 @@ The skill `worktree-lead` gives the lead its rules. They cover PRD-A, PRD-H, PRD
 - Each task names the files it may change. Two tasks that change the same file are ordered, and the later one waits.
 - One task gets one new teammate, named after the task, and the lead sets the task's status in the plan to `in progress` when it hands the task out, so that "the session that did IMPL-K" can be found later. No more teammates run at once than there are tasks that can be worked on now, and the three to five that the official page advises are the upper limit unless the owner says otherwise.
 - A teammate commits only its own files, adding each by path.
-- The lead does not do a teammate's task itself while that teammate works.
+- The lead does not do a teammate's task itself while that teammate works. Work from a watched source it never does itself (DSGN-P).
 - A teammate's "done" is a claim. The lead runs the task's check itself. When the check fails, the task is not done and the same teammate goes on with it. When it passes, the lead has the teammate write its handoff (DSGN-M), shuts that teammate down by name, sets the task's status in the plan, and marks the task's ticket on the tracker as done. A teammate is never given a second task (PRD-Z).
 - Shutting down is a request that a teammate may refuse or be slow to follow (<https://code.claude.com/docs/en/agent-teams.md>). The lead asks once more. If the teammate is still running after that, the lead names it and its pane to the owner, and does not close the pane by itself.
 - When a task has no ticket, or the tracker cannot be reached, the lead says so in its handoff and goes on: the status line in the plan is the record.
@@ -279,7 +279,7 @@ Nothing new is stored for the trace. `ww lead reopen impl-k` finds the session b
 
 ### DSGN-P — Watching a source
 
-The owner names a source in a prompt to a running lead. The skill `lead-watch` then says what the lead does, what its teammates do and when the owner is asked. This covers PRD-AG, PRD-AH and PRD-AI.
+The owner names a source in a prompt to a running lead. The skill `lead-watch` then says what the lead does, what its teammates do and when the owner is asked. This covers PRD-AG, PRD-AH, PRD-AI, PRD-BA and PRD-BB.
 
 | Source | How the lead learns of new work | How it handles it |
 |---|---|---|
@@ -289,6 +289,17 @@ The owner names a source in a prompt to a running lead. The skill `lead-watch` t
 **The command.** `ww lead watch` asks GitHub every 60 seconds for the open issues, through `gh`, and prints one line for each that waits. `--label`, given more than once, keeps only issues with all the labels; capitals do not matter, as on GitHub. An issue waits as `new` when it lacks the label `claimed` and this lead has not written on it, or gave it back. It waits as `answer` when a person commented after the lead's last comment. The line says whether the owner wrote it, the owner being the account that `gh` is signed in with. The first line is the mode of `/pr-mode` for this session, and another follows when the mode changes; the hook of that mode is still what holds a call back. The lead and the owner write with one GitHub account, so the lead ends its comments with `<!-- ww-lead:<folder> -->`, `<folder>` being the checkout's folder; comments that sessions write, such as claims and handoffs, are not taken for a person's. A session's comment is known by its hidden mark or by its first word (`claimed-by:`, `released:`, `handed-off:`, `done:`). From another account than the owner's the first word counts only with the branch and folder or the commit after it (`… @ …`, `…@…`), because a person may begin an answer with `done:` too. While it runs, a line is printed once; at the next start, whatever still waits is printed again. When GitHub cannot be read it says so once and goes on trying. It writes nothing, on GitHub or on disk. It sees the last 50 comments of an issue.
 
 **Replies elsewhere.** A second question to GitHub brings the 30 closed issues and the 30 pull requests that changed last; a new reply moves its own to the top. They never wait as `new`, and `--label` does not matter for them. A closed issue waits when a person commented after the lead's last comment. A pull request waits when the lead signed its text or a comment there, and a person then wrote a comment, a review with words, or a remark on a line. The line then says `pull request #12` or `closed #7`.
+
+**Who does the work (ARD-AW).** The lead claims the piece, makes its checkout and hands it to one new teammate, also when it is small or the only one. At most three run at once. A teammate starts in the lead's folder, so its brief names the absolute path of the piece's own checkout. The checks, and the clean copy of DSGN-I, are made there.
+
+- The teammate finds the cause, writes the failing test and the fix, runs the full tests and commits. Its report has at most ten lines.
+- The lead runs the checks again and looks at their last lines. A fresh agent reads the diff and reports findings only. What either finds goes back to the same teammate.
+- After that teammate is gone, a merge conflict or a failed check goes to a new one with the next number, `issue-170-2`.
+- A bug of the lead's own feature that is not merged yet is handed out too. That teammate works in the lead's checkout and on its branch, and the fix goes out with the feature's pull request.
+- The lead alone pushes, opens and merges the pull request, and writes at the source.
+- Where agent teams are off, an ordinary background subagent does the teammate's part, and its report takes the place of the handoff.
+
+**The merge.** The skill holds one command for it, and TST-AV runs that command. It asks GitHub for the head commit of the pull request and goes on only when the checkout stands on that commit and has no other change. Then it runs the project's checks into a log file, asks for the checks on GitHub, and merges with `--match-head-commit`, so a commit pushed meanwhile is not merged. Whatever fails, it says `not merged` and ends with an error. The end of the log is read separately, because a pipe into `tail` hides a failed check. A project without checks on GitHub leaves `gh pr checks` out.
 
 **The task check.** The hook of DSGN-H also lets through a title that begins with `issue-` and a number. It cannot tell whether the lead was told to watch anything; like `lead:`, it checks the label only.
 
@@ -513,3 +524,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.21.0 | 2026-12-27 | DSGN-J: the hook reads files and starts no program |
 | 1.22.0 | 2026-12-28 | DSGN-Q: tasks for Claude Code and Codex (ARD-AI) |
 | 1.22.1 | 2026-12-28 | DSGN-Q: comments of other accounts claim and give back nothing |
+| 1.24.0 | 2026-12-28 | DSGN-P: the lead hands out every piece, where the teammate works, and the command that merges (ARD-AW); a sentence in DSGN-I |
