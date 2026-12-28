@@ -269,7 +269,7 @@
 <tr>
 <td><strong id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a></td>
-<td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, its mark is the one the command looks for, and the command and options it names exist; the skill <code>worktree-lead</code> leads to it</td>
+<td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, for the lead and for the teammate. Its merge command, taken from the text and run in bash and zsh with a stand-in for <code>gh</code>, merges only when all passed: not when a check failed, is pending or is missing, <code>gh</code> fails, the head moved or a file is not committed. The hook of the PR mode sees that merge. Its mark is the one the command looks for, and the command and options it names exist. The skill <code>worktree-lead</code> leads to it</td>
 <td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -771,7 +771,7 @@
 <tr>
 <td>1.19.0</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#TST-AV">TST-AV</a> covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a>; <a class="id-ref" href="#TST-AW">TST-AW</a>: what its run does not show since <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a></td>
+<td><a class="id-ref" href="#TST-AV">TST-AV</a> covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a> and runs the merge command; <a class="id-ref" href="#TST-AW">TST-AW</a>: what its run does not show since <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -8,7 +8,7 @@ triggers:
   - watch this slack channel
   - on call
   - 监控 issue
-when-to-use: When the owner names a source to watch and wants the work done without being asked about each piece
+when-to-use: When the owner names a source to watch
 license: MIT
 compatibility: claude-code
 ---
@@ -18,15 +18,10 @@ compatibility: claude-code
 Naming the source is the go for the work from it: do not ask before each piece. The exception:
 an issue somebody else wrote (Take).
 
-| The owner says | Source | Handle with |
-|---|---|---|
-| "Watch the GitHub issues of owner/name" | `ww lead watch` | Fix the bug |
-| "Watch #help on Slack, use issue-investigate" | The Slack MCP server | The skill named; none named: `research` |
-
-**The owner's skill or prompt decides how the work is done** and what comes out. What stands
-here is for what they leave open. For this work it also goes before three rules of the skill
-`worktree-lead`: that tasks come from the plan only, that you read no other feature's issue, and
-that ordinary subagents are no team.
+**The owner's skill or prompt decides how the work is done**. What stands here is for what
+they leave open. It also goes before three rules of the skill `worktree-lead`: that tasks come
+from the plan only, that you read no other feature's issue, and that ordinary subagents are no
+team.
 
 ## Who does what
 
@@ -39,18 +34,19 @@ that ordinary subagents are no team.
 
 Each piece gets one new teammate, at most three at once; the rest wait in line. A teammate and
 its task are named after the issue (`issue-170`). How it is started, checked and shut down
-stands in `worktree-lead`, steps 2 to 4. With agent teams off, an ordinary background subagent
-does the same; its report is the handoff. A teammate asks you, never the owner. Pieces that
-change the same file are done one after the other.
+stands in `worktree-lead`, steps 2 to 4. It starts in your folder, so its brief names the
+absolute path of its own checkout; its files, the checks and `git archive` are there. After it
+is gone, a merge conflict or a failed check goes to a new one (`issue-170-2`). With agent teams
+off, an ordinary background subagent does the same; its report is the handoff. A teammate asks
+you, never the owner. Pieces that change the same file are done one after the other.
 
 ## GitHub issues
 
 ### Watch
 
-Start the Monitor tool with `ww lead watch <owner/name> --label <label>` and the longest time it
-allows; when it ends, start it again. Leave `--label` out when the owner named none. In a
-tracker that holds issues of several projects, add `--label project:<name>`, and work only on
-issues of the project you are in. Each line it prints is one of:
+Start the Monitor tool with `ww lead watch <owner/name> [--label <label>]` and the longest time
+it allows; when it ends, start it again. In a tracker of several projects, add
+`--label project:<name>` for the one you are in. Each line it prints is one of:
 
 - `PR mode: ask` or `PR mode: auto`: what `/pr-mode` is set to now.
 - `new #7 by cicidi (owner)`: nobody claimed it.
@@ -71,8 +67,9 @@ issues of the project you are in. Each line it prints is one of:
 
 ### Fix
 
-1. A bug of your own feature that is not merged yet is fixed on your branch. For any other,
-   make a checkout beside yours, from the newest default branch:
+1. A bug of your own feature that is not merged yet: the teammate works in your checkout, and
+   the fix goes out with the feature's pull request. For any other, make a checkout beside
+   yours, from the newest default branch:
    `git worktree add -b fix/<number>-<words> ../<project>-issue-<number> origin/<default>`.
 2. The teammate reads the issue and finds the cause, writes a test that fails because of the
    bug, fixes it, runs the project's full tests and lint, and commits.
@@ -86,16 +83,23 @@ issues of the project you are in. Each line it prints is one of:
 
 | PR mode | Open | Merge |
 |---|---|---|
-| `auto` | At once | Yourself, when its checks have passed and it has no conflict. Then close the issue, take `claimed` off and remove the checkout you made |
-| `ask` | The call holds your session until the owner says yes, so make it when no other piece can be worked on | Only when the owner tells you to |
+| `auto` | At once | When its checks have passed and it has no conflict. Then take `claimed` off and remove the checkout |
+| `ask` | The call holds your session until the owner says yes, so make it when nothing else can be worked on | Only when the owner tells you to |
 
-Merge only in a command that tests the result of every check itself:
-`if <checks> && gh pr checks <number>; then gh pr merge <number> …; fi`, without `gh pr checks`
-where the project has none. `set -e` or a pipe into `tail` lets a failure through. A failed
-check is looked into first, by a teammate, also when it looks unstable.
+Merge only with this command. It tests the very commit that is merged:
 
-The owner alone switches the mode. When it changes to `auto`, go on with the pull requests that
-wait.
+```bash
+(cd <checkout> && sha=$(gh pr view <number> --json headRefOid --jq .headRefOid) &&
+  [ "$(git rev-parse HEAD; git status --porcelain)" = "$sha" ] &&
+  { <check> && <check>; } > /tmp/pr-<number>.log 2>&1 && gh pr checks <number> &&
+  gh pr merge <number> --merge --match-head-commit "$sha") || { echo "not merged"; false; }
+```
+
+Drop `gh pr checks` where the project has none. Read the end of the log separately: a pipe
+hides a failure. After "not merged" the issue stays open. A failed check is looked into first, by
+a teammate, also when it looks unstable.
+
+The owner alone switches the mode. When it becomes `auto`, go on with the pull requests that wait.
 
 ## Slack and other sources
 
@@ -106,11 +110,11 @@ wait.
    session and after 30 days; say so once.
 3. At each run read what came since the last one, the first time the last 24 hours. A question
    waits when its thread has no answer from you or a colleague, or when the person wrote again
-   after yours. Skip greetings and talk between others.
-4. A teammate handles it with the skill named. This is research: it must change nothing. When it
-   is a bug, say so in the answer and ask the owner whether to fix it.
-5. You answer, in the thread and not in the channel: the answer first, then what it rests on,
-   then what you could not find out. Never present a guess as a finding.
+   after yours.
+4. A teammate handles it with the skill named, or else `research`, and must change nothing. When
+   it is a bug, say so in the answer and ask the owner whether to fix it.
+5. You answer, in the thread: the answer first, then what it rests on, then what you could not
+   find out. Never present a guess as a finding.
 6. When something is broken for users now, also tell the owner at once.
 
 ## When you do not understand

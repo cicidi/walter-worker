@@ -290,14 +290,16 @@ The owner names a source in a prompt to a running lead. The skill `lead-watch` t
 
 **Replies elsewhere.** A second question to GitHub brings the 30 closed issues and the 30 pull requests that changed last; a new reply moves its own to the top. They never wait as `new`, and `--label` does not matter for them. A closed issue waits when a person commented after the lead's last comment. A pull request waits when the lead signed its text or a comment there, and a person then wrote a comment, a review with words, or a remark on a line. The line then says `pull request #12` or `closed #7`.
 
-**Who does the work (ARD-AW).** The lead claims the piece, makes its checkout and hands it to one new teammate, also when it is small or the only one. At most three run at once.
+**Who does the work (ARD-AW).** The lead claims the piece, makes its checkout and hands it to one new teammate, also when it is small or the only one. At most three run at once. A teammate starts in the lead's folder, so its brief names the absolute path of the piece's own checkout. The checks, and the clean copy of DSGN-I, are made there.
 
 - The teammate finds the cause, writes the failing test and the fix, runs the full tests and commits. Its report has at most ten lines.
 - The lead runs the checks again and looks at their last lines. A fresh agent reads the diff and reports findings only. What either finds goes back to the same teammate.
+- After that teammate is gone, a merge conflict or a failed check goes to a new one with the next number, `issue-170-2`.
+- A bug of the lead's own feature that is not merged yet is handed out too. That teammate works in the lead's checkout and on its branch, and the fix goes out with the feature's pull request.
 - The lead alone pushes, opens and merges the pull request, and writes at the source.
 - Where agent teams are off, an ordinary background subagent does the teammate's part, and its report takes the place of the handoff.
 
-**The merge.** `gh pr merge` stands only inside an `if` whose condition is every check, `gh pr checks` among them where the project has any. A `set -e` or a pipe into `tail` can let a failed check through.
+**The merge.** The skill holds one command for it, and TST-AV runs that command. It asks GitHub for the head commit of the pull request and goes on only when the checkout stands on that commit and has no other change. Then it runs the project's checks into a log file, asks for the checks on GitHub, and merges with `--match-head-commit`, so a commit pushed meanwhile is not merged. Whatever fails, it says `not merged` and ends with an error. The end of the log is read separately, because a pipe into `tail` hides a failed check. A project without checks on GitHub leaves `gh pr checks` out.
 
 **The task check.** The hook of DSGN-H also lets through a title that begins with `issue-` and a number. It cannot tell whether the lead was told to watch anything; like `lead:`, it checks the label only.
 
@@ -522,4 +524,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.21.0 | 2026-12-27 | DSGN-J: the hook reads files and starts no program |
 | 1.22.0 | 2026-12-28 | DSGN-Q: tasks for Claude Code and Codex (ARD-AI) |
 | 1.22.1 | 2026-12-28 | DSGN-Q: comments of other accounts claim and give back nothing |
-| 1.24.0 | 2026-12-28 | DSGN-P: the lead hands out every piece, and how it merges (ARD-AW); a sentence in DSGN-I |
+| 1.24.0 | 2026-12-28 | DSGN-P: the lead hands out every piece, where the teammate works, and the command that merges (ARD-AW); a sentence in DSGN-I |

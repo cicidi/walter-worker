@@ -70,7 +70,7 @@ The details:
 2. Claiming, answering at the source, and opening and merging pull requests stay with the lead. Still at most three pieces are worked on at once; the others wait in line.
 3. This also holds for questions from Slack or another source: a teammate finds the answer, and the lead writes it into the thread.
 4. Where agent teams are off, an ordinary background subagent takes the teammate's place. A piece from a source needs no task list and no talk between teammates, so nothing is lost. The skill `worktree-lead` still asks the owner before it does this for the tasks of a plan.
-5. A merge is made only in a command that tests the result of every check itself. On 2026-12-28 a lead merged a pull request although a check had failed, because `set -e` did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.
+5. A merge is made only with one command that tests the result of every check itself, on the very commit that is merged. On 2026-12-28 a lead merged a pull request although a check had failed, because `set -e` did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.
 
 **Rejected:** the lead does one small piece itself, as the skill said before (the owner).
 

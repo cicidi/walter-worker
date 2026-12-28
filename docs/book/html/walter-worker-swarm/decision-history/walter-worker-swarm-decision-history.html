@@ -232,7 +232,7 @@
 <li>Claiming, answering at the source, and opening and merging pull requests stay with the lead. Still at most three pieces are worked on at once; the others wait in line.</li>
 <li>This also holds for questions from Slack or another source: a teammate finds the answer, and the lead writes it into the thread.</li>
 <li>Where agent teams are off, an ordinary background subagent takes the teammate&#x27;s place. A piece from a source needs no task list and no talk between teammates, so nothing is lost. The skill <code>worktree-lead</code> still asks the owner before it does this for the tasks of a plan.</li>
-<li>A merge is made only in a command that tests the result of every check itself. On 2026-12-28 a lead merged a pull request although a check had failed, because <code>set -e</code> did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.</li>
+<li>A merge is made only with one command that tests the result of every check itself, on the very commit that is merged. On 2026-12-28 a lead merged a pull request although a check had failed, because <code>set -e</code> did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.</li>
 </ol>
 <p><strong>Rejected:</strong> the lead does one small piece itself, as the skill said before (the owner).</p>
 <a id="ard-ai--tasks-for-more-than-one-kind-of-agent"></a><h4 id="ARD-AI"><a id="ard-ai"></a><a class="id-ref" href="#ARD-AI">ARD-AI</a> — Tasks for more than one kind of agent</h4>
