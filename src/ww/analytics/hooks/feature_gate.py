@@ -57,7 +57,7 @@ COWORKER = os.environ.get("CW") or "ww"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 # Codex changes files with one tool, which OpenCode has too, or a shell command of the same name, whose text names each file.
 PATCH = "apply_patch"
-PATCHED = re.compile(r"(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to): *(.+?)\s*$")
+PATCHED = re.compile(r"(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to):[^\S\n]*(.+?)\s*$")
 # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")

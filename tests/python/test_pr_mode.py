@@ -184,8 +184,9 @@ def test_opencode_gets_a_refusal_because_it_cannot_ask(box):
     call = {"agent": "opencode", "session_id": "s1", "tool_name": "Bash", "tool_input": {"command": "gh pr create"}, "cwd": str(box.repo)}
     said = json.loads(box.run("gate", payload=call))["hookSpecificOutput"]
     assert said["permissionDecision"] == "deny"
-    assert "OpenCode cannot ask" in said["permissionDecisionReason"] and "pr-mode auto" in said["permissionDecisionReason"]
-    assert "PR mode: auto" in json.loads(box.run("prompt", payload={**call, "prompt": "pr-mode auto"}))["reason"]
+    assert "OpenCode cannot ask" in said["permissionDecisionReason"] and "they type /pr-mode auto;" in said["permissionDecisionReason"]
+    assert box.run("prompt", payload={**call, "prompt": "pr-mode auto"}) == "", "only the command counts there"
+    assert "PR mode: auto" in json.loads(box.run("prompt", payload={**call, "prompt": "/pr-mode auto"}))["reason"]
     assert box.run("gate", payload=call) == ""
 
 

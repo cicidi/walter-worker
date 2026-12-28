@@ -10,7 +10,7 @@ if [[ "$raw" == *pr-mode* ]]; then
   if [[ -n "$reply" ]]; then printf '%s\n' "$reply"; exit 0; fi
 fi
 ensure_session "$raw"
-[[ "$AGENT" == opencode ]] && exit 0  # its plugin sends a message only for /pr-mode
+[[ "$AGENT" == opencode ]] && exit 0  # its plugin sends only the command /pr-mode
 
 # record.py builds the line with json.dumps and numbers it under a lock;
 # see its docstring for the two ways the old field-by-field version broke.
