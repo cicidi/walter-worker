@@ -127,6 +127,14 @@ def test_a_line_is_found_beside_a_comment_and_odd_bytes(home, text, want):
     assert resolved(home) == (*want, "project")
 
 
+@pytest.mark.parametrize("off", ["<!--\ntracker: jira\n-->", "<!-- tracker: jira -->", "```yaml\ntracker: jira\n```", "  ~~~\ntracker: jira\n  ~~~"])
+def test_a_line_in_a_comment_or_a_code_block_does_not_count(home, off):
+    (home.root / "CLAUDE.local.md").write_text(f"# Notes\n{off}\n")
+    assert resolved(home) == ("local", "", "default")
+    (home.root / "CLAUDE.local.md").write_text(f"<!-- FEATURE:x START -->\n{off}\ntracker: github:me/x\n<!-- FEATURE:x END -->\n")
+    assert resolved(home) == ("github", "me/x", "project")
+
+
 def test_an_empty_line_names_nothing_and_takes_no_word_from_below(home):
     (home.root / "CLAUDE.local.md").write_text("tracker:\n\nNotes\n")
     assert resolved(home) == ("local", "", "default")
@@ -337,6 +345,20 @@ def test_resolve_prints_the_contract(home):
     assert out["path"] == str(home.path / ".ww" / "tracker") and out["host_label"].startswith("host:")
     r = CliRunner().invoke(main, ["tracker", "label"])
     assert r.exit_code == 0 and r.output.strip() == out["host_label"]
+
+
+def test_resolve_takes_a_folder_inside_the_checkout_for_the_checkout(home, monkeypatch):
+    """Asked in a folder below, the items went to the global tracker instead of the project's."""
+    from ww.cli import main
+    deep = home.root / "src" / "deep"
+    deep.mkdir(parents=True)
+    (home.root / ".git").mkdir()
+    (home.root / "CLAUDE.local.md").write_text("tracker: github:me/proj\n")
+    monkeypatch.chdir(deep)
+    for args in ([], ["--project", str(deep)], ["--project", ""]):
+        assert json.loads(CliRunner().invoke(main, ["tracker", "resolve", *args]).output)["repo"] == "me/proj"
+    r = CliRunner().invoke(main, ["tracker", "resolve", "--project", str(home.path / "nowhere")])
+    assert r.exit_code == 1 and "There is no folder" in r.output
 
 
 # ── walter-worker.json names the tracker (PRD 2026-12-23 P0-3) ──────────────

@@ -118,10 +118,10 @@
 <tr>
 <td id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-B">PRD-B</a></td>
-<td><code>tracker_repo</code> is empty; then a project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line, including one with a comment, an empty value or bytes that are not UTF-8</td>
+<td><code>tracker_repo</code> is empty; then a project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line, including one with a comment, an empty value or bytes that are not UTF-8, one in an HTML comment or a code block, and one asked for from a folder below</td>
 <td>a handoff is appended to <code>~/.ww/tracker/&lt;feature&gt;/map.md</code> (the folder where the skills keep <code>issues/NN-&lt;slug&gt;.md</code>) and <code>gh</code> is never called; with the project line, the project line wins</td>
 <td>pytest with <code>gh</code> mocked to fail if called</td>
-<td>通过：pytest <a href="../../../../../tests/python/test_tracker.py"><code>tests/python/test_tracker.py</code></a>（2026-12-16）</td>
+<td>通过：pytest <a href="../../../../../tests/python/test_tracker.py"><code>tests/python/test_tracker.py</code></a>（2026-12-27）</td>
 </tr>
 <tr>
 <td id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></td>
@@ -461,6 +461,11 @@
 <td>0.18.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.19.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>: a line in a comment or a code block, and a folder below the checkout</td>
 </tr>
 </tbody></table></div>
       </div>
