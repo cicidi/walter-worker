@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="walter-worker-swarm--design-asking-other-models">walter-worker Swarm — Design: asking other models</h2>
 <p>This is a part of the <a href="walter-worker-swarm-design.html">design</a>. It says how the <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD part on asking other models</a> is met; the words tool, provider, level, seat and team are explained there. Open questions stand in the <a href="walter-worker-swarm-design.html#open-questions">design&#x27;s table</a>, <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> to <a class="id-ref" href="walter-worker-swarm-design.html#QUES-U">QUES-U</a>.</p>
-<p>What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. <strong>Tried</strong> means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model&#x27;s service and writes down what it is sent. The record is <code>../raw/research/2026-12-28-ask-tools-trial.md</code>. <strong>Documented</strong> means that it was read in the tool&#x27;s own help or documentation and not tried. <strong>UNKNOWN</strong> means neither. No real model has been asked yet.</p>
+<p>What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. <strong>Tried</strong> means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model&#x27;s service and writes down what it is sent. The record is <code>../raw/research/2026-12-28-ask-tools-trial.md</code>. <strong>Documented</strong> means that it was read in the tool&#x27;s own help or documentation and not tried. <strong>UNKNOWN</strong> means neither. No real model has answered yet: the one call to a real service was refused, because the key in OpenCode&#x27;s login had expired.</p>
 <h3 id="problem-statement">Problem Statement</h3>
 <p>The three programs are called in different ways, and none of them is made to answer a text and do nothing else. Each is a coding agent. By default it adds the user&#x27;s own instruction files to the text, offers the model tools that read files, and in some cases picks another level or another model without a word. The trials found one such case or more in each of the three (<a class="id-ref" href="#DSGN-U">DSGN-U</a> to <a class="id-ref" href="#DSGN-W">DSGN-W</a>).</p>
 <h3 id="solution">Solution</h3>
@@ -136,6 +136,7 @@
 </tbody></table></div>
 <ul>
 <li><strong>Codex.</strong> <code>--bundled</code> gives the list that is built into the program. Without it, a router in the user&#x27;s <code>config.toml</code> replaces the list (tried), and the check would speak about another service.</li>
+<li><strong>An expired key.</strong> On 2026-12-28 <code>opencode models opencode</code> listed <code>gpt-6.3-astra</code>, and the call itself was refused with &quot;This API key has expired&quot; (code 401). No tool has a command that asks its service about the login without a paid call, as far as was found. The seat fails while it is asked, with these words as the reason.</li>
 <li><strong>An outdated Codex.</strong> A model that Codex does not know and that the list of models has under <code>openai</code> leads to the message &quot;update Codex&quot;.</li>
 <li><strong>OpenCode without a login.</strong> OpenCode says the same for an unknown provider and for one without a login. The list of models tells the two apart.</li>
 <li><strong>Why the level is checked here.</strong> None of the tools refuses a wrong one. Claude Code warns and takes the default, OpenCode sends none, and Codex takes the nearest or sends the wrong word on (all tried).</li>
@@ -317,7 +318,7 @@
 <p><code>ww models</code> asks the tools as the check does, but once for each tool, not for each model. OpenCode&#x27;s models come from <code>opencode models --verbose</code>, which lists the providers with a login.</p>
 <a id="dsgn-y--starting-stopping-keys-offline"></a><h4 id="DSGN-Y"><a id="dsgn-y"></a><a class="id-ref" href="#DSGN-Y">DSGN-Y</a> — Starting, stopping, keys, offline</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a> and the ends of a call in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>.</p>
-<p><strong>Starting.</strong> Every program is started without a shell and in a process group of its own. The text goes to standard input. No argument holds any part of it.</p>
+<p><strong>Starting.</strong> Every program is started without a shell and in a process group of its own. The variable <code>PWD</code> is set to its working folder. OpenCode takes its folder from <code>PWD</code> and not from the folder it is started in: with the caller&#x27;s <code>PWD</code> it sent the path and the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of the caller&#x27;s checkout (tried). The text goes to standard input. No argument holds any part of it.</p>
 <p><strong>Stopping.</strong> <code>_wait</code> in <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a> does this already for one program: at the time limit and at Ctrl-C it ends the whole group. With several programs in threads, Ctrl-C and TERM reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When <code>ww ask</code> is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.</p>
 <p><strong>Keys.</strong> <code>redact</code> of <a href="../../../../../src/ww/redact.py"><code>src/ww/redact.py</code></a> runs once on the text, before the first program is started, and again on every reason that a tool gives.</p>
 <p><strong>Offline.</strong> The setting is <code>llm.provider</code>. It is the only one with which a user keeps text from leaving through walter-worker. It is read before any tool is asked, and with <code>off</code> no adapter is called and nothing is fetched. <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks whether that is what the owner wants for Claude Code.</p>
@@ -368,6 +369,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-R">DSGN-R</a> to <a class="id-ref" href="#DSGN-AA">DSGN-AA</a> (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-T">DSGN-T</a>: an expired key; <a class="id-ref" href="#DSGN-Y">DSGN-Y</a>: <code>PWD</code>. Both seen in the first call to a real service</td>
 </tr>
 </tbody></table></div>
       </div>

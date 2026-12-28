@@ -582,7 +582,7 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>Do the calls of <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-U">DSGN-U</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a> work with the real services, and does <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> hold there? Above all: does OpenAI accept a request of Codex with the changed catalog, and does Anthropic accept <code>claude-opus-5-6</code> from Claude Code 2.1.349?</td>
-<td>UNKNOWN: only a stand-in was asked. It is tried with the real programs in <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AK">IMPL-AK</a></td>
+<td>UNKNOWN. On 2026-12-28 one call went to OpenCode&#x27;s service for <code>gpt-6.3-astra</code> and was refused: the key had expired. All else is known from a stand-in only. It is tried with the real programs in <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AK">IMPL-AK</a></td>
 <td>AI</td>
 <td>no</td>
 </tr>
@@ -596,7 +596,7 @@
 <tr>
 <td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
 <td>How does the seat <code>astra</code> get to work on the owner&#x27;s machine? Codex is not logged in there, and version 0.154.0 does not know <code>gpt-6.3-astra</code></td>
-<td>Either the owner logs Codex in and updates it, or sets the seat to <code>opencode:opencode/gpt-6.3-astra@high</code>, which goes through OpenCode&#x27;s own service at the same price (&lt;https://models.dev/api.json&gt;, 2026-12-28). Recommended: the first one, because the owner wants OpenAI&#x27;s models through Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AJ">ARD-AJ</a>)</td>
+<td>Either the owner logs Codex in and updates it, or sets the seat to <code>opencode:opencode/gpt-6.3-astra@high</code>, which goes through OpenCode&#x27;s own service at the same price (&lt;https://models.dev/api.json&gt;, 2026-12-28) and needs a new key there, as the present one has expired. Recommended: the first one, because the owner wants OpenAI&#x27;s models through Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AJ">ARD-AJ</a>)</td>
 <td>Owner</td>
 <td>no</td>
 </tr>
@@ -1069,6 +1069,11 @@
 <td>1.23.0</td>
 <td>2026-12-28</td>
 <td>The part on asking other models, <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-R">DSGN-R</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AA">DSGN-AA</a>; <a class="id-ref" href="#QUES-Q">QUES-Q</a> to <a class="id-ref" href="#QUES-U">QUES-U</a>; three risks and two terms (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>1.23.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-S">QUES-S</a> and <a class="id-ref" href="#QUES-U">QUES-U</a>: the first call to a real service</td>
 </tr>
 </tbody></table></div>
       </div>

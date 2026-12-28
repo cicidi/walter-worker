@@ -213,6 +213,7 @@
 <p>An unknown model gets one of four messages. When the list of models knows it but the installed Codex does not, the message says to update Codex and names the installed version. When it is gone or marked as going away, and the tool no longer offers it, the message says so and names the newest model of its family (<a class="id-ref" href="#PRD-AU">PRD-AU</a>). When there is no list of models and none can be fetched, the message says that the model cannot be checked; this is a failure too. In every other case the message says that there is no such model.</p>
 <ul>
 <li>A level a model does not have is always a failure, never the nearest level. The level <code>ultra</code> of Codex is refused for every model with its own message: it works with several agents, which a seat does not have.</li>
+<li>The check asks the tool, not the service. A login that is there but that the service refuses, such as an expired key, is found only when the text is sent, and is then a failure of <a class="id-ref" href="#PRD-AN">PRD-AN</a>.</li>
 <li>A tool that does not answer a question of the check within 60 seconds fails the seat with that reason.</li>
 <li><code>ww ask --check SEAT...</code> only checks, writes no file, and needs neither <code>--input</code> nor <code>--out</code>. For a good seat it prints the tool, the provider, the model and the level. It ends with 0 when all seats are good and with 2 otherwise.</li>
 <li><code>--check --json</code> prints the same as a JSON list with an object for each seat: <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code>, <code>level</code>, <code>ok</code>, <code>reason</code>, <code>limits</code>, <code>notes</code>. A level that was not given is <code>null</code>. <code>notes</code> holds what <a class="id-ref" href="#PRD-AU">PRD-AU</a> says about the model.</li>
@@ -366,6 +367,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AL">PRD-AL</a> to <a class="id-ref" href="#PRD-AX">PRD-AX</a> (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AP">PRD-AP</a>: what the check cannot see</td>
 </tr>
 </tbody></table></div>
       </div>
