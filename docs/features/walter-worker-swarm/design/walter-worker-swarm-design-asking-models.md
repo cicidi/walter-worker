@@ -9,9 +9,9 @@ last_verified: 2026-12-28
 
 # walter-worker Swarm — Design: asking other models
 
-This is a part of the [design](walter-worker-swarm-design.md). It says how the [PRD part on asking other models](../prd/walter-worker-swarm-prd-asking-models.md) is met; the words tool, provider, level, seat and team are explained there. Open questions stand in the [design's table](walter-worker-swarm-design.md#open-questions), QUES-Q to QUES-U.
+This is a part of the [design](walter-worker-swarm-design.md). It says how the [PRD part on asking other models](../prd/walter-worker-swarm-prd-asking-models.md) is met; the words tool, provider, level, seat and team are explained there. Open questions stand in the [design's table](walter-worker-swarm-design.md#open-questions), QUES-Q to QUES-V.
 
-What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. **Tried** means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model's service and writes down what it is sent. The record is `../raw/research/2026-12-28-ask-tools-trial.md`. **Documented** means that it was read in the tool's own help or documentation and not tried. **UNKNOWN** means neither. No real model has answered yet: the one call to a real service was refused, because the key in OpenCode's login had expired.
+What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. **Tried** means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model's service and writes down what it is sent. The record is `../raw/research/2026-12-28-ask-tools-trial.md`. **Documented** means that it was read in the tool's own help or documentation and not tried. **UNKNOWN** means neither. One real model has answered: `openai/gpt-6.3-astra` through OpenCode. Codex was updated to 0.180.0 later that day; its trials are to be repeated (IMPL-AH).
 
 ## Problem Statement
 
@@ -25,18 +25,13 @@ One command checks all seats, then starts one program for each seat and collects
 
 ### DSGN-R — The command
 
-This implements PRD-AL, PRD-AN and PRD-AR. A call goes through these steps:
+This implements PRD-AL, PRD-AN and PRD-AR. The three stages of PRD-AL are carried out in this order:
 
-1. Read the settings and resolve every name to a seat (DSGN-S).
-2. Read the text, and look whether the output folder is free.
-3. Look whether the machine is offline (DSGN-Y) and whether this is a sandbox without network (DSGN-Z).
-4. Refresh the list of models if it is too old (DSGN-X).
-5. Check all seats, each in a thread of its own (DSGN-T). One failure ends the call here.
-6. Take the keys out of the text (DSGN-Y).
-7. Ask all seats, each in a thread of its own. Write each answer when it arrives.
-8. Write `facts.json`.
+1. **The call is read.** Read the settings and resolve every name to a seat (DSGN-S). Read the text. Look whether the output folder can be written and is free.
+2. **The seats are checked.** Look whether the machine is offline (DSGN-Y) and whether this is a sandbox without network (DSGN-Z). Refresh the list of models if it is too old (DSGN-X). Check all seats, each in a thread of its own (DSGN-T).
+3. **The seats are asked.** Take the keys out of the text (DSGN-Y). Make `facts.json` with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask all seats, each in a thread of its own, write each answer when it arrives, and write `facts.json` again at the end.
 
-Each file is written under another name in the same folder and then renamed, so a reader never sees half of one.
+Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. `facts.json` is replaced in one step. So a reader never sees half of a file.
 
 An adapter offers these two operations. They are all that the command knows of a tool:
 
@@ -62,9 +57,9 @@ The settings know text, numbers, switches and lists today. An object is a new ty
 
 `ask.seats` and `ask.teams` differ from every other key in one point: the value is put together from all places, name by name, with the project before the user and the user before the default. For the other keys the first place that has a value wins as a whole.
 
-A value that cannot be used is dropped by the settings today, with a remark, and the next place counts. For the keys under `ask.` that would let a seat that comes with walter-worker step in for one the user has mistyped, against PRD-AP. The three commands therefore ask the settings for their remarks too, and stop when one is about a key under `ask.` or about a file that cannot be read.
+A value that cannot be used is dropped by the settings today, with a remark, and the next place counts. For the keys under `ask.` that would let a seat that comes with walter-worker step in for one the user has mistyped, against PRD-AP. The three commands therefore ask the settings for their remarks too, and do what the table in PRD-AM says for the key or the file that a remark is about. A team is looked at only when it is asked for, so a mistake in another one does no harm.
 
-`ww team` reads the same way and prints; it asks no tool.
+`ww team show` reads the same way and prints; it asks no tool.
 
 ### DSGN-T — The check
 
@@ -77,8 +72,9 @@ This implements PRD-AP. The order of the points stands in the PRD. The first fou
 | Its levels | From the list of models, as far as `--effort` knows them | From the same output, without `ultra` | The `variants` in `opencode models <provider> --verbose` (tried) |
 
 - **Codex.** `--bundled` gives the list that is built into the program. Without it, a router in the user's `config.toml` replaces the list (tried), and the check would speak about another service.
+- **Two sources.** The tables of PRD-AP say which one decides. The installed program is asked where it can answer, because it is what gets the text; the list of models only makes the message better.
 - **An expired key.** On 2026-12-28 `opencode models opencode` listed `gpt-6.3-astra`, and the call itself was refused with "This API key has expired" (code 401). No tool has a command that asks its service about the login without a paid call, as far as was found. The seat fails while it is asked, with these words as the reason.
-- **An outdated Codex.** A model that Codex does not know and that the list of models has under `openai` leads to the message "update Codex".
+- **An outdated Codex.** A model that Codex does not know and that the list of models has under `openai` leads to the message "update Codex". It can be wrong for a model that OpenAI does not offer in Codex at all; nothing on the machine tells the two apart.
 - **OpenCode without a login.** OpenCode says the same for an unknown provider and for one without a login. The list of models tells the two apart.
 - **Why the level is checked here.** None of the tools refuses a wrong one. Claude Code warns and takes the default, OpenCode sends none, and Codex takes the nearest or sends the wrong word on (all tried).
 
@@ -104,7 +100,9 @@ claude -p --safe-mode --tools "" --disable-slash-commands --no-session-persisten
 | `switchModelsOnFlag: false`, `CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1` | Claude Code can pass a text to another model when its service flags it, or when the account has no access to the model ([its documentation](https://code.claude.com/docs/en/model-config.md)) | Documented; that the options are accepted was tried |
 | `--no-session-persistence` | No conversation is kept | Documented |
 
-`claude_env` of `src/ww/memory/llm.py` builds the environment and takes out the variables that lead Claude Code to another service. `CLAUDE_CODE_EFFORT_LEVEL` is taken out too, because it counts before `--effort` (documented).
+The answer is complete when the last event says so without an error and the model stopped by itself, and not because it reached its longest answer.
+
+`claude_env` of `src/ww/memory/llm.py` builds the environment and takes out the variables that lead Claude Code to another service. `CLAUDE_CODE_EFFORT_LEVEL` is taken out too, because it counts before `--effort` (documented). A level in the user's settings is not used with `--safe-mode`: with `effortLevel` set to `low` and no `--effort`, the request still held the model's own default, `medium` (tried).
 
 It runs in the folder `~/.ww/model-calls`, as the summaries do, because the Live page knows by that folder that a run of Claude Code is no session of the user's.
 
@@ -125,12 +123,15 @@ opencode run --pure -m <provider/model> --variant <level> --agent ask --title as
 | `--title` | Otherwise OpenCode sends the text a second time to have a title made. Which model gets that request with a real provider is UNKNOWN | Tried |
 | `OPENCODE_DISABLE_CLAUDE_CODE=1` | Otherwise the user's `~/.claude/CLAUDE.md` is sent along | Tried |
 | `XDG_CONFIG_HOME` set to an empty folder | Otherwise the `AGENTS.md` in OpenCode's settings folder is sent along | Tried |
+| `OPENCODE_DISABLE_PROJECT_CONFIG=1` | Otherwise an `AGENTS.md` in any folder above the working folder is sent along | Tried |
 | `OPENCODE_DB=:memory:` | No conversation is kept | Tried |
 | `--pure` | No plugins | Documented |
 
 All other variables whose name begins with `OPENCODE_` are taken out, except `OPENCODE_API_KEY` and `OPENCODE_AUTH_CONTENT`, which are logins. `OPENCODE_PERMISSION` of a calling session could otherwise allow tools again.
 
 The empty settings folder has a price: a provider that the user defined in OpenCode's own settings file is not known here. The logins are in another folder and stay in use.
+
+The event `step_finish` holds the tokens and why the model stopped; only `stop` is a complete answer. The tokens read are `input` and the two values under `cache` together, and the tokens written are `output` and `reasoning` together: for a text of 13,225 tokens `input` alone was 3 (seen with the real service, 2026-12-28). The events do not name the model.
 
 ### DSGN-W — The adapter of Codex
 
@@ -159,9 +160,11 @@ Tried with the entries of `gpt-6-astra` and `gpt-5.5`: the only tool left is `re
 
 **Leaving out the user's text.** These settings are `false`: `include_environment_context`, `include_permissions_instructions`, `include_collaboration_mode_instructions`, `include_apps_instructions`, `skills.include_instructions`, `skills.bundled.enabled`. `project_doc_max_bytes` is 0. A text that holds `$name` of an installed skill still brings that skill's file, unless `skills.config` switches the file off by its path. The adapter lists every `SKILL.md` there that lies below the `skills` folder of Codex's settings, below `~/.agents/skills`, or below `/etc/codex/skills` ([its documentation](https://learn.chatgpt.com/docs/build-skills) names the last two). This was tried for the first folder.
 
-**What cannot be left out.** Codex sends the file `AGENTS.md` of its settings folder. No setting against it was found, neither in the documentation nor in the trial. A settings folder of our own would avoid it, but the login is in that folder, and Codex writes a renewed login there: a copy could end the user's login. So the check looks for the file, and for `AGENTS.override.md`, and says it (PRD-AO).
+**What cannot be left out.** Codex sends the file `AGENTS.md` of its settings folder. No setting against it was found, neither in the documentation nor in the trial. A settings folder of our own would avoid it, but the login is in that folder, and Codex writes a renewed login there: a copy could end the user's login. So the check looks for the file, and for `AGENTS.override.md`, and says it. It is the only exception of PRD-AO (ARD-AR, point 11).
 
 **The right service.** `--ignore-user-config` leaves out `config.toml` with its router and its default model, and the login stays in use (documented; that a router is left out was tried). `OPENAI_BASE_URL` stands in the program; whether it leads Codex to another address is UNKNOWN, so it is taken out of the environment.
+
+**A complete answer** ends with the event `turn.completed`. `turn.failed` or `error` makes the seat a failed one, whatever text came before.
 
 **After an update of Codex.** `--strict-config` makes a setting that Codex no longer knows an error, and so is an unknown feature (tried). The seat then fails with Codex's own words and sends nothing with a tool switched on. A new tool under a new name would not be noticed; Risks in the [design](walter-worker-swarm-design.md#risks-and-mitigations) has it.
 
@@ -178,25 +181,25 @@ The file `~/.ww/models.json` keeps the time of fetching and, for each model, the
 | Levels | The values of the entry `effort` in `reasoning_options` |
 | Release date | `release_date` |
 | Going away | `status` is `deprecated` |
-| Gone | Set by walter-worker: the model is no longer in the list, and a seat still uses it. The old row is then kept, so that its family stays known |
+| Gone | Set by walter-worker: the model is no longer in the list, and a seat still uses it. The old row is then carried over at each refresh, so that its family stays known, until the model is back or no seat has it |
 
-An answer counts as a list only when it holds the providers `anthropic` and `openai` with at least one model each. The file is replaced in one step.
+The file holds all providers, so a login that is made later finds its models there. What counts as a list stands in PRD-AT. The new and the gone models are found by comparing the old file with the new list; which of them are shown is decided after that. The file is replaced in one step.
 
 At the moment of a refresh, `opencode models --refresh` is run too when OpenCode is there, so that OpenCode knows the new models. Its result does not matter for the list.
 
-`ww models` asks the tools as the check does, but once for each tool, not for each model. OpenCode's models come from `opencode models --verbose`, which lists the providers with a login.
+`ww models` asks the tools as the check does, but once for each tool, not for each model. OpenCode's models come from `opencode models --verbose`, which lists the providers with a login. The `openai` rows of the list hold models for pictures, speech and search too; the condition "has levels" of PRD-AS keeps them out.
 
 ### DSGN-Y — Starting, stopping, keys, offline
 
 This implements PRD-AQ and the ends of a call in PRD-AN.
 
-**Starting.** Every program is started without a shell and in a process group of its own. The variable `PWD` is set to its working folder. OpenCode takes its folder from `PWD` and not from the folder it is started in: with the caller's `PWD` it sent the path and the `AGENTS.md` of the caller's checkout (tried). The text goes to standard input. No argument holds any part of it.
+**Starting.** Every program is started without a shell and in a process group of its own. The variable `PWD` is set to its working folder. OpenCode takes its folder from `PWD` and not from the folder it is started in: with the caller's `PWD` it sent the path and the `AGENTS.md` of the caller's checkout (tried). Every variable whose name ends with `_BASE_URL` is taken out, because the tools' libraries can take the address of the service from it; which of them do was not tried. The text goes to standard input. No argument holds any part of it.
 
-**Stopping.** `_wait` in `src/ww/tasks.py` does this already for one program: at the time limit and at Ctrl-C it ends the whole group. With several programs in threads, Ctrl-C and TERM reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
+**Stopping.** `_wait` in `src/ww/tasks.py` does this already for one program: at the time limit and at Ctrl-C it ends the whole group. The programs of the check are started and ended the same way. With several programs in threads, Ctrl-C and TERM reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
 
-**Keys.** `redact` of `src/ww/redact.py` runs once on the text, before the first program is started, and again on every reason that a tool gives.
+**Keys.** `redact` of `src/ww/redact.py` runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.
 
-**Offline.** The setting is `llm.provider`. It is the only one with which a user keeps text from leaving through walter-worker. It is read before any tool is asked, and with `off` no adapter is called and nothing is fetched. QUES-Q asks whether that is what the owner wants for Claude Code.
+**Offline.** The setting is `llm.provider`. It is the only one with which a user keeps text from leaving through walter-worker. It is read before any tool is asked, and with `off` no adapter is called and nothing is fetched. When the user's settings file cannot be read, `ww models` does the same. QUES-Q asks whether that is what the owner wants for Claude Code.
 
 ### DSGN-Z — Called from each of the three tools
 
@@ -208,15 +211,15 @@ This implements PRD-AV. A calling session leaves variables behind for the comman
 | OpenCode | Asks for permission by its own settings, and runs it with the user's network | Documented; no real session tried |
 | Codex | Runs it in a sandbox without network, unless the user allows it outside | See below |
 
-**In the sandbox of Codex** the variable `CODEX_SANDBOX_NETWORK_DISABLED` is set. The name stands in the program 0.154.0; that it is set there was not seen, because the sandbox does not start on the machine of the trial. `ww ask` looks for it first and ends with the message of PRD-AV. The message prints this line for `~/.codex/rules/default.rules`, which lets the command run outside the sandbox without a question ([its documentation](https://learn.chatgpt.com/docs/agent-configuration/rules)):
+**In the sandbox of Codex** the variable `CODEX_SANDBOX_NETWORK_DISABLED` is set. The name stands in the program 0.154.0; that it is set there was not seen, because the sandbox does not start on the machine of the trial. `ww ask` looks for it first and ends with the message of PRD-AV.
 
-```
-prefix_rule(pattern=["ww", "ask"], decision="allow")
-```
+Codex can also be told by a rule in `~/.codex/rules/default.rules` to run a command outside the sandbox without a question ([its documentation](https://learn.chatgpt.com/docs/agent-configuration/rules)). `ww` does not print such a rule: `prefix_rule(pattern=["ww", "ask"], decision="allow")` would let every later session of Codex send any text it can read to the user's seats. A run of Codex without a person, which cannot ask, therefore cannot use `ww ask`. Whether the owner wants the rule all the same is QUES-V.
 
-`codex execpolicy check` says "allow" for `ww ask` and nothing for another `ww` command with it (tried). walter-worker does not write the rule: it widens what Codex may do, and that is the user's decision. On a Linux that does not let programs open a sandbox, every command inside Codex fails before `ww` starts, so no message of ours can appear there. The rule should help in that case too, because the command then needs no sandbox; that is an inference and was not tried.
+On a Linux that does not let programs open a sandbox, every command inside Codex fails before `ww` starts, so no message of ours can appear there. A command that the user allows outside the sandbox should run there too; that is an inference and was not tried.
 
-### DSGN-AA — Room for the record of a call
+### DSGN-AA — Room for `model-team` and for the record of a call
+
+`model-team` will be a part of walter-worker (ARD-AS, cicidi/walter-worker#279) and is not designed here. `ww team` is a group of commands from the start, with `show` as its only one, so that the others can be added. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in `src/ww/` that gives its result back as data and prints nothing; the commands only print what these functions return. So `model-team` calls them in the same program and need not start `ww ask` and read its files.
 
 cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. It is not part of this design. What it needs from here is kept possible:
 
@@ -236,3 +239,5 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 |---|---|---|
 | 0.1.0 | 2026-12-28 | DSGN-R to DSGN-AA (cicidi/walter-worker#272) |
 | 0.1.1 | 2026-12-28 | DSGN-T: an expired key; DSGN-Y: `PWD`. Both seen in the first call to a real service |
+| 0.1.2 | 2026-12-28 | DSGN-AA: what `model-team` needs (ARD-AS) |
+| 0.2.0 | 2026-12-28 | Follows PRD 0.2.0: three stages, two sources of the check, when an answer is complete, no lasting rule for Codex; OpenCode's `AGENTS.md` in folders above, and how it counts tokens |
