@@ -287,9 +287,14 @@ button.live-answer { cursor: pointer; }
 button.live-answer:hover:not(:disabled), button.live-answer:focus-visible { border-color: var(--clay); }
 .live-answer.is-recommended { border-color: var(--clay); background: color-mix(in srgb, var(--clay) 22%, transparent); }
 .live-answer:disabled, .live-free-line :disabled { opacity: 0.55; cursor: default; }
-.live-free-line { display: flex; gap: 0.35rem; }
-.live-free { flex: 1; min-width: 0; padding: 0.2rem 0.5rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
-  background: var(--ocean-800); color: inherit; font: inherit; }
+.live-free-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem; }
+.live-free { min-width: 0; padding: 0.2rem 0.5rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+  background: var(--ocean-800); color: var(--ink); font: inherit; }
+/* The likely rest of a typed text lies over the line, right behind the text, which it holds unseen to keep its place (DSGN-DG). */
+.live-free, .live-rest-line { grid-area: 1 / 1; }
+.live-rest-line { padding: 0.2rem 0.5rem; border: 1px solid transparent; overflow: hidden; white-space: pre; pointer-events: none; }
+.live-rest-typed { visibility: hidden; }
+.live-rest { color: var(--ink-3); }
 .live-free-line button { padding: 0.2rem 0.7rem; border: 1px solid var(--clay); border-radius: 6px; background: none; color: var(--clay); font: inherit; cursor: pointer; }
 .live-ask-note { color: var(--ink-3); font-size: 0.8rem; }
 /* The prompt Claude Code suggests, as dim as it is in the terminal (DSGN-DK). */

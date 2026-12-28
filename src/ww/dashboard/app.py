@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import look, settings
 from ..analytics import knowledge, outcome
-from . import link_specs, live, local_files, look_sample, queries, queries_memory_roi, queries_v2
+from . import completion, link_specs, live, local_files, look_sample, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 from .. import places
 
@@ -549,6 +549,34 @@ async def api_v2_session_answer(session_id: str, request: Request):
     if status != 200:
         raise HTTPException(status_code=status, detail=stopped)
     return {"sent": True}
+
+
+@app.post("/api/v2/sessions/{session_id}/completion", dependencies=[RequireDashboard])
+async def api_v2_session_completion(session_id: str, request: Request, response: Response):
+    """The whole text for what is typed in the line of a session's card, or null (DSGN-DK).
+
+    It can hold an earlier prompt, so it is given only where an answer would be taken. The typed text is not logged.
+    """
+    if not from_this_machine(request):
+        raise HTTPException(status_code=403, detail="A text is completed only for a browser on this machine.")
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    typed = body.get("text") if isinstance(body, dict) else None
+    if not isinstance(typed, str) or len(typed) > live.answers.TEXT_LIMIT:
+        raise HTTPException(status_code=422, detail=f"Send the typed text, at most {live.answers.TEXT_LIMIT} characters.")
+    response.headers["Cache-Control"] = "no-store"
+    return {"text": await run_in_threadpool(_completed, session_id, typed)}
+
+
+def _completed(session_id: str, typed: str) -> str | None:
+    line = live.line(session_id)
+    if not typed.strip() or not line:
+        return None
+    known = completion.Known()
+    known.load()  # at each request: the server runs for weeks, and what was written since it started counts too
+    return completion.complete(known, *line, typed)
 
 
 @app.get("/api/v2/sessions/{session_id}/resume")

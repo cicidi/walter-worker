@@ -81,7 +81,7 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 
 #### The rest of a typed text
 
-`hints.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. Textual shows the rest dim behind the cursor.
+`dashboard/completion.py` looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. The web page uses the same module ([DSGN-DG](../../web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-dg)). `hints.py` hands the result to Textual, which shows the rest dim behind the cursor.
 
 | Line | Where the rest comes from, in this order |
 |---|---|
@@ -198,3 +198,4 @@ Removing the folder `src/ww/tui`, `cli_tui.py`, its tests, and the package from 
 | 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.13.0 | 2026-12-27 | DSGN-EB: only the skills a plugin's marketplace lists |
 | 0.14.0 | 2026-12-28 | DSGN-EC: the two boxes of what was said last (ui ARD-E) |
+| 0.14.1 | 2026-12-28 | DSGN-EB: the rules stand in a module that the web page uses too (cicidi/walter-worker#271) |
