@@ -284,6 +284,10 @@ KEEPS_THE_OLD_NAME = {
     "src/ww/analytics/hooks/places.sh": "the one place for the shell",
     "tests/python/test_places.py": "tests both names, and holds this list",
     "tests/conftest.py": "keeps the developer's own variables, old and new, away from the tests",
+    ".gitignore": "a checkout can hold the folder under either name",
+    "CHANGELOG.md": "history, and the entry that tells of the new name",
+    "README.md": "says what a machine that has ~/.coworker does",
+    "coworker-blueprint.md": "describes the old install",
     "hooks/hooks.json": "a line of JSON cannot ask; the link ~/.coworker leads to the folder",
     ".opencode/coworker-analytics/session-end.ts": "OpenCode runs it without our Python or shell; the link",
     "setup/opencode-cursor.sh": "runs from `curl | sh` without a checkout; the link",
@@ -308,23 +312,6 @@ KEEPS_THE_OLD_NAME = {
     "tests/setup/test_uninstall.bats": "tests both names",
 }
 
-#: Files that still have to change, under the task that does it. Only the lead edits this list: when a task is
-#: accepted its files go, and one that names the old name on purpose moves to the list above with its reason.
-WAITS_FOR = {
-    "IMPL-Q": """
-        .claude-plugin/plugin.json
-        .gitignore
-        CHANGELOG.md
-        README.md
-        coworker-blueprint.md
-        skills/dashboard/SKILL.md
-        skills/init/SKILL.md
-        skills/knowledge/SKILL.md
-        skills/project/SKILL.md
-        web/README.md
-    """,
-}
-
 OLD_NAME = re.compile(r"(?<!\w)\.coworker\b|\bCOWORKER_[A-Z]")
 #: The new folder written as a fixed path in code. It is wrong on a machine that has not moved, so code asks places.
 FIXED_PATH = re.compile(r"""["'](?:~?/)?\.ww(?![\w-])|HOME\}?"?/\.ww(?![\w-])""")
@@ -346,13 +333,10 @@ def test_the_guard_knows_a_name_when_it_sees_one():
 
 def test_only_the_files_on_the_list_name_the_folder_or_an_old_variable():
     """docs/ is left out: its specifications describe the old names, and its history keeps them."""
-    waiting = [path for listed in WAITS_FOR.values() for path in listed.split()]
-    listed = [*KEEPS_THE_OLD_NAME, *waiting]
-    assert len(listed) == len(set(listed)), "a file is on the list twice"
     files = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ".", ":!docs"],
                            cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
     found = {f for f in files if (ROOT / f).is_file()
              and names_them(f, (ROOT / f).read_text(encoding="utf-8", errors="ignore"))}
-    more, less = sorted(found - set(listed)), sorted(set(listed) - found)
+    more, less = sorted(found - set(KEEPS_THE_OLD_NAME)), sorted(set(KEEPS_THE_OLD_NAME) - found)
     assert not more, f"use ww/places.py or analytics/hooks/places.sh instead of a fixed name: {more}"
     assert not less, f"these no longer name it, take them off the list: {less}"
