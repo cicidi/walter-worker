@@ -189,8 +189,11 @@ Covers lessons, knowledge graph, model calls.
 Covers the lead of a feature, teams of sessions.
 
 - [walter-worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
+- [walter-worker Swarm — PRD: asking other models](features/walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.md)
 - [walter-worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)
+- [walter-worker Swarm — Design: asking other models](features/walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md)
 - [walter-worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
+- [walter-worker Swarm — Implementation Plan, part 02 (asking other models)](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan-02-asking-models.md)
 - [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
 - [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
 
