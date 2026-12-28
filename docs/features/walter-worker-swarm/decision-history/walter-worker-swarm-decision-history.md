@@ -17,8 +17,9 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-AR | 2026-12-28 | Answered for the owner: ten details of asking models, listed in the appendix. Among them: one seat that fails the check stops the whole call, `llm.provider: off` means an offline machine, and the seats that come with walter-worker ask at the level `high`. |
-| ARD-AQ | 2026-12-28 | The agent: the list of models is refreshed after seven days, the commands are `ww ask`, `ww team` and `ww models`, and no seat is ever changed by itself. |
+| ARD-AS | 2026-12-28 | The code and the settings of `model-team` belong in walter-worker. the-super-lab holds only the text of the skill. The owner. |
+| ARD-AR | 2026-12-28 | Answered for the owner: eleven details of asking models, listed in the appendix. Among them: one seat that fails the check stops the whole call, `llm.provider: off` means an offline machine, and the seats that come with walter-worker ask at the level `high`. |
+| ARD-AQ | 2026-12-28 | The agent: the list of models is refreshed after seven days, the commands are `ww ask`, `ww team show` and `ww models`, and no seat is ever changed by itself. |
 | ARD-AP | 2026-12-28 | For asking models, the documents are written first, Astra reviews each of them, and Astra writes the test plan from the PRD and the decision history alone. Only then it is built. The owner. |
 | ARD-AO | 2026-12-28 | Teams of roles with a default. All providers are allowed unless the owner switches one off, and then the call ends with an error and never goes to another model. The owner. |
 | ARD-AN | 2026-12-28 | OpenAI is used with an API key first, and perhaps with a subscription later. Both are a login of Codex, so the seat stays the same. The owner. |
@@ -64,6 +65,16 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-as"></a>
+
+### ARD-AS — `model-team` is a part of walter-worker
+
+**Status.** The owner, 2026-12-28, in the lead session of cicidi/walter-worker#272.
+
+**Depends on:** ARD-AK, ARD-AO
+
+**Reason.** the-super-lab only looks after skills. So the program part of cicidi/the-super-lab#133 is walter-worker's: building the table of roles, checking the seats, sending and collecting, taking the writers' names off for a judge, and recording. The skill in the-super-lab is text that tells a session when to call it. It is built with cicidi/walter-worker#279 and not with cicidi/walter-worker#272. **Rejected:** a script inside the skill, as cicidi/the-super-lab#133 could be read until then.
+
 <a id="ard-ar"></a>
 
 ### ARD-AR — Details of asking models
@@ -74,14 +85,15 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 1. **One seat that fails the check stops the whole call.** Reason: cicidi/walter-worker#272 says that every seat is checked before the first text is sent, and cicidi/the-super-lab#133 that a seat that does not work stops the run before it starts. **Rejected:** asking the good seats anyway (a team without its critic would go unnoticed, and it costs money).
 2. **A machine is offline when `llm.provider` is `off`, and then Claude is not asked either.** Reason: walter-worker has no other setting that keeps text on the machine, and the issue asks that no program is started. It is stricter than what the owner decided for that setting on 2026-12-25, where Claude is still asked for summaries (memory-platform QUES-S). **Rejected:** a new setting for it (a second switch for one wish); letting Claude's seats through (the issue says that nothing is sent). Design QUES-Q asks the owner.
-3. **A seat names an exact model, never a word such as `opus` that the tool resolves.** Reason: the tool decides what such a word means. Claude Code 2.1.349 took `opus` for `claude-opus-5-5`, while `claude-opus-5-6` was out. The switch of ARD-AO, the check of the level and the comparison with the model that answered need one name. "The newest Opus" of the issue is therefore the newest one on 2026-12-28, and a newer one is named after a refresh. **Rejected:** the word, which would follow new models by itself.
+3. **A seat names an exact model, never a word such as `opus` that the tool resolves.** Reason: the tool decides what such a word means. Claude Code 2.1.349 took `opus` for `claude-opus-5-5`, while `claude-opus-5-6` was out. The switch of ARD-AO, the check of the level and the comparison with the model that answered need one name. The name with a date after it counts as the same model, because providers name a fixed version that way; that this holds for every provider was not checked. "The newest Opus" of the issue is therefore the newest one on 2026-12-28, and a newer one is named after a refresh. **Rejected:** the word, which would follow new models by itself.
 4. **The seats that come with walter-worker ask at the level `high`.** Reason: the default of a tool can be low (Codex 0.154.0 has `low` for `gpt-6-astra`), and cicidi/the-super-lab#133 puts finding a mistake before money and time. **Rejected:** no level (the facts could then only say "unknown").
 5. **The level `ultra` of Codex is refused.** Reason: it works with several agents. With those switched off, Codex sent `xhigh` instead, without a word. **Rejected:** letting Codex choose the nearest level.
-6. **An answer that comes from another model than the one asked is a failure, and is not handed over.** Reason: ARD-AO. **Rejected:** handing it over with a remark (a reader of the answer file does not see the remark).
-7. **Seats and switches stand only in the user's file. A project can set teams, and a team names seats, never a model.** Reason: a repository that is cloned must not decide where text goes, which is the rule of the settings file already. **Rejected:** seats in a project's file.
+6. **An answer that comes from another model than the one asked is a failure, and is not handed over.** Reason: ARD-AO. When the tool does not say which model answered, the answer is handed over and the facts say "unknown"; otherwise no seat of OpenCode could be used. **Rejected:** handing over another model's answer with a remark (a reader of the answer file does not see the remark).
+7. **Seats and switches stand only in the user's file. A project can set teams, and a team names seats, never a model.** Reason: a repository must not bring in a service that the user does not know. A project that the user put into the catalog may choose among the seats that the user has not switched off, and so also where its texts go; cicidi/walter-worker#272 asks for teams for one project. `ww team show` names the file that made the choice. **Rejected:** seats in a project's file; asking the user before a project's team is used (putting the project into the catalog is that step).
 8. **`big-group` has no role `judge`.** Reason: the table of cicidi/the-super-lab#133 names three roles. The same issue says that its main model judges the test plans, and that a team that names a judge lets it decide on points the author refused. The author would then judge its own refusals. **Rejected:** `judge` = `opus`.
 9. **The time limit is 20 minutes for a seat, and a call does not write over an earlier answer.** Reason: a review of a long document takes minutes, and an old answer in the folder must not be taken for a new one. How long a review takes was not measured.
 10. **walter-worker fetches the list from models.dev itself.** Reason: OpenCode, which the issue's draft names for it, said "Models cache refreshed" and ended with 0 when there was no network, and the file it writes is described nowhere. The list is the same one, and a machine without OpenCode gets it too. **Rejected:** `opencode models --refresh` as the only source.
+11. **Codex's own `AGENTS.md` is the one exception to "the model sees only the text".** Reason: Codex sends that file of its settings folder, and no setting against it was found. The check says so, and the seat stays usable. **Rejected:** refusing every seat of Codex while the file is there; a settings folder of our own (the login is in the real one, and Codex renews it there).
 
 What the tools do, as named above, was tried on 2026-12-28 without a real model: `../raw/research/2026-12-28-ask-tools-trial.md`.
 
@@ -89,7 +101,7 @@ What the tools do, as named above, was tried on 2026-12-28 without a real model:
 
 ### ARD-AQ — Seven days, the commands, no automatic change
 
-**Status.** The agent, in the table of decisions of cicidi/walter-worker#272. `ww team` was added by the session that wrote the documents, because that issue asks for a command that prints a team and names none.
+**Status.** The agent, in the table of decisions of cicidi/walter-worker#272. `ww team show` was added by the session that wrote the documents, because that issue asks for a command that prints a team and names none. It is `show` in a group `ww team`, because cicidi/walter-worker#279 plans further commands there.
 
 **Depends on:** ARD-AL, ARD-AO
 
@@ -103,13 +115,21 @@ What the tools do, as named above, was tried on 2026-12-28 without a real model:
 
 **Depends on:** none
 
-**Reason.** It is the way of working that the skill `model-team` will automate, done by hand this time. Its aim is to find mistakes before code is written, by letting a model of another kind check each document. The test plan is written without the design and the code, so that the tests follow what was asked and not how it was built (cicidi/the-super-lab#133). The lead answers every point of the review, and what it refuses goes to the owner. When Astra cannot be reached, the work stops and the owner is told. **Rejected:** another model in Astra's place.
+**What it says.** (1) The lead writes the PRD, the design and the decision history, then the implementation plan. (2) `gpt-6.3-astra`, this model and no other, reviews each of them. (3) It writes the test plan from the PRD and the decision history alone, without the design, the implementation plan or the code. (4) Then it is built. Until `ww ask` exists it is called by hand and gets text only, without access to the checkout; while Codex is not logged in, through OpenCode.
+
+**Reason.** It is the way of working that `model-team` (ARD-AS) will automate, done by hand this time. Its aim is to find mistakes before code is written, by letting a model of another kind check each document. The test plan is written without the design and the code, so that the tests follow what was asked and not how it was built (cicidi/the-super-lab#133). The lead answers every point of the review, and what it refuses goes to the owner. When Astra cannot be reached, the work stops and the owner is told. **Rejected:** another model in Astra's place.
 
 <a id="ard-ao"></a>
 
 ### ARD-AO — Teams, and everything allowed unless switched off
 
-**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272. The three teams and their members are the owner's, in cicidi/the-super-lab#133; Astra as the critic of `big-group` is the agent's there.
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#272. The three teams and their members are the owner's, in the table of decisions of cicidi/the-super-lab#133; Astra as the critic of `big-group` is the agent's there. The members, with "Opus" and "Fable" read as the newest ones:
+
+| Team | Main | Critic | Test plan | Judge |
+|---|---|---|---|---|
+| `claude` | Opus | Fable | Fable | None: refused points go to the owner |
+| `claude-codex` | Opus | Astra | Astra | None: refused points go to the owner |
+| `big-group` | Opus | Astra | GLM, DeepSeek and Astra, one each | The main model, for the test plans only |
 
 **Depends on:** ARD-AJ
 
@@ -133,7 +153,7 @@ What the tools do, as named above, was tried on 2026-12-28 without a real model:
 
 **Depends on:** ARD-AJ
 
-**Reason.** The owner asked for the second highest price, not the highest. `gpt-6-astra` costs $10 for a million tokens read and $50 for a million written, `gpt-6.3-astra` $8 and $40 (<https://models.dev/api.json>, 2026-12-28). **Rejected:** `gpt-6-astra`, for its price. `gpt-6.2-astra` costs the same as `gpt-6.3-astra` and is older (2026-11-17 against 2026-12-11).
+**Reason.** The owner asked for the second highest price, not the highest. The agent compared the general models named Astra, not all of OpenAI's: older ones such as `gpt-5.5-pro` cost more ($30 and $180) and were not counted. A later change of a price does not change the seat. `gpt-6-astra` costs $10 for a million tokens read and $50 for a million written, `gpt-6.3-astra` $8 and $40 (<https://models.dev/api.json>, 2026-12-28). **Rejected:** `gpt-6-astra`, for its price. `gpt-6.2-astra` costs the same as `gpt-6.3-astra` and is older (2026-11-17 against 2026-12-11).
 
 <a id="ard-al"></a>
 
@@ -488,3 +508,5 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
 | 0.13.0 | 2026-12-28 | ARD-AI: tasks for Claude Code and Codex |
 | 0.14.0 | 2026-12-28 | ARD-AJ to ARD-AR: asking other models (cicidi/walter-worker#272); a line in ARD-AI |
+| 0.15.0 | 2026-12-28 | ARD-AS: `model-team` is a part of walter-worker |
+| 0.16.0 | 2026-12-28 | After the review by Astra: ARD-AR points 3, 6 and 7 clearer and point 11 new; ARD-AM, ARD-AO and ARD-AP say more exactly what was decided |
