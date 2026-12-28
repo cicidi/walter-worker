@@ -1,0 +1,42 @@
+
+[2m╭───────────────────────────────────────╮[0m
+[2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
+[2m│                                       │[0m
+[2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
+[2m│ directory: [0m/var/tmp/ww-275/proj[2m       │[0m
+[2m╰───────────────────────────────────────╯[0m
+
+  [1mTip:[0m [3mNew[0m Build faster with Codex.
+
+[2m[38;5;3m⚠ 1 startup issue · ctrl + t for details[0m
+
+[38;5;3m⚠ Under-development features enabled: default_mode_request_user_input, exec_permission_approvals,[39m
+  [38;5;3mrequest_permissions_tool. Under-development features are incomplete and may behave unpredictably. To suppress this[39m
+  [38;5;3mwarning, set `suppress_unstable_features_warning = true` in /var/tmp/ww-275/codexhome/config.toml.[39m
+
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /var/tmp/ww-275/codexhome/hooks.json[39m
+
+
+[1;2m› [0mcase:perm
+
+
+
+  [1mWould you like to grant these permissions?[0m
+
+  Environment: [1mlocal[0m
+
+  Reason: [3mneed it[0m
+
+  Permission rule: [38;5;6mnetwork[39m
+
+[1m[38;5;6m› 1. Yes, grant these permissions for this turn (y)[0m
+  2. Yes, grant for this turn with strict auto review ([2mr[0m)
+  3. Yes, grant these permissions for this session ([2ma[0m)
+  4. No, continue without permissions ([2md[0m)
+
+  [2mPress enter to confirm or esc to cancel
+
+
+
+
+120 40 0

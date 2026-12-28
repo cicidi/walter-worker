@@ -1,0 +1,81 @@
+"""A waiting session of Codex on the board of the terminal dashboard (cicidi/walter-worker#275).
+
+The board draws and sends what `ask` holds, so it needs nothing of its own for Codex. These tests run it on the
+screens captured from Codex, through the real reading and the real sending; only tmux is a stand-in.
+"""
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+from textual.widgets import Button, Input
+
+from ww.dashboard import answers, live
+
+from test_tui import drive_live, press, seen, type_in, until
+
+SCREENS = Path(__file__).parents[1] / "python" / "fixtures" / "live_answers" / "codex"
+
+
+class Tmux:
+    """Shows a captured screen, and after "No" the next one; keeps what is sent."""
+
+    def __init__(self, name: str):
+        self.name, self.sent = name, []
+
+    def __call__(self, *args, data=None):
+        if args[0] == "capture-pane":
+            return subprocess.CompletedProcess(args, 0, (SCREENS / f"{self.name}.txt").read_bytes(), b"")
+        self.sent.append(data.decode() if data else args[-1] if args[0] == "send-keys" else "")
+        if self.sent == ["3"]:
+            self.name = "interrupted"
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+    def keys(self) -> list[str]:
+        return [key for key in self.sent if key]
+
+
+@pytest.fixture
+def codex(board, monkeypatch):
+    """One waiting session of Codex in pane %9. Each test names its screen."""
+    def of(name: str | None) -> Tmux:
+        tmux = Tmux(name)
+        monkeypatch.setattr(answers, "_tmux", tmux)
+        monkeypatch.setattr(live, "_codex_panes", lambda sids: {"one": {"tmux": "cx", "pane": "%9"}} if name else {})
+        monkeypatch.setattr(live, "process_runs", lambda folder: True)
+        board.live.put("one", "waiting", agent="codex")
+        del board.live.alive["one"]  # Claude Code's list does not have it
+        return tmux
+    return of
+
+
+def test_an_approval_is_shown_and_allowed(codex):
+    tmux = codex("cmd")
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: len(app.screen.query("Button.answer")) == 3)
+        assert "touch probe.txt && echo SECRET_TOKEN=abc123" in seen(app) and "1. Yes, proceed" in seen(app)
+        press(app, "1. Yes, proceed")
+        await until(pilot, lambda: tmux.keys() == ["1"])
+    drive_live(steps)
+
+
+def test_an_approval_is_refused_with_what_to_do_instead(codex):
+    tmux = codex("cmd")
+
+    async def steps(app, pilot):
+        await type_in(app, pilot, ["o", "k", "enter"])
+        await until(pilot, lambda: tmux.keys() == ["3", "ok", "Enter"])
+    drive_live(steps)
+
+
+@pytest.mark.parametrize(("name", "why"), [("title", answers.FORGED), ("long", answers.CUT), (None, answers.NO_PANE)])
+def test_what_takes_no_answer_says_why(codex, name, why):
+    tmux = codex(name)
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: f"answer in the terminal: {why}" in " ".join(seen(app).split()))
+        assert not app.screen.query(".ask").first().query(Button) and not app.screen.query(".ask").first().query(Input)
+    drive_live(steps)
+    assert not tmux.sent

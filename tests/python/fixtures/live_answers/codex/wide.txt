@@ -1,0 +1,47 @@
+
+[2m╭───────────────────────────────────────╮[0m
+[2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
+[2m│                                       │[0m
+[2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
+[2m│ directory: [0m/var/tmp/ww-275/proj[2m       │[0m
+[2m╰───────────────────────────────────────╯[0m
+
+  [1mTip:[0m [3mNew[0m Build faster with Codex.
+
+[2m[38;5;3m⚠ 1 startup issue · ctrl + t for details[0m
+
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /var/tmp/ww-275/codexhome/hooks.json[39m
+
+
+[1;2m› [0mcase:wide
+
+
+[2m◦[0m [1mRunning[0m [38;2;137;180;250mecho[38;2;205;214;244m word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15[39m
+[2m  │ [0m[38;2;205;214;244mword16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30[39m
+[2m  │ [0m[38;2;205;214;244mword31 word32 word33 word34 word35 word36 word37 word38 word39 word40 word41 word42 word43 word44 word45[39m
+[2m  │ … +3 lines[0m
+
+
+  [1mWould you like to run the following command?[0m
+
+  Environment: [1mlocal[0m
+
+  Reason: [3mDo you want to allow this test command?[0m
+
+  $ [38;2;137;180;250mecho[38;2;205;214;244m word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16[39m
+  [38;2;205;214;244mword17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31 word32[39m
+  [38;2;205;214;244mword33 word34 word35 word36 word37 word38 word39 word40 word41 word42 word43 word44 word45 word46 word47 word48[39m
+  [38;2;205;214;244mword49 word50 word51 word52 word53 word54 word55 word56 word57 word58 word59 word60 word61 word62 word63 word64[39m
+  [38;2;205;214;244mword65 word66 word67 word68 word69 word70 word71 word72 word73 word74 word75 word76 word77 word78 word79 [38;2;148;226;213m>[38;2;205;214;244m wide.txt[39m
+
+[1m[38;5;6m› 1. Yes, proceed (y)[0m
+  2. Yes, and don't ask again for commands that start with `echo word0 word1 word2 word3 word4 word5 word6 word7 word8
+     word9 word10 word11 word12 word13 word14 word15 word16 word17 word18 word19 word20 word21 word22 word23 word24
+     word25 word26 word27 word28 word29 word30 word31 word32 word33 word34 word35 word36 word37 word38 word39 word40
+     word41 word42 word43 word44 word45 word46 word47 word48 word49 word50 word51 word52 word53 word54 word55 word56
+     word57 word58 word59 word60 word61 word62 word63 word64 word65 word66 word67 word68 word69 word70 word71 word72
+     word73 word74 word75 word76 word77 word78 word79 > wide.txt` ([2mp[0m)
+  3. No, and tell Codex what to do differently ([2mesc[0m)
+
+  [2mPress enter to confirm or esc to cancel
+120 40 0

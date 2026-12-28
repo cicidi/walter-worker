@@ -1,0 +1,46 @@
+
+[2m╭───────────────────────────────────────╮[0m
+[2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
+[2m│                                       │[0m
+[2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
+[2m│ directory: [0m/var/tmp/ww-275/proj[2m       │[0m
+[2m╰───────────────────────────────────────╯[0m
+
+  [1mTip:[0m [3mNew[0m Build faster with Codex.
+
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /var/tmp/ww-275/codexhome/hooks.json[39m
+
+
+[1;2m› [0mcase:text
+
+
+[2m• [0mI looked at the cache.
+
+  Which option do you want?
+
+  A. Keep the cache (recommended)
+  B. Drop the cache
+
+  Reply with A or B.
+
+[2m╭───────────────────────────────────────╮[0m
+[2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
+[2m│                                       │[0m
+[2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
+[2m│ directory: [0m/var/tmp/ww-275/proj[2m       │[0m
+[2m╰───────────────────────────────────────╯[0m
+
+  [1mTip:[0m [3mNew[0m Build faster with Codex.
+
+[2m[38;5;3m⚠ 1 startup issue · ctrl + t for details[0m
+
+Token usage: total=18 input=11 output=7
+To continue this session, run [38;5;6mcodex resume 01a2be52-447f-79f1-832c-447c99cf2adb[39m
+
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /var/tmp/ww-275/codexhome/hooks.json[39m
+
+
+[1m›[0m [2mAsk Codex to do anything[0m
+
+  [38;2;246;226;183mgpt-5.4 default[2m[39m · [0m[38;2;171;223;167m/var/tmp/ww-275/proj[39m
+120 40 0
