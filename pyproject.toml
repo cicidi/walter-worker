@@ -27,7 +27,7 @@ dependencies = [
 # and both of those import their dependency at module level. Without them a
 # `pip install -e ".[test]"` (what CI runs) fails at collection, not at run time.
 # Keep these in step with [memory].
-test = ["pytest>=7.3", "httpx", "openai>=1.0", "networkx>=3.0", "setuptools>=68", "wheel"]  # the last two: a test builds the wheel
+test = ["pytest", "httpx", "openai>=1.0", "networkx>=3.0", "setuptools>=68", "wheel"]  # the last two: a test builds the wheel
 # tests/browser opens the dashboard in Chromium; without this those tests skip.
 # After installing: playwright install chromium
 browser-test = ["playwright>=1.48"]
@@ -52,10 +52,6 @@ ww = "ww.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-# The temporary folder of a passed test goes at once, and tests/conftest.py removes the rest at the end of the run.
-# Not a count of 0 or the policy "none": the run that ends first then also removes the folders of runs still going.
-tmp_path_retention_policy = "failed"
-tmp_path_retention_count = "1"
 markers = [
     "real: asks a real model and needs its API key; runs only with -m real (tests/conftest.py)",
     "integration: exercises real external services such as mem0; skipped when unavailable",
