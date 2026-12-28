@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AW | 2026-12-28 | A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of ARD-AH. |
 | ARD-AI | 2026-12-28 | Claude Code and Codex share the tasks of the tracker: a task is an issue, and the free agent claims it. The lead can also start the other agent for one task. Two running agents do not talk to each other. The owner. |
 | ARD-AH | 2026-12-27 | A lead can be told to watch a source, such as the issues of a GitHub repository or a Slack channel, and handles what arrives by itself. It asks only when it does not understand, first the owner and after five minutes the source. The owner. It adds an exception to ARD-Q, ARD-AD and ARD-AF. |
 | ARD-AG | 2026-12-26 | The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner. |
@@ -54,6 +55,24 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AW — The lead hands out every issue
+
+**Status.** The owner, 2026-12-28. The details below were answered for the owner.
+
+**Depends on:** ARD-AH
+
+**Reason.** The owner: "Every issue is handed out, and the lead repairs nothing itself, because I do not want its context to grow too large. It only takes work in and divides it. However small a piece is, it is handed out."
+
+The details:
+
+1. A small context also needs small reports. A teammate reports in a few lines, the lead looks at the last lines of the checks and not at logs, and a fresh agent reads the diff and reports only what it found.
+2. Claiming, answering at the source, and opening and merging pull requests stay with the lead. Still at most three pieces are worked on at once; the others wait in line.
+3. This also holds for questions from Slack or another source: a teammate finds the answer, and the lead writes it into the thread.
+4. Where agent teams are off, an ordinary background subagent takes the teammate's place. A piece from a source needs no task list and no talk between teammates, so nothing is lost. The skill `worktree-lead` still asks the owner before it does this for the tasks of a plan.
+5. A merge is made only in a command that tests the result of every check itself. On 2026-12-28 a lead merged a pull request although a check had failed, because `set -e` did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.
+
+**Rejected:** the lead does one small piece itself, as the skill said before (the owner).
 
 ### ARD-AI — Tasks for more than one kind of agent
 
@@ -95,6 +114,8 @@ The details:
 The owner also said that the skill or prompt given to the lead decides how a bug is worked on. No research and adversarial review comes before a fix unless that skill or prompt asks for it.
 
 **Rejected:** a separate lead for issues that starts a lead and a team per issue (the owner: the lead that exists does the work). A label that the owner sets on each issue before it is worked on (the owner does not want to be in the way of each issue).
+
+**Later changed.** Since 2026-12-28 the lead hands out every piece, also a single small one ([ARD-AW](#ard-aw--the-lead-hands-out-every-issue)).
 
 ### ARD-AG — Teammates in a tmux session of their own
 
@@ -373,3 +394,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.11.0 | 2026-12-27 | The owner accepted the details of ARD-AF and ARD-AG, and decided on an even layout of the panes |
 | 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
 | 0.13.0 | 2026-12-28 | ARD-AI: tasks for Claude Code and Codex |
+| 0.15.0 | 2026-12-28 | ARD-AW: the lead hands out every issue; a line in ARD-AH |

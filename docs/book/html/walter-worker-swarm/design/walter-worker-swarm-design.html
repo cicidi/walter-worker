@@ -144,7 +144,7 @@
 <li>Each task names the files it may change. Two tasks that change the same file are ordered, and the later one waits.</li>
 <li>One task gets one new teammate, named after the task, and the lead sets the task&#x27;s status in the plan to <code>in progress</code> when it hands the task out, so that &quot;the session that did <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a>&quot; can be found later. No more teammates run at once than there are tasks that can be worked on now, and the three to five that the official page advises are the upper limit unless the owner says otherwise.</li>
 <li>A teammate commits only its own files, adding each by path.</li>
-<li>The lead does not do a teammate&#x27;s task itself while that teammate works.</li>
+<li>The lead does not do a teammate&#x27;s task itself while that teammate works. Work from a watched source it never does itself (<a class="id-ref" href="#DSGN-P">DSGN-P</a>).</li>
 <li>A teammate&#x27;s &quot;done&quot; is a claim. The lead runs the task&#x27;s check itself. When the check fails, the task is not done and the same teammate goes on with it. When it passes, the lead has the teammate write its handoff (<a class="id-ref" href="#DSGN-M">DSGN-M</a>), shuts that teammate down by name, sets the task&#x27;s status in the plan, and marks the task&#x27;s ticket on the tracker as done. A teammate is never given a second task (<a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a>).</li>
 <li>Shutting down is a request that a teammate may refuse or be slow to follow (&lt;https://code.claude.com/docs/en/agent-teams.md&gt;). The lead asks once more. If the teammate is still running after that, the lead names it and its pane to the owner, and does not close the pane by itself.</li>
 <li>When a task has no ticket, or the tracker cannot be reached, the lead says so in its handoff and goes on: the status line in the plan is the record.</li>
@@ -267,7 +267,7 @@
 </tbody></table></div>
 <p>Nothing new is stored for the trace. <code>ww lead reopen impl-k</code> finds the session by the teammate&#x27;s name (<a class="id-ref" href="#DSGN-F">DSGN-F</a>). Every feature has a task K, so the name alone is not enough: the command takes the sessions of the checkout it is run in first, and lists the ones of other checkouts below.</p>
 <a id="dsgn-p--watching-a-source"></a><h4 id="DSGN-P"><a id="dsgn-p"></a><a class="id-ref" href="#DSGN-P">DSGN-P</a> — Watching a source</h4>
-<p>The owner names a source in a prompt to a running lead. The skill <code>lead-watch</code> then says what the lead does, what its teammates do and when the owner is asked. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a>.</p>
+<p>The owner names a source in a prompt to a running lead. The skill <code>lead-watch</code> then says what the lead does, what its teammates do and when the owner is asked. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Source</th>
 <th>How the lead learns of new work</th>
@@ -286,6 +286,14 @@
 </tbody></table></div>
 <p><strong>The command.</strong> <code>ww lead watch</code> asks GitHub every 60 seconds for the open issues, through <code>gh</code>, and prints one line for each that waits. <code>--label</code>, given more than once, keeps only issues with all the labels; capitals do not matter, as on GitHub. An issue waits as <code>new</code> when it lacks the label <code>claimed</code> and this lead has not written on it, or gave it back. It waits as <code>answer</code> when a person commented after the lead&#x27;s last comment. The line says whether the owner wrote it, the owner being the account that <code>gh</code> is signed in with. The first line is the mode of <code>/pr-mode</code> for this session, and another follows when the mode changes; the hook of that mode is still what holds a call back. The lead and the owner write with one GitHub account, so the lead ends its comments with <code>&lt;!-- ww-lead:&lt;folder&gt; --&gt;</code>, <code>&lt;folder&gt;</code> being the checkout&#x27;s folder; comments that sessions write, such as claims and handoffs, are not taken for a person&#x27;s. A session&#x27;s comment is known by its hidden mark or by its first word (<code>claimed-by:</code>, <code>released:</code>, <code>handed-off:</code>, <code>done:</code>). From another account than the owner&#x27;s the first word counts only with the branch and folder or the commit after it (<code>… @ …</code>, <code>…@…</code>), because a person may begin an answer with <code>done:</code> too. While it runs, a line is printed once; at the next start, whatever still waits is printed again. When GitHub cannot be read it says so once and goes on trying. It writes nothing, on GitHub or on disk. It sees the last 50 comments of an issue.</p>
 <p><strong>Replies elsewhere.</strong> A second question to GitHub brings the 30 closed issues and the 30 pull requests that changed last; a new reply moves its own to the top. They never wait as <code>new</code>, and <code>--label</code> does not matter for them. A closed issue waits when a person commented after the lead&#x27;s last comment. A pull request waits when the lead signed its text or a comment there, and a person then wrote a comment, a review with words, or a remark on a line. The line then says <code>pull request #12</code> or <code>closed #7</code>.</p>
+<p><strong>Who does the work (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>).</strong> The lead claims the piece, makes its checkout and hands it to one new teammate, also when it is small or the only one. At most three run at once.</p>
+<ul>
+<li>The teammate finds the cause, writes the failing test and the fix, runs the full tests and commits. Its report has at most ten lines.</li>
+<li>The lead runs the checks again and looks at their last lines. A fresh agent reads the diff and reports findings only. What either finds goes back to the same teammate.</li>
+<li>The lead alone pushes, opens and merges the pull request, and writes at the source.</li>
+<li>Where agent teams are off, an ordinary background subagent does the teammate&#x27;s part, and its report takes the place of the handoff.</li>
+</ul>
+<p><strong>The merge.</strong> <code>gh pr merge</code> stands only inside an <code>if</code> whose condition is every check, <code>gh pr checks</code> among them where the project has any. A <code>set -e</code> or a pipe into <code>tail</code> can let a failed check through.</p>
 <p><strong>The task check.</strong> The hook of <a class="id-ref" href="#DSGN-H">DSGN-H</a> also lets through a title that begins with <code>issue-</code> and a number. It cannot tell whether the lead was told to watch anything; like <code>lead:</code>, it checks the label only.</p>
 <p><strong>The five minutes.</strong> The lead asks in plain text and runs <code>sleep 300</code> in the background. The end of that command wakes the session. A question asked with the tool <code>AskUserQuestion</code> would hold the session until it is answered.</p>
 <p>A lead watches only while its session is open. Two leads that watch one repository are kept apart by the claim on each issue.</p>
@@ -992,6 +1000,11 @@
 <td>1.22.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: tasks for Claude Code and Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a>)</td>
+</tr>
+<tr>
+<td>1.24.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: the lead hands out every piece, and how it merges (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>); a sentence in <a class="id-ref" href="#DSGN-I">DSGN-I</a></td>
 </tr>
 </tbody></table></div>
       </div>

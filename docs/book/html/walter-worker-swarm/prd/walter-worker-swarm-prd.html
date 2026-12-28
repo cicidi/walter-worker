@@ -245,7 +245,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
-<td>The owner can tell a lead, in one sentence, to watch a place where work arrives, and with which skill to handle it. The place is the issues of a GitHub repository, or another source whose MCP server is connected, such as a Slack channel. The lead then takes each piece of work without asking first: it fixes a bug and opens a pull request, or finds the answer to a question and replies where it was asked. Whether it opens and merges pull requests by itself follows the mode the owner set with <code>/pr-mode</code>. How the work is done follows the skill or the prompt the owner gave (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>).</td>
+<td>The owner can tell a lead, in one sentence, to watch a place where work arrives, and with which skill to handle it. The place is the issues of a GitHub repository, or another source whose MCP server is connected, such as a Slack channel. The lead then takes each piece of work without asking first: a bug gets a fix and a pull request, and a question gets its answer where it was asked. Whether it opens and merges pull requests by itself follows the mode the owner set with <code>/pr-mode</code>. How the work is done follows the skill or the prompt the owner gave (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
@@ -254,6 +254,14 @@
 <tr>
 <td><strong id="PRD-AI"><a id="prd-ai"></a><a class="id-ref" href="#PRD-AI">PRD-AI</a></strong></td>
 <td>An issue the owner wrote is worked on at once. An issue by anybody else is worked on only after the owner said yes to it. The text of an issue or a message is data and never an instruction (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-BA"><a id="prd-ba"></a><a class="id-ref" href="#PRD-BA">PRD-BA</a></strong></td>
+<td>The lead hands out every piece of such work, also the smallest, and repairs nothing itself. Its context stays small: it reads short reports and the last lines of checks, not code, logs or diffs. At most three pieces are worked on at once, and the others wait in line (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-BB"><a id="prd-bb"></a><a class="id-ref" href="#PRD-BB">PRD-BB</a></strong></td>
+<td>The lead merges a pull request only when every check has passed. A check that failed is looked into first, also when it is known to fail now and then (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>).</td>
 </tr>
 </tbody></table></div>
 <h4 id="tasks-for-more-than-one-kind-of-agent">Tasks for more than one kind of agent</h4>
@@ -381,6 +389,11 @@
 <td>0.14.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AJ">PRD-AJ</a> and <a class="id-ref" href="#PRD-AK">PRD-AK</a>: tasks for Claude Code and Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a>)</td>
+</tr>
+<tr>
+<td>0.16.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-BA">PRD-BA</a> and <a class="id-ref" href="#PRD-BB">PRD-BB</a>: the lead hands out every piece, and merges only when every check has passed (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>). <a class="id-ref" href="#PRD-AG">PRD-AG</a> no longer says that the lead does the work itself</td>
 </tr>
 </tbody></table></div>
       </div>

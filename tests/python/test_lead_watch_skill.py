@@ -15,6 +15,16 @@ BLOCKS = [" ".join(block.split()) for block in re.split(r"\n\s*\n|\n(?=\s*(?:-|\
 RULES = {
     "naming the source is the go": ["Naming the source is the go", "do not ask before each"],
     "a teammate never writes at the source": ["The source", "Lead|Watches", "Never writes there"],
+    # ARD-AW
+    "the lead hands out every piece": ["The work", "every piece, also the smallest", "repairs nothing itself"],
+    "at most three, the rest wait": ["one new teammate", "at most three at once", "wait in line"],
+    "the lead reads little": ["Reads", "last lines of checks", "No code, log or diff", "context must stay small"],
+    "a short report": ["The end", "at most ten lines"],
+    "with agent teams off": ["agent teams off", "background subagent does the same"],
+    "the teammate finds and fixes": [r"\d\. The teammate reads", "the cause", "commits"],
+    "a fresh agent reads the diff": ["run the checks again", "fresh agent reads the diff", "findings only", "same teammate"],
+    "the merge tests the checks": ["tests the result of every check itself", r"`if .*gh pr checks .*; then gh pr merge .*; fi`", "`set -e`"],
+    "a failed check is looked into": ["failed check is looked into first", "looks unstable"],
     "leaves work of others alone": ["being fixed", "leave it alone"],
     "the owner's issue is started at once, another's is not": [r"\(owner\)", "at once", "NOT THE OWNER", "only after the owner said yes"],
     "the owner's skill or prompt decides": ["owner's skill or prompt decides", "leave open"],

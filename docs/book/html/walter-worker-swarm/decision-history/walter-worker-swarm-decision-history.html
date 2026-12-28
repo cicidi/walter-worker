@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AW">ARD-AW</a></td>
+<td>2026-12-28</td>
+<td>A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of <a class="id-ref" href="#ARD-AH">ARD-AH</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AI">ARD-AI</a></td>
 <td>2026-12-28</td>
 <td>Claude Code and Codex share the tasks of the tracker: a task is an issue, and the free agent claims it. The lead can also start the other agent for one task. Two running agents do not talk to each other. The owner.</td>
@@ -217,6 +222,19 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-aw--the-lead-hands-out-every-issue"></a><h4 id="ARD-AW"><a id="ard-aw"></a><a class="id-ref" href="#ARD-AW">ARD-AW</a> — The lead hands out every issue</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28. The details below were answered for the owner.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AH">ARD-AH</a></p>
+<p><strong>Reason.</strong> The owner: &quot;Every issue is handed out, and the lead repairs nothing itself, because I do not want its context to grow too large. It only takes work in and divides it. However small a piece is, it is handed out.&quot;</p>
+<p>The details:</p>
+<ol>
+<li>A small context also needs small reports. A teammate reports in a few lines, the lead looks at the last lines of the checks and not at logs, and a fresh agent reads the diff and reports only what it found.</li>
+<li>Claiming, answering at the source, and opening and merging pull requests stay with the lead. Still at most three pieces are worked on at once; the others wait in line.</li>
+<li>This also holds for questions from Slack or another source: a teammate finds the answer, and the lead writes it into the thread.</li>
+<li>Where agent teams are off, an ordinary background subagent takes the teammate&#x27;s place. A piece from a source needs no task list and no talk between teammates, so nothing is lost. The skill <code>worktree-lead</code> still asks the owner before it does this for the tasks of a plan.</li>
+<li>A merge is made only in a command that tests the result of every check itself. On 2026-12-28 a lead merged a pull request although a check had failed, because <code>set -e</code> did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.</li>
+</ol>
+<p><strong>Rejected:</strong> the lead does one small piece itself, as the skill said before (the owner).</p>
 <a id="ard-ai--tasks-for-more-than-one-kind-of-agent"></a><h4 id="ARD-AI"><a id="ard-ai"></a><a class="id-ref" href="#ARD-AI">ARD-AI</a> — Tasks for more than one kind of agent</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#252, from three ways that were put to them.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-R">ARD-R</a></p>
@@ -246,6 +264,7 @@
 </ol>
 <p>The owner also said that the skill or prompt given to the lead decides how a bug is worked on. No research and adversarial review comes before a fix unless that skill or prompt asks for it.</p>
 <p><strong>Rejected:</strong> a separate lead for issues that starts a lead and a team per issue (the owner: the lead that exists does the work). A label that the owner sets on each issue before it is worked on (the owner does not want to be in the way of each issue).</p>
+<p><strong>Later changed.</strong> Since 2026-12-28 the lead hands out every piece, also a single small one (<a href="#ard-aw--the-lead-hands-out-every-issue">ARD-AW</a>).</p>
 <a id="ard-ag--teammates-in-a-tmux-session-of-their-own"></a><h4 id="ARD-AG"><a id="ard-ag"></a><a class="id-ref" href="#ARD-AG">ARD-AG</a> — Teammates in a tmux session of their own</h4>
 <p><strong>Status.</strong> The owner, 2026-12-26, who first asked for it on 2026-12-25 (cicidi/agent-job-tracker#143). The owner also decided on the name <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, that a project&#x27;s name is not repeated in it, and that an existing session of that name is reused. The four details below are answered for the owner.</p>
 <p><strong>Reason.</strong> Claude Code splits every teammate off the lead&#x27;s window, which the owner found too crowded; the owner wants the swarm in a tmux session of its own and the lead in the current one. It amends <a class="id-ref" href="#ARD-I">ARD-I</a>, which still holds for where the lead starts.</p>
@@ -481,6 +500,11 @@
 <td>0.13.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AI">ARD-AI</a>: tasks for Claude Code and Codex</td>
+</tr>
+<tr>
+<td>0.15.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AW">ARD-AW</a>: the lead hands out every issue; a line in <a class="id-ref" href="#ARD-AH">ARD-AH</a></td>
 </tr>
 </tbody></table></div>
       </div>
