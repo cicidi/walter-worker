@@ -101,6 +101,8 @@ def search(terms: list[str], project: str | None = None, since: date | None = No
            within: tuple[str, list] | None = None) -> list[dict]:
     """The sessions that have a message holding every term, newest find first (DSGN-DP).
 
+    A caller that lists `limit` sessions asks for one more to learn whether there are more.
+
     Each session has id, ide, project, feature, name, cwd, created_at, the
     number of its messages found (`matches`), the time of the newest of them
     (`matched_at`) and a piece of its text (`snippet`). Secrets are replaced in
@@ -135,7 +137,7 @@ def search(terms: list[str], project: str | None = None, since: date | None = No
             FROM messages m JOIN sessions s ON s.id = m.session_id
             WHERE {holds}{of_project}
             GROUP BY s.id ORDER BY matched_at DESC, s.id LIMIT ?""",
-            [*values, *project_value, max(1, min(limit, MOST))])]
+            [*values, *project_value, max(1, min(limit, MOST + 1))])]
         for session in found:
             best = conn.execute(f"""
                 SELECT m.content FROM messages m WHERE m.session_id = ? AND {holds}

@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td>2026-12-27</td>
+<td>Wrong-history entries are written to <code>~/.ww/memory/wrong-history/</code>, not into the project the command runs in.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
 <td>2026-12-25</td>
 <td>The sentence that describes a skill draft is written in Simplified Chinese. The capture prompt keeps asking for a short English name; the name of an offer stays as the summary model writes it.</td>
@@ -111,6 +116,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>A user reported on 2026-12-23 that the lesson folder was made inside whatever project the command ran in. The path was relative to the current folder, so a lesson was seen only from the folder it was written in, <code>refresh</code> run elsewhere erased the block, and a private lesson could be committed by accident. The owner agreed on 2026-12-27 to the proposed place in the home folder. Entries already committed in a project are still read there, so nothing had to be moved. Rejected: finding the project&#x27;s root and writing there, because the lesson would still sit in a repository that may be public. Evidence: the owner&#x27;s answer of 2026-12-27 to <a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a> (&quot;ok&quot;).</p>
 <h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
 <p>The owner approves or rejects drafts on the Evolution page and asked for them in Chinese. The model was not told a language, and the 19 drafts that were waiting on 2026-12-25 were in English. Those 19 were rewritten by hand that day, outside the repository.</p>
 <p>Capture names were English before and stay English, because a name is typed as a command and the new instruction could otherwise make the name Chinese too. The name of an accepted offer is not changed: it is in the language of the prompts, and a folder with such a name works. The owner asked for Chinese text and did not mention names.</p>
@@ -199,6 +207,11 @@
 <td>0.8.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#ARD-W">ARD-W</a>: a note that its two open effects were settled on 2026-12-26</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a> added: wrong-history is kept in the home folder</td>
 </tr>
 </tbody></table></div>
       </div>

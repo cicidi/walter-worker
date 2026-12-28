@@ -37,7 +37,7 @@ With `--loop`, the command first imports the memory client, the language-model c
 
 ### DSGN-B — Rounds and stopping
 
-Before the first round, the supervisor reads the wrong-history entries in `docs/features/self-evolving-agent/wrong-history/entries/` under the current folder. It keeps only entries whose severity is critical or high and that state a prevention rule. If at least one kept entry is critical, the supervisor writes every kept rule, critical and high alike, as a delimited block into `~/CLAUDE.local.md` in the home folder, replacing any earlier block. If no kept entry is critical, nothing is written, even when high entries exist. The lessons that the prompt tells the agent to record use severity high, so they never trigger an injection by themselves.
+Before the first round, the supervisor reads the wrong-history entries in `~/.ww/memory/wrong-history/entries/`, and those the current project has committed (memory-platform DSGN-I). It keeps only entries whose severity is critical or high and that state a prevention rule. If at least one kept entry is critical, the supervisor writes every kept rule, critical and high alike, as a delimited block into `~/CLAUDE.local.md` in the home folder, replacing any earlier block. If no kept entry is critical, nothing is written, even when high entries exist. The lessons that the prompt tells the agent to record use severity high, so they never trigger an injection by themselves.
 
 This is how PRD-F is implemented, with two limits. Claude Code reads `CLAUDE.local.md` files from the working folder and its parent folders, so the block reaches the agent only when the working folder is inside the home folder. An injection error is caught and logged as a warning, and the run continues without the rules (QUES-H).
 
@@ -144,3 +144,4 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-27 | DSGN-D: the `spec` phase reads `design/`, then `spec/`; the report has the date of this machine and its full path is printed |
+| 0.8.0 | 2026-12-27 | DSGN-B: the wrong-history entries are read from the home folder (memory-platform ARD-X) |

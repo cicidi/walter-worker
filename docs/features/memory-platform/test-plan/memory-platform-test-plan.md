@@ -24,7 +24,7 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-G** | PRD-G | A summary is written, and a nonsense `--since` is rejected | `tests/python/test_knowledge.py` `test_summarize_session_writes_the_summary`, `test_get_all_sessions_since_rejects_nonsense` | pass 2026-12-27 |
 | **TST-H** | PRD-H | Keys are read from the environment only, and a memory can be deleted | No test; deleting a memory is not implemented (QUES-D) | n/a: no test (QUES-D) |
 | **TST-I** | PRD-I | `init` refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights. A scan replaces the code, keeps the facts, reads no untracked file, gives no key away, changes nothing when it fails, and is repeated for the same repository | `tests/memory/test_graph_core.py` `TestScan`; `tests/python/test_cli.py` `test_refuses_to_overwrite_a_populated_graph`; `tests/memory/test_graph_core.py` `TestGraphifySync`, `TestGraphifyEdgeCases` | pass 2026-12-27 |
-| **TST-J** | PRD-J | Wrong-history entries keep their continuation lines | `tests/python/test_wrong_history.py` `test_the_continuation_is_kept` | pass 2026-12-27 |
+| **TST-J** | PRD-J | Wrong-history entries keep their continuation lines; they are written in the home folder and read from every folder, and entries a project has committed are still read | `tests/python/test_wrong_history.py` `test_the_continuation_is_kept`, `TestRecordEntry` | pass 2026-12-27 |
 | **TST-X** | PRD-F | The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese one (ARD-T) | `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chinese_under_an_english_name`; `tests/python/test_outcome.py` `test_the_method_of_an_offer_is_asked_for_in_chinese`; `tests/python/test_train.py` `test_staged_skill_is_described_in_chinese` | pass 2026-12-25 |
 | **TST-Y** | PRD-K, install-and-uninstall PRD-H | Given `llm.provider` is `off`; then `off` with a cloud model in `llm.fallback` whose key is set; then `llm.fallback`, `llm.base_url` and `llm.auth` name a cloud model: with `off` the model client asks Haiku and never the cloud model, even where there is no `claude` command; the cloud model, its address and its key come from the file | `tests/python/test_settings.py`: `test_llm_provider_off_still_asks_claude`, `test_llm_provider_off_stops_the_fallback_model_too`, `test_the_fallback_model_its_address_and_its_key_come_from_the_file` | 通过 2026-12-25 |
 | **TST-Z** | PRD-L, install-and-uninstall PRD-C | Given messages that hold a key, sent through the model client; then a whole session-end memory capture: the text that reaches the model holds no key; the caller's own messages are not changed; the capture sends no secret | `tests/python/test_llm_redaction.py`: `test_the_client_takes_secrets_out_of_what_it_sends`, `test_the_callers_messages_are_not_changed`, `test_session_end_capture_sends_no_secret` | 通过 2026-12-25 |
@@ -42,7 +42,7 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 
 TST-AA to TST-AL are in the part [the knowledge commands](memory-platform-test-plan-session-knowledge.md).
 
-Not covered today: `memory init`, `sync` and `close` with a damaged `graph.json` (QUES-C), and the wrong-history commands run from another folder (QUES-F). The open questions are in the [design](../design/memory-platform-design.md#open-questions).
+Not covered today: `memory init`, `sync` and `close` with a damaged `graph.json` (QUES-C). The open questions are in the [design](../design/memory-platform-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -113,3 +113,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.23 | 2026-12-27 | TST-AM: the test has a new name; an outage counts once a day (install-and-uninstall ARD-AK) |
 | 0.23.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.23.2 | 2026-12-27 | TST-A to TST-J have a Result, from a run on this day; TST-A cites the test that replaced a deleted one, and a hook test by its present name; the introduction follows the present test markers; QUES-K and QUES-L left the list of untested behavior, because TST-AR covers them; Traceability names TST-AR for PRD-A |
+| 0.24.0 | 2026-12-27 | TST-J covers the place of the wrong-history entries (ARD-X) |

@@ -757,8 +757,13 @@ def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
         f"Rewrite these {len(pending)} file(s)?", default=True
     ):
         return
-    changed = migrate_files(pending)
+    failed: list[str] = []
+    changed = migrate_files(pending, failed=failed)
     console.print(f"[green]Rewrote {len(changed)} file(s).[/green]")
+    if failed:
+        for line in failed:
+            click.echo(f"Not rewritten: {line}", err=True)
+        raise click.exceptions.Exit(1)
 
 
 @main.command()

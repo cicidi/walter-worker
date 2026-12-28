@@ -96,7 +96,8 @@ def register_search(main_group: click.Group) -> None:
         if project is not None:
             project = without_container(project)  # app-worktrees holds the checkouts of app
         try:
-            found = search(words, project=project, since=since, limit=limit)
+            found = search(words, project=project, since=since, limit=limit + 1)
+            more, found = len(found) > limit, found[:limit]
             known = [] if found or project is None else projects()
         except NoDatabase as exc:
             click.echo(f"There is no analytics database at {exc.path}. Nothing was created.", err=True)
@@ -116,7 +117,8 @@ def register_search(main_group: click.Group) -> None:
         if as_json:
             keys = ("id", "ide", "project", "feature", "name", "created_at", "matched_at",
                     "matches", "snippet", "resume")
-            click.echo(json.dumps({"query": words, "sessions": [{k: s[k] for k in keys} for s in found]},
+            click.echo(json.dumps({"query": words, "sessions": [{k: s[k] for k in keys} for s in found],
+                                   "more": more},
                                   ensure_ascii=False, indent=2))
             return
         if not found:
@@ -127,3 +129,6 @@ def register_search(main_group: click.Group) -> None:
             return
         for line in _as_text(found):
             click.echo(line)
+        if more:
+            narrow = "add a word or --since" if limit == MOST else "add a word, or raise --limit"
+            click.echo(f"\nThere are more sessions than the {limit} listed. To see others, {narrow}.")

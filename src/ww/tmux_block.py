@@ -112,6 +112,15 @@ def setup_ran(home: Path) -> bool:
     return kept_path(home).is_file()
 
 
+def _is_kept(kept) -> bool:
+    """Whether this has the shape save_kept writes; a file changed by hand may not."""
+    if not isinstance(kept, dict):
+        return False
+    lines = kept.get("lines", [])
+    return (isinstance(kept.get("conf", ""), str) and isinstance(lines, list)
+            and all(isinstance(x, list) and len(x) == 2 and isinstance(x[0], str) for x in lines))
+
+
 def load_kept(home: Path) -> dict:
     """What setup keeps for --remove: conf, created, lines, status_line. Each is there only when it is needed."""
     try:
@@ -120,7 +129,7 @@ def load_kept(home: Path) -> dict:
         return {}
     except ValueError:
         kept = None
-    if not isinstance(kept, dict):
+    if not _is_kept(kept):
         raise BlockError(f"{kept_path(home)} cannot be read. It holds what setup took out; repair it or move it away.")
     return kept
 

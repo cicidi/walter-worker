@@ -51,7 +51,7 @@ When tmux starts, it reads every one of these files that exists, in this order: 
 
 A user who had made such a setup by hand, as the owner did, has lines that do the same as the shipped file: the same options with the same values, the loading of the two plugins, and a call of `restore_on_start.sh`. Two more kinds of line belong to this group although their values differ: a `status-right` that calls `continuum_save.sh`, shown with what replaces it, and `@continuum-restore on`, which would restore a second time. Setup shows them all and asks whether to take them out. When the answer is no, or with `--yes` alone, they stay: the restore still runs once, because both scripts use the same mark, and the user's values win. A line of the user's that does something similar in other words, such as their own key for `claude-tmux`, is not among them and wins. When the user sets an option twice, with different values, none of its lines is shown. A comment directly above a group of lines is taken out with them when all of those lines are taken out.
 
-The lines taken out, and a status line that was replaced, are kept in `~/.ww/setup.json`.
+The lines taken out, and a status line that was replaced, are kept in `~/.ww/setup.json`. When that file does not have the shape setup writes, setup and `--remove` name it and stop.
 
 tmux-continuum switches off the user service `tmux.service` of systemd when it is loaded without `@continuum-boot on` (`systemd_disable.sh` at `0698e8f`). A user can have their own service of that name. When it is enabled, setup says so in the printed steps, before the question. When its file is a regular one in `~/.config/systemd/user/`, setup also says how to keep it: `set -g @continuum-boot on` above the block, put there after setup, because a new block goes above everything. For a service from elsewhere setup does not give this advice, because the plugin would then write a file of its own over it (`systemd_enable.sh`).
 
@@ -83,3 +83,4 @@ When the server named `default` runs, setup lets it read all of the user's files
 | 0.7 | 2026-12-27 | DSGN-T: which files tmux reads, and that all of them count; a line that a restore brought back is not put in twice |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.8.1 | 2026-12-27 | A `setup.json` changed by hand is named instead of ending in a Python error |

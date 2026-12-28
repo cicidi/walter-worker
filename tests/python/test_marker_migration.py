@@ -4,6 +4,7 @@ Deprecated with the INITIATIVE read shims: remove after 0.2.0.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -164,3 +165,23 @@ def test_interactive_upgrade_asks_before_rewriting(home, monkeypatch):
     accepted = CliRunner().invoke(main, ["upgrade"], input="y\n")
     assert accepted.exit_code == 0, accepted.output
     assert old.read_text(encoding="utf-8") == NEW
+
+
+def test_the_line_ends_of_a_windows_file_stay(tmp_path):
+    path = tmp_path / "CLAUDE.local.md"
+    path.write_bytes(OLD.replace("\n", "\r\n").encode())
+    migrate_files([path])
+    assert path.read_bytes() == NEW.replace("\n", "\r\n").encode()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root may write every file")
+def test_a_file_that_cannot_be_written_is_named_and_the_others_are_done(tmp_path):
+    """It ended in a Python error, and the files after it stayed as they were."""
+    locked, free = tmp_path / "a.md", tmp_path / "b.md"
+    for path in (locked, free):
+        path.write_text(OLD)
+    locked.chmod(0o444)
+    failed: list[str] = []
+    assert migrate_files([locked, free], failed=failed) == [free]
+    assert free.read_text() == NEW and locked.read_text() == OLD
+    assert failed == [f"{locked}: Permission denied"]

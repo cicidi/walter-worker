@@ -103,7 +103,7 @@ class TestIndexKeepsTheWholeRule:
         from ww.memory import wrong_history as w
 
         self._entry(tmp_path)
-        monkeypatch.setattr(w, "WH_DIR", str(tmp_path))
+        monkeypatch.setattr(w, "folder", lambda: tmp_path)
 
         count, path = w._rebuild_index()
 
@@ -124,18 +124,17 @@ class TestRecordEntry:
 
         from ww.cli import main
 
-        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
+        elsewhere = tmp_path / "some-project"
+        elsewhere.mkdir(exist_ok=True)
+        monkeypatch.chdir(elsewhere)
         return CliRunner().invoke(main, ["memory", "wrong-history", "record", *args])
 
     def _entries(self, tmp_path):
-        from ww.memory.wrong_history import WH_DIR
-
-        return sorted((tmp_path / WH_DIR / "entries").iterdir())
+        return sorted((tmp_path / "home/.ww/memory/wrong-history/entries").iterdir())
 
     def _index(self, tmp_path):
-        from ww.memory.wrong_history import WH_DIR
-
-        return (tmp_path / WH_DIR / "INDEX.md").read_text()
+        return (tmp_path / "home/.ww/memory/wrong-history/INDEX.md").read_text()
 
     def test_two_lessons_with_the_same_first_words_are_both_kept(self, tmp_path, monkeypatch):
         """The file name holds 60 characters of the summary, so both got one name and the second was dropped."""
@@ -168,3 +167,25 @@ class TestRecordEntry:
 
         assert result.exit_code == 2
         assert "--rule" in result.output
+
+    def test_it_is_written_in_the_home_folder_and_read_from_every_folder(self, tmp_path, monkeypatch):
+        """The path was relative: `record` made a docs/ tree in whatever folder it ran in, and no other folder saw it."""
+        from ww.memory.wrong_history import extract_rules
+
+        self._record(tmp_path, monkeypatch, "--summary", "s", "--rule", "THE RULE")
+
+        assert list((tmp_path / "some-project").iterdir()) == []
+        other = tmp_path / "other"
+        other.mkdir()
+        monkeypatch.chdir(other)
+        assert [r["rule"] for r in extract_rules()] == ["THE RULE"]
+
+    def test_entries_a_project_has_committed_are_still_read(self, tmp_path, monkeypatch):
+        from ww.memory.wrong_history import PROJECT_DIR, extract_rules
+
+        self._record(tmp_path, monkeypatch, "--summary", "s", "--rule", "MINE")
+        old = tmp_path / "some-project" / PROJECT_DIR / "entries"
+        old.mkdir(parents=True)
+        (old / "2026-01-01-old.md").write_text("---\nseverity: critical\n---\n\n# Old\n\n**Prevention rule:** THEIRS\n")
+
+        assert [r["rule"] for r in extract_rules()] == ["MINE", "THEIRS"]
