@@ -320,9 +320,9 @@ def test_tmux_fails_when_status_right_does_not_call_the_save(tmux):
     tmux.tmux("source-file", str(conf))
     ok, detail = cc.check_tmux(tmux.home)
     assert not ok and f"below walter-worker's block in {conf} replaces the one that saves" in detail
-    assert "ww setup" not in detail       # it keeps the user's line
-    conf.write_text(tmux_block.BLOCK)           # what the message says to do
-    tmux.tmux("source-file", str(conf))
+    assert "ww setup" in detail                  # it asks, and the user's line stays
+    assert setup_steps.configuration_step(tmux.home).act(lambda question: True)
+    assert "status-right mine\n" in conf.read_text()
     assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
 
 
