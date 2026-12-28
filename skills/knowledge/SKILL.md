@@ -1,6 +1,6 @@
 ---
 name: knowledge
-version: 0.2.3
+version: 0.2.4
 description: |
   Use when past sessions should be summarized into short notes and knowledge
   cards in the local analytics database: one session, or every session since a
