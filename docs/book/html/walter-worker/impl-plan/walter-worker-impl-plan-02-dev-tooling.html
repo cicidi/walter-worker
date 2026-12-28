@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-impl-plan-02-dev-tooling.html" aria-current="page">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-impl-plan-02-dev-tooling.html" aria-current="page">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -141,6 +141,12 @@
 <p>Files: in the repository the-super-lab: <code>skills/</code>, <code>import-skills/</code>, <code>tools/</code></p>
 <p>Verify: its tests pass on a home folder with only <code>~/.ww</code>, and no skill or tool calls <code>coworker</code>.</p>
 <p>Status: done 2026-12-27 (<a href="https://github.com/cicidi/the-super-lab/pull/123">the-super-lab#123</a>, commit <code>de7e1bc7</code>)</p>
+<a id="impl-t--the-feature-list-and-its-pictures"></a><h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> — The feature list and its pictures</h3>
+<p>The list of <a class="id-ref" href="../prd/walter-worker-prd-feature-list.html#PRD-Y">PRD-Y</a> in the specification and in the README, a script that draws the pictures, and a test that keeps them together.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../prd/walter-worker-prd-feature-list.html"><code>docs/features/walter-worker/prd/walter-worker-prd-feature-list.md</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, <a href="../../../../../scripts/feature_pictures.py"><code>scripts/feature_pictures.py</code></a>, <a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a>, <code>pic/features/</code>, <a href="../../../../../tests/python/test_feature_list.py"><code>tests/python/test_feature_list.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-AF">TST-AF</a> passes.</p>
+<p>Status: done 2026-12-27 (06699154, cicidi/walter-worker#253)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -196,6 +202,11 @@
 <td>0.9.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#IMPL-T">IMPL-T</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>
