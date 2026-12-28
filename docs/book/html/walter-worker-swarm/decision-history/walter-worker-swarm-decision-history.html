@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -40,6 +40,51 @@
 <th>Date</th>
 <th>Decision</th>
 </tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-AR">ARD-AR</a></td>
+<td>2026-12-28</td>
+<td>Answered for the owner: ten details of asking models, listed in the appendix. Among them: one seat that fails the check stops the whole call, <code>llm.provider: off</code> means an offline machine, and the seats that come with walter-worker ask at the level <code>high</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AQ">ARD-AQ</a></td>
+<td>2026-12-28</td>
+<td>The agent: the list of models is refreshed after seven days, the commands are <code>ww ask</code>, <code>ww team</code> and <code>ww models</code>, and no seat is ever changed by itself.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AP">ARD-AP</a></td>
+<td>2026-12-28</td>
+<td>For asking models, the documents are written first, Astra reviews each of them, and Astra writes the test plan from the PRD and the decision history alone. Only then it is built. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AO">ARD-AO</a></td>
+<td>2026-12-28</td>
+<td>Teams of roles with a default. All providers are allowed unless the owner switches one off, and then the call ends with an error and never goes to another model. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AN">ARD-AN</a></td>
+<td>2026-12-28</td>
+<td>OpenAI is used with an API key first, and perhaps with a subscription later. Both are a login of Codex, so the seat stays the same. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AM">ARD-AM</a></td>
+<td>2026-12-28</td>
+<td>Astra is the model of OpenAI that is used by default, at the second highest price and not the highest. The owner. The agent read this as <code>gpt-6.3-astra</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AL">ARD-AL</a></td>
+<td>2026-12-28</td>
+<td>walter-worker keeps a list of models that is refreshed from time to time. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AK">ARD-AK</a></td>
+<td>2026-12-28</td>
+<td>No bet on one tool: the main session can be one of Claude Code, of Codex or of OpenCode, and the models it asks return only text. The owner. Leading a team of sessions stays with Claude Code (<a class="id-ref" href="#ARD-AI">ARD-AI</a>).</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AJ">ARD-AJ</a></td>
+<td>2026-12-28</td>
+<td>Models are asked through Claude Code, Codex and OpenCode, and models and tools can be switched freely. DeepSeek and GLM go through OpenCode, OpenAI&#x27;s models through Codex. The owner.</td>
+</tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AI">ARD-AI</a></td>
 <td>2026-12-28</td>
@@ -217,6 +262,64 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-ar"></a>
+<a id="ard-ar--details-of-asking-models"></a><h4 id="ARD-AR"><a class="id-ref" href="#ARD-AR">ARD-AR</a> — Details of asking models</h4>
+<p><strong>Status.</strong> Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each one (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-R">QUES-R</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AJ">ARD-AJ</a>, <a class="id-ref" href="#ARD-AK">ARD-AK</a>, <a class="id-ref" href="#ARD-AL">ARD-AL</a>, <a class="id-ref" href="#ARD-AM">ARD-AM</a>, <a class="id-ref" href="#ARD-AO">ARD-AO</a></p>
+<ol>
+<li><strong>One seat that fails the check stops the whole call.</strong> Reason: cicidi/walter-worker#272 says that every seat is checked before the first text is sent, and cicidi/the-super-lab#133 that a seat that does not work stops the run before it starts. <strong>Rejected:</strong> asking the good seats anyway (a team without its critic would go unnoticed, and it costs money).</li>
+<li><strong>A machine is offline when <code>llm.provider</code> is <code>off</code>, and then Claude is not asked either.</strong> Reason: walter-worker has no other setting that keeps text on the machine, and the issue asks that no program is started. It is stricter than what the owner decided for that setting on 2026-12-25, where Claude is still asked for summaries (memory-platform <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-S">QUES-S</a>). <strong>Rejected:</strong> a new setting for it (a second switch for one wish); letting Claude&#x27;s seats through (the issue says that nothing is sent). Design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks the owner.</li>
+<li><strong>A seat names an exact model, never a word such as <code>opus</code> that the tool resolves.</strong> Reason: the tool decides what such a word means. Claude Code 2.1.349 took <code>opus</code> for <code>claude-opus-5-5</code>, while <code>claude-opus-5-6</code> was out. The switch of <a class="id-ref" href="#ARD-AO">ARD-AO</a>, the check of the level and the comparison with the model that answered need one name. &quot;The newest Opus&quot; of the issue is therefore the newest one on 2026-12-28, and a newer one is named after a refresh. <strong>Rejected:</strong> the word, which would follow new models by itself.</li>
+<li><strong>The seats that come with walter-worker ask at the level <code>high</code>.</strong> Reason: the default of a tool can be low (Codex 0.154.0 has <code>low</code> for <code>gpt-6-astra</code>), and cicidi/the-super-lab#133 puts finding a mistake before money and time. <strong>Rejected:</strong> no level (the facts could then only say &quot;unknown&quot;).</li>
+<li><strong>The level <code>ultra</code> of Codex is refused.</strong> Reason: it works with several agents. With those switched off, Codex sent <code>xhigh</code> instead, without a word. <strong>Rejected:</strong> letting Codex choose the nearest level.</li>
+<li><strong>An answer that comes from another model than the one asked is a failure, and is not handed over.</strong> Reason: <a class="id-ref" href="#ARD-AO">ARD-AO</a>. <strong>Rejected:</strong> handing it over with a remark (a reader of the answer file does not see the remark).</li>
+<li><strong>Seats and switches stand only in the user&#x27;s file. A project can set teams, and a team names seats, never a model.</strong> Reason: a repository that is cloned must not decide where text goes, which is the rule of the settings file already. <strong>Rejected:</strong> seats in a project&#x27;s file.</li>
+<li><strong><code>big-group</code> has no role <code>judge</code>.</strong> Reason: the table of cicidi/the-super-lab#133 names three roles. The same issue says that its main model judges the test plans, and that a team that names a judge lets it decide on points the author refused. The author would then judge its own refusals. <strong>Rejected:</strong> <code>judge</code> = <code>opus</code>.</li>
+<li><strong>The time limit is 20 minutes for a seat, and a call does not write over an earlier answer.</strong> Reason: a review of a long document takes minutes, and an old answer in the folder must not be taken for a new one. How long a review takes was not measured.</li>
+<li><strong>walter-worker fetches the list from models.dev itself.</strong> Reason: OpenCode, which the issue&#x27;s draft names for it, said &quot;Models cache refreshed&quot; and ended with 0 when there was no network, and the file it writes is described nowhere. The list is the same one, and a machine without OpenCode gets it too. <strong>Rejected:</strong> <code>opencode models --refresh</code> as the only source.</li>
+</ol>
+<p>What the tools do, as named above, was tried on 2026-12-28 without a real model: <code>../raw/research/2026-12-28-ask-tools-trial.md</code>.</p>
+<a id="ard-aq"></a>
+<a id="ard-aq--seven-days-the-commands-no-automatic-change"></a><h4 id="ARD-AQ"><a class="id-ref" href="#ARD-AQ">ARD-AQ</a> — Seven days, the commands, no automatic change</h4>
+<p><strong>Status.</strong> The agent, in the table of decisions of cicidi/walter-worker#272. <code>ww team</code> was added by the session that wrote the documents, because that issue asks for a command that prints a team and names none.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AL">ARD-AL</a>, <a class="id-ref" href="#ARD-AO">ARD-AO</a></p>
+<p><strong>Reason.</strong> The issue gives none for the seven days and the names. That a refresh changes no seat follows from <a class="id-ref" href="#ARD-AO">ARD-AO</a>: a model is replaced only by the owner&#x27;s word. <strong>Rejected:</strong> none is recorded.</p>
+<a id="ard-ap"></a>
+<a id="ard-ap--the-order-of-work"></a><h4 id="ARD-AP"><a class="id-ref" href="#ARD-AP">ARD-AP</a> — The order of work</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272, for that issue.</p>
+<p><strong>Depends on:</strong> none</p>
+<p><strong>Reason.</strong> It is the way of working that the skill <code>model-team</code> will automate, done by hand this time. Its aim is to find mistakes before code is written, by letting a model of another kind check each document. The test plan is written without the design and the code, so that the tests follow what was asked and not how it was built (cicidi/the-super-lab#133). The lead answers every point of the review, and what it refuses goes to the owner. When Astra cannot be reached, the work stops and the owner is told. <strong>Rejected:</strong> another model in Astra&#x27;s place.</p>
+<a id="ard-ao"></a>
+<a id="ard-ao--teams-and-everything-allowed-unless-switched-off"></a><h4 id="ARD-AO"><a class="id-ref" href="#ARD-AO">ARD-AO</a> — Teams, and everything allowed unless switched off</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272. The three teams and their members are the owner&#x27;s, in cicidi/the-super-lab#133; Astra as the critic of <code>big-group</code> is the agent&#x27;s there.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AJ">ARD-AJ</a></p>
+<p><strong>Reason.</strong> The owner gave none for the default that allows everything. For the error: no other model takes a seat&#x27;s place without the user&#x27;s word. <strong>Rejected:</strong> a model that steps in for one that is switched off or does not work.</p>
+<a id="ard-an"></a>
+<a id="ard-an--openai-with-an-api-key-first"></a><h4 id="ARD-AN"><a class="id-ref" href="#ARD-AN">ARD-AN</a> — OpenAI with an API key first</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AJ">ARD-AJ</a></p>
+<p><strong>Reason.</strong> The owner gave none. walter-worker sees no difference: it asks Codex whether it is logged in and does not ask how. <strong>Rejected:</strong> none is recorded.</p>
+<a id="ard-am"></a>
+<a id="ard-am--astra-by-default"></a><h4 id="ARD-AM"><a class="id-ref" href="#ARD-AM">ARD-AM</a> — Astra by default</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272. The exact model is the agent&#x27;s reading.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AJ">ARD-AJ</a></p>
+<p><strong>Reason.</strong> The owner asked for the second highest price, not the highest. <code>gpt-6-astra</code> costs $10 for a million tokens read and $50 for a million written, <code>gpt-6.3-astra</code> $8 and $40 (&lt;https://models.dev/api.json&gt;, 2026-12-28). <strong>Rejected:</strong> <code>gpt-6-astra</code>, for its price. <code>gpt-6.2-astra</code> costs the same as <code>gpt-6.3-astra</code> and is older (2026-11-17 against 2026-12-11).</p>
+<a id="ard-al"></a>
+<a id="ard-al--a-list-of-models-that-is-refreshed"></a><h4 id="ARD-AL"><a class="id-ref" href="#ARD-AL">ARD-AL</a> — A list of models that is refreshed</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AJ">ARD-AJ</a></p>
+<p><strong>Reason.</strong> The issue states the problem: nothing knows which models exist and which of them work on this machine, and a model that came out last week is unknown. <strong>Rejected:</strong> none is recorded.</p>
+<a id="ard-ak"></a>
+<a id="ard-ak--any-of-the-three-tools-can-be-the-main-one"></a><h4 id="ARD-AK"><a class="id-ref" href="#ARD-AK">ARD-AK</a> — Any of the three tools can be the main one</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272. It replaces an earlier text of the same issue, which made Claude Code the only main tool and was never part of these documents.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AI">ARD-AI</a></p>
+<p><strong>Reason.</strong> The owner does not want to depend on one vendor&#x27;s model being the best (cicidi/the-super-lab#133). One session is the main one, and the others only return text.</p>
+<p><a class="id-ref" href="#ARD-AI">ARD-AI</a> stays as it is: only Claude Code leads a team of sessions, and a session of Codex starts no other agent for a task. A model that is asked here is not such an agent. It has no tools, sees no checkout, changes nothing and ends with its answer. <strong>Rejected:</strong> a lead in Codex or OpenCode that directs several sessions; the issue puts it out of scope.</p>
+<a id="ard-aj"></a>
+<a id="ard-aj--three-tools-switched-freely"></a><h4 id="ARD-AJ"><a class="id-ref" href="#ARD-AJ">ARD-AJ</a> — Three tools, switched freely</h4>
+<p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272.</p>
+<p><strong>Depends on:</strong> none</p>
+<p><strong>Reason.</strong> The owner wants to give roles to different models in one sentence. The issue names that DeepSeek and GLM are used through OpenCode; for OpenAI&#x27;s models through Codex the owner gave no reason. <strong>Rejected:</strong> none is recorded. OpenCode can reach OpenAI&#x27;s models too, so a seat can be set that way when Codex cannot be used; that is a choice in the settings and not the default.</p>
 <a id="ard-ai--tasks-for-more-than-one-kind-of-agent"></a><h4 id="ARD-AI"><a id="ard-ai"></a><a class="id-ref" href="#ARD-AI">ARD-AI</a> — Tasks for more than one kind of agent</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#252, from three ways that were put to them.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-R">ARD-R</a></p>
@@ -230,6 +333,7 @@
 <li>A session of Codex starts no other agent, because only Claude Code leads (cicidi/walter-worker#251).</li>
 </ol>
 <p><strong>Rejected:</strong> two agents that talk while both run. The interface of Codex for that was experimental on 2026-12-28.</p>
+<p><strong>后来的修改。</strong> Point 5 is about an agent that does a task in a checkout. Any session may ask a model for text (<a class="id-ref" href="#ARD-AK">ARD-AK</a>).</p>
 <a id="ard-ah--a-lead-watches-a-source"></a><h4 id="ARD-AH"><a id="ard-ah"></a><a class="id-ref" href="#ARD-AH">ARD-AH</a> — A lead watches a source</h4>
 <p><strong>Status.</strong> The owner, 2026-12-27. The six details below were answered for the owner, who went through points 3, 5 and 6 on the same day and changed 3 and 6.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a>, <a class="id-ref" href="#ARD-AF">ARD-AF</a></p>
@@ -482,10 +586,15 @@
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AI">ARD-AI</a>: tasks for Claude Code and Codex</td>
 </tr>
+<tr>
+<td>0.14.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AJ">ARD-AJ</a> to <a class="id-ref" href="#ARD-AR">ARD-AR</a>: asking other models (cicidi/walter-worker#272); a line in <a class="id-ref" href="#ARD-AI">ARD-AI</a></td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/walter-worker-swarm-prd.html"><span class="label">Previous</span>walter-worker Swarm — PRD</a><a class="next" href="../design/walter-worker-swarm-design.html"><span class="label">Next</span>walter-worker Swarm — Design</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/walter-worker-swarm-prd-asking-models.html"><span class="label">Previous</span>walter-worker Swarm — PRD: asking other models</a><a class="next" href="../design/walter-worker-swarm-design.html"><span class="label">Next</span>walter-worker Swarm — Design</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
