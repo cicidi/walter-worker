@@ -122,7 +122,17 @@ The commands tell a result apart from a failure. When the search of the notes fa
 
 `memory stats` prints the size of the graph and the health of its edges, and `memory metrics` prints the evolution score that the dashboard shows, and nothing else: a figure that nothing measures is not printed (QUES-AC). Both change nothing.
 
-This clause covers PRD-W, PRD-X, PRD-Y, PRD-AI.
+Claude Code keeps notes of its own, one markdown file per note, in `projects/<project>/memory/` of its folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`), or in the folder its setting `autoMemoryDirectory` names ([its documentation](https://code.claude.com/docs/en/memory)). `src/ww/memory/claude_memory.py` reads them at each search and writes nothing. A note is found when it holds at least a quarter of the words of the question; a word that few notes hold counts more, and a word in the text counts 0.7 of one in the name or the description. Chinese is compared in pairs of characters. At most five notes are shown, each with its project, type, date, description and full path. `MEMORY.md` lists the other files, so only lines in it that are not such a link are searched.
+
+| Where | How Claude's own notes appear |
+|---|---|
+| `memory search` | Before the stored notes, of any age unless `--days` is given; `--project` limits them by the name of their folder |
+| `memory query` | After the tables; not with `--mode graph` |
+| `search_memory` of the MCP server | After the stored notes, with `source: claude` and `file` |
+
+When the store is missing or its search fails, Claude's own notes are still shown, and the command still ends as a failure. A file that cannot be read is named. The search goes by words, so a question in one language does not find a note in another (ARD-Z).
+
+This clause covers PRD-W, PRD-X, PRD-Y, PRD-AI, PRD-AJ.
 
 ### DSGN-D — Curator
 
@@ -341,3 +351,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.32.0 | 2026-12-27 | `llm.keep_claude_env`, 120 seconds for an answer, the system's certificates for the search model, no spaCy warning; QUES-G answered; wrong-history prints the full path |
 | 0.33.0 | 2026-12-27 | DSGN-E, DSGN-I: wrong-history is kept in `~/.ww/memory/wrong-history/`; QUES-F answered (ARD-X) |
 | 0.34.0 | 2026-12-27 | DSGN-A: a store in use is waited for and the capture queued; DSGN-B and DSGN-I: the dashboard names a damaged graph, `init --force` repairs it without Graphify; the language of drafts follows `output.language` (ARD-Y) |
+| 0.35.0 | 2026-12-28 | DSGN-C: Claude Code's own memory is searched too (PRD-AJ, ARD-Z) |

@@ -139,6 +139,18 @@ Verify: TST-AW passes.
 
 Status: done 2026-12-26 (PR #201)
 
+## IMPL-AB — Claude Code's own memory in the search
+
+DSGN-C, PRD-AJ (ARD-Z).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/ww/memory/claude_memory.py`, `cli_memory.py`, `mcp_server.py`, `src/ww/analytics/lookups.py`, `skills/memory/SKILL.md`
+
+Verify: TST-AZ passes.
+
+Status: in progress
+
 ## Change Log
 
 | Version | Date | Description |
@@ -160,3 +172,4 @@ Status: done 2026-12-26 (PR #201)
 | 0.15 | 2026-12-26 | IMPL-AA added and done |
 | 0.15.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.15.2 | 2026-12-27 | IMPL-S: `scripts/polish-loop-driver.sh` is deleted. IMPL-A names the client of ARD-J and no longer cites a deleted test. IMPL-C cites the test that replaced a deleted one, and a hook test by its present name |
+| 0.16.0 | 2026-12-28 | IMPL-AB added and done |

@@ -15,6 +15,7 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-Z | 2026-12-28 | Claude Code's own memory is read at each search, by words, and is not copied into walter-worker's store. |
 | ARD-Y | 2026-12-27 | Text a model writes for the user is in the language of `output.language`; when that is empty, in the language of the user's messages. This replaces the fixed language of ARD-T; the short English name of a skill stays. |
 | ARD-X | 2026-12-27 | Wrong-history entries are written to `~/.ww/memory/wrong-history/`, not into the project the command runs in. |
 | ARD-T | 2026-12-25 | The sentence that describes a skill draft is written in Simplified Chinese. The capture prompt keeps asking for a short English name; the name of an offer stays as the summary model writes it. |
@@ -33,6 +34,16 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | ARD-U | 2026-06-12 | Recorded sessions are analyzed afterwards and on request, over the analytics database, which also gets the results. Nothing is analyzed while a session runs. |
 
 ## Evidence Appendix
+
+### ARD-Z
+
+**Depends on:** none
+
+The issue list of 2026-12-27 (ww-m03) asked to import Claude's own memory. The owner said on 2026-12-28 that a search of the memory shall search it along (session `d3d1a316`). A copy would go out of date when Claude changes or deletes a note, and would show the same note twice.
+
+Both ways to search were tried on 2026-12-28 on the 123 notes of the owner's machine, with 22 questions that sessions had asked before and 6 made up for the trial. By words, and for questions in English, a note that answers the question scored 0.27 or more, and a question about an apple pie scored 0. By meaning, with the local model BGE-small, notes that had nothing to do with the question scored 0.6 to 0.7 and so could not be told from an answer, and each search took about 3 seconds more to compute the vectors. A Chinese question about an English note was found badly both ways. The limit of 0.25 comes from this trial.
+
+Rejected: importing the notes into mem0. Rejected: the search by meaning. Rejected: a `--mode` of its own, which nobody asked for.
 
 ### ARD-Y
 

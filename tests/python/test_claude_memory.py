@@ -1,0 +1,153 @@
+"""Claude Code's own memory in the answers of the memory search (memory-platform DSGN-C, PRD-AJ, TST-AZ)."""
+from __future__ import annotations
+
+import json
+import os
+import time
+
+import pytest
+from click.testing import CliRunner
+
+from ww.analytics.lookups import answer
+from ww.memory import claude_memory
+
+SHOP = "-home-u-project-shop-worktrees-shop"
+
+
+@pytest.fixture
+def own(monkeypatch, tmp_path):
+    """Claude Code's folder with notes of two projects, and a way to add one."""
+    home = tmp_path / "claude"
+    monkeypatch.setattr(claude_memory, "claude_dir", lambda _: home)
+    monkeypatch.chdir(tmp_path)
+
+    def add(folder, name, says, body="", at=None):
+        path = (at or home / "projects" / folder / "memory") / f"{name}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f'---\nname: {name}\ndescription: "{says}"\nmetadata:\n  type: project\n---\n\n{body}\n', encoding="utf-8")
+        return path
+
+    add(SHOP, "refund-window", "Refunds are allowed for 30 days", "The clerk decides after that. See [the law].")
+    add(SHOP, "tests-need-redis", "Start redis before the test run", "退款窗口是三十天")
+    add("-home-u-code-old-site", "deploy-by-hand", "The site is copied to the server by hand")
+    (home / "projects" / SHOP / "memory" / "MEMORY.md").write_text(
+        "# Memory Index\n\n- [Refunds](refund-window.md) — refund window\n", encoding="utf-8")
+    return home, add
+
+
+@pytest.fixture
+def ask(own, monkeypatch, temp_coworker_dir, tmp_path):
+    from ww.cli import main
+    from ww.memory import storage
+    from ww.memory.mem0_client import Mem0Client
+
+    class Backend:
+        error = None
+        notes: list[dict] = []
+
+        def search(self, **kwargs):
+            if self.error:
+                raise self.error
+            return {"results": self.notes}
+
+        def get_all(self, **kwargs):
+            return {"results": []}
+
+    backend = Backend()
+    monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: cls(backend)))
+    monkeypatch.setattr(storage, "GRAPH_PATH", tmp_path / "graph.json")
+    return backend, lambda *args: CliRunner().invoke(main, ["memory", *args])
+
+
+def _names(*args, **kwargs):
+    return [note["name"] for note in claude_memory.find(*args, **kwargs)[0]]
+
+
+def test_the_note_that_holds_the_words_is_found_with_its_file(own):
+    found, unread = claude_memory.find("refund window")
+    assert unread == [] and [n["name"] for n in found] == ["refund-window"], "the index is not a note of its own"
+    assert found[0]["project"] == "shop" and found[0]["type"] == "project" and found[0]["source"] == "claude"
+    assert found[0]["memory"] == "Refunds are allowed for 30 days" and found[0]["file"].endswith("/refund-window.md")
+    assert "_all" not in found[0]
+
+
+def test_nothing_that_fits_is_nothing(own):
+    assert _names("apple pie recipe") == [] and _names("?!") == []
+
+
+def test_a_word_in_the_text_and_a_chinese_question_are_found(own):
+    assert _names("clerk decides") == ["refund-window"]
+    assert _names("退款窗口") == ["tests-need-redis"]
+
+
+def test_a_project_limits_the_notes(own):
+    assert _names("deploy site by hand") == ["deploy-by-hand"]
+    assert _names("deploy site by hand", project="shop") == []
+    assert _names("deploy site by hand", project="old-site") == ["deploy-by-hand"], "a folder outside ~/project/"
+    assert _names("refund window", project="op") == []
+
+
+def test_days_look_at_the_last_change(own):
+    path = own[0] / "projects" / SHOP / "memory" / "refund-window.md"
+    os.utime(path, (time.time() - 40 * 86400,) * 2)
+    assert _names("refund window", days=30) == [] and _names("refund window", days=60) == ["refund-window"]
+
+
+def test_an_index_that_holds_notes_itself_is_searched(own):
+    (own[0] / "projects" / SHOP / "memory" / "MEMORY.md").write_text("# Memory\n\nInvoices are printed on Fridays\n", encoding="utf-8")
+    assert _names("invoices printed") == ["MEMORY"]
+
+
+def test_a_memory_moved_by_the_setting_is_searched(own, tmp_path):
+    home, add = own
+    add("", "moved-note", "Coupons expire at midnight", at=tmp_path / "elsewhere")
+    (home / "settings.json").write_text(json.dumps({"autoMemoryDirectory": str(tmp_path / "elsewhere")}), encoding="utf-8")
+    assert _names("coupons expire") == ["moved-note"] == _names("coupons expire", project="shop")
+    (home / "settings.json").write_text("{broken", encoding="utf-8")
+    assert _names("coupons expire") == []
+
+
+def test_a_damaged_note_does_not_stop_the_search(own):
+    folder = own[0] / "projects" / SHOP / "memory"
+    (folder / "bad.md").write_bytes(b"---\nname: [\n---\nvoucher \xff rules")
+    (folder / "gone.md").symlink_to(folder / "nowhere.md")
+    found, unread = claude_memory.find("voucher rules")
+    assert [n["name"] for n in found] == ["bad"] and unread == [str(folder / "gone.md")]
+    assert "could not be read" in claude_memory.said([], unread)
+
+
+def test_no_folder_of_claude_is_no_error(monkeypatch, tmp_path):
+    monkeypatch.setattr(claude_memory, "claude_dir", lambda _: tmp_path / "none")
+    assert claude_memory.find("anything") == ([], [])
+
+
+def test_both_commands_show_it_and_nothing_is_written(own, ask):
+    before = {p: p.read_bytes() for p in own[0].rglob("*") if p.is_file()}
+    for args in (("search", "refund window"), ("query", "refund window"), ("query", "refund window", "--mode", "vector")):
+        result = ask[1](*args)
+        assert result.exit_code == 0, result.output
+        assert "Claude's own memory (1)" in result.output and "refund-window.md" in result.output, args
+        assert "No matching memories" not in result.output and answer(result.output) == "found"
+    assert "Claude's own" not in ask[1]("query", "refund window", "--mode", "graph").output
+    assert "No matching memories" in ask[1]("search", "apple pie").output
+    assert {p: p.read_bytes() for p in own[0].rglob("*") if p.is_file()} == before
+
+
+def test_a_failed_store_still_shows_it_and_is_still_a_failure(ask):
+    ask[0].error = RuntimeError("the store is gone")
+    result = ask[1]("search", "refund window")
+    assert result.exit_code == 1 and "refund-window.md" in result.output and "the store is gone" in result.output
+
+
+def test_the_server_answers_with_it(ask):
+    from ww.memory.mcp_server import handle_request
+
+    def call():
+        return handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                               "params": {"name": "search_memory", "arguments": {"query": "refund window"}}})["result"]
+
+    found = json.loads(call()["content"][0]["text"])
+    assert [(n["source"], n["name"]) for n in found] == [("claude", "refund-window")]
+    ask[0].error = RuntimeError("the store is gone")
+    failed = call()
+    assert failed["isError"] and "the store is gone" in failed["content"][0]["text"] and "refund-window.md" in failed["content"][0]["text"]

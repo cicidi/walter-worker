@@ -96,6 +96,12 @@
 <p>Files: <code>src/coworker/memory/metrics.py</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AW">TST-AW</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #201)</p>
+<a id="impl-ab--claude-codes-own-memory-in-the-search"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — Claude Code&#x27;s own memory in the search</h3>
+<p><a class="id-ref" href="../design/memory-platform-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a> (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/ww/memory/claude_memory.py"><code>src/ww/memory/claude_memory.py</code></a>, <code>cli_memory.py</code>, <code>mcp_server.py</code>, <a href="../../../../../src/ww/analytics/lookups.py"><code>src/ww/analytics/lookups.py</code></a>, <a href="../../../../../skills/memory/SKILL.md"><code>skills/memory/SKILL.md</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AZ">TST-AZ</a> passes.</p>
+<p>Status: done 2026-12-28</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -186,6 +192,11 @@
 <td>0.15.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#IMPL-S">IMPL-S</a>: <code>scripts/polish-loop-driver.sh</code> is deleted. <a class="id-ref" href="#IMPL-A">IMPL-A</a> names the client of <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-J">ARD-J</a> and no longer cites a deleted test. <a class="id-ref" href="#IMPL-C">IMPL-C</a> cites the test that replaced a deleted one, and a hook test by its present name</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>
