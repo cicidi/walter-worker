@@ -46,9 +46,9 @@ OLD_STATUS_LINE = f"{places.OLD_FOLDER}/analytics/hooks/status_line.py"
 OPENCODE_SKILL_DIRS = ("walter-worker", "the-super-lab", "the-super-lab-personal")
 
 
-def draw_command() -> str:
+def draw_command(folder: Path | None = None) -> str:
     """What the statusLine setting runs when `ww statusline on` sets it. The path stays when a new version is installed."""
-    return f"~/{places.folder().name}/bin/ww statusline draw"
+    return f"~/{(folder or places.folder()).name}/bin/ww statusline draw"
 
 
 #: The same in every form it had: the folder and the program each had an older name.
@@ -280,20 +280,22 @@ def draws_status_line(cfg) -> bool:
     return isinstance(line, dict) and isinstance(line.get("command"), str) and line["command"] in _DRAWS
 
 
-def in_the_new_name(text: bytes) -> bytes:
+def in_the_new_name(text: bytes, folder: Path | None = None) -> bytes:
     """A service file that `ww service install` wrote, as it writes it now: the program, the folder in use, the variables."""
     names = "|".join(map(re.escape, places.FOLDERS))
-    text = re.sub(rf"/(?:{names})(?=/(?:bin|logs)\b)".encode(), f"/{places.folder().name}".encode(), text)
+    text = re.sub(rf"/(?:{names})(?=/(?:bin|logs)\b)".encode(), f"/{(folder or places.folder()).name}".encode(), text)
     text = re.sub(rf"(/(?:{names})/bin/)coworker\b".encode(), rb"\1ww", text)
     return re.sub(rb"\bCOWORKER_(?=[A-Z])", b"WW_", text)
 
 
-def to_the_new_name(home: Path) -> list[str]:
+def to_the_new_name(home: Path, after: Path | None = None, dry_run: bool = False) -> list[str]:
     """Let what an earlier version installed use the names of today (cicidi/agent-job-tracker#157).
 
     That is the program `ww`, the folder in use, which can still be the old one, and WW_<NAME>. It
     changes the status line, the services, the two tmux files and the two links in ~/.local/bin. What
     is the user's own, and what is right already, stays. Returns a line for each thing changed.
+
+    A dry run writes nothing. `after` is the folder it takes for the one in use: the move has not been done then.
     """
     from . import backup, installer, service, tmux_block
     from .adapters.claude import _write_json_atomic
@@ -301,21 +303,26 @@ def to_the_new_name(home: Path) -> list[str]:
     if not os.access(places.folder() / "bin" / "ww", os.X_OK):
         return []
     done = []
+    after = after or places.folder()
     path = settings_path(home)
     held = _read_json(path)
-    if draws_status_line(held) and held["statusLine"]["command"] != draw_command():
-        held["statusLine"]["command"] = draw_command()
-        _write_json_atomic(path, held)  # copies the file first
-        done.append(f"status line in {path} (as it was: {backup.BACKUP_ROOT})")
+    if draws_status_line(held) and held["statusLine"]["command"] != draw_command(after):
+        held["statusLine"]["command"] = draw_command(after)
+        if not dry_run:
+            _write_json_atomic(path, held)  # copies the file first
+        done.append(f"status line in {path}" + ("" if dry_run else f" (as it was: {backup.BACKUP_ROOT})"))
     for unit in service.installed_units(home):
         text = unit.read_bytes()
-        if in_the_new_name(text) != text:
-            unit.write_bytes(in_the_new_name(text))
+        if in_the_new_name(text, after) != text:
+            if not dry_run:
+                unit.write_bytes(in_the_new_name(text, after))
             done.append(f"service {unit}")
-    service.reload(home)
+    if not dry_run:
+        service.reload(home)
     if tmux_block.setup_ran(home):
-        done += [f"tmux file {tmux_block.folder(home) / name}" for name in tmux_block.copy_shipped(home)]
-    done += [f"link {link}" for name in installer.NAMES if (link := installer.renew_local_link(home, name))]
+        written = tmux_block.shipped_differ(home) if dry_run else tmux_block.copy_shipped(home)
+        done += [f"tmux file {home / after.name / 'tmux' / name}" for name in written]
+    done += [f"link {link}" for name in installer.NAMES if (link := installer.renew_local_link(home, name, after, dry_run))]
     return done
 
 

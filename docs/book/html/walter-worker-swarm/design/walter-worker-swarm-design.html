@@ -324,7 +324,7 @@
 <td>Claims it for the other agent, starts that one and writes its report into the issue</td>
 </tr>
 </tbody></table></div>
-<p><strong>The claim.</strong> It is the comment <code>claimed-by: &lt;branch&gt; @ &lt;folder&gt; &lt;time&gt; (&lt;agent&gt; &lt;session&gt;)</code> with the label <code>claimed</code>. The agent is read from the names that Codex and Claude Code give their commands: <code>CODEX_THREAD_ID</code> and <code>CLAUDECODE</code>. A claim holds for 24 hours, until <code>handed-off:</code> or its own <code>released:</code> follows. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.</p>
+<p><strong>The claim.</strong> It is the comment <code>claimed-by: &lt;branch&gt; @ &lt;folder&gt; &lt;time&gt; (&lt;agent&gt; &lt;session&gt;)</code> with the label <code>claimed</code>. The agent is read from the names that Codex and Claude Code give their commands: <code>CODEX_THREAD_ID</code> and <code>CLAUDECODE</code>. A claim holds for 24 hours, until <code>handed-off:</code> or its own <code>released:</code> follows. Only comments of the user&#x27;s own account count, because on a public repository anybody can write these words. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.</p>
 <p><strong>Starting the other agent.</strong> <code>run</code> gives <code>codex exec</code> or <code>claude -p</code> the text of the issue and the owner&#x27;s own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After <code>--minutes</code> it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.</p>
 <p><strong>Limits.</strong> Only trackers on GitHub are supported; a local or a Jira one is still used as the skill spec-ticket says. Inside the sandbox of Codex a command has no network by default, so a Codex session asks its user before <code>ww task</code> reaches GitHub. A Linux that forbids programs to open a sandbox of their own makes every command of <code>codex exec</code> fail; the report then says so (seen on Ubuntu, 2026-12-28).</p>
 <p>A new session of a feature whose tracker is on GitHub is told of <code>list</code>, <code>claim</code> and <code>done</code>.</p>
@@ -1000,6 +1000,11 @@
 <td>1.22.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: tasks for Claude Code and Codex (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a>)</td>
+</tr>
+<tr>
+<td>1.22.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: comments of other accounts claim and give back nothing</td>
 </tr>
 <tr>
 <td>1.24.0</td>

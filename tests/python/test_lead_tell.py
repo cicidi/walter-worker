@@ -34,11 +34,11 @@ def at_prompt(line: str = "❯ ") -> str:
 
 
 @pytest.fixture(autouse=True)
-def own_machine(tmp_path, monkeypatch):
+def own_machine(tmux_folder, monkeypatch):
     monkeypatch.delenv("TMUX", raising=False)
     monkeypatch.delenv("TMUX_PANE", raising=False)
     monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
-    monkeypatch.setenv("TMUX_TMPDIR", str(tmp_path))
+    monkeypatch.setenv("TMUX_TMPDIR", str(tmux_folder))
     monkeypatch.setattr(live, "_ask_claude", lambda: {SID: {"pid": 77, "pane": "%9", "name": "impl-k"}})
 
 
