@@ -28,6 +28,7 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 | **TST-T** | PRD-P | The scripts that ask a model ask only the one the settings allow | no script asks a model since 2026-12-26; also TST-H of [install-and-uninstall](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan.md) | pass 2026-12-25 |
 | **TST-U** | PRD-P | `seed_dashboard.py` refuses to empty the database in use, also when `WW_ANALYTICS_DB` names it | `test_no_harm.py` `test_the_seed_script_refuses_the_database_in_use`, `test_the_seed_script_refuses_the_database_the_settings_file_names`, `test_the_seed_script_fills_a_database_named_for_it`, in a temporary home folder | pass 2026-12-26 |
 | **TST-W** | PRD-W | No file names a personal folder or an address | by hand: `git grep` for the home folder and the mail address | pass 2026-12-26 |
+| **TST-AF** | PRD-Y, PRD-Z | The README has the rows of the feature list; every area has a feature in it; every feature has a picture, and the script can draw each one; nothing private is on a picture | `test_feature_list.py`; the last part by hand: look at every changed picture | pass 2026-12-27 |
 
 ## Test Execution Order
 
@@ -49,6 +50,7 @@ Every case must pass. A skipped test counts as not run.
 | PRD-O | TST-R, TST-S |
 | PRD-P | TST-T, TST-U |
 | PRD-W | TST-W |
+| PRD-Y, PRD-Z | TST-AF |
 
 ## Change Log
 
@@ -62,3 +64,4 @@ Every case must pass. A skipped test counts as not run.
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | The introduction says when TST-J was looked at; TST-U: the script always refuses the database in use (DSGN-J) |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.7.0 | 2026-12-27 | TST-AF added |

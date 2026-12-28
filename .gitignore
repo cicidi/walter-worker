@@ -41,6 +41,7 @@ docs/superpowers/
 docs/features/**/raw/
 pic/*
 !pic/walter-worker-logo.png
+!pic/features/
 # Anchored: an unanchored ".coworker/" also matches ".coworker/" at any depth,
 # so a stray directory (e.g. a literal "~" path written by a bug) stayed
 # invisible to git status while containing a real file. A checkout can hold

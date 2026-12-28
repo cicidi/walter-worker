@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-R | 2026-12-27 | The list of walter-worker's features stands in the specification, the README shows it, and a feature that is completed gets a picture. The owner. |
 | ARD-Q | 2026-12-26 | While the old name goes: a new machine has the link `~/.coworker` too; a project's `.ww/` is read before its `.coworker/` and nothing there is moved; the old names end only when nothing uses them, and the-super-lab is changed first. The owner. |
 | ARD-P | 2026-12-26 | The name `coworker` is given up; everything says `ww`. The owner. |
 | ARD-O | 2026-12-26 | tmux and the Claude status bar belong to walter-worker. Two features are new: `tmux`, and `ui` with the sub-features claude-status-bar, web-dashboard and terminal-dashboard. |
@@ -34,6 +35,16 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+<a id="ard-r"></a>
+
+### ARD-R
+
+**Depends on:** none
+
+The owner asked for it in cicidi/walter-worker#253: the README should have a feature list, the list should be in the specification, and a feature that is completed should also have a picture. That a test compares the two copies, and that a script draws the pictures with invented data, was chosen by the session that built it: the repository is public (PRD-W), and a picture made by hand is not made again when the program changes.
+
+Rejected: a list in the README alone, because the owner wants it in the specification; pictures of the owner's own dashboard, because they show real sessions.
 
 ### ARD-Q
 
@@ -147,3 +158,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.10 | 2026-12-26 | ARD-P added |
 | 0.11 | 2026-12-26 | ARD-Q added |
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.12.0 | 2026-12-27 | ARD-R added |

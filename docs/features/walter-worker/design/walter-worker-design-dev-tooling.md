@@ -102,7 +102,7 @@ Nothing in the repository sets `core.hooksPath` (ARD-J), and nobody has to set i
 
 ### DSGN-J — The scripts
 
-This implements PRD-O and PRD-P. The five files in `scripts/` are not part of the installed package.
+This implements PRD-O and PRD-P, and PRD-Y and PRD-Z of the [feature list](../prd/walter-worker-prd-feature-list.md). The six files in `scripts/` are not part of the installed package.
 
 | Script | What it does | Writes, deletes or sends | Caller |
 |---|---|---|---|
@@ -110,6 +110,7 @@ This implements PRD-O and PRD-P. The five files in `scripts/` are not part of th
 | `migrate_features.py` | Moves `~/.ww/initiatives/` to `~/.ww/features/`; only lists without `--apply`, and refuses when the target exists | Moves the folder | None; a comment in `src/ww/config.py` names it. To be removed after version 0.2.0 |
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
 | `seed_dashboard.py` | Fills the analytics database it is given with invented sessions | See below | None |
+| `feature_pictures.py` | Draws the pictures of the feature list: it runs the real program in a temporary home folder with invented data and photographs it | Writes `pic/features/`; the temporary folder is deleted at the end | None; by hand, for a new or changed feature |
 | `bridge_to_obsidian.py` | Writes the analytics database as notes for the program Obsidian | Under `~/obsidian/coworker-brain/wiki/` it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy | None |
 
 Five more files were removed on 2026-12-26, because they no longer fitted the repository (QUES-E): the decision extractor and the gap filler, which wrote to `docs/<name>/` instead of `docs/features/<name>/`, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit `08b78233`. No script sends anything to a model now.
@@ -117,6 +118,8 @@ Five more files were removed on 2026-12-26, because they no longer fitted the re
 **`seed_dashboard.py`** empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that `WW_ANALYTICS_DB` names, and refuses the database in use before it opens anything (QUES-D). The database in use is the one that `session.storage.path` gives without that variable. `~/.ww/analytics/analytics.db` always counts as in use too, and so does the one in `~/.coworker`. A link to any of them is also refused. A developer who has set the variable for every shell has named that file and gets no question.
 
 The refusal is needed because the deletion has no other check. In one transaction the script runs `DELETE` without a condition on `file_ops`, `tool_calls`, `messages`, `session_summaries`, `session_stats`, `knowledge`, `skills` and `sessions`. It fails only when `replies`, `graph_queries` or `knowledge_sessions` holds a row that refers to a session or card.
+
+**`feature_pictures.py`** holds one function for each picture, and draws all of them or those named as arguments. The home folder it makes is as long as `/home/you`, which replaces it on the pictures, so that tables stay straight. A command that fails, or a page with a failed address, stops it. Somebody has to look at each changed picture before it is committed: no test can say that nothing private is on it. `tests/python/test_feature_list.py` compares the list, the README, the pictures and the functions.
 
 `seed_dashboard.py` and `bridge_to_obsidian.py` import `src.ww`, so they start only with the repository root on Python's path, for example as `python3 -m scripts.seed_dashboard` from the root.
 
@@ -172,3 +175,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.7 | 2026-12-26 | The program is called `ww` |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.9.0 | 2026-12-27 | DSGN-J: `feature_pictures.py` (IMPL-T) |
