@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.2.3
+version: 0.2.4
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -60,7 +60,8 @@ directly (CLAUDE.md, Mandatory Guardrails).
 ```bash
 # The main checkout: the folder the package is installed from. It can be
 # ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
-WW=$(python3 -c 'import ww, pathlib; print(pathlib.Path(ww.__file__).resolve().parents[2])')
+# A checkout not pulled since the rename has the package under its older name, coworker.
+WW=$(python3 -c 'from importlib.util import find_spec as f; from pathlib import Path; print(Path((f("ww") or f("coworker")).origin).resolve().parents[2])')
 cd "$WW" && git fetch origin
 git worktree add -b fix/{short-desc} "${WW%-worktrees/*}-worktrees/{short-desc}" origin/master
 # A checkout with no feature refuses edits. `ww feature list` shows the names.
