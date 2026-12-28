@@ -138,6 +138,10 @@
 <td><strong id="PRD-S"><a id="prd-s"></a><a class="id-ref" href="#PRD-S">PRD-S</a></strong></td>
 <td>Whatever recorded a session, the database holds its times in UTC in one form, one name for each tool, and counts taken from the stored rows.</td>
 </tr>
+<tr>
+<td><strong id="PRD-T"><a id="prd-t"></a><a class="id-ref" href="#PRD-T">PRD-T</a></strong></td>
+<td>A session of Codex, the coding agent of OpenAI, is recorded like the others: its prompts and replies, tool calls, changed files, model, tokens and sub-agents.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The web dashboard is the <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics dashboard</a> feature. Session summaries, knowledge cards (<code>ww knowledge</code>), the memory curator, and the <code>SessionEnd</code> hook that runs <code>ww memory capture</code> and <code>ww memory close</code> belong to the <a href="../../memory-platform/prd/memory-platform-prd.html">memory platform</a> feature. Registering the hooks is specified in <a href="../../install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a>. Gemini CLI sessions are not recorded.</p>
@@ -188,6 +192,11 @@
 <td>0.8.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-T">PRD-T</a>: sessions of Codex (cicidi/walter-worker#251)</td>
 </tr>
 </tbody></table></div>
       </div>

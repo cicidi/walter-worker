@@ -1,0 +1,176 @@
+"""Sessions of Codex in the analytics database (analytics-listener DSGN-G).
+
+The lines are those of Codex 0.154.0, with the fields the importer reads.
+"""
+import json
+import os
+import time
+
+import pytest
+from click.testing import CliRunner
+
+from ww.analytics import auto_import, codex
+from ww.analytics.db import get_db
+from ww.cli import main
+from ww.dashboard import resume
+
+SID = "01a2bb98-55d7-71b2-8c8e-8091a4182f32"
+SUB = "01a2bb99-1111-71b2-8c8e-8091a4182f33"
+
+
+class Rollout:
+    """A session's file, written line by line as Codex does."""
+
+    def __init__(self, home, sid=SID, day="2026/12/28", cwd="/home/u/project/shop", **meta):
+        folder = home / "sessions" / day
+        folder.mkdir(parents=True, exist_ok=True)
+        self.path, self.sid, self.second = folder / f"rollout-2026-12-28T00-14-29-{sid}.jsonl", sid, 0
+        self.line("session_meta", {"id": sid, "session_id": sid, "timestamp": "2026-12-28T08:00:00.000Z", "cwd": cwd, "source": "cli", **meta})
+        self.line("turn_context", {"turn_id": "t1", "model": "gpt-5.6-sol"})
+
+    def line(self, kind, payload):
+        self.second += 1
+        with self.path.open("a", encoding="utf-8") as file:
+            file.write(json.dumps({"timestamp": f"2026-12-28T08:00:{self.second:02}.000Z", "type": kind, "payload": payload}) + "\n")
+
+    def item(self, kind, **item):
+        self.line("event_msg", {"type": "item_completed", "turn_id": "t1", "item": {"type": kind, **item}})
+
+    def said(self, user, agent=None):
+        self.item("UserMessage", id="u", content=[{"type": "text", "text": user}])
+        if agent:
+            self.item("AgentMessage", id="a", content=[{"type": "Text", "text": agent}])
+
+    def command(self, call, cmd, output="Process exited with code 0", name="exec_command", key="cmd", code=None):
+        self.line("response_item", {"type": "function_call", "name": name, "arguments": json.dumps({key: cmd}), "call_id": call})
+        if code is not None:
+            self.item("CommandExecution", id=call, exit_code=code, duration={"secs": 1, "nanos": 500_000_000})
+        self.line("response_item", {"type": "function_call_output", "call_id": call, "output": output})
+
+    def used(self, response, thread=None, **usage):
+        self.line("token_usage_record", {"thread_id": thread or self.sid, "turn_id": "t1", "response_id": response, "usage": usage})
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "claude")
+    monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "hooks")
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "none.db")
+    return tmp_path / "codex"
+
+
+@pytest.fixture
+def conn(home, tmp_path, monkeypatch):
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
+    conn = get_db()
+    yield conn
+    conn.close()
+
+
+def rows(conn, sql):
+    return [tuple(row) for row in conn.execute(sql)]
+
+
+def test_a_session_comes_with_its_words_calls_files_and_tokens(home, conn):
+    one = Rollout(home, git={"branch": "feat/cart"})
+    # What Codex adds to the conversation is not the user's.
+    one.line("response_item", {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "# AGENTS.md instructions"}]})
+    one.said("add a cart", "It is there.")
+    one.command("c1", "pytest", code=1)
+    one.line("response_item", {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c2", "input": "*** Begin Patch"})
+    one.item("FileChange", id="c2", status="completed", changes={"/home/u/project/shop/cart.py": {"type": "add"},
+                                                                "/home/u/project/shop/app.py": {"type": "update"}})
+    one.used("r1", input_tokens=100, cached_input_tokens=80, output_tokens=7, reasoning_output_tokens=3)
+    one.used("r2", input_tokens=5, cached_input_tokens=80, output_tokens=1)  # a maker that leaves the cache out of the input
+
+    assert codex.import_all(conn) == (1, {SID})
+    assert rows(conn, "SELECT id, ide, project, cwd, model, branch, created_at, closed_at FROM sessions") == [
+        (SID, "codex", "shop", "/home/u/project/shop", "gpt-5.6-sol", "feat/cart", "2026-12-28T08:00:00.000Z", "2026-12-28T08:00:12.000Z")]
+    assert rows(conn, "SELECT type, content FROM messages ORDER BY seq") == [("user", "add a cart"), ("assistant", "It is there.")]
+    assert rows(conn, "SELECT tool, json_extract(args, '$.command'), is_error, duration_ms FROM tool_calls ORDER BY seq_before") == [
+        ("Bash", "pytest", 1, 1500), ("Edit", None, 0, None)]
+    assert rows(conn, "SELECT op, path, file_type FROM file_ops ORDER BY op") == [
+        ("edit", "/home/u/project/shop/app.py", "py"), ("write", "/home/u/project/shop/cart.py", "py")]
+    assert rows(conn, "SELECT tokens_input, tokens_cache_read, tokens_output, tokens_reasoning, turn_count, bash_count, write_count "
+                      "FROM session_stats") == [(25, 160, 8, 3, 1, 1, 1)]
+
+
+@pytest.mark.parametrize("output, error", [
+    ("Exit code: 0\nWall time: 0 seconds", 0), ("Wall time: 1\nProcess exited with code 128", 1),
+    ("Command blocked by PreToolUse hook: no feature", 1), ("the text says Exit code: 1 somewhere", 0)])
+def test_a_call_that_failed_or_was_refused_is_an_error(home, conn, output, error):
+    one = Rollout(home)
+    one.said("go")
+    one.command("c1", ["git", "status"], output, name="shell", key="command")
+    codex.import_all(conn)
+    assert rows(conn, "SELECT json_extract(args, '$.command'), is_error, result FROM tool_calls") == [("git status", error, output)]
+
+
+def test_a_second_import_adds_only_what_is_new(home, conn):
+    one = Rollout(home)
+    one.said("first")
+    one.used("r1", input_tokens=1, output_tokens=1)
+    assert codex.import_file(one.path, conn) and codex.import_all(conn)[0] == 0
+    one.said("second", "done")
+    one.used("r2", input_tokens=1, output_tokens=1)
+    assert codex.import_file(one.path, conn) and codex.import_file(one.path, conn)
+    assert rows(conn, "SELECT content FROM messages ORDER BY seq") == [("first",), ("second",), ("done",)]
+    assert rows(conn, "SELECT tokens_output, message_count FROM session_stats") == [(2, 3)]
+
+
+def test_a_sub_agent_counts_in_the_session_it_works_for(home, conn):
+    Rollout(home).said("ask somebody")
+    sub = Rollout(home, SUB, "2026/12/29", session_id=SID, source={"subagent": {"thread_spawn": {"parent_thread_id": SID, "depth": 1}}})
+    sub.said("a prompt that the user did not write")
+    sub.command("s1", "ls")
+    sub.used("r0", thread=SID, output_tokens=50)  # copied from the session that started it
+    sub.used("r9", output_tokens=5)
+    assert codex.import_all(conn) == (1, {SID})
+    assert rows(conn, "SELECT content FROM messages") == [("ask somebody",)]
+    assert rows(conn, "SELECT session_id, parent_call_id FROM tool_calls") == [(SID, SUB)]
+    assert rows(conn, "SELECT reply_id, agent_id, tokens_output FROM replies") == [("r9", SUB, 5)]
+
+
+@pytest.mark.parametrize("source, kept", [("exec", True), ({"custom": "my-tool"}, True),
+                                          ({"subagent": "review"}, False), ({"internal": "memory_consolidation"}, False)])
+def test_what_codex_does_for_itself_is_no_session(home, conn, source, kept):
+    Rollout(home, source=source).said("hello")
+    assert codex.import_all(conn)[0] == kept
+
+
+def test_an_older_file_and_one_that_was_opened_and_left(home, conn):
+    old = Rollout(home)
+    old.line("event_msg", {"type": "user_message", "message": "from before"})
+    old.line("event_msg", {"type": "agent_message", "message": "yes"})
+    Rollout(home, SUB)
+    (home / "sessions/2026/12/28/rollout-broken.jsonl").write_text('{"type": "sess')
+    assert codex.import_all(conn)[0] == 1
+    assert rows(conn, "SELECT type, content FROM messages ORDER BY seq") == [("user", "from before"), ("assistant", "yes")]
+
+
+def test_the_hook_and_the_general_import_know_codex(home, conn, tmp_path):
+    one = Rollout(home)
+    one.said("go")
+    # The hooks run in Codex too and leave a folder; the session is stored once, from its own file.
+    hooks = tmp_path / "hooks" / SID
+    hooks.mkdir(parents=True)
+    (hooks / "session.yaml").write_text(f'session_id: "{SID}"\nide: "claude-code"\n')
+    (hooks / "messages.jsonl").write_text('{"content": "go"}\n')
+    done = CliRunner().invoke(main, ["analytics", "import-session"], input=json.dumps({"transcript_path": str(one.path)}))
+    assert done.exit_code == 0, done.output
+    assert rows(conn, "SELECT id, ide FROM sessions") == [(SID, "codex")]
+    assert auto_import.run_once(force=True)["codex"] == 1
+    assert rows(conn, "SELECT id, ide FROM sessions") == [(SID, "codex")]
+    one.said("more")
+    os.utime(one.path, (time.time() + 1,) * 2)  # the time of a file is kept less exactly than that of an import
+    assert auto_import.catch_up(conn) == 1
+
+
+def test_the_command_that_resumes_it(home, tmp_path):
+    Rollout(home)
+    here = {"id": SID, "ide": "codex", "cwd": str(tmp_path)}
+    gone = {"id": SUB, "ide": "codex", "cwd": str(tmp_path)}
+    told = resume.commands([here, gone])
+    assert told[SID] == {"command": f"cd {tmp_path} && codex resume {SID}", "reason": None}
+    assert told[SUB]["command"] is None and "Codex no longer holds" in told[SUB]["reason"]

@@ -79,7 +79,7 @@ The importers look for the files where the programs keep them: the transcripts u
 |---|---|
 | `create-db` | Creates the database with its schema |
 | `import` | The same pass as `once`, with a line for each session |
-| `once` | One pass: Claude Code transcripts under `~/.claude/projects/`, then hook directories, then OpenCode sessions from `opencode.db`. A transcript or an OpenCode session is imported again when it changed after its last import; a hook directory is skipped when its session is in the database, has a transcript, or comes from OpenCode (`run_once` in `auto_import.py`) |
+| `once` | One pass: Claude Code transcripts under `~/.claude/projects/`, then sessions of Codex (DSGN-G), then hook directories, then OpenCode sessions from `opencode.db`. A transcript or an OpenCode session is imported again when it changed after its last import; a hook directory is skipped when its session is in the database, has a transcript, or comes from OpenCode (`run_once` in `auto_import.py`) |
 | `repair` | Copies the database beside itself, removes invented and duplicate rows and whatever a session copied from the session it continues ([web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md), DSGN-CO), imports every source again, and fills the relations between sessions; `--db` names another database |
 | `daemon` | Runs `once` every 30 minutes, forever; nothing starts it automatically |
 | `import-session` | Imports the one transcript named in a hook payload on standard input; quiet with exit 0 when there is none. The Stop hook runs it after every reply (`cli_analytics.py:49-73` at `634adf1`) |
@@ -129,6 +129,25 @@ The database, `index.jsonl`, and the traces are never pruned. `_unattributed/` i
 Claude Code sends the event `Notification` when it waits for a permission, an answer or the next prompt. `on-notification.sh` then shows one alert with `notify-send`, or with `osascript` on macOS. The title holds the folder's name and, in tmux, the session's; the message is passed as it is, never through a shell.
 
 No alert comes within 30 seconds of the last one of the same session, in a terminal that raises its own (ghostty, kitty, iTerm), or without a notifier. The setting `hooks.notify`, `WW_NOTIFY=0` or the file `~/.ww/notify-off` switches it off. The hook always exits 0. This implements PRD-R.
+
+### DSGN-G — Sessions of Codex
+
+This implements PRD-T. Codex keeps one file for each session, `sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl`, in `~/.codex` or in the folder that `CODEX_HOME` names. It only adds lines to the file. `codex.py` reads it; what is said here was read from files of Codex 0.154.0.
+
+| Stored | Taken from |
+|---|---|
+| Prompts and replies | The items `UserMessage` and `AgentMessage`. The conversation that is sent to the model is not used, because it also holds texts that Codex added |
+| Tool calls | The calls and their outputs. A shell command is stored as `Bash` and a patch as `Edit`, so that the pages count them with those of the other agents |
+| Error and duration | The item of the finished command or patch. Without one, the exit code in the output; a call that a hook refused is an error |
+| Changed files | The item `FileChange` |
+| Tokens | One record for each reply. Codex counts tokens from the cache as input too; they are taken out, as they are for the other agents |
+| Model, folder, branch | The first line and the start of each turn |
+
+A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
+
+The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.
+
+Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -210,6 +229,7 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | Curator | The weekly maintenance job of the [memory platform](../../memory-platform/design/memory-platform-design.md) feature, which among other steps prunes old session directories |
 | mem0 | The library the memory platform uses to store and search short lessons; the curator does not run without it |
 | OpenCode | Another AI coding tool in the terminal; walter-worker reads its sessions from its database |
+| Codex | The coding agent of OpenAI; walter-worker reads its sessions from the files Codex keeps |
 | SessionEnd | The Claude Code event fired once when a session ends; the memory platform's summary hook runs on it |
 | Python `str()` text | The way Python prints a value, for example `{'a': 'b'}` for a dictionary; it is not JSON |
 | Write-ahead logging | A SQLite mode that lets readers and a writer work at the same time |
@@ -245,3 +265,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.24.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.24.2 | 2026-12-27 | Problem Statement, Alternatives and QUES-I agree with DSGN-C: durations come from transcripts since 2026-12-14 |
 | 0.25.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.26.0 | 2026-12-28 | DSGN-G: sessions of Codex (cicidi/walter-worker#251) |

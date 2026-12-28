@@ -56,13 +56,13 @@ def register_analytics(main_group: click.Group) -> None:
         stats = run_once(verbose=True)
         console.print(
             f"[green]Imported:[/green] claude_jsonl={stats['claude_jsonl']} "
-            f"claude_hooks={stats['claude_hooks']} opencode={stats['opencode']} "
+            f"claude_hooks={stats['claude_hooks']} codex={stats['codex']} opencode={stats['opencode']} "
             f"skipped={stats['skipped']}"
         )
 
     @analytics.command("import-session")
     def analytics_import_session():
-        """Import one Claude Code session from a hook payload on stdin.
+        """Import one session of Claude Code or Codex from a hook payload on stdin.
 
         The Stop hook runs this after every reply, so the database follows the
         chat as it happens instead of waiting for a daemon nobody started. The
@@ -74,7 +74,7 @@ def register_analytics(main_group: click.Group) -> None:
         import json
         import sys
         from pathlib import Path
-        from .analytics import auto_import
+        from .analytics import auto_import, codex
 
         try:
             payload = json.loads(sys.stdin.read() or "{}")
@@ -85,7 +85,10 @@ def register_analytics(main_group: click.Group) -> None:
             return
         conn = auto_import.get_db()
         try:
-            auto_import.import_claude_jsonl(path, conn)
+            if codex.is_rollout(path):
+                codex.import_file(path, conn)
+            else:
+                auto_import.import_claude_jsonl(path, conn)
             if payload.get("hook_event_name") == "SessionEnd":
                 auto_import.catch_up(conn)
         finally:

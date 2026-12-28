@@ -42,6 +42,7 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-W** | PRD-D | An OpenCode session with a prompt, a tool call and a compaction leaves nothing under `~/.ww/analytics/`, and the compaction still asks for the state file | `tests/hooks/opencode-record.bats` | pass 2026-12-26 |
 | **TST-X** | PRD-E | A transcript with a line cut inside a character, a line cut short, lines that are not a JSON object, or half an emoji is imported with all its other messages | `tests/python/test_session_search.py` `test_a_damaged_line_does_not_hide_the_rest_of_the_transcript`, `test_half_an_emoji_does_not_hide_the_transcript` | pass 2026-12-27 |
 | **TST-Y** | PRD-D | A damaged hook record or OpenCode entry affects only itself; an OpenCode session that fails leaves nothing and is tried again; undone parts are removed and their tokens stay; `CLAUDE_CONFIG_DIR` and `XDG_DATA_HOME` are followed; a session without a folder gets no branch | `test_auto_import.py` `test_a_damaged_entry_of_opencode_keeps_no_session_out`, `test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again`, `test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay`, `test_the_sources_are_looked_for_where_the_programs_keep_them`; `test_import_data.py` `test_a_damaged_line_of_the_hook_records_costs_only_itself`, `test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one` | pass 2026-12-27 |
+| **TST-Z** | PRD-T | Everything PRD-T names is stored once, also after a second import; a sub-agent counts in its session; what Codex does for itself, a broken file and an empty session are left out; the hook, `once` and the end of a session know Codex | `test_codex_sessions.py`; by hand, the two real sessions on the owner's machine | pass 2026-12-28 |
 
 The following behavior is not covered by any test today:
 
@@ -84,6 +85,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-Q | TST-N |
 | PRD-R | TST-T |
 | PRD-S | TST-U, TST-V |
+| PRD-T | TST-Z |
 
 ## Change Log
 
@@ -109,3 +111,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 1.7.2 | 2026-12-27 | QUES-R left the list of untested behavior, because TST-V covers it; Traceability names TST-Y for PRD-D |
 | 1.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 1.9.0 | 2026-12-28 | TST-Z added: sessions of Codex |

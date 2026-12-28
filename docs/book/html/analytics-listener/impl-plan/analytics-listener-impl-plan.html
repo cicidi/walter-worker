@@ -49,7 +49,7 @@
 <p>The schema, the path override, and the migrations including the <code>initiative</code> to <code>feature</code> rename (<a class="id-ref" href="../design/analytics-listener-design.html#DSGN-C">DSGN-C</a>). Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
 <p>Verify: <a href="../../../../../tests/python/test_db_migration.py"><code>tests/python/test_db_migration.py</code></a> <code>test_rename_migrates_column_and_preserves_rows</code>, <code>test_rename_migration_is_idempotent</code>, and <code>test_fresh_database_has_token_columns</code> pass.</p>
 <a id="impl-d--importers"></a><h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Importers</h3>
-<p>Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the <code>once</code> and <code>daemon</code> loops (<a class="id-ref" href="../design/analytics-listener-design.html#DSGN-C">DSGN-C</a>). Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a> and the <a href="../../ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.html">analytics dashboard</a>, which reads the database.</p>
+<p>Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the <code>once</code> and <code>daemon</code> loops (<a class="id-ref" href="../design/analytics-listener-design.html#DSGN-C">DSGN-C</a>). Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a> and the <a href="../../ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.html">analytics dashboard</a>, which reads the database.</p>
 <p>Verify: <a href="../../../../../tests/python/test_import_data.py"><code>tests/python/test_import_data.py</code></a> <code>test_import_session_basic</code> and <code>test_import_session_pre_and_post_merge</code> pass, and <a href="../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_basic</code>, <code>test_import_claude_jsonl_reimport_appends_without_double_counting</code>, <code>test_run_once_hooks_skips_dot_and_underscore_dirs</code>, <code>test_run_daemon_one_iteration</code>, <code>test_the_end_of_a_session_catches_up_on_interrupted_turns</code>, and <code>test_a_session_in_which_nothing_happened_is_not_stored</code> pass.</p>
 <a id="impl-e--correction-detector"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Correction detector</h3>
 <p>Score prompts and write draft traces (<a class="id-ref" href="../design/analytics-listener-design.html#DSGN-D">DSGN-D</a>). Depends on: nothing. Blocks: nothing.</p>
@@ -63,6 +63,11 @@
 <p>The answers to <a class="id-ref" href="../design/analytics-listener-design.html#QUES-R">QUES-R</a> and <a class="id-ref" href="../design/analytics-listener-design.html#QUES-S">QUES-S</a>. Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Files: <code>src/coworker/analytics/import_data.py</code>, <code>.opencode/coworker-analytics/</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-V">TST-V</a> and <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-W">TST-W</a> pass.</p>
+<a id="impl-h--sessions-of-codex"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Sessions of Codex</h3>
+<p>Status: done 2026-12-28 (cicidi/walter-worker#251)</p>
+<p>The importer of <a class="id-ref" href="../design/analytics-listener-design.html#DSGN-G">DSGN-G</a>, and the command that resumes such a session. Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/ww/analytics/codex.py"><code>src/ww/analytics/codex.py</code></a>, <a href="../../../../../src/ww/analytics/auto_import.py"><code>src/ww/analytics/auto_import.py</code></a>, <a href="../../../../../src/ww/cli_analytics.py"><code>src/ww/cli_analytics.py</code></a>, <a href="../../../../../src/ww/dashboard/resume.py"><code>src/ww/dashboard/resume.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-Z">TST-Z</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -113,6 +118,11 @@
 <td>0.8.1</td>
 <td>2026-12-27</td>
 <td>Acceptance Criteria: <a class="id-ref" href="../design/analytics-listener-design.html#QUES-P">QUES-P</a> is closed and no longer blocks</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-H">IMPL-H</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

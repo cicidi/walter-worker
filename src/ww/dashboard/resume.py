@@ -1,11 +1,11 @@
-"""The command that continues a session of Claude Code or OpenCode (analytics-dashboard DSGN-I).
+"""The command that continues a session of Claude Code, Codex or OpenCode (analytics-dashboard DSGN-I).
 
 Claude Code looks for a session's transcript under a folder named after the
 folder it is started in, with every character but letters and digits turned
 into "-". The folder recorded in the database is not always that one: a
 checkout moves, and its transcripts are moved along. So the folder is found
-from the place of the transcript. OpenCode keeps its sessions in one database
-and opens them from any folder. The page only shows the command; nothing here
+from the place of the transcript. OpenCode keeps its sessions in one database,
+Codex keeps each in a file, and both open them from any folder. The page only shows the command; nothing here
 runs it.
 """
 
@@ -17,6 +17,7 @@ import shlex
 import sqlite3
 from pathlib import Path
 
+from ..analytics import codex
 from ..migrate import claude_dir
 
 
@@ -65,10 +66,11 @@ def _in_opencode() -> set[str]:
         return set()
 
 
-def _opencode(sid: str, cwd: str, held: set[str]) -> dict:
+def _by_id(name: str, command: str, sid: str, cwd: str, held: set[str]) -> dict:
+    """For an agent that finds a session by its id, whatever folder it is started in."""
     if sid not in held:
-        return {"command": None, "reason": "OpenCode no longer holds this session, so it cannot be resumed."}
-    command = f"opencode -s {shlex.quote(sid)}"
+        return {"command": None, "reason": f"{name} no longer holds this session, so it cannot be resumed."}
+    command = f"{command} {shlex.quote(sid)}"
     if os.path.isdir(cwd):
         return {"command": f"cd {shlex.quote(cwd)} && {command}", "reason": None}
     return {"command": command, "reason": "The folder it ran in no longer exists. The chat opens all the same."}
@@ -91,15 +93,19 @@ def place(sid: str, cwd: str, where: dict[str, str] | None = None, folders: dict
 
 
 def commands(sessions: list[dict]) -> dict[str, dict]:
-    """For each session of Claude Code and OpenCode its command, or the reason there is none.
+    """For each session of Claude Code, Codex and OpenCode its command, or the reason there is none.
 
     `sessions` hold id, ide and cwd.
     """
     where, folders, out = _transcripts(), {}, {}
     held = _in_opencode() if any(s["ide"] == "opencode" for s in sessions) else set()
+    # A file ends with the id of its session: rollout-<time>-<id>.jsonl.
+    files = {f.stem[-36:] for f in codex.files()} if any(s["ide"] == "codex" for s in sessions) else set()
     for s in sessions:
         if s["ide"] == "opencode":
-            out[s["id"]] = _opencode(s["id"], s["cwd"] or "", held)
+            out[s["id"]] = _by_id("OpenCode", "opencode -s", s["id"], s["cwd"] or "", held)
+        if s["ide"] == "codex":
+            out[s["id"]] = _by_id("Codex", "codex resume", s["id"], s["cwd"] or "", files)
         if s["ide"] != "claude-code":
             continue
         folder, reason = place(s["id"], s["cwd"] or "", where, folders)

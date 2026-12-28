@@ -21,7 +21,7 @@ from .blocks import (Act, Acts, INK2, Bars, Chart, Col, Columns, DocRoot, Docs, 
                      Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, chip, circles, dim, flow, meter, pill, rich, spark, strong)
 from .source import Refused, Source, clean
 
-AGENT = {"claude-code": "accent", "opencode": "blue"}
+AGENT = {"claude-code": "accent", "opencode": "blue", "codex": "green"}
 NOT_LOADED = "This part could not load. The rest of the page is complete."
 
 

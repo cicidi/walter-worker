@@ -1313,7 +1313,7 @@ class TestAnalyticsCommandBodies:
         """Lines 943-945: analytics once calls run_once."""
         monkeypatch.setattr(
             "ww.analytics.auto_import.run_once",
-            lambda verbose: {"claude_jsonl": 0, "claude_hooks": 0, "opencode": 0, "skipped": 0},
+            lambda verbose: {"claude_jsonl": 0, "claude_hooks": 0, "codex": 0, "opencode": 0, "skipped": 0},
         )
         result = runner.invoke(main, ["analytics", "once"])
         assert result.exit_code == 0

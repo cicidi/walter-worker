@@ -748,7 +748,8 @@ def catch_up(conn) -> int:
                 count += 1
         except Exception:  # one unreadable transcript must not stop the others
             continue
-    return count
+    from . import codex
+    return count + codex.import_all(conn, only=imported_at)[0]
 
 
 def run_once(verbose: bool = False, force: bool = False) -> dict:
@@ -756,7 +757,7 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
     file changed after its last import, so a live session's counts keep up
     (skipping every known id froze them at the first Stop)."""
     conn = get_db()
-    stats = {"claude_jsonl": 0, "claude_hooks": 0, "opencode": 0, "skipped": 0}
+    stats = {"claude_jsonl": 0, "claude_hooks": 0, "codex": 0, "opencode": 0, "skipped": 0}
 
     existing = set(r[0] for r in conn.execute("SELECT id FROM sessions").fetchall())
     imported_at = dict(conn.execute("SELECT session_id, updated_at FROM session_stats").fetchall())
@@ -783,7 +784,12 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
                     if verbose:
                         print(f"  [claude-jsonl] fail {sid}: {e}")
 
-    # --- Claude Code hooks (only when no transcript exists) ---
+    # --- Codex ---
+    from . import codex
+    stats["codex"], of_codex = codex.import_all(conn, force=force, verbose=verbose)
+    jsonl_ids |= of_codex
+
+    # --- Hooks of Claude Code and Codex (only when no transcript exists) ---
     if SESSIONS.exists():
         for session_dir in sorted(SESSIONS.iterdir()):
             if not session_dir.is_dir() or session_dir.name.startswith('.') or session_dir.name.startswith('_'):
@@ -820,14 +826,17 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
 
 
 def run_daemon(interval: int = POLL_INTERVAL):
+    from . import codex
+
     print(f"[daemon] Auto-import started (interval: {interval}s, {interval//60}min)")
     print(f"[daemon] Claude JSONL: {CLAUDE_PROJECTS}")
     print(f"[daemon] Claude hooks: {SESSIONS}")
+    print(f"[daemon] Codex:        {codex.folder() / 'sessions'}")
     print(f"[daemon] OpenCode DB:  {OPCODE_DB}")
 
     while True:
         stats = run_once(verbose=True)
         print(f"[daemon] {datetime.now().strftime('%H:%M:%S')} "
               f"claude_jsonl={stats['claude_jsonl']} claude_hooks={stats['claude_hooks']} "
-              f"opencode={stats['opencode']} skipped={stats['skipped']}")
+              f"codex={stats['codex']} opencode={stats['opencode']} skipped={stats['skipped']}")
         time.sleep(interval)
