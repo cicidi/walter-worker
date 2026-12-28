@@ -733,9 +733,8 @@ def register_memory_commands(main_group: click.Group) -> None:
 
         if action == "record":
             if not summary or not prevention_rule:
-                console.print("[red]--summary and --rule are required for record[/red]")
-                return
-            path = record_entry(
+                raise click.UsageError("--summary and --rule are required for record")
+            path, created = record_entry(
                 summary=summary,
                 prevention_rule=prevention_rule,
                 severity=severity,
@@ -744,8 +743,10 @@ def register_memory_commands(main_group: click.Group) -> None:
                 root_cause=root_cause,
                 fix=fix_desc,
             )
-            if path:
-                console.print(f"[green]Created wrong-history entry: {path.name}[/green]")
+            if created:
+                click.echo(f"Created wrong-history entry: {path.name}")
+            elif path:
+                click.echo(f"Already recorded: {path.name}")
             else:
                 console.print("[red]Failed to create entry[/red]")
 

@@ -185,7 +185,7 @@ Embeddings, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CL
 
 `memory sync` without `--scan` merges Graphify's nodes and edges into the existing graph and keeps existing edges as they are. Without Graphify output, it prints a note and exits 0. Edges imported by either command never decay (DSGN-C). These rules implement PRD-I.
 
-`memory wrong-history record --summary --rule [...]` writes an entry and rebuilds `INDEX.md`, and `index` only rebuilds. A missing summary or rule prints an error and exits 0. Recording the same summary twice on one day keeps the first entry file unchanged and still prints "Created". Both commands use the folder `docs/features/self-evolving-agent/wrong-history/` relative to the current folder. Run in any other folder, they create that folder tree there (QUES-F). These rules implement PRD-J.
+`memory wrong-history record --summary --rule [...]` writes an entry and rebuilds `INDEX.md`, and `index` only rebuilds. A missing summary or rule is an error with exit code 2. The same summary with the same rule on one day stays one entry, and the command says "Already recorded"; two lessons whose summaries only begin alike get two files. Line breaks in a summary or rule become spaces. Both commands use the folder `docs/features/self-evolving-agent/wrong-history/` relative to the current folder. Run in any other folder, they create that folder tree there (QUES-F). These rules implement PRD-J.
 
 ### DSGN-J — The model switch and the redaction
 
@@ -333,3 +333,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.28.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.28.2 | 2026-12-27 | Outdated statements corrected: DSGN-A names capture's own limit of ten minutes and meets PRD-A without exceptions; QUES-O is not "in progress"; QUES-A and QUES-J have a test (TST-B); Drawbacks and Reversibility agree with DSGN-B, DSGN-D and DSGN-I |
 | 0.29.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.30.0 | 2026-12-27 | DSGN-I: `wrong-history record` keeps two lessons whose summaries begin alike, says "Already recorded", and fails when the summary or rule is missing |
