@@ -11,7 +11,7 @@ last_verified: 2026-12-28
 
 This is a part of the [design](walter-worker-swarm-design.md). It says how the [PRD part on asking other models](../prd/walter-worker-swarm-prd-asking-models.md) is met; the words tool, provider, level, seat and team are explained there. Open questions stand in the [design's table](walter-worker-swarm-design.md#open-questions), QUES-Q to QUES-U.
 
-What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. **Tried** means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model's service and writes down what it is sent. The record is `../raw/research/2026-12-28-ask-tools-trial.md`. **Documented** means that it was read in the tool's own help or documentation and not tried. **UNKNOWN** means neither. No real model has been asked yet.
+What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. **Tried** means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model's service and writes down what it is sent. The record is `../raw/research/2026-12-28-ask-tools-trial.md`. **Documented** means that it was read in the tool's own help or documentation and not tried. **UNKNOWN** means neither. No real model has answered yet: the one call to a real service was refused, because the key in OpenCode's login had expired.
 
 ## Problem Statement
 
@@ -77,6 +77,7 @@ This implements PRD-AP. The order of the points stands in the PRD. The first fou
 | Its levels | From the list of models, as far as `--effort` knows them | From the same output, without `ultra` | The `variants` in `opencode models <provider> --verbose` (tried) |
 
 - **Codex.** `--bundled` gives the list that is built into the program. Without it, a router in the user's `config.toml` replaces the list (tried), and the check would speak about another service.
+- **An expired key.** On 2026-12-28 `opencode models opencode` listed `gpt-6.3-astra`, and the call itself was refused with "This API key has expired" (code 401). No tool has a command that asks its service about the login without a paid call, as far as was found. The seat fails while it is asked, with these words as the reason.
 - **An outdated Codex.** A model that Codex does not know and that the list of models has under `openai` leads to the message "update Codex".
 - **OpenCode without a login.** OpenCode says the same for an unknown provider and for one without a login. The list of models tells the two apart.
 - **Why the level is checked here.** None of the tools refuses a wrong one. Claude Code warns and takes the default, OpenCode sends none, and Codex takes the nearest or sends the wrong word on (all tried).
@@ -189,7 +190,7 @@ At the moment of a refresh, `opencode models --refresh` is run too when OpenCode
 
 This implements PRD-AQ and the ends of a call in PRD-AN.
 
-**Starting.** Every program is started without a shell and in a process group of its own. The text goes to standard input. No argument holds any part of it.
+**Starting.** Every program is started without a shell and in a process group of its own. The variable `PWD` is set to its working folder. OpenCode takes its folder from `PWD` and not from the folder it is started in: with the caller's `PWD` it sent the path and the `AGENTS.md` of the caller's checkout (tried). The text goes to standard input. No argument holds any part of it.
 
 **Stopping.** `_wait` in `src/ww/tasks.py` does this already for one program: at the time limit and at Ctrl-C it ends the whole group. With several programs in threads, Ctrl-C and TERM reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
 
@@ -234,3 +235,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | DSGN-R to DSGN-AA (cicidi/walter-worker#272) |
+| 0.1.1 | 2026-12-28 | DSGN-T: an expired key; DSGN-Y: `PWD`. Both seen in the first call to a real service |

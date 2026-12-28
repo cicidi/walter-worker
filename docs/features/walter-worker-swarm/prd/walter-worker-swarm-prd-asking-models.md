@@ -141,6 +141,7 @@ The points are checked in this order, and a seat's reason is the first one that 
 An unknown model gets one of four messages. When the list of models knows it but the installed Codex does not, the message says to update Codex and names the installed version. When it is gone or marked as going away, and the tool no longer offers it, the message says so and names the newest model of its family (PRD-AU). When there is no list of models and none can be fetched, the message says that the model cannot be checked; this is a failure too. In every other case the message says that there is no such model.
 
 - A level a model does not have is always a failure, never the nearest level. The level `ultra` of Codex is refused for every model with its own message: it works with several agents, which a seat does not have.
+- The check asks the tool, not the service. A login that is there but that the service refuses, such as an expired key, is found only when the text is sent, and is then a failure of PRD-AN.
 - A tool that does not answer a question of the check within 60 seconds fails the seat with that reason.
 - `ww ask --check SEAT...` only checks, writes no file, and needs neither `--input` nor `--out`. For a good seat it prints the tool, the provider, the model and the level. It ends with 0 when all seats are good and with 2 otherwise.
 - `--check --json` prints the same as a JSON list with an object for each seat: `seat`, `tool`, `provider`, `model`, `level`, `ok`, `reason`, `limits`, `notes`. A level that was not given is `null`. `notes` holds what PRD-AU says about the model.
@@ -280,3 +281,4 @@ The setting `ask.off` is a list of what may not be asked. By default it is empty
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | PRD-AL to PRD-AX (cicidi/walter-worker#272) |
+| 0.1.1 | 2026-12-28 | PRD-AP: what the check cannot see |
