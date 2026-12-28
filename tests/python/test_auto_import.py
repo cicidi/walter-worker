@@ -1386,7 +1386,7 @@ def test_run_daemon_one_iteration(monkeypatch):
         iterations.append(1)
         if len(iterations) >= 2:
             raise StopIteration
-        return {"claude_jsonl": 2, "claude_hooks": 3, "opencode": 1, "skipped": 5}
+        return {"claude_jsonl": 2, "claude_hooks": 3, "codex": 4, "opencode": 1, "skipped": 5}
 
     monkeypatch.setattr(ai_mod, "run_once", fake_run_once)
     monkeypatch.setattr(ai_mod.time, "sleep", lambda x: None)

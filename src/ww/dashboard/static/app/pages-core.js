@@ -2,7 +2,7 @@
 import { api, href, post, state } from "./main.js";
 import { h, fmt, section, finding, strong, note, empty, failed, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty, closing, flow } from "./ui.js";
 
-const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
+const AGENT_TONE = { "claude-code": "accent", opencode: "blue", codex: "green" };
 const agentTone = (ide) => AGENT_TONE[ide] || "muted";
 
 function scopeText() {

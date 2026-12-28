@@ -1,0 +1,198 @@
+"""Sessions of Codex, from the files it keeps itself (analytics-listener DSGN-G).
+
+Codex writes one file for each session, sessions/<year>/<month>/<day>/rollout-<time>-<id>.jsonl in its
+own folder, and only ever adds lines to it. A sub-agent has a file of its own, whose first line names the
+session it works for. As with the other agents, it is no session here: its calls and tokens count there.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from bisect import bisect_right
+from pathlib import Path
+
+from . import relations
+from .auto_import import _changed, _entry, _write_replies, stats_from_rows
+from .normalize import canonical_tool, project_from_cwd, utc_iso
+
+RESULT_LIMIT = 2000  # characters kept of what a call returned
+_FAILED = re.compile(r"^(?:Exit code: |Process exited with code )0*[1-9]|\A(?:Command blocked by|unsupported )", re.M)
+
+
+def folder() -> Path:
+    return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+
+
+def is_rollout(file: Path) -> bool:
+    return file.name.startswith("rollout-") and file.suffix == ".jsonl"
+
+
+def files() -> list[Path]:
+    return sorted((folder() / "sessions").glob("*/*/*/rollout-*.jsonl"))
+
+
+def about(file: Path) -> dict:
+    """What the first line says of a session, or {}. A copied conversation carries the first line of the other session too."""
+    try:
+        with file.open(encoding="utf-8", errors="replace") as lines:
+            first = _entry(next(lines, ""))
+    except OSError:
+        return {}
+    payload = first.get("payload")
+    return payload if first.get("type") == "session_meta" and isinstance(payload, dict) and payload.get("id") else {}
+
+
+def session_of(meta: dict) -> str:
+    """The session a file belongs to: its own, or the one a sub-agent works for. "" for what Codex does for itself."""
+    source = meta.get("source")
+    if meta.get("session_id") not in (None, meta["id"]):
+        return meta["session_id"]
+    if not isinstance(source, dict) or not source.keys() & {"subagent", "internal"}:  # the program that started it: "cli", "exec"
+        return meta["id"]
+    spawned = source.get("subagent")
+    spawned = spawned.get("thread_spawn") if isinstance(spawned, dict) else None
+    return (spawned or {}).get("parent_thread_id") or ""
+
+
+def families(found: list[Path]) -> dict[str, list[Path]]:
+    """The files of each session, by its id."""
+    out: dict[str, list[Path]] = {}
+    for file in found:
+        if (meta := about(file)) and (sid := session_of(meta)):
+            out.setdefault(sid, []).append(file)
+    return out
+
+
+def _text(content) -> str:
+    return "\n".join(part["text"] for part in content if isinstance(part, dict) and isinstance(part.get("text"), str)).strip() \
+        if isinstance(content, list) else ""
+
+
+def _call(payload: dict) -> tuple[str, dict]:
+    """A call's tool and arguments, under the names the other agents have for the same thing."""
+    name, given = payload.get("name") or payload["type"].removesuffix("_call"), payload.get("arguments")
+    if payload["type"] == "custom_tool_call":
+        return ("Edit", {"patch": payload.get("input")}) if name == "apply_patch" else (name, {"input": payload.get("input")})
+    try:
+        args = json.loads(given) if isinstance(given, str) else given or payload.get("action") or {}
+    except ValueError:
+        args = {"arguments": given}
+    args = args if isinstance(args, dict) else {"arguments": args}
+    if name in ("exec_command", "shell_command", "shell", "local_shell"):
+        command = args.pop("cmd", None) or args.pop("command", "")
+        return "Bash", {"command": command if isinstance(command, str) else " ".join(map(str, command)), **args}
+    return canonical_tool({"web_search": "websearch"}.get(name, name)), args
+
+
+def _output(value) -> str:
+    return value if isinstance(value, str) else _text(value) or json.dumps(value, ensure_ascii=False)
+
+
+def import_session(sid: str, found: list[Path], conn) -> bool:
+    """Store one session with its sub-agents. A second import adds what was written since. False when nothing was said in it."""
+    metas = {file: about(file) for file in found}
+    own = next((file for file, meta in metas.items() if meta.get("id") == sid), None)
+    if own is None:
+        return False
+    cwd = metas[own].get("cwd") or ""
+    project = project_from_cwd(cwd)
+    messages, older, calls, changes, replies = [], [], [], [], []
+    results: dict[str, dict] = {}  # of each call what is known: error, text, ms
+    clock: list[str] = []  # the latest time up to each line of the session's own file
+    model = ""
+    for file in (own, *(f for f in found if f != own)):
+        agent = None if file == own else metas[file]["id"]
+        models: dict[str, str] = {}  # of each turn
+        for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
+            entry = _entry(line)
+            payload, at = entry.get("payload"), entry.get("timestamp") or ""
+            if not agent:
+                clock.append(max(at, clock[-1] if clock else ""))
+            if not isinstance(payload, dict):
+                continue
+            seq = max(0, bisect_right(clock, at) - 1) if agent else line_no
+            kind, sort = entry.get("type"), payload.get("type") or ""
+            item = payload.get("item") if sort == "item_completed" and isinstance(payload.get("item"), dict) else {}
+            if kind == "turn_context":
+                models[payload.get("turn_id")] = payload.get("model") or ""
+                model = model if agent else payload.get("model") or model
+            elif kind == "token_usage_record":
+                used = payload.get("usage") or {}
+                if payload.get("thread_id") == metas[file]["id"] and payload.get("response_id"):
+                    cached, written = used.get("cached_input_tokens") or 0, used.get("cache_write_input_tokens") or 0
+                    # OpenAI counts what came from the cache as input too. The other agents do not, nor do some makers behind a proxy.
+                    new = used.get("input_tokens") or 0
+                    new -= cached + written if new >= cached + written else 0
+                    replies.append((payload["response_id"], agent, None, seq, utc_iso(at), models.get(payload.get("turn_id")) or model,
+                                    new, used.get("output_tokens"), cached, written, used.get("reasoning_output_tokens")))
+            elif item.get("type") in ("UserMessage", "AgentMessage"):
+                if not agent and (text := _text(item.get("content"))):
+                    messages.append((sid, seq, "user" if item["type"] == "UserMessage" else "assistant", text, utc_iso(at)))
+            elif not agent and kind == "event_msg" and sort in ("user_message", "agent_message"):  # a session of an older Codex
+                if text := str(payload.get("message") or "").strip():
+                    older.append((sid, seq, "user" if sort == "user_message" else "assistant", text, utc_iso(at)))
+            elif item.get("type") == "CommandExecution":
+                took = item.get("duration") or {}
+                results.setdefault(item.get("id"), {}).update(
+                    error=int(bool(item.get("exit_code"))), ms=round((took.get("secs") or 0) * 1000 + (took.get("nanos") or 0) / 1e6))
+            elif item.get("type") == "FileChange":
+                results.setdefault(item.get("id"), {}).update(error=int(item.get("status") != "completed"))
+                for path, change in (item.get("changes") or {}).items():
+                    op = "write" if isinstance(change, dict) and change.get("type") == "add" else "edit"
+                    changes.append((sid, item.get("id"), op, path, Path(path).suffix.lstrip(".") or None, project, seq, utc_iso(at)))
+            elif kind == "response_item" and sort.endswith("_call"):
+                tool, args = _call(payload)
+                server = payload.get("namespace") or ""
+                calls.append((sid, payload.get("call_id") or payload.get("id") or f"{line_no}", tool, "mcp" if server.startswith("mcp__") else "builtin",
+                              server.removeprefix("mcp__") or None, agent, json.dumps(args, ensure_ascii=False), seq, seq, utc_iso(at)))
+            elif kind == "response_item" and sort.endswith("_call_output"):
+                text = _output(payload.get("output"))
+                known = results.setdefault(payload.get("call_id"), {})
+                known.setdefault("error", int(bool(_FAILED.search(text))))
+                known["text"] = text[:RESULT_LIMIT]
+    messages = messages or older
+    if not messages:
+        return False
+    conn.execute(
+        """INSERT INTO sessions (id, ide, project, cwd, model, branch, created_at, closed_at)
+           VALUES (?, 'codex', ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET ide='codex', project=excluded.project, cwd=excluded.cwd, model=excluded.model,
+               branch=excluded.branch, created_at=excluded.created_at, closed_at=excluded.closed_at""",
+        (sid, project, cwd, model, (metas[own].get("git") or {}).get("branch") or None,
+         utc_iso(metas[own].get("timestamp") or clock[0]), utc_iso(clock[-1])))
+    conn.executemany("INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)", messages)
+    conn.executemany("""INSERT OR IGNORE INTO tool_calls (session_id, call_id, tool, tool_type, server_name, parent_call_id, args,
+                        seq_before, seq_after, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", calls)
+    conn.executemany("UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result), duration_ms = COALESCE(?, duration_ms) "
+                     "WHERE session_id = ? AND call_id = ?", [(r.get("error"), r.get("text"), r.get("ms"), sid, call) for call, r in results.items()])
+    conn.executemany("""INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, seq, ts)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", changes)
+    _write_replies(conn, sid, replies)
+    stats_from_rows(conn, sid)
+    relations.update(conn, sid)
+    conn.commit()
+    return True
+
+
+def import_file(file: Path, conn) -> bool:
+    """Import the session a file belongs to, with its sub-agents. They start on its day or later."""
+    sid = session_of(meta) if (meta := about(file)) else ""
+    day = file.parent.parts[-3:]
+    return bool(sid) and import_session(sid, families([f for f in files() if f.parent.parts[-3:] >= day or f == file]).get(sid, []), conn)
+
+
+def import_all(conn, force: bool = False, only=None, verbose: bool = False) -> tuple[int, set[str]]:
+    """Import every session that changed since its last import, or those of `only`. Returns how many, and the ids found."""
+    imported_at = dict(conn.execute("SELECT session_id, updated_at FROM session_stats").fetchall())
+    count, found = 0, families(files())
+    for sid, group in found.items():
+        if only is not None and sid not in only or not force and sid in imported_at and not any(_changed(f, imported_at[sid]) for f in group):
+            continue
+        try:
+            count += import_session(sid, group, conn)
+        except Exception as e:  # one that cannot be read must not stop the others
+            conn.rollback()
+            if verbose:
+                print(f"  [codex] fail {sid}: {e}")
+    return count, set(found)

@@ -54,6 +54,7 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 | **PRD-Q** | Each call of a skill is recorded with the skill's name and counted once, however it was recorded. |
 | **PRD-R** | When Claude waits for the user, one desktop alert names the session's folder; at most one per session in 30 seconds. The user can switch it off, and it never disturbs the session. |
 | **PRD-S** | Whatever recorded a session, the database holds its times in UTC in one form, one name for each tool, and counts taken from the stored rows. |
+| **PRD-T** | A session of Codex, the coding agent of OpenAI, is recorded like the others: its prompts and replies, tool calls, changed files, model, tokens and sub-agents. |
 
 ## Out of Scope
 
@@ -75,3 +76,4 @@ bash and python3 for the hooks; Python with the walter-worker package for the im
 | 0.6 | 2026-12-26 | PRD-I to PRD-Q added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.7 | 2026-12-26 | PRD-R and PRD-S added from the backfill of 2026-12-12; OpenCode sessions are imported whole |
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.9.0 | 2026-12-28 | PRD-T: sessions of Codex (cicidi/walter-worker#251) |

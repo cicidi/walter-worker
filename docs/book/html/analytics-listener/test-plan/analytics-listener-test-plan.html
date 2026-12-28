@@ -217,6 +217,13 @@
 <td><code>test_auto_import.py</code> <code>test_a_damaged_entry_of_opencode_keeps_no_session_out</code>, <code>test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again</code>, <code>test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay</code>, <code>test_the_sources_are_looked_for_where_the_programs_keep_them</code>; <code>test_import_data.py</code> <code>test_a_damaged_line_of_the_hook_records_costs_only_itself</code>, <code>test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one</code></td>
 <td>pass 2026-12-27</td>
 </tr>
+<tr>
+<td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a></td>
+<td>Everything <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a> names is stored once, also after a second import; a sub-agent counts in its session; what Codex does for itself, a broken file and an empty session are left out; the hook, <code>once</code> and the end of a session know Codex</td>
+<td><code>test_codex_sessions.py</code>; by hand, the two real sessions on the owner&#x27;s machine</td>
+<td>pass 2026-12-28</td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -311,6 +318,10 @@
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a></td>
 <td><a class="id-ref" href="#TST-U">TST-U</a>, <a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a></td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -418,6 +429,11 @@
 <td>1.8.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>1.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a> added: sessions of Codex</td>
 </tr>
 </tbody></table></div>
       </div>
