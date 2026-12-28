@@ -1,6 +1,6 @@
 ---
 name: knowledge
-version: 0.2.2
+version: 0.2.3
 description: |
   Use when past sessions should be summarized into short notes and knowledge
   cards in the local analytics database: one session, or every session since a
@@ -22,7 +22,8 @@ compatibility: claude-code,opencode
 # knowledge
 
 Two commands that summarize recorded sessions with a model and store the
-result in `~/.coworker/analytics/analytics.db`.
+result in the database `~/.ww/analytics/analytics.db`.
+`ww config get session.storage.path` prints where it is on this machine.
 
 ## When to Use
 
@@ -79,9 +80,9 @@ goes on.
 An answer that is empty or cannot be read changes nothing and is reported as a
 failure.
 
-To read the notes of a session:
+To read the notes of a session, with the path that command prints:
 
 ```bash
-sqlite3 ~/.coworker/analytics/analytics.db \
+sqlite3 ~/.ww/analytics/analytics.db \
   "SELECT context_to_remember, efficiency_tip FROM session_summaries WHERE session_id = '<session_id>'"
 ```

@@ -1,6 +1,6 @@
 ---
 name: init
-version: 0.1.2
+version: 0.1.3
 description: Auto-scan project and generate config — detects language, dependencies, IDEs
 triggers:
 - init
@@ -27,7 +27,7 @@ For a project, the CLI will:
 1. Scan the project for language, framework, dependencies
 2. Detect installed IDEs
 3. Show findings for confirmation
-4. Create `.coworker/coworker.yaml`; one that exists is kept
+4. Create `.ww/coworker.yaml`; one that exists is kept
 5. Create `docs/` and `CLAUDE.local.md`, or refresh its Project Info section, and add
    `CLAUDE.local.md` and `docs/state/` to `.gitignore` when it creates the file
 

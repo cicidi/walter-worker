@@ -1,6 +1,6 @@
 ---
 name: project
-version: 0.1.1
+version: 0.1.2
 description: |
   Use when managing the project catalog — add, edit, remove, list, show,
   or sync projects. Use when the user mentions project catalog, adding a
@@ -21,7 +21,7 @@ compatibility: claude-code,opencode
 
 # project
 
-Manage the project catalog (`~/.coworker/project.yaml`). Each entry tracks
+Manage the project catalog (`~/.ww/project.yaml`). Each entry tracks
 a project's local path, repo URL, team, owners, on-call, Slack channels, deploy
 facts, and upstream/downstream relationships. A feature's sessions are given
 these at their start (`ww feature facts <name>`, the lines `Context of`).
@@ -66,6 +66,6 @@ When the user runs `add`:
    `ww project edit <name> --add-owner <person> --oncall <who> --add-slack '#channel' --deploy env=prod`.
    `--deploy KEY=VALUE` holds facts such as `env`, `region` or a status page, never a secret: one that looks
    like a secret is refused. To correct an entry: `--remove-owner <person>`, `--remove-slack <channel>`,
-   `--deploy KEY=` and `--oncall ""`. Owners, on-call and deploy facts stay in `~/.coworker/project.yaml` and
+   `--deploy KEY=` and `--oncall ""`. Owners, on-call and deploy facts stay in `~/.ww/project.yaml` and
    go to a feature's sessions; `project sync` leaves them out of the block it writes into each project's
    `CLAUDE.local.md`, which does hold the Slack channels

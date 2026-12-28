@@ -20,7 +20,7 @@
 ## Install
 
 **Prerequisite:** [uv](https://docs.astral.sh/uv/). walter-worker uses it to build its
-`coworker` command under `~/.coworker/` on the first session start.
+program `ww` under `~/.ww/` on the first session start.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -46,7 +46,7 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 
 | Option | Meaning |
 |---|---|
-| `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.coworker/tracker/` |
+| `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.ww/tracker/` |
 | `cloud_llm` | `off` (default), `deepseek` or `gemini`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
 
 ### Set up the terminal
@@ -57,7 +57,7 @@ there and everything it would do, and asks before it does it:
 | Step | What it does |
 |---|---|
 | tmux | Installs it when it is missing or too old: with `brew` on macOS, with `apt-get`, `dnf` or `pacman` on Linux |
-| plugins | Fetches tmux-resurrect and tmux-continuum, each at a fixed commit, into `~/.coworker/tmux/` |
+| plugins | Fetches tmux-resurrect and tmux-continuum, each at a fixed commit, into `~/.ww/tmux/` |
 | configuration | Puts a block of three lines at the top of `~/.tmux.conf`. What you write below it wins |
 | claude-tmux | Installs it when `cargo` is there. It is optional |
 | status bar | Switches on the status line of Claude Code |
@@ -76,8 +76,8 @@ ww tmux open          # makes or enters the tmux session of the checkout you are
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
-sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh update
-sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall
+sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update
+sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
 ```
 
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
@@ -86,7 +86,7 @@ A skill name you already have is skipped, never replaced.
 ### What it leaves alone
 
 Installing the plugin never edits your `~/.claude/settings.json`, `CLAUDE.md` files or skills:
-its hooks come with the plugin, and its own data lives in `~/.coworker/`. Only commands you
+its hooks come with the plugin, and its own data lives in `~/.ww/`. Only commands you
 run change files of yours, such as `ww setup` and `ww statusline on`. The SDD
 steering (refusing an edit in a checkout with no feature, feature context at session
 start) acts only in projects of the catalog (`ww project add`). To have
@@ -94,8 +94,8 @@ it in every git checkout, run `ww config set hooks.sdd_scope all`.
 
 ### Settings
 
-Every setting can live in one file, `~/.coworker/walter-worker.json`. A project of the
-catalog may have its own `.coworker/walter-worker.json` for the settings that do not
+Every setting can live in one file, `~/.ww/walter-worker.json`. A project of the
+catalog may have its own `.ww/walter-worker.json` for the settings that do not
 decide where data goes. Nothing leaves the machine unless this file, or the `cloud_llm`
 option, says so.
 
@@ -106,7 +106,7 @@ option, says so.
   "tracker": {"type": "github", "project": "you/your-private-tracker"},
   "skills": {"auto_apply": ["guardrail"]},
   "hooks": {"feature_gate_skip": ["~/notes"]},
-  "dashboard": {"password": {"env": "COWORKER_DASHBOARD_PASSWORD"}}
+  "dashboard": {"password": {"env": "WW_DASHBOARD_PASSWORD"}}
 }
 ```
 
@@ -120,8 +120,25 @@ A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "
 An environment variable wins over the file; the older places (the plugin options, marker
 files) still work when the file says nothing.
 
-Uninstalling keeps `~/.coworker/` (sessions, memory, settings). `ww purge` deletes
+Uninstalling keeps `~/.ww/` (sessions, memory, settings). `ww purge` deletes
 it after the plugins are gone; issues in a GitHub tracker stay there.
+
+### A machine that has `~/.coworker`
+
+Earlier versions kept everything in `~/.coworker/`. Such a machine goes on working as it is, and
+nothing has to be done. Until its folder is moved, read `~/.coworker` where this page says `~/.ww`.
+
+```bash
+ww check                    # says when the older folder is in use, and what else uses an older name
+ww migrate names --folder   # moves the folder to ~/.ww and leaves ~/.coworker as a link to it
+```
+
+Sessions that are open during the move go on, because the link leads them to the same files. Only
+this command moves the folder; an update never does. It has been run on Linux only, not yet on a Mac.
+
+- **Variables:** `WW_<NAME>` counts first. `COWORKER_<NAME>` from before still counts when the new one is not set.
+- **Projects:** a project's `.ww/` is read first and its `.coworker/` after it. Neither is ever moved.
+- **New machines** get `~/.ww/`, and `~/.coworker` as a link to it for programs that know the older name.
 
 **Moving from the old `setup/install.sh`:** while that install is on the machine, the
 plugin stays off and every new session says how to remove it (`bash setup/uninstall.sh`
@@ -134,7 +151,7 @@ from the plugin's folder; the message gives the full path).
 needed. A cloud model is used only when `cloud_llm` names one, and then only with
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `GEMINI_API_KEY`). When no allowed model answers, the job waits in
-`~/.coworker/llm-queue/` and runs again at a later session end
+`~/.ww/llm-queue/` and runs again at a later session end
 (`ww llm-queue retry`).
 
 `ww config set llm.provider off` forbids every cloud model through an API, whatever
@@ -226,7 +243,7 @@ python -m pytest tests/ -v
 Tests that need `[memory]`, a `DEEPSEEK_API_KEY`, or a checkout of
 the-super-lab skip when those are absent, so the suite passes on a clean machine.
 The tests of the tmux configuration skip without tmux, and some also without
-`COWORKER_TEST_TMUX_PLUGINS`, a folder that holds tmux-resurrect and tmux-continuum.
+`WW_TEST_TMUX_PLUGINS`, a folder that holds tmux-resurrect and tmux-continuum.
 
 ## Built On
 
