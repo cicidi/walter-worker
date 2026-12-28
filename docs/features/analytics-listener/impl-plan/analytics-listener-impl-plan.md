@@ -75,11 +75,21 @@ Verify: TST-V and TST-W pass.
 
 Status: done 2026-12-28 (cicidi/walter-worker#251)
 
-The importer of DSGN-G, and the command that resumes such a session. Depends on: IMPL-D. Blocks: nothing.
+The importer of DSGN-G, and the command that resumes such a session. Depends on: IMPL-D. Blocks: IMPL-I.
 
 Files: `src/ww/analytics/codex.py`, `src/ww/analytics/auto_import.py`, `src/ww/cli_analytics.py`, `src/ww/dashboard/resume.py`
 
 Verify: TST-Z passes.
+
+## IMPL-I — Codex on the Live page, in summaries, handoffs and lessons
+
+Status: done 2026-12-28 (cicidi/walter-worker#251)
+
+DSGN-H. Depends on: IMPL-H. Blocks: nothing.
+
+Files: `hooks/codex.json`, `.codex-plugin/plugin.json`, `src/ww/analytics/hooks/`, `src/ww/dashboard/live.py`, `src/ww/handoff.py`, `src/ww/memory/capture.py`, `src/ww/analytics/outcome.py`
+
+Verify: TST-AA passes.
 
 ## Change Log
 
@@ -95,3 +105,4 @@ Verify: TST-Z passes.
 | 0.8 | 2026-12-26 | IMPL-G added and done |
 | 0.8.1 | 2026-12-27 | Acceptance Criteria: QUES-P is closed and no longer blocks |
 | 0.9.0 | 2026-12-28 | IMPL-H added and done |
+| 0.10.0 | 2026-12-28 | IMPL-I added and done |

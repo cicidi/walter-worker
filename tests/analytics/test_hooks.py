@@ -882,3 +882,35 @@ def test_codex_is_not_told_of_a_parents_file_that_it_never_loads(tmp_path):
     (tmp_path / "CLAUDE.local.md").write_text("of the home folder\n")
     assert "comes from a parent folder" not in _told_at_the_start(tmp_path, **ROLLOUT)
     assert "comes from a parent folder" in _told_at_the_start(tmp_path)
+
+
+# ---- analytics-listener TST-AA: the records of a session of Codex ----
+
+def test_a_session_of_codex_is_recorded_as_one(tmp_path):
+    home, codex = tmp_path / "home", {"session_id": "c1", **ROLLOUT}
+    home.mkdir()
+    _run_hook("on-user-prompt.sh", {**codex, "prompt": "go", "turn_id": "t1"}, home, tmp_path)
+    folder = _run_hook("on-stop.sh", {"session_id": "c1", "transcript_path": None, "turn_id": "t1"}, home, tmp_path)
+    _run_hook("on-stop.sh", {"session_id": "s1", "transcript_path": "/home/u/.claude/projects/rollout-x/s1.jsonl",
+                             "tool_input": {"turn_id": "not at the top"}}, home, tmp_path)
+    for sid, agent in (("c1", "codex"), ("s1", "claude-code")):
+        assert yaml.safe_load((folder / sid / "session.yaml").read_text())["ide"] == agent
+        assert _live(home, sid)["agent"] == agent
+    index = [json.loads(line) for line in (home / ".ww/analytics/index.jsonl").read_text().splitlines()]
+    assert {row["session_id"]: row["ide"] for row in index} == {"c1": "codex", "s1": "claude-code"}
+
+
+def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, monkeypatch):
+    home, codex = tmp_path / "home", {"session_id": "c1", "turn_id": "t1", **ROLLOUT}
+    home.mkdir()
+    monkeypatch.setenv("WW_NOTIFY", "off")
+    seen = []
+    for hook, payload in (("on-user-prompt.sh", {"prompt": "go"}),
+                          ("on-notification.sh", {"hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": {"command": "rm secret"}}),
+                          ("on-post-tool.sh", {"tool_name": "Bash", "tool_input": {}, "tool_response": "ok"}),
+                          ("on-interrupt.sh", {"hook_event_name": "Interrupt"})):
+        _run_hook(hook, {**codex, **payload}, home, tmp_path)
+        seen.append(_live(home, "c1"))
+    assert [record["state"] for record in seen] == ["working", "waiting", "working", "idle"]
+    assert {record["agent"] for record in seen} == {"codex"}
+    assert "secret" not in str(seen)

@@ -45,6 +45,15 @@ def end_of(transcript: str) -> str:
     return "\n".join(reversed(kept))
 
 
+def _read_transcript(path: Path) -> str:
+    """The text of a transcript. The file of a Codex session is mostly instructions and data for its model: its talk is taken out."""
+    from ..analytics import codex
+
+    if codex.is_rollout(path):
+        return "\n".join(json.dumps({who: text}, ensure_ascii=False) for who, text in codex.talk(path))
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def project_cwd(transcript_text: str) -> str:
     """The cwd a session transcript records, or empty when it names none."""
     for line in (transcript_text or "").splitlines():
@@ -392,7 +401,7 @@ def process_session_end(
 
     # Read transcript
     try:
-        transcript_text = Path(transcript_path).read_text(encoding="utf-8", errors="replace")
+        transcript_text = _read_transcript(Path(transcript_path))
     except Exception as exc:
         logger.error("Failed to read transcript: %s", exc)
         if audit_path:

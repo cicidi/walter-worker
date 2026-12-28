@@ -138,3 +138,12 @@ def test_title_names_the_tmux_session(tmp_path):
     _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin", TMUX="/tmp/tmux-1/default,1,0")
     assert any("stock-main" in a for a in log.read_text().splitlines())
 
+
+def test_a_permission_codex_asks_for_is_told_without_its_command(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    ask = {"session_id": "c1", "hook_event_name": "PermissionRequest", "cwd": "/home/u/project/stock", "turn_id": "t1", "tool_name": "Bash"}
+    proc = _run({**ask, "tool_input": {"command": "rm secret"}}, tmp_path, f"{bindir}:/usr/bin:/bin")
+    assert proc.returncode == 0 and proc.stdout == ""  # an answer would decide for the user
+    assert log.read_text().splitlines() == ["--app-name=Codex", "Codex · stock", "Codex asks before it uses Bash"]
+    _run({**ask, "session_id": "c2", "tool_input": {"command": "x", "description": "It needs the network"}}, tmp_path, f"{bindir}:/usr/bin:/bin")
+    assert log.read_text().splitlines()[-1] == "It needs the network"

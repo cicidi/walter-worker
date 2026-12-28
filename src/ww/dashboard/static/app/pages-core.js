@@ -776,7 +776,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
       el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
-        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "");
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : s.agent === "codex" ? "Codex" : "");
       el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
@@ -847,7 +847,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? "claude: " + plain(s.reply) : "";
+      el.textContent = s.reply ? (s.agent === "codex" ? "codex: " : "claude: ") + plain(s.reply) : "";
       el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);

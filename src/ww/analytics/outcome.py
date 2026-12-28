@@ -152,18 +152,19 @@ def due(session_id: str, transcript: Path) -> bool:
 def killed() -> list[tuple[str, Path]]:
     """Sessions of the last two days whose process is gone, the latest first: no hook told of their end."""
     from ..handoff import _running as is_running
+    from . import codex
 
     since = (datetime.now(timezone.utc) - FORGET).strftime("%Y-%m-%dT%H:%M:%S")
     conn = get_db()
     try:
-        ids = [r[0] for r in conn.execute("SELECT id FROM sessions WHERE ide = 'claude-code' AND closed_at >= ? "
-                                          "ORDER BY closed_at DESC", (since,))]
+        ids = [tuple(r) for r in conn.execute("SELECT id, ide FROM sessions WHERE ide IN ('claude-code', 'codex') AND closed_at >= ? "
+                                              "ORDER BY closed_at DESC", (since,))]
     finally:
         conn.close()
     found = []
-    for sid in ids:
+    for sid, ide in ids:
         if is_running(places.folder() / "analytics" / "sessions" / sid) is False:  # None: not known
-            path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
+            path = codex.file_of(sid) if ide == "codex" else next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
             if path:
                 found.append((sid, path))
     return found

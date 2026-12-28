@@ -211,9 +211,11 @@ class Face(b.Drawn):
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
+        elif s.get("agent") == "codex":
+            marks.append(b.chip("Codex", pages.AGENT["codex"]))
         out += b.flowed(marks, width)
         you = (("you", s["prompt"], b.TONE["you"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("claude", plain(s["reply"]), b.TONE["claude"], 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        claude = (("codex" if s.get("agent") == "codex" else "claude", plain(s["reply"]), b.TONE["claude"], 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for line in (*claude, *you) if s["state"] == "working" else (*you, *claude):  # who spoke last stands last
             said(*line)
         if s["task"]:

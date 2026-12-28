@@ -41,14 +41,19 @@ generate_session_id() {
 
 # Parse session_id from stdin JSON (is piped in via ensure_session's caller).
 # Claude Code never sets $SESSION_ID env var; the real id is in the hook JSON.
-_parse_session_id() {
-  echo "$1" | "$PY" -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))" 2>/dev/null || true
+# The second line is the agent that sent it, as feature_gate.in_codex tells them apart.
+_parse_session() {
+  echo "$1" | "$PY" -c "import sys,json
+d = json.load(sys.stdin)
+print(d.get('session_id') or '')
+print('codex' if 'turn_id' in d or str(d.get('transcript_path')).rpartition('/')[2].startswith('rollout-') else 'claude-code')" 2>/dev/null || true
 }
 
 ensure_session() {
   local input="$1"
-  local sid
-  sid=$(_parse_session_id "$input")
+  local sid=""
+  AGENT=claude-code
+  { IFS= read -r sid; IFS= read -r AGENT; } < <(_parse_session "$input") || true
   make_ours
 
   if [[ -n "$sid" ]]; then
@@ -58,7 +63,7 @@ ensure_session() {
       cat > "$SESSIONS/$SESSION_ID/session.yaml" <<YAML
 session_id: "$(escape_yaml "$SESSION_ID")"
 created: "$(date '+%Y-%m-%dT%H:%M:%S%z')"
-ide: "claude-code"
+ide: "$AGENT"
 cwd: "$(escape_yaml "$(pwd)")"
 YAML
     fi
@@ -108,7 +113,7 @@ record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
   local event="$1" dir="$BASE/live" now key value
-  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec=""
+  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""
   local file="$dir/$SESSION_ID"
   now=$(date +%s 2>/dev/null) || return 0
   if [[ -f "$file" ]]; then
@@ -127,6 +132,7 @@ record_state() {
         reply) reply="$value" ;;
         ready) ready="$value" ;;
         spec) spec="$value" ;;
+        agent) agent="$value" ;;
       esac
     done < "$file" 2>/dev/null
   fi
@@ -160,9 +166,9 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\n' \
+  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\nagent=%s\n' \
     "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" "${ready//$'\n'/ }" "${spec//$'\n'/ }" \
+    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" "${ready//$'\n'/ }" "${spec//$'\n'/ }" "${AGENT:-$agent}" \
     > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }
