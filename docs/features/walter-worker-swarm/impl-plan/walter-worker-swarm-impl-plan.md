@@ -359,7 +359,7 @@ Verify: TST-AS and TST-AT pass.
 
 ## IMPL-Y — A lead watches a source
 
-Status: done 2026-12-27 (6cc99c52). The field case TST-AW is not run
+Status: done 2026-12-27 (6cc99c52). The field case TST-AW is run in part
 
 The command `ww lead watch`, the skill `lead-watch`, a sentence in the skill `worktree-lead` that leads to it, and the task check that lets `issue-<number>` through (design DSGN-P, ARD-AH).
 
@@ -392,3 +392,4 @@ Verify: TST-AU, TST-AV and TST-AQ pass; TST-AW is run with a real lead.
 | 1.3.2 | 2026-12-27 | The introduction and the execution order say that every task is done, and name IMPL-V and IMPL-W. IMPL-K, IMPL-L and IMPL-N name IMPL-V as a task they block, as IMPL-V depends on them. IMPL-D: the skill `tech-lead` was removed by IMPL-V. Global Constraints: QUES-N is answered |
 | 1.4.0 | 2026-12-27 | IMPL-X: an even layout of the teammates' panes |
 | 1.5.0 | 2026-12-27 | IMPL-Y: a lead watches a source (ARD-AH) |
+| 1.5.1 | 2026-12-27 | IMPL-Y: TST-AW is run in part |
