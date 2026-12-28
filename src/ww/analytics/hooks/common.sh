@@ -41,19 +41,23 @@ generate_session_id() {
 
 # Parse session_id from stdin JSON (is piped in via ensure_session's caller).
 # Claude Code never sets $SESSION_ID env var; the real id is in the hook JSON.
-# The second line is the agent that sent it, as feature_gate.in_codex tells them apart.
+# The second line is the agent that sent it, as feature_gate.other_agent tells them apart; the third is the tool.
 _parse_session() {
   echo "$1" | "$PY" -c "import sys,json
 d = json.load(sys.stdin)
 print(d.get('session_id') or '')
-print('codex' if 'turn_id' in d or str(d.get('transcript_path')).rpartition('/')[2].startswith('rollout-') else 'claude-code')" 2>/dev/null || true
+print('opencode' if d.get('agent') == 'opencode' else 'codex' if 'turn_id' in d or str(d.get('transcript_path')).rpartition('/')[2].startswith('rollout-') else 'claude-code')
+print(d.get('tool_name') or '')" 2>/dev/null || true
 }
 
 ensure_session() {
   local input="$1"
   local sid=""
   AGENT=claude-code
-  { IFS= read -r sid; IFS= read -r AGENT; } < <(_parse_session "$input") || true
+  TOOL=""
+  { IFS= read -r sid; IFS= read -r AGENT; IFS= read -r TOOL; } < <(_parse_session "$input") || true
+  # Nothing is recorded for OpenCode: its sessions come from its own database (analytics-listener QUES-S).
+  if [[ "$AGENT" == opencode ]]; then SESSION_ID="$sid"; return 0; fi
   make_ours
 
   if [[ -n "$sid" ]]; then
@@ -110,7 +114,7 @@ escape_yaml() {
 # turn clears it.
 # Like every hook it never fails and never prints.
 record_state() {
-  [[ "$SESSION_ID" == "_unattributed" ]] && return 0
+  [[ "$SESSION_ID" == "_unattributed" || "${AGENT:-}" == opencode ]] && return 0
   make_ours
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""

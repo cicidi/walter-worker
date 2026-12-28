@@ -101,6 +101,11 @@ def test_an_edit_in_codex_is_checked(box, change):
     assert {r["path"] for r in box.log()} == {str(box.repo / "a.py")}
 
 
+def test_a_patch_without_a_space_before_the_name(box):
+    """OpenCode takes it."""
+    assert denied(box.call("apply_patch", agent="opencode", cwd=box.repo, command="*** Begin Patch\n*** Add File:a.py\n+x\n*** End Patch"))
+
+
 def test_what_codex_may_change_without_a_feature(box):
     text = PATCH.format("*** Add File: CLAUDE.local.md\n+*** Add File: a.py")
     assert box.call("apply_patch", cwd=box.repo, command=text, turn_id="t1") == {}
