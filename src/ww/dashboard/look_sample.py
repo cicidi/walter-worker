@@ -74,7 +74,8 @@ SESSIONS = [
              context={"tokens": 118_000, "percent": 59}, status=_status("Sonnet 5", "medium", 2.10, 44, added=95, api_s=5),
              ask=_ask("permission", "Bash command · Do you want to proceed?", ("Yes", "No"), free="2", command="pip install a-pdf-library")),
     _session("printer", "idle", 700, feature="invoices", tmux="shop:0.2", team="session-sample-i", agent_name="printer", lead_session="sample-invoices-lead",
-             prompts=1, tool_count=8, active_min=3, prompt="Find out how the printer is reached.", reply="It answers on port 9100.",
+             prompts=1, tool_count=8, active_min=3, prompt="查一下 printer 的地址和端口，再告诉我怎么连上它，不要安装任何东西。",
+             reply="它的地址是 192.0.2.7，在 port 9100 上应答。用 lp 命令就能打印，不需要安装别的驱动。要不要我把这几步写进 README？",
              context={"tokens": 150_000, "percent": 75}, status=_status("Haiku 5", "low", 0.12, 12, api_s=1)),
     _session("which-colors", "waiting", 140, folder="shop-checkout", branch="feat/checkout", feature="checkout", tmux="desk:1.0", prompts=104, tool_count=1520,
              active_min=410, prompt="What should the pay button look like?", reply="Which color should the pay button have?",
@@ -82,7 +83,10 @@ SESSIONS = [
              status=_status("Opus 5", "max", 12.4, 190, added=2400, removed=1800, api_s=940),
              ask=_ask("choice", "Which color should the pay button have?", ("Green (recommended)", "Blue", "The color of the page"), free="4")),
     _session("profile-page", "ready", 260, folder="shop-profile", branch="feat/profile", feature="profile", ready_for="merge", tmux="desk:0.0", prompts=9,
-             tool_count=77, active_min=38, prompt="Finish the profile page.", reply="Done: 11 of 11 tests pass. The pull request is ready to merge.",
+             tool_count=77, active_min=38, prompt="Finish the profile page.", reply="Done: 11 of 11 tests pass. The page shows the name, the picture and the address, "
+             "and each of them can be changed in its place. A picture that is too large is made smaller before it is sent, and an address that does not exist "
+             "is refused with a word on what is wrong. I left the page of the old profile as it is, because two other pages still lead to it. "
+             "The pull request is ready to merge.",
              context={"tokens": None, "percent": None, "compacted": 171_000}, status=_status("Opus 5", "xhigh", 3.7, 70, added=12, removed=3, api_s=80),
              ask=_ask("prompt", suggestion="merge it")),
     _session("reading", "idle", 4200, project="notes", folder="notes", tmux="notes:0.0", prompts=3, tool_count=5, active_min=6, prompt="Read my notes on indexes.",

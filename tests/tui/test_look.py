@@ -134,11 +134,37 @@ def test_the_items_of_the_status_block():
     assert painted(Text(" ").join(boards.status_items({**s, "spec": None})[1]), "none") == b.TONE["rose"]
 
 
+def contrast(one: str, other: str) -> float:
+    def light(color: str) -> float:
+        parts = [int(b.TONE[color][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(share * (p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4) for share, p in zip((0.2126, 0.7152, 0.0722), parts))
+    dark, bright = sorted((light(one), light(other)))
+    return (bright + 0.05) / (dark + 0.05)
+
+
+def test_each_side_of_the_talk_has_its_colors():
+    """TST-N: a ground for each side, unlike the other and unlike a card, chosen or not; the words can be read on it."""
+    for side, edge in (("you", "border-right"), ("claude", "border-left")):
+        words, ground, bar = look.SIDE[side]
+        assert css(f".live-{side}", "color") == words and css(f".live-{side}", "background") == ground
+        assert css(f".live-{side}", edge) == f"3px solid var(--{bar})"
+        assert contrast(words, ground) >= 4.5, side
+    assert css(".live-you", "font-style") == "italic" and css(".live-claude", "font-style") is None
+    grounds = [look.PALETTE[ground] for _, ground, _ in look.SIDE.values()]
+    assert len({*grounds, look.PALETTE["ocean-700"], look.PALETTE["ocean-500"]}) == 4
+
+
+def test_the_sample_has_every_kind_of_talk():
+    talks = [(s["prompt"] or "", s["reply"] or "") for s in sample.SESSIONS]
+    assert any(you and claude for you, claude in talks) and any(bool(you) != bool(claude) for you, claude in talks)
+    assert any(len(claude) > 300 for _, claude in talks)  # longer than a folded card shows
+    assert any(re.search("[\u4e00-\u9fff]", you) and re.search("[\u4e00-\u9fff]", claude) for you, claude in talks)
+
+
 def test_the_words_of_both_sides_and_the_marks_of_a_card():
-    assert css(".live-you", "color") == "you" and css(".live-claude", "color") == "claude"
     lead = next(s for s in sample.SESSIONS if s["lead"])
     lines = boards.Face(lead, sample.SESSIONS, False).lines(60)
-    assert painted(line_with(lines, "you: "), "you: ") == b.TONE["you"] and painted(line_with(lines, "claude: "), "claude: ") == b.TONE["claude"]
+    assert painted(line_with(lines, "you: "), "you: ") == b.TONE["you"] and painted(line_with(lines, "claude: "), "claude: ") == b.TONE["claude-ink"]
     assert css('.live-item [data-live="team"]', "color") == "lilac" and painted(line_with(lines, "lead · 2"), "lead · 2") == b.TONE["lilac"]
     assert css(".tmux-tag", "color") == "tag-ink"
     assert css(".tmux-tag", "background") == f"hsl(var(--tag-hue) {look.TAG[0]}% {look.TAG[1]}%)"
@@ -152,11 +178,7 @@ def test_the_project_stands_on_a_ground_of_one_color():
     on_the_card = line_with(boards.Face(sample.SESSIONS[0], sample.SESSIONS, False).lines(60), " shop ")
     for text in (by_project, on_the_card):
         assert painted(text, "shop") == b.TONE["project-ink"] and painted(text, "shop", ground=True) == b.TONE["project"]
-
-    def light(color: str) -> float:
-        parts = [int(b.TONE[color][i:i + 2], 16) / 255 for i in (1, 3, 5)]
-        return sum(share * (p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4) for share, p in zip((0.2126, 0.7152, 0.0722), parts))
-    assert (light("project") + 0.05) / (light("project-ink") + 0.05) >= 4.5
+    assert contrast("project", "project-ink") >= 4.5
 
 
 def test_the_tones_of_the_charts():

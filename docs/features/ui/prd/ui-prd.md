@@ -39,6 +39,7 @@ walter-worker shows its user what happens in three places: the status bar under 
 | **PRD-H** | In both, the signs of working and waiting blink, the state is marked by a small moving figure, and a card that changes its place glides to the new one. Anyone who does not want movement can turn it off. |
 | **PRD-I** | Every card of a running session, in both and in every view, says things in the same order: the name of the terminal's tab (WezTerm or iTerm2), the project or the name of its worktree without the path, the session's name, what the user and Claude said last, and then what the Claude status bar shows. |
 | **PRD-J** | In the terminal the arrow keys lead from card to card in all four directions, and it is plain to see which card is chosen. |
+| **PRD-K** | One look at a card tells what the user said from what Claude said, in the same way in both: each side has its own background, its own side of the card and a bar in its color, a thin line stands between them, and only the user's words are in italics. The words have a contrast of at least 4.5 to 1. In the terminal a card grows by that line only, apart from words that wrap anew (ARD-E). |
 
 ## Out of Scope
 
@@ -65,3 +66,4 @@ walter-worker shows its user what happens in three places: the status bar under 
 | 0.4 | 2026-12-26 | PRD-E to PRD-H: one look, the project, the keys, the movement (ARD-C) |
 | 0.5 | 2026-12-26 | PRD-I and PRD-J: the order on a card, the arrow keys (ARD-D) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.6.0 | 2026-12-28 | PRD-K: the two sides of the talk (ARD-E, cicidi/walter-worker#270) |

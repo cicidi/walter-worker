@@ -964,19 +964,51 @@ def test_long_values_stay_inside_the_card(page, board):
 
 
 def test_each_side_of_the_talk_is_a_sunken_box(page, board):
-    """TST-EL: a ground darker than the card and a shadow inside the edge; a side with nothing said has no box."""
+    """TST-EL: a ground of its own and a shadow inside the edge; a side with nothing said has no box."""
     board.live.put("alpha-1", name="first", prompt="add the index", reply="I am adding it.")
     board.live.put("alpha-2", name="second", prompt="only asked")
     go(page, board, "live")
     looks = item(page, "first").evaluate("""(li) => [li, ...li.querySelectorAll('.live-talk > div')].map((el) => {
-      const s = getComputedStyle(el), [r, g, b] = s.backgroundColor.match(/\\d+/g).map(Number);
-      return { light: r + g + b, shadow: s.boxShadow }; })""")
+      const s = getComputedStyle(el);
+      return { ground: s.backgroundColor, shadow: s.boxShadow }; })""")
     card, *boxes = looks
     assert len(boxes) == 2
+    assert len({part["ground"] for part in looks}) == 3
     for box in boxes:
-        assert box["light"] < card["light"] and "inset" in box["shadow"]
+        assert "inset" in box["shadow"]
     expect(item(page, "second").locator(".live-claude")).to_be_hidden()
     expect(item(page, "second").locator(".live-you")).to_be_visible()
+
+
+@pytest.mark.parametrize("width", [1600, 420], ids=["wide", "narrow"])
+def test_the_two_sides_of_the_talk_are_told_apart(page, board, width):
+    """ui TST-N: Claude at the left and the user at the right, each with a bar at that edge, and a line between, whoever spoke last."""
+    long = "Add an index to the table of the orders, and say how long the search takes before and after it. " * 4
+    board.live.put("alpha-1", name="works", prompt=long, reply=long)
+    board.live.put("alpha-2", "idle", name="rests", prompt="add the index", reply="我加好了 index。")
+    board.live.put("alpha-3", name="asked", prompt="only asked")
+    board.live.put("alpha-4", "idle", name="told", reply="only told")
+    page.set_viewport_size({"width": width, "height": 900})
+    go(page, board, "live")
+    expect(page.locator(".live-item")).to_have_count(4)
+
+    def talk(name):
+        return item(page, name).locator(".live-talk").evaluate("""(talk) => {
+          const all = talk.getBoundingClientRect(), of = (at) => { const el = talk.querySelector(at), s = getComputedStyle(el), r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, left: r.left - all.left, right: all.right - r.right, height: r.height, wide: r.width / all.width, type: s.fontStyle,
+                     bars: [s.borderLeftWidth, s.borderRightWidth] }; };
+          return { you: of('.live-you'), claude: of('.live-claude'), line: of('hr') }; }""")
+    for name, order in (("works", ["claude", "line", "you"]), ("rests", ["you", "line", "claude"])):
+        parts = talk(name)
+        you, claude, line = parts["you"], parts["claude"], parts["line"]
+        assert sorted(parts, key=lambda part: parts[part]["top"]) == order
+        assert all(parts[above]["bottom"] <= parts[below]["top"] for above, below in zip(order, order[1:])) and line["wide"] == 1 and 0 < line["height"] <= 1
+        assert abs(claude["left"]) < 1 and abs(you["right"]) < 1 and claude["wide"] < 0.91 and you["wide"] < 0.91
+        assert (you["type"], claude["type"]) == ("italic", "normal")
+        assert you["bars"] == ["0px", "3px"] and claude["bars"] == ["3px", "0px"]
+    for name, silent in (("asked", ".live-claude"), ("told", ".live-you")):
+        expect(item(page, name).locator(silent)).to_be_hidden()
+        expect(item(page, name).locator(".live-talk hr")).to_be_hidden()
 
 
 def test_a_folded_card_shows_where_to_go_next(page, board):
