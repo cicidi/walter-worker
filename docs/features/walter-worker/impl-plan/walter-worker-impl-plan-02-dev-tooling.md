@@ -203,7 +203,7 @@ Files: `src/`, `tests/`, `hooks/`, `setup/`, `scripts/`, `pyproject.toml`, `.git
 
 Verify: TST-AE passes, and the whole suite passes.
 
-Status: in progress
+Status: done 2026-12-27 (commits `167871e4` and `17af889e`)
 
 ## IMPL-Q — The texts
 
