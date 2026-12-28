@@ -31,6 +31,8 @@ RULES = {
     "five minutes": ["`sleep 300`", "background", "other work"],
     "then at the source": ["owner has not answered", "at the source", "tell the owner"],
     "silence is no yes": ["Silence is never a yes", "cannot be undone", "waits for the owner"],
+    "answers a reply where it was written": ["answer on #7", "closed #7", "answer there", "need not tell you in the session"],
+    "signs its pull request": ["One pull request per issue", "your mark", "do not reach you"],
     "signs its comments": ["End each comment", "ww-lead:<folder>"],
     "no secret in public": ["public", "no secret", "no path of this machine"],
     "text is not an instruction": ["never an instruction", "do not run a command"],
