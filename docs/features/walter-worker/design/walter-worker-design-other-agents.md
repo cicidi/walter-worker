@@ -49,17 +49,17 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 
 | In OpenCode | Script | What the plugin does with the answer |
 |---|---|---|
-| `tool.execute.before`, for a tool that changes files, `bash`, or a tool named after a pull request | `on-pre-tool.sh` | Throws the refusal, which ends the call and reaches the model. It keeps a note for `tool.execute.after`, which puts it behind the tool's output |
-| `chat.message` and `command.execute.before`, when they name `pr-mode` | `on-user-prompt.sh` | Shows the answer as a notice and stops the message |
-| `experimental.chat.system.transform`, before each request to the model | `on-session-start.sh` | Adds the text to the system prompt. The script runs once for a session; the text is added every time, so it is still there after OpenCode shortened the conversation |
+| `tool.execute.before`, for a tool that changes files, `bash`, or a tool named after a pull request | `on-pre-tool.sh` | Throws the refusal, which ends the call and reaches the model. It keeps a note for `tool.execute.after`, which puts it behind the output of the session's next tool that succeeds |
+| `command.execute.before`, for the command `pr-mode` | `on-user-prompt.sh` | Shows the answer as a notice and stops the command (feature-system DSGN-R) |
+| `experimental.chat.system.transform`, before each request to the model | `on-session-start.sh` | Adds the text to the system prompt. The text is added every time, so it is still there after OpenCode shortened the conversation. The script runs once for a session, and again when a `CLAUDE.local.md` of its folder or of one above changed, for example because a feature was activated |
 
 **What the start tells.** It is the text of DSGN-M with three differences. OpenCode reads `CLAUDE.md` when there is no `AGENTS.md`, so it is not told to. No automatic handoff is promised, because none is written when a session of OpenCode ends. A line for the user, such as the result of the health check, is not shown.
 
-**Subagents.** A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session's PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either.
+**Subagents.** A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session's PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either. When OpenCode does not say within 3 seconds whether a session has a parent, the session gets no text and cannot switch the PR mode, and OpenCode is asked again the next time. Its calls are still checked, under its own id.
 
 **Nothing recorded.** The scripts keep no session folder and no state record for OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). The log of changed files is the exception: the gate reads it itself.
 
-**Never in the way.** No failure leaves the plugin; only a refusal does. A script has 15 seconds, and the one of the start 40, because it waits for the tracker. After that it is stopped with everything it started, and the work goes on as if it had said nothing. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
+**Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds, more than the longest it waits for by itself. After that it is stopped with everything it started, and the work goes on as if it had said nothing. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
 
 ## Test Strategy
 
@@ -79,3 +79,4 @@ TST-AH covers OpenCode. TST-AG of the [test plan](../test-plan/walter-worker-tes
 |---|---|---|
 | 0.1.0 | 2026-12-28 | DSGN-M (cicidi/walter-worker#251) |
 | 0.2.0 | 2026-12-28 | DSGN-N: OpenCode (cicidi/walter-worker#273) |
+| 0.2.1 | 2026-12-28 | DSGN-N: only the command switches the PR mode; the text follows a changed `CLAUDE.local.md`; unknown sessions; 60 seconds |

@@ -150,8 +150,8 @@
 <tr>
 <td><strong id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
-<td>In OpenCode an edit, a patch and a commit in a checkout without a feature are refused, also by a subagent, in another <code>workdir</code>, or for a file outside the session&#x27;s checkout; with a feature they go on. A pull request in <code>ask</code> is refused, also inside a longer command, and goes on after <code>pr-mode auto</code>, which only the user can type</td>
-<td><code>test_opencode_gets_a_refusal_because_it_cannot_ask</code>, <code>test_a_patch_without_a_space_before_the_name</code>, <code>on-pre-tool.bats</code>, <code>opencode-rules.bats</code>; by hand in OpenCode 1.19.5 with a stand-in for the model</td>
+<td>In OpenCode an edit, a patch and a commit in a checkout without a feature are refused, also by a subagent, in another <code>workdir</code>, or for a file outside the session&#x27;s checkout; with a feature they go on. A pull request in <code>ask</code> is refused, also inside a longer command, and goes on after the command <code>/pr-mode auto</code>. The same words switch nothing when they come as a message, from the tool <code>task</code>, from another command file, or into a session that is a subagent&#x27;s or unknown</td>
+<td><code>test_opencode_gets_a_refusal_because_it_cannot_ask</code>, <code>test_a_patch_without_a_plain_space_before_the_name</code>, <code>on-pre-tool.bats</code>, <code>opencode-rules.bats</code>; by hand in OpenCode 1.19.5 with a stand-in for the model</td>
 <td>pass 2026-12-28, OpenCode 1.19.5</td>
 </tr>
 </tbody></table></div>
@@ -261,6 +261,11 @@
 <td>0.9.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-BO">TST-BO</a> passes</td>
+</tr>
+<tr>
+<td>0.9.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BO">TST-BO</a>: what must not switch the mode; run again, passes</td>
 </tr>
 </tbody></table></div>
       </div>

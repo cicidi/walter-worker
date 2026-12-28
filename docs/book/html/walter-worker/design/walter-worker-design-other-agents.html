@@ -84,23 +84,23 @@
 <tr>
 <td><code>tool.execute.before</code>, for a tool that changes files, <code>bash</code>, or a tool named after a pull request</td>
 <td><code>on-pre-tool.sh</code></td>
-<td>Throws the refusal, which ends the call and reaches the model. It keeps a note for <code>tool.execute.after</code>, which puts it behind the tool&#x27;s output</td>
+<td>Throws the refusal, which ends the call and reaches the model. It keeps a note for <code>tool.execute.after</code>, which puts it behind the output of the session&#x27;s next tool that succeeds</td>
 </tr>
 <tr>
-<td><code>chat.message</code> and <code>command.execute.before</code>, when they name <code>pr-mode</code></td>
+<td><code>command.execute.before</code>, for the command <code>pr-mode</code></td>
 <td><code>on-user-prompt.sh</code></td>
-<td>Shows the answer as a notice and stops the message</td>
+<td>Shows the answer as a notice and stops the command (feature-system DSGN-R)</td>
 </tr>
 <tr>
 <td><code>experimental.chat.system.transform</code>, before each request to the model</td>
 <td><code>on-session-start.sh</code></td>
-<td>Adds the text to the system prompt. The script runs once for a session; the text is added every time, so it is still there after OpenCode shortened the conversation</td>
+<td>Adds the text to the system prompt. The text is added every time, so it is still there after OpenCode shortened the conversation. The script runs once for a session, and again when a <code>CLAUDE.local.md</code> of its folder or of one above changed, for example because a feature was activated</td>
 </tr>
 </tbody></table></div>
 <p><strong>What the start tells.</strong> It is the text of <a class="id-ref" href="#DSGN-M">DSGN-M</a> with three differences. OpenCode reads <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> when there is no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, so it is not told to. No automatic handoff is promised, because none is written when a session of OpenCode ends. A line for the user, such as the result of the health check, is not shown.</p>
-<p><strong>Subagents.</strong> A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session&#x27;s PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either.</p>
+<p><strong>Subagents.</strong> A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session&#x27;s PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either. When OpenCode does not say within 3 seconds whether a session has a parent, the session gets no text and cannot switch the PR mode, and OpenCode is asked again the next time. Its calls are still checked, under its own id.</p>
 <p><strong>Nothing recorded.</strong> The scripts keep no session folder and no state record for OpenCode, because its sessions come from its own database (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a> QUES-S). The log of changed files is the exception: the gate reads it itself.</p>
-<p><strong>Never in the way.</strong> No failure leaves the plugin; only a refusal does. A script has 15 seconds, and the one of the start 40, because it waits for the tracker. After that it is stopped with everything it started, and the work goes on as if it had said nothing. When the program is not built, or <code>opencode.enabled</code> in <code>~/.ww/coworker.yaml</code> is not on, no script is started. The switch is read each time, so it holds at once.</p>
+<p><strong>Never in the way.</strong> No failure leaves the plugin; only a refusal does. A script has 60 seconds, more than the longest it waits for by itself. After that it is stopped with everything it started, and the work goes on as if it had said nothing. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or <code>opencode.enabled</code> in <code>~/.ww/coworker.yaml</code> is not on, no script is started. The switch is read each time, so it holds at once.</p>
 <h3 id="test-strategy">Test Strategy</h3>
 <p><a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AH">TST-AH</a> covers OpenCode. <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AG">TST-AG</a> of the <a href="../test-plan/walter-worker-test-plan.html">test plan</a>. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
@@ -136,6 +136,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: OpenCode (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: only the command switches the PR mode; the text follows a changed <code>CLAUDE.local.md</code>; unknown sessions; 60 seconds</td>
 </tr>
 </tbody></table></div>
       </div>

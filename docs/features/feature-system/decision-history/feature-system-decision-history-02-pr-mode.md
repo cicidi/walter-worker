@@ -15,7 +15,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-Z | 2026-12-28 | The feature gate and the PR mode hold in OpenCode too, subagents included. The owner. Where OpenCode differs from Claude Code it is treated as Codex is: in `ask` the call is refused. |
+| ARD-Z | 2026-12-28 | The feature gate and the PR mode hold in OpenCode too, subagents included. The owner. Where OpenCode differs from Claude Code it is treated as Codex is: in `ask` the call is refused. The mode is switched there by the command `/pr-mode` and by no message. |
 | ARD-Y | 2026-12-27 | The feature gate and the PR mode hold in Codex too. Codex cannot ask, so in `ask` it refuses the call. |
 | ARD-X | 2026-12-27 | In `auto` no call asks because it names another repository or runs outside any. Only a repository that is itself set to `ask` still asks. The owner. It replaces the first exception of ARD-V. |
 | ARD-W | 2026-12-27 | A call that would switch the mode is not held back any more. The owner. It takes out the check behind ARD-S. |
@@ -33,6 +33,8 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 **Depends on:** ARD-Y
 
 The owner decided in cicidi/walter-worker#273 that a session of any of the three tools can be the main one, so the same checks must hold in each. A run of OpenCode 1.19.5 on 2026-12-28 showed that its plugin can stop a call with a reason that the model reads. That the call is refused and not asked about was chosen by the AI, for the reason given in ARD-Y.
+
+That only the command `/pr-mode` switches the mode was chosen by the AI after a review on 2026-12-28. The plugin first took a message `pr-mode auto` for the user's word, as in Codex. In a real OpenCode a model sent that message into its own session with the tool `task`, and a command file of a repository did it too. OpenCode does not tell a plugin who wrote a message. A command is run only by a program that the user works in, or by a request to OpenCode's server; none of the model's own tools runs one. Rejected: refusing only a `task` that names a main session, because command files and the prompts of MCP servers remain. Rejected: a command for the terminal instead, because the model's shell can run that as well.
 
 Rejected: a permission question of OpenCode's own, because a plugin cannot raise one. Rejected: the rules written again inside the plugin, because two copies drift apart.
 
@@ -99,3 +101,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 | 0.4.0 | 2026-12-27 | ARD-X: in `auto` no question for another repository or none |
 | 0.5.0 | 2026-12-27 | ARD-Y: the two checks in Codex |
 | 0.6.0 | 2026-12-28 | ARD-Z: the two checks in OpenCode |
+| 0.6.1 | 2026-12-28 | ARD-Z: in OpenCode only the command `/pr-mode` switches the mode |

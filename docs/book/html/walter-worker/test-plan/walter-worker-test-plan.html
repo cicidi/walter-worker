@@ -176,7 +176,7 @@
 <tr>
 <td><strong id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AC">PRD-AC</a></td>
-<td>OpenCode gets the private file, the feature, the handoff and the open tasks in its first request, a subagent does not; with the program missing, a script that fails or hangs, or the support off, an edit goes on and nothing is added</td>
+<td>OpenCode gets the private file, the feature, the handoff and the open tasks in its first request, and the new ones after a feature was activated; a subagent and a session of unknown kind do not; with the program missing, a script that fails or hangs, or the support off, an edit goes on and nothing is added</td>
 <td><code>test_hooks.py</code>, <code>opencode-rules.bats</code>; a real OpenCode by hand</td>
 <td>pass 2026-12-28, OpenCode 1.19.5</td>
 </tr>
@@ -339,6 +339,11 @@
 <td>0.16.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AH">TST-AH</a> passes</td>
+</tr>
+<tr>
+<td>0.16.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a>: a feature activated later, a session of unknown kind; run again, passes</td>
 </tr>
 </tbody></table></div>
       </div>

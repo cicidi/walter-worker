@@ -97,7 +97,13 @@
 </tbody></table></div>
 <p>The hook <code>on-user-prompt.sh</code> hands a message that names <code>pr-mode</code> to <code>pr_mode.py prompt</code>. When the whole message is the command, the script carries it out and answers with <code>decision: block</code>: Claude Code shows the reply, and the message does not reach the model. The hook ends there, before it records the prompt. Otherwise the dashboard would show the session as working on a turn that never began. Any other message goes on as usual.</p>
 <p>The reply names the mode, what set it, and what it means. An unknown word, or <code>--repo</code> outside a git checkout, changes nothing and says so. When <code>--repo</code> is used in a session that has a setting of its own, the reply says that the session&#x27;s setting still wins.</p>
-<p>In OpenCode the plugin hands over a message that names <code>pr-mode</code>, and the command <code>/pr-mode</code>, which OpenCode makes of the skill. It stops the message with an error, so no turn starts, and half a second later shows the reply as a notice, which takes the place of OpenCode&#x27;s &quot;Failed to send prompt&quot;. What a subagent is told is no message of the user and switches nothing.</p>
+<p>In OpenCode only the command <code>/pr-mode</code> counts, which OpenCode makes of the skill; <code>pr-mode</code> as a message, as in Codex, switches nothing. The plugin hands the words after the command to the script, stops the command with an error, so that no turn starts, and shows the reply as a notice. A subagent&#x27;s session, and one of which OpenCode does not say whether it is a subagent&#x27;s, switches nothing. In this way the mode cannot be switched by:</p>
+<ul>
+<li>a prompt that the model sends with the tool <code>task</code>, into a new session or an existing one</li>
+<li>the text of another command file, of a skill, or of a prompt from an MCP (Model Context Protocol) server</li>
+<li>what OpenCode itself writes into a session, for example after it shortened the conversation</li>
+</ul>
+<p>What stays open, as in Claude Code and Codex, is the model&#x27;s shell (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>). It can write the settings file, start <code>opencode run --command pr-mode</code> for the session, or send the command to OpenCode&#x27;s server when that listens on a port. The plugin cannot tell such a command from a typed one.</p>
 <p><a href="../../../../../skills/pr-mode/SKILL.md"><code>skills/pr-mode/SKILL.md</code></a> makes the command known to Claude Code. The model cannot start it (<code>disable-model-invocation: true</code>). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.</p>
 <p>The shortcut is an entry in the user&#x27;s <code>~/.claude/keybindings.json</code> that runs <code>command:pr-mode</code>; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry, because the file is the user&#x27;s (<a class="id-ref" href="feature-system-design.html#QUES-W">QUES-W</a>).</p>
 <a id="dsgn-s-the-question-before-a-call"></a><h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> The question before a call</h4>
@@ -252,6 +258,11 @@
 <td>0.9.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-R">DSGN-R</a>, <a class="id-ref" href="#DSGN-S">DSGN-S</a>: OpenCode (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>)</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-R">DSGN-R</a>: in OpenCode only the command switches, and what stays open (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

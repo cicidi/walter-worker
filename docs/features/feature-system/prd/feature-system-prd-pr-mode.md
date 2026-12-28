@@ -38,7 +38,7 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | **PRD-AC** | In the mode `ask`, a call that opens or merges a pull request waits for the user's yes, whatever permission mode Claude Code is in. In the mode `auto` it goes on, except as PRD-AE says. Codex and OpenCode cannot ask the user in the middle of a call, so there the call is refused in `ask` (ARD-Y, ARD-Z). |
 | **PRD-AD** | The mode is set for one session, or for one repository with all its git worktrees. The session's setting wins over the repository's. Each can be dropped again. |
 | **PRD-AE** | With neither setting, the mode is `auto` in a project of the project catalog and outside any repository (ARD-V, ARD-X). Another repository is left alone until a mode is set. When the session has no mode, a call that names another repository follows that repository's setting, and without one the mode of the folder it runs in. Outside any repository that is the folder the session is in. |
-| **PRD-AF** | The user switches the mode by typing `/pr-mode`, in Codex `pr-mode` without the slash, in OpenCode either, or in Claude Code with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds. |
+| **PRD-AF** | The user switches the mode by typing `/pr-mode`, in Codex `pr-mode` without the slash, or in Claude Code with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds. |
 | ~~**PRD-AG**~~ | Dropped by ARD-W: a tool call that would change the mode is not held back any more. |
 | **PRD-AH** | walter-worker's status line shows the mode and whether the session, the repository or the default set it. It shows nothing where nothing is checked. |
 | **PRD-AI** | The calls are found in the forms Claude uses: the GitHub command line program `gh`, its `api` command, the GitHub tools of an MCP server, and shell scripts and other shells that run `gh`. What another program sends by itself, such as `curl` or a Python program, is not found (ARD-T). A command that only mentions such a call goes on. |
@@ -71,3 +71,4 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | 0.5.0 | 2026-12-27 | PRD-AE: in `auto` a call that names another repository, or runs outside any, goes on (ARD-X) |
 | 0.6.0 | 2026-12-27 | PRD-AC, PRD-AF: the mode in Codex (ARD-Y) |
 | 0.7.0 | 2026-12-28 | PRD-AC, PRD-AF: the mode in OpenCode (ARD-Z) |
+| 0.7.1 | 2026-12-28 | PRD-AF: in OpenCode only the command `/pr-mode` (ARD-Z) |

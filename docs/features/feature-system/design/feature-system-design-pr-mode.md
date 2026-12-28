@@ -65,7 +65,13 @@ The hook `on-user-prompt.sh` hands a message that names `pr-mode` to `pr_mode.py
 
 The reply names the mode, what set it, and what it means. An unknown word, or `--repo` outside a git checkout, changes nothing and says so. When `--repo` is used in a session that has a setting of its own, the reply says that the session's setting still wins.
 
-In OpenCode the plugin hands over a message that names `pr-mode`, and the command `/pr-mode`, which OpenCode makes of the skill. It stops the message with an error, so no turn starts, and half a second later shows the reply as a notice, which takes the place of OpenCode's "Failed to send prompt". What a subagent is told is no message of the user and switches nothing.
+In OpenCode only the command `/pr-mode` counts, which OpenCode makes of the skill; `pr-mode` as a message, as in Codex, switches nothing. The plugin hands the words after the command to the script, stops the command with an error, so that no turn starts, and shows the reply as a notice. A subagent's session, and one of which OpenCode does not say whether it is a subagent's, switches nothing. In this way the mode cannot be switched by:
+
+- a prompt that the model sends with the tool `task`, into a new session or an existing one
+- the text of another command file, of a skill, or of a prompt from an MCP (Model Context Protocol) server
+- what OpenCode itself writes into a session, for example after it shortened the conversation
+
+What stays open, as in Claude Code and Codex, is the model's shell (ARD-W). It can write the settings file, start `opencode run --command pr-mode` for the session, or send the command to OpenCode's server when that listens on a port. The plugin cannot tell such a command from a typed one.
 
 `skills/pr-mode/SKILL.md` makes the command known to Claude Code. The model cannot start it (`disable-model-invocation: true`). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.
 
@@ -164,3 +170,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.8.0 | 2026-12-27 | DSGN-S: in Codex the call is refused (ARD-Y) |
 | 0.9.0 | 2026-12-28 | DSGN-R, DSGN-S: OpenCode (ARD-Z) |
+| 0.9.1 | 2026-12-28 | DSGN-R: in OpenCode only the command switches, and what stays open (ARD-Z) |
