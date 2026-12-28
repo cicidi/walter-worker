@@ -187,7 +187,7 @@ class Live:
 @pytest.fixture
 def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
-    from ww.analytics import db as analytics, outcome
+    from ww.analytics import db as analytics, knowledge, outcome
     from ww.dashboard import app as dashboard
     from ww.dashboard import live, queries, queries_evolution, queries_memory_roi, queries_v2
     from ww.analytics import scripted
@@ -208,7 +208,7 @@ def board(tmp_path, monkeypatch):
         conn.row_factory = sqlite3.Row
         return conn
 
-    for module in (analytics, outcome, queries, queries_evolution, queries_memory_roi, queries_v2):
+    for module in (analytics, knowledge, outcome, queries, queries_evolution, queries_memory_roi, queries_v2):
         if hasattr(module, "get_db"):
             monkeypatch.setattr(module, "get_db", connect)
     monkeypatch.setenv("WW_ANALYTICS_DB", str(database))  # the search opens the file by itself, for reading only

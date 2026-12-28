@@ -578,10 +578,10 @@ def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
-def test_a_prompt_taller_than_a_real_pane_is_read_from_its_earlier_lines(tmp_path, monkeypatch):
+def test_a_prompt_taller_than_a_real_pane_is_read_from_its_earlier_lines(tmp_path, tmux_folder, monkeypatch):
     """The captured text in a pane of a tmux server of its own; no Claude Code runs in it."""
     monkeypatch.delenv("TMUX", raising=False)
-    monkeypatch.setenv("TMUX_TMPDIR", str(tmp_path))
+    monkeypatch.setenv("TMUX_TMPDIR", str(tmux_folder))
     text = tmp_path / "screen"
     text.write_text(screen("perm_tall_history").removesuffix("\n"), encoding="utf-8")
 

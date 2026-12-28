@@ -46,11 +46,15 @@ A waiting card shows, under the two sunken boxes of DSGN-DC, a box that is open 
 - the answers as buttons in their order, the recommended one in the accent color with a ★, each with the key it sends;
 - a line of free text with a Send button. On a choice dialog it gives "Type something else"; on a permission prompt it gives "No" and then the text, which tells Claude what to do instead.
 
+While the owner types in that line, whatever kind of question it belongs to, the likely rest of the text stands dim behind the cursor (ARD-DX). Where it comes from is written in the terminal dashboard's design, under [The rest of a typed text](../../terminal-dashboard/design/terminal-dashboard-design.md#the-rest-of-a-typed-text); `src/ww/dashboard/completion.py` holds these rules once, for both dashboards. `→` at the end of the text or Tab takes the rest, and Escape hides it. With no rest shown, these keys do what they always do, so Tab leads to the next control. Enter and Send send what stands in the line, never the dim rest. While an input method is composing a sign, for example a Chinese one, no rest is shown and no key is taken from it.
+
+The typed text has the color `ink`, 14.8 to 1 on the ground of the line, and the rest `ink-3`, 5.4 to 1. Between the two it is 2.7 to 1, so the rest can be read and is not taken for typed text. When a text fills the line, it moves to the left, so that the rest or its beginning is seen.
+
 On another machine the box shows the same question and answers as text, without the buttons, the line of free text, or the command of a permission prompt, and says "answer on this machine". A flagged prompt says "answer in the terminal". A new permission prompt under an open box takes no click for a moment and says that it is new (ARD-DM). A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and "answer in the terminal".
 
 After a click the buttons are disabled and the box says "sent". When the session moves on, the box disappears with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.
 
-This clause covers PRD-EW.
+This clause covers PRD-EW and PRD-GE.
 
 The terminal dashboard does the same (walter-worker-swarm DSGN-N).
 
@@ -76,7 +80,7 @@ The server listens beyond this machine only when a password is set, and then eve
 - the name it was sent to, in its `Host` header, is `localhost`, `127.0.0.1`, or `[::1]`, so that a foreign name pointed at this machine is refused;
 - it carries no header a proxy adds, such as `X-Forwarded-For` or `Forwarded`, because a proxy on this machine would make any request look local.
 
-The live states tell the page whether this request could send, so that the buttons are drawn only where they work. The same checks decide whether the command of a permission prompt is given (ARD-DM). Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened for the owner's own account. Another account on this machine is a different case: when the dashboard has no password, it can read the command here although it could not attach to the owner's tmux. A proxy on this machine that adds no forwarding header, and the far end of an SSH tunnel, look like this machine too.
+The live states tell the page whether this request could send, so that the buttons are drawn only where they work. The same checks decide whether the command of a permission prompt is given (ARD-DM) and whether a typed text is completed (DSGN-DK). Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened for the owner's own account. Another account on this machine is a different case: when the dashboard has no password, it can read the command here although it could not attach to the owner's tmux. A proxy on this machine that adds no forwarding header, and the far end of an SSH tunnel, look like this machine too.
 
 ## DSGN-DJ — The question finder
 
@@ -85,6 +89,18 @@ A reply counts as a question when its last paragraph ends with a question mark, 
 ## DSGN-DK — The suggested prompt and a new prompt
 
 A session in tmux that is waiting, idle, or ready, whose screen ends with an empty prompt line, takes a new prompt from the page. The box then has no question and shows the placeholder "Send a prompt" (ARD-DE). Claude Code may show a suggested prompt in that line, drawn dim (the terminal's faint style). The server reads the screen with its colors (`tmux capture-pane -e`), takes the dim text after the prompt sign as the suggestion, and leaves it out when it decides whether the line is empty. The card shows it above the box with 💡. A click on it, or → in the empty box, puts it in the box, as → does in the terminal; Send sends it as typed text. On another machine the suggestion shows as text, and a card with neither a question nor a suggestion shows no box.
+
+### How the page gets the rest of a typed text
+
+After a short pause in typing the page posts the text to `/api/v2/sessions/{id}/completion` and gets the whole completed text, or nothing. The text goes in the body of the request, so it stands in no address. Neither the server nor its log keeps it (PRD-DJ).
+
+Earlier prompts can hold private text. The request is therefore refused by the same checks as an answer: the header of DSGN-DH, step 1, and the machine it comes from (DSGN-DI).
+
+The server itself finds the session's project and the prompt Claude Code suggests. It takes both from the last live states it gave, because these are what the card shows.
+
+The terminal dashboard reads the earlier prompts once, when it starts. The server runs for weeks, so it reads them from the database at each request, and the commands from the disk. A prompt is in the database when the turn it began has ended; from then on it is offered. A request took about 60 ms on 2026-12-28, with 3,000 prompts among 300,000 made-up messages (issue #271). It runs beside the server's event loop, so other requests do not wait for it.
+
+The page drops an answer that belongs to an older text. When only Claude Code's suggestion changes, the page changes the words of 💡 alone, so that the line keeps its cursor and its rest.
 
 ## DSGN-DL — The figure of a state
 
@@ -118,3 +134,5 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.10 | 2026-12-26 | QUES-CM answered |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.2 | 2026-12-27 | DSGN-DI: when the server listens beyond this machine and when it asks for a password (DSGN-A) |
+| 0.11.0 | 2026-12-28 | DSGN-DG, DSGN-DI, DSGN-DK: a typed text is completed as in the terminal dashboard (cicidi/walter-worker#271) |
+| 0.11.1 | 2026-12-28 | DSGN-DG: the colors of the typed text and the rest, and a text that fills the line; PRD-GE and ARD-DX are named |

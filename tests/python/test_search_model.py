@@ -156,7 +156,7 @@ def test_a_session_start_returns_while_the_model_is_fetched(tmp_path, monkeypatc
     places.mkdir(bin_dir)
     (bin_dir / "coworker").write_text(f"""#!/bin/sh
 [ "$*" = "memory fetch-model" ] || exit 0
-echo "started $(ps -o sid= -p $$)" >> "{log}"
+echo "started $("{sys.executable}" -c 'import os; print(os.getsid(0))')" >> "{log}"
 sleep 3
 echo "fetched" >> "{log}"
 """)

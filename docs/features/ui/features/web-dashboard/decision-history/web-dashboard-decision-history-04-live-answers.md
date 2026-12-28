@@ -15,6 +15,7 @@ This is a part of the [decision history](web-dashboard-decision-history-02-live-
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DX | 2026-12-28 | The line to type in on a card of the web page completes a text as the terminal dashboard does. The search line of the page does not. |
 | ARD-DM | 2026-12-25 | A permission prompt is read with the command in its box. The mark covers the command, and the card shows it to a browser on this machine only. |
 | ARD-DH | 2026-12-16 | Working is marked by a moving figure too: 🧑‍💻, typing. |
 | ARD-DF | 2026-12-16 | Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆. |
@@ -24,6 +25,20 @@ This is a part of the [decision history](web-dashboard-decision-history-02-live-
 | ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
 
 ## Evidence Appendix
+
+### ARD-DX
+
+The terminal dashboard completed a typed text, and the web page offered only the one prompt Claude Code suggests. The owner wants the same completion in both (cicidi/walter-worker#271).
+
+The table of decisions in that issue names three more, each as the agent's:
+
+- One algorithm on the server, not a second one in JavaScript.
+- Tab takes the rest only when one is shown, so the page stays usable by keyboard.
+- The search line of the page is left out.
+
+Rejected: a second algorithm in JavaScript. Evidence: the issue, which the owner wrote, read on 2026-12-28.
+
+**Depends on:** ARD-DD (only this machine), ARD-DE (a session at its empty prompt takes a new prompt), terminal-dashboard/ARD-DS (the rest of a typed text in the terminal).
 
 ### ARD-DM
 
@@ -85,3 +100,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.6 | 2026-12-26 | Moved from part 05 of the analytics-dashboard decision history (ARD-DO); ARD-DG, the wave of a skill's use, is in usage-graphs |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.0 | 2026-12-28 | ARD-DX (cicidi/walter-worker#271) |

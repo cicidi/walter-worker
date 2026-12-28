@@ -152,6 +152,10 @@ def test_the_users_own_status_line_is_kept_unless_it_is_replaced_by_name(home):
     assert CliRunner().invoke(main, ["statusline", "on"]).exit_code == 1
     CliRunner().invoke(main, ["statusline", "off"])
     assert settings(home) == own
+    before = {p: p.read_bytes() for p in home.rglob("*") if p.is_file()}
+    said = CliRunner().invoke(main, ["statusline", "on", "--replace", "--dry-run"]).output
+    assert "would be switched on" in said and "bin/ww statusline draw" in said and "Nothing was changed." in said
+    assert {p: p.read_bytes() for p in home.rglob("*") if p.is_file()} == before
     CliRunner().invoke(main, ["statusline", "on", "--replace"])
     assert settings(home)["statusLine"]["command"] == draw_command()
 

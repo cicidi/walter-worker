@@ -113,9 +113,9 @@
 <tr>
 <td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
-<td>After <code>ww migrate names</code> the status line, the service and the tmux file that ran <code>coworker</code> run <code>ww</code>, with a copy of the settings; the user&#x27;s own stays; without <code>bin/ww</code> nothing changes. Started under the old name, the program tells a person so, but not a hook. A question to the memory counts under both names</td>
+<td>After <code>ww migrate names</code> the status line, the service and the tmux file that ran <code>coworker</code> run <code>ww</code>, with a copy of the settings; the user&#x27;s own stays; without <code>bin/ww</code> nothing changes. <code>--dry-run</code> prints the changes the real run makes and makes none, also for the folder. Started under the old name, the program tells a person so, but not a hook. A question to the memory counts under both names</td>
 <td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a></td>
-<td>pass 2026-12-26</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
@@ -150,7 +150,7 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
 <td>The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder <code>~/.ww</code> that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it</td>
 <td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a></td>
-<td>pass 2026-12-27 on Linux, on a clean clone of <code>f8ac2af0</code>; the swap call on a Mac was not tried</td>
+<td>pass 2026-12-27 on Linux, on a clean clone of <code>f8ac2af0</code>; pass 2026-12-28 on a Mac of GitHub, the swap call included (<a href="https://github.com/cicidi/walter-worker/actions/runs/52367611818">run</a>)</td>
 </tr>
 <tr>
 <td><strong id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></strong></td>
@@ -313,6 +313,11 @@
 <td>0.14.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AG">TST-AG</a> added</td>
+</tr>
+<tr>
+<td>0.15.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a>: <code>--dry-run</code>; <a class="id-ref" href="#TST-AC">TST-AC</a>: ran on a Mac</td>
 </tr>
 </tbody></table></div>
       </div>

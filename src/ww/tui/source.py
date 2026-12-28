@@ -12,20 +12,10 @@ from fastapi import HTTPException
 
 from ..dashboard import app as web
 from ..dashboard import queries_v2
-from .fmt import harmless
+from .fmt import clean
 
 class Refused(Exception):
     """The dashboard said no, with its reason."""
-
-
-def clean(value):
-    if isinstance(value, str):
-        return harmless(value.replace("\r\n", "\n").replace("\t", "    "))
-    if isinstance(value, dict):
-        return {k: clean(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [clean(v) for v in value]
-    return value
 
 
 @dataclass

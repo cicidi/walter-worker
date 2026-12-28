@@ -22,10 +22,13 @@ def register_service(main_group: click.Group) -> None:
             sys.exit(1)
 
     @service_group.command("install")
-    def install():
+    @click.option("--dry-run", is_flag=True, help="Say what would be written and started, and change nothing.")
+    def install(dry_run: bool):
         """Install and start the dashboard and the check every 30 minutes; run again to update them."""
-        for line in _do(lambda: service.install(Path.home())):
+        for line in _do(lambda: service.install(Path.home(), dry_run=dry_run)):
             click.echo(line)
+        if dry_run:
+            click.echo("Nothing was changed.")
 
     @service_group.command("restart")
     def restart():
@@ -33,13 +36,16 @@ def register_service(main_group: click.Group) -> None:
         _do(lambda: service.restart(Path.home()))
 
     @service_group.command("remove")
-    def remove():
+    @click.option("--dry-run", is_flag=True, help="Say what would be stopped and deleted, and change nothing.")
+    def remove(dry_run: bool):
         """Stop the services and delete their files."""
-        removed = _do(lambda: service.remove(Path.home()))
+        removed = _do(lambda: (service.installed_units if dry_run else service.remove)(Path.home()))
         if not removed:
             click.echo("No walter-worker service is installed.")
         for f in removed:
-            click.echo(f"Removed {f}")
+            click.echo(f"{'Would stop and remove' if dry_run else 'Removed'} {f}")
+        if dry_run:
+            click.echo("Nothing was changed.")
 
     @service_group.command("status")
     def status():

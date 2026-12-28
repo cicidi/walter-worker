@@ -583,7 +583,7 @@ def test_the_window_needs_a_terminal(machine):
 
 
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
-def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
+def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, tmux_folder, monkeypatch):
     """The folder's name holds what a shell would act on. The program is a stand-in that writes down its folder,
     and for the key also the terminal it was pressed in, one of two."""
     folder, got, program = tmp_path / "odd (a) $b's; x", tmp_path / "got", tmp_path / "coworker"
@@ -593,7 +593,7 @@ def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
     monkeypatch.setattr(inbox.shutil, "which", lambda name: str(program))
     conf = tmp_path / "conf"
     conf.write_text("\n".join(inbox.tmux_lines()) + "\n")
-    env = {**os.environ, "TMUX_TMPDIR": str(tmp_path)}
+    env = {**os.environ, "TMUX_TMPDIR": str(tmux_folder)}
     env.pop("TMUX", None)
 
     def tmux(server, *args):
@@ -616,7 +616,7 @@ def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
-def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, monkeypatch):
+def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, tmux_folder):
     """The real loop in a pane of a tmux server of its own, on a machine where no session waits."""
     (tmp_path / "home/.ww/analytics/live").mkdir(parents=True)
     (tmp_path / "home/.ww/.walter-worker").touch()
@@ -626,7 +626,7 @@ def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, mon
     (tmp_path / "claude").chmod(0o755)
     database = tmp_path / "analytics.db"
     database.write_text("no database " * 100)
-    env = {**os.environ, "TMUX_TMPDIR": str(tmp_path), "HOME": str(tmp_path / "home"), "PATH": f"{tmp_path}:/usr/bin:/bin",
+    env = {**os.environ, "TMUX_TMPDIR": str(tmux_folder), "HOME": str(tmp_path / "home"), "PATH": f"{tmp_path}:{Path(shutil.which('tmux')).parent}:/usr/bin:/bin",
            "WW_ANALYTICS_DB": str(database),
            "PYTHONPATH": str(Path(inbox.__file__).parents[1])}
     env.pop("TMUX", None)
