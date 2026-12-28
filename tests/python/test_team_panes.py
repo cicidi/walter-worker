@@ -15,9 +15,9 @@ LEAD = "1234abcd-0000-4000-8000-000000000000"
 
 
 @pytest.fixture
-def home(tmp_path):
+def home(tmp_path, tmux_folder):
     """A server with a lead's window; `mate` starts a stand-in for a teammate beside the lead."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("TMUX", "CLAUDE"))} | {"TMUX_TMPDIR": str(tmp_path)}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("TMUX", "CLAUDE"))} | {"TMUX_TMPDIR": str(tmux_folder)}
     checkout = tmp_path / "pay"
     checkout.mkdir()
 

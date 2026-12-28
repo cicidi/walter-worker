@@ -7,6 +7,7 @@ import configparser
 import os
 import plistlib
 import sys
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -226,6 +227,36 @@ def test_install_without_coworker_fails(env, monkeypatch):
     r = cli(monkeypatch, "linux", "install")
     assert r.exit_code == 1 and "does not exist" in r.output
     assert env.calls() == []
+
+
+@pytest.mark.parametrize("platform, files", [("linux", 5), ("darwin", 3)])
+def test_a_dry_run_names_every_file_and_changes_nothing(env, monkeypatch, platform, files):
+    def run(*args):
+        said = cli(monkeypatch, platform, *args)
+        assert said.exit_code == 0, said.output
+        return said.output
+
+    def everything():
+        return {p: p.read_bytes() for p in env.home.rglob("*") if p.is_file()}, [c for c in env.calls() if c != "crontab -l"]
+
+    _, config = _name_checkout(env, monkeypatch)
+    before = everything()
+    said = run("install", "--dry-run")
+    assert everything() == before and not service.logs_dir(env.home).exists()
+    assert said.endswith("Nothing was changed.\n") and "Dashboard: http://127.0.0.1:8099" in said
+    planned = [line.split()[2] for line in said.splitlines() if line.endswith("(new)")]
+    run("install")
+    assert sorted(planned) == sorted(map(str, service.installed_units(env.home, platform))) and len(planned) == files
+    assert run("install", "--dry-run").count("stays as it is") == files
+    Path(planned[0]).write_text("mine")
+    config.write_text("{}")
+    before = everything()
+    said = run("install", "--dry-run")
+    assert f"Would write {planned[0]} (changed)" in said and said.count("Would stop and remove") == files - len(
+        [f for f in planned if "tests" not in Path(f).name])
+    said = run("remove", "--dry-run")
+    assert everything() == before
+    assert [line.split()[-1] for line in said.splitlines()[:-1]] == list(map(str, service.installed_units(env.home, platform)))
 
 
 def test_failing_systemctl_fails_install(env, monkeypatch):

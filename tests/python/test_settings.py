@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -334,13 +335,14 @@ def hook(home, script, payload, **env):
     """Run one hook with the interpreter and the program it finds in the home folder."""
     built = home / ".ww" / "bin"
     built.mkdir(exist_ok=True)
-    for name, target in (("ww", "/bin/true"), ("python", sys.executable)):
+    for name, target in (("ww", shutil.which("true")), ("python", sys.executable)):
         if not (built / name).exists():
             (built / name).symlink_to(target)
     tools = home / "tools"
     tools.mkdir(exist_ok=True)
-    (tools / "notify-send").write_text(f"#!/bin/sh\necho sent >> '{home}/sent'\n")
-    (tools / "notify-send").chmod(0o755)
+    for name in ("notify-send", "osascript"):  # Linux, macOS
+        (tools / name).write_text(f"#!/bin/sh\necho sent >> '{home}/sent'\n")
+        (tools / name).chmod(0o755)
     run = ["bash", str(HOOKS / script)] if script.endswith(".sh") else [sys.executable, str(HOOKS / script)]
     return subprocess.run(run, input=json.dumps(payload), capture_output=True, text=True,
                           env={"HOME": str(home), "PATH": f"{tools}:/usr/bin:/bin", **env}).stdout
