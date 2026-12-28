@@ -13,7 +13,8 @@ This is a part of the [implementation plan](walter-worker-swarm-impl-plan.md). I
 
 ## Global Constraints
 
-- No task starts before the review by Astra is answered and its test plan stands ([ARD-AP](../decision-history/walter-worker-swarm-decision-history.md#ard-ap)). The tasks below name the requirements they meet; the names of the cases are added to `Verify` when the test plan is there.
+- No task starts before the review of each document is answered and the test plan stands ([ARD-AP](../decision-history/walter-worker-swarm-decision-history.md#ard-ap), [ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)). The tasks below name the requirements they meet; the names of the cases are added to `Verify` when the test plan is there.
+- A call that is paid with the OpenAI key is made only to test the feature with the real program: few calls, short texts (ARD-AT).
 - In each task the tests of its requirements are written first and seen to fail for the right reason.
 - The automated tests start stand-ins for `claude`, `codex` and `opencode` and fetch the list from a prepared file. They need no network, no login and none of the three programs.
 - Nothing changes a setting of the user's tools, and nothing logs in, asks for a key or keeps one.
@@ -46,7 +47,7 @@ Files: `src/ww/settings.py`, a new `src/ww/seats.py`, and their tests.
 
 Verify: PRD-AM and PRD-AX are met as far as the settings and the names go; `ww config show` and `ww config set` work with the new keys; the existing tests of the settings pass unchanged.
 
-## IMPL-AC — `ww team`
+## IMPL-AC — `ww team show`
 
 Status: todo
 
@@ -128,6 +129,8 @@ Blocks: IMPL-AI
 
 Files: a new `src/ww/ask_codex.py`, and tests.
 
+The trials of DSGN-W were made with Codex 0.154.0. The task begins by repeating them against the stand-in service with the installed version.
+
 Verify: as in IMPL-AF, for Codex. The stand-in service also asks for commands, files, a patch and a subagent, and each is refused as an unsupported call and not by the sandbox. A router in `config.toml` gets nothing. An `AGENTS.md` in Codex's folder is named by the check.
 
 ## IMPL-AI — `ww ask`
@@ -176,7 +179,7 @@ Verify: the parts of PRD-AL, PRD-AO and PRD-AV that ask for the real programs ar
 
 Status: todo
 
-The commands and settings in the README; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect. The owner is told of the rule for Codex and adds it, if wanted.
+The commands and settings in the README; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect.
 
 Depends on: IMPL-AC and IMPL-AK
 
@@ -191,3 +194,4 @@ Verify: the test that compares the list of features with the README and the pict
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | IMPL-AB to IMPL-AL (cicidi/walter-worker#272) |
+| 0.1.1 | 2026-12-28 | `ww team show`; the order of ARD-AT; no lasting rule for Codex |
