@@ -39,6 +39,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
+<td>2026-12-28</td>
+<td>The bar says whether the session is a lead, <code>true</code> or <code>false</code>. The owner.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-C">ARD-C</a></td>
 <td>2026-12-26</td>
 <td>The bar is on by default: <code>coworker setup</code> switches it on. Where only the plugin is installed it stays off, and one line names the command. The owner.</td>
@@ -55,6 +60,10 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-d"></a>
+<h4 id="ARD-D"><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-A">ARD-A</a></p>
+<p>The owner asked for it in cicidi/walter-worker#262, because they forget whether a session is a lead, and named the words: <code>Agent Lead: true</code>, otherwise <code>false</code>. It is the first item that the owner&#x27;s script did not have. What counts as a lead was chosen by the session that built it. Rejected: only the sessions that have teammates, because a lead that watches issues by itself, or has not started a teammate yet, would read <code>false</code>.</p>
 <h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
 <p>The owner, 2026-12-26: the status bar is on by default. This replaces &quot;off until the user switches it on&quot; (core-cli ARD-O). An install of the plugin alone changes no setting of the user (install-and-uninstall PRD-AV), so there it is only named.</p>
 <h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
@@ -84,6 +93,11 @@
 <td>0.2.1</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#ARD-B">ARD-B</a>: says who answered for the owner</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a>: Agent Lead</td>
 </tr>
 </tbody></table></div>
       </div>

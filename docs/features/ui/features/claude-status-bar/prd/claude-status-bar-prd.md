@@ -24,6 +24,7 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 ## User Stories
 
 - As the owner with many sessions open, I read under the prompt which project and feature this one is, how full its context is and what it has cost.
+- As the owner, who forgets which of the open sessions is a lead, I read it in the bar.
 - As a user with a status line of my own, I keep it until I say otherwise.
 
 ## Functional Requirements
@@ -31,6 +32,7 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | ID | Requirement |
 |---|---|
 | **PRD-A** | The bar shows, in four rows: the project's path, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; session name, session ID, the folder when it is another one, and the installed version. Where the PR mode is checked, the bar shows the mode too. |
+| **PRD-H** | The bar always says whether this session is an agent lead, a session that hands work to others or watches a source: `Agent Lead: true` or `Agent Lead: false` ([ARD-D](../decision-history/claude-status-bar-decision-history.md#ard-d)). |
 | **PRD-B** | It looks the same on Linux and on a Mac. In a narrow terminal a row continues on the next line, and no item is split. |
 | **PRD-C** | For a model that a router put in Claude's place, the cost is worked out from that model's own prices and the context is measured against its own size. |
 | **PRD-D** | The user switches the bar on and off with one command. Switching changes only this one setting, after a backup. |
@@ -59,3 +61,4 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | PRD-A: the path, the PR mode and the installed version, as built on master |
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.0 | 2026-12-28 | PRD-H: whether the session is a lead (cicidi/walter-worker#262) |

@@ -58,9 +58,22 @@ Blocks: none
 Verify: TST-B and TST-D pass.
 
 
+## IMPL-D — Agent Lead
+
+Status: done 2026-12-28 (792dd534)
+
+`leads` in `roster.py`, the item in `draw_status.py`, the mark that `on-pre-tool.sh` and `on-user-prompt.sh` leave, and the Live page (DSGN-A).
+
+Depends on: none
+
+Blocks: none
+
+Verify: TST-E passes.
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | IMPL-C done |
+| 0.3.0 | 2026-12-28 | IMPL-D added and done |

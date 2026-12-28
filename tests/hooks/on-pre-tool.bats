@@ -171,6 +171,17 @@ said = json.load(sys.stdin)['hookSpecificOutput']
 assert said['permissionDecision'] == 'ask' and 'belongs to the feature demo' in said['additionalContext'], said"
 }
 
+@test "a session that uses a skill of a lead is marked as one, and no other" {
+  _skill() { _call "{\"session_id\":\"$1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"$2\"}$3}"; }
+  _skill s1 walter-worker:lead-watch
+  _skill s2 worktree-lead
+  _skill s3 walter-worker:status
+  _skill s4 lead-watcher
+  _skill s5 lead-watch ",\"agent_id\":\"a1\""
+  [ -e "$WW/analytics/sessions/s1/lead" ] && [ -e "$WW/analytics/sessions/s2/lead" ]
+  for other in s3 s4 s5; do [ -d "$WW/analytics/sessions/$other" ] && [ ! -e "$WW/analytics/sessions/$other/lead" ]; done
+}
+
 @test "in Codex the edit of a checkout without a feature is refused" {
   _call "{\"session_id\":\"s1\",\"turn_id\":\"t1\",\"cwd\":\"$PROJ\",\"tool_name\":\"apply_patch\",\"tool_input\":{\"command\":\"*** Begin Patch\n*** Add File: a.py\n+x\n*** End Patch\"}}"
   [[ "$output" == *'"deny"'* ]]

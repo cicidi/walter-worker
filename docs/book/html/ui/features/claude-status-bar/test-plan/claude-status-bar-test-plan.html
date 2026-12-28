@@ -68,6 +68,13 @@
 <td>By hand</td>
 <td>pass 2026-12-26: the setting runs <code>~/.coworker/bin/ww statusline draw</code>, and the bar with the build 608ea00 stood under the prompt of 12 running sessions</td>
 </tr>
+<tr>
+<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
+<td><a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-H">PRD-H</a></td>
+<td>The bar says <code>true</code> for a session with the name of a lead, with a teammate or with the mark, and <code>false</code> for any other, also without a database and for a teammate. The mark is left when Claude or the user calls a skill for leads, and by no other skill, prompt or subagent. The Live page marks such a session as a lead, and never a teammate</td>
+<td><code>test_it_says_whether_the_session_is_a_lead</code>, <code>test_a_session_that_used_a_skill_of_a_lead_is_one_before_it_has_a_teammate</code>, <code>on-pre-tool.bats</code>, <code>on-user-prompt.bats</code></td>
+<td>pass 2026-12-28</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-C">TST-C</a>, then <a class="id-ref" href="#TST-B">TST-B</a> and <a class="id-ref" href="#TST-D">TST-D</a> by hand.</p>
@@ -106,6 +113,10 @@
 <td><a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-G">PRD-G</a></td>
 <td><a class="id-ref" href="#TST-A">TST-A</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-H">PRD-H</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -132,6 +143,11 @@
 <td>0.2.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-A">TST-A</a>: replies counted once, control characters, the index of git</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-E">TST-E</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -19,6 +19,7 @@ said=$(echo "$raw" | "$PY" "${0%/*}/record.py" prompt "$SEQ_FILE" "$SESSIONS/$SE
 # The session works again, and its count of prompts and its last prompt stay.
 if [[ -z "$said" ]]; then record_state wake; exit 0; fi
 record_state prompt "$said"
+if [[ "$said" =~ ^/$LEAD_SKILL([[:space:]]|$) ]]; then : > "$SESSIONS/$SESSION_ID/lead"; fi
 
 # The session is told again which sessions run in its checkout, when they are not the ones
 # it was last told (walter-worker-swarm DSGN-J). As at the start, only in a catalogued

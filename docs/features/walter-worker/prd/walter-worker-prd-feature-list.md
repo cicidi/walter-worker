@@ -44,7 +44,7 @@ The specifications are ordered by area, and an area holds many requirements, so 
 | **Features** | A piece of work has a name, a worktree, a branch and documents. A new session is told what they are, the latest decisions and the last handoff. | [feature-system](../../feature-system/prd/feature-system-prd.md) | [feature](../../../../pic/features/feature.png) |
 | **Edit gate** | Claude cannot change a file in a checkout that has no feature, and is told how to give it one. | [feature-system](../../feature-system/prd/feature-system-prd.md) | [edit-gate](../../../../pic/features/edit-gate.png) |
 | **Standing rules** | Sentences every session has to follow, each with a switch. A changed switch reaches every checkout at once. | [feature-system](../../feature-system/prd/feature-system-prd-standing-rules.md) | [standing-rules](../../../../pic/features/standing-rules.png) |
-| **Claude status bar** | Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code. | [claude-status-bar](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md) | [status-bar](../../../../pic/features/status-bar.png) |
+| **Claude status bar** | Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code, and whether the session is an agent lead. | [claude-status-bar](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md) | [status-bar](../../../../pic/features/status-bar.png) |
 | **Live page** | Every running session on one page in the browser: what it does, which ones wait for you, and buttons to answer them. | [web-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md) | [live-page](../../../../pic/features/live-page.png) |
 | **Recorded sessions and their use** | Prompts, tool calls, tokens and cost of every session, recorded on this machine: when you work, what fails, what it costs. | [analytics-listener](../../analytics-listener/prd/analytics-listener-prd.md) | [overview](../../../../pic/features/overview.png) |
 | **Session history and search** | Find an earlier session by the words said in it, and get the command that resumes it. | [web-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd-session-search.md) | [session-history](../../../../pic/features/session-history.png) |
@@ -71,3 +71,4 @@ The specifications are ordered by area, and an area holds many requirements, so 
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-27 | PRD-Y, PRD-Z and the list (cicidi/walter-worker#253) |
+| 0.1.1 | 2026-12-28 | Claude status bar: whether the session is a lead (cicidi/walter-worker#262) |

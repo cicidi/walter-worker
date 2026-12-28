@@ -41,11 +41,19 @@ For a session whose model a router put in Claude's place, two figures differ fro
 
 The version is the first seven characters of the commit that the installed `ww` was built from, and the day of the build, both from `~/.ww/build.json`. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.
 
+A session is a lead (PRD-H) when one of three things holds. `leads` in `src/ww/analytics/roster.py` looks at them in this order:
+
+1. It used one of the skills for leads, `worktree-lead` or `lead-watch`. The hooks then put the empty file `lead` into the session's folder, `~/.ww/analytics/sessions/<session id>/`. It stays when the session is resumed. A subagent that uses the skill leaves no mark.
+2. Its name ends in `-lead`, as the sessions that `ww lead start` starts.
+3. The database has a teammate that names it as its lead.
+
+The database is opened for reading only. When it is busy for 0.2 seconds, the bar goes on without it. The Live page takes the first of the three as well, so that a lead without teammates has its mark there too.
+
 Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner's theme.
 
 | Row | Items, each with the color of its value |
 |---|---|
-| 1 | 📁 project path teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
+| 1 | 📁 project path teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 👑 Agent Lead `true` yellow 220, bold, or `false` silver 250; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
 | 2 | 🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api |
 | 3 | 🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
 | 4 | 🪪 session name and session ID silver 250, with six spaces between; 📂 folder orange 172, only when the session works in a folder below the project path; 🧰 walter-worker gold 214, its day gray 243 |
@@ -137,3 +145,4 @@ None. What to improve is ui QUES-A.
 | 0.5.2 | 2026-12-27 | DSGN-A: a routed reply is priced once; git is only read; no control characters |
 | 0.5.3 | 2026-12-27 | DSGN-A: `on` looks for `~/.coworker/bin/ww`, the program the setting runs |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.7.0 | 2026-12-28 | DSGN-A: Agent Lead (PRD-H) |
