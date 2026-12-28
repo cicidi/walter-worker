@@ -265,6 +265,18 @@ Verify: TST-AG passes.
 
 Status: done 2026-12-28 (cicidi/walter-worker#251)
 
+## IMPL-V — The plugin inside OpenCode
+
+DSGN-N: the plugin starts the hook scripts, and the start of a session is written for OpenCode.
+
+Depends on: feature-system IMPL-X. Blocks: nothing.
+
+Files: `.opencode/coworker-analytics/index.ts`, `.opencode/coworker-analytics/hook-scripts.ts`, `src/ww/analytics/hooks/common.sh`, `src/ww/analytics/hooks/on-session-start.sh`
+
+Verify: TST-AH passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
@@ -281,3 +293,4 @@ Status: done 2026-12-28 (cicidi/walter-worker#251)
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.0 | 2026-12-27 | IMPL-T added and done |
 | 0.11.0 | 2026-12-28 | IMPL-U added and done |
+| 0.12.0 | 2026-12-28 | IMPL-V added |

@@ -15,6 +15,7 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-Z | 2026-12-28 | The feature gate and the PR mode hold in OpenCode too, subagents included. The owner. Where OpenCode differs from Claude Code it is treated as Codex is: in `ask` the call is refused. |
 | ARD-Y | 2026-12-27 | The feature gate and the PR mode hold in Codex too. Codex cannot ask, so in `ask` it refuses the call. |
 | ARD-X | 2026-12-27 | In `auto` no call asks because it names another repository or runs outside any. Only a repository that is itself set to `ask` still asks. The owner. It replaces the first exception of ARD-V. |
 | ARD-W | 2026-12-27 | A call that would switch the mode is not held back any more. The owner. It takes out the check behind ARD-S. |
@@ -26,6 +27,14 @@ This is a part of the [decision history](feature-system-decision-history.md). It
 | ARD-Q | 2026-12-26 | A hook asks before a pull request is opened or merged. The mode is `ask` or `auto`. |
 
 ## Evidence Appendix
+
+### ARD-Z
+
+**Depends on:** ARD-Y
+
+The owner decided in cicidi/walter-worker#273 that a session of any of the three tools can be the main one, so the same checks must hold in each. A run of OpenCode 1.19.5 on 2026-12-28 showed that its plugin can stop a call with a reason that the model reads. That the call is refused and not asked about was chosen by the AI, for the reason given in ARD-Y.
+
+Rejected: a permission question of OpenCode's own, because a plugin cannot raise one. Rejected: the rules written again inside the plugin, because two copies drift apart.
 
 ### ARD-Y
 
@@ -89,3 +98,4 @@ Rejected: a hook that refuses the call (`deny`), because the user could then not
 | 0.3.0 | 2026-12-27 | ARD-W: no question for a call that would switch the mode |
 | 0.4.0 | 2026-12-27 | ARD-X: in `auto` no question for another repository or none |
 | 0.5.0 | 2026-12-27 | ARD-Y: the two checks in Codex |
+| 0.6.0 | 2026-12-28 | ARD-Z: the two checks in OpenCode |

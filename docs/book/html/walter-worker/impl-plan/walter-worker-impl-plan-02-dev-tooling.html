@@ -153,6 +153,12 @@
 <p>Files: <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>.gitignore</code>, <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../src/ww/analytics/hooks/feature_gate.py"><code>src/ww/analytics/hooks/feature_gate.py</code></a>, <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <a href="../../../../../src/ww/dashboard/local_files.py"><code>src/ww/dashboard/local_files.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AG">TST-AG</a> passes.</p>
 <p>Status: done 2026-12-28 (cicidi/walter-worker#251)</p>
+<a id="impl-v--the-plugin-inside-opencode"></a><h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> — The plugin inside OpenCode</h3>
+<p><a class="id-ref" href="../design/walter-worker-design-other-agents.html#DSGN-N">DSGN-N</a>: the plugin starts the hook scripts, and the start of a session is written for OpenCode.</p>
+<p>Depends on: feature-system IMPL-X. Blocks: nothing.</p>
+<p>Files: <code>.opencode/coworker-analytics/index.ts</code>, <code>.opencode/coworker-analytics/hook-scripts.ts</code>, <a href="../../../../../src/ww/analytics/hooks/common.sh"><code>src/ww/analytics/hooks/common.sh</code></a>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AH">TST-AH</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -218,6 +224,11 @@
 <td>0.11.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-U">IMPL-U</a> added and done</td>
+</tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-V">IMPL-V</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

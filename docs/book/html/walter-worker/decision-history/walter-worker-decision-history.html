@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
+<td>2026-12-28</td>
+<td>A session of OpenCode gets the edit gate, the PR mode and the private context, as one of Codex has them. The owner. The scripts of the hooks decide, and the plugin inside OpenCode only passes on.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-S">ARD-S</a></td>
 <td>2026-12-28</td>
 <td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the rules of a project for every agent, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> only takes them in. The private context stays in <code>CLAUDE.local.md</code>. The owner.</td>
@@ -136,6 +141,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-t"></a>
+<h4 id="ARD-T"><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-S">ARD-S</a></p>
+<p>The owner decided it in cicidi/walter-worker#273 on 2026-12-28: a session of any of the three tools can be the main one. That the plugin only passes on was chosen by the AI, so that a rule changed for Claude Code holds in OpenCode on the same day.</p>
+<p>Rejected: writing the private context into a file that OpenCode reads by itself, because it would stand in the repository or in the user&#x27;s own settings.</p>
 <a id="ard-s"></a>
 <h4 id="ARD-S"><a class="id-ref" href="#ARD-S">ARD-S</a></h4>
 <p><strong>Depends on:</strong> none</p>
@@ -269,6 +279,11 @@
 <td>0.13.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-S">ARD-S</a> added</td>
+</tr>
+<tr>
+<td>0.14.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

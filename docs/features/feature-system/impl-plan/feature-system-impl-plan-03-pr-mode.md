@@ -69,9 +69,21 @@ The feature gate reads the patches of Codex, and the PR mode refuses there what 
 
 Depends on: none.
 
-Blocks: none.
+Blocks: IMPL-X.
 
 Verify: TST-BN passes.
+
+## IMPL-X The two checks in OpenCode
+
+Status: todo
+
+The two hook scripts know a call of OpenCode, and the plugin of OpenCode calls them (DSGN-G, DSGN-R, DSGN-S, ARD-Z; cicidi/walter-worker#273).
+
+Depends on: IMPL-W.
+
+Blocks: walter-worker IMPL-V.
+
+Verify: TST-BO passes.
 
 ## Change Log
 
@@ -82,3 +94,4 @@ Verify: TST-BN passes.
 | 0.3 | 2026-12-26 | IMPL-T is done |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.4.0 | 2026-12-27 | IMPL-W added and done |
+| 0.5.0 | 2026-12-28 | IMPL-X added |

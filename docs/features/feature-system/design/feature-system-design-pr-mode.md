@@ -65,6 +65,8 @@ The hook `on-user-prompt.sh` hands a message that names `pr-mode` to `pr_mode.py
 
 The reply names the mode, what set it, and what it means. An unknown word, or `--repo` outside a git checkout, changes nothing and says so. When `--repo` is used in a session that has a setting of its own, the reply says that the session's setting still wins.
 
+In OpenCode the plugin hands over a message that names `pr-mode`, and the command `/pr-mode`, which OpenCode makes of the skill. It stops the message with an error, so no turn starts, and half a second later shows the reply as a notice, which takes the place of OpenCode's "Failed to send prompt". What a subagent is told is no message of the user and switches nothing.
+
 `skills/pr-mode/SKILL.md` makes the command known to Claude Code. The model cannot start it (`disable-model-invocation: true`). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.
 
 The shortcut is an entry in the user's `~/.claude/keybindings.json` that runs `command:pr-mode`; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry, because the file is the user's (QUES-W).
@@ -76,6 +78,8 @@ This implements PRD-AC.
 `on-pre-tool.sh` first looks for a few words in the call, and for a program named by its path, so that most calls start no further program. A call that has them goes to `pr_mode.py gate`. When the user has to decide, the script prints `permissionDecision: "ask"` with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (DSGN-G) comes before the question, and a note from that gate is shown together with the question.
 
 Codex has no such question. It reports `ask` as an error and runs the call. When the data of a call has the key `turn_id`, which only Codex sends, the script prints `deny` instead, also when `pr_mode.py` cannot be started. The reason tells the model what the user can do: type `pr-mode auto` as a message. It has no slash, because Codex takes a message that begins with one for a command of its own.
+
+OpenCode has no such question for a plugin either, so there the script also prints `deny`. Its plugin marks what it sends with `"agent": "opencode"`. A call whose tool `bash` names another folder in `workdir` is read as if it began with a `cd` to that folder. A tool of an MCP server is recognized by its name, as in `github_create_pull_request`.
 
 The question holds in Claude Code's default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in `claude -p` and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (ARD-Q). The reason therefore tells Claude to stop and report instead of trying another way.
 
@@ -159,3 +163,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.6.0 | 2026-12-27 | DSGN-Q, DSGN-S and the flow: in `auto` another repository or none no longer asks (ARD-X) |
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.8.0 | 2026-12-27 | DSGN-S: in Codex the call is refused (ARD-Y) |
+| 0.9.0 | 2026-12-28 | DSGN-R, DSGN-S: OpenCode (ARD-Z) |

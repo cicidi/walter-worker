@@ -237,7 +237,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The dashboard, session summaries, knowledge cards, and hook registration are specified elsewhere, as listed in the <a href="../prd/analytics-listener-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing itself: it only starts the session summary when OpenCode quits and asks for <code>ww state-update</code> before a compaction. Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
+<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing itself: it starts the session summary when OpenCode quits, asks for <code>ww state-update</code> before a compaction, and holds the rules of a session (walter-worker DSGN-N). Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Writing hook events straight into SQLite was rejected; the reason is UNKNOWN, and a likely one is that a hook interrupted mid-write could leave a locked or damaged database, and every hook would need the Python package. Relying only on Claude Code transcripts was rejected because they carry no tool durations (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-C">ARD-C</a>). Since 2026-12-14 the importer works a call&#x27;s duration out from the times of the call and of its result (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -616,6 +616,11 @@
 <td>0.27.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a running and an ended session of Codex (cicidi/walter-worker#251)</td>
+</tr>
+<tr>
+<td>0.27.1</td>
+<td>2026-12-28</td>
+<td>Further Notes: what the OpenCode plugin does (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>
