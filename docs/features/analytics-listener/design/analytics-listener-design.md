@@ -149,6 +149,23 @@ The Stop hook and `once` import a Codex session as they do a transcript: again w
 
 Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.
 
+### DSGN-H — A session of Codex while it runs and when it ends
+
+This implements PRD-U. Codex runs the hooks of `hooks/hooks.json`. Two moments it tells in its own way, so `.codex-plugin/plugin.json`, the manifest that only Codex reads, names a second file, `hooks/codex.json`. Claude Code never sees that file.
+
+| Moment | Event of Codex | What the hook does |
+|---|---|---|
+| Codex asks for a permission | `PermissionRequest` | `on-notification.sh` sets the state to waiting and shows the desktop alert (DSGN-F). It prints nothing, because an answer would decide for the user |
+| The user stops a turn | `Interrupt` | `on-interrupt.sh` sets the state to idle |
+
+`common.sh` reads from each payload which agent sent it, by the rule of `in_codex` in `feature_gate.py`. The agent is written into `session.yaml`, `index.jsonl` and the state record, whose line `agent` the Live page reads.
+
+**Whether it still runs.** Codex has no list of its running sessions as Claude Code has. The start hook writes down the process of the session, and the session is open while that process runs. A session whose process was not written down becomes unknown after 30 minutes without an event. Its name in tmux is the one of its last event, and the Live page sends no answer to it, because the reading of dialogs knows only those of Claude Code.
+
+**How full it is.** The last `token_count` in the session's file gives the tokens and the size of the model's window.
+
+**When it ends.** The summary reads the database. The handoff reads the prompts and replies from the session's file, and the lessons read those and the calls with their results. What Codex tells its model, and data only the model can read, is left out: it would fill most of the room.
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -266,3 +283,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.24.2 | 2026-12-27 | Problem Statement, Alternatives and QUES-I agree with DSGN-C: durations come from transcripts since 2026-12-14 |
 | 0.25.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.26.0 | 2026-12-28 | DSGN-G: sessions of Codex (cicidi/walter-worker#251) |
+| 0.27.0 | 2026-12-28 | DSGN-H: a running and an ended session of Codex (cicidi/walter-worker#251) |

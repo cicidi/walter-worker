@@ -50,6 +50,8 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-AQ** | PRD-AE | The hook's script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (`impl-k-2`), with a step after a colon (`impl-k: write the tests`) and in capitals; a task whose status is in the standard's other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with `lead:` or with `issue-` and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, `impl-a` when the plan has only IMPL-AA, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; `lead:` passes then too. When the script itself fails, every task is refused. The start command's settings name the hook, with and without `--print`, and not with `--no-task-hook` | `tests/python/test_task_gate.py`, `tests/python/test_lead_start.py` | pass 2026-12-26 |
 | **TST-AU** | PRD-AG, PRD-AH, PRD-AI | `ww lead watch` names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead's last comment. A comment of another account that only begins with a session's word is a person's, and a label is found whatever its capitals. It does not name a claimed one, one whose only later comments were written by sessions, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of `/pr-mode` is said first and when it changes. A reply on a pull request the lead signed, in any of the three places GitHub has for it, and on a closed issue waits until the lead answers there. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end | `tests/python/test_lead_watch.py` | pass 2026-12-27 |
 | **TST-AV** | PRD-AG, PRD-AH, PRD-AI | The skill `lead-watch` states the rules of DSGN-P, its mark is the one the command looks for, and the command and options it names exist; the skill `worktree-lead` leads to it | `tests/python/test_lead_watch_skill.py` | pass 2026-12-27 |
+| **TST-AY** | PRD-AJ | With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines | `tests/python/test_tasks.py`, `tests/hooks/on-session-start.bats` | pass 2026-12-28 |
+| **TST-AZ** | PRD-AK | With a stand-in for `codex`: what it is told and with which options, its report in the issue without keys or home folder, a run that fails, one that is stopped with all it started, and what is refused | `tests/python/test_tasks.py`; by hand with the real `codex exec` 0.154.0 and a stand-in for its model, and with the real `claude -p`, from the claim to the close | pass 2026-12-28 |
 
 ### Field tests and by hand
 
@@ -158,6 +160,8 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-AG | TST-AU, TST-AV, TST-AW |
 | PRD-AH | TST-AU, TST-AV, TST-AW |
 | PRD-AI | TST-AU, TST-AV |
+| PRD-AJ | TST-AY |
+| PRD-AK | TST-AZ |
 
 ## Change Log
 
@@ -192,3 +196,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 1.15.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 1.16.0 | 2026-12-27 | TST-AU: replies on pull requests and closed issues |
 | 1.17.0 | 2026-12-27 | TST-AX added: the quick list |
+| 1.18.0 | 2026-12-28 | TST-AY and TST-AZ added: tasks for Claude Code and Codex |

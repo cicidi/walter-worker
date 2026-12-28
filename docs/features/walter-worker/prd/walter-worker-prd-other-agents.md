@@ -31,6 +31,8 @@ walter-worker was built for Claude Code. Codex can install the same plugin and r
 |---|---|
 | **PRD-AA** | `AGENTS.md` holds the shared rules of a project, and its `CLAUDE.md` only takes them in with the line `@AGENTS.md`. The user's private rules and the feature stay in `CLAUDE.local.md`, and a session of Codex is given that file too ([ARD-S](../decision-history/walter-worker-decision-history.md#ard-s), design [DSGN-M](../design/walter-worker-design-other-agents.md)). |
 
+What else holds for a session of Codex stands in its area: its records and its place on the Live page in PRD-T and PRD-U of [analytics-listener](../../analytics-listener/prd/analytics-listener-prd.md), and its tasks in PRD-AJ and PRD-AK of [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md).
+
 The two checks before a change, for a feature and for the pull request mode, hold in Codex by PRD-K and PRD-AF of [feature-system](../../feature-system/prd/feature-system-prd.md).
 
 ## Out of Scope
@@ -51,3 +53,4 @@ The two checks before a change, for a feature and for the pull request mode, hol
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | PRD-AA (cicidi/walter-worker#251) |
+| 0.1.1 | 2026-12-28 | Where the records and the tasks of Codex are specified |

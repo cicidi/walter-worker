@@ -65,9 +65,14 @@
 <p>Verify: <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-V">TST-V</a> and <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-W">TST-W</a> pass.</p>
 <a id="impl-h--sessions-of-codex"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Sessions of Codex</h3>
 <p>Status: done 2026-12-28 (cicidi/walter-worker#251)</p>
-<p>The importer of <a class="id-ref" href="../design/analytics-listener-design.html#DSGN-G">DSGN-G</a>, and the command that resumes such a session. Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>The importer of <a class="id-ref" href="../design/analytics-listener-design.html#DSGN-G">DSGN-G</a>, and the command that resumes such a session. Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Files: <a href="../../../../../src/ww/analytics/codex.py"><code>src/ww/analytics/codex.py</code></a>, <a href="../../../../../src/ww/analytics/auto_import.py"><code>src/ww/analytics/auto_import.py</code></a>, <a href="../../../../../src/ww/cli_analytics.py"><code>src/ww/cli_analytics.py</code></a>, <a href="../../../../../src/ww/dashboard/resume.py"><code>src/ww/dashboard/resume.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-Z">TST-Z</a> passes.</p>
+<a id="impl-i--codex-on-the-live-page-in-summaries-handoffs-and-lessons"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Codex on the Live page, in summaries, handoffs and lessons</h3>
+<p>Status: done 2026-12-28 (cicidi/walter-worker#251)</p>
+<p><a class="id-ref" href="../design/analytics-listener-design.html#DSGN-H">DSGN-H</a>. Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../hooks/codex.json"><code>hooks/codex.json</code></a>, <code>.codex-plugin/plugin.json</code>, <code>src/ww/analytics/hooks/</code>, <a href="../../../../../src/ww/dashboard/live.py"><code>src/ww/dashboard/live.py</code></a>, <a href="../../../../../src/ww/handoff.py"><code>src/ww/handoff.py</code></a>, <a href="../../../../../src/ww/memory/capture.py"><code>src/ww/memory/capture.py</code></a>, <a href="../../../../../src/ww/analytics/outcome.py"><code>src/ww/analytics/outcome.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-AA">TST-AA</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -123,6 +128,11 @@
 <td>0.9.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-H">IMPL-H</a> added and done</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-I">IMPL-I</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

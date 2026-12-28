@@ -61,5 +61,5 @@ tool_count=0
 [[ -f "$tool_file" ]] && tool_count=$(wc -l < "$tool_file")
 created=$(grep "created:" "$SESSIONS/$SESSION_ID/session.yaml" 2>/dev/null | head -1 | cut -d'"' -f2)
 
-printf '{"session_id":"%s","created":"%s","ide":"claude-code","message_count":%s,"tool_count":%s}\n' \
-  "$(escape_json "$SESSION_ID")" "$(escape_json "$created")" "$msg_count" "$tool_count" >> "$INDEX"
+printf '{"session_id":"%s","created":"%s","ide":"%s","message_count":%s,"tool_count":%s}\n' \
+  "$(escape_json "$SESSION_ID")" "$(escape_json "$created")" "$AGENT" "$msg_count" "$tool_count" >> "$INDEX"

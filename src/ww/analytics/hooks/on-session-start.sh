@@ -371,6 +371,10 @@ if os.path.isabs(cw) and os.path.exists(built_ww):
             "decided or did. It finds words that were said, not their meaning, so search for the words "
             "the user or that session would have used. What is found is what was said then and can be "
             "out of date. The resume command is for the user to run, not for you.").format(ww)
+    # The tasks of a feature whose tracker is on GitHub (walter-worker-swarm DSGN-Q).
+    if name and re.search(r"^Tracker issue:\s*[\w.-]+/[\w.-]+#\d+", read(local_md, 60000), re.M):
+        msg += (" The open tasks of the feature on its tracker, and whether Claude Code or Codex has each: {0} task list. "
+                "Before you work on one, {0} task claim <number>; when it is committed, {0} task done <number>.").format(ww)
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
 # machine was off or asleep: then cron gets as long awake to run it.

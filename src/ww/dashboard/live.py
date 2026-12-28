@@ -14,6 +14,9 @@ The list leaves out the teammates of an agent team that run in panes of their
 own. They are found by their command line, which names the member and its team,
 and by the transcript that was begun under these names since (`_teammates`).
 
+Codex has no such list. A session of it is open while the process runs that its start hook
+wrote down, and its state is the one the events led to.
+
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
 that put a choice before the user, and both give the question. A session whose
@@ -38,9 +41,10 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .. import config, places
-from ..analytics import roster, status_line
+from ..analytics import codex, roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
+from ..handoff import _running as process_runs
 from ..lead import CONTAINER, led_project
 from ..migrate import claude_dir
 from . import answers, queries_v2, spec_progress, tabs
@@ -377,14 +381,33 @@ def _last_size(tail: str) -> dict | None:
     return None
 
 
-def _context(sid: str) -> dict | None:
+def _last_codex_size(tail: str) -> dict | None:
+    """The same from a piece of a Codex session's file, which names the model's window itself."""
+    for line in reversed(tail.splitlines()):
+        if '"token_count"' not in line:
+            continue
+        try:
+            info = json.loads(line)["payload"]["info"]
+            used, window = info["last_token_usage"], _int(info.get("model_context_window"))
+            tokens, cached = _int(used["input_tokens"]), _int(used.get("cached_input_tokens"))
+        except (ValueError, LookupError, TypeError):
+            continue  # cut, half written, or a count that came before the first reply
+        tokens += cached if tokens < cached else 0  # some makers behind a proxy leave the cache out
+        if tokens:
+            return {"tokens": tokens, "percent": min(100, tokens * 100 // window) if window else None}
+    return None
+
+
+def _context(sid: str, agent: str = "claude-code") -> dict | None:
     """How full a session's context is: the tokens of its last reply's request, as a share of the model's window.
 
     The share is left out for a model whose window is not known. After a
     compaction the new size is not known until the next reply, so only the
     size before it is given.
     """
-    path = next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
+    of_codex = agent == "codex"
+    path = codex.file_of(sid) if of_codex else next((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), None)
+    read = _last_codex_size if of_codex else _last_size
     try:
         size = path.stat().st_size if path else 0
         if not size:
@@ -395,7 +418,7 @@ def _context(sid: str) -> dict | None:
         with path.open("rb") as file:
             while not found:
                 file.seek(max(0, size - length))
-                found = _last_size(file.read().decode("utf-8", errors="replace"))
+                found = read(file.read().decode("utf-8", errors="replace"))
                 if length >= size:
                     break
                 length *= 4
@@ -631,8 +654,13 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
         state, last = record["state"], _int(record.get("last"))
         since = _int(record.get("since")) or last or None
         entry = (alive or {}).get(sid, {})
-        background = bool(entry.get("background"))
-        if entry and not entry.get("unsure"):
+        background, agent = bool(entry.get("background")), record.get("agent") or "claude-code"
+        if agent == "codex":  # None: its process is not known
+            runs = process_runs(places.folder() / "analytics" / "sessions" / sid) if state in OPEN else None
+            gone = runs is False
+        else:
+            runs, gone = entry and not entry.get("unsure"), alive is not None and not entry
+        if runs:
             says = "idle" if background else STATUS.get(entry.get("status"), state)
             if says == "ended" and now - last > NEW_S:
                 says = "unknown"  # it runs, and its record was closed while it was not seen
@@ -640,7 +668,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
                 state, since = says, last or None
         elif state not in OPEN or now - last <= NEW_S:
             pass
-        elif alive is None or entry:
+        elif not gone:
             if state != "idle" and now - last > STALE_S:
                 # No event fires when a process is killed, so a silent record is not trusted.
                 state, since = "unknown", last
@@ -668,12 +696,13 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
         turn = _int(record.get("turn"))
         if state == "working" and turn and not background:
             active = (active or 0) + (now - turn) / 60
-        status, context = (None, None) if quick else _shown(sid, _context(sid) if state != "ended" else None)
+        status, context = (None, None) if quick else _shown(sid, _context(sid, agent) if state != "ended" else None)
         cwd = folders[sid] or None
         project = led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None
         checkout = str(spec_progress.checkout_of(Path(cwd))) if cwd else None
         sessions.append({
             "id": sid,
+            "agent": agent,
             "state": state,
             "since": since,
             "last": last,

@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AI | 2026-12-28 | Claude Code and Codex share the tasks of the tracker: a task is an issue, and the free agent claims it. The lead can also start the other agent for one task. Two running agents do not talk to each other. The owner. |
 | ARD-AH | 2026-12-27 | A lead can be told to watch a source, such as the issues of a GitHub repository or a Slack channel, and handles what arrives by itself. It asks only when it does not understand, first the owner and after five minutes the source. The owner. It adds an exception to ARD-Q, ARD-AD and ARD-AF. |
 | ARD-AG | 2026-12-26 | The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner. |
 | ARD-AF | 2026-12-26 | One lead manages one feature and reads only that feature's `CLAUDE.local.md` and tracker issue, with what they point to. No session leads the several features of a project any more. The owner. It replaces ARD-M and ARD-N. |
@@ -53,6 +54,24 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AI — Tasks for more than one kind of agent
+
+**Status.** The owner, 2026-12-28, in cicidi/walter-worker#252, from three ways that were put to them.
+
+**Depends on:** ARD-Q, ARD-R
+
+**Reason.** A session of Codex cannot be a member of a Claude Code agent team. Both agents can read and write an issue, and the issue is where the state of a task is already kept. For the second way the lead needs no connection either: `codex exec` and `claude -p` do one task and end.
+
+Answered for the owner, who can change it:
+
+1. The words of a claim are those the skill spec-ticket had, with the agent added, so old claims are still understood.
+2. A task that is a step of the implementation plan is closed only after the plan says that it is done.
+3. A started agent gets the owner's own settings and no option that widens what it may do.
+4. It is started only for an issue the owner wrote (as ARD-AH holds for a watched source).
+5. A session of Codex starts no other agent, because only Claude Code leads (cicidi/walter-worker#251).
+
+**Rejected:** two agents that talk while both run. The interface of Codex for that was experimental on 2026-12-28.
 
 ### ARD-AH — A lead watches a source
 
@@ -353,3 +372,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.10.2 | 2026-12-27 | The introduction says which answered decisions the owner was shown and which the owner accepted. ARD-AB, ARD-AD and ARD-AF: a line on the command's name `ww`. ARD-AC: a line on the changed reader |
 | 0.11.0 | 2026-12-27 | The owner accepted the details of ARD-AF and ARD-AG, and decided on an even layout of the panes |
 | 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
+| 0.13.0 | 2026-12-28 | ARD-AI: tasks for Claude Code and Codex |

@@ -1,0 +1,10 @@
+{
+  "name": "walter-worker",
+  "description": "Session hooks, analytics, memory and the program ww for Codex. Its data stays in ~/.ww/ on this machine.",
+  "repository": "https://github.com/cicidi/walter-worker",
+  "license": "MIT",
+  "hooks": [
+    "./hooks/hooks.json",
+    "./hooks/codex.json"
+  ]
+}

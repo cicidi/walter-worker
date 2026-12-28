@@ -372,3 +372,18 @@ def test_the_other_repository_is_fetched_over_https():
     for plugin in MARKETPLACE["plugins"]:
         if isinstance(plugin["source"], dict):
             assert plugin["source"]["url"].startswith("https://github.com/"), plugin["name"]
+
+
+# ── Codex ─────────────────────────────────────────────────────────────────────
+
+
+def test_codex_gets_the_hooks_of_claude_code_and_the_two_only_it_has():
+    ours = json.loads((REPO / ".codex-plugin" / "plugin.json").read_text())
+    assert ours["name"] == PLUGIN["name"]
+    assert ours["hooks"] == ["./hooks/hooks.json", "./hooks/codex.json"]
+    more = json.loads((REPO / "hooks" / "codex.json").read_text())["hooks"]
+    assert set(more) == {"PermissionRequest", "Interrupt"} and not set(more) & set(HOOKS_JSON)
+    for (group,) in more.values():
+        (hook,) = group["hooks"]
+        (script,) = _plugin_paths(hook["command"])
+        assert script.is_file()

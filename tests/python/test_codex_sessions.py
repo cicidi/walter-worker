@@ -9,10 +9,13 @@ import time
 import pytest
 from click.testing import CliRunner
 
-from ww.analytics import auto_import, codex
+from ww import handoff
+from ww.analytics import auto_import, codex, outcome
 from ww.analytics.db import get_db
 from ww.cli import main
 from ww.dashboard import resume
+from ww.memory import capture
+from ww.memory.llm import LLMResponse
 
 SID = "01a2bb98-55d7-71b2-8c8e-8091a4182f32"
 SUB = "01a2bb99-1111-71b2-8c8e-8091a4182f33"
@@ -174,3 +177,52 @@ def test_the_command_that_resumes_it(home, tmp_path):
     told = resume.commands([here, gone])
     assert told[SID] == {"command": f"cd {tmp_path} && codex resume {SID}", "reason": None}
     assert told[SUB]["command"] is None and "Codex no longer holds" in told[SUB]["reason"]
+
+
+# ── What reads the file itself: handoff, memory, summaries (DSGN-G) ───────────
+
+
+def talked(home, **meta):
+    one = Rollout(home, **meta)
+    one.line("response_item", {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "INSTRUCTIONS"}]})
+    one.line("response_item", {"type": "reasoning", "encrypted_content": "BLOB"})
+    one.said("add a cart", "It is there.")
+    one.command("c1", "pytest", output="3 passed")
+    return one
+
+
+def test_the_handoff_reads_what_was_said(home):
+    assert handoff.digest(str(talked(home).path)) == "[user] add a cart\n[assistant] It is there."
+
+
+def test_the_talk_of_an_older_codex_is_read_too(home):
+    one = Rollout(home)
+    one.line("event_msg", {"type": "user_message", "message": "add a cart"})
+    one.line("event_msg", {"type": "agent_message", "message": "It is there."})
+    assert codex.talk(one.path) == [("user", "add a cart"), ("assistant", "It is there.")]
+
+
+def test_memory_gets_the_talk_and_the_calls_and_nothing_else(home):
+    class Model:
+        def chat(self, messages, **kw):
+            self.read = messages[-1]["content"]
+            return LLMResponse(content='{"lessons": [{"memory": "Run pytest."}]}', model="m", provider="p")
+
+    class Store:
+        def add(self, **kw):
+            self.project = kw["metadata"]["project"]
+
+    model, store = Model(), Store()
+    done = capture.process_session_end(store, model, SID, str(talked(home).path), cwd="/home/u/project/shop")
+    assert done.error is None and store.project == "shop"
+    assert "add a cart" in model.read and "pytest" in model.read and "3 passed" in model.read
+    assert "INSTRUCTIONS" not in model.read and "BLOB" not in model.read
+
+
+def test_a_killed_session_is_found_for_its_summary(home, conn, tmp_path, monkeypatch):
+    monkeypatch.setattr(handoff, "_running", lambda folder: False)
+    one = talked(home)
+    assert codex.import_file(one.path, conn)
+    conn.execute("UPDATE sessions SET closed_at = ?", (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),))
+    conn.commit()
+    assert outcome.killed() == [(SID, one.path)]

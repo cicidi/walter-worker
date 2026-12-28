@@ -32,18 +32,22 @@ ENV_NAMES = {
 #: Set by Claude Code for a plugin's hooks. With it, an option variable that is
 #: missing means the option is unset, so the stored value goes back to its default.
 PLUGIN_ROOT_ENV = "CLAUDE_PLUGIN_ROOT"
+#: Set by Codex beside the name above. Codex has no plugin options, so a missing one says nothing there.
+CODEX_ROOT_ENV = "PLUGIN_ROOT"
 FIRST_SESSION_MARKER = "first-session-message.shown"
 
 #: {folder} is the name of the folder in use.
 FIRST_SESSION_MESSAGE = (
-    "walter-worker is installed. It has two options; set them with "
-    "/plugin configure walter-worker@walter-worker. "
+    "walter-worker is installed. It has two options; set them with {how}. "
     "tracker_repo: owner/repo of your GitHub tracker. It must be a private repository; "
     "without one the tracker stays in a local folder (~/{folder}/tracker/). "
     "cloud_llm: off (the default), deepseek or gemini. Turning it on sends session "
     "content to DeepSeek or Gemini whenever Haiku is unavailable. "
     "Memory works without a server; to run the Qdrant server instead, see: ww memory qdrant-steps."
 )
+HOW = "/plugin configure walter-worker@walter-worker"
+HOW_IN_CODEX = ("ww config set, in a terminal: tracker.type github and tracker.project <owner/repo> for the first, "
+                "llm.fallback <value> for the second")
 
 
 @dataclass(frozen=True)
@@ -122,12 +126,12 @@ def _write_atomic(path: Path, text: str) -> None:
 def mirror_plugin_options(env: Mapping[str, str], config_path: Path | None = None) -> bool:
     """Copy the CLAUDE_PLUGIN_OPTION_* values in `env` into the `options:` section.
 
-    Without those variables (a terminal, cron, opencode) nothing is written, so
+    Without those variables (a terminal, cron, opencode, Codex) nothing is written, so
     the stored values stay. Every other key of the file is kept. Returns whether
     the file was written; it is not written when nothing changed or when the
     file is not valid YAML.
     """
-    as_plugin = PLUGIN_ROOT_ENV in env
+    as_plugin = PLUGIN_ROOT_ENV in env and CODEX_ROOT_ENV not in env
     given = {key: _clean(key, env[name]) if name in env else DEFAULTS[key]
              for key, name in ENV_NAMES.items() if name in env or as_plugin}
     if not given:
@@ -180,4 +184,4 @@ def first_session_message(env: Mapping[str, str], home_dir: Path | None = None) 
         return None
     places.mkdir(marker.parent)
     marker.touch()
-    return FIRST_SESSION_MESSAGE.format(folder=places.folder().name)
+    return FIRST_SESSION_MESSAGE.format(folder=places.folder().name, how=HOW_IN_CODEX if CODEX_ROOT_ENV in env else HOW)

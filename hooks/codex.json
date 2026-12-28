@@ -1,0 +1,27 @@
+{
+  "description": "What Codex needs beside hooks.json: events that Claude Code does not have or tells in another way. Named in .codex-plugin/plugin.json.",
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-notification.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-interrupt.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

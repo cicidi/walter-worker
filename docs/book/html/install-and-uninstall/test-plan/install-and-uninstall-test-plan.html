@@ -191,7 +191,7 @@
 <td id="TST-S"><a id="tst-s"></a><a class="id-ref" href="#TST-S">TST-S</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a></td>
 <td>a clean machine after install</td>
-<td>the first fresh session shows one message naming both options, <code>/plugin configure walter-worker@walter-worker</code>, and that turning on a cloud model sends session content to DeepSeek or Gemini; the second session shows nothing; option values set through <code>/plugin configure</code> appear in <code>~/.ww/coworker.yaml</code> at the next session start</td>
+<td>the first fresh session shows one message naming both options, <code>/plugin configure walter-worker@walter-worker</code>, and that turning on a cloud model sends session content to DeepSeek or Gemini; the second session shows nothing; option values set through <code>/plugin configure</code> appear in <code>~/.ww/coworker.yaml</code> at the next session start; a session of Codex changes neither value, and its message names <code>ww config set</code></td>
 <td>pytest on the hook output, plus by hand once</td>
 <td>通过：pytest；2026-12-16 临时 HOME 演练，首个会话显示一次，第二个不显示</td>
 </tr>
@@ -466,6 +466,11 @@
 <td>0.19.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-J">TST-J</a>: a line in a comment or a code block, and a folder below the checkout</td>
+</tr>
+<tr>
+<td>0.20.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-S">TST-S</a>: a session of Codex (cicidi/walter-worker#251)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Notification hook: a desktop notification when Claude is waiting for the
-# user (a permission prompt, or idle at the prompt). The user often runs several
+# user (a permission prompt, or idle at the prompt). Codex has no such event and calls this
+# hook at PermissionRequest (hooks/codex.json); nothing printed leaves the question to the user. The user often runs several
 # sessions at once, and nothing said which one was waiting, so the title names
 # the session's folder.
 #
@@ -22,9 +23,12 @@ try:
 except Exception:
     sys.exit(1)
 folder = os.path.basename((d.get("cwd") or "").rstrip("/")) or "session"
-msg = " ".join(str(d.get("message") or "Waiting for you").split())
+codex = d.get("hook_event_name") == "PermissionRequest"
+asks = d.get("tool_input") if isinstance(d.get("tool_input"), dict) else {}
+said = asks.get("description") or "Codex asks before it uses {}".format(d.get("tool_name")) if codex else d.get("message")
+msg = " ".join(str(said or "Waiting for you").split())
 print(d.get("session_id") or "unknown")
-print("Claude · " + folder)
+print(("Codex · " if codex else "Claude · ") + folder)
 print(msg)
 ' 2>/dev/null) || exit 0
 
@@ -77,7 +81,8 @@ if [[ -n "${TMUX:-}" ]]; then
 fi
 
 if [[ $notifier == notify-send ]]; then
-  notify-send --app-name="Claude Code" "$title" "$message" >/dev/null 2>&1 || true
+  app="Claude Code"; [[ "$title" == Codex* ]] && app=Codex
+  notify-send --app-name="$app" "$title" "$message" >/dev/null 2>&1 || true
 else
   # osascript gets the strings as argv, not spliced into the script text.
   osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' \

@@ -100,6 +100,8 @@ Claude Code passes option values only to hooks, as environment variables named `
 
 **First-session message (ARD-Q, PRD-P).** The first time the plugin's session start runs on a machine, it shows the user one message, through the hook's `systemMessage` field (text shown to the user rather than to the model). The message names both options and the command `/plugin configure walter-worker@walter-worker`. It says that the tracker repository must be private and that without one the tracker stays in a local folder. It also says that turning `cloud_llm` on sends session content to DeepSeek or Gemini whenever Haiku is unavailable. A marker file in `~/.ww/` keeps it from showing again. Every other message meant for the user (missing uv, old install, public repository, Qdrant steps) uses `systemMessage` too, because plain hook output goes to the model and is not shown.
 
+**Codex.** It has no plugin options, so its hooks carry none of the two variables. They carry `CLAUDE_PLUGIN_ROOT`, though, by which a missing option was taken for one the user had cleared, and a session of Codex would have set both back to their defaults. Codex also sets `PLUGIN_ROOT`, which Claude Code does not: with it nothing is copied, and the first-session message names `ww config set` in place of `/plugin configure`.
+
 ### DSGN-D Where data may go
 
 After this feature, each outbound path found by the [outbound research](../raw/research/outbound-data-paths.md) behaves as follows:
@@ -161,6 +163,17 @@ The global rules template stays in the repository as a reference file that a use
 | Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, its dependencies (`the-super-lab` and the imported skills) and the plugin's data folder; `~/.ww/` stays |
 
 Automatic updates are off by default for third-party marketplaces and are turned on in `/plugin` under Marketplaces ([plugin research](../raw/research/plugin-capabilities.md) §4).
+
+**Codex**, tried with version 0.154.0, installs the same plugin from the same marketplace:
+
+| Action | The one step |
+|---|---|
+| Install | `codex plugin marketplace add cicidi/walter-worker`, then `codex plugin add walter-worker@walter-worker` |
+| Allow the hooks | `/hooks` in a session; Codex runs no hook of a plugin that the user has not trusted |
+| Update | `codex plugin marketplace upgrade walter-worker` |
+| Uninstall | `codex plugin remove walter-worker@walter-worker` |
+
+Its hooks build `ww` as those of Claude Code do. The other plugins of the marketplace are not installed with it.
 
 **opencode and cursor** (ARD-C): one script with `install`, `update` and `uninstall`.
 
@@ -411,3 +424,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.40.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.41.0 | 2026-12-27 | DSGN-E: `ww tracker resolve` works from any folder of the checkout; a `tracker:` line in a comment or a code block does not count |
 | 0.42.0 | 2026-12-27 | DSGN-A: the plugins of the-super-lab are fetched over https |
+| 0.43.0 | 2026-12-28 | DSGN-C, DSGN-G: installing for Codex, whose sessions leave the two options as they are (cicidi/walter-worker#251) |

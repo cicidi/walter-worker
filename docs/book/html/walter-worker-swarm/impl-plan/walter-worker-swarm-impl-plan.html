@@ -228,9 +228,16 @@
 <p>Status: done 2026-12-27 (6f655cc0)</p>
 <p><code>ww lead watch</code> also names a reply on a pull request of the lead and on a closed issue, and the skill <code>lead-watch</code> has the lead sign its pull requests and answer each reply where it was written (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
-<p>Blocks: nothing</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
 <p>Files: <a href="../../../../../src/ww/watch.py"><code>src/ww/watch.py</code></a>, <a href="../../../../../skills/lead-watch/SKILL.md"><code>skills/lead-watch/SKILL.md</code></a>, and their tests.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AU">TST-AU</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AV">TST-AV</a> pass.</p>
+<a id="impl-aa--tasks-for-claude-code-and-codex"></a><h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> — Tasks for Claude Code and Codex</h3>
+<p>Status: done 2026-12-28 (cicidi/walter-worker#252)</p>
+<p>The command <code>ww task</code>, the sentence a new session is told, and the part of the skill <code>worktree-lead</code> on an agent outside the team (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a></p>
+<p>Blocks: nothing</p>
+<p>Files: <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a>, <a href="../../../../../src/ww/cli_task.py"><code>src/ww/cli_task.py</code></a>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, and their tests.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AY">TST-AY</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AZ">TST-AZ</a> pass.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -336,6 +343,11 @@
 <td>1.7.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> added and done</td>
+</tr>
+<tr>
+<td>1.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

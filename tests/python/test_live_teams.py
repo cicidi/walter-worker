@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -379,3 +381,46 @@ def test_a_session_started_below_anothers_pane_has_no_pane_for_keys(box, machine
 @pytest.mark.parametrize(("text", "seconds"), [("00:07", 7), ("05:01", 301), ("01:00:02", 3602), ("2-01:00:00", 176400), ("?", None)])
 def test_the_age_of_a_process(text, seconds):
     assert live._elapsed(text) == seconds
+
+
+# ── Codex (analytics-listener TST-AA) ─────────────────────────────────────────
+
+
+def _process(box, sid: str, text: str) -> None:
+    folder = box.home / ".ww" / "analytics" / "sessions" / sid
+    folder.mkdir(parents=True)
+    (folder / "process").write_text(text)
+
+
+def test_a_session_of_codex_is_open_while_its_process_runs(box, monkeypatch):
+    monkeypatch.setattr(live, "running", lambda now: ({}, True))  # Claude Code runs nothing
+    long_ago = int(time.time()) - 3600
+    for sid in ("runs", "gone", "unknown", "of-claude"):
+        box.run(sid, agent="claude-code" if sid == "of-claude" else "codex", last=long_ago)
+    mine = subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getpid())], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout.strip()
+    _process(box, "runs", f"{os.getpid()} {mine}")
+    _process(box, "gone", f"999999999 {mine}")
+    found = box.sessions()
+    assert {sid: (s["agent"], s["state"]) for sid, s in found.items()} == {
+        "runs": ("codex", "working"), "gone": ("codex", "ended"), "unknown": ("codex", "unknown"), "of-claude": ("claude-code", "ended")}
+    assert found["runs"]["ask"] is None  # its screen is not read, and no key is sent to it
+
+
+def test_the_context_of_a_codex_session_comes_from_its_file(box, tmp_path, monkeypatch):
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    day = tmp_path / "codex/sessions/2026/12/28"
+    day.mkdir(parents=True)
+
+    def count(window, **used):
+        return json.dumps({"type": "event_msg", "payload": {"type": "token_count", "info": {"last_token_usage": used, "model_context_window": window}}})
+
+    def size(sid, *lines):
+        (day / f"rollout-2026-12-28T00-00-00-{sid}.jsonl").write_text("\n".join(lines) + "\n")
+        box.run(sid, agent="codex")
+        return box.sessions()[sid]["context"]
+
+    none = json.dumps({"type": "event_msg", "payload": {"type": "token_count", "info": None}})
+    assert size("one", count(200_000, input_tokens=9), count(200_000, input_tokens=50_000, cached_input_tokens=40_000), none, '{"cut": "token_count') \
+        == {"tokens": 50_000, "percent": 25}
+    assert size("proxy", count(None, input_tokens=10, cached_input_tokens=990)) == {"tokens": 1000, "percent": None}
+    assert size("new", none) is None

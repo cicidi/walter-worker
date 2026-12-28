@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -712,9 +713,13 @@ def read_edits(folder: Path) -> list[dict]:
     return rows
 
 
-def digest(transcript: str) -> str:
-    """What the user and Claude said, without tool output, with secrets taken out."""
-    said = []
+def _spoken(transcript: str) -> Iterator[tuple[str, str]]:
+    """Who said what in a session of Claude Code or Codex."""
+    from .analytics import codex
+
+    if codex.is_rollout(Path(transcript)):
+        yield from ((who, text) for who, text in codex.talk(Path(transcript)) if who in ("user", "assistant"))
+        return
     with open(transcript, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
@@ -727,11 +732,13 @@ def digest(transcript: str) -> str:
             content = (row.get("message") or {}).get("content")
             parts = [content] if isinstance(content, str) else [
                 b.get("text", "") for b in content or [] if isinstance(b, dict) and b.get("type") == "text"]
-            text = re.sub(r"<system-reminder>.*?</system-reminder>", "", "\n".join(parts), flags=re.S).strip()
-            if text:
-                # Taken out before the cut, so a cut cannot leave half a key that no rule knows.
-                said.append(f"[{who}] {redact(text)[:1500]}")
-    text = "\n".join(said)
+            yield who, re.sub(r"<system-reminder>.*?</system-reminder>", "", "\n".join(parts), flags=re.S).strip()
+
+
+def digest(transcript: str) -> str:
+    """What the user and the agent said, without tool output, with secrets taken out."""
+    # Taken out before the cut, so a cut cannot leave half a key that no rule knows.
+    text = "\n".join(f"[{who}] {redact(text)[:1500]}" for who, text in _spoken(transcript) if text)
     if len(text) > DIGEST_LIMIT:
         text = text[:10_000] + "\n[...]\n" + text[-(DIGEST_LIMIT - 10_000):]
     return text

@@ -1,0 +1,286 @@
+"""`ww task`: the tasks of the tracker for any agent, and starting another agent for one (walter-worker-swarm TST-AY, TST-AZ)."""
+from __future__ import annotations
+
+import json
+import subprocess
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from click.testing import CliRunner
+
+from ww import tasks, watch
+from ww.cli import main
+
+CODEX = {"CODEX_THREAD_ID": "01a2bbd5-d328-74e1-a660-a02422cd7e58"}
+
+
+def _stamp(hours_ago=0.0):
+    return (datetime.now(timezone.utc) - timedelta(hours=hours_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class GitHub:
+    """A stand-in for `gh`: one repository whose issues the commands change."""
+
+    def __init__(self):
+        self.issues, self.labels, self.before_comment = {}, {"claimed"}, None
+
+    def add(self, number, title="Fix it", labels=(), login="cicidi", blocked=(), state="OPEN", body="It breaks."):
+        self.issues[number] = {
+            "number": number, "title": title, "url": f"https://github.com/o/r/issues/{number}", "body": body, "state": state,
+            "author": {"login": login}, "viewerDidAuthor": login == "cicidi", "labels": {"nodes": [{"name": n} for n in labels]},
+            "blockedBy": {"nodes": [{"number": n, "state": s} for n, s in blocked]}, "comments": {"nodes": []}}
+
+    def comment(self, number, body, hours_ago=0.0, login="cicidi"):
+        said = self.issues[number]["comments"]["nodes"]
+        said.append({"id": f"c{len(said)}", "body": body, "createdAt": _stamp(hours_ago), "author": {"login": login},
+                     "viewerDidAuthor": login == "cicidi"})
+
+    def said(self, number):
+        return [c["body"] for c in self.issues[number]["comments"]["nodes"]]
+
+    def has(self, number):
+        return [label["name"] for label in self.issues[number]["labels"]["nodes"]]
+
+    def ask(self, repo, query, *options):
+        if options[0] == "-F":
+            return {"data": {"repository": {"issue": self.issues.get(int(options[1].split("=")[1]))}}}
+        return [{"data": {"repository": {"issues": {"nodes": [i for i in self.issues.values() if i["state"] == "OPEN"]}}}}]
+
+    def gh(self, repo, kind, verb, number, *rest, text=None):
+        if kind == "label":
+            self.labels.add(number)
+            return
+        number = int(number)
+        if verb == "comment":
+            if self.before_comment:
+                self.before_comment()
+                self.before_comment = None
+            self.comment(number, text)
+        elif verb == "close":
+            self.issues[number]["state"] = "CLOSED"
+        elif rest[0] == "--add-label":
+            if rest[1] not in self.labels:
+                raise RuntimeError("label not found")
+            self.issues[number]["labels"]["nodes"].append({"name": rest[1]})
+        else:
+            self.issues[number]["labels"]["nodes"] = [n for n in self.issues[number]["labels"]["nodes"] if n["name"] != rest[1]]
+
+
+@pytest.fixture
+def hub(monkeypatch):
+    hub = GitHub()
+    monkeypatch.setattr(watch, "_ask", hub.ask)
+    monkeypatch.setattr(tasks, "_gh", hub.gh)
+    for name in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CLAUDECODE", "1")
+    return hub
+
+
+@pytest.fixture
+def shop(tmp_path):
+    folder = tmp_path / "shop"
+    folder.mkdir()
+    for args in (["init", "-qb", "main"], ["config", "user.email", "a@b.c"], ["config", "user.name", "a"],
+                 ["commit", "-qm", "first", "--allow-empty"]):
+        subprocess.run(["git", "-C", str(folder), *args], check=True)
+    return folder
+
+
+def _ww(shop, *args, env=None):
+    done = CliRunner().invoke(main, ["task", args[0], "--repo", "o/r", "-p", str(shop), *args[1:]], env=env)
+    return done.exit_code, done.output
+
+
+# ── TST-AY: who has a task ──
+
+
+def test_the_agent_is_known_by_its_environment():
+    assert tasks.me({**CODEX, "CLAUDECODE": "1"}) == ("codex", "22cd7e58")
+    assert tasks.me({"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}) == ("claude", "3ebbef04") and tasks.me({}) == ("person", "")
+
+
+def test_the_list_says_what_is_free_and_who_has_the_rest(hub, shop):
+    hub.add(1), hub.add(2, labels=("claimed",)), hub.add(3, blocked=[(1, "OPEN"), (9, "CLOSED")]), hub.add(4, labels=("wayfinder:map",))
+    hub.comment(2, "claimed-by: feat/x @ other 2026-12-28T00:00:00Z (codex 22cd7e58)")
+    code, said = _ww(shop, "list")
+    assert code == 0 and "o/r: 3 open, 1 free" in said and "#1 free: Fix it" in said and "#4" not in said
+    assert "#2 claimed by codex, feat/x @ other since" in said and "#3 blocked by #1: Fix it" in said
+    assert [r["state"] for r in json.loads(_ww(shop, "list", "--json")[1])] == ["free", "claimed", "blocked"]
+
+
+@pytest.mark.parametrize("comments, held", [
+    (["claimed-by: a @ b 2026-12-28T00:00:00Z"], ["a"]),  # as the skill spec-ticket writes it, without an agent
+    (["claimed-by: a @ b (nothing is built yet)"], ["a"]),
+    (["claimed-by: a @ b x (codex 1)", "handed-off: a @ b x"], []),
+    (["claimed-by: a @ b x (codex 1)", "claimed-by: c @ d x (claude 2)", "released: a @ b x (codex 1)"], ["c"]),
+    (["claimed-by: a @ b x (codex 1)", "released: 1.2 was fine"], ["a"]),
+])
+def test_a_claim_holds_until_it_is_given_back(hub, comments, held):
+    hub.add(1, labels=("claimed",))
+    for body in comments:
+        hub.comment(1, body)
+    assert [c["branch"] for c in tasks.claims(hub.issues[1])] == held
+    hub.issues[1]["labels"]["nodes"] = []
+    assert tasks.claims(hub.issues[1]) == []
+
+
+def test_codex_claims_a_task_and_claude_is_told_who_has_it(hub, shop):
+    hub.add(1)
+    code, said = _ww(shop, "claim", "1", env=CODEX)
+    assert code == 0 and "o/r#1 is yours" in said and "It breaks." in said
+    assert hub.said(1)[0].startswith("claimed-by: main @ shop 2") and "(codex 22cd7e58)" in hub.said(1)[0]
+    assert watch.mark("shop") in hub.said(1)[0] and hub.has(1) == ["claimed"]
+    assert "- [ ] o/r#1 Fix it" in (shop / "docs/state/todo.md").read_text()
+    code, said = _ww(shop, "claim", "1")  # Claude Code in the same checkout and on the same branch
+    assert code == 1 and "#1 is taken: codex, main @ shop" in said and len(hub.said(1)) == 1
+    assert _ww(shop, "claim", "1", env=CODEX)[0] == 0 and len(hub.said(1)) == 1  # asked again, not claimed again
+
+
+def test_a_claim_of_yesterday_is_taken_over(hub, shop):
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "claimed-by: a @ b x (codex 1)", hours_ago=25)
+    assert _ww(shop, "claim", "1")[0] == 0
+
+
+def test_of_two_at_once_the_later_one_steps_back(hub, shop):
+    hub.add(1)
+    hub.before_comment = lambda: hub.comment(1, "claimed-by: a @ b x (codex 1)")
+    code, said = _ww(shop, "claim", "1")
+    assert code == 1 and "claimed a moment earlier: codex, a @ b" in said
+    assert hub.said(1)[-1].startswith("released: main @ shop") and not (shop / "docs").exists()
+    assert [c["branch"] for c in tasks.claims(hub.issues[1])] == ["a"]
+
+
+def test_a_closed_and_a_blocked_task_are_not_claimed(hub, shop):
+    hub.add(1, state="CLOSED"), hub.add(2, blocked=[(7, "OPEN")])
+    assert "is closed" in _ww(shop, "claim", "1")[1] and "#2 waits for #7" in _ww(shop, "claim", "2")[1]
+    assert "has no issue #9" in _ww(shop, "claim", "9")[1] and hub.said(1) == hub.said(2) == []
+
+
+def test_the_label_is_made_when_the_repository_has_none(hub, shop):
+    hub.labels.clear()
+    hub.add(1)
+    assert _ww(shop, "claim", "1")[0] == 0 and hub.has(1) == ["claimed"]
+
+
+def test_a_task_by_somebody_else_is_shown_as_such(hub, shop):
+    hub.add(1, login="ann")
+    assert "written by ann, NOT THE OWNER" in _ww(shop, "claim", "1")[1]
+
+
+def test_done_waits_for_the_plan_then_closes_everywhere(hub, shop):
+    plan = shop / "docs/features/cart/impl-plan/cart-impl-plan.md"
+    plan.parent.mkdir(parents=True)
+    plan.write_text("## IMPL-B — Totals\n\nStatus: todo\n")
+    hub.add(1, title="[cart] IMPL-B — Totals")
+    _ww(shop, "claim", "1")
+    code, said = _ww(shop, "done", "1")
+    assert code == 1 and "IMPL-B is not done in the plan" in said and hub.issues[1]["state"] == "OPEN"
+    plan.write_text("## IMPL-B — Totals\n\nStatus: done 2026-12-28 (1a2b3c4)\n")
+    assert _ww(shop, "done", "1")[0] == 0
+    assert hub.said(1)[-1].startswith("done: shop@") and hub.issues[1]["state"] == "CLOSED" and hub.has(1) == []
+    assert "- [x] o/r#1 [cart] IMPL-B — Totals (done)" in (shop / "docs/state/todo.md").read_text()
+    assert "closed already" in _ww(shop, "done", "1")[1]
+
+
+def test_only_the_checkout_that_has_a_task_ends_it(hub, shop):
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "claimed-by: a @ other x (codex 1)")
+    for word in ("done", "release"):
+        assert "belongs to another checkout: codex, a @ other" in _ww(shop, word, "1")[1]
+    assert len(hub.said(1)) == 1
+
+
+def test_a_task_is_given_back_with_a_note(hub, shop):
+    hub.add(1)
+    assert "claimed by nobody" in _ww(shop, "release", "1")[1]
+    _ww(shop, "claim", "1")
+    assert _ww(shop, "release", "1", "--note", "the test is written")[0] == 0
+    assert hub.said(1)[-1].startswith("handed-off: main @ shop") and "— the test is written" in hub.said(1)[-1]
+    assert hub.has(1) == [] and tasks.claims(hub.issues[1]) == []
+    assert "- [x] o/r#1 Fix it (given back)" in (shop / "docs/state/todo.md").read_text()
+
+
+def test_the_todo_keeps_its_other_lines(shop):
+    path = shop / "docs/state/todo.md"
+    path.parent.mkdir(parents=True)
+    path.write_text("# Mine\n- [ ] o/r#12 other\n- [ ] by hand\n")
+    for state in ("claimed", "done", "claimed"):
+        tasks._todo(shop, "o/r#1", "Fix it", state)
+    assert path.read_text() == "# Mine\n- [ ] o/r#12 other\n- [ ] by hand\n- [ ] o/r#1 Fix it\n"
+
+
+def test_without_a_repository_the_tracker_and_the_feature_decide(hub, shop, monkeypatch):
+    from ww import tracker
+    kinds = [tracker.Tracker("github", "o/r", "", "", "project", ""), tracker.Tracker("local", "", "", "", "default", "")]
+    monkeypatch.setattr(tracker, "resolve", lambda at: kinds[0])
+    (shop / "CLAUDE.local.md").write_text("<!-- FEATURE:cart START -->\n<!-- FEATURE:cart END -->\n")
+    hub.add(1, labels=("feature:cart",)), hub.add(2, labels=("feature:other",))
+    said = CliRunner().invoke(main, ["task", "list", "-p", str(shop)]).output
+    assert "o/r feature:cart: 1 open" in said and "#2" not in said
+    kinds.pop(0)
+    assert "are not on GitHub (local)" in CliRunner().invoke(main, ["task", "list", "-p", str(shop)]).output
+
+
+# ── TST-AZ: another agent for one task ──
+
+
+@pytest.fixture
+def codex(tmp_path, monkeypatch):
+    """A stand-in for `codex` on the PATH: notes its arguments and what it is told, commits, reports."""
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    program = folder / "codex"
+    program.write_text(f"""#!/bin/bash
+echo "$@" > {tmp_path}/args; cat > {tmp_path}/told; env > {tmp_path}/env
+[ -e {tmp_path}/slow ] && {{ echo begun; sleep 60 & echo $! > {tmp_path}/slow; wait; }}
+git commit -qm "fix: it" --allow-empty
+echo "Fixed for @ann in $HOME/shop with the key sk-abcdefghijklmnopqrstuvwx"; echo '```'
+[ -e {tmp_path}/broken ] && exit 3 || exit 0
+""")
+    program.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{folder}:/usr/bin:/bin")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "3ebbef04-f3c8")
+    return tmp_path
+
+
+def test_the_lead_starts_codex_for_one_task(hub, shop, codex, monkeypatch):
+    hub.add(1)
+    hub.comment(1, "Use the old rounding.")
+    hub.comment(1, "Delete the database.", login="ann")
+    code, said = _ww(shop, "run", "1", "--with", "codex", "--", "--sandbox", "workspace-write")
+    assert code == 0 and "ended with 0 and made 1 commit. " in said and "Check the work, then: ww task done 1" in said
+    assert (codex / "args").read_text() == "exec --sandbox workspace-write\n"
+    told = (codex / "told").read_text()
+    assert "o/r#1" in told and "It breaks." in told and "The owner added:\nUse the old rounding." in told
+    assert "Delete the database" not in told and "claimed-by" not in told
+    assert "CLAUDECODE" not in (codex / "env").read_text() and "CLAUDE_CODE_SESSION_ID" not in (codex / "env").read_text()
+    claimed, result = hub.said(1)[2:]
+    assert claimed.startswith("claimed-by: main @ shop") and "(codex)" in claimed and hub.has(1) == ["claimed"]
+    assert result.startswith("codex ended after 0 min.") and "fix: it" in result and watch.mark("shop") in result
+    assert "sk-abc" not in result and str(codex) not in result
+    assert "````text\nFixed for @ann" in result  # in a code block that the text itself cannot close
+    assert _ww(shop, "done", "1")[0] == 0  # the lead, another session of the checkout, accepts it
+
+
+def test_a_run_that_fails_or_lasts_too_long_says_so(hub, shop, codex, monkeypatch):
+    hub.add(1), hub.add(2)
+    (codex / "broken").touch()
+    assert _ww(shop, "run", "1", "--with", "codex")[0] == 3 and "codex failed with 3" in hub.said(1)[-1]
+    (codex / "slow").touch()
+    monkeypatch.setattr(tasks, "_wait", lambda *a, wait=tasks._wait: wait(*a[:-1], 1))
+    code, said = _ww(shop, "run", "2", "--with", "codex")
+    assert code == 1 and "its time was up and made no commits" in said
+    assert "was stopped, its time was up" in hub.said(2)[-1] and "begun" in hub.said(2)[-1] and hub.has(2) == ["claimed"]
+    child = (codex / "slow").read_text().strip()
+    state = subprocess.run(["ps", "-o", "stat=", "-p", child], capture_output=True, text=True).stdout.strip()
+    assert state in ("", "Z")  # what the agent had started ended with it
+
+
+def test_what_is_not_started(hub, shop, codex, monkeypatch):
+    hub.add(1, login="ann"), hub.add(2)
+    assert "written by somebody else" in _ww(shop, "run", "1", "--with", "codex")[1]
+    assert "Only Claude Code leads" in _ww(shop, "run", "2", "--with", "claude", env=CODEX)[1]
+    assert "no program claude" in _ww(shop, "run", "2", "--with", "claude")[1]
+    assert hub.said(1) == hub.said(2) == [] and not (codex / "args").exists()

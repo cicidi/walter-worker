@@ -23,6 +23,7 @@
 | **Dashboard in the terminal** | The pages and actions of the web dashboard, without a server or a browser. | <a href="pic/features/terminal-dashboard.png"><img src="pic/features/terminal-dashboard.png" alt="Dashboard in the terminal" width="320"></a> |
 | **Memory across sessions** | Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used. | <a href="pic/features/memory.png"><img src="pic/features/memory.png" alt="Memory across sessions" width="320"></a> |
 | **A lead and its team** | One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository. | <a href="pic/features/lead.png"><img src="pic/features/lead.png" alt="A lead and its team" width="320"></a> |
+| **Claude Code and Codex side by side** | Codex gets the same rules, edit gate, records, Live page and memory. The tasks on the tracker say which agent has each, and a lead can give one of them to the other agent. | <a href="pic/features/tasks.png"><img src="pic/features/tasks.png" alt="Claude Code and Codex side by side" width="320"></a> |
 | **Unattended review** | A look through a project's requirements, design and tests that writes down what it found, once or in a loop. | <a href="pic/features/review-loop.png"><img src="pic/features/review-loop.png" alt="Unattended review" width="320"></a> |
 
 The data on the pictures is made up. What each feature does in detail is in the [specification](docs/features/walter-worker/prd/walter-worker-prd-feature-list.md).
@@ -72,6 +73,24 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 |---|---|
 | `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.ww/tracker/` |
 | `cloud_llm` | `off` (default), `deepseek` or `gemini`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
+
+### Codex
+
+| Step | Command |
+|---|---|
+| 1. Install | `codex plugin marketplace add cicidi/walter-worker` then `codex plugin add walter-worker@walter-worker` |
+| 2. Trust its hooks | Start `codex`, type `/hooks` and allow those of walter-worker. Until then none of them runs |
+| 3. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
+| Update | `codex plugin marketplace upgrade walter-worker`, then a new session |
+| Uninstall | `codex plugin remove walter-worker@walter-worker` |
+
+A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the feature with its last handoff,
+the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
+of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
+
+What is not the same in Codex: only Claude Code leads a team; the Live page shows a waiting session of Codex but
+does not answer it; no cost is recorded, because Codex tells none; and its status bar has only the items Codex
+brings, which you choose with `/statusline`.
 
 ### Set up the terminal
 

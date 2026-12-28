@@ -304,6 +304,23 @@ def lead(browser):
     terminal("lead", browser, ("ww lead brief", ww("lead", "brief", folder=WORK)))
 
 
+def tasks(browser):
+    def issue(number: int, title: str, claim: str = "", waits_for: int = 0) -> dict:
+        at = (datetime.now(timezone.utc) - timedelta(hours=number - 10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        said = [{"id": "c", "body": f"claimed-by: {claim}", "createdAt": at, "viewerDidAuthor": True}] if claim else []
+        return {"number": number, "title": title, "url": "", "viewerDidAuthor": True, "labels": {"nodes": [{"name": "claimed"}] if claim else []},
+                "blockedBy": {"nodes": [{"number": waits_for, "state": "OPEN"}] if waits_for else []}, "comments": {"nodes": said}}
+
+    found = [issue(12, "[search] IMPL-A — Build the index", "feat/search @ search - (claude 5f1c22ab)"),
+             issue(13, "[search] IMPL-B — Words with an accent", "feat/search @ search - (codex 22cd7e58)"),
+             issue(14, "[search] IMPL-C — The page", waits_for=12), issue(15, "[search] IMPL-D — Say when nothing was found")]
+    github = HOME / "bin" / "gh"
+    github.write_text("#!/bin/sh\ncat <<'END'\n"
+                      + json.dumps([{"data": {"repository": {"issues": {"nodes": found}}}}]) + "\nEND\n")
+    github.chmod(0o755)
+    terminal("tasks", browser, ("ww task list --repo you/shop", ww("task", "list", "--repo", "you/shop", folder=WORK)))
+
+
 def review_loop(browser):
     said = ww("find-issues", "run", "--project", "search", "--phases", "prd,spec", "--output", "found.md", folder=WORK)
     terminal("review-loop", browser, ("ww find-issues run --project search --phases prd,spec --output found.md", said),
@@ -312,7 +329,7 @@ def review_loop(browser):
 
 ALL = {f.__name__.replace("_", "-"): f for f in (
     setup, tmux, settings, feature, edit_gate, standing_rules, status_bar, live_page, overview, session_history,
-    terminal_dashboard, memory, lead, review_loop)}
+    terminal_dashboard, memory, lead, tasks, review_loop)}
 
 
 def main(names: list[str]) -> None:

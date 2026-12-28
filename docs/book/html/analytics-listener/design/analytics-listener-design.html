@@ -178,6 +178,28 @@
 <p>A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a> asks. A file of a review or another task that Codex starts for itself names no session and is left out.</p>
 <p>The Stop hook and <code>once</code> import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.</p>
 <p>Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.</p>
+<a id="dsgn-h--a-session-of-codex-while-it-runs-and-when-it-ends"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — A session of Codex while it runs and when it ends</h4>
+<p>This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-U">PRD-U</a>. Codex runs the hooks of <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>. Two moments it tells in its own way, so <code>.codex-plugin/plugin.json</code>, the manifest that only Codex reads, names a second file, <a href="../../../../../hooks/codex.json"><code>hooks/codex.json</code></a>. Claude Code never sees that file.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Moment</th>
+<th>Event of Codex</th>
+<th>What the hook does</th>
+</tr></thead><tbody>
+<tr>
+<td>Codex asks for a permission</td>
+<td><code>PermissionRequest</code></td>
+<td><code>on-notification.sh</code> sets the state to waiting and shows the desktop alert (<a class="id-ref" href="#DSGN-F">DSGN-F</a>). It prints nothing, because an answer would decide for the user</td>
+</tr>
+<tr>
+<td>The user stops a turn</td>
+<td><code>Interrupt</code></td>
+<td><code>on-interrupt.sh</code> sets the state to idle</td>
+</tr>
+</tbody></table></div>
+<p><code>common.sh</code> reads from each payload which agent sent it, by the rule of <code>in_codex</code> in <code>feature_gate.py</code>. The agent is written into <code>session.yaml</code>, <code>index.jsonl</code> and the state record, whose line <code>agent</code> the Live page reads.</p>
+<p><strong>Whether it still runs.</strong> Codex has no list of its running sessions as Claude Code has. The start hook writes down the process of the session, and the session is open while that process runs. A session whose process was not written down becomes unknown after 30 minutes without an event. Its name in tmux is the one of its last event, and the Live page sends no answer to it, because the reading of dialogs knows only those of Claude Code.</p>
+<p><strong>How full it is.</strong> The last <code>token_count</code> in the session&#x27;s file gives the tokens and the size of the model&#x27;s window.</p>
+<p><strong>When it ends.</strong> The summary reads the database. The handoff reads the prompts and replies from the session&#x27;s file, and the lessons read those and the calls with their results. What Codex tells its model, and data only the model can read, is left out: it would fill most of the room.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -589,6 +611,11 @@
 <td>0.26.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: sessions of Codex (cicidi/walter-worker#251)</td>
+</tr>
+<tr>
+<td>0.27.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a running and an ended session of Codex (cicidi/walter-worker#251)</td>
 </tr>
 </tbody></table></div>
       </div>

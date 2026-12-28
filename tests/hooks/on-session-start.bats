@@ -488,6 +488,20 @@ _built_ww() {
   [[ "$ctx" != *"ww memory search"* ]]
 }
 
+@test "names ww task only when the feature has a tracker issue on GitHub" {
+  _built_ww "$TEST_TMP/bin/ww"
+  printf 'Tracker issue: me/tracker#7\n' > "$PROJ/CLAUDE.local.md"      # of no feature
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"ww task"* ]]
+  printf '<!-- FEATURE:shop START -->\n## Active Feature: shop\n<!-- FEATURE:shop END -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"ww task"* ]]
+  printf '<!-- FEATURE:shop START -->\n## Active Feature: shop\nTracker issue: me/tracker#7\n<!-- FEATURE:shop END -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"whether Claude Code or Codex has each: ww task list. Before you work on one, ww task claim <number>;"* ]]
+}
+
 @test "gives the built ww by its full path when the ww on the PATH is another program" {
   _built_ww "$TEST_TMP/build/ww"
   printf '#!/usr/bin/env bash\necho not ours\n' > "$TEST_TMP/bin/ww" && chmod +x "$TEST_TMP/bin/ww"

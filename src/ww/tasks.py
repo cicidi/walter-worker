@@ -1,0 +1,306 @@
+"""`ww task` — the tasks of the tracker, taken by whichever agent is free (walter-worker-swarm DSGN-Q).
+
+A task is an issue. Who works on it stands in its comments, in the words of the
+skill spec-ticket: `claimed-by:`, `released:`, `handed-off:` and `done:`. All
+sessions write with one GitHub account, so the comment names the agent, the
+branch and the checkout. `run` starts Codex or Claude Code for one task.
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import signal
+import subprocess
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import watch
+from .lead import _checkout, _git, feature_of
+
+FRESH = timedelta(hours=24)  # an older claim is given up (skill spec-ticket)
+SHOWN = 6000  # characters of an agent's last message that go into the issue
+AGENTS = {"codex": ["codex", "exec"], "claude": ["claude", "-p"]}
+FIELDS = """number title url body state author{login} viewerDidAuthor labels(first:50){nodes{name}}
+blockedBy(first:20){nodes{number state}} comments(last:50){nodes{id body createdAt author{login} viewerDidAuthor}}"""
+OPEN = f"""query($owner:String!,$name:String!,$endCursor:String){{repository(owner:$owner,name:$name){{
+issues(first:50,after:$endCursor,states:OPEN,orderBy:{{field:CREATED_AT,direction:ASC}}){{pageInfo{{hasNextPage endCursor}}
+nodes{{{FIELDS}}}}}}}}}"""
+ONE = f"""query($owner:String!,$name:String!,$number:Int!){{repository(owner:$owner,name:$name){{issue(number:$number){{{FIELDS}}}}}}}"""
+CLAIM = re.compile(r"\s*(claimed-by|released):\s*(\S+) @ (\S+)(?:[^\n(]*\((codex|claude|person)(?: (\w+))?\))?")
+GIVEN_BACK = re.compile(r"\s*handed-off:")
+STEP = re.compile(r"\[([a-z0-9][a-z0-9-]*)\] (IMPL-[A-Z]+(?:-[A-Z]+)?)\b")  # the title spec-ticket gives a step of a plan
+
+
+class Refused(Exception):
+    """Why nothing was done, for the person or agent who asked."""
+
+
+def me(env=None) -> tuple[str, str]:
+    """The agent that runs this command, and the first signs of its session's id."""
+    env = os.environ if env is None else env
+    if sid := env.get("CODEX_THREAD_ID"):  # first: a Codex that Claude Code started has the names of both
+        return "codex", sid.replace("-", "")[-8:]  # its ids begin with the time, so two of one hour begin alike
+    if env.get("CLAUDECODE") or env.get("CLAUDE_CODE_SESSION_ID"):
+        return "claude", env.get("CLAUDE_CODE_SESSION_ID", "")[:8]
+    return "person", ""
+
+
+# ── reading ─────────────────────────────────────────────────────────────────
+
+
+def open_tasks(repo: str, labels: tuple[str, ...] = ()) -> list[dict]:
+    """The open issues that carry all `labels`, the oldest first. The map of a feature is no task."""
+    asked = {label.casefold() for label in labels}
+    found = [i for page in watch._ask(repo, OPEN, "--paginate", "--slurp") for i in page["data"]["repository"]["issues"]["nodes"]]
+    return [i for i in found if asked <= (has := _labels(i)) and "wayfinder:map" not in has]
+
+
+def one(repo: str, number: int) -> dict:
+    issue = watch._ask(repo, ONE, "-F", f"number={number}")["data"]["repository"]["issue"]
+    if not issue:
+        raise Refused(f"{repo} has no issue #{number}.")
+    return issue
+
+
+def _labels(issue: dict) -> set[str]:
+    return {label["name"].casefold() for label in issue["labels"]["nodes"]}
+
+
+def claims(issue: dict, now: datetime | None = None) -> list[dict]:
+    """The claims that hold, the oldest first: made in the last 24 hours, and not given back since."""
+    now, held = now or datetime.now(timezone.utc), []
+    for comment in issue["comments"]["nodes"]:
+        said = CLAIM.match(comment["body"])
+        if GIVEN_BACK.match(comment["body"]):
+            held = []
+        elif said:
+            who = {"branch": said[2], "checkout": said[3], "agent": said[4] or "", "session": said[5] or ""}
+            held = [c for c in held if {k: c[k] for k in who} != who]
+            at = datetime.fromisoformat(comment["createdAt"].replace("Z", "+00:00"))
+            if said[1] == "claimed-by" and now - at < FRESH:
+                held.append({**who, "id": comment["id"], "at": comment["createdAt"]})
+    return held if "claimed" in _labels(issue) else []
+
+
+def blockers(issue: dict) -> list[int]:
+    return [b["number"] for b in issue["blockedBy"]["nodes"] if b["state"] == "OPEN"]
+
+
+def holder(claim: dict) -> str:
+    return f"{claim['agent'] or 'a session'}, {claim['branch']} @ {claim['checkout']} since {claim['at']}"
+
+
+def row(issue: dict) -> dict:
+    """A task as `ww task list` shows it."""
+    held = claims(issue)
+    waits = blockers(issue)
+    return {"number": issue["number"], "title": " ".join(issue["title"].split()), "url": issue["url"],
+            "state": "claimed" if held else "blocked" if waits else "free",
+            "by": holder(held[0]) if held else "", "blocked_by": waits}
+
+
+# ── writing ─────────────────────────────────────────────────────────────────
+
+
+def _gh(repo: str, *args: str, text: str | None = None) -> None:
+    try:
+        done = subprocess.run(["gh", *args, "-R", repo], input=text, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as why:
+        raise RuntimeError(str(why)) from why
+    if done.returncode:
+        raise RuntimeError(done.stderr.strip()[:300] or f"gh ended with {done.returncode}")
+
+
+def say(repo: str, number: int, text: str, checkout: Path) -> None:
+    """Comment on the issue, with the mark by which `ww lead watch` knows a session's comment."""
+    _gh(repo, "issue", "comment", str(number), "--body-file", "-", text=f"{text}\n\n{watch.mark(checkout.name)}\n")
+
+
+def _place(checkout: Path) -> str:
+    return f"{_git(checkout, 'branch', '--show-current').strip() or 'detached'} @ {checkout.name}"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _todo(checkout: Path, task: str, title: str, state: str) -> None:
+    """Keep the task's line in docs/state/todo.md: added when it is claimed, ticked when it is done or given back."""
+    path = checkout / "docs" / "state" / "todo.md"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else ["# Todo", ""]
+    line = f"- [{' ' if state == 'claimed' else 'x'}] {task} {title}" + (f" ({state})" if state != "claimed" else "")
+    at = next((n for n, old in enumerate(lines) if re.match(rf"- \[[ x]\] {re.escape(task)} ", old)), None)
+    if at is None:
+        lines.append(line)
+    else:
+        lines[at] = line
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def claim(repo: str, number: int, checkout: Path, who: tuple[str, str]) -> dict:
+    """Take a free task for the agent `who`. Of two that claim at once, the earlier comment wins."""
+    issue = one(repo, number)
+    if issue["state"] != "OPEN":
+        raise Refused(f"#{number} is closed. Only its owner opens it again.")
+    branch, folder = _place(checkout).split(" @ ")
+    mine = {"branch": branch, "checkout": folder, "agent": who[0], "session": who[1]}
+    if held := claims(issue):
+        if {k: held[0][k] for k in mine} == mine:
+            return issue
+        raise Refused(f"#{number} is taken: {holder(held[0])}.")
+    if waits := blockers(issue):
+        raise Refused(f"#{number} waits for " + ", ".join(f"#{n}" for n in waits) + ", which is not finished.")
+    try:
+        _gh(repo, "issue", "edit", str(number), "--add-label", "claimed")
+    except RuntimeError:  # a repository without the label
+        _gh(repo, "label", "create", "claimed", "--description", "A session works on it")
+        _gh(repo, "issue", "edit", str(number), "--add-label", "claimed")
+    name = " ".join(part for part in who if part)
+    say(repo, number, f"claimed-by: {_place(checkout)} {_now()} ({name})", checkout)
+    first = next(iter(claims(one(repo, number))), mine)
+    if {k: first[k] for k in mine} != mine:
+        say(repo, number, f"released: {_place(checkout)} {_now()} ({name})", checkout)
+        raise Refused(f"#{number} was claimed a moment earlier: {holder(first)}.")
+    _todo(checkout, f"{repo}#{number}", row(issue)["title"], "claimed")
+    return issue
+
+
+def _of_this_checkout(issue: dict, checkout: Path) -> None:
+    held = claims(issue)
+    if held and all(c["checkout"] != checkout.name for c in held):
+        raise Refused(f"#{issue['number']} belongs to another checkout: {holder(held[0])}.")
+
+
+def unfinished(issue: dict, checkout: Path) -> str:
+    """The step of an implementation plan that the title names, when the plan does not call it done. "" otherwise."""
+    from .analytics.hooks.task_gate import plan_tasks
+    from .dashboard.spec_progress import named
+
+    step = STEP.match(issue["title"])
+    folder = named(checkout, step[1]) if step else None
+    try:
+        still_open = folder and plan_tasks(folder / "impl-plan").get(step[2])
+    except (OSError, ValueError) as why:
+        raise Refused(f"The plan {folder / 'impl-plan'} cannot be read: {why}") from why
+    if not still_open:
+        return ""
+    return (f"{step[2]} is not done in the plan {folder / 'impl-plan'}. When the work is finished, set its line "
+            "`Status: done <date> (<commit>)`, commit that, and run this again.")
+
+
+def done(repo: str, number: int, checkout: Path) -> None:
+    """Close a finished task: on the tracker and in the todo, after its plan says so too."""
+    issue = one(repo, number)
+    if issue["state"] != "OPEN":
+        raise Refused(f"#{number} is closed already.")
+    _of_this_checkout(issue, checkout)
+    if why := unfinished(issue, checkout):
+        raise Refused(why)
+    from .lead import checkouts
+    project = Path((checkouts(checkout) or [{"path": checkout}])[0]["path"]).name
+    say(repo, number, f"done: {project}@{_git(checkout, 'rev-parse', '--short', 'HEAD').strip()}", checkout)
+    _gh(repo, "issue", "close", str(number))
+    if "claimed" in _labels(issue):
+        _gh(repo, "issue", "edit", str(number), "--remove-label", "claimed")
+    _todo(checkout, f"{repo}#{number}", row(issue)["title"], "done")
+
+
+def release(repo: str, number: int, checkout: Path, note: str) -> None:
+    """Give an unfinished task back, so that any agent can take it."""
+    issue = one(repo, number)
+    _of_this_checkout(issue, checkout)
+    if "claimed" not in _labels(issue):
+        raise Refused(f"#{number} is claimed by nobody.")
+    say(repo, number, f"handed-off: {_place(checkout)} {_now()}" + (f" — {note}" if note else ""), checkout)
+    _gh(repo, "issue", "edit", str(number), "--remove-label", "claimed")
+    _todo(checkout, f"{repo}#{number}", row(issue)["title"], "given back")
+
+
+# ── another agent for one task ──────────────────────────────────────────────
+
+
+def prompt(repo: str, issue: dict, checkout: Path) -> str:
+    """What the started agent is told. Of the comments only the owner's own words are passed on."""
+    said = [c["body"].strip() for c in issue["comments"]["nodes"] if c["viewerDidAuthor"] and not watch._by_session(c)]
+    return "\n\n".join([
+        f"Do one task and then stop. You work alone: nobody answers a question. The task is {repo}#{issue['number']}.",
+        f"# {issue['title']}", issue["body"].strip(), *(f"The owner added:\n{text}" for text in said),
+        "# How",
+        f"- Work in {checkout}, on the branch it is on. Follow the project's rules in AGENTS.md or CLAUDE.md.\n"
+        "- The task is claimed for you. Do not comment on the issue, close it or claim another one.\n"
+        "- When its title names a step of an implementation plan (IMPL-…), set that step's line to "
+        "`Status: done <date>` in the same commit as the work.\n"
+        "- Run the project's tests and its lint. Commit only the files you changed, each by its path. "
+        "Do not push and open no pull request.\n"
+        "- When you cannot do it, leave the files as they were and say why.",
+        "End with a short report: what you changed, the commits, which checks you ran with their results, and what is left."])
+
+
+def report(agent: str, code: int | None, minutes: int, commits: list[str], text: str) -> str:
+    """The result as a comment. The agent's words stand in a code block, where @names call nobody."""
+    from .redact import redact
+
+    ended = "was stopped, its time was up," if code is None else "ended" if code == 0 else f"failed with {code}"
+    text = redact(text.strip()).replace(str(Path.home()), "~") or "(it said nothing)"
+    text = text if len(text) <= SHOWN else text[:SHOWN] + "\n[cut]"
+    fence = "`" * max(3, 1 + max((len(run) for run in re.findall("`+", text)), default=0))
+    made = "\n".join(f"- {c}" for c in commits) or "- none"
+    return (f"{agent} {ended} after {minutes} min. The lead checks the work before the task is done.\n\n"
+            f"Commits:\n{redact(made)}\n\nIts report:\n\n{fence}text\n{text}\n{fence}")
+
+
+def _wait(argv: list[str], text: str, folder: Path, env: dict, seconds: float) -> tuple[int | None, str]:
+    """Run a program to its end: its code and what it printed. None when it was stopped, with all it had started."""
+    with subprocess.Popen(argv, cwd=folder, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                          errors="replace", start_new_session=True) as child:
+        try:
+            said, _ = child.communicate(text, timeout=seconds)
+            return child.returncode, said
+        except BaseException as why:  # also Ctrl-C: the child is in a group of its own and would go on
+            os.killpg(child.pid, signal.SIGKILL)
+            if isinstance(why, subprocess.TimeoutExpired):
+                return None, child.communicate()[0]
+            raise
+
+
+def run(repo: str, number: int, checkout: Path, agent: str, minutes: int, options: tuple[str, ...] = ()) -> tuple[int | None, list[str]]:
+    """Claim a task for `agent`, start it, wait, and write its result into the issue. Its code, None when its time was up, and its commits.
+
+    It runs with the user's own settings: nothing here widens what it may do. The
+    task stays claimed until whoever started it has checked the work.
+    """
+    if me()[0] == "codex":
+        raise Refused("Only Claude Code leads: a session of Codex takes tasks and starts no other agent.")
+    if not shutil.which(AGENTS[agent][0]):
+        raise Refused(f"There is no program {AGENTS[agent][0]} on the PATH.")
+    if not one(repo, number)["viewerDidAuthor"]:
+        raise Refused(f"#{number} was written by somebody else. Its text would be an order to an agent that nobody watches.")
+    issue = claim(repo, number, checkout, (agent, ""))
+    before, started = _git(checkout, "rev-parse", "HEAD").strip(), time.monotonic()
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID")}
+    code, text = _wait([*AGENTS[agent], *options], prompt(repo, issue, checkout), checkout, env, minutes * 60)
+    commits = _git(checkout, "log", "--format=%h %s", f"{before}..HEAD").splitlines() if before else []
+    say(repo, number, report(agent, code, round((time.monotonic() - started) / 60), commits, text), checkout)
+    return code, commits
+
+
+# ── the command's defaults ──────────────────────────────────────────────────
+
+
+def here(folder: str | Path) -> Path:
+    return Path(_checkout(folder))
+
+
+def tracker_of(checkout: Path) -> tuple[str, tuple[str, ...]]:
+    """The repository the checkout's tasks are in, and the label of its feature."""
+    from .tracker import resolve
+
+    found = resolve(str(checkout))
+    if found.kind != "github" or not found.repo:
+        raise Refused(f"{found.message + ' ' if found.message else ''}The tasks of this checkout are not on GitHub "
+                      f"({found.kind}). Name a repository with --repo, or claim them as the skill spec-ticket says.")
+    feature = feature_of(checkout)["feature"]
+    return found.repo, (f"feature:{feature}",) if feature else ()
