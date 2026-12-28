@@ -38,8 +38,8 @@ def _load_graph():
 
     try:
         return storage.load_graph()
-    except (OSError, ValueError) as exc:
-        raise click.ClickException(f"The memory graph {storage.GRAPH_PATH} cannot be read: {str(exc).splitlines()[0]}")
+    except storage.DamagedGraph as exc:
+        raise click.ClickException(str(exc))
 
 
 def _asked(ctx, param, value: str) -> str:
@@ -76,11 +76,17 @@ def register_memory_commands(main_group: click.Group) -> None:
         command that merges new Graphify output into an existing graph.
         """
         from pathlib import Path
+        from .. import backup
         from ww.memory.graphify_sync import init_graph_from_graphify
-        from ww.memory.storage import GRAPH_PATH, load_graph, save_graph
+        from ww.memory.storage import GRAPH_PATH, graph_lock, save_graph
 
-        existing = load_graph()
-        if existing.nodes and not force:
+        try:
+            existing = _load_graph()
+        except click.ClickException as exc:
+            if not force:
+                raise click.ClickException(f"{exc.message}\n--force copies it to the backups and builds a new one.")
+            existing = None
+        if existing and existing.nodes and not force:
             console.print(
                 f"[yellow]Graph already holds {len(existing.nodes)} node(s); "
                 f"leaving it alone.[/yellow]"
@@ -98,11 +104,12 @@ def register_memory_commands(main_group: click.Group) -> None:
             gf_path = gf_path / "graph.json" if gf_path.is_dir() else gf_path
 
         graph = init_graph_from_graphify(gf_path)
-        if existing.nodes:
-            from .. import backup
-
-            backup.snapshot([GRAPH_PATH], "memory-init")
-        save_graph(graph)
+        if not graph.nodes:
+            raise click.ClickException("No Graphify output found, so nothing was changed. Run 'graphify .' first.")
+        with graph_lock():
+            if GRAPH_PATH.exists():
+                backup.snapshot([GRAPH_PATH], "memory-init")
+            save_graph(graph)
         console.print(
             f"[green]Graph initialized:[/green] {len(graph.nodes)} nodes, "
             f"{len(graph.links)} edges (schema v{graph.schema_version})"
@@ -125,11 +132,13 @@ def register_memory_commands(main_group: click.Group) -> None:
         import subprocess
         from pathlib import Path
         from ww.memory.graphify_sync import load_graphify_output, rescan, sync_graphify_skeleton
-        from ww.memory.storage import graph_lock, load_graph, save_graph
+        from ww.memory.storage import DamagedGraph, graph_lock, save_graph
 
         if repo:
             try:
                 done = rescan(Path(repo))
+            except DamagedGraph as exc:
+                raise click.ClickException(str(exc))
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 raise click.ClickException(f"The scan failed, the graph is unchanged: {exc}")
             console.print(
@@ -148,7 +157,7 @@ def register_memory_commands(main_group: click.Group) -> None:
             return
 
         with graph_lock():
-            graph = load_graph()
+            graph = _load_graph()
             added = sync_graphify_skeleton(graph, data)
             save_graph(graph)
         console.print(
@@ -171,7 +180,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         drained every other one too.
         """
         from ww.memory.merge_worker import process_all_pending, process_pending
-        from ww.memory.storage import PENDING_DIR
+        from ww.memory.storage import PENDING_DIR, DamagedGraph
 
         if session_id:
             path = PENDING_DIR / f"{session_id}.json"
@@ -179,12 +188,19 @@ def register_memory_commands(main_group: click.Group) -> None:
                 raise click.ClickException(
                     f"No pending dump for session {session_id!r}."
                 )
-            stats = process_pending(path)
-            sessions = 1 if stats["status"] == "ok" else 0
-        else:
-            stats = process_all_pending()
-            sessions = stats.get("sessions_processed", 0)
+        try:
+            stats = process_pending(path) if session_id else process_all_pending()
+        except DamagedGraph as exc:
+            raise click.ClickException(f"{exc}\nThe dumps stay in {PENDING_DIR}.")
+        if stats["status"] == "error":
+            raise click.ClickException(
+                f"The dump of {session_id} cannot be merged and is now in {PENDING_DIR / 'rejected'}: {stats['error']}"
+            )
+        sessions = stats.get("sessions_processed", int(stats["status"] == "ok"))
+        rejected = stats.get("rejected", 0)
 
+        if rejected:
+            console.print(f"[yellow]{rejected} dump(s) cannot be merged and are now in {escape(str(PENDING_DIR / 'rejected'))}[/yellow]")
         if sessions:
             console.print(
                 f"[green]Session close processed:[/green] "
@@ -192,7 +208,7 @@ def register_memory_commands(main_group: click.Group) -> None:
                 f"+{stats['added_nodes']} nodes, +{stats['added_edges']} edges, "
                 f"{stats['deduped']} deduped, {stats['graph_misses']} misses"
             )
-        else:
+        elif not rejected:
             console.print("[yellow]No pending sessions to process.[/yellow]")
 
     @memory.command("query")

@@ -102,7 +102,7 @@ def process_all_pending() -> dict:
     Called on startup or when catching up after a crash.
     Returns aggregate stats.
     """
-    total = {"status": "ok", "sessions_processed": 0, "added_nodes": 0, "added_edges": 0, "graph_misses": 0, "deduped": 0}
+    total = {"status": "ok", "sessions_processed": 0, "added_nodes": 0, "added_edges": 0, "graph_misses": 0, "deduped": 0, "rejected": 0}
     for pending_path in sorted(PENDING_DIR.glob("*.json")):
         stats = process_pending(pending_path)
         if stats["status"] == "ok":
@@ -111,6 +111,8 @@ def process_all_pending() -> dict:
             total["added_edges"] += stats["added_edges"]
             total["graph_misses"] += stats.get("graph_misses", 0)
             total["deduped"] += stats.get("deduped", 0)
+        elif stats["status"] == "error":
+            total["rejected"] += 1
     return total
 
 

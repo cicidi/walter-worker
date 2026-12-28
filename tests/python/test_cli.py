@@ -2180,11 +2180,23 @@ class TestMemoryInitDoesNotClobberTheGraph:
         from ww.memory.storage import load_graph
 
         path = self._populate(monkeypatch, tmp_path)
+        out = tmp_path / "out.json"
+        out.write_text('{"nodes": [{"id": "x.py", "label": "x"}], "links": []}')
 
-        result = runner.invoke(main, ["memory", "init", "--force"])
+        result = runner.invoke(main, ["memory", "init", "--force", "--graphify-dir", str(out)])
 
         assert result.exit_code == 0, result.output
-        assert load_graph(path).nodes == []
+        assert [n.id for n in load_graph(path).nodes] == ["x.py"]
+
+    def test_force_without_graphify_output_keeps_the_graph(self, monkeypatch, tmp_path):
+        from ww.memory.storage import load_graph
+
+        path = self._populate(monkeypatch, tmp_path)
+
+        result = runner.invoke(main, ["memory", "init", "--force", "--graphify-dir", str(tmp_path / "none.json")])
+
+        assert result.exit_code == 1 and "nothing was changed" in result.output
+        assert [n.id for n in load_graph(path).nodes] == ["kept"]
 
 
 class TestMemoryCloseHonoursItsArgument:
