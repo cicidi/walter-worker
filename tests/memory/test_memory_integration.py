@@ -20,7 +20,7 @@ import pytest
 def _mem0_available() -> bool:
     """Check if mem0 is configured and reachable."""
     try:
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
         client = Mem0Client.from_config()
         results = client.search("test", top_k=1)
         return isinstance(results, list)
@@ -31,7 +31,7 @@ def _mem0_available() -> bool:
 def _graph_available() -> bool:
     """Check if graph.json exists and has data."""
     try:
-        from coworker.memory.storage import load_graph
+        from ww.memory.storage import load_graph
         g = load_graph()
         return len(g.nodes) > 0
     except Exception:
@@ -54,7 +54,7 @@ class TestRealMem0SkillQuery:
 
     def test_query_skill_update_finds_conventions(self):
         """Search for 'how to update or change a skill' — should find conventions."""
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
         client = Mem0Client.from_config()
 
         results = client.search("how to update or change a skill", top_k=10, min_score=0.3)
@@ -73,7 +73,7 @@ class TestRealMem0SkillQuery:
 
     def test_min_score_filters_quality(self):
         """Higher min_score should return fewer but higher-quality results."""
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
         client = Mem0Client.from_config()
 
         results_loose = client.search("skill creation convention", top_k=10, min_score=0.3)
@@ -90,7 +90,7 @@ class TestRealMem0SkillQuery:
 
     def test_query_skill_finds_specific_convention(self):
         """Search should find the skill creation convention (SKILL.md in skill-factory)."""
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
         client = Mem0Client.from_config()
 
         results = client.search(
@@ -113,7 +113,7 @@ class TestRealMem0SkillQuery:
 
     def test_high_min_score_still_has_results(self):
         """At min_score=0.7, skill query should still return valid results."""
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
         client = Mem0Client.from_config()
 
         results = client.search("skill update convention", top_k=5, min_score=0.7)
@@ -134,9 +134,9 @@ class TestBudgetAndMinScore:
 
     def test_budget_limits_real_results(self):
         """Token budget should reduce result count even with many matches."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
+        from ww.memory.mem0_client import Mem0Client
 
         graph = load_graph()
         mem0 = Mem0Client.from_config()
@@ -156,9 +156,9 @@ class TestBudgetAndMinScore:
 
     def test_budget_and_min_score_from_query_api(self):
         """query() API with both budget and min_score."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
+        from ww.memory.mem0_client import Mem0Client
 
         graph = load_graph()
         mem0 = Mem0Client.from_config()
@@ -187,8 +187,8 @@ class TestRealGraphQuery:
 
     def test_graph_query_returns_results(self):
         """Graph query should return nodes from the real graph."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
 
         graph = load_graph()
         result = graph_query(graph, "CLI command", mode="graph", top_k=10, budget=1000)
@@ -200,8 +200,8 @@ class TestRealGraphQuery:
 
     def test_graph_results_tagged(self):
         """All graph results should have source='graph'."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
 
         graph = load_graph()
         result = graph_query(graph, "memory query", mode="graph", top_k=5, budget=500)
@@ -211,8 +211,8 @@ class TestRealGraphQuery:
 
     def test_graph_budget_cuts_results(self):
         """Small budget should return fewer results."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
 
         graph = load_graph()
         result_large = graph_query(graph, "memory", mode="graph", top_k=20, budget=None)
@@ -233,7 +233,7 @@ class TestCLIMemoryQuery:
     def test_cli_query_both_mode(self):
         """CLI query in both mode should produce output without crashing."""
         from click.testing import CliRunner
-        from coworker.cli import main
+        from ww.cli import main
         result = CliRunner().invoke(
             main,
             ["memory", "query", "skill update", "--mode", "both", "--budget", "500", "--min-score", "0.5"],
@@ -244,7 +244,7 @@ class TestCLIMemoryQuery:
     def test_cli_query_graph_only(self):
         """CLI query in graph-only mode."""
         from click.testing import CliRunner
-        from coworker.cli import main
+        from ww.cli import main
         result = CliRunner().invoke(
             main,
             ["memory", "query", "CLI", "--mode", "graph", "--budget", "300"],
@@ -255,7 +255,7 @@ class TestCLIMemoryQuery:
     def test_cli_query_vector_only(self):
         """CLI query in vector-only mode with min_score."""
         from click.testing import CliRunner
-        from coworker.cli import main
+        from ww.cli import main
         result = CliRunner().invoke(
             main,
             ["memory", "query", "skill", "--mode", "vector", "--min-score", "0.7"],
@@ -266,7 +266,7 @@ class TestCLIMemoryQuery:
     def test_cli_query_shows_stats_footer(self):
         """CLI output should include stats summary."""
         from click.testing import CliRunner
-        from coworker.cli import main
+        from ww.cli import main
         result = CliRunner().invoke(
             main,
             ["memory", "query", "test", "--mode", "both", "--budget", "300"],
@@ -285,7 +285,7 @@ class TestMCPServer:
 
     def test_initialize_response(self):
         """MCP initialize should return server info."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
@@ -297,7 +297,7 @@ class TestMCPServer:
 
     def test_tools_list(self):
         """tools/list should return query_memory_graph, search_memory, memory_graph_stats."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         tool_names = [t["name"] for t in resp["result"]["tools"]]
@@ -307,7 +307,7 @@ class TestMCPServer:
 
     def test_tools_list_includes_budget_param(self):
         """query_memory_graph tool schema should include budget parameter."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
         graph_tool = [t for t in resp["result"]["tools"] if t["name"] == "query_memory_graph"][0]
@@ -317,7 +317,7 @@ class TestMCPServer:
 
     def test_tools_list_includes_min_score_param(self):
         """search_memory tool schema should include min_score parameter."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({"jsonrpc": "2.0", "id": 4, "method": "tools/list"})
         mem_tool = [t for t in resp["result"]["tools"] if t["name"] == "search_memory"][0]
@@ -327,7 +327,7 @@ class TestMCPServer:
 
     def test_query_memory_graph_tool_call(self):
         """tools/call query_memory_graph should return results."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({
             "jsonrpc": "2.0", "id": 5, "method": "tools/call",
@@ -346,7 +346,7 @@ class TestMCPServer:
 
     def test_search_memory_tool_call(self):
         """tools/call search_memory should return results, or say that the search failed."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({
             "jsonrpc": "2.0", "id": 6, "method": "tools/call",
@@ -369,7 +369,7 @@ class TestMCPServer:
 
     def test_memory_graph_stats(self):
         """memory_graph_stats should return node/edge counts."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({
             "jsonrpc": "2.0", "id": 7, "method": "tools/call",
@@ -382,14 +382,14 @@ class TestMCPServer:
 
     def test_ping(self):
         """Ping should return empty result."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({"jsonrpc": "2.0", "id": 8, "method": "ping"})
         assert resp["result"] == {}
 
     def test_unknown_method(self):
         """Unknown method should return error."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({"jsonrpc": "2.0", "id": 9, "method": "nonexistent"})
         assert "error" in resp
@@ -397,7 +397,7 @@ class TestMCPServer:
 
     def test_notification_no_response(self):
         """Notifications should return None."""
-        from coworker.memory.mcp_server import handle_request
+        from ww.memory.mcp_server import handle_request
 
         resp = handle_request({
             "jsonrpc": "2.0", "method": "notifications/initialized",
@@ -416,9 +416,9 @@ class TestBothModeIntegration:
 
     def test_both_mode_returns_both_sources(self):
         """Both mode should return graph and vector results."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
+        from ww.memory.mem0_client import Mem0Client
 
         graph = load_graph()
         mem0 = Mem0Client.from_config()
@@ -433,9 +433,9 @@ class TestBothModeIntegration:
 
     def test_both_mode_stats_consistent(self):
         """Stats should reflect actual result counts."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
+        from ww.memory.mem0_client import Mem0Client
 
         graph = load_graph()
         mem0 = Mem0Client.from_config()

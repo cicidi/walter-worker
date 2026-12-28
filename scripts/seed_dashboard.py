@@ -8,10 +8,10 @@ Simulates OpenCode and Claude Code sessions with:
 - Session summaries and knowledge cards
 - Multiple features across projects
 
-It empties the database first, so it fills only one that COWORKER_ANALYTICS_DB
+It empties the database first, so it fills only one that WW_ANALYTICS_DB
 names, and never the one in daily use:
 
-    COWORKER_ANALYTICS_DB=/tmp/try.db python3 -m scripts.seed_dashboard [sessions]
+    WW_ANALYTICS_DB=/tmp/try.db python3 -m scripts.seed_dashboard [sessions]
 """
 
 import json
@@ -22,8 +22,9 @@ import shutil
 from pathlib import Path
 from datetime import datetime, timedelta
 
-from src.coworker.analytics.db import init_db, get_db, _default_db_path
-from src.coworker.analytics.import_data import import_session
+from src.ww import places
+from src.ww.analytics.db import init_db, get_db, _default_db_path
+from src.ww.analytics.import_data import import_session
 
 # ── Configuration ──────────────────────────────────────────────────────────────
 
@@ -45,13 +46,13 @@ FEATURES = [
 # Real project files for file operations
 PROJECT_FILES = {
     "walter-worker": [
-        "CLAUDE.md", "src/coworker/models.py", "src/coworker/cli.py",
-        "src/coworker/config.py", "src/coworker/dashboard/app.py",
-        "src/coworker/dashboard/queries.py",
-        "src/coworker/analytics/db.py", "src/coworker/analytics/import_data.py",
-        "src/coworker/analytics/hooks/common.sh",
-        "src/coworker/analytics/hooks/on-user-prompt.sh",
-        "src/coworker/adapters/claude.py", "src/coworker/adapters/opencode.py",
+        "CLAUDE.md", "src/ww/models.py", "src/ww/cli.py",
+        "src/ww/config.py", "src/ww/dashboard/app.py",
+        "src/ww/dashboard/queries.py",
+        "src/ww/analytics/db.py", "src/ww/analytics/import_data.py",
+        "src/ww/analytics/hooks/common.sh",
+        "src/ww/analytics/hooks/on-user-prompt.sh",
+        "src/ww/adapters/claude.py", "src/ww/adapters/opencode.py",
         "static/dashboard.js", "static/dashboard.css", "static/index.html",
         "pyproject.toml", "coworker-blueprint.md",
         "docs/prd/2026-06-11-dashboard-prd.md",
@@ -351,7 +352,7 @@ def generate_tool_calls(project: str, start: datetime, duration_min: int, base_s
     # Phase 4: Bash commands (test, lint, git)
     bash_cmds = random.sample([
         "pytest tests/ -x -q", "npm run lint", "python -m pytest tests/analytics/",
-        "git status", "git diff --stat", "python3 -c 'from src.coworker.dashboard.queries import query_overview; print(query_overview())'",
+        "git status", "git diff --stat", "python3 -c 'from src.ww.dashboard.queries import query_overview; print(query_overview())'",
         "npm run typecheck", "ruff check src/", "git log --oneline -5",
     ], k=random.randint(2, 4))
     for cmd in bash_cmds:
@@ -479,14 +480,17 @@ def generate_full_session(session_id: str, ide: str, project: str, branch: str,
 # ── Main ───────────────────────────────────────────────────────────────────────
 
 def _named_database() -> Path:
-    """The database COWORKER_ANALYTICS_DB names; stops when that is none, or the one used without the variable."""
-    named = os.environ.pop("COWORKER_ANALYTICS_DB", "")
-    in_use = [_default_db_path(), Path.home() / ".coworker" / "analytics" / "analytics.db"]
-    path = Path(named).expanduser().resolve()
-    if not named or path in [p.resolve() for p in in_use]:
+    """The database WW_ANALYTICS_DB names; stops when that is none, or the one used without the variable."""
+    names = places.both_names({"WW_ANALYTICS_DB": ""})
+    named = {Path(value).expanduser().resolve() for name in names if (value := os.environ.pop(name, ""))}
+    if len(named) > 1:
+        raise SystemExit(f"{' and '.join(names)} name two files, and one of them can be the one in use. Unset one.")
+    in_use = [_default_db_path(), *(Path.home() / name / "analytics" / "analytics.db" for name in places.FOLDERS)]
+    path = next(iter(named), None)
+    if not path or path in [p.resolve() for p in in_use]:
         raise SystemExit("This empties the database first, so it does not touch the one in use. "
-                         "Name another file in COWORKER_ANALYTICS_DB.")
-    os.environ["COWORKER_ANALYTICS_DB"] = str(path)
+                         "Name another file in WW_ANALYTICS_DB.")
+    os.environ.update(places.both_names({"WW_ANALYTICS_DB": str(path)}))
     return path
 
 

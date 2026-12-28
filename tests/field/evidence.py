@@ -15,7 +15,7 @@ from datetime import datetime
 from functools import cached_property
 from pathlib import Path
 
-from world import FEATURE, HOME, TASKS, WORDS, World, settings_marks
+from world import FEATURE, REAL, TASKS, WORDS, World, settings_marks
 
 LABEL = re.compile(r"(impl-[a-z])(?:-\d+)?(?=[\s:：]|$)", re.I)
 MATE = re.compile(r"^impl-([a-z])(?:-(\d+))?$")
@@ -532,7 +532,7 @@ class Checks:
 
     def roster(self) -> list[dict]:
         """The sessions in this test's analytics database, with their tokens."""
-        path = self.e.world.home / ".coworker" / "analytics" / "analytics.db"
+        path = self.e.world.home / ".ww" / "analytics" / "analytics.db"
         keys = ("id", "name", "agent_name", "team", "model", "input", "output", "cache_read", "cache_write", "turns")
         if not path.exists():
             return []
@@ -548,7 +548,7 @@ class Checks:
 
     def old_code(self) -> list[str]:
         """Which parts ran with the installed, older code."""
-        real = HOME / ".coworker" / "analytics"
+        real = REAL / "analytics"
         said = [f"OLD CODE: the installed hooks ran for session {k.sid[:8]} (it has a record in {real})" for k in self.e.talks
                 if (real / "live" / k.sid).exists() or (real / "sessions" / k.sid).exists()]
         for k in self.e.talks:

@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
 import yaml
 
-from coworker.models import (
+from ww.models import (
     CoworkerConfig,
     McpServer,
     Permissions,
@@ -14,7 +14,8 @@ from coworker.models import (
     FeatureConfig,
     Skill,
 )
-import coworker.config as cfg
+import ww.config as cfg
+from ww.places import FOLDER, OLD_FOLDER
 
 
 class TestProjectCatalogConfig:
@@ -200,7 +201,7 @@ class TestMergedConfig:
         )
         monkeypatch.setattr(cfg, "load_global_config", lambda: global_cfg)
         monkeypatch.setattr(cfg, "load_project_config", lambda: project_cfg)
-        monkeypatch.setattr(cfg, "find_project_config", lambda: Path("/p/.coworker/coworker.yaml"))
+        monkeypatch.setattr(cfg, "find_project_config", lambda: Path("/p/.ww/coworker.yaml"))
 
         result = cfg.merged_config()
         assert {s.name: s.base for s in result.skills} == {"global-skill": cfg.GLOBAL_CONFIG.parent, "project-skill": Path("/p")}
@@ -295,3 +296,30 @@ class TestProjectSkillInstallation:
 
         cfg.install_project_skills(project)
         assert cfg.install_project_skills(project) == 0
+
+
+class TestProjectFolder:
+    """A project's .ww/ is read before its folder of the old name, and nothing there is moved (DSGN-L)."""
+
+    def test_the_nearest_config_counts_and_the_new_folder_first(self, tmp_path, monkeypatch):
+        made = [tmp_path / OLD_FOLDER, tmp_path / "shop" / OLD_FOLDER, tmp_path / "shop" / FOLDER]
+        (tmp_path / "shop/src").mkdir(parents=True)
+        monkeypatch.chdir(tmp_path / "shop/src")
+        for folder in made:
+            folder.mkdir()
+            (folder / "coworker.yaml").write_text("scope: project\n")
+            assert cfg.find_project_config() == folder / "coworker.yaml"
+
+    def test_a_new_config_goes_beside_what_the_project_has(self, tmp_path):
+        assert cfg.project_config_here(tmp_path) == tmp_path / FOLDER / "coworker.yaml"
+        (tmp_path / OLD_FOLDER).mkdir()
+        assert cfg.project_config_here(tmp_path) == tmp_path / OLD_FOLDER / "coworker.yaml"
+        (tmp_path / FOLDER).mkdir()
+        assert cfg.project_config_here(tmp_path) == tmp_path / FOLDER / "coworker.yaml"
+        (tmp_path / OLD_FOLDER / "coworker.yaml").touch()
+        assert cfg.project_config_here(tmp_path) == tmp_path / OLD_FOLDER / "coworker.yaml"
+
+    def test_in_the_home_folder_it_is_the_users_own(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("HOME", str(tmp_path))
+        (tmp_path / FOLDER).mkdir()  # not ours: it has no marker
+        assert cfg.project_config_here(tmp_path) == tmp_path / OLD_FOLDER / "coworker.yaml"

@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from coworker.analytics import auto_import
-from coworker.analytics.db import get_db
+from ww import places
+from ww.analytics import auto_import
+from ww.analytics.db import get_db
 
 FIRST = "aaaaaaaa-0000-4000-8000-000000000001"
 FORK = "bbbbbbbb-0000-4000-8000-000000000002"
@@ -37,7 +38,7 @@ def _forked_from(sid: str) -> dict:
 def box(tmp_path, monkeypatch):
     """A home with a folder for transcripts, and functions that write, import and read."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
     projects = tmp_path / ".claude" / "projects"
     monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", projects)
     monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
@@ -58,8 +59,8 @@ def box(tmp_path, monkeypatch):
                 auto_import.import_claude_jsonl(path, self.conn)
 
         def cost(self, sid: str, cost: float, **more):
-            path = tmp_path / ".coworker/analytics/status" / f"{sid}.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
+            path = tmp_path / ".ww/analytics/status" / f"{sid}.json"
+            places.mkdir(path.parent)
             path.write_text(json.dumps({"cost": cost, **more}))
 
         def stats(self, sid: str) -> dict:
@@ -179,7 +180,7 @@ def test_the_agents_of_the_first_session_are_not_read_again_for_the_fork(box, mo
 
 def _store_twice(box, order):
     """Both sessions with all their lines, as the importer stored them before 2026-12-26."""
-    from coworker.analytics import copies
+    from ww.analytics import copies
 
     settle, copies.settle = copies.settle, lambda *a: ({t: set() for t in copies.SAME}, set(), set())
     try:
@@ -191,7 +192,7 @@ def _store_twice(box, order):
 @pytest.mark.parametrize("named", [True, False])
 @pytest.mark.parametrize("on_disk", [True, False])
 def test_repair_corrects_a_database_with_copies(box, named, on_disk):
-    from coworker.analytics.repair import repair
+    from ww.analytics.repair import repair
 
     first = box.write(FIRST, *OLD)
     fork = box.write(FORK, *([_forked_from(FIRST)] if named else []), *OLD, *_turn(3, "15:00"))

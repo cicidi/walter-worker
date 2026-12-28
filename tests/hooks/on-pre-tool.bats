@@ -10,11 +10,15 @@ setup() {
   mkdir -p "$PROJ"
   git -C "$PROJ" init -q
   # The hooks do nothing until the plugin has built coworker (DSGN-B).
-  mkdir -p "$HOME/.coworker/bin"
-  printf '#!/bin/sh\nexit 0\n' > "$HOME/.coworker/bin/coworker"
-  chmod +x "$HOME/.coworker/bin/coworker"
-  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$HOME/.coworker/project.yaml"
-  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-pre-tool.sh"
+  # Our folder of a new machine: ~/.ww with its marker, and the link under the old name.
+  . "$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/src/ww/analytics/hooks/places.sh"
+  ww_make_folder
+  WW="$ww_dir"
+  mkdir "$WW/bin"
+  printf '#!/bin/sh\nexit 0\n' > "$WW/bin/coworker"
+  chmod +x "$WW/bin/coworker"
+  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
+  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/ww/analytics/hooks/on-pre-tool.sh"
 }
 
 teardown() { rm -rf "$TEST_TMP"; }
@@ -27,8 +31,8 @@ _call() {
   _call "{\"session_id\":\"s1\",\"cwd\":\"$HOME\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$PROJ/a.py\"}}"
   [ "$status" -eq 0 ]
   echo "$output" | python3 -c "import sys,json; assert json.load(sys.stdin)['hookSpecificOutput']['permissionDecision'] == 'deny'"
-  grep -q '"tool": "Edit"' "$HOME/.coworker/analytics/sessions/s1/tools.jsonl"
-  grep -q '^state=working' "$HOME/.coworker/analytics/live/s1"
+  grep -q '"tool": "Edit"' "$WW/analytics/sessions/s1/tools.jsonl"
+  grep -q '^state=working' "$WW/analytics/live/s1"
 }
 
 @test "a commit there is refused" {
@@ -48,21 +52,21 @@ _call() {
   mkdir -p "$other" && git -C "$other" init -q
   _call "{\"session_id\":\"s1\",\"cwd\":\"$other\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$other/a.py\"}}"
   [ "$status" -eq 0 ] && [ -z "$output" ]
-  grep -q '"tool": "Edit"' "$HOME/.coworker/analytics/sessions/s1/tools.jsonl"
+  grep -q '"tool": "Edit"' "$WW/analytics/sessions/s1/tools.jsonl"
   [ ! -e "$other/CLAUDE.local.md" ]
 }
 
 @test "with no coworker built and none on the PATH, does nothing" {
-  rm "$HOME/.coworker/bin/coworker"
+  rm "$WW/bin/coworker"
   run env PATH=/usr/bin:/bin bash -c "printf '%s' '{\"session_id\":\"s1\",\"tool_name\":\"Edit\"}' | bash '$HOOK'"
   [ "$status" -eq 0 ]
   [ -z "$output" ]
-  [ ! -e "$HOME/.coworker/analytics/sessions/s1" ]
+  [ ! -e "$WW/analytics/sessions/s1" ]
 }
 
-@test "runs its Python steps with ~/.coworker/bin/python" {
-  printf '#!/bin/sh\necho "$@" >> "%s/py-calls"\nexec python3 "$@"\n' "$TEST_TMP" > "$HOME/.coworker/bin/python"
-  chmod +x "$HOME/.coworker/bin/python"
+@test "runs its Python steps with ~/.ww/bin/python" {
+  printf '#!/bin/sh\necho "$@" >> "%s/py-calls"\nexec python3 "$@"\n' "$TEST_TMP" > "$WW/bin/python"
+  chmod +x "$WW/bin/python"
   _call "{\"session_id\":\"s1\",\"cwd\":\"$HOME\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$PROJ/a.py\"}}"
   grep -q 'record.py before' "$TEST_TMP/py-calls"
   grep -q 'feature_gate.py' "$TEST_TMP/py-calls"
@@ -70,7 +74,7 @@ _call() {
 }
 
 _asks() {  # the project's PR mode is ask
-  printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$HOME/.coworker/pr-mode.json"
+  printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$HOME/.ww/pr-mode.json"
 }
 
 @test "with no mode set, opening a pull request goes on" {
@@ -102,8 +106,8 @@ _bash() {
 
 @test "each form of the call reaches the gate, and commands beside them print nothing" {
   printf '#!/bin/sh\ngh pr create --fill\n' | tee "$PROJ/ship" > "$PROJ/ship.sh"
-  mkdir -p "$HOME/.coworker/analytics/sessions/s1"
-  echo ask > "$HOME/.coworker/analytics/sessions/s1/pr-mode"
+  mkdir -p "$WW/analytics/sessions/s1"
+  echo ask > "$WW/analytics/sessions/s1/pr-mode"
   while IFS= read -r command; do
     _bash "${command//@/$'\n'}"
     [[ "$output" == *'"ask"'* ]] || { echo "went on: $command"; false; }
@@ -137,8 +141,8 @@ cat ./ship.sh | wc -l
 timeout 60 cat ./ship
 C='gh pr merge 5'; echo $C
 rm -rf ./build
-ls ~/.coworker/analytics/sessions/s1
-echo '{}' > ~/.coworker/pr-mode.json.new
+ls ~/.ww/analytics/sessions/s1
+echo '{}' > ~/.ww/pr-mode.json.new
 /usr/bin/env true
 EOF
 }
@@ -149,8 +153,8 @@ EOF
   run bash "$HOOK" <<< '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"ls" broken'
   [ "$status" -eq 0 ] && [ -z "$output" ]
   # A Python that runs everything but the gate.
-  printf '#!/bin/sh\ncase "$1" in *pr_mode.py) exit 1 ;; esac\nexec python3 "$@"\n' > "$HOME/.coworker/bin/python"
-  chmod +x "$HOME/.coworker/bin/python"
+  printf '#!/bin/sh\ncase "$1" in *pr_mode.py) exit 1 ;; esac\nexec python3 "$@"\n' > "$WW/bin/python"
+  chmod +x "$WW/bin/python"
   _bash "gh pr create"
   [[ "$output" == *'"ask"'* ]]
   _bash "ls -la"

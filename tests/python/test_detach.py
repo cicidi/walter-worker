@@ -1,4 +1,4 @@
-"""coworker.detach: start a command in its own session and return at once (DSGN-I, QUES-A)."""
+"""ww.detach: start a command in its own session and return at once (DSGN-I, QUES-A)."""
 from __future__ import annotations
 
 import os
@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 
-from coworker import detach
+from ww import detach
 
 
 def _wait_for(path, seconds=5.0):
@@ -26,7 +26,7 @@ def test_child_outlives_the_parent_in_a_new_session(tmp_path):
     )
     start = time.time()
     done = subprocess.run(
-        [sys.executable, "-m", "coworker.detach", "--", sys.executable, "-c", child, str(out)],
+        [sys.executable, "-m", "ww.detach", "--", sys.executable, "-c", child, str(out)],
         capture_output=True, text=True, timeout=10,
     )
     assert done.returncode == 0
@@ -40,7 +40,7 @@ def test_child_outlives_the_parent_in_a_new_session(tmp_path):
 
 def test_child_reads_nothing_and_writes_nowhere(tmp_path):
     done = subprocess.run(
-        [sys.executable, "-m", "coworker.detach", "--", "sh", "-c", "echo out; echo err >&2"],
+        [sys.executable, "-m", "ww.detach", "--", "sh", "-c", "echo out; echo err >&2"],
         capture_output=True, text=True, timeout=10,
     )
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")

@@ -43,7 +43,7 @@
 <p>The default bind is <code>127.0.0.1</code> because the data includes full prompts (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without a password (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A cross-site write is blocked by requiring the header <code>X-Coworker-Dashboard: 1</code> on every write request, which a page on another site cannot send without the browser asking this server first (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-C">ARD-C</a>). The header protects only against a page whose origin differs from the dashboard&#x27;s. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard&#x27;s own origin. Against that the server, when it has no password, answers only requests addressed to <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code>. With a password set, requests to any name are answered, because the browser has no login for the foreign name. The server offers no WebSocket, since browsers let any site open one.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a--starting-the-server"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
-<p><code>ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
+<p><code>ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>WW_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.ww/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>WW_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FT">PRD-FT</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a>.</p>
 <p>The page also works when it is opened with the login in its address. The browser asks for each file of the page anew (<code>Cache-Control: no-cache</code>), so old and new files never mix.</p>
 <a id="dsgn-b"></a>
@@ -165,7 +165,7 @@
 <td>Made-up sessions, features and figures that show every part in every state (<a href="../../../design/ui-design.html#dsgn-d--one-look">ui</a> <a class="id-ref" href="#DSGN-D">DSGN-D</a>)</td>
 </tr>
 </tbody></table></div>
-<p>A prompt, on every page, is a message in the user&#x27;s own words. A transcript files more than that under <code>user</code>, so one rule in <a href="../../../../../../../src/coworker/analytics/prompts.py"><code>src/coworker/analytics/prompts.py</code></a> decides, and every count, opening prompt, and list of prompts uses it:</p>
+<p>A prompt, on every page, is a message in the user&#x27;s own words. A transcript files more than that under <code>user</code>, so one rule in <a href="../../../../../../../src/ww/analytics/prompts.py"><code>src/ww/analytics/prompts.py</code></a> decides, and every count, opening prompt, and list of prompts uses it:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Message</th>
 <th>Prompt?</th>
@@ -256,7 +256,7 @@
 </tr>
 <tr>
 <td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
-<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written</td>
+<td>Switches one flag on or off in <code>~/.ww/flags.json</code>; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/switches/{name}?value=</code></td>
@@ -297,7 +297,7 @@
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FM">PRD-FM</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>.</p>
 <p>A made-up model name is replaced at the import (analytics-listener <a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
 <a id="dsgn-ca--one-site"></a><h4 id="DSGN-CA"><a id="dsgn-ca"></a><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h4>
-<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>). The file pages of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a> get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. The links to the projects&#x27; pages are kept in <code>web/</code> of the checkout, or in <code>~/.coworker/web</code> when the server runs from an installed package; the setting <code>dashboard.web_dir</code> names another folder (<a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_the_website_folder_of_an_installed_package</code>). An address that dates from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a>.</p>
+<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>). The file pages of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a> get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. The links to the projects&#x27; pages are kept in <code>web/</code> of the checkout, or in <code>~/.ww/web</code> when the server runs from an installed package; the setting <code>dashboard.web_dir</code> names another folder (<a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_the_website_folder_of_an_installed_package</code>). An address that dates from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FR">PRD-FR</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FS">PRD-FS</a>.</p>
 <p>The home page of the specs is made anew each time it opens, so it does not show a link to a project that is gone.</p>
 <a id="dsgn-cn"></a>
@@ -351,7 +351,7 @@
 <tr>
 <td>The same pages on a copy of the real data</td>
 <td>Every page opens, and the totals at its head equal a plain count in the database</td>
-<td>By hand before a release, with <code>COWORKER_CHECK_DB</code></td>
+<td>By hand before a release, with <code>WW_CHECK_DB</code></td>
 </tr>
 </tbody></table></div>
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CT">PRD-CT</a>.</p>
@@ -450,7 +450,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="testing-decisions">Testing Decisions</h3>
-<p>Every function of every page is tested in a real browser against known data (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CH">ARD-CH</a>, <a href="#dsgn-cp">DSGN-CP</a>). The server is also tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (<code>~/.coworker</code>), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the <a href="../test-plan/web-dashboard-test-plan.html">test plan</a>.</p>
+<p>Every function of every page is tested in a real browser against known data (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CH">ARD-CH</a>, <a href="#dsgn-cp">DSGN-CP</a>). The server is also tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (<code>~/.ww</code>), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the <a href="../test-plan/web-dashboard-test-plan.html">test plan</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>Session recording and import, and the memory graph&#x27;s own logic, are specified elsewhere, as listed in the <a href="../prd/web-dashboard-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
@@ -499,7 +499,7 @@
 </tr></thead><tbody>
 <tr>
 <td>The edit gate (<code>hooks.feature_gate</code>), old notes at the start (<code>memory.feature_notes</code>), notes taken from a session (<code>memory.capture</code>), the handoff written at the end (<code>hooks.auto_handoff</code>), being told of the other sessions in the checkout (<code>hooks.peers</code>), desktop notices (<code>hooks.notify</code>)</td>
-<td><code>~/.coworker/walter-worker.json</code></td>
+<td><code>~/.ww/walter-worker.json</code></td>
 <td><code>ww config set</code></td>
 </tr>
 <tr>
@@ -514,7 +514,7 @@
 </tr>
 <tr>
 <td>OpenCode</td>
-<td><code>opencode.enabled</code> in <code>~/.coworker/coworker.yaml</code></td>
+<td><code>opencode.enabled</code> in <code>~/.ww/coworker.yaml</code></td>
 <td><a href="../../../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></td>
 </tr>
 <tr>
@@ -839,7 +839,7 @@
 </tr>
 <tr>
 <td>Circuit breaker</td>
-<td>A counter in <code>~/.coworker/safety/circuit_state.json</code> that allows at most three skill proposals per 24-hour window; resetting it sets the count to zero</td>
+<td>A counter in <code>~/.ww/safety/circuit_state.json</code> that allows at most three skill proposals per 24-hour window; resetting it sets the count to zero</td>
 </tr>
 <tr>
 <td>Memory snapshot</td>
@@ -847,7 +847,7 @@
 </tr>
 <tr>
 <td>Memory loop</td>
-<td>The memory platform&#x27;s process that, at the end of each session, extracts lessons and candidate skills and stages the skills in <code>~/.coworker/pending/skills/</code> for approval</td>
+<td>The memory platform&#x27;s process that, at the end of each session, extracts lessons and candidate skills and stages the skills in <code>~/.ww/pending/skills/</code> for approval</td>
 </tr>
 <tr>
 <td>Knowledge cards</td>
@@ -855,7 +855,7 @@
 </tr>
 <tr>
 <td>Hook directories</td>
-<td>The per-session folders under <code>~/.coworker/analytics/sessions/</code> that the analytics listener&#x27;s hook scripts write while a session runs</td>
+<td>The per-session folders under <code>~/.ww/analytics/sessions/</code> that the analytics listener&#x27;s hook scripts write while a session runs</td>
 </tr>
 <tr>
 <td>Full-text index</td>
@@ -1126,6 +1126,11 @@
 <td>0.48.3</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>flags</code> and <code>health</code> stand once; 46 endpoints counted in the code; <a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FM">PRD-FM</a> and <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a></td>
+</tr>
+<tr>
+<td>0.49.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

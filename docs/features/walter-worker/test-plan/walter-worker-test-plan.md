@@ -33,6 +33,11 @@ This case belongs to no area:
 | **TST-Z** | PRD-X | After `ww migrate names` the status line, the service and the tmux file that ran `coworker` run `ww`, with a copy of the settings; the user's own stays; without `bin/ww` nothing changes. The old name tells a person and no hook. A question to the memory counts under both names | `tests/python/test_new_name.py` | pass 2026-12-26 |
 | **TST-X** | PRD-K, PRD-P | With keys in the environment a plain run sees none and leaves out the tests marked `real`; the seed script leaves the default database as it was | `tests/python/test_no_harm.py`: `test_only_a_test_marked_real_sees_a_key_and_only_when_asked_for`, `test_the_seed_script_refuses_the_database_in_use` | pass 2026-12-26 |
 | **TST-Y** | PRD-J | After the whole suite an empty home folder is still empty; the hook names the skill whose text changed without a new version, reads the staged file, and lets a deleted skill pass | TST-N and TST-Q of the [part on developer tooling](walter-worker-test-plan-dev-tooling.md) | pass 2026-12-26 |
+| **TST-AA** | PRD-X | The new folder and variable count before the old ones, in Python and in the shell, and both give the same folder; a `~/.ww` that is not ours does not count; a project's `.ww/` counts before its `.coworker/` in each folder on the way up; only the files on the guard's list name an old one | `tests/python/test_places.py` | pass 2026-12-27, Linux, with the short list |
+| **TST-AB** | PRD-X | With only the old folder, only the new one, or the new one and its link, every area reads and writes the same data; the tmux file finds its scripts and plugins in all three | `tests/python/test_places.py` and the tests of each area | pass 2026-12-27 on Linux, on a clean clone of `cd6b4a0a` |
+| **TST-AC** | PRD-X | The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder `~/.ww` that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it | `tests/python/test_new_name.py` | pass 2026-12-27 on Linux, on a clean clone of `f8ac2af0`; the swap call on a Mac was not tried |
+| **TST-AD** | PRD-X | A new installation has `~/.ww`, with `~/.coworker` as a link to it; the purge removes both; the uninstall leaves both | `tests/python/test_new_name.py`, `tests/setup/` | pass 2026-12-27 on Linux, on a clean clone of `cd6b4a0a` |
+| **TST-AE** | PRD-X | `python -m coworker.<module>` of an older hook runs the module of the package `ww`, and both names give the same module object; a new hook works with a build that has no `ww` | `tests/python/test_new_name.py` | pass 2026-12-27, Linux |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -58,7 +63,7 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | PRD-H | TST-H |
 | PRD-I | TST-I |
 | PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability); PRD-K and PRD-P also TST-X |
-| PRD-X | TST-V, TST-Z |
+| PRD-X | TST-V, TST-Z, TST-AA to TST-AE |
 
 ## Change Log
 
@@ -75,3 +80,5 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | 0.9 | 2026-12-26 | TST-X passes; it covers PRD-K and PRD-P, not PRD-J |
 | 0.10 | 2026-12-26 | TST-Y passes |
 | 0.11 | 2026-12-26 | TST-Z added |
+| 0.12 | 2026-12-26 | TST-AA to TST-AE added |
+| 0.13 | 2026-12-26 | TST-AA to TST-AE after the review of DSGN-L (ARD-Q) |

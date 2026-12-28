@@ -47,7 +47,7 @@
 <td id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a></td>
 <td>no settings file; then the user&#x27;s file; then an environment variable; then an older place; then a catalog project&#x27;s own file, also seen from a worktree of that project; then a project outside the catalog</td>
-<td>each setting has its default; the first place in the order of <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a> that has a value wins and is named as the source; the file of a project outside the catalog is not read; <code>python -m coworker.settings &lt;name&gt;</code> prints one value for a script; the notification hook reads the file with the standard library alone</td>
+<td>each setting has its default; the first place in the order of <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a> that has a value wins and is named as the source; the file of a project outside the catalog is not read; <code>python -m ww.settings &lt;name&gt;</code> prints one value for a script; the notification hook reads the file with the standard library alone</td>
 <td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_with_no_file_every_setting_has_its_default</code>, <code>test_the_users_file_sets_a_value_and_is_named_as_its_source</code>, <code>test_the_environment_wins_over_the_file</code>, <code>test_the_old_places_still_count_until_the_file_says_otherwise</code>, <code>test_a_catalog_projects_file_overrides_the_users</code>, <code>test_a_worktree_of_a_catalog_project_counts</code>, <code>test_a_project_outside_the_catalog_is_not_read</code>, <code>test_a_hook_can_ask_without_the_command_line</code>; <a href="../../../../../tests/analytics/test_notification_hook.py"><code>tests/analytics/test_notification_hook.py</code></a> <code>test_the_settings_file_silences_it</code></td>
 <td>通过 2026-12-25</td>
 </tr>
@@ -80,7 +80,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
 <td>the owner&#x27;s Linux machine after the merge, with the <code>ww</code> the dashboard runs from</td>
 <td><code>ww config show</code> lists every setting with a source; <code>ww config set</code> of a setting in a scratch file writes it, and a plain-text secret is refused</td>
-<td>by hand: run <code>ww config show</code>; then, with <code>COWORKER_CONFIG</code> naming a scratch file, <code>ww config set hooks.sdd_scope all</code> and <code>ww config set llm.auth &lt;text&gt;</code></td>
+<td>by hand: run <code>ww config show</code>; then, with <code>WW_CONFIG</code> naming a scratch file, <code>ww config set hooks.sdd_scope all</code> and <code>ww config set llm.auth &lt;text&gt;</code></td>
 <td>通过 2026-12-25</td>
 </tr>
 <tr>
@@ -139,6 +139,11 @@
 <td>0.3.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

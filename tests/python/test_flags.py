@@ -9,18 +9,18 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import flags
-from coworker.cli import main
-from coworker.dashboard.app import app
+from ww import flags
+from ww.cli import main
+from ww.dashboard.app import app
 
 HEADERS = {"X-Coworker-Dashboard": "1"}
-GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/skill_gate.py"
+GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/skill_gate.py"
 
 
 @pytest.fixture
 def box(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
-    monkeypatch.setenv("COWORKER_SKILLS_DIR", str(tmp_path / "skills"))
+    monkeypatch.setenv("WW_FLAGS_FILE", str(tmp_path / "flags.json"))
+    monkeypatch.setenv("WW_SKILLS_DIR", str(tmp_path / "skills"))
     for name in ("spec-write", "wayfinder"):
         (tmp_path / "skills" / name).mkdir(parents=True)
         (tmp_path / "skills" / name / "SKILL.md").write_text("---\nname: x\n---\n")
@@ -120,7 +120,7 @@ def test_the_api_lists_and_switches(box):
 
 def gate(box, skill, tool="Skill"):
     payload = {"tool_name": tool, "tool_input": {"skill": skill}}
-    env = {"COWORKER_FLAGS_FILE": str(box / "flags.json"), "PATH": "/usr/bin:/bin"}
+    env = {"WW_FLAGS_FILE": str(box / "flags.json"), "PATH": "/usr/bin:/bin"}
     return subprocess.run([sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True,
                           text=True, env=env).stdout
 

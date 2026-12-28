@@ -1,7 +1,7 @@
 """The plugin options tracker_repo and cloud_llm (DSGN-C, IMPL-B, TST-S).
 
 Claude Code gives the option values only to the plugin's hooks. The
-SessionStart hook copies them into ~/.coworker/coworker.yaml, which is the one
+SessionStart hook copies them into ~/.ww/coworker.yaml, which is the one
 place everything else reads them from.
 """
 from __future__ import annotations
@@ -15,8 +15,9 @@ from pathlib import Path
 
 import yaml
 
-from coworker.hook_output import add_user_message
-from coworker.options import (
+from ww import places
+from ww.hook_output import add_user_message
+from ww.options import (
     FIRST_SESSION_MARKER,
     Options,
     first_session_message,
@@ -26,7 +27,7 @@ from coworker.options import (
 )
 
 REPO = Path(__file__).resolve().parents[2]
-HOOK = REPO / "src" / "coworker" / "analytics" / "hooks" / "on-session-start.sh"
+HOOK = REPO / "src" / "ww" / "analytics" / "hooks" / "on-session-start.sh"
 TRACKER = "CLAUDE_PLUGIN_OPTION_TRACKER_REPO"
 CLOUD = "CLAUDE_PLUGIN_OPTION_CLOUD_LLM"
 TEMPLATE = """\
@@ -92,7 +93,7 @@ def test_reader_counts_an_unknown_cloud_llm_as_off(tmp_path):
 
 
 def test_reader_reads_the_global_file_by_default(tmp_path, monkeypatch):
-    from coworker import config
+    from ww import config
     path = tmp_path / "coworker.yaml"
     path.write_text("options:\n  tracker_repo: me/t\n  cloud_llm: deepseek\n")
     monkeypatch.setattr(config, "GLOBAL_CONFIG", path)
@@ -102,7 +103,7 @@ def test_reader_reads_the_global_file_by_default(tmp_path, monkeypatch):
 # ── the mirror ────────────────────────────────────────────────────────────────
 
 def test_mirror_writes_both_values_and_creates_the_file(tmp_path):
-    path = tmp_path / ".coworker" / "coworker.yaml"
+    path = tmp_path / ".ww" / "coworker.yaml"
     assert mirror_plugin_options({TRACKER: "me/tracker", CLOUD: "deepseek"}, path)
     assert yaml.safe_load(path.read_text()) == {
         "options": {"tracker_repo": "me/tracker", "cloud_llm": "deepseek"}}
@@ -272,7 +273,7 @@ def _coworker_on_path(tmp_path: Path) -> str:
     shim = bindir / "ww"
     shim.write_text(
         f"#!/bin/sh\nPYTHONPATH={REPO / 'src'} exec {sys.executable} "
-        "-c 'import sys; from coworker.cli import main; sys.exit(main())' \"$@\"\n")
+        "-c 'import sys; from ww.cli import main; sys.exit(main())' \"$@\"\n")
     shim.chmod(0o755)
     return f"{bindir}:{os.environ['PATH']}"
 
@@ -289,13 +290,13 @@ def _session_start(home: Path, project: Path, path: str, options: dict) -> dict:
     return json.loads(proc.stdout)
 
 
-def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path):
+def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path, monkeypatch):
     home = tmp_path / "home"
     project = home / "project" / "demo"
     project.mkdir(parents=True)
     # A catalog project, so the model is told things too (DSGN-L).
-    (home / ".coworker").mkdir()
-    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {project}\n")
+    monkeypatch.setenv("HOME", str(home))
+    (places.make_folder() / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {project}\n")
     path = _coworker_on_path(tmp_path)
 
     first = _session_start(home, project, path, {TRACKER: "", CLOUD: "off"})
@@ -312,6 +313,6 @@ def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path):
 
     # Values set through /plugin configure reach coworker.yaml at the next session start.
     _session_start(home, project, path, {TRACKER: "me/tracker", CLOUD: "gemini"})
-    stored = yaml.safe_load((home / ".coworker" / "coworker.yaml").read_text())
+    stored = yaml.safe_load((home / ".ww" / "coworker.yaml").read_text())
     assert stored["options"] == {"tracker_repo": "me/tracker", "cloud_llm": "gemini"}
-    assert read_options(home / ".coworker" / "coworker.yaml") == Options("me/tracker", "gemini")
+    assert read_options(home / ".ww" / "coworker.yaml") == Options("me/tracker", "gemini")

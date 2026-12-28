@@ -9,11 +9,11 @@ import threading
 import pytest
 from textual.widgets import Input
 
-from coworker.tui import board as boards
-from coworker.tui import hints
-from coworker.tui.app import Detail
-from coworker.tui.blocks import SearchBar
-from coworker.tui.view import Line
+from ww.tui import board as boards
+from ww.tui import hints
+from ww.tui.app import Detail
+from ww.tui.blocks import SearchBar
+from ww.tui.view import Line
 
 from test_tui import ASK, _asking, drive, drive_live, press, settle, type_in, until
 

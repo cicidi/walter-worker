@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tests/python/test_new_name.py runs the hooks of an earlier version
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -24,7 +26,7 @@ jobs:
           python - <<'EOF'
           import os, sys
           from pathlib import Path
-          from coworker.setup_steps import PLUGINS, fetch_plugin
+          from ww.setup_steps import PLUGINS, fetch_plugin
           wrong = [f"{name}: {said}" for name in PLUGINS if (said := fetch_plugin(Path(os.environ["RUNNER_TEMP"]), name))]
           sys.exit("\n".join(wrong) or None)
           EOF
@@ -37,8 +39,8 @@ jobs:
           left=$(find "$RUNNER_TEMP/home" -mindepth 1)
           test -z "$left" || { echo "The tests left files in the home folder:"; echo "$left"; exit 1; }
         env:
-          COWORKER_TMUX_TESTS: required
-          COWORKER_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.coworker/tmux/plugins
+          WW_TMUX_TESTS: required
+          WW_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.ww/tmux/plugins
 
   # Every function of every dashboard page, used in a real browser. Without
   # Chromium these tests skip, as in the job above; here that is a failure.
@@ -53,7 +55,7 @@ jobs:
       - run: playwright install --with-deps chromium
       - run: python -m pytest tests/browser -q
         env:
-          COWORKER_BROWSER_TESTS: required
+          WW_BROWSER_TESTS: required
 
   # Unused imports and unused results in tests: 73 had piled up, two of them
   # results a test assigned and never checked. Pinned so that a new ruff
@@ -95,9 +97,10 @@ jobs:
           /tmp/venv/bin/ww --help
           /tmp/venv/bin/coworker analytics create-db
           /tmp/venv/bin/coworker status
-          /tmp/venv/bin/python -c 'import coworker.dashboard.app'
-          /tmp/venv/bin/python -c 'from coworker.tui.app import Dashboard; import pathlib, coworker.tui as t; assert (pathlib.Path(t.__file__).parent / Dashboard.CSS_PATH).is_file()'
-          /tmp/venv/bin/python -c 'from coworker.tmux_block import FILES, SHIPPED; assert all((SHIPPED / f).is_file() for f in FILES), SHIPPED'
+          /tmp/venv/bin/python -c 'import ww.dashboard.app'
+          /tmp/venv/bin/python -m coworker.detach -- true
+          /tmp/venv/bin/python -c 'from ww.tui.app import Dashboard; import pathlib, ww.tui as t; assert (pathlib.Path(t.__file__).parent / Dashboard.CSS_PATH).is_file()'
+          /tmp/venv/bin/python -c 'from ww.tmux_block import FILES, SHIPPED; assert all((SHIPPED / f).is_file() for f in FILES), SHIPPED'
 
   # Pinned like ruff, the action and the program it downloads.
   shellcheck:

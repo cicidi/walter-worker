@@ -7,9 +7,10 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker.analytics import auto_import
-from coworker.analytics.db import get_db
-from coworker.cli import main
+from ww import places
+from ww.analytics import auto_import
+from ww.analytics.db import get_db
+from ww.cli import main
 
 LEAD = "11111111-0000-4000-8000-000000000001"
 MATE = "22222222-0000-4000-8000-000000000002"
@@ -20,7 +21,7 @@ TEAM = "session-11111111"
 @pytest.fixture
 def box(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
 
     class Box:
         conn = get_db()
@@ -33,8 +34,8 @@ def box(tmp_path, monkeypatch):
                  "message": {"role": "assistant", "id": f"msg_{sid[:4]}_{at}", "content": [{"type": "text", "text": at}]}, **marks})
                 for at in times))
             if feature:
-                log = tmp_path / ".coworker/analytics/sessions" / sid / "edits.jsonl"
-                log.parent.mkdir(parents=True, exist_ok=True)
+                log = tmp_path / ".ww/analytics/sessions" / sid / "edits.jsonl"
+                places.mkdir(log.parent)
                 log.write_text(json.dumps({"ts": 1, "feature": feature, "checkout": "/c"}) + "\n")
             auto_import.import_claude_jsonl(path, self.conn)
             return path
@@ -140,7 +141,7 @@ def test_a_subagent_is_no_session(box, tmp_path):
 
 
 def test_repair_fills_the_relations_of_old_sessions_and_drops_those_of_removed_ones(box, tmp_path, monkeypatch):
-    from coworker.analytics.repair import repair
+    from ww.analytics.repair import repair
 
     for name in ("CLAUDE_PROJECTS", "SESSIONS", "OPCODE_DB"):
         monkeypatch.setattr(auto_import, name, tmp_path / "none")

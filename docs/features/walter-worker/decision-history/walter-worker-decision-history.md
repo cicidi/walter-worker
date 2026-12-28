@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-Q | 2026-12-26 | While the old name goes: a new machine has the link `~/.coworker` too; a project's `.ww/` is read before its `.coworker/` and nothing there is moved; the old names end only when nothing uses them, and the-super-lab is changed first. The owner. |
 | ARD-P | 2026-12-26 | The name `coworker` is given up; everything says `ww`. The owner. |
 | ARD-O | 2026-12-26 | tmux and the Claude status bar belong to walter-worker. Two features are new: `tmux`, and `ui` with the sub-features claude-status-bar, web-dashboard and terminal-dashboard. |
 | ARD-N | 2026-12-26 | Tests run on the system the work is done on: Linux for work done on Linux, the Mac for work done on a Mac. GitHub checks on Linux only, and nothing waits for a Mac. |
@@ -33,6 +34,10 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+### ARD-Q
+
+The owner said yes to all three on 2026-12-26 (session 3b33cd4c), after a review had argued against DSGN-L. The link: the-super-lab reads `~/.coworker` in its skill spec-publish and in its commit check, so a new machine without the link breaks them. Rejected: changing the-super-lab first and waiting for it. The project's folder: three checkouts on the owner's machine hold a `coworker.yaml` there. Rejected: leaving that folder on the old name. The end: ARD-P rejects keeping both names, and the plan named no end for the link, the package and the variables. Rejected: deciding it when IMPL-R comes up.
 
 ### ARD-P
 
@@ -140,3 +145,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.8 | 2026-12-26 | ARD-O added (tmux and ui) |
 | 0.9 | 2026-12-26 | ARD-N: tests run on the system the work is done on |
 | 0.10 | 2026-12-26 | ARD-P added |
+| 0.11 | 2026-12-26 | ARD-Q added |

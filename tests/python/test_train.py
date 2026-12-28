@@ -1,11 +1,11 @@
-"""Tests for coworker.memory.train — batch training pipeline."""
+"""Tests for ww.memory.train — batch training pipeline."""
 
 from __future__ import annotations
 
 import pytest
 from unittest.mock import MagicMock
 
-from coworker.memory.train import run_training_pipeline
+from ww.memory.train import run_training_pipeline
 
 
 @pytest.fixture(autouse=True)
@@ -77,7 +77,7 @@ class TestTrainingStagesApprovableSkills:
 
     @pytest.fixture(autouse=True)
     def _isolate(self, tmp_path, monkeypatch):
-        from coworker.memory import pending, safety
+        from ww.memory import pending, safety
 
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "pending"))
         monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "skills"))
@@ -98,8 +98,8 @@ class TestTrainingStagesApprovableSkills:
         return m
 
     def test_staged_skill_carries_source_session(self):
-        from coworker.memory import pending
-        from coworker.memory.train import auto_generate_skills
+        from ww.memory import pending
+        from ww.memory.train import auto_generate_skills
 
         auto_generate_skills(self._mem0_returning("deploy-thing", 5), None, None,
                              min_occurrences=3)
@@ -112,8 +112,8 @@ class TestTrainingStagesApprovableSkills:
         """The owner reads the description to approve the draft (memory-platform ARD-T)."""
         import re
 
-        from coworker.memory import pending
-        from coworker.memory.train import auto_generate_skills
+        from ww.memory import pending
+        from ww.memory.train import auto_generate_skills
 
         auto_generate_skills(self._mem0_returning("deploy-thing", 5), None, None,
                              min_occurrences=3)
@@ -121,8 +121,8 @@ class TestTrainingStagesApprovableSkills:
         assert re.search(r"[\u4e00-\u9fff]", pending.list_pending()[0]["description"])
 
     def test_staged_skill_can_be_approved(self):
-        from coworker.memory import pending
-        from coworker.memory.train import auto_generate_skills
+        from ww.memory import pending
+        from ww.memory.train import auto_generate_skills
 
         auto_generate_skills(self._mem0_returning("deploy-thing", 5), None, None,
                              min_occurrences=3)
@@ -133,8 +133,8 @@ class TestTrainingStagesApprovableSkills:
         )
 
     def test_training_respects_the_circuit_breaker(self):
-        from coworker.memory import pending, safety
-        from coworker.memory.train import auto_generate_skills
+        from ww.memory import pending, safety
+        from ww.memory.train import auto_generate_skills
 
         for i in range(safety.CIRCUIT_BREAKER_LIMIT):
             pending.stage_skill(f"filler-{i}", "d", 10, "s")

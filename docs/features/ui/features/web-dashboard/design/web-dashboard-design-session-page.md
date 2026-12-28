@@ -123,7 +123,7 @@ A session often contains a method worth using again, such as a sequence of steps
 
 Three rules apply. A session with nothing worth keeping shows no offer, and the model is told that no offer is a valid answer, so that it does not invent one. Offers are made from the same input as the outcome (DSGN-G). That input leaves out tool calls and the body of each reply, where the steps of a method usually are, so an offer can name a method that the prompts and first sentences mention but may miss one that they do not. Offers are stored with the summary and are replaced when it is regenerated (DSGN-H).
 
-Each offer has a button, "Keep as a skill". It sends `POST /api/sessions/{id}/offers?name=<name>`, which puts the method with the candidate skills in `~/.coworker/pending/skills/`, where those of the memory loop wait too (ARD-CP). There it is approved or rejected on the Evolution page like any other. Nothing is active before that, and ignoring an offer does nothing. The offer then says what became of it: that it waits, or that it was approved, rejected, or expired.
+Each offer has a button, "Keep as a skill". It sends `POST /api/sessions/{id}/offers?name=<name>`, which puts the method with the candidate skills in `~/.ww/pending/skills/`, where those of the memory loop wait too (ARD-CP). There it is approved or rejected on the Evolution page like any other. Nothing is active before that, and ignoring an offer does nothing. The offer then says what became of it: that it waits, or that it was approved, rejected, or expired.
 
 The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not work as a description. It is asked for in Simplified Chinese whatever the language of the prompts, because the owner reads it on the Evolution page (memory-platform ARD-T). Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but the letters a to z, digits, spaces and `-` is taken out of it (core-cli PRD-AG). The model is asked for an English name. A name in another script gets eight characters computed from it, so that two such names stay distinct.
 
@@ -131,7 +131,7 @@ The model also writes a statement that says what the method does and when to use
 
 ### DSGN-CY — The summary is written when a session ends
 
-The `SessionEnd` hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs `ww analytics summarize-session`, which writes the outcome and the offers of DSGN-G and DSGN-L. The user waits for nothing. `~/.coworker/logs/summaries.log` gets one line for each session. It says that the session was summarised and by which model, that there was nothing to summarise, or why the summary failed. The line never holds text of the session.
+The `SessionEnd` hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs `ww analytics summarize-session`, which writes the outcome and the offers of DSGN-G and DSGN-L. The user waits for nothing. `~/.ww/logs/summaries.log` gets one line for each session. It says that the session was summarised and by which model, that there was nothing to summarise, or why the summary failed. The line never holds text of the session.
 
 | Case | What happens |
 |---|---|
@@ -147,7 +147,7 @@ What is sent is the same as in DSGN-G: the prompts and the first sentence of eac
 
 ## Differences from the dashboard design
 
-The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `COWORKER_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry listed an older endpoint as the session list; the page's list is `/api/v2/sessions`, and the older one is removed (ARD-DL). This part does not correct the entry. Whether to refresh it is QUES-P.
+The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `WW_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry listed an older endpoint as the session list; the page's list is `/api/v2/sessions`, and the older one is removed (ARD-DL). This part does not correct the entry. Whether to refresh it is QUES-P.
 
 ## Terms
 
@@ -183,3 +183,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.15 | 2026-12-26 | DSGN-L: the name of a kept offer follows core-cli PRD-AG |
 | 0.15.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.15.2 | 2026-12-27 | Terms: DeepSeek is a fallback the user has to allow, as DSGN-G says |
+| 0.16.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -8,7 +8,6 @@ page is known beforehand and nothing of the developer's is read or written.
 from __future__ import annotations
 
 import json
-import os
 import socket
 import sqlite3
 import threading
@@ -19,8 +18,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from ww import places
+
 # A run that has to test the pages (CI's browser job) must not pass by skipping them.
-REQUIRED = os.environ.get("COWORKER_BROWSER_TESTS") == "required"
+REQUIRED = places.env("WW_BROWSER_TESTS") == "required"
 
 try:
     import uvicorn
@@ -69,7 +70,7 @@ FILES = [("alpha-1", "edit", "/p/alpha/src/x.py"), ("alpha-1", "edit", "/p/alpha
 
 
 def fill(path: Path) -> None:
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics.db import SCHEMA
 
     when = {sid: ago(days) for sid, *_, days in SESSIONS}
     of = {sid: project for sid, _, project, *_ in SESSIONS}
@@ -120,8 +121,8 @@ class Lessons:
         return self.rows[:top_k]
 
 
-def _fill_home(home: Path) -> None:
-    own = home / ".coworker"
+def _fill_home() -> None:
+    own = places.make_folder()
     (own / "memory").mkdir(parents=True)
     (own / "memory" / "audit.log").write_text(
         "2026-11-24T01:00:00Z sync stop a tool=session-end lessons=4 ms=2000 ok\n"
@@ -186,16 +187,17 @@ class Live:
 @pytest.fixture
 def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
-    from coworker.analytics import db as analytics, outcome
-    from coworker.dashboard import app as dashboard
-    from coworker.dashboard import live, queries, queries_evolution, queries_memory_roi, queries_v2
-    from coworker.analytics import scripted
-    from coworker.analytics.hooks import pr_mode
-    from coworker.memory import storage
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.analytics import db as analytics, outcome
+    from ww.dashboard import app as dashboard
+    from ww.dashboard import live, queries, queries_evolution, queries_memory_roi, queries_v2
+    from ww.analytics import scripted
+    from ww.analytics.hooks import pr_mode
+    from ww.memory import storage
+    from ww.memory.mem0_client import Mem0Client
 
     home = tmp_path / "home"
-    _fill_home(home)
+    monkeypatch.setenv("HOME", str(home))
+    _fill_home()
     repo = tmp_path / "shop"
     _fill_checkout(repo)
     database = tmp_path / "analytics.db"
@@ -209,22 +211,21 @@ def board(tmp_path, monkeypatch):
     for module in (analytics, outcome, queries, queries_evolution, queries_memory_roi, queries_v2):
         if hasattr(module, "get_db"):
             monkeypatch.setattr(module, "get_db", connect)
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(database))  # the search opens the file by itself, for reading only
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(database))  # the search opens the file by itself, for reading only
     lessons = Lessons()
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls, **kw: lessons))
-    monkeypatch.setattr(storage, "GRAPH_PATH", home / ".coworker" / "memory" / "graph.json")  # fixed at import
-    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setattr(storage, "GRAPH_PATH", home / ".ww" / "memory" / "graph.json")  # fixed at import
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     monkeypatch.setattr(pr_mode.feature_gate, "HOME", str(home))  # fixed at import, as the graph's path
-    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(home / ".coworker" / "flags.json"))
-    monkeypatch.setenv("COWORKER_RULES_FILE", str(home / ".coworker" / "rules.yaml"))
-    monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path / "web"))
+    monkeypatch.setenv("WW_FLAGS_FILE", str(home / ".ww" / "flags.json"))
+    monkeypatch.setenv("WW_RULES_FILE", str(home / ".ww" / "rules.yaml"))
+    monkeypatch.setenv("WW_WEB_DIR", str(tmp_path / "web"))
     for route in dashboard.app.routes:  # the folder of the spec pages is fixed when the app is made
         if getattr(route, "name", "") == "specs" and hasattr(route, "app"):
             specs = str(tmp_path / "web" / "specs")
             monkeypatch.setattr(route.app, "directory", specs)
             monkeypatch.setattr(route.app, "all_directories", [specs])
-    sessions = Live(home / ".coworker" / "analytics" / "live", repo)
+    sessions = Live(home / ".ww" / "analytics" / "live", repo)
     monkeypatch.setattr(live, "running", lambda now: (dict(sessions.alive), True))
     monkeypatch.setattr(live, "checkouts", {})
     monkeypatch.setattr(scripted, "TEMPORARY", {"/trials"})  # the test itself runs in a temporary folder

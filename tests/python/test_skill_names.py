@@ -4,15 +4,15 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from coworker.cli import main
-from coworker.memory import pending, safety
+from ww.cli import main
+from ww.memory import pending, safety
 
 BAD = ["../x", "../../../escaped", "a/b", "a/../../../escaped", "foo: bar", "..", "-rf", "käse", "name\n"]
 
 
 @pytest.fixture
 def box(tmp_path, monkeypatch):
-    monkeypatch.setattr("coworker.cli.GLOBAL_DIR", tmp_path / "home/.coworker")
+    monkeypatch.setattr("ww.cli.GLOBAL_DIR", tmp_path / "home/.ww")
     monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "home/pending/skills"))
     monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "home/skills"))
     monkeypatch.setattr(pending, "DEFAULT_IDE_COMMAND_DIRS", (str(tmp_path / "home/commands"),))
@@ -31,7 +31,7 @@ def files(box):
 def test_a_new_skill(box, name):
     result = CliRunner().invoke(main, ["skill", "new", "--", name])
     assert result.exit_code != 0 and "small letters, digits and dashes" in result.output
-    assert not (box / "home/.coworker").exists() and files(box) == []
+    assert not (box / "home/.ww").exists() and files(box) == []
 
 
 @pytest.mark.parametrize("name", BAD)
@@ -70,7 +70,7 @@ def test_a_record_with_an_older_name_can_be_rejected(box):
 
 
 def test_a_project_skill_does_not_install_outside_the_command_folder(box):
-    from coworker.config import install_project_skills
+    from ww.config import install_project_skills
 
     root = box / "cwd"
     for folder, name in (("one", "../../escaped"), ("two", "fine")):
@@ -81,8 +81,8 @@ def test_a_project_skill_does_not_install_outside_the_command_folder(box):
 
 
 def test_sync_does_not_copy_a_skill_outside_the_skills_folder(box, monkeypatch):
-    from coworker.adapters import claude
-    from coworker.models import CoworkerConfig, Skill
+    from ww.adapters import claude
+    from ww.models import CoworkerConfig, Skill
 
     root = box / "cwd"
     (root / "src").mkdir()

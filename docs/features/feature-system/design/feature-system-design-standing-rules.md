@@ -15,9 +15,9 @@ This is a part of the [feature system design](feature-system-design.md). It meet
 
 ### DSGN-L The rules file
 
-This implements PRD-U. The code is `src/coworker/rules.py`.
+This implements PRD-U. The code is `src/ww/rules.py`.
 
-The rules are in `~/.coworker/rules.yaml`, or in the file that the setting `hooks.rules_file` names. That setting can come from the user's settings file or from the environment variable `COWORKER_RULES_FILE`, never from a project's file (core CLI [DSGN-K](../../core-cli/design/core-cli-design-settings.md)). No command creates the file, adds a rule to it or writes a comment into it (QUES-R). A missing file, an empty file, and a file without the key `rules` all mean that there are no rules.
+The rules are in `~/.ww/rules.yaml`, or in the file that the setting `hooks.rules_file` names. That setting can come from the user's settings file or from the environment variable `WW_RULES_FILE`, never from a project's file (core CLI [DSGN-K](../../core-cli/design/core-cli-design-settings.md)). No command creates the file, adds a rule to it or writes a comment into it (QUES-R). A missing file, an empty file, and a file without the key `rules` all mean that there are no rules.
 
 The key `rules` holds a list. Each item has these fields:
 
@@ -34,9 +34,9 @@ Other keys are ignored when the file is read. The file is checked as a whole (`l
 
 ### DSGN-M The rules block
 
-This implements PRD-V and PRD-W. The code is `build_rules_block` in `src/coworker/rules.py` and `_apply_rules_block` in `src/coworker/adapters/claude.py`.
+This implements PRD-V and PRD-W. The code is `build_rules_block` in `src/ww/rules.py` and `_apply_rules_block` in `src/ww/adapters/claude.py`.
 
-The block stands between the lines `<!-- COWORKER:RULES START -->` and `<!-- COWORKER:RULES END -->`. It has the heading `## Standing Rules`, a line that asks the session to follow each rule, and one list item for each enabled rule in the order of the file: the category in bold square brackets, then the text, as in `- **[safety]** Stage files by explicit path.` The line always names `~/.coworker/rules.yaml`, even when the setting names another file.
+The block stands between the lines `<!-- COWORKER:RULES START -->` and `<!-- COWORKER:RULES END -->`. It has the heading `## Standing Rules`, a line that asks the session to follow each rule, and one list item for each enabled rule in the order of the file: the category in bold square brackets, then the text, as in `- **[safety]** Stage files by explicit path.` The line always names `~/.ww/rules.yaml`, even when the setting names another file.
 
 Activation (DSGN-D) applies the rules block in the same write as the feature's block:
 
@@ -54,15 +54,15 @@ Activation reads the rules file before it changes anything, so with a wrong rule
 
 ### DSGN-N The Rules page and the switch
 
-This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../ui/features/web-dashboard/design/web-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/coworker/dashboard/app.py` and `src/coworker/dashboard/static/app/pages-rules.js`.
+This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../ui/features/web-dashboard/design/web-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/ww/dashboard/app.py` and `src/ww/dashboard/static/app/pages-rules.js`.
 
 `GET /api/v2/rules` answers with the file's path, the number of rules, the number enabled, and every rule with its six fields in the order of the file.
 
 `POST /api/v2/rules/<id>?enabled=true` (or `false`) sets the flag, saves the rules file, writes the folders (DSGN-O), and answers with the rule, with `synced`, the list of files it wrote, and with `skipped`, the files it left alone. The answer is 404 for an unknown id, 422 without a value for `enabled`, and 409 with one line that says why when the text cannot be changed safely, or when the rules file, the project catalog or a folder's `CLAUDE.local.md` cannot be read. All of these change nothing. `GET` answers 409 too when the rules file is wrong, and the page shows the line.
 
-Saving changes the value of `enabled` in the text of the file and nothing else (`_switched` in `src/coworker/rules.py`). The parser that reads the file also says where each value stands, so no second YAML library is needed. A rule without the key gets it as a new line, or, when the rule is written on one line, as a new item in that line. The changed text is read again before it is saved: when anything but the one flag differs, for example because two rules share the value through a YAML alias, nothing is saved and the answer is 409 with the request to change the file by hand.
+Saving changes the value of `enabled` in the text of the file and nothing else (`_switched` in `src/ww/rules.py`). The parser that reads the file also says where each value stands, so no second YAML library is needed. A rule without the key gets it as a new line, or, when the rule is written on one line, as a new item in that line. The changed text is read again before it is saved: when anything but the one flag differs, for example because two rules share the value through a YAML alias, nothing is saved and the answer is 409 with the request to change the file by hand.
 
-A switch first works out every text it will write. Then it copies all those files, the rules file and each folder's `CLAUDE.local.md`, into one folder in `~/.coworker/backups/` with the label `rules`, so that `ww restore rules` undoes the whole switch. Each save goes through a temporary file and a rename, so a reader never sees half a file; access rights and a link are kept, and so are the line endings in the rules file. When a file cannot be written, the answer is 409 with its name and that command, and the files after it are not written. Switching a rule to the value it already has saves nothing and still writes the folders.
+A switch first works out every text it will write. Then it copies all those files, the rules file and each folder's `CLAUDE.local.md`, into one folder in `~/.ww/backups/` with the label `rules`, so that `ww restore rules` undoes the whole switch. Each save goes through a temporary file and a rename, so a reader never sees half a file; access rights and a link are kept, and so are the line endings in the rules file. When a file cannot be written, the answer is 409 with its name and that command, and the files after it are not written. Switching a rule to the value it already has saves nothing and still writes the folders.
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says which folders a switch reaches, that the rules stay in a folder when its feature ends, that an edit made by hand waits for the next switch or activation, and that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
 
@@ -70,7 +70,7 @@ The page shows how many rules are on, as "N of M", the path of the file, and the
 
 ### DSGN-O The folders that take the rules
 
-This implements PRD-Z. The code is `rules_blocks` in `src/coworker/adapters/claude.py` and `checkouts` in `src/coworker/features/worktree.py`.
+This implements PRD-Z. The code is `rules_blocks` in `src/ww/adapters/claude.py` and `checkouts` in `src/ww/features/worktree.py`.
 
 After a switch, the block is written again in every folder that takes the rules. The folders looked at come from the project catalog. For a git checkout they are all the folders that `git worktree list` names, for any other folder that folder alone, and for a missing path none.
 
@@ -85,7 +85,7 @@ Four limits follow from this:
 
 ### DSGN-P Test isolation
 
-This implements PRD-AB. Two fixtures in `tests/python/conftest.py` apply to every pytest test there: one points `COWORKER_RULES_FILE` and the other the project catalog at the test's own temporary folder. The browser tests start the dashboard with a temporary home folder (`tests/browser/conftest.py`).
+This implements PRD-AB. Two fixtures in `tests/python/conftest.py` apply to every pytest test there: one points `WW_RULES_FILE` and the other the project catalog at the test's own temporary folder. The browser tests start the dashboard with a temporary home folder (`tests/browser/conftest.py`).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -115,3 +115,4 @@ Switching a rule back writes the same folders again. Switching every rule off ta
 | 0.3 | 2026-12-26 | DSGN-M, DSGN-N: how a switch changes one line, when it refuses, and what is said of a missing end marker (IMPL-S) |
 | 0.4 | 2026-12-26 | DSGN-L to DSGN-O: the rules are checked before anything changes, one backup for a whole switch, what the page says (IMPL-U) |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

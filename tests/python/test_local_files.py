@@ -3,8 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from coworker.dashboard import app as dashboard
-from coworker.dashboard import live, local_files
+from ww.dashboard import app as dashboard
+from ww.dashboard import live, local_files
 
 
 @pytest.fixture

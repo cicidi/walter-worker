@@ -7,8 +7,8 @@ import subprocess
 import pytest
 from click.testing import CliRunner
 
-from coworker import watch
-from coworker.cli import main
+from ww import watch
+from ww.cli import main
 
 ME = "app-lead-checkout"
 
@@ -134,7 +134,7 @@ def test_the_pr_mode_is_said_first_and_when_it_changes(monkeypatch):
 
 
 def test_the_pr_mode_is_the_sessions(monkeypatch):
-    from coworker.analytics.hooks import pr_mode
+    from ww.analytics.hooks import pr_mode
 
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s1")
     monkeypatch.setattr(pr_mode, "mode_at", lambda session, _folder: ("auto", "session") if session == "s1" else None)

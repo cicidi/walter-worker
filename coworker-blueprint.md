@@ -35,7 +35,7 @@
 
 > **North star:** an agent that gets better at your work without you tending it.
 
-Coworker maintains five surfaces. They are the whole of its responsibility — a
+walter-worker maintains five surfaces. They are the whole of its responsibility — a
 capability that serves none of them is out of scope.
 
 | Surface | What it covers |
@@ -135,7 +135,7 @@ Every AI session starts from zero. Past learnings, effective workflows, and mist
 ├────────────────────────────────────────────────┤
 │  CLAUDE.local.md (<project>/CLAUDE.local.md)     │
 │  Personal, NOT committed to git                  │
-│  - Config Paths (~/.coworker/project.yaml)       │
+│  - Config Paths (~/.ww/project.yaml)             │
 │  - Feature Context (goal, approach, testing)  │
 │  - Reference Docs (must read before starting)    │
 │  - Recommended Skills (user-reviewed)            │
@@ -181,7 +181,7 @@ walter-worker/
 ├── README.md
 ├── coworker-blueprint.md  # This document
 ├── pyproject.toml
-├── src/coworker/
+├── src/ww/
 │   ├── cli.py             # All CLI commands (init, sync, state-update, etc.)
 │   ├── config.py          # Config loading/merging
 │   ├── models.py          # Pydantic data models (incl. FeatureConfig with goal/approach/testing)
@@ -216,9 +216,9 @@ walter-worker/
 │       └── 2026-07-01-claude-md-design.md           # Design spec
 │       └── 2026-07-01-claude-md-best-practices-paper.md  # Research paper
 ├── .claude-plugin/        # Claude Code plugin + marketplace (install-and-uninstall)
-├── hooks/                 # hooks.json + session-start.sh (builds coworker, then the hooks)
+├── hooks/                 # hooks.json + session-start.sh (builds ww, then the hooks)
 ├── setup/
-│   ├── coworker-installer.sh  # Builds ~/.coworker/bin/coworker with uv
+│   ├── coworker-installer.sh  # Builds ~/.ww/bin/ww with uv
 │   ├── opencode-cursor.sh     # Install / update / uninstall for OpenCode and Cursor
 │   └── uninstall.sh           # Removes the old setup/install.sh install
 └── tests/python/          # 86 tests (templates, semantic merge, models, CLI, injection)
@@ -228,7 +228,7 @@ walter-worker/
 
 ## 4. Template System
 
-Canonical templates live in `src/coworker/templates/`. These are the source of truth for CLAUDE.md content.
+Canonical templates live in `src/ww/templates/`. These are the source of truth for CLAUDE.md content.
 
 ### Global template (`global_claude_md.py`)
 
@@ -353,7 +353,7 @@ ww feature deactivate
 
 ## 6. Project Catalog
 
-Tracks all projects and their relationships. Stored at `~/.coworker/project.yaml`.
+Tracks all projects and their relationships. Stored at `~/.ww/project.yaml`.
 
 ```yaml
 projects:
@@ -378,7 +378,7 @@ Features carry **task context** — not just links and project references, but t
 ### Data model
 
 ```yaml
-# ~/.coworker/features/<name>.yaml
+# ~/.ww/features/<name>.yaml
 name: claude-md-design
 description: Design global and project-level CLAUDE.md
 goal: |
@@ -453,6 +453,7 @@ Behavior:
 {
   "permission": {
     "bash": {
+      "ww *": "allow",
       "coworker *": "allow"
     }
   }
@@ -525,7 +526,7 @@ Tracks AI session activity across Claude Code and OpenCode. Records skill usage,
 ### Database schema
 
 ```sql
--- ~/.coworker/analytics/analytics.db
+-- ~/.ww/analytics/analytics.db
 CREATE TABLE sessions (id, title, model, cost, tokens_input, tokens_output);
 CREATE TABLE messages (id, session_id, role, content, timestamp);
 CREATE TABLE tool_calls (id, session_id, tool_name, input, output, duration_ms);
@@ -566,7 +567,7 @@ The dashboard provides real-time monitoring of AI coding sessions:
 
 ## 12. Configuration Layer
 
-### Global config — `~/.coworker/coworker.yaml`
+### Global config — `~/.ww/coworker.yaml`
 
 ```yaml
 version: "1"
@@ -579,7 +580,7 @@ claude:
   effortLevel: medium
 ```
 
-### Project config — `./coworker/coworker.yaml`
+### Project config — `.ww/coworker.yaml`
 
 ```yaml
 version: "1"
@@ -601,7 +602,7 @@ Previously stored identity, docs paths, and session analysis config. **Removed**
 | Adapter | Sync target | Context injection | State hook |
 |---------|------------|-------------------|------------|
 | `claude.py` | `~/.claude/settings.json`, `~/.claude/commands/` | `CLAUDE.local.md` (feature) | None (sync removes the old `state-update` Stop hook) |
-| `opencode.py` | `.opencode/config.json` | `CLAUDE.local.md` (delegates to claude.py) | Permission: `coworker *` allow |
+| `opencode.py` | `.opencode/config.json` | `CLAUDE.local.md` (delegates to claude.py) | Permission: `ww *` and `coworker *` allow |
 | `gemini.py` | `.gemini/settings.json` | (not yet) | (not yet) |
 
 ### Claude Code adapter
@@ -650,8 +651,8 @@ ww status      # Verify everything is set up
 
 | Step | Creates |
 |------|---------|
-| `ww init --global` | `~/.coworker/coworker.yaml`, `~/.coworker/skills/` |
-| `ww init --project` | `./coworker.yaml`, `CLAUDE.md`, `CLAUDE.local.md`, `docs/`, `.gitignore` entries |
+| `ww init --global` | `~/.ww/coworker.yaml`, `~/.ww/skills/` |
+| `ww init --project` | `.ww/coworker.yaml`, `CLAUDE.md`, `CLAUDE.local.md`, `docs/`, `.gitignore` entries |
 | `ww feature create` | `docs/<feature>/{prd,plan,spec}/` |
 | `ww sync` | Copies skills to IDE dirs, writes settings, configures Stop hook |
 | Global CLAUDE.md | `~/.claude/CLAUDE.md` (from canonical template, not overridden if exists) |

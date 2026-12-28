@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from coworker.analytics import auto_import, status_line
-from coworker.analytics.db import get_db
-from coworker.dashboard import live
+from ww import places
+from ww.analytics import auto_import, status_line
+from ww.analytics.db import get_db
+from ww.dashboard import live
 
 HOOK = Path(auto_import.__file__).parent / "hooks" / "status_line.py"
 GIVEN = {"session_id": "s1", "model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"},
@@ -58,7 +59,7 @@ def test_it_never_fails_and_never_leaves_its_folder(show, tmp_path, given):
 
 
 def test_the_cost_of_a_session_comes_from_the_status_line(show, tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
     path = tmp_path / "s1.jsonl"
     path.write_text(json.dumps({"type": "user", "timestamp": "2026-12-01T00:00:00Z", "cwd": "/p/a",
                                 "message": {"role": "user", "content": "Do it"}}) + "\n")
@@ -78,8 +79,8 @@ def test_the_cost_of_a_session_comes_from_the_status_line(show, tmp_path, monkey
 @pytest.fixture
 def draw(show, tmp_path):
     """One drawing of the status line in a run of the session: the run's process, its cost and added lines."""
-    process = tmp_path / ".coworker/analytics/sessions/s1/process"
-    process.parent.mkdir(parents=True)
+    process = tmp_path / ".ww/analytics/sessions/s1/process"
+    places.mkdir(process.parent)
 
     def once(run, cost, added=0, whole=None):
         process.write_text(f"{run} Mon Dec 14 10:00:00 2026\n")
@@ -100,8 +101,8 @@ def test_a_resumed_session_keeps_what_its_earlier_runs_cost(draw):
 
 def test_the_times_of_earlier_runs_are_kept(show, tmp_path):
     """TST-EQ: a resumed run whose times start again from zero keeps those of the run before; the cost that went on is not added twice."""
-    process = tmp_path / ".coworker/analytics/sessions/s1/process"
-    process.parent.mkdir(parents=True)
+    process = tmp_path / ".ww/analytics/sessions/s1/process"
+    places.mkdir(process.parent)
 
     def once(run, cost, elapsed, api):
         process.write_text(f"{run} Mon Dec 14 10:00:00 2026\n")
@@ -148,7 +149,7 @@ def test_the_first_figure_of_a_session_is_kept(draw, tmp_path):
     draw(1, 3.5)
     draw(2, 0.5)
     assert status_line.read("s1")["first"] == 3.0
-    path = tmp_path / ".coworker/analytics/status/s1.json"
+    path = tmp_path / ".ww/analytics/status/s1.json"
     path.write_text(json.dumps({"cost": 4.0}))  # written before the figure was kept: the first one is not known any more
     draw(2, 5.0)
     assert status_line.read("s1")["first"] is None

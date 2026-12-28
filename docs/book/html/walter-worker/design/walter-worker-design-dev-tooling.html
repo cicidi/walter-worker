@@ -51,7 +51,7 @@
 <tr>
 <td><code>browser</code></td>
 <td><code>python -m pytest tests/browser -q</code> with Chromium, on Linux</td>
-<td>A dashboard page that breaks (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-board.html">analytics-dashboard</a> DSGN-CP). <code>COWORKER_BROWSER_TESTS=required</code> turns a missing browser into a failure; in the job <code>test</code> these tests skip</td>
+<td>A dashboard page that breaks (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-board.html">analytics-dashboard</a> DSGN-CP). <code>WW_BROWSER_TESTS=required</code> turns a missing browser into a failure; in the job <code>test</code> these tests skip</td>
 </tr>
 <tr>
 <td><code>lint</code></td>
@@ -189,15 +189,15 @@
 </tr></thead><tbody>
 <tr>
 <td><code>migrate_mem0_to_qdrant_server.py</code></td>
-<td>Copies the memory store in <code>~/.coworker/memory/vector</code> to a Qdrant server; exits 1 when a count is too low</td>
+<td>Copies the memory store in <code>~/.ww/memory/vector</code> to a Qdrant server; exits 1 when a count is too low</td>
 <td>Writes to the server at <code>--url</code>, by default on this machine</td>
 <td>The steps that <code>ww memory qdrant-steps</code> prints, and <a href="../../../../../setup/qdrant/README.md"><code>setup/qdrant/README.md</code></a></td>
 </tr>
 <tr>
 <td><code>migrate_features.py</code></td>
-<td>Moves <code>~/.coworker/initiatives/</code> to <code>~/.coworker/features/</code>; only lists without <code>--apply</code>, and refuses when the target exists</td>
+<td>Moves <code>~/.ww/initiatives/</code> to <code>~/.ww/features/</code>; only lists without <code>--apply</code>, and refuses when the target exists</td>
 <td>Moves the folder</td>
-<td>None; a comment in <a href="../../../../../src/coworker/config.py"><code>src/coworker/config.py</code></a> names it. To be removed after version 0.2.0</td>
+<td>None; a comment in <a href="../../../../../src/ww/config.py"><code>src/ww/config.py</code></a> names it. To be removed after version 0.2.0</td>
 </tr>
 <tr>
 <td><code>migrate_frontmatter.py</code></td>
@@ -219,9 +219,9 @@
 </tr>
 </tbody></table></div>
 <p>Five more files were removed on 2026-12-26, because they no longer fitted the repository (<a class="id-ref" href="walter-worker-design.html#QUES-E">QUES-E</a>): the decision extractor and the gap filler, which wrote to <code>docs/&lt;name&gt;/</code> instead of <code>docs/features/&lt;name&gt;/</code>, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit <code>08b78233</code>. No script sends anything to a model now.</p>
-<p><strong><code>seed_dashboard.py</code></strong> empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that <code>COWORKER_ANALYTICS_DB</code> names, and refuses the database in use before it opens anything (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>). The database in use is the one that <code>session.storage.path</code> gives without that variable. <code>~/.coworker/analytics/analytics.db</code> always counts as in use too. A link to either is also refused. A developer who has set the variable for every shell has named that file and gets no question.</p>
+<p><strong><code>seed_dashboard.py</code></strong> empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that <code>WW_ANALYTICS_DB</code> names, and refuses the database in use before it opens anything (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>). The database in use is the one that <code>session.storage.path</code> gives without that variable. <code>~/.ww/analytics/analytics.db</code> always counts as in use too, and so does the one in <code>~/.coworker</code>. A link to any of them is also refused. A developer who has set the variable for every shell has named that file and gets no question.</p>
 <p>The refusal is needed because the deletion has no other check. In one transaction the script runs <code>DELETE</code> without a condition on <code>file_ops</code>, <code>tool_calls</code>, <code>messages</code>, <code>session_summaries</code>, <code>session_stats</code>, <code>knowledge</code>, <code>skills</code> and <code>sessions</code>. It fails only when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds a row that refers to a session or card.</p>
-<p><code>seed_dashboard.py</code> and <code>bridge_to_obsidian.py</code> import <code>src.coworker</code>, so they start only with the repository root on Python&#x27;s path, for example as <code>python3 -m scripts.seed_dashboard</code> from the root.</p>
+<p><code>seed_dashboard.py</code> and <code>bridge_to_obsidian.py</code> import <code>src.ww</code>, so they start only with the repository root on Python&#x27;s path, for example as <code>python3 -m scripts.seed_dashboard</code> from the root.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>The cases are in the <a href="../test-plan/walter-worker-test-plan-dev-tooling.html">test plan part</a>. <code>migrate_features.py</code>, <code>migrate_frontmatter.py</code> and <code>bridge_to_obsidian.py</code> have no automated test.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
@@ -309,7 +309,7 @@
 <tr>
 <td>0.5</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the versions of skills are checked in every pull request (core-cli IMPL-S)</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the versions of skills are checked in every pull request (core-cli <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-S">IMPL-S</a>)</td>
 </tr>
 <tr>
 <td>0.6</td>
@@ -325,6 +325,11 @@
 <td>0.7.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="walter-worker-design.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

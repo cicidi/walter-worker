@@ -1,11 +1,11 @@
-"""Tests for coworker.autoworker.rules — spec §12.3 validation rules."""
+"""Tests for ww.autoworker.rules — spec §12.3 validation rules."""
 
 from __future__ import annotations
 
 import json
 from unittest.mock import MagicMock
 
-from coworker.autoworker.rules import (
+from ww.autoworker.rules import (
     ContextLoader,
     DeadCodeDetector,
     Finding,

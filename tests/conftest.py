@@ -1,6 +1,6 @@
 """Top-level test config: import paths and hermetic fixtures.
 
-No test may read the developer's real ~/.claude or ~/.coworker.
+No test may read the developer's real ~/.claude, ~/.ww or ~/.coworker.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 os.environ.pop("CLAUDE_CONFIG_DIR", None)
 os.environ.pop("XDG_DATA_HOME", None)
 _SRC = _REPO_ROOT / "src"
-# Make both `import coworker` (src on path) and `from src.coworker...` work.
+# Make both `import ww` (src on path) and `from src.ww...` work.
 for _p in (str(_SRC), str(_REPO_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -41,6 +41,10 @@ def _use_a_temporary_home() -> None:
                 os.environ[name] = str(Path.home() / place)
     _OWN_HOME = Path(tempfile.mkdtemp(prefix="coworker-test-home-"))
     os.environ["HOME"] = str(_OWN_HOME)
+    # A variable of ours leads out of it, and a WW_<NAME> of the developer counts before the COWORKER_<NAME> of a test.
+    # Those that switch tests on (WW_TMUX_TESTS) stay.
+    for name in [n for n in os.environ if re.match("(WW|COWORKER)_(?!.*TEST)", n)]:
+        del os.environ[name]
 
 
 def pytest_unconfigure(config):
@@ -84,7 +88,7 @@ def _keys_only_for_real_tests(request, monkeypatch):
 @pytest.fixture(scope="session", autouse=True)
 def _test_client_is_local():
     """Starlette's TestClient calls the server "testserver"; without a password only local names are answered."""
-    from coworker.dashboard import app
+    from ww.dashboard import app
 
     app.LOCAL_HOSTS.add("testserver")
 
@@ -97,7 +101,7 @@ def _no_real_graph(request, monkeypatch, tmp_path):
     """
     if request.node.get_closest_marker("integration"):
         return
-    from coworker.memory import storage
+    from ww.memory import storage
 
     (tmp_path / "memory-graph").mkdir(exist_ok=True)
     monkeypatch.setattr(storage, "GRAPH_PATH", tmp_path / "memory-graph" / "graph.json")
@@ -113,18 +117,18 @@ def _isolate_backup_root(tmp_path, monkeypatch):
     timestamped directory in the user's home: a memory-init test left one
     behind before this existed.
 
-    Tests that assert on backups patch coworker.backup.BACKUP_ROOT or
-    coworker.backup.snapshot themselves; their patch runs after this one and
+    Tests that assert on backups patch ww.backup.BACKUP_ROOT or
+    ww.backup.snapshot themselves; their patch runs after this one and
     wins, so they are unaffected.
     """
-    monkeypatch.setattr("coworker.backup.BACKUP_ROOT", tmp_path / "backups")
+    monkeypatch.setattr("ww.backup.BACKUP_ROOT", tmp_path / "backups")
 
 
 @pytest.fixture(autouse=True)
 def _no_real_circuit_breaker(monkeypatch, tmp_path):
     """The breaker allows three automatic skills in 24 hours. A test of the dashboard's reset button set the
     developer's own count back to zero, twice a day through the scheduled harness check."""
-    from coworker.memory import safety
+    from ww.memory import safety
 
     monkeypatch.setattr(safety, "_circuit_state_path", lambda: tmp_path / "breaker" / "circuit_state.json")
 
@@ -136,10 +140,18 @@ def _no_real_live_records(monkeypatch, tmp_path):
     Under a test's own HOME the list is empty. The next test, with the real HOME, met that empty list and
     marked every session the developer had open as ended, which lost the choice a session was waiting on.
     """
-    from coworker.dashboard import live
+    from ww import places
+    from ww.dashboard import live
 
     home = Path.home()
-    monkeypatch.setattr(live, "live_dir", lambda: (tmp_path if Path.home() == home else Path.home()) / ".coworker" / "analytics" / "live")
+
+    def live_dir():
+        at = places.folder()  # a hook the test ran may have made it, under either name
+        if Path.home() == home or not at.is_dir():
+            at = (tmp_path if Path.home() == home else Path.home()) / ".coworker"
+        return at / "analytics" / "live"
+
+    monkeypatch.setattr(live, "live_dir", live_dir)
     monkeypatch.setattr(live, "_list", {"at": 0.0, "before": 0.0, "sessions": None})
 
 
@@ -151,8 +163,8 @@ def _no_dashboard_password_from_the_shell(monkeypatch):
     set in the developer's shell, 49 dashboard tests got HTTP 401 while CI,
     where it is unset, stayed green. A test that needs it sets it itself.
     """
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
-    monkeypatch.delenv("COWORKER_DASHBOARD_USER", raising=False)
+    for name in ("WW_DASHBOARD_PASSWORD", "WW_DASHBOARD_USER", "COWORKER_DASHBOARD_PASSWORD", "COWORKER_DASHBOARD_USER"):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -165,7 +177,7 @@ def _no_real_project_catalog(tmp_path, monkeypatch):
     the path pointed into its own tmp_path; a fixture that patches it again
     still wins.
     """
-    import coworker.config as config
+    import ww.config as config
 
     (tmp_path / "_catalog").mkdir(exist_ok=True)
     monkeypatch.setattr(config, "PROJECT_CATALOG_PATH", tmp_path / "_catalog" / "project.yaml")
@@ -179,19 +191,20 @@ def _isolate_options(tmp_path, monkeypatch):
     would follow whatever the developer chose in ~/.coworker/coworker.yaml.
     Tests that point GLOBAL_CONFIG elsewhere still win: they patch it later.
     """
-    monkeypatch.setattr("coworker.config.GLOBAL_CONFIG", tmp_path / "options" / "coworker.yaml")
+    monkeypatch.setattr("ww.config.GLOBAL_CONFIG", tmp_path / "options" / "coworker.yaml")
 
 
 @pytest.fixture(autouse=True)
 def _no_real_settings_file(tmp_path, monkeypatch):
-    """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py).
+    """No test reads the developer's own ~/.coworker/walter-worker.json (ww/settings.py).
 
     The tests have another home folder, but they run in this checkout, which is
     below the real one. The search for a project's file goes up from there, and
     it would take the developer's own file for a project's.
     """
-    from coworker import settings
+    from ww import settings
 
+    monkeypatch.delenv("WW_CONFIG", raising=False)
     monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)    # `ww setup` would find the real tmux.conf there
     search = settings.project_file
@@ -206,7 +219,7 @@ def _no_real_settings_file(tmp_path, monkeypatch):
 @pytest.fixture
 def set_cloud_llm():
     """Write the cloud_llm option into the coworker.yaml the test reads."""
-    from coworker import config
+    from ww import config
 
     def set_(value: str) -> None:
         config.GLOBAL_CONFIG.parent.mkdir(parents=True, exist_ok=True)

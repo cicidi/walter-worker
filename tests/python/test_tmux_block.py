@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from tmux_server import tmux_server
 
-from coworker import backup, setup_steps, tmux_block
-from coworker.tmux_block import BLOCK, END, START
+from ww import backup, places, setup_steps, tmux_block
+from ww.tmux_block import BLOCK, END, START
 
 BY_HAND = (Path(__file__).parent / "fixtures" / "tmux_by_hand.conf").read_bytes()
 MINE = b"# m\xff\xe9 own\r\nset -g base-index 1\n\n\x0cset -g history-limit 9000"      # no UTF-8, no last newline
@@ -28,7 +28,7 @@ def use(home, monkeypatch):
     monkeypatch.setenv("HOME", str(home))
     for name in ("CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "TMUX"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".coworker" / "backups")
+    monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".ww" / "backups")
     monkeypatch.setattr(tmux_block, "server_runs", lambda: False)
     monkeypatch.setattr(setup_steps, "tmux_service_notes", lambda home: [])     # it would ask the real systemctl
     return home
@@ -61,7 +61,7 @@ def test_the_block_goes_to_the_top_and_the_rest_stays_byte_for_byte(home):
     assert setup(home).says.startswith("in place")
     assert conf.stat().st_mtime_ns == before
     for name in tmux_block.FILES:
-        assert (home / ".coworker/tmux" / name).read_bytes() == (tmux_block.SHIPPED / name).read_bytes()
+        assert (home / ".ww/tmux" / name).read_bytes() == (tmux_block.SHIPPED / name).read_bytes()
 
 
 def test_it_goes_into_a_new_file_when_there_is_none(home):
@@ -126,7 +126,7 @@ def test_the_saves_are_for_the_user_only(home, old):
         saves.mkdir(parents=True, mode=0o755)
     step = setup(home)
     assert any(str(saves) in note and "command line of every pane" in note for note in step.notes)
-    for path in (saves, home / ".coworker/tmux/claude"):
+    for path in (saves, home / ".ww/tmux/claude"):
         assert stat.S_IMODE(path.stat().st_mode) == 0o700
     assert stat.S_IMODE(tmux_block.kept_path(home).stat().st_mode) == 0o600
 
@@ -192,13 +192,13 @@ def test_remove_gives_the_file_back_byte_for_byte(home, text, answer):
 
 def test_a_file_setup_made_is_deleted_and_the_saves_and_notes_stay(home):
     setup(home)
-    save, note = home / ".local/share/tmux/resurrect/s.txt", home / ".coworker/tmux/claude/s.json"
+    save, note = home / ".local/share/tmux/resurrect/s.txt", home / ".ww/tmux/claude/s.json"
     save.write_text("save")
     note.write_text("note")
     remove(home)
     assert not (home / ".tmux.conf").exists()
-    assert save.exists() and [str(p.relative_to(home / ".coworker/tmux")) for p in
-                              (home / ".coworker/tmux").rglob("*")] == ["claude", "claude/s.json"]
+    assert save.exists() and [str(p.relative_to(home / ".ww/tmux")) for p in
+                              (home / ".ww/tmux").rglob("*")] == ["claude", "claude/s.json"]
 
 
 def test_lines_go_back_to_their_place_in_a_file_the_user_changed(home):
@@ -330,7 +330,7 @@ def test_remove_unbinds_only_the_keys_that_call_walter_workers_plugin(server):
     (server.home / ".tmux.conf").write_text("bind-key C-s display-message mine\n")
     server.start()
     setup(server.home)
-    assert ".coworker/tmux/plugins" in key(server, "C-r") and "mine" in key(server, "C-s")
+    assert f"{places.OLD_FOLDER}/tmux/plugins" in key(server, "C-r") and "mine" in key(server, "C-s")
     remove(server.home)
     assert not key(server, "C-r") and "mine" in key(server, "C-s")
 
@@ -349,6 +349,6 @@ def test_a_plugin_the_users_file_loads_has_its_keys_after_remove(server):
     (server.home / ".tmux.conf").write_text("run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux\n")
     server.start()
     setup(server.home, answer=True)
-    assert all(".coworker/tmux/plugins" in key(server, name) for name in ("C-s", "C-r"))
+    assert all(f"{places.OLD_FOLDER}/tmux/plugins" in key(server, name) for name in ("C-s", "C-r"))
     remove(server.home)
     assert all("/.tmux/plugins/tmux-resurrect/" in key(server, name) for name in ("C-s", "C-r"))

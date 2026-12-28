@@ -44,7 +44,7 @@ The wrong-history is a folder of recorded past mistakes, each with a severity an
 
 ## Out of Scope
 
-What the agent changes in the repository is governed by the user's Claude Code permission settings, not by this feature. The rule classes for gap checking in `src/coworker/autoworker/rules.py` are not called by either command and are not part of this contract. Creating GitHub issues, commits, or branches is not done by the Python code.
+What the agent changes in the repository is governed by the user's Claude Code permission settings, not by this feature. The rule classes for gap checking in `src/ww/autoworker/rules.py` are not called by either command and are not part of this contract. Creating GitHub issues, commits, or branches is not done by the Python code.
 
 ## Resources Needed
 
@@ -59,3 +59,4 @@ The `claude` command-line tool on the path for `run`; Python with pytest for `fi
 | 0.3 | 2026-11-24 | Review fixes: the `memory` extra added to Resources Needed; wrong-history defined; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-12-26 | Resources Needed: the `memory` extra is not needed for `run --loop`; requirements unchanged |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

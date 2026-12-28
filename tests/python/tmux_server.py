@@ -29,12 +29,15 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
-PLUGINS_VARIABLE = "COWORKER_TEST_TMUX_PLUGINS"
+from ww import places
+
+PLUGINS_VARIABLE = "WW_TEST_TMUX_PLUGINS"
 # A run that has to test tmux (CI's job `test`) must not pass by skipping.
-REQUIRED = os.environ.get("COWORKER_TMUX_TESTS") == "required"
+REQUIRED = places.env("WW_TMUX_TESTS") == "required"
 DROPPED = (
     "TMUX", "TMUX_PANE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "ENV", "BASH_ENV",
     # tmux-continuum runs `systemctl --user disable tmux.service` when it is loaded.
@@ -142,12 +145,19 @@ class TmuxServer:
     def _no_program_left(self) -> bool:
         return subprocess.run(["pkill", "-KILL", "-f", str(self.root)], check=False).returncode == 1
 
+    def make_folder(self) -> Path:
+        """Our folder in this server's home, as a new machine has it: ~/.ww, and the old name as a link to it.
+
+        One that the test made before stays."""
+        with patch.dict(os.environ, HOME=str(self.home)):
+            return places.make_folder()
+
     def install_plugins(self) -> Path:
         """Put tmux-resurrect and tmux-continuum where setup puts them, or skip."""
-        source = os.environ.get(PLUGINS_VARIABLE)
+        source = places.env(PLUGINS_VARIABLE)
         if not source:
             _skip(f"{PLUGINS_VARIABLE} names no folder with the tmux plugins")
-        target = self.home / ".coworker" / "tmux" / "plugins"
+        target = self.make_folder() / "tmux" / "plugins"
         for plugin in ("tmux-resurrect", "tmux-continuum"):
             shutil.copytree(
                 Path(source) / plugin, target / plugin, symlinks=True,

@@ -115,13 +115,13 @@
 <tr>
 <td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a></td>
-<td>State update is silent in a folder with no marker up to a home folder that has no <code>.coworker/</code>, writes one file for two stops, and writes at the project root</td>
+<td>State update is silent in a folder with no marker up to a home folder that has no <code>.ww/</code>, writes one file for two stops, and writes at the project root</td>
 <td><code>test_state_update.py</code> <code>test_state_update_noop_outside_coworker</code>, <code>test_two_stops_one_file</code>; <code>test_cli.py</code> <code>test_writes_to_the_root_not_the_cwd</code></td>
 </tr>
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a></td>
-<td>State update writes nothing from an unmanaged repository under a home folder that has <code>~/.coworker/</code></td>
+<td>State update writes nothing from an unmanaged repository under a home folder that has <code>~/.ww/</code></td>
 <td>No test yet; fails today (<a class="id-ref" href="../design/core-cli-design.html#QUES-L">QUES-L</a>)</td>
 </tr>
 <tr>
@@ -513,6 +513,11 @@
 <td>0.23.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-AZ">TST-AZ</a> added: dropped skills and servers in <code>settings.json</code> (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-P">ARD-P</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-O">QUES-O</a>)</td>
+</tr>
+<tr>
+<td>0.24.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

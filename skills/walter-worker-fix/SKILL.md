@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.2.2
+version: 0.2.4
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -25,7 +25,7 @@ Fix issues in the walter-worker project source code, run tests, open a pull requ
 Determine if the issue is in walter-worker source code — not just a usage or config problem.
 
 Indicators:
-- Bug in `hooks/`, `setup/`, `src/coworker/`, templates (`src/coworker/templates/`), or skills (`skills/`)
+- Bug in `hooks/`, `setup/`, `src/ww/`, templates (`src/ww/templates/`), or skills (`skills/`)
 - Behavior that affects ALL projects (global config, hooks, CLAUDE.md generation)
 - Skill produces wrong output due to bad instructions
 - Config/settings are corrupted because walter-worker wrote wrong values
@@ -60,7 +60,8 @@ directly (CLAUDE.md, Mandatory Guardrails).
 ```bash
 # The main checkout: the folder the package is installed from. It can be
 # ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
-WW=$(python3 -c 'import coworker, pathlib; print(pathlib.Path(coworker.__file__).resolve().parents[2])')
+# A checkout not pulled since the rename has the package under its older name, coworker.
+WW=$(python3 -c 'from importlib.util import find_spec as f; from pathlib import Path; print(Path((f("ww") or f("coworker")).origin).resolve().parents[2])')
 cd "$WW" && git fetch origin
 git worktree add -b fix/{short-desc} "${WW%-worktrees/*}-worktrees/{short-desc}" origin/master
 # A checkout with no feature refuses edits. `ww feature list` shows the names.
@@ -85,7 +86,7 @@ After the pull request is merged:
 
 - A change under `src/` only: `git -C "$WW" pull --ff-only origin master` (`$WW` as set in step 4).
   The program `ww` is an editable install of that checkout, so this is enough.
-- A change under `setup/`, `skills/`, `hooks/` or `src/coworker/templates/`: update the
+- A change under `setup/`, `skills/`, `hooks/` or `src/ww/templates/`: update the
   plugin (`claude plugin update walter-worker@walter-worker`, or nothing with automatic
   updates on); the next fresh session rebuilds `ww` and restarts the dashboard.
 

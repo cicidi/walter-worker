@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="feature-system--design-the-pr-mode">Feature System — Design: the PR mode</h2>
-<p>This is a part of the <a href="feature-system-design.html">feature system design</a>. It meets the <a href="../prd/feature-system-prd-pr-mode.html">PRD part on the PR mode</a>. Clauses continue from the part <a href="feature-system-design-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>. Behavior was read from the code at commit <code>f723df5a</code>; what <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a> changed was read again on 2026-12-26. Unless another file is named, the code is <a href="../../../../../src/coworker/analytics/hooks/pr_mode.py"><code>src/coworker/analytics/hooks/pr_mode.py</code></a>.</p>
+<p>This is a part of the <a href="feature-system-design.html">feature system design</a>. It meets the <a href="../prd/feature-system-prd-pr-mode.html">PRD part on the PR mode</a>. Clauses continue from the part <a href="feature-system-design-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>. Behavior was read from the code at commit <code>f723df5a</code>; what <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a> changed was read again on 2026-12-26. Unless another file is named, the code is <a href="../../../../../src/ww/analytics/hooks/pr_mode.py"><code>src/ww/analytics/hooks/pr_mode.py</code></a>.</p>
 <p>The PR mode is specified here because what a hook asks or refuses belongs to this feature (walter-worker <a href="../../walter-worker/design/walter-worker-design.html#dsgn-d">DSGN-D</a>).</p>
 <p>A hook is a command that Claude Code runs at a fixed moment. Two are used here: <code>PreToolUse</code> runs before each tool call and can stop it, and <code>UserPromptSubmit</code> runs when the user sends a message and can hold it back.</p>
 <h3 id="flow">Flow</h3>
@@ -61,16 +61,16 @@
 </tr></thead><tbody>
 <tr>
 <td>Session</td>
-<td><code>~/.coworker/analytics/sessions/&lt;session id&gt;/pr-mode</code></td>
+<td><code>~/.ww/analytics/sessions/&lt;session id&gt;/pr-mode</code></td>
 <td>One word, <code>ask</code> or <code>auto</code></td>
 </tr>
 <tr>
 <td>Repository</td>
-<td><code>~/.coworker/pr-mode.json</code></td>
+<td><code>~/.ww/pr-mode.json</code></td>
 <td>One entry for each repository: the path of its original checkout, and the word</td>
 </tr>
 </tbody></table></div>
-<p>A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on <code>~/.coworker/.pr-mode.lock</code> from reading the file until it is written (<a class="id-ref" href="feature-system-design.html#QUES-V">QUES-V</a>).</p>
+<p>A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on <code>~/.ww/.pr-mode.lock</code> from reading the file until it is written (<a class="id-ref" href="feature-system-design.html#QUES-V">QUES-V</a>).</p>
 <p>The function <code>mode_at</code> gives the mode for a session and a folder. It takes the session&#x27;s word, or the repository&#x27;s when the session has none. With neither, the answer is <code>auto</code> when the folder is in a project of the catalog (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-V">ARD-V</a>) or in no git checkout at all (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a>); for any other repository there is no mode, and nothing is checked. With the setting <code>sdd_scope: all</code>, every git checkout counts as in the catalog, as for the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>). A missing file and an unknown word in the repository file count as no setting. A repository file that is not valid JSON, and a session file that is not UTF-8 text or holds an unknown word, may have said <code>ask</code>: while one is there, the answer there without another setting is <code>ask</code>, shown as <code>ask (unreadable setting)</code>.</p>
 <a id="dsgn-r-the-command-pr-mode"></a><h4 id="DSGN-R"><a id="dsgn-r"></a><a class="id-ref" href="#DSGN-R">DSGN-R</a> The command <code>/pr-mode</code></h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a>.</p>
@@ -135,7 +135,7 @@
 <p><code>cd</code>, <code>cd -</code>, <code>pushd</code>, <code>popd</code> and the end of a subshell are followed, so that a call is judged by the folder it runs in. A <code>cd</code> inside <code>eval</code> or inside a script read with <code>source</code> holds only there.</p>
 <p>Calls that other programs make are not found. On 2026-12-26 the gate let <code>curl -X POST</code> to GitHub&#x27;s address for pull requests, <code>python3 -c</code> with <code>gh pr create</code> inside, and <code>hub pull-request</code> go on. This stays so (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>). A program that is not in the list of those that start another one, such as <code>op run --</code>, hides the call as well.</p>
 <a id="dsgn-u-the-mode-in-the-status-line"></a><h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a> The mode in the status line</h4>
-<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>. <code>pull_requests</code> in <a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a> calls <code>mode_at</code> and draws, for example, <code>🔀 PR: ask (repo)</code> beside the branch. The colors are in the <a href="../../core-cli/design/core-cli-design.html">core CLI design</a> <a class="id-ref" href="feature-system-design.html#DSGN-J">DSGN-J</a>.</p>
+<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>. <code>pull_requests</code> in <a href="../../../../../src/ww/analytics/draw_status.py"><code>src/ww/analytics/draw_status.py</code></a> calls <code>mode_at</code> and draws, for example, <code>🔀 PR: ask (repo)</code> beside the branch. The colors are in the <a href="../../core-cli/design/core-cli-design.html">core CLI design</a> <a class="id-ref" href="feature-system-design.html#DSGN-J">DSGN-J</a>.</p>
 <p>Claude Code redraws the line after a message, but <code>/pr-mode</code> starts no turn. For the switch to show within seconds, <code>statusLine</code> in <code>~/.claude/settings.json</code> needs <code>refreshInterval</code>, a number of seconds. <code>ww statusline on</code> writes 5. Where the line was switched on before that, running the command once more adds the number; a number that the user chose is kept.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -234,6 +234,11 @@
 <td>0.6.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="#DSGN-S">DSGN-S</a> and the flow: in <code>auto</code> another repository or none no longer asks (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a>)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

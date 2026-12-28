@@ -3,8 +3,8 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from coworker.cli import main
-from coworker.templates.global_claude_md import generate_global_claude_md
+from ww.cli import main
+from ww.templates.global_claude_md import generate_global_claude_md
 
 
 def _setup_home(tmp_path, monkeypatch, content=None):
@@ -42,7 +42,7 @@ def test_upgrade_creates_no_global_claude_md(tmp_path, monkeypatch):
 
 
 def test_upgrade_names_the_template_to_copy_by_hand(tmp_path, monkeypatch):
-    from coworker.templates import global_claude_md
+    from ww.templates import global_claude_md
 
     _setup_home(tmp_path, monkeypatch, content="# mine\n")
     result = CliRunner().invoke(main, ["upgrade", "--yes"])

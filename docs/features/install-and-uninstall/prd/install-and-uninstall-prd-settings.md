@@ -40,7 +40,7 @@ A hook (a script that Claude Code runs at a fixed moment, such as the start of a
 | ID | Item of the list | Requirement |
 |---|---|---|
 | PRD-V | P0-2 | The opencode and cursor script links the owner's personal skills only on a machine whose profile is `personal`. The profile is `work` unless the user sets it. |
-| PRD-Z | P1-3 | When no `ww` program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so. A new session builds the program instead, and the other hooks still do nothing. No hook ever runs a `coworker` program that it finds on the `PATH`, the list of folders the shell searches for programs. |
+| PRD-Z | P1-3 | When no `ww` program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so. A new session builds the program instead, and the other hooks still do nothing. No hook ever runs a `ww` or `coworker` program that it finds on the `PATH`, the list of folders the shell searches for programs. |
 | PRD-AA | P1-6, P3-3 | The old uninstall script restores no saved copy of the Claude Code settings. Files of the old install that walter-worker cannot safely delete are listed for the user to delete by hand. |
 
 The second column names the item of the owner's list, as the comments in the code and the tests do.
@@ -68,7 +68,7 @@ The settings file and its commands, the model switch, the edit gate and the skil
 
 ## Resources Needed
 
-- **Limits:** The hooks cannot import the `coworker` package.
+- **Limits:** The hooks cannot import the `ww` package.
 - **Preferences:** Privacy first, as in the entry file.
 - **Time:** not apply. The owner set no deadline.
 - **Resources:** not apply. The work needs no machine or service beyond the ones the entry file names.
@@ -83,3 +83,4 @@ The settings file and its commands, the model switch, the edit gate and the skil
 | 0.3 | 2026-12-25 | PRD-Q to PRD-U and PRD-W to PRD-Y moved to core-cli, memory-platform and feature-system (parent ARD-C) |
 | 0.4 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="memory-platform--design-the-knowledge-commands">Memory Platform — Design: the knowledge commands</h2>
-<p>This is a part of the <a href="memory-platform-design.html">memory platform design</a>. It meets the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>. The clause letters continue from the entry file, which ends at <a class="id-ref" href="memory-platform-design.html#DSGN-J">DSGN-J</a>. The behavior was read from the code at <code>07fe388</code>, and the points marked &quot;tried&quot; were run on 2026-12-25 with a temporary home folder, a temporary database and a stand-in for the model. The code is <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a> and <a href="../../../../../src/coworker/analytics/cli_knowledge.py"><code>src/coworker/analytics/cli_knowledge.py</code></a>.</p>
+<p>This is a part of the <a href="memory-platform-design.html">memory platform design</a>. It meets the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>. The clause letters continue from the entry file, which ends at <a class="id-ref" href="memory-platform-design.html#DSGN-J">DSGN-J</a>. The behavior was read from the code at <code>07fe388</code>, and the points marked &quot;tried&quot; were run on 2026-12-25 with a temporary home folder, a temporary database and a stand-in for the model. The code is <a href="../../../../../src/ww/analytics/knowledge.py"><code>src/ww/analytics/knowledge.py</code></a> and <a href="../../../../../src/ww/analytics/cli_knowledge.py"><code>src/ww/analytics/cli_knowledge.py</code></a>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-k--what-is-called-a-session-summary"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — What is called a session summary</h4>
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-R">PRD-R</a>. Three pieces of work are called a summary of a session:</p>
@@ -106,7 +106,7 @@
 <td>None: the command names the value and the accepted forms, and exits 1</td>
 </tr>
 </tbody></table></div>
-<p>A day is a day of the machine&#x27;s own clock. The command turns the start of the day into UTC, the form in which the importers store creation times (<code>utc_iso</code> in <a href="../../../../../src/coworker/analytics/normalize.py"><code>src/coworker/analytics/normalize.py</code></a>), and compares the two.</p>
+<p>A day is a day of the machine&#x27;s own clock. The command turns the start of the day into UTC, the form in which the importers store creation times (<code>utc_iso</code> in <a href="../../../../../src/ww/analytics/normalize.py"><code>src/ww/analytics/normalize.py</code></a>), and compares the two.</p>
 <p>An empty window prints <code>No sessions found since &lt;value&gt;.</code> and exits 0. When no model may be asked, the command says so and exits 1 before it starts the batch. Otherwise a session that fails is noted and the batch goes on. At the end the command prints <code>summarized &lt;done&gt;/&lt;found&gt; sessions (&lt;n&gt; cards)</code>, and one <code>skipped &lt;id&gt;: &lt;reason&gt;</code> line for each failure on the error stream. It exits 1 only when no session was summarized.</p>
 <p>A session without any text or tool call is left out, and the command prints how many there were. A session that has notes already is skipped, and the command prints how many there were. <code>--all</code> asks for these too: used alone, it takes every session on record, and with <code>--since</code>, every session in that window. A row that holds only the outcome summary has no notes.</p>
 <a id="dsgn-n--what-is-stored"></a><h4 id="DSGN-N"><a id="dsgn-n"></a><a class="id-ref" href="#DSGN-N">DSGN-N</a> — What is stored</h4>
@@ -227,6 +227,11 @@
 <td>0.6.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

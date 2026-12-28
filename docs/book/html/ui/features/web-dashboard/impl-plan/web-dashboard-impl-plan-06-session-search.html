@@ -34,7 +34,7 @@
         <h2 id="web-dashboard--implementation-plan-part-06-search-the-text-of-recorded-sessions">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</h2>
 <p>This is a part of the <a href="web-dashboard-impl-plan-05-session-history.html">implementation plan</a>. It builds the <a href="../design/web-dashboard-design-session-search.html">design part on the search</a>. Tracker ticket cicidi/agent-job-tracker#95.</p>
 <h3 id="global-constraints">Global Constraints</h3>
-<p>The search stores nothing in the database. Words typed by the user reach the database only as values of a query. No automated test reads or writes the owner&#x27;s real database: each test makes a database of its own in a temporary folder, named through <code>COWORKER_ANALYTICS_DB</code>. The code that makes the resume command and the code that replaces secrets are used as they are and are not copied.</p>
+<p>The search stores nothing in the database. Words typed by the user reach the database only as values of a query. No automated test reads or writes the owner&#x27;s real database: each test makes a database of its own in a temporary folder, named through <code>WW_ANALYTICS_DB</code>. The code that makes the resume command and the code that replaces secrets are used as they are and are not copied.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>Every case of the <a href="../test-plan/web-dashboard-test-plan-session-search.html">test plan part</a> passes, the whole test suite and <code>ruff check</code> pass, and on the owner&#x27;s database a phrase from a known session finds that session with a command that resumes it (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-session-search.html#TST-FQ">TST-FQ</a>).</p>
 <h3 id="execution-order">Execution order</h3>
@@ -114,6 +114,11 @@
 <td>0.7.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td>Global Constraints: <code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

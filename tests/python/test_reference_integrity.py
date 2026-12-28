@@ -10,7 +10,7 @@ from pathlib import Path
 import click
 from click.testing import CliRunner
 
-from coworker.cli import main
+from ww.cli import main
 
 _CMD_RE = re.compile(
     r"\b(?:ww|coworker)\s+([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]+){0,2})"

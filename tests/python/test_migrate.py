@@ -17,11 +17,11 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import cli_check, migrate, service
-from coworker.cli import main
+from ww import cli_check, migrate, service
+from ww.cli import main
 
 REPO = Path(__file__).resolve().parents[2]
-HOOKS_DIR = REPO / "src" / "coworker" / "analytics" / "hooks"
+HOOKS_DIR = REPO / "src" / "ww" / "analytics" / "hooks"
 OLD_EVENTS = {
     "UserPromptSubmit": ["on-user-prompt.sh"], "PreToolUse": ["on-pre-tool.sh"],
     "PostToolUse": ["on-post-tool.sh"], "Stop": ["on-stop.sh"], "SessionEnd": ["on-session-end.sh"],
@@ -44,8 +44,9 @@ def _group(*commands):
 
 
 @pytest.fixture(autouse=True)
-def _no_handmade(monkeypatch):
+def _no_handmade(tmp_path, monkeypatch):
     """No test reads the machine's crontab, units or Claude Code folder unless it asks for them."""
+    monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(service, "handmade", lambda home, platform=None: [])
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
 
@@ -59,7 +60,7 @@ def _no_handmade(monkeypatch):
     ("coworker state-update", True),
     ("coworker memory capture", True),
     ("echo coworker x", False),
-    ("bash ${CLAUDE_PLUGIN_ROOT}/src/coworker/analytics/hooks/on-stop.sh", False),
+    ("bash ${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-stop.sh", False),
     ("coworkers", False),
     (None, False),
 ])
@@ -160,8 +161,9 @@ def _installed(home: Path, **paths: Path):
         f"{name}@walter-worker": [{"scope": "user", "installPath": str(p)}] for name, p in paths.items()}}))
 
 
-def test_message_names_the_uninstall_script(tmp_path):
+def test_message_names_the_uninstall_script(tmp_path, monkeypatch):
     home, root = tmp_path / "home", _plugin(tmp_path)
+    monkeypatch.setenv("HOME", str(home))
     _write(home / ".coworker" / "install-manifest.json", "{}")
     text = migrate.check(home, root, {})["message"]
     assert f"bash {root}/setup/uninstall.sh" in text
@@ -228,8 +230,9 @@ def test_status_line_of_its_own_is_not_named(tmp_path):
     assert migrate.status_line_file(tmp_path, {}) is None
 
 
-def test_skill_copies_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
+def test_skill_copies_claimed_by_the_manifest_are_left_to_uninstall(tmp_path, monkeypatch):
     home, root = tmp_path / "home", _plugin(tmp_path)
+    monkeypatch.setenv("HOME", str(home))
     lab = tmp_path / "lab"
     _write(lab / "import-skills" / "research" / "SKILL.md", "x")
     _installed(home, **{"the-super-lab": lab, "mattpocock-skills": lab / "import-skills"})
@@ -269,8 +272,9 @@ def test_command_files_of_the_old_install_are_left_to_the_user(tmp_path):
     assert old.is_file() and mine.is_file()  # named only; nothing is deleted
 
 
-def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
+def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path, monkeypatch):
     home, root = tmp_path / "home", _plugin(tmp_path, skills=("init", "dashboard"))
+    monkeypatch.setenv("HOME", str(home))
     claimed = _write(home / ".claude" / "commands" / "init.md", "old copy")
     _write(home / ".claude" / "commands" / "dashboard.md", "old copy")
     _write(home / ".coworker" / "install-manifest.json",
@@ -281,8 +285,9 @@ def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
     assert "~/.claude/commands/init.md" not in text
 
 
-def test_command_files_are_looked_for_under_claude_config_dir(tmp_path):
+def test_command_files_are_looked_for_under_claude_config_dir(tmp_path, monkeypatch):
     home, root, elsewhere = tmp_path / "home", _plugin(tmp_path, skills=("init",)), tmp_path / "cfg"
+    monkeypatch.setenv("HOME", str(home))
     _write(home / ".coworker" / "install-manifest.json", "{}")
     _write(home / ".claude" / "commands" / "init.md", "not the folder Claude Code reads")
     assert "commands" not in migrate.check(home, root, {"CLAUDE_CONFIG_DIR": str(elsewhere)})["message"]
@@ -315,11 +320,11 @@ def test_cli_statusline_keeps_the_figures(tmp_path, monkeypatch):
 def test_check_finds_the_plugin_hooks(tmp_path):
     root = tmp_path / "plugin"
     shutil.copytree(REPO / "hooks", root / "hooks")
-    shutil.copytree(HOOKS_DIR, root / "src" / "coworker" / "analytics" / "hooks")
+    shutil.copytree(HOOKS_DIR, root / "src" / "ww" / "analytics" / "hooks")
     _installed(tmp_path, **{"walter-worker": root})
     ok, detail = cli_check.check_hooks(tmp_path)
     assert ok and "plugin hooks" in detail
-    (root / "src" / "coworker" / "analytics" / "hooks" / "on-stop.sh").unlink()
+    (root / "src" / "ww" / "analytics" / "hooks" / "on-stop.sh").unlink()
     ok, detail = cli_check.check_hooks(tmp_path)
     assert not ok and "on-stop.sh" in detail
 
@@ -412,7 +417,7 @@ def _plugin_works_after(m: Machine):
     assert "old install" not in out.get("systemMessage", "")
     assert out["hookSpecificOutput"]["hookEventName"] == "SessionStart"
     assert not (m.home / ".coworker" / "old-install-present").exists()
-    assert m.prompt(m.root / "src" / "coworker" / "analytics" / "hooks", "plugin-after")
+    assert m.prompt(m.root / "src" / "ww" / "analytics" / "hooks", "plugin-after")
 
 
 @needs_coworker
@@ -427,7 +432,7 @@ def test_tst_o_a_machine_of_the_old_install_sh(tmp_path):
     # A resumed session shows nothing and stays off.
     assert m.session_start("resume") == ""
     # The plugin's hooks do nothing; the old ones keep working, so nothing runs twice.
-    assert not m.prompt(m.root / "src" / "coworker" / "analytics" / "hooks", "plugin-before")
+    assert not m.prompt(m.root / "src" / "ww" / "analytics" / "hooks", "plugin-before")
     assert m.prompt(m.home / ".coworker" / "analytics" / "hooks", "old-before")
 
     said = m.uninstall()
@@ -449,7 +454,7 @@ def test_tst_o_b_a_machine_whose_manifest_was_deleted(tmp_path):
     text = json.loads(m.session_start())["systemMessage"]
     assert "~/.claude/skills/dashboard" in text and "~/.cursor/skills/research" in text
     assert "my-own" not in text
-    assert not m.prompt(m.root / "src" / "coworker" / "analytics" / "hooks", "plugin-before")
+    assert not m.prompt(m.root / "src" / "ww" / "analytics" / "hooks", "plugin-before")
 
     said = m.uninstall()
     assert said.count("removed hook:") == 8
@@ -478,9 +483,10 @@ def test_a_coworker_without_migrate_still_keeps_the_plugin_off(tmp_path):
     assert (m.home / ".coworker" / "old-install-present").is_file()
 
 
-def test_links_of_the_opencode_cursor_script_are_not_old_copies(tmp_path):
+def test_links_of_the_opencode_cursor_script_are_not_old_copies(tmp_path, monkeypatch):
     """The script links skills from ~/.coworker/src/; the by-hand list must not ask to delete them."""
     home = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(home))
     src = home / ".coworker" / "src" / "the-super-lab" / "skills" / "research"
     src.mkdir(parents=True)
     cursor = home / ".cursor" / "skills"

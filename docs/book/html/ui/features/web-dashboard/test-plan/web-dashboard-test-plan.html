@@ -264,7 +264,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_dashboard.py</code> first, then the launch tests in <code>test_cli.py</code>, then <code>test_e2e_setup.py</code>, which depends on the whole analytics pipeline.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-CQ">TST-CQ</a> is done by hand, because taste cannot be computed. <a class="id-ref" href="#TST-DJ">TST-DJ</a> runs before a release, with <code>COWORKER_CHECK_DB</code> set to a copy of the database.</p>
+<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-CQ">TST-CQ</a> is done by hand, because taste cannot be computed. <a class="id-ref" href="#TST-DJ">TST-DJ</a> runs before a release, with <code>WW_CHECK_DB</code> set to a copy of the database.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -548,6 +548,11 @@
 <td>0.34.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-HG">TST-HG</a>: a review of a file</td>
+</tr>
+<tr>
+<td>0.35.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

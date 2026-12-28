@@ -8,10 +8,11 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import facts as f
-from coworker.cli import main
-from coworker.memory.capture import resolve_project
-from coworker.models import FeatureConfig, FeatureProjectRef, ProjectCatalog, ProjectEntry
+from ww import facts as f
+from ww import places
+from ww.cli import main
+from ww.memory.capture import resolve_project
+from ww.models import FeatureConfig, FeatureProjectRef, ProjectCatalog, ProjectEntry
 
 
 def git(cwd, *args):
@@ -96,7 +97,7 @@ def test_a_project_folder_that_cannot_be_scanned_costs_only_its_stack(box, monke
 
     def broken(path):
         raise PermissionError(path)
-    monkeypatch.setattr("coworker.cli._scan_project", broken)
+    monkeypatch.setattr("ww.cli._scan_project", broken)
     assert "- Context of listed: team payments\n" in f.facts("pay", str(box.tree)) + "\n"
 
 
@@ -182,7 +183,7 @@ def test_the_folder_of_the_worktrees_and_a_removed_worktree_keep_notes_under_the
 
 
 def test_edit_records_people_and_dependencies_once(monkeypatch, tmp_path):
-    from coworker import config
+    from ww import config
     monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
     run = CliRunner().invoke
     run(main, ["feature", "activate", "one", "--create", "-p", str(tmp_path)])
@@ -193,7 +194,7 @@ def test_edit_records_people_and_dependencies_once(monkeypatch, tmp_path):
     assert [(p.name, p.note) for p in saved.people] == [("Ann", "owner"), ("Bo", "")]
 
 
-HOOK = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks" / "on-session-start.sh"
+HOOK = Path(__file__).resolve().parents[2] / "src" / "ww" / "analytics" / "hooks" / "on-session-start.sh"
 
 
 @pytest.fixture
@@ -204,8 +205,9 @@ def started(tmp_path):
     for repo in (box / "app", box / "pay", home / "project" / "other-worktrees" / "other"):
         repo.mkdir(parents=True)
         git(repo, "init", "-q")
-    own = home / ".coworker"
+    own = home / ".ww"
     (own / "bin").mkdir(parents=True)
+    (own / ".walter-worker").touch()
     # `other` is told things because the entry `all` holds it, and is no project with a folder of checkouts.
     (own / "project.yaml").write_text(
         f"projects:\n- name: the-app\n  local_path: {box}/app\n- name: all\n  local_path: {home}/project\n")
@@ -222,7 +224,7 @@ esac
     def start(folder):
         # Without a build the hook takes the `ww` on the PATH: the developer's own must not answer.
         path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not (Path(p) / "ww").exists())
-        env = {k: v for k, v in os.environ.items() if k != "COWORKER_CONFIG"} | {"HOME": str(home), "PATH": path}
+        env = {**os.environ, **places.both_names({"WW_CONFIG": ""}), "HOME": str(home), "PATH": path}
         done = subprocess.run(["bash", str(HOOK)], input=json.dumps({"session_id": "s1", "cwd": str(folder), "source": "startup"}),
                               capture_output=True, text=True, env=env, cwd=folder)
         assert done.returncode == 0, done.stderr

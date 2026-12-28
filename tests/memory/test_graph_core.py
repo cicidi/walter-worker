@@ -12,20 +12,20 @@ from pathlib import Path
 
 import pytest
 
-from coworker.memory.graph import Graph, Node, Edge
-from coworker.memory.confidence import confidence_to_score, rank as tier_rank
-from coworker.memory.decay import compute_effective_weight, query_filter
-from coworker.memory.storage import (
+from ww.memory.graph import Graph, Node, Edge
+from ww.memory.confidence import confidence_to_score, rank as tier_rank
+from ww.memory.decay import compute_effective_weight, query_filter
+from ww.memory.storage import (
     load_graph,
     save_graph,
     write_json_atomic,
     dict_to_graph,
     graph_to_dict,
 )
-from coworker.memory.graphify_sync import (
+from ww.memory.graphify_sync import (
     sync_graphify_skeleton,
 )
-from coworker.memory.merge_worker import (
+from ww.memory.merge_worker import (
     _dedup_and_merge,
     _similarity,
     _enrich_edge,
@@ -276,7 +276,7 @@ pathlib.Path("graphify-out/graph.json").write_text(json.dumps({"links": [], "nod
 
     @pytest.fixture
     def old(self):
-        from coworker.memory.storage import save_graph
+        from ww.memory.storage import save_graph
 
         link = dict(confidence="EXTRACTED", confidence_score=0.9, base_weight=0.9)
         save_graph(Graph(nodes=[
@@ -287,8 +287,8 @@ pathlib.Path("graphify-out/graph.json").write_text(json.dumps({"links": [], "nod
 
     def test_a_scan_replaces_the_code_and_keeps_the_facts(self, repo, old):
         from click.testing import CliRunner
-        from coworker.cli import main
-        from coworker.memory.storage import load_graph
+        from ww.cli import main
+        from ww.memory.storage import load_graph
 
         result = CliRunner().invoke(main, ["memory", "sync", "--scan", str(repo)])
         assert result.exit_code == 0, result.output
@@ -300,8 +300,8 @@ pathlib.Path("graphify-out/graph.json").write_text(json.dumps({"links": [], "nod
 
     def test_a_failed_scan_leaves_the_graph(self, repo, old, tmp_path):
         from click.testing import CliRunner
-        from coworker.cli import main
-        from coworker.memory.storage import load_graph
+        from ww.cli import main
+        from ww.memory.storage import load_graph
 
         (tmp_path / "bin" / "graphify").write_text("#!/bin/sh\nexit 1\n")
         result = CliRunner().invoke(main, ["memory", "sync", "--scan", str(repo)])
@@ -309,8 +309,8 @@ pathlib.Path("graphify-out/graph.json").write_text(json.dumps({"links": [], "nod
         assert "gone.py" in {n.id for n in load_graph().nodes}
 
     def test_the_weekly_run_scans_the_same_repository_again(self, repo, old):
-        from coworker.memory.graphify_sync import rescan
-        from coworker.memory.storage import load_graph
+        from ww.memory.graphify_sync import rescan
+        from ww.memory.storage import load_graph
 
         assert rescan() is None  # nobody named a repository yet
         assert "gone.py" in {n.id for n in load_graph().nodes}
@@ -321,7 +321,7 @@ pathlib.Path("graphify-out/graph.json").write_text(json.dumps({"links": [], "nod
         subprocess.run([*git, "add", "pay.py", "refund.py"], check=True)
         subprocess.run([*git, "commit", "-qm", "two"], check=True)
         from unittest.mock import MagicMock
-        from coworker.memory.curator import run_curator
+        from ww.memory.curator import run_curator
         assert run_curator(MagicMock())["code_scanned"] is True
         assert {n.id for n in load_graph().nodes} == {"refund.py", "s1", "s1::a"}
 
@@ -421,7 +421,7 @@ class TestFactsKeepTheirSession:
 
     @pytest.fixture
     def merge(self, tmp_path, monkeypatch):
-        from coworker.memory import merge_worker, storage
+        from ww.memory import merge_worker, storage
 
         for name in ("MEMORY_DIR", "PENDING_DIR", "ARCHIVE_DIR", "GRAPH_PATH"):
             path = tmp_path / "graph.json" if name == "GRAPH_PATH" else tmp_path / name.lower()
@@ -471,7 +471,7 @@ class TestFactsKeepTheirSession:
     def test_sessions_that_end_together_lose_nothing(self, merge):
         from concurrent.futures import ThreadPoolExecutor
 
-        from coworker.memory import merge_worker
+        from ww.memory import merge_worker
 
         for n in range(8):
             merge_worker.write_session_pending(f"s-{n}", [{"id": "k", "type": "session", "label": "x"}], [])
@@ -619,13 +619,13 @@ class TestGraphTraversal:
     """Spec §6: graph traversal."""
 
     def test_empty_graph_returns_empty(self):
-        from coworker.memory.query import graph_traverse
+        from ww.memory.query import graph_traverse
         graph = Graph(schema_version="1.0")
         results = graph_traverse(graph, "auth")
         assert results == []
 
     def test_no_matching_nodes(self):
-        from coworker.memory.query import graph_traverse
+        from ww.memory.query import graph_traverse
         graph = Graph(
             schema_version="1.0",
             nodes=[Node(id="x.py::fn", type="code", provenance="graphify", label="unknown function")],
@@ -634,7 +634,7 @@ class TestGraphTraversal:
         assert results == []
 
     def test_direct_match_found(self):
-        from coworker.memory.query import graph_traverse
+        from ww.memory.query import graph_traverse
         graph = Graph(
             schema_version="1.0",
             nodes=[Node(id="src/auth.py::login", type="code", provenance="graphify", label="login")],
@@ -644,7 +644,7 @@ class TestGraphTraversal:
         assert results[0]["node_id"] == "src/auth.py::login"
 
     def test_bfs_traversal_respects_depth(self):
-        from coworker.memory.query import graph_traverse
+        from ww.memory.query import graph_traverse
         graph = Graph(
             schema_version="1.0",
             nodes=[
@@ -668,7 +668,7 @@ class TestGraphTraversal:
         assert "b" in ids
 
     def test_decayed_edge_suppressed(self):
-        from coworker.memory.query import graph_traverse
+        from ww.memory.query import graph_traverse
         now = datetime(2026, 7, 27, tzinfo=timezone.utc)
         old_ts = (now - timedelta(days=200)).isoformat()  # heavily decayed
         graph = Graph(

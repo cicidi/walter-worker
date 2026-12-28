@@ -25,7 +25,7 @@ import pytest
 
 def _mem0_available() -> bool:
     try:
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.mem0_client import Mem0Client
         client = Mem0Client.from_config()
         results = client.search("test", top_k=1)
         return isinstance(results, list)
@@ -60,7 +60,7 @@ SEARCH_MEMORY_TOOL = {
 
 def _execute_search_memory(query: str, min_score: float = 0.3) -> list[dict]:
     """Execute a search_memory call — this is what the subagent's tool would do."""
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.memory.mem0_client import Mem0Client
     client = Mem0Client.from_config()
     return client.search(query=query, top_k=5, min_score=min_score)
 
@@ -174,9 +174,9 @@ class TestSubagentMemoryRetrieval:
 
     def test_subagent_with_budget_gets_focused_results(self):
         """Simulate subagent getting budget-limited results from query()."""
-        from coworker.memory.storage import load_graph
-        from coworker.memory.query import query as graph_query
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.memory.storage import load_graph
+        from ww.memory.query import query as graph_query
+        from ww.memory.mem0_client import Mem0Client
 
         graph = load_graph()
         mem0 = Mem0Client.from_config()

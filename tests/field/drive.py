@@ -21,7 +21,7 @@ from evidence import MATE, Evidence
 from world import HOME, MODELS, REPO, WORDS, World, run, sockets
 
 sys.path.insert(0, str(REPO / "src"))
-from coworker.dashboard import answers  # noqa: E402 - the reader of this branch, not an installed one
+from ww.dashboard import answers  # noqa: E402 - the reader of this branch, not an installed one
 
 TRUST = re.compile(r"\btrust\b[^\n]*\bfolder\b|one you trust", re.I)
 STATUS = re.compile(r"(?ms)^## IMPL-([A-Z])\b.*?^Status:\s*(done|in progress|todo)", re.I)
@@ -74,7 +74,7 @@ class Driver:
                                        | {"owner": task.get("owner") or (task.get("metadata") or {}).get("owner")})
                 except (OSError, ValueError, AttributeError):
                     continue
-        for path in (w.home / ".coworker" / "analytics" / "live").glob("[!.]*"):
+        for path in (w.home / ".ww" / "analytics" / "live").glob("[!.]*"):
             if state := re.search(r"(?m)^state=(\w*)", path.read_text(encoding="utf-8", errors="replace")):
                 states[path.name] = state[1]
         plan = next((w.checkout / "docs" / "features").glob("*/impl-plan/*.md")).read_text(encoding="utf-8")

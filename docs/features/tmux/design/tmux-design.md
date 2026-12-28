@@ -21,7 +21,7 @@ One thing never worked: a pane that ran Claude Code comes back as an empty shell
 
 ## Solution
 
-walter-worker ships the configuration as a file of its own and has the user's `~/.tmux.conf` read it. The two plugins do the saving and the restoring; a small script of walter-worker decides when to restore. Beside each save, `coworker` notes the Claude Code session of each pane, and after a restore it types the command that resumes that session.
+walter-worker ships the configuration as a file of its own and has the user's `~/.tmux.conf` read it. The two plugins do the saving and the restoring; a small script of walter-worker decides when to restore. Beside each save, `ww` notes the Claude Code session of each pane, and after a restore it types the command that resumes that session.
 
 ## User Stories
 
@@ -39,14 +39,14 @@ ARD-A to ARD-F in the [decision history](../decision-history/tmux-decision-histo
 
 | Path | Holds | Written by |
 |---|---|---|
-| `src/coworker/tmux/tmux.conf`, `restore_on_start.sh` | the shipped configuration and the restore script | the package |
-| `~/.coworker/tmux/tmux.conf`, `~/.coworker/tmux/restore_on_start.sh` | their copies on this machine | `ww setup`, and again after an update |
-| `~/.coworker/tmux/plugins/` | the two plugins | `ww setup` |
-| `~/.coworker/tmux/claude/` | one file for each save, with the Claude Code sessions of its panes | `ww tmux note` |
+| `src/ww/tmux/tmux.conf`, `restore_on_start.sh` | the shipped configuration and the restore script | the package |
+| `~/.ww/tmux/tmux.conf`, `~/.ww/tmux/restore_on_start.sh` | their copies on this machine | `ww setup`, and again after an update |
+| `~/.ww/tmux/plugins/` | the two plugins | `ww setup` |
+| `~/.ww/tmux/claude/` | one file for each save, with the Claude Code sessions of its panes | `ww tmux note` |
 | the first block of `~/.tmux.conf` | one line that reads the shipped configuration | `ww setup` |
 | `~/.tmux/resurrect/`, or `~/.local/share/tmux/resurrect/` when the first is missing | the saves | tmux-resurrect, by its own rule |
 
-The folder of the saves holds the command line of every pane, which can contain a prompt or a password given as an argument. Setup therefore sets it, and `~/.coworker/tmux/claude/`, to mode 0700. This meets PRD-I.
+The folder of the saves holds the command line of every pane, which can contain a prompt or a password given as an argument. Setup therefore sets it, and `~/.ww/tmux/claude/`, to mode 0700. This meets PRD-I.
 
 The block is the first thing in the user's file:
 
@@ -55,6 +55,8 @@ The block is the first thing in the user's file:
 source-file -q ~/.coworker/tmux/tmux.conf
 # <<< walter-worker tmux <<<
 ```
+
+The block and the shipped file say `~/.coworker`, because tmux reads them as they are; the link of that name leads to `~/.ww` ([walter-worker DSGN-L](../../walter-worker/design/walter-worker-design.md)).
 
 It comes first so that whatever the user writes below it is read later and wins, and because the restore must begin before the first save. An option that a plugin reads only when it is loaded, such as `@resurrect-save`, must stand above the block; setup says so when it finds one below. `-q` keeps tmux quiet when the file is gone. Where the user has no `~/.tmux.conf` but has `~/.config/tmux/tmux.conf`, the block goes there. This meets PRD-G.
 
@@ -106,7 +108,7 @@ The script does not use `readlink -f`, which older Macs lack.
 
 ### DSGN-F — Claude Code sessions come back
 
-After each save tmux-resurrect runs `ww tmux note`. The hook names `~/.coworker/bin/ww` and does nothing when it is missing. The command gets the running Claude Code sessions and the id of each one's pane through the functions of the Live page (`src/coworker/dashboard/live.py`). It then asks tmux for the session, window and pane number of that id, and writes them to `~/.coworker/tmux/claude/<name of the save>.json`: the tmux session, window and pane, the session's id and its folder. No text of a conversation is written. A file whose save is gone is deleted. Asking took 0.04 seconds on 2026-12-26.
+After each save tmux-resurrect runs `ww tmux note`. The hook names `~/.coworker/bin/ww` and does nothing when it is missing. The command gets the running Claude Code sessions and the id of each one's pane through the functions of the Live page (`src/ww/dashboard/live.py`). It then asks tmux for the session, window and pane number of that id, and writes them to `~/.ww/tmux/claude/<name of the save>.json`: the tmux session, window and pane, the session's id and its folder. No text of a conversation is written. A file whose save is gone is deleted. Asking took 0.04 seconds on 2026-12-26.
 
 Two rules keep a note from being lost. An entry of the previous note stays as long as its pane exists, whatever program runs there. It goes when its session runs again, when another Claude Code session runs in that pane, or when the pane is gone. Without this rule, the first save after a restore would drop every session the user has not started yet. And when Claude Code cannot be asked, the entries of the previous note are kept and written under the name of the new save, because `resume` reads the note of the last save.
 
@@ -128,7 +130,7 @@ Teammates of a team are not noted: a restarted lead cannot take them back (walte
 | `ww tmux note` | writes the note beside the last save; called after each save |
 | `ww tmux resume [--list]` | types the resume commands; called after a restore |
 
-`ww` is a short name of `coworker`, so `ww tmux open` is the same. `note` and `resume` never fail towards tmux: an error goes to `~/.coworker/logs/tmux.log`.
+The older name `coworker` runs the same commands. `note` and `resume` never fail towards tmux: an error goes to `~/.ww/logs/tmux.log`.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -203,3 +205,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.7 | 2026-12-26 | The hooks run `~/.coworker/bin/ww` (walter-worker PRD-X) |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | DSGN-B: the key and the count of the waiting sessions (QUES-B, ARD-G) |
+| 0.9.0 | 2026-12-27 | The folder is `~/.ww`; the shipped file says `~/.coworker`, which leads there (walter-worker DSGN-L) |

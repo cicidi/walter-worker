@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker.cli import main
+from ww.cli import main
 
 
 @pytest.fixture
@@ -17,8 +17,8 @@ def machine(monkeypatch, temp_coworker_dir, tmp_path):
     (root / "app-worktrees" / "app").mkdir(parents=True)
     (temp_coworker_dir / "project.yaml").write_text(f"projects:\n- name: app\n  local_path: {root}/app-worktrees/app\n")
     (temp_coworker_dir / "coworker.yaml").write_text(f"projects_root: {root}\n")
-    monkeypatch.setattr("coworker.config.GLOBAL_CONFIG", temp_coworker_dir / "coworker.yaml")
-    monkeypatch.setattr("coworker.cli._migrate_legacy_markers", lambda dry_run, auto_confirm: None)
+    monkeypatch.setattr("ww.config.GLOBAL_CONFIG", temp_coworker_dir / "coworker.yaml")
+    monkeypatch.setattr("ww.cli._migrate_legacy_markers", lambda dry_run, auto_confirm: None)
     return root
 
 
@@ -29,7 +29,7 @@ def test_upgrade_makes_no_folder(machine):
 
 
 def test_install_makes_no_folder(machine, monkeypatch, tmp_path):
-    monkeypatch.setattr("coworker.installer.run", lambda *a, **k: SimpleNamespace(status="built", message="", code=0))
+    monkeypatch.setattr("ww.installer.run", lambda *a, **k: SimpleNamespace(status="built", message="", code=0))
     out = CliRunner().invoke(main, ["self-install", str(tmp_path)])
     assert out.exit_code == 0, out.output
     assert [p.name for p in machine.iterdir()] == ["app-worktrees"] and "tech-lead" not in out.output
@@ -42,6 +42,6 @@ def test_lead_folder_is_no_command():
 
 def test_only_the_setting_of_the_dashboard_is_read():
     """`projects_root` of coworker.yaml is read nowhere; `dashboard.projects_root` still is."""
-    source = Path(__file__).resolve().parents[2] / "src" / "coworker"
+    source = Path(__file__).resolve().parents[2] / "src" / "ww"
     lines = [line for path in source.rglob("*.py") for line in path.read_text(encoding="utf-8").splitlines() if "projects_root" in line]
     assert lines and all("dashboard.projects_root" in line for line in lines), lines

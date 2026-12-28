@@ -1,22 +1,32 @@
-"""The manual Qdrant steps (DSGN-I, PRD-O): bound to 127.0.0.1, data under ~/.coworker/."""
+"""The manual Qdrant steps (DSGN-I, PRD-O): bound to 127.0.0.1, data in our folder."""
 from __future__ import annotations
+
+import re
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
-from coworker.cli import main
-from coworker.qdrant_steps import steps
+from ww.cli import main
+from ww.qdrant_steps import steps
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
+@pytest.mark.parametrize("folder", [".ww", ".coworker"])
 @pytest.mark.parametrize("platform", ["linux", "darwin"])
-def test_steps_bind_loopback_and_keep_data_under_coworker(platform):
+def test_steps_bind_loopback_and_keep_data_in_the_folder_in_use(platform, folder, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    if folder == ".coworker":
+        (tmp_path / folder).mkdir()
     text = steps(platform)
+    assert not {".ww", ".coworker"} - {folder} & set(re.findall(r"\.ww\b|\.coworker\b", text))
     assert "QDRANT__SERVICE__HOST=127.0.0.1" in text
     assert "-p 127.0.0.1:6333:6333" in text
     assert "0.0.0.0:" not in text
-    assert 'QDRANT__STORAGE__STORAGE_PATH="$HOME/.coworker/' in text
-    assert "~/.coworker/memory/qdrant-server" in text
-    assert "COWORKER_QDRANT_URL=http://127.0.0.1:6333" in text
+    assert 'QDRANT__STORAGE__STORAGE_PATH="$HOME/' + folder + "/" in text
+    assert f"~/{folder}/memory/qdrant-server" in text
+    assert "WW_QDRANT_URL=http://127.0.0.1:6333" in text
 
 
 def test_macos_gets_the_macos_binary_and_no_service():
@@ -28,7 +38,10 @@ def test_macos_gets_the_macos_binary_and_no_service():
 def test_linux_gets_the_linux_binary_and_the_unit():
     text = steps("linux")
     assert "unknown-linux-gnu.tar.gz" in text
-    assert "coworker-qdrant.service" in text
+    assert "setup/qdrant/walter-worker-qdrant.service" in text
+    assert (ROOT / "setup/qdrant/walter-worker-qdrant.service").is_file()
+    old = text.index("disable --now coworker-qdrant"), text.index("rm ~/.config/systemd/user/coworker-qdrant.service")
+    assert old == tuple(sorted(old))
     assert "darwin" not in text
 
 

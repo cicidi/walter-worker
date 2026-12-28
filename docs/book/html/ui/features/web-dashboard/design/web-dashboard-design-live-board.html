@@ -45,7 +45,7 @@
 </tr>
 <tr>
 <td>State record</td>
-<td>One small file per session in <code>~/.coworker/analytics/live/</code>, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed</td>
+<td>One small file per session in <code>~/.ww/analytics/live/</code>, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed</td>
 </tr>
 <tr>
 <td>Running list</td>
@@ -259,7 +259,7 @@
 <p>A session names its feature by what it edits. The first rule that gives an answer is used.</p>
 <ol>
 <li><strong>The spec it edited last.</strong> When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database&#x27;s list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session&#x27;s own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.</li>
-<li><strong>Its last change.</strong> The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in <code>~/.coworker/analytics/sessions/&lt;id&gt;/edits.jsonl</code>. The last line names the feature and the checkout. A commit made in a shell counts here, although rule 1 does not see it.</li>
+<li><strong>Its last change.</strong> The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in <code>~/.ww/analytics/sessions/&lt;id&gt;/edits.jsonl</code>. The last line names the feature and the checkout. A commit made in a shell counts here, although rule 1 does not see it.</li>
 <li><strong>The marker of its folder.</strong> <code>ww feature activate</code> writes the name of the active feature into the folder&#x27;s <code>CLAUDE.local.md</code>. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says &quot;no spec&quot;.</li>
 <li><strong>None.</strong> The row says &quot;no feature&quot;.</li>
 </ol>
@@ -528,7 +528,7 @@
 <td>The Live page</td>
 </tr>
 </tbody></table></div>
-<p>One file per session, <code>~/.coworker/analytics/status/&lt;session&gt;.json</code>, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.</p>
+<p>One file per session, <code>~/.ww/analytics/status/&lt;session&gt;.json</code>, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.</p>
 <p>Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in <code>~/.claude.json</code>, which hold the cost of one session per project; no resume was observed. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>What comes in</th>
@@ -790,6 +790,11 @@
 <td>0.45.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.46.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

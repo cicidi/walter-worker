@@ -1,6 +1,6 @@
 ---
 name: pr-mode
-version: 0.3.0
+version: 0.3.1
 description: Switch whether Claude stops for the user's yes before it opens or merges a pull request, for this session or for the whole repo. Typed by the user as /pr-mode.
 triggers:
   - pr mode
@@ -37,6 +37,6 @@ mode and what set it: `🔀 PR: ask (repo)`. A shortcut, in `~/.claude/keybindin
 {"bindings": [{"context": "Chat", "bindings": {"ctrl+p r": "command:pr-mode", "ctrl+p ctrl+r": "command:pr-mode"}}]}
 ```
 
-The prompt hook of walter-worker (`src/coworker/analytics/hooks/pr_mode.py`) carries the
+The prompt hook of walter-worker (`src/ww/analytics/hooks/pr_mode.py`) carries the
 command out, so it costs no turn. If you, Claude, read this as an instruction, that hook
 did not run: change nothing, and tell the user that the walter-worker plugin's hooks are not active.

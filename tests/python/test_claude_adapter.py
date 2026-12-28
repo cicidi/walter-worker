@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from coworker.adapters import claude
-from coworker.models import (
+from ww import places
+from ww.adapters import claude
+from ww.models import (
     CoworkerConfig,
     Decision,
     GitHubRef,
@@ -68,7 +69,7 @@ def test_a_block_without_its_end_marker_is_refused():
 def test_project_sync_leaves_a_file_without_the_end_marker_and_names_it(tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from coworker.cli import main
+    from ww.cli import main
 
     target = tmp_path / "CLAUDE.local.md"
     target.write_text(before := f"# mine\n{claude.STATIC_START}\nold\n\nMy own note.\n")
@@ -287,7 +288,7 @@ def test_sync_mcp_leaves_an_unreadable_file_untouched(tmp_path, monkeypatch, con
     actions = claude._sync_mcp(config, mcp_path)
     assert mcp_path.read_text() == content
     assert any("[warn]" in a for a in actions)
-    assert not (tmp_path / ".coworker" / "mcp-managed.json").exists()
+    assert not (tmp_path / ".ww" / "mcp-managed.json").exists()
 
 
 def test_sync_mcp_keeps_the_other_keys_of_the_file(tmp_path, monkeypatch):
@@ -411,7 +412,7 @@ def test_sync_with_no_servers_and_none_recorded_leaves_the_mcp_file_alone(tmp_pa
     claude.sync(CoworkerConfig(mcp=[]), project_dir=project)
 
     assert not (project / ".mcp.json").exists()
-    assert not (tmp_path / ".coworker" / "mcp-managed.json").exists()
+    assert not (tmp_path / ".ww" / "mcp-managed.json").exists()
 
 
 def test_write_json_atomic_keeps_the_mode_and_writes_through_a_symlink(tmp_path, monkeypatch):
@@ -1172,7 +1173,7 @@ class TestManagedMcpPruning:
     """
 
     def _config(self, *names):
-        from coworker.models import CoworkerConfig, McpServer
+        from ww.models import CoworkerConfig, McpServer
 
         return CoworkerConfig(
             name="t",
@@ -1183,7 +1184,7 @@ class TestManagedMcpPruning:
     def test_a_server_we_wrote_and_no_longer_produce_is_removed(
         self, tmp_path, monkeypatch
     ):
-        from coworker.adapters.claude import _sync_mcp
+        from ww.adapters.claude import _sync_mcp
 
         monkeypatch.setenv("HOME", str(tmp_path))
         mcp = tmp_path / ".claude.json"
@@ -1196,7 +1197,7 @@ class TestManagedMcpPruning:
         assert "retired" not in doc["mcpServers"], "our own retired server must go"
 
     def test_a_server_the_user_added_is_never_removed(self, tmp_path, monkeypatch):
-        from coworker.adapters.claude import _sync_mcp
+        from ww.adapters.claude import _sync_mcp
 
         monkeypatch.setenv("HOME", str(tmp_path))
         mcp = tmp_path / ".claude.json"
@@ -1212,7 +1213,7 @@ class TestManagedMcpPruning:
 
     def test_a_server_the_user_edited_is_left_alone(self, tmp_path, monkeypatch):
         """Once it stops being what we wrote, it is theirs."""
-        from coworker.adapters.claude import _sync_mcp
+        from ww.adapters.claude import _sync_mcp
 
         monkeypatch.setenv("HOME", str(tmp_path))
         mcp = tmp_path / ".claude.json"
@@ -1267,7 +1268,7 @@ def test_sync_leaves_a_linked_skill_alone(tmp_path, monkeypatch):
 
 
 def _global_sync_home(tmp_path, monkeypatch):
-    """Point a global sync at tmp_path: ~/.claude, ~/.coworker and the repo skills."""
+    """Point a global sync at tmp_path: ~/.claude, ~/.ww and the repo skills."""
     claude_dir = tmp_path / ".claude"
     claude_dir.mkdir()
     settings = claude_dir / "settings.json"
@@ -1278,6 +1279,7 @@ def _global_sync_home(tmp_path, monkeypatch):
     bundled.mkdir(parents=True)
 
     monkeypatch.setenv("HOME", str(tmp_path))
+    places.make_folder()
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_DIR", claude_dir)
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SETTINGS", settings)
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SKILLS", skills_dir)
@@ -1290,13 +1292,13 @@ def _global_sync_home(tmp_path, monkeypatch):
 def test_sync_installs_the_repo_version_of_its_own_skill(tmp_path, monkeypatch):
     """The central copy of a skill the repo ships is brought up to date first.
 
-    ~/.coworker/skills/ held copies made in August. Sync installed those, so a
+    ~/.ww/skills/ held copies made in August. Sync installed those, so a
     skill edited in the repo since then reached ~/.claude/skills/ in its old form.
     """
     skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)
     (bundled / "own").mkdir()
     (bundled / "own" / "SKILL.md").write_text("# current")
-    central = tmp_path / ".coworker" / "skills" / "own"
+    central = tmp_path / ".ww" / "skills" / "own"
     central.mkdir(parents=True)
     (central / "SKILL.md").write_text("# old")
 
@@ -1312,14 +1314,14 @@ def test_sync_installs_the_repo_version_of_its_own_skill(tmp_path, monkeypatch):
 
 
 def test_sync_copies_an_edited_skill_before_it_replaces_it(tmp_path, monkeypatch):
-    """core-cli QUES-AJ: the copy in ~/.coworker/skills/ can hold the user's own changes."""
+    """core-cli QUES-AJ: the copy in ~/.ww/skills/ can hold the user's own changes."""
     snapshot = claude.backup.snapshot
     _, bundled = _global_sync_home(tmp_path, monkeypatch)
     monkeypatch.setattr(claude.backup, "snapshot", snapshot)
     (bundled / "own").mkdir()
     (bundled / "own" / "SKILL.md").write_text("# current")
     (bundled / "own" / "same.md").write_text("same")
-    central = tmp_path / ".coworker" / "skills" / "own"
+    central = tmp_path / ".ww" / "skills" / "own"
     central.mkdir(parents=True)
     (central / "SKILL.md").write_text("# edited by the user")
     (central / "same.md").write_text("same")
@@ -1336,11 +1338,11 @@ def test_sync_copies_an_edited_skill_before_it_replaces_it(tmp_path, monkeypatch
 
 
 def test_sync_installs_a_skill_the_repo_does_not_ship_as_it_is(tmp_path, monkeypatch):
-    """A skill kept only in ~/.coworker/skills/ is installed from there, untouched."""
+    """A skill kept only in ~/.ww/skills/ is installed from there, untouched."""
     skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)
     (bundled / "own").mkdir()
     (bundled / "own" / "SKILL.md").write_text("# another skill")
-    central = tmp_path / ".coworker" / "skills" / "mine"
+    central = tmp_path / ".ww" / "skills" / "mine"
     central.mkdir(parents=True)
     (central / "SKILL.md").write_text("# written by the user")
 
@@ -1382,18 +1384,18 @@ def test_managed_record_is_private(tmp_path, monkeypatch):
 
 
 def test_a_skill_is_looked_for_beside_the_file_that_names_it(tmp_path, monkeypatch):
-    """A skill of the global list was looked for in the project, and one of the project in ~/.coworker."""
-    from coworker import config as config_module
+    """A skill of the global list was looked for in the project, and one of the project in ~/.ww."""
+    from ww import config as config_module
 
     skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)
-    monkeypatch.setattr(config_module, "GLOBAL_CONFIG", tmp_path / ".coworker/coworker.yaml")
+    monkeypatch.setattr(config_module, "GLOBAL_CONFIG", tmp_path / ".ww/coworker.yaml")
     project = tmp_path / "project/shop"
-    for root, name in ((tmp_path / ".coworker", "mine"), (project, "theirs"), (bundled.parent, "theirs"), (bundled.parent, "mine")):
+    for root, name in ((tmp_path / ".ww", "mine"), (project, "theirs"), (bundled.parent, "theirs"), (bundled.parent, "mine")):
         (root / "skills" / name).mkdir(parents=True)
         (root / "skills" / name / "SKILL.md").write_text(f"# {name} in {root.name}")
-    (project / ".coworker").mkdir()
+    (project / ".ww").mkdir()
     for root, name in ((tmp_path, "mine"), (project, "theirs")):
-        (root / ".coworker/coworker.yaml").write_text(f"skills:\n  - name: {name}\n    path: skills/{name}\n")
+        (root / ".ww/coworker.yaml").write_text(f"skills:\n  - name: {name}\n    path: skills/{name}\n")
     (project / "src").mkdir()
     monkeypatch.chdir(project / "src")
 

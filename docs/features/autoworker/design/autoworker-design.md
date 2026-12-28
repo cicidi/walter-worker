@@ -25,7 +25,7 @@ The user stories are in the [PRD](../prd/autoworker-prd.md#user-stories).
 
 ## Implementation Decisions
 
-The agent runs as `claude -p <prompt> --output-format json` so the supervisor can read a structured result (ARD-B). A missing `claude` command is a failed round, never a silent fallback to a tool-less mode (ARD-C). There is no `coworker autoworker` command; the two commands are `ww run` and `ww find-issues run`.
+The agent runs as `claude -p <prompt> --output-format json` so the supervisor can read a structured result (ARD-B). A missing `claude` command is a failed round, never a silent fallback to a tool-less mode (ARD-C). There is no `ww autoworker` command; the two commands are `ww run` and `ww find-issues run`.
 
 ## Design
 
@@ -33,7 +33,7 @@ The agent runs as `claude -p <prompt> --output-format json` so the supervisor ca
 
 `ww run [--loop] [--max-hours 12] [--project walter-worker]` prints a hint and exits 0 without `--loop`, which implements PRD-A. `--max-hours` accepts whole hours only. `--max-hours 0` runs no round, still writes a completed summary, and exits 0.
 
-With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module, and tries to set the three up. The `openai` package need not be installed (QUES-G). If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.coworker/memory/vector` and the analytics database (by default `~/.coworker/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped.
+With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module, and tries to set the three up. The `openai` package need not be installed (QUES-G). If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.ww/memory/vector` and the analytics database (by default `~/.ww/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped.
 
 ### DSGN-B — Rounds and stopping
 
@@ -86,7 +86,7 @@ The wrong-history commands are specified in the [memory-platform design](../../m
 
 ## Further Notes
 
-`src/coworker/autoworker/rules.py` and `state.py` define gap checks, a requirement auditor, a dead-code detector, and state helpers that have unit tests but no caller in either command. One of them still reads the documentation path from before the move to `docs/features/`.
+`src/ww/autoworker/rules.py` and `state.py` define gap checks, a requirement auditor, a dead-code detector, and state helpers that have unit tests but no caller in either command. One of them still reads the documentation path from before the move to `docs/features/`.
 
 ## Alternatives Considered
 
@@ -115,14 +115,14 @@ Because the audit lives in a prompt, its quality cannot be tested, and the super
 | **QUES-D** | State always goes to the self-evolving-agent folder in the current directory, whatever `--project` says, and that folder is not ignored by git. Write per project, and ignore it? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-E** | The `prd` phase of `find-issues` counts lines starting `- R` or containing `R1` or `R2`, and the `spec` phase looks for `spec/` and `## §` headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases? | Found in the code at `a0f4ce0`. The `prd` part was added by the 2026-11-24 review. | cicidi | no |
 | **QUES-F** | The rule classes and state helpers are tested but never called. Wire them in, or remove them? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-G** | `run --loop` imports the `openai` package before its reduced-mode error handling, so an install without the `memory` extra stops with `ModuleNotFoundError` before any round. Move the imports inside the error handling, or declare the extra required? | No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in `src/coworker/memory/llm.py`. | cicidi | no |
+| **QUES-G** | `run --loop` imports the `openai` package before its reduced-mode error handling, so an install without the `memory` extra stops with `ModuleNotFoundError` before any round. Move the imports inside the error handling, or declare the extra required? | No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in `src/ww/memory/llm.py`. | cicidi | no |
 | **QUES-H** | Wrong-history injection needs one critical entry but then writes critical and high rules. It writes to `~/CLAUDE.local.md`, which reaches the agent only when the working folder is inside the home folder, and an error is only logged. Change the trigger, the content, or the target so PRD-F holds for every project? | Found by the 2026-11-24 review. The agent's own lessons are recorded as high, so they never trigger an injection. | cicidi | no |
 | **QUES-I** | The state file name uses the UTC date at each write, so a run that crosses UTC midnight splits across two files and leaves the first one `in_progress` without a summary. Fix the date when the run starts? | Fixed 2026-12-26 in the bug loop: the file name is fixed when the run starts (DSGN-C). | cicidi | no |
 | **QUES-J** | `find-issues run --phases ""` runs no phase, writes a report with only its title, and exits 0. Treat an empty phase list as an error, as PRD-E requires for an unknown phase name? | Fixed 2026-12-26 in the bug loop: it is an error (DSGN-D). | cicidi | no |
 
 ## Reversibility
 
-Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status `in_progress` and has no summary. The state and report files can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to `~/CLAUDE.local.md` must be removed by hand. Setup may also create `~/.coworker/memory/vector` and the analytics database outside the repository (DSGN-A). The memory and analytics commands share them, so deleting them affects those commands too.
+Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status `in_progress` and has no summary. The state and report files can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to `~/CLAUDE.local.md` must be removed by hand. Setup may also create `~/.ww/memory/vector` and the analytics database outside the repository (DSGN-A). The memory and analytics commands share them, so deleting them affects those commands too.
 
 ## Terms
 
@@ -142,3 +142,4 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.4 | 2026-12-25 | Out of Scope no longer names the self-evolving-agent documents, which are deleted |
 | 0.5 | 2026-12-26 | DSGN-C: failed rounds are recorded and a fully failed run exits 1; one file and one header for each run; the reason `claude` gives. DSGN-D: a test timeout is reported, an empty `--phases` refused. QUES-A, B, G, I, J answered |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

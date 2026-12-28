@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-HOOK = REPO / "src" / "coworker" / "analytics" / "hooks" / "on-session-start.sh"
+HOOK = REPO / "src" / "ww" / "analytics" / "hooks" / "on-session-start.sh"
 
 
 def _sha(path: Path) -> str:
@@ -63,7 +63,7 @@ def machine(tmp_path):
 
 def _coworker(env, cwd, *args, stdin=""):
     run = subprocess.run(
-        [sys.executable, "-c", "from coworker.cli import main; main()", *args],
+        [sys.executable, "-c", "from ww.cli import main; main()", *args],
         cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=60,
     )
     assert run.returncode == 0, f"coworker {' '.join(args)} failed:\n{run.stdout}\n{run.stderr}"
@@ -89,7 +89,7 @@ def test_tst_n_no_step_changes_a_claude_md(machine):
     _coworker(env, project, "upgrade", "--yes")
 
     assert {p: _sha(p) for p in before} == before
-    found = sorted(p for p in home.rglob("CLAUDE.md") if ".coworker" not in p.parts)
+    found = sorted(p for p in home.rglob("CLAUDE.md") if ".ww" not in p.parts)
     assert found == sorted(before)
 
     local = (project / "CLAUDE.local.md").read_text(encoding="utf-8")

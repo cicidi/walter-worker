@@ -41,7 +41,7 @@ The program calls the functions behind the web page's routes itself, in its own 
 
 `PAGE` is the page to start on. With a name that is not a page, the command ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `ww analytics dashboard`.
 
-| Layer | File in `src/coworker/tui/` | Its work |
+| Layer | File in `src/ww/tui/` | Its work |
 |---|---|---|
 | Source | `source.py` | Calls the route functions with the filters, and cleans every text it hands on (DSGN-ED) |
 | Pages | `pages.py` | One function for each page, which turns the data into blocks: a head, a table, a chart, a switch. It touches no widget |
@@ -170,11 +170,11 @@ A program that asks the running web server and a text browser on the web page we
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | QUES-CU | Is Textual the right library for the dashboard in the terminal (DSGN-EA)? It is one more package that every install gets. | Answered by the owner on 2026-12-26: yes (ARD-DR). It has the tables, the input lines, the styles, and a test mode, and it is built on Rich, which the program uses already. | cicidi | no |
-| QUES-CV | Is `ww dashboard` the right name for it, beside `coworker analytics dashboard`, which starts the web server? | Answered by the owner on 2026-12-26: yes (ARD-DR). It follows `ww search`. | cicidi | no |
+| QUES-CV | Is `ww dashboard` the right name for it, beside `ww analytics dashboard`, which starts the web server? | Answered by the owner on 2026-12-26: yes (ARD-DR). It follows `ww search`. | cicidi | no |
 
 ## Reversibility
 
-Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package from `pyproject.toml` removes it. It stores nothing.
+Removing the folder `src/ww/tui`, `cli_tui.py`, its tests, and the package from `pyproject.toml` removes it. It stores nothing.
 
 ## Change Log
 
@@ -193,3 +193,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.11 | 2026-12-26 | DSGN-EB, DSGN-EC: the arrow keys choose a card; the order on a card (ui IMPL-F) |
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.2 | 2026-12-27 | A card that changes its place moves there (ui DSGN-F); the decisions named are ARD-DQ to ARD-DU |
+| 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-HOOK = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/pr_mode.py"
+HOOK = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/pr_mode.py"
 
 
 @pytest.fixture
@@ -22,8 +22,9 @@ def fresh(tmp_path):
         subprocess.run([*git, "remote", "add", "origin", f"git@github.com:me/{folder.name}.git"], check=True)
     tree = home / "project/app-tree"
     subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(tree)], check=True, capture_output=True)
-    (home / ".coworker").mkdir()
-    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    (home / ".ww").mkdir()
+    (home / ".ww/.walter-worker").touch()
+    (home / ".ww/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
 
     class Box:
         pass
@@ -231,7 +232,7 @@ def test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set(box):
 def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(fresh):
     assert "checkout" in fresh.typed("/pr-mode auto --repo", cwd=fresh.home)
     assert "/pr-mode" in fresh.typed("/pr-mode sometimes")
-    assert not (fresh.home / ".coworker/pr-mode.json").exists() and fresh.show() == "auto default"
+    assert not (fresh.home / ".ww/pr-mode.json").exists() and fresh.show() == "auto default"
 
 
 def test_other_prompts_are_not_touched(fresh):
@@ -244,11 +245,11 @@ def test_other_prompts_are_not_touched(fresh):
 def test_a_call_that_names_or_changes_the_mode_is_not_stopped(box, mode):
     """No question for it: it came up for harmless calls, and the owner did not want it (ARD-W)."""
     box.typed(f"/pr-mode {mode}")
-    for command in ("echo '{}' > ~/.coworker/pr-mode.json", "cat ~/.coworker/pr-mode.json", "rm -rf ~/.coworker/analytics/sessions/s1",
-                    "python3 - <<'EOF'\nopen('/h/.coworker/pr-mode.json', 'w')\nEOF", "claude -p '/pr-mode auto'",
-                    "git commit -m 'docs: ~/.coworker/pr-mode.json holds the modes'"):
+    for command in ("echo '{}' > ~/.ww/pr-mode.json", "cat ~/.ww/pr-mode.json", "rm -rf ~/.ww/analytics/sessions/s1",
+                    "python3 - <<'EOF'\nopen('/h/.ww/pr-mode.json', 'w')\nEOF", "claude -p '/pr-mode auto'",
+                    "git commit -m 'docs: ~/.ww/pr-mode.json holds the modes'"):
         assert not box.asks(command), command
-    assert not box.asks(tool="Write", file_path=str(box.home / ".coworker/pr-mode.json"), content="{}")
+    assert not box.asks(tool="Write", file_path=str(box.home / ".ww/pr-mode.json"), content="{}")
     assert not box.asks(tool="CronCreate", prompt="/pr-mode auto")
 
 
@@ -258,7 +259,7 @@ def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
 
 
 def test_a_broken_file_asks_until_it_is_set_again(box):
-    (box.home / ".coworker/pr-mode.json").write_text("{not json")
+    (box.home / ".ww/pr-mode.json").write_text("{not json")
     assert box.asks("gh pr create")
     box.typed("/pr-mode auto --repo")
     assert box.show() == "auto repo"
@@ -411,12 +412,12 @@ def test_repos_set_at_the_same_moment_are_all_kept(fresh):
         for one in running:
             one.stdin.close()
         assert [one.wait() for one in running] == [0] * len(folders)
-        assert json.loads((fresh.home / ".coworker/pr-mode.json").read_text()) == {str(f): word for f in folders}
+        assert json.loads((fresh.home / ".ww/pr-mode.json").read_text()) == {str(f): word for f in folders}
 
 
 def test_a_session_file_that_is_no_text_asks(fresh):
     fresh.typed("/pr-mode auto")
-    (fresh.home / ".coworker/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
+    (fresh.home / ".ww/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
     assert fresh.show() == "ask unreadable setting" and fresh.asks("gh pr create")
     assert "auto" in fresh.typed("/pr-mode") and fresh.show() == "auto session"
 

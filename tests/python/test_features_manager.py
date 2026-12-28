@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
 import pytest
 
-from coworker.features.manager import FeatureManager, _extract_active_name
+from ww.features.manager import FeatureManager, _extract_active_name
 
 
 # ── _extract_active_name (pure function) ──────────────────────────────────
@@ -173,7 +173,7 @@ class TestRemove:
         # Mock remove_feature at the manager level
         deactivated = []
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: deactivated.append("removed") or ["removed feature 'active-remove'"],
         )
 
@@ -194,11 +194,11 @@ class TestActivate:
 
         injected_configs = []
         monkeypatch.setattr(
-            "coworker.features.manager.inject_feature",
+            "ww.features.manager.inject_feature",
             lambda config, project_dir: injected_configs.append(config) or ["injected"],
         )
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: ["no feature"],
         )
 
@@ -214,11 +214,11 @@ class TestActivate:
 
         call_order = []
         monkeypatch.setattr(
-            "coworker.features.manager.inject_feature",
+            "ww.features.manager.inject_feature",
             lambda config, project_dir: call_order.append("inject") or ["injected"],
         )
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: call_order.append("remove") or ["no feature"],
         )
 
@@ -237,7 +237,7 @@ class TestDeactivate:
 
         remove_calls = []
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: remove_calls.append(project_dir) or ["removed feature 'test'"],
         )
 
@@ -249,7 +249,7 @@ class TestDeactivate:
     def test_deactivate_no_active_feature(self, temp_features_dir, temp_project_dir, monkeypatch):
         manager = FeatureManager(project_dir=temp_project_dir)
         monkeypatch.setattr(
-            "coworker.features.manager.remove_feature",
+            "ww.features.manager.remove_feature",
             lambda project_dir: ["no feature in CLAUDE.local.md"],
         )
 

@@ -17,7 +17,7 @@ OPEN = "# Design\n\n## Open Questions\n\n" + HEAD + "| QUES-A | Which name? | No
 
 def _checkout(monkeypatch, tmp_path, name="search", folder=None):
     """A checkout a lead may work in: git, a feature in CLAUDE.local.md, its record and its four documents."""
-    from coworker import config
+    from ww import config
 
     monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
     at = folder or tmp_path / name
@@ -34,7 +34,7 @@ def _checkout(monkeypatch, tmp_path, name="search", folder=None):
 @pytest.fixture(autouse=True)
 def live(monkeypatch):
     """The Live records the command sees: none, unless a test adds one."""
-    from coworker import cli_lead
+    from ww import cli_lead
 
     records = []
     monkeypatch.setattr(cli_lead, "_live", lambda: records)
@@ -43,7 +43,7 @@ def live(monkeypatch):
 
 
 def _run(monkeypatch, folder, *args, tmux=True, typed=None):
-    from coworker.cli import main
+    from ww.cli import main
 
     monkeypatch.setenv("TMUX", "/tmp/tmux-1000/default,1,0") if tmux else monkeypatch.delenv("TMUX", raising=False)
     ran = []
@@ -336,5 +336,5 @@ def test_a_lead_that_checks_its_own_checkout_does_not_stop_itself(monkeypatch, t
     ("walter-worker", "prd-backfill", "walter-worker-prd-backfill-swarm"), ("app", "apples", "app-apples-swarm"),
     ("my.shop", "pay:1", "my_shop-pay_1-swarm"), ("", "search", "search-swarm")])
 def test_the_teammates_session_names_the_project_once(project, folder, name):
-    from coworker import lead
+    from ww import lead
     assert lead.team_session(f"/any/{folder}", project) == name

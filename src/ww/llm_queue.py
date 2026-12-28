@@ -1,0 +1,168 @@
+"""Model jobs that wait for Haiku, in ~/.ww/llm-queue/ (DSGN-D).
+
+When Haiku fails and no cloud model may stand in (`cloud_llm` is off), a job
+that can be redone later is written here as one JSON file: its kind, the
+payload needed to redo it, the failed attempts so far and when it was made.
+Three kinds can wait: memory extraction (`capture`), the session summary
+(`summary`) and the handoff (`handoff`). A capture also waits here for the
+search model, for as long as its download takes (memory/search_model.py). Interactive callers (the dashboard
+button, `knowledge`) are told the model is not available instead.
+
+`ww llm-queue retry`, which the SessionStart and SessionEnd hooks run in
+the background, redoes each job once. A job that fails three retries is
+dropped with one log line. When it is the model that does not answer, the run
+ends there, and the job is charged with it once a day at most: the hooks run
+several times an hour, and three runs during one outage emptied the queue.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import re
+import tempfile
+import time
+from pathlib import Path
+from typing import Callable
+
+from . import config, places, settings
+
+MAX_ATTEMPTS = 3
+
+
+def queue_dir() -> Path:
+    return config.GLOBAL_DIR / "llm-queue"
+
+
+def _path(kind: str, key: str) -> Path:
+    return queue_dir() / f"{kind}-{re.sub(r'[^A-Za-z0-9_.-]', '_', key)}.json"
+
+
+def _write(path: Path, job: dict) -> None:
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".job.", suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(job, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def put(kind: str, key: str, payload: dict) -> Path:
+    """Queue a job. One already waiting under the same kind and key is kept as it is, attempts and all."""
+    path = _path(kind, key)
+    if not path.exists():
+        places.mkdir(path.parent)
+        _write(path, {"kind": kind, "payload": payload, "attempts": 0,
+                      "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
+    return path
+
+
+def count() -> int:
+    """How many jobs wait."""
+    folder = queue_dir()
+    return sum(1 for _ in folder.glob("*.json")) if folder.is_dir() else 0
+
+
+def _capture(payload: dict) -> None:
+    if not settings.get("memory.capture"):
+        return  # switched off while the job waited
+    from .memory.capture import capture_session
+
+    result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "")
+    if result.error:
+        raise result.unavailable or RuntimeError(result.error)
+
+
+def _summary(payload: dict) -> None:
+    from .analytics import outcome
+
+    try:
+        if outcome.due(payload["session_id"], Path(payload["transcript"])):
+            outcome.generate(payload["session_id"])
+    except outcome.Unknown:
+        pass  # nothing left to summarise
+
+
+def _handoff(payload: dict) -> None:
+    from . import handoff
+    from .memory.llm import EXHAUSTED, ModelUnavailable
+
+    failed = [line for line in handoff.auto(payload["session"], payload["transcript"]) if ": failed: " in line]
+    if failed:
+        message = "; ".join(failed)
+        raise ModelUnavailable(message) if EXHAUSTED in message else RuntimeError(message)
+
+
+HANDLERS: dict[str, Callable[[dict], None]] = {"capture": _capture, "summary": _summary, "handoff": _handoff}
+
+
+def _read(path: Path) -> dict | None:
+    """The job in a file, or None when it holds none that can be run."""
+    try:
+        job = json.loads(path.read_text(encoding="utf-8"))
+        job["attempts"] = int(job.get("attempts") or 0)
+        return job if job["kind"] in HANDLERS and isinstance(job["payload"], dict) else None
+    except FileNotFoundError:
+        raise  # done by an earlier run
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def _last_tried(path: Path) -> tuple[int, str]:
+    try:
+        return path.stat().st_mtime_ns, path.name  # written again after each try
+    except OSError:
+        return 0, path.name
+
+
+def retry() -> list[str]:
+    """Redo every waiting job once, the one not tried for longest first. Returns a log line for each done or dropped.
+
+    Costs one directory listing when the queue is empty. A second run while one
+    is at work returns at once.
+    """
+    folder = queue_dir()
+    jobs = sorted(folder.glob("*.json"), key=_last_tried) if folder.is_dir() else []
+    if not jobs:
+        return []
+    from .memory.llm import ModelUnavailable
+    from .memory.mem0_client import SearchModelMissing
+
+    lines = []
+    with open(folder / ".lock", "w", encoding="utf-8") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return []
+        for path in jobs:
+            stamp = time.strftime("%Y-%m-%d %H:%M")
+            try:
+                job = _read(path)
+            except FileNotFoundError:
+                continue
+            if job is None:
+                path.unlink(missing_ok=True)
+                lines.append(f"{stamp} dropped {path.stem}: the job file cannot be read")
+                continue
+            try:
+                HANDLERS[job["kind"]](job["payload"])
+            except SearchModelMissing:
+                continue  # nothing was tried
+            except Exception as exc:  # noqa: BLE001 - any failure is one failed attempt
+                away, today = isinstance(exc, ModelUnavailable), _today()
+                attempts = job["attempts"] + (0 if away and job.get("away") == today else 1)
+                if attempts >= MAX_ATTEMPTS:
+                    path.unlink(missing_ok=True)
+                    reason = " ".join(str(exc).split())[:300]
+                    lines.append(f"{stamp} dropped {path.stem} after {attempts} failed attempts: {reason}")
+                else:
+                    _write(path, {**job, "attempts": attempts, **({"away": today} if away else {})})
+                if away:
+                    break  # the next job would ask the same model
+            else:
+                path.unlink(missing_ok=True)
+                lines.append(f"{stamp} done {path.stem}")
+    return lines

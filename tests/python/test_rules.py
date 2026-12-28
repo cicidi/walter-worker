@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import pytest
 import yaml
-from coworker import backup
-from coworker import rules as rules_mod
-from coworker.adapters.claude import inject_feature
-from coworker.dashboard.app import app
-from coworker.models import FeatureConfig
-from coworker.rules import (
+from ww import backup
+from ww import rules as rules_mod
+from ww.adapters.claude import inject_feature
+from ww.dashboard.app import app
+from ww.models import FeatureConfig
+from ww.rules import (
     RULES_END,
     RULES_START,
     Rule,
@@ -137,8 +137,8 @@ def _git(cwd, *args):
 @pytest.fixture
 def catalog_project(tmp_path, monkeypatch):
     """A catalog project with one worktree; both have an active feature."""
-    from coworker import config
-    from coworker.models import ProjectCatalog, ProjectEntry
+    from ww import config
+    from ww.models import ProjectCatalog, ProjectEntry
 
     monkeypatch.setattr(config, "GLOBAL_DIR", tmp_path / "global")
     repo = tmp_path / "proj"
@@ -174,8 +174,8 @@ def test_switching_the_last_rule_off_and_on_again_still_reaches_the_folder(two_r
 
 
 def test_a_folder_without_a_feature_is_left_alone(two_rules, catalog_project, tmp_path):
-    from coworker import config
-    from coworker.models import ProjectEntry
+    from ww import config
+    from ww.models import ProjectEntry
 
     plain = tmp_path / "plain"
     plain.mkdir()
@@ -361,8 +361,8 @@ def wrong(request):
 
 def test_an_activation_reads_the_rules_before_it_changes_anything(wrong, tmp_path, temp_features_dir, monkeypatch):
     from click.testing import CliRunner
-    from coworker.cli import main
-    from coworker.config import load_feature, save_feature
+    from ww.cli import main
+    from ww.config import load_feature, save_feature
 
     folder = tmp_path / "app"
     folder.mkdir()
@@ -385,8 +385,8 @@ def test_the_page_says_what_is_wrong_in_the_file(wrong):
 
 
 def test_a_switch_makes_one_backup_of_all_it_changes(two_rules, catalog_project, tmp_path):
-    from coworker import config
-    from coworker.models import ProjectEntry
+    from ww import config
+    from ww.models import ProjectEntry
 
     folders = [*catalog_project, tmp_path / "third"]
     folders[2].mkdir()
@@ -435,7 +435,7 @@ def test_a_folder_that_cannot_be_written_is_named_with_the_way_back(two_rules, c
 
 
 def test_a_folder_keeps_the_rules_and_the_switches_when_its_feature_ends(two_rules, catalog_project):
-    from coworker.features.manager import FeatureManager
+    from ww.features.manager import FeatureManager
 
     repo, _ = catalog_project
     FeatureManager(project_dir=repo).deactivate()

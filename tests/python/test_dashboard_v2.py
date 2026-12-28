@@ -15,11 +15,12 @@ from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
 import pytest
-from coworker.analytics.db import SCHEMA
-from coworker.dashboard import queries_memory_roi as roi
-from coworker.dashboard import queries_v2 as v2
-from coworker.dashboard.app import app
-from coworker.dashboard.queries_v2 import Filters
+from ww import places
+from ww.analytics.db import SCHEMA
+from ww.dashboard import queries_memory_roi as roi
+from ww.dashboard import queries_v2 as v2
+from ww.dashboard.app import app
+from ww.dashboard.queries_v2 import Filters
 from fastapi.testclient import TestClient
 
 
@@ -200,10 +201,10 @@ class TestWhatAScriptRan:
 
     @pytest.fixture
     def client(self, db, memory_home, monkeypatch):
-        from coworker.dashboard import queries_evolution
-        from coworker.memory.mem0_client import Mem0Client
+        from ww.dashboard import queries_evolution
+        from ww.memory.mem0_client import Mem0Client
 
-        skill = memory_home / ".coworker" / "skills" / "made"
+        skill = memory_home / ".ww" / "skills" / "made"
         skill.mkdir(parents=True)
         (skill / "usage.json").write_text('{"provenance": "agent", "state": "active"}')
         conn = db()
@@ -276,7 +277,7 @@ class TestWhatTheUserSaid:
 
     @pytest.fixture
     def told(self, db, monkeypatch):
-        from coworker.dashboard import queries
+        from ww.dashboard import queries
         monkeypatch.setattr(queries, "get_db", v2.get_db)
         conn = v2.get_db()
         conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', ?, 'user', ?, ?)",
@@ -371,7 +372,7 @@ class TestOtherPages:
 
 def test_a_prompt_says_how_long_it_was_worked_on(db, monkeypatch):
     """Until the last event before the next prompt; a background task that ended an hour later is no work."""
-    from coworker.dashboard import queries
+    from ww.dashboard import queries
 
     monkeypatch.setattr(queries, "get_db", db)
     conn = db()
@@ -409,8 +410,9 @@ def _lesson(i, **meta):
 
 @pytest.fixture
 def memory_home(tmp_path):
-    mem = tmp_path / ".coworker" / "memory"
+    mem = tmp_path / ".ww" / "memory"
     mem.mkdir(parents=True)
+    (tmp_path / ".ww" / places.MARKER).touch()
     (mem / "audit.log").write_text(
         "2026-11-24T01:00:00Z sync stop a tool=session-end lessons=4 ms=2000 ok\n"
         "2026-11-24T02:00:00Z sync stop a tool=session-end lessons=2 ms=4000 ok\n"
@@ -425,7 +427,7 @@ def memory_home(tmp_path):
 class TestMemoryRoi:
     def run(self, home, entries=None):
         client = FakeMem0(entries if entries is not None else [_lesson(1), _lesson(2, source_session="b", use_count=0)])
-        return roi.memory_roi(mem0_client=client, memory_dir=home / ".coworker" / "memory", home=home)
+        return roi.memory_roi(mem0_client=client, memory_dir=home / ".ww" / "memory", home=home)
 
     def test_capture_comes_from_the_audit_log(self, db, memory_home):
         c = self.run(memory_home)["capture"]
@@ -499,7 +501,7 @@ class TestMemoryRoi:
         assert "CLAUDE.local.md" not in " ".join(v["text"] for v in r["verdicts"])  # sessions get notes another way
 
     def test_only_a_session_that_never_got_through_is_lost(self, db, memory_home):
-        log = memory_home / ".coworker" / "memory" / "audit.log"
+        log = memory_home / ".ww" / "memory" / "audit.log"
 
         def verdict():
             return next(v for v in self.run(memory_home)["verdicts"] if "captured" in v["text"])
@@ -508,7 +510,7 @@ class TestMemoryRoi:
         assert verdict()["tone"] == "good" and "1 of them after a failed attempt." in verdict()["text"]
 
     def test_the_notes_a_new_session_is_handed(self, db, memory_home):
-        own = memory_home / ".coworker"
+        own = memory_home / ".ww"
         (own / "features").mkdir()
         for name, rest in (("with", "projects: [{name: alpha}]"), ("bare", "projects: []"), ("gone", "status: archived"), ("torn", "{")):
             (own / "features" / f"{name}.yaml").write_text(f"name: {name}\n{rest}\n")
@@ -543,7 +545,7 @@ class TestMemoryRoi:
             def list_entries(self, **kw):
                 raise RuntimeError("Storage folder is already accessed")
 
-        r = roi.memory_roi(mem0_client=Broken(), memory_dir=memory_home / ".coworker" / "memory", home=memory_home)
+        r = roi.memory_roi(mem0_client=Broken(), memory_dir=memory_home / ".ww" / "memory", home=memory_home)
         assert r["store"] is None and "already accessed" in r["store_error"]
         assert r["funnel"][1]["value"] is None
 
@@ -571,7 +573,7 @@ def test_every_v2_route_answers(db, route):
 
 
 def test_memory_routes_use_the_injected_store(db, memory_home, monkeypatch):
-    from coworker.memory.mem0_client import Mem0Client
+    from ww.memory.mem0_client import Mem0Client
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls, **kw: FakeMem0([_lesson(1)])))
     monkeypatch.setenv("HOME", str(memory_home))
     client = TestClient(app)
@@ -637,7 +639,7 @@ def test_the_time_of_a_tool_is_the_median_of_the_calls_that_have_one(db):
 
 
 class TestPageFiles:
-    static = resource_files("coworker.dashboard") / "static"
+    static = resource_files("ww.dashboard") / "static"
 
     def sources(self):
         return {f.name: f.read_text() for f in (self.static / "app").iterdir() if f.name.endswith(".js")}
@@ -721,7 +723,7 @@ def _live_record(folder, name, **fields):
 
 def _live_folder(tmp_path, monkeypatch, alive=None, watched=False):
     """A folder of state records, and what Claude Code's list of running sessions answers."""
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     folder = tmp_path / "live"
     folder.mkdir()
@@ -778,7 +780,7 @@ def test_a_session_that_left_the_running_list_is_closed(db, tmp_path, monkeypatc
 
 def test_closing_a_session_does_not_undo_a_newer_event(tmp_path):
     """A hook can write the record between the moment it is read and the moment it is closed."""
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     _live_record(tmp_path, "a", state="working", last=1)
     read = live._read(tmp_path / "a")
@@ -818,7 +820,7 @@ def test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded(db, 
 
 
 def test_the_running_list_is_read_from_claude_code(tmp_path, monkeypatch):
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     fake = tmp_path / "claude"
     fake.write_text("""#!/bin/sh
@@ -878,7 +880,7 @@ def test_a_program_in_the_background_does_not_hide_that_the_session_waits(db, tm
 
 
 def test_a_program_in_the_background_is_told_from_a_turn(tmp_path, monkeypatch):
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     monkeypatch.setenv("HOME", str(tmp_path))
     own = tmp_path / ".claude" / "sessions"
@@ -895,7 +897,7 @@ def test_a_program_in_the_background_is_told_from_a_turn(tmp_path, monkeypatch):
 
 
 def test_a_session_whose_work_is_finished_is_ready(db, tmp_path, monkeypatch):
-    from coworker.analytics.db import get_db
+    from ww.analytics.db import get_db
 
     now = 2_000_000_000
     alive = {sid: {"sessionId": sid, "status": status} for sid, status in
@@ -925,7 +927,7 @@ def test_a_session_whose_work_is_finished_is_ready(db, tmp_path, monkeypatch):
 
 def test_the_context_of_a_session_is_read_from_the_end_of_its_transcript(tmp_path, monkeypatch):
     """The status line's number: the tokens of the last reply's request, as a share of the model's window."""
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     monkeypatch.setattr(live.Path, "home", lambda: tmp_path)
     folder = tmp_path / ".claude" / "projects" / "-p-alpha"
@@ -1000,7 +1002,7 @@ def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypa
 
 def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypatch):
     """The user goes to that pane to carry on, so it comes from the process, not from the last hook event."""
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     answers = {
         "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
@@ -1030,7 +1032,7 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
 
 
 def test_the_running_list_is_asked_once_for_several_pages(monkeypatch):
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     asked = []
     monkeypatch.setattr(live, "_ask_claude", lambda: asked.append(1) or {"a": {}})
@@ -1071,7 +1073,7 @@ def test_a_live_session_names_its_feature(db, tmp_path, monkeypatch):
 
 
 def test_the_live_route_answers_before_any_hook_has_run(db, tmp_path, monkeypatch):
-    from coworker.dashboard import live
+    from ww.dashboard import live
 
     monkeypatch.setattr(live, "live_dir", lambda: tmp_path / "never-made")
     monkeypatch.setattr(live, "running", lambda now: (None, False))
@@ -1080,7 +1082,7 @@ def test_the_live_route_answers_before_any_hook_has_run(db, tmp_path, monkeypatc
 
 
 def test_the_sessions_page_watches_the_live_states():
-    static = resource_files("coworker.dashboard") / "static"
+    static = resource_files("ww.dashboard") / "static"
     page = (static / "app" / "pages-core.js").read_text(encoding="utf-8")
     css = (static / "app.css").read_text(encoding="utf-8")
     assert 'api("v2/sessions/live")' in page
@@ -1116,7 +1118,7 @@ def test_the_sessions_page_watches_the_live_states():
 
 def test_the_branch_is_read_from_the_checkout(tmp_path):
     """TST-EJ: a plain checkout, a worktree, a checkout on no branch, and a folder outside git."""
-    from coworker.dashboard.live import _branch
+    from ww.dashboard.live import _branch
 
     plain = tmp_path / "repo"
     (plain / ".git").mkdir(parents=True)

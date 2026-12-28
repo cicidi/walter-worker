@@ -10,23 +10,24 @@ from pathlib import Path
 
 import pytest
 
-GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/skill_gate.py"
+GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/skill_gate.py"
 RULES = "implement:\n  requires: [spec-write, spec-review]\ncommit: [code-review]\n"
 
 
 @pytest.fixture
 def box(tmp_path):
     home = tmp_path / "home"
-    (home / ".coworker/analytics/sessions/s1").mkdir(parents=True)
+    (home / ".ww/analytics/sessions/s1").mkdir(parents=True)
+    (home / ".ww/.walter-worker").touch()
     rules = home / "skill-rules.yaml"
     rules.write_text(RULES)
-    (home / ".coworker/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": "~/skill-rules.yaml"}}))
+    (home / ".ww/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": "~/skill-rules.yaml"}}))
 
     class Box:
         pass
 
     b = Box()
-    b.home, b.rules, b.session = home, rules, home / ".coworker/analytics/sessions/s1"
+    b.home, b.rules, b.session = home, rules, home / ".ww/analytics/sessions/s1"
 
     def call(skill, session="s1"):
         payload = {"tool_name": "Skill", "tool_input": {"skill": skill}, "session_id": session}
@@ -77,7 +78,7 @@ def test_another_session_starts_with_nothing(box):
 
 
 def test_a_needed_skill_that_is_switched_off_goes_to_the_user(box):
-    (box.home / ".coworker/flags.json").write_text(json.dumps({"skill:spec-review": False}))
+    (box.home / ".ww/flags.json").write_text(json.dumps({"skill:spec-review": False}))
     reason = box.call("implement")
     assert "needs spec-write, spec-review" in reason and "Run them" not in reason
     assert "switched off spec-review" in reason and "type /spec-review" in reason
@@ -86,13 +87,13 @@ def test_a_needed_skill_that_is_switched_off_goes_to_the_user(box):
 
 
 def test_the_refusal_names_the_flag_that_is_off(box):
-    (box.home / ".coworker/flags.json").write_text(json.dumps({"skill:lab:bug": False, "skill:commit": False}))
+    (box.home / ".ww/flags.json").write_text(json.dumps({"skill:lab:bug": False, "skill:commit": False}))
     assert "`ww flag on skill:lab:bug`" in box.call("lab:bug")
     assert "`ww flag on skill:commit`" in box.call("lab:commit")
 
 
 def test_spaces_around_the_file_name_do_not_switch_the_order_off(box):
-    (box.home / ".coworker/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": " ~/skill-rules.yaml "}}))
+    (box.home / ".ww/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": " ~/skill-rules.yaml "}}))
     assert "needs code-review" in box.call("commit")
 
 
@@ -106,14 +107,14 @@ def test_a_skill_with_no_rule_runs(box):
 ])
 def test_the_rules_may_be_json_or_sit_under_rules(box, text, name):
     (box.home / name).write_text(text)
-    (box.home / ".coworker/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": f"~/{name}"}}))
+    (box.home / ".ww/walter-worker.json").write_text(json.dumps({"skills": {"rules_file": f"~/{name}"}}))
     assert "needs code-review" in box.call("commit")
 
 
 @pytest.mark.parametrize("break_it", ["no setting", "no file", "not yaml"])
 def test_without_usable_rules_nothing_is_refused(box, break_it):
     if break_it == "no setting":
-        (box.home / ".coworker/walter-worker.json").unlink()
+        (box.home / ".ww/walter-worker.json").unlink()
     elif break_it == "no file":
         box.rules.unlink()
     else:

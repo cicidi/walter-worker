@@ -12,12 +12,12 @@ from rich.text import Text
 from textual.content import Content
 from textual.widgets import Button, Static
 
-from coworker import look
-from coworker.dashboard import app as web
-from coworker.dashboard import look_sample as sample
-from coworker.tui import blocks as b
-from coworker.tui import board as boards
-from coworker.tui import pages
+from ww import look
+from ww.dashboard import app as web
+from ww.dashboard import look_sample as sample
+from ww.tui import blocks as b
+from ww.tui import board as boards
+from ww.tui import pages
 
 from test_tui import drive, seen, settle, until
 
@@ -221,7 +221,7 @@ def test_the_sample_page_shows_every_part(board, size):
 def test_the_web_has_the_same_sample(monkeypatch):
     from fastapi.testclient import TestClient
 
-    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
     client = TestClient(web.app)
     way = client.get("/dashboard/look", follow_redirects=False)
     assert way.status_code == 307 and way.headers["location"] == "/dashboard/#/look"

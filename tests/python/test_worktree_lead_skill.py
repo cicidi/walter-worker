@@ -93,7 +93,7 @@ def test_commands_are_found():
 
 @pytest.mark.parametrize("line", COMMANDS)
 def test_command_exists(line):
-    from coworker.cli import main
+    from ww.cli import main
 
     command, words = main, line.split()[1:]
     while isinstance(command, click.Group):

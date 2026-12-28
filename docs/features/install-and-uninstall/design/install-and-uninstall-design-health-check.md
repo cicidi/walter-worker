@@ -25,7 +25,7 @@ This implements PRD-AB, PRD-AG, PRD-AH and PRD-AL.
 
 `ww check --tests` does the test run instead of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
 
-| File in `~/.coworker/status/` | Written by | Fields besides `ts`, `time`, `awake` and `ok` |
+| File in `~/.ww/status/` | Written by | Fields besides `ts`, `time`, `awake` and `ok` |
 |---|---|---|
 | `harness-check.json` | `ww check` | `checks`: for each check that ran, its `name`, `ok` and `detail`; `skipped`: the names of the checks that do not apply here |
 | `harness-tests.json` | `ww check --tests` | `repo` and `commit`; `ruff_ok`; the counts `passed`, `failed`, `skipped` and `error`, each only when pytest names it; `detail`, one sentence |
@@ -54,11 +54,11 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 
 **Hooks.** Two lists are read: the plugin's (DSGN-H says how it is found) and the hooks in `~/.claude/settings.json` whose command contains `/.coworker/analytics/hooks/`, which the old install wrote. The check fails when a listed file is missing, when `settings.json` cannot be read as JSON, when the machine has the plugin or the old manifest and no hook is listed, or when `settings.json` has `disableAllHooks: true` or turns the plugin off in `enabledPlugins` (ARD-AL). The settings of a single project are not looked at. An empty list is what a wiped `settings.json` looks like (ARD-AC).
 
-**Session data.** The check looks for finished replies that are newer than the newest reply of Claude Code in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). Prompts, and messages of OpenCode in the same database, do not count (ARD-AL). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.coworker/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
+**Session data.** The check looks for finished replies that are newer than the newest reply of Claude Code in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). Prompts, and messages of OpenCode in the same database, do not count (ARD-AL). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.ww/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
 
 **Claude state.** `~/.claude.json` is where Claude Code keeps its own state. When `CLAUDE_CONFIG_DIR` is set, the file is inside that folder. An earlier `ww sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
 
-**Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/coworker/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
+**Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/ww/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
 
 ### DSGN-P What a session start shows
 
@@ -112,3 +112,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.5 | 2026-12-27 | DSGN-N, DSGN-O: four cases in which a check passed without having looked at the right thing, and a test run that went on after its time (ARD-AL) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | DSGN-Q: says plainly which command was never run, and that a missing result is what keeps the session start silent |
+| 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -1,4 +1,4 @@
-"""Tests for the coworker.dashboard module: queries and FastAPI endpoints."""
+"""Tests for the ww.dashboard module: queries and FastAPI endpoints."""
 
 from __future__ import annotations
 
@@ -8,14 +8,15 @@ import sqlite3
 
 import pytest
 
-from coworker.analytics.db import SCHEMA
-from coworker.dashboard import (
+from ww import places
+from ww.analytics.db import SCHEMA
+from ww.dashboard import (
     queries,
     queries_evolution,
     queries_memory_roi,
     queries_v2,
 )
-from coworker.dashboard.app import app
+from ww.dashboard.app import app
 from fastapi.testclient import TestClient
 
 
@@ -26,7 +27,7 @@ def _patch_get_db(monkeypatch):
     its own namespace, and queries.py imports _get_db_conn from
     queries_evolution. Patching only queries.get_db therefore left the
     queries that run through _get_db_conn reading the developer's real
-    ~/.coworker/analytics/analytics.db, so their tests passed or failed
+    ~/.ww/analytics/analytics.db, so their tests passed or failed
     depending on local data.
     """
     for mod in (queries, queries_evolution, queries_v2, queries_memory_roi):
@@ -344,7 +345,7 @@ class TestApiSessionTimeline:
 def test_every_route_answers_on_a_new_database(monkeypatch, tmp_path):
     """The first start of the dashboard: no database, and nothing under the home folder."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "new.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "new.db"))
     required = {"/api/v2/adoption/sessions": "?key=plan", "/api/v2/friction/tool": "?tool=x",
                 "/api/v2/tools/sessions": "?tool=x", "/api/v2/memory/graph-answer": "?q=x"}
     asked = {}
@@ -364,7 +365,7 @@ def test_a_limit_below_one_is_refused(client, path):
 
 def test_a_draft_that_fails_the_safety_check_says_so(client, monkeypatch, tmp_path):
     """It answered 404 "not found", though the draft was there and had just been rejected."""
-    from coworker.memory import pending
+    from ww.memory import pending
 
     monkeypatch.setattr(pending, "_pending_dir", lambda: tmp_path)
     monkeypatch.setattr(pending, "_sandbox_check", lambda data: ["runs rm -rf"])
@@ -385,7 +386,7 @@ class TestEveryRouteAnswers:
     """
 
     def test_no_get_route_returns_5xx(self, client, tmp_path, monkeypatch):
-        from coworker.dashboard.app import app
+        from ww.dashboard.app import app
 
         # /specs/ links every project of the home folder into the spec folder: not into this checkout.
         for route in app.routes:
@@ -412,12 +413,12 @@ class TestEvolutionCountsRealUse:
     def test_only_an_agents_own_skills_count(self, tmp_path, monkeypatch):
         import sqlite3
 
-        from coworker.analytics.db import SCHEMA
+        from ww.analytics.db import SCHEMA
         monkeypatch.setenv("HOME", str(tmp_path))
         for name, usage in (("mine", {"provenance": "manual"}), ("made", {"provenance": "agent", "state": "active"}),
                             ("idle", {"provenance": "agent", "state": "active", "total_calls": 1})):
-            folder = tmp_path / ".coworker" / "skills" / name
-            folder.mkdir(parents=True)
+            folder = places.folder() / "skills" / name
+            places.mkdir(folder)
             (folder / "usage.json").write_text(json.dumps(usage))
         commands = tmp_path / ".claude" / "commands"
         commands.mkdir(parents=True)
@@ -454,18 +455,18 @@ class TestEvolutionScoreCanBeZero:
     """
 
     def test_an_empty_database_scores_zero(self):
-        from coworker.dashboard.queries_evolution import _compute_evolution_score
+        from ww.dashboard.queries_evolution import _compute_evolution_score
 
         assert _compute_evolution_score([], 0, 0) == 0
 
     def test_skills_alone_do_not_raise_the_score(self):
-        from coworker.dashboard.queries_evolution import _compute_evolution_score
+        from ww.dashboard.queries_evolution import _compute_evolution_score
 
         ten_unused = [{"state": "active"}] * 10
         assert _compute_evolution_score(ten_unused, 0, 0) == 0
 
     def test_reuse_still_moves_it(self):
-        from coworker.dashboard.queries_evolution import _compute_evolution_score
+        from ww.dashboard.queries_evolution import _compute_evolution_score
 
         assert _compute_evolution_score([], 5, 10) > 0
 
@@ -497,7 +498,7 @@ class TestWriteEndpointsRefuseForeignPages:
 
     def test_the_header_lets_it_through(self, client, monkeypatch, tmp_path):
         """The guard must not break the dashboard's own calls."""
-        from coworker.memory import pending
+        from ww.memory import pending
 
         monkeypatch.setattr(pending, "_pending_dir", lambda: tmp_path)
         r = client.post(
@@ -511,7 +512,7 @@ class TestWriteEndpointsRefuseForeignPages:
     def test_the_dashboards_own_js_sends_the_header(self):
         from importlib.resources import files as resource_files
 
-        app_dir = resource_files("coworker.dashboard") / "static" / "app"
+        app_dir = resource_files("ww.dashboard") / "static" / "app"
         sources = {f.name: f.read_text() for f in app_dir.iterdir() if f.name.endswith(".js")}
 
         # Every state-changing call goes through post() in main.js, which is

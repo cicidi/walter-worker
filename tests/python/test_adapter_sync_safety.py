@@ -4,11 +4,11 @@ import json
 
 import pytest
 
-from coworker.models import (
+from ww.models import (
     ClaudeOverrides, CoworkerConfig, GeminiOverrides, McpServer, OpenCodeOverrides, Permissions, Skill,
 )
-from coworker.adapters import claude, gemini, opencode
-from coworker import backup as bu
+from ww.adapters import claude, gemini, opencode
+from ww import backup as bu
 
 
 def _temp_home(tmp_path, monkeypatch):
@@ -18,7 +18,7 @@ def _temp_home(tmp_path, monkeypatch):
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SETTINGS", home / ".claude" / "settings.json")
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SKILLS", home / ".claude" / "skills")
     monkeypatch.setattr(claude, "CLAUDE_GLOBAL_MCP", home / ".claude.json")
-    monkeypatch.setattr(bu, "BACKUP_ROOT", home / ".coworker" / "backups")
+    monkeypatch.setattr(bu, "BACKUP_ROOT", home / ".ww" / "backups")
     return home
 
 
@@ -130,7 +130,7 @@ def test_gemini_mcp_union(tmp_path, monkeypatch):
 
 
 def _backup_count(home):
-    d = home / ".coworker" / "backups"
+    d = home / ".ww" / "backups"
     return len(list(d.glob("*"))) if d.exists() else 0
 
 
@@ -155,7 +155,7 @@ def test_real_change_still_backs_up_the_previous_content(tmp_path, monkeypatch):
     assert claude._write_json_atomic(path, {"v": 2}) is True
 
     assert _backup_count(home) == 1, "a real change must be backed up"
-    snap = next((home / ".coworker" / "backups").glob("*"))
+    snap = next((home / ".ww" / "backups").glob("*"))
     saved = next(snap.rglob("settings.json"))
     assert json.loads(saved.read_text()) == {"v": 1}, "backup holds the pre-change content"
     assert json.loads(path.read_text()) == {"v": 2}
@@ -305,7 +305,7 @@ def test_a_skill_dropped_from_the_configuration_is_removed_with_a_backup(tmp_pat
 
     assert sorted(p.name for p in installed.iterdir()) == ["mine", "two"], "a skill sync did not install stays"
     assert [a for a in actions if "removed skill 'one'" in a]
-    assert [f.read_text() for f in (sync_home / ".coworker/backups").rglob("one/SKILL.md")] == ["edited"]
+    assert [f.read_text() for f in (sync_home / ".ww/backups").rglob("one/SKILL.md")] == ["edited"]
     assert not [a for a in claude.sync(_fresh_config(skills=[two])) if "removed" in a]
 
 

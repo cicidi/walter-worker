@@ -24,13 +24,13 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import config, handoff, llm_queue
-from coworker import tracker as tracker_mod
-from coworker.analytics import outcome
-from coworker.analytics.db import get_db
-from coworker.cli import main
-from coworker.memory import llm
-from coworker.memory.mem0_client import NO_MODEL_URL, Mem0Client
+from ww import config, handoff, llm_queue, places
+from ww import tracker as tracker_mod
+from ww.analytics import outcome
+from ww.analytics.db import get_db
+from ww.cli import main
+from ww.memory import llm
+from ww.memory.mem0_client import NO_MODEL_URL, Mem0Client
 
 REPO = Path(__file__).resolve().parents[2]
 CLOUD_HOSTS = ("deepseek", "googleapis", "generativelanguage", "z.ai", "bigmodel")
@@ -61,15 +61,15 @@ class Machine(SimpleNamespace):
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    (home / ".coworker").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setattr(config, "GLOBAL_DIR", home / ".coworker")
-    monkeypatch.setattr(config, "GLOBAL_CONFIG", home / ".coworker" / "coworker.yaml")
+    places.make_folder()
+    monkeypatch.setattr(config, "GLOBAL_DIR", home / ".ww")
+    monkeypatch.setattr(config, "GLOBAL_CONFIG", home / ".ww" / "coworker.yaml")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
     monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
     for name, value in ROUTING.items():
         monkeypatch.setenv(name, value)
-    monkeypatch.delenv("COWORKER_QDRANT_URL", raising=False)
+    monkeypatch.delenv("WW_QDRANT_URL", raising=False)
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
 
     # The fake `claude`: records whether a routing variable reached it, then answers.
@@ -85,7 +85,7 @@ exit $(cat "{m.claude_rc}")
 """)
     (bin_dir / "claude").chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: shutil.which("claude"))
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: shutil.which("claude"))
     m.claude(None)
     m.cloud("off")
 
@@ -129,7 +129,7 @@ exit $(cat "{m.claude_rc}")
 @pytest.fixture
 def session(machine, tmp_path, monkeypatch):
     """Session s1 in analytics.db, with its transcript."""
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(tmp_path / "a.db"))
     conn = get_db()
     conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('s1', 'claude-code', '2026-12-01')")
     conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', ?, ?, ?, '2026-12-01')",
@@ -166,7 +166,7 @@ def tracker(machine, session, monkeypatch):
     monkeypatch.setattr(tracker_mod, "_gh", lambda *args, timeout=20, cwd=None: gh(*args, timeout=timeout))
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
     monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
-    folder = machine.home / ".coworker/analytics/sessions/s1"
+    folder = machine.home / ".ww/analytics/sessions/s1"
     folder.mkdir(parents=True)
     (folder / "edits.jsonl").write_text(json.dumps({
         "ts": 1_780_000_000, "checkout": str(root), "repo": str(root), "feature": "pay", "branch": "feat/pay",
@@ -195,7 +195,7 @@ def test_tst_e_memory_capture_queues_and_sends_nothing_out(machine, session):
 
 def test_memory_capture_switched_off_asks_nobody_and_drops_what_waits(machine, session):
     """web-dashboard TST-HK: the setting memory.capture."""
-    from coworker import llm_queue, settings
+    from ww import llm_queue, settings
 
     payload = json.dumps({"session_id": "s1", "transcript_path": str(session), "cwd": "/work/app"})
     CliRunner().invoke(main, ["memory", "capture"], input=payload)
@@ -247,7 +247,7 @@ def test_tst_e_knowledge_says_the_model_is_not_available(machine, session):
 
 
 def test_tst_e_without_claude_model_features_are_off(machine, session, monkeypatch):
-    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)  # an opencode-only machine
+    monkeypatch.setattr("ww.memory.llm.claude_cli", lambda: None)  # an opencode-only machine
     payload = json.dumps({"session_id": "s1", "transcript_path": str(session)})
     result = CliRunner().invoke(main, ["memory", "capture"], input=payload)
     assert result.exit_code == 0 and result.output == ""
@@ -285,7 +285,7 @@ cat "{machine.claude_reply}"
 
 
 def app_():
-    from coworker.dashboard.app import app
+    from ww.dashboard.app import app
 
     return app
 
@@ -359,7 +359,7 @@ def test_tst_g_an_outage_of_one_day_drops_nothing_and_asks_once_a_run(machine, s
 
 
 def test_tst_g_a_job_the_model_never_answers_does_not_hold_up_the_others(machine, monkeypatch):
-    from coworker.memory.llm import ModelUnavailable
+    from ww.memory.llm import ModelUnavailable
 
     _wait(machine, "too-long", "b", "c")
     asked = []
@@ -408,7 +408,7 @@ def test_tst_g_a_second_failure_does_not_queue_the_job_twice(machine, session):
 
 
 def test_tst_g_the_dashboard_shows_how_many_wait(machine, session, monkeypatch):
-    from coworker.dashboard.queries_memory_roi import memory_roi
+    from ww.dashboard.queries_memory_roi import memory_roi
 
     outcome.after_end("s1", session)
     data = memory_roi(mem0_client=SimpleNamespace(list_entries=lambda top_k: []),
@@ -419,7 +419,7 @@ def test_tst_g_the_dashboard_shows_how_many_wait(machine, session, monkeypatch):
 # ── TST-H: autoworker and memory validate ────────────────────────────────────
 
 
-@pytest.mark.parametrize("target", ["coworker.autoworker.engine._spawn_agent", "coworker.memory.validate._run_agent"])
+@pytest.mark.parametrize("target", ["ww.autoworker.engine._spawn_agent", "ww.memory.validate._run_agent"])
 def test_tst_h_autoworker_and_validate_call_claude_without_routing(machine, monkeypatch, target):
     module_name, func = target.rsplit(".", 1)
     module = importlib.import_module(module_name)
@@ -433,4 +433,5 @@ def test_tst_h_autoworker_and_validate_call_claude_without_routing(machine, monk
     getattr(module, func)("do the task", work_dir=str(machine.home))
     assert seen["cmd"][:2] == ["claude", "-p"]
     assert not set(ROUTING) & set(seen["env"])
-    assert seen["env"]["COWORKER_FEATURE_GATE"] == "off" and seen["env"]["HOME"] == str(machine.home)
+    assert all(seen["env"][name] == "off" for name in places.both_names({"WW_FEATURE_GATE": ""})), "its hooks can be older"
+    assert seen["env"]["HOME"] == str(machine.home)

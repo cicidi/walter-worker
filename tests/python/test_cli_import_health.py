@@ -1,7 +1,7 @@
 """The CLI must import with only the declared dependencies installed.
 
-`coworker.cli` imports `coworker.memory.cli_memory` to register the `memory`
-command group, which used to drag in the whole `coworker.memory` package and,
+`ww.cli` imports `ww.memory.cli_memory` to register the `memory`
+command group, which used to drag in the whole `ww.memory` package and,
 through it, openai, mem0, networkx and graphify. None of those are dependencies
 of this project - graphify has no distribution at all - so a fresh
 `pip install` produced a CLI that raised ModuleNotFoundError on every
@@ -38,12 +38,12 @@ class Blocker:
 sys.meta_path.insert(0, Blocker())
 sys.path.insert(0, {src!r})
 
-import coworker.cli
+import ww.cli
 from click.testing import CliRunner
 
 runner = CliRunner()
 for args in (["--help"], ["status"], ["memory", "--help"]):
-    result = runner.invoke(coworker.cli.main, args)
+    result = runner.invoke(ww.cli.main, args)
     assert result.exit_code == 0, "{{}} failed: {{}}".format(args, result.output)
 
 print("CLI_IMPORT_OK")
@@ -74,7 +74,7 @@ def test_memory_exports_still_resolve_lazily():
     """The lazy re-exports must behave like real attributes."""
     script = (
         "import sys; sys.path.insert(0, %r)\n"
-        "import coworker.memory as m\n"
+        "import ww.memory as m\n"
         "assert 'LLMClient' in m.__all__\n"
         "try:\n"
         "    m.definitely_not_an_export\n"

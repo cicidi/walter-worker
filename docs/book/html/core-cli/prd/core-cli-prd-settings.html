@@ -35,8 +35,8 @@
 <p>This is a part of the <a href="core-cli-prd.html">core CLI PRD</a>. It holds what the owner asked for on 2026-12-23 about settings: one place for all of them, and one command that shows them. The behavior is in the <a href="../design/core-cli-design-settings.html">design part</a>.</p>
 <p>Identifiers continue from the entry file, which ends at <a class="id-ref" href="core-cli-prd.html#PRD-N">PRD-N</a>. The three requirements were <a class="id-ref" href="#PRD-Q">PRD-Q</a> to <a class="id-ref" href="core-cli-prd-skills.html#PRD-S">PRD-S</a> of <a href="../../install-and-uninstall/prd/install-and-uninstall-prd-settings.html#moved-requirements">install-and-uninstall</a> until 2026-12-25; the reason for the file is still that feature&#x27;s ARD-X.</p>
 <h3 id="overview">Overview</h3>
-<p>The settings were spread over several places. A setting could be an environment variable, a plugin option, a line in <code>~/.coworker/coworker.yaml</code>, or an empty file whose presence meant &quot;off&quot;. Nobody could see in one place what a machine was set to, or why. walter-worker is meant to run the same on a personal and a company computer, so a user has to be able to see what a machine is set to.</p>
-<p>The settings file does not replace <code>~/.coworker/coworker.yaml</code>, which holds the configuration that <code>sync</code> writes into each AI tool (<a href="../design/core-cli-design.html">design</a> <a class="id-ref" href="../design/core-cli-design.html#DSGN-B">DSGN-B</a>). The settings file says how walter-worker itself behaves.</p>
+<p>The settings were spread over several places. A setting could be an environment variable, a plugin option, a line in <code>~/.ww/coworker.yaml</code>, or an empty file whose presence meant &quot;off&quot;. Nobody could see in one place what a machine was set to, or why. walter-worker is meant to run the same on a personal and a company computer, so a user has to be able to see what a machine is set to.</p>
+<p>The settings file does not replace <code>~/.ww/coworker.yaml</code>, which holds the configuration that <code>sync</code> writes into each AI tool (<a href="../design/core-cli-design.html">design</a> <a class="id-ref" href="../design/core-cli-design.html#DSGN-B">DSGN-B</a>). The settings file says how walter-worker itself behaves.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -59,7 +59,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-O"><a id="prd-o"></a><a class="id-ref" href="#PRD-O">PRD-O</a></strong></td>
-<td>Every setting of walter-worker can be written in one file on the machine, <code>~/.coworker/walter-worker.json</code>. A project of the catalog, the list of projects that <code>ww project</code> keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value set in its older place.</td>
+<td>Every setting of walter-worker can be written in one file on the machine, <code>~/.ww/walter-worker.json</code>. A project of the catalog, the list of projects that <code>ww project</code> keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value set in its older place.</td>
 </tr>
 <tr>
 <td><strong id="PRD-P"><a id="prd-p"></a><a class="id-ref" href="#PRD-P">PRD-P</a></strong></td>
@@ -76,11 +76,11 @@
 <ul>
 <li>A settings page in the dashboard. A setting is changed by editing the file, with <code>ww config set</code>, or through its environment variable or its older place.</li>
 <li>Storing sessions anywhere but in the SQLite database on the machine. <code>session.storage.type</code> accepts only <code>sqlite</code>.</li>
-<li>Removing the older places. They keep working: the plugin options <code>cloud_llm</code> and <code>tracker_repo</code>, the line <code>sdd_scope: all</code> in <code>~/.coworker/coworker.yaml</code>, and the empty files whose presence switches something off, such as <code>~/.coworker/notify-off</code> (design <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>).</li>
+<li>Removing the older places. They keep working: the plugin options <code>cloud_llm</code> and <code>tracker_repo</code>, the line <code>sdd_scope: all</code> in <code>~/.ww/coworker.yaml</code>, and the empty files whose presence switches something off, such as <code>~/.ww/notify-off</code> (design <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>).</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
-<li><strong>Limits:</strong> The hooks cannot import the <code>coworker</code> package, so they read the settings file with Python&#x27;s standard library only (design <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>).</li>
+<li><strong>Limits:</strong> The hooks cannot import the <code>ww</code> package, so they read the settings file with Python&#x27;s standard library only (design <a class="id-ref" href="../design/core-cli-design-settings.html#DSGN-K">DSGN-K</a>).</li>
 <li><strong>Preferences:</strong> Privacy first: a project&#x27;s file may never switch a model on, name a model&#x27;s address or key, name another memory server, or change a path of this machine. It may name the project&#x27;s own tracker, which must still be a private repository (install-and-uninstall <a class="id-ref" href="core-cli-prd.html#PRD-I">PRD-I</a>). The owner&#x27;s list asked for JSON, for the sections <code>profile</code>, <code>llm</code>, <code>tracker</code>, <code>session.storage</code>, <code>memory</code>, <code>skills</code>, <code>hooks</code> and <code>dashboard</code>, and for secrets by environment variable or command.</li>
 <li><strong>Time:</strong> not apply. The owner set no deadline.</li>
 <li><strong>Resources:</strong> not apply. The work needs no machine or service beyond the ones the entry file names.</li>
@@ -101,6 +101,11 @@
 <td>0.1.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

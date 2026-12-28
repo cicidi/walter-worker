@@ -9,9 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from coworker.analytics import roster
-from coworker.analytics.db import SCHEMA
-from coworker.dashboard import live, queries_v2
+from ww import places
+from ww.analytics import roster
+from ww.analytics.db import SCHEMA
+from ww.dashboard import live, queries_v2
 
 RUNNING = live.running  # the fixture `box` puts another in its place
 LEAD = "f4016f24-db52-4767-bd06-fd63f6f321cc"
@@ -27,8 +28,9 @@ class Box:
 
     def __init__(self, tmp_path: Path):
         self.home, self.repo, self.database = tmp_path / "home", tmp_path / "project" / "app", tmp_path / "analytics.db"
-        self.records = self.home / ".coworker" / "analytics" / "live"
+        self.records = self.home / ".ww" / "analytics" / "live"
         self.records.mkdir(parents=True)
+        (self.home / ".ww" / places.MARKER).touch()
         (self.repo / ".git").mkdir(parents=True)
         (self.repo / ".git" / "HEAD").write_text("ref: refs/heads/feat/swarm\n")
         (self.repo / "src").mkdir()
@@ -140,7 +142,7 @@ def test_a_session_outside_a_repository_is_its_own_checkout(box, tmp_path):
 
 def test_a_session_above_the_checkouts_is_shown_under_its_project(box, tmp_path, monkeypatch):
     """TST-AN: a session in a catalog project's folder of checkouts names that project and is told apart from those in a checkout."""
-    from coworker import config
+    from ww import config
 
     shop = tmp_path / "project" / "shop-worktrees"
     other = tmp_path / "project" / "other-worktrees"  # of no catalog project

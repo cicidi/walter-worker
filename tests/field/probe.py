@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from coworker.dashboard import answers, live
+from ww.dashboard import answers, live
 
 FIELDS = ("id", "name", "state", "agent_name", "team", "lead", "lead_session", "task", "project", "checkout", "tmux", "question", "ask")
 

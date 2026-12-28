@@ -1,7 +1,7 @@
 """H3: coverage sweep — smoke tests for previously untested paths."""
 
-from coworker.analytics.auto_import import run_once
-from coworker.templates.local_claude_md import inject_feature_into_local_md
+from ww.analytics.auto_import import run_once
+from ww.templates.local_claude_md import inject_feature_into_local_md
 
 
 def test_run_once_returns_expected_keys():

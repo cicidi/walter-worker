@@ -1,9 +1,11 @@
 """G9 tests: state-update opt-in gate + per-day file."""
 import datetime
 
+import pytest
 from click.testing import CliRunner
 
-from coworker.cli import main
+from ww import places
+from ww.cli import main
 
 
 def test_state_update_noop_outside_coworker(tmp_path, monkeypatch):
@@ -15,8 +17,9 @@ def test_state_update_noop_outside_coworker(tmp_path, monkeypatch):
     assert not (tmp_path / "docs").exists()
 
 
-def test_state_update_activates_with_coworker_dir(tmp_path, monkeypatch):
-    (tmp_path / ".coworker").mkdir()
+@pytest.mark.parametrize("folder", places.FOLDERS)
+def test_state_update_activates_in_a_project_with_our_folder(tmp_path, monkeypatch, folder):
+    (tmp_path / folder).mkdir()
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))
     runner = CliRunner()
@@ -31,7 +34,7 @@ def test_state_update_activates_with_coworker_dir(tmp_path, monkeypatch):
 
 
 def test_two_stops_one_file(tmp_path, monkeypatch):
-    (tmp_path / ".coworker").mkdir()
+    (tmp_path / ".ww").mkdir()
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))
     runner = CliRunner()

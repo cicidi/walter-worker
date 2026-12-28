@@ -17,8 +17,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import cli_purge, migrate, purge, tmux_block
-from coworker.cli import main as cli_main
+from ww import cli_purge, migrate, purge, tmux_block
+from ww.cli import main as cli_main
 
 FAKE = r"""#!/bin/sh
 echo "$(basename "$0") $*" >> "$FAKE_CALLS"
@@ -200,7 +200,7 @@ def test_refuses_while_the_block_is_in_the_tmux_configuration(env):
     """TST-BF. setup --remove comes before statusline off: only then the status line from before is put back."""
     conf = env.home / ".tmux.conf"
     conf.write_text(tmux_block.BLOCK + "set -g mouse on\n")
-    (env.home / ".claude" / "settings.json").write_text(json.dumps({"statusLine": {"type": "command", "command": migrate.DRAW}}))
+    (env.home / ".claude" / "settings.json").write_text(json.dumps({"statusLine": {"type": "command", "command": migrate.draw_command()}}))
     assert purge.blockers(env.home) == ["ww setup --remove", "ww statusline off"]
     (env.home / ".claude" / "settings.json").unlink()
     before = snapshot(env.root)
@@ -326,7 +326,7 @@ def test_real_terminal(env, answer, deleted):
     import pty
     master, slave = pty.openpty()
     proc = subprocess.Popen(
-        [sys.executable, "-c", "from coworker.cli import main; main()", "purge"],
+        [sys.executable, "-c", "from ww.cli import main; main()", "purge"],
         stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         env={**os.environ, "PYTHONPATH": str(Path(purge.__file__).parents[1])})
     os.close(slave)

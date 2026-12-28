@@ -3,14 +3,23 @@ set -euo pipefail
 
 # =============================================================================
 # walter-worker uninstall.sh — manifest-driven
-# Reads ~/.coworker/install-manifest.json and removes exactly what install.sh
-# recorded. User/third-party files and hook entries are never touched.
+# Reads install-manifest.json in our folder and removes exactly what install.sh
+# recorded. User/third-party files and hook entries are never touched, and the
+# folder with the user's data stays, with the link at its older name.
+# install.sh knew the folder only as ~/.coworker, so what it wrote is looked for
+# under that name; on a machine that moved, it is the link to ~/.ww.
 # Option: --restore-pristine is still accepted, but restores nothing (see below).
 # =============================================================================
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=src/ww/analytics/hooks/places.sh
+source "$ROOT/src/ww/analytics/hooks/places.sh"
+ww_dir=
+ww_folder
+OURS="~${ww_dir#"$HOME"}"
 # Exported: the Python below reads the path from the environment. Written into its
 # source, a home folder with a ' in its name broke it.
-export MANIFEST="$HOME/.coworker/install-manifest.json"
+export MANIFEST="$ww_dir/install-manifest.json"
 
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
@@ -28,18 +37,17 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  Walter Worker — Uninstall"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# --restore-pristine copied the snapshot install.sh took (~/.coworker/backups/pristine/)
+# --restore-pristine copied the snapshot install.sh took (backups/pristine/)
 # over the user's current settings.json and CLAUDE.md. Nothing takes that snapshot any
 # more, and it was never pristine: other tools' hooks were already in it. So it brought
 # stale hooks back and discarded later edits. Old instructions name the option, so it
 # is accepted; it only warns, and the run goes on as without it.
 if [[ "${1:-}" == "--restore-pristine" ]]; then
-  warn "--restore-pristine does nothing now: the old snapshot in ~/.coworker/backups/pristine/ is not restored."
+  warn "--restore-pristine does nothing now: the old snapshot in $OURS/backups/pristine/ is not restored."
 fi
 
 CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MIGRATE="$ROOT/src/coworker/migrate.py"
+MIGRATE="$ROOT/src/ww/migrate.py"
 
 # What the user should check by hand: skill folders and command files that the plugins
 # now provide too, an old ~/.local/bin/coworker, hand-made services, the status line (DSGN-H).
@@ -63,7 +71,7 @@ fi
 # Without a manifest, or with one written before schema_version, nothing proves which
 # files are walter-worker's, so no file is removed. Only the old hooks are: a hook whose
 # command runs a script in ~/.coworker/analytics/hooks/ or starts with `coworker `
-# (src/coworker/migrate.py, the same rule the plugin uses to find the old install).
+# (src/ww/migrate.py, the same rule the plugin uses to find the old install).
 # Everything else in settings.json stays, and the file is rewritten only when a hook
 # goes. coworker.yaml, the user's data and a .env the user put there are never touched.
 if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,os,sys; sys.exit(0 if json.load(open(os.environ['MANIFEST'], encoding='utf-8')).get('schema_version') == 2 else 1)" 2>/dev/null; then
@@ -76,7 +84,8 @@ if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,os,sys; sys.exit(0 if jso
   echo "  Only walter-worker's old hooks are removed from $CLAUDE_SETTINGS."
   read -rp "Continue? (y/n) [n]: " CONFIRM || CONFIRM=""
   [[ "${CONFIRM:-n}" != "y" && "${CONFIRM:-n}" != "Y" ]] && echo "Aborted." && exit 0
-  BACKUP_DIR="$HOME/.coworker/backups/uninstall-$(date +%Y%m%d-%H%M%S)"
+  ww_make_folder
+  BACKUP_DIR="$ww_dir/backups/uninstall-$(date +%Y%m%d-%H%M%S)"
   if [[ -f "$CLAUDE_SETTINGS" ]]; then
     mkdir -p "$BACKUP_DIR"
     cp -p "$CLAUDE_SETTINGS" "$BACKUP_DIR/settings.json"
@@ -95,8 +104,8 @@ if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,os,sys; sys.exit(0 if jso
   fi
   by_hand
   echo ""
-  echo "  The old hook scripts in ~/.coworker/analytics/hooks/ were left in place; delete"
-  echo "  them by hand once you no longer need them. Your data in ~/.coworker/ stays."
+  echo "  The old hook scripts in $OURS/analytics/hooks/ were left in place; delete"
+  echo "  them by hand once you no longer need them. Your data in $OURS/ stays."
   ok "Old hooks removed. Start a new session to use the plugin."
   exit 0
 fi
@@ -109,7 +118,7 @@ CONFIRM="${CONFIRM:-n}"
 
 # Backup settings.json before mutation
 if [[ -f "$CLAUDE_SETTINGS" ]]; then
-  BACKUP_DIR="$HOME/.coworker/backups/uninstall-$(date +%Y%m%d-%H%M%S)"
+  BACKUP_DIR="$ww_dir/backups/uninstall-$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$BACKUP_DIR"
   cp "$CLAUDE_SETTINGS" "$BACKUP_DIR/settings.json"
   ok "Backup saved to $BACKUP_DIR"
@@ -165,7 +174,7 @@ fi
 
 # Clean up owned directories
 #
-# ~/.coworker is recorded as an owned dir, but it also holds data this script
+# Our folder is recorded as an owned dir, but it also holds data this script
 # promises to keep: analytics/ is reported as "preserved", and backups/ holds
 # the user's backups. Removing the directory whole deleted both, so the closing
 # message was false.
@@ -185,7 +194,7 @@ TREES = [os.path.normpath(os.path.expanduser(p)) for p in (
     '~/.config/opencode/skills/walter-worker',
     '~/.config/opencode/skills/the-super-lab',
     '~/.config/opencode/skills/the-super-lab-personal',
-    '~/.coworker/analytics/hooks',
+    '~/.coworker/analytics/hooks', '~/.ww/analytics/hooks',
 )]
 def inside(p):
     return any(p.startswith(t + os.sep) for t in TREES)
@@ -211,16 +220,16 @@ log "Cleaning directories..."
 python3 -c "
 import json, shutil, os
 m = json.load(open(os.environ['MANIFEST'], encoding='utf-8'))
-# ~/.coworker is never emptied, even when an older manifest lists it as owned.
+# Our folder is never emptied, by either name, even when an older manifest lists it as owned.
 # It holds coworker.yaml, the memory graph and maybe a .env of the user's (not
 # read by coworker: API keys come from the environment only), none of which
 # install.sh writes; emptying it everywhere but analytics/ and backups/ deleted
 # all of them. What install.sh does write there is claimed file by file
 # and was removed by the file pass above.
-COWORKER = os.path.normpath(os.path.expanduser('~/.coworker'))
+KEEP = [os.path.normpath(os.path.expanduser(p)) for p in ('~/.ww', '~/.coworker')]
 for d in reversed(sorted(m.get('owned_dirs', []))):
     d = os.path.normpath(d)
-    if d == COWORKER or COWORKER.startswith(d + os.sep) or not os.path.isdir(d):
+    if any(k == d or k.startswith(d + os.sep) for k in KEEP) or not os.path.isdir(d):
         continue
     try:
         shutil.rmtree(d)
@@ -230,7 +239,7 @@ for d in reversed(sorted(m.get('owned_dirs', []))):
 " 2>/dev/null || warn "Partial directory cleanup — some items may remain."
 
 # The manifest is install.sh's own file. It used to go with the rest of
-# ~/.coworker; now that the directory is kept, remove it by name.
+# our folder; now that the directory is kept, remove it by name.
 rm -f "$MANIFEST"
 by_hand
 
@@ -238,5 +247,5 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 ok "Uninstall complete!"
 echo "   Files removed    : $REMOVED_FILES"
 echo "   Hook entries     : $HOOKS_REMOVED removed from settings.json"
-echo "   Analytics data   : ~/.coworker/analytics/ (preserved — delete manually)"
+echo "   Analytics data   : $OURS/analytics/ (preserved — delete manually)"
 echo ""

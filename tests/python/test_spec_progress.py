@@ -4,8 +4,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from coworker.dashboard import app as dashboard
-from coworker.dashboard import live, spec_progress
+from ww.dashboard import app as dashboard
+from ww.dashboard import live, spec_progress
 
 DECISIONS = """# History
 ## Decision Log

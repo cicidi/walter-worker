@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import installer
-from coworker.cli import main as cli_main
+from ww import installer, places
+from ww.cli import main as cli_main
 
 REPO = Path(__file__).resolve().parents[2]
-INSTALLER = REPO / "src" / "coworker" / "installer.py"
+INSTALLER = REPO / "src" / "ww" / "installer.py"
 ENTRY = REPO / "setup" / "coworker-installer.sh"
 
 FAKE_UV = r"""#!/bin/sh
@@ -45,9 +45,9 @@ fi
 
 
 def make_source(path: Path, text: str = "v1") -> Path:
-    (path / "src" / "coworker").mkdir(parents=True, exist_ok=True)
+    (path / "src" / "ww").mkdir(parents=True, exist_ok=True)
     (path / "pyproject.toml").write_text('[project]\nname = "walter-worker"\n')
-    (path / "src" / "coworker" / "__init__.py").write_text(f"VERSION = {text!r}\n")
+    (path / "src" / "ww" / "__init__.py").write_text(f"VERSION = {text!r}\n")
     return path
 
 
@@ -62,10 +62,12 @@ def set_installed(home: Path, install_path: Path, sha: str | None = "sha-install
         "walter-worker@walter-worker": [entry]}}))
 
 
-@pytest.fixture
-def env(tmp_path, monkeypatch):
+@pytest.fixture(params=["new machine", "older folder"])
+def env(request, tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
+    if request.param == "older folder":
+        (home / ".coworker").mkdir()
     fakebin = tmp_path / "fakebin"
     fakebin.mkdir()
     uv = fakebin / "uv"
@@ -77,7 +79,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", f"{fakebin}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_UV_LOG", str(log))
     monkeypatch.setenv("FAKE_PYTHON", sys.executable)
-    monkeypatch.setenv("COWORKER_UV", str(uv))
+    monkeypatch.setenv("WW_UV", str(uv))
     monkeypatch.setenv("FAKE_COWORKER_LOG", str(tmp_path / "coworker-calls.log"))
     for name in ("CLAUDE_CONFIG_DIR", "FAKE_UV_FAIL", "FAKE_UV_SLEEP", "FAKE_COWORKER_FAIL", "FAKE_UV_NO_SHORT"):
         monkeypatch.delenv(name, raising=False)
@@ -86,7 +88,7 @@ def env(tmp_path, monkeypatch):
         pass
     e = Env()
     e.home, e.tmp, e.log, e.uv = home, tmp_path, log, uv
-    e.cw = home / ".coworker"
+    e.cw = home / (".ww" if request.param == "new machine" else ".coworker")
     e.installs = lambda: [ln for ln in log.read_text().splitlines() if ln.startswith("tool install")]
     return e
 
@@ -109,13 +111,13 @@ def test_build_key_follows_pyproject_and_src_only(tmp_path):
     (src / "docs" / "a.md").write_text("doc")
     (src / "tests").mkdir()
     (src / "tests" / "test_x.py").write_text("x")
-    cache = src / "src" / "coworker" / "__pycache__"
+    cache = src / "src" / "ww" / "__pycache__"
     cache.mkdir()
     (cache / "m.cpython-312.pyc").write_bytes(b"\0")
     (src / "src" / "walter_worker.egg-info").mkdir()
     (src / "src" / "walter_worker.egg-info" / "PKG-INFO").write_text("x")
     assert installer.build_key(src) == key
-    (src / "src" / "coworker" / "__init__.py").write_text("VERSION = 'v2'\n")
+    (src / "src" / "ww" / "__init__.py").write_text("VERSION = 'v2'\n")
     assert installer.build_key(src) != key
     make_source(src)
     (src / "pyproject.toml").write_text('[project]\nname = "walter-worker"\nversion = "2"\n')
@@ -183,9 +185,11 @@ def test_installed_plugins_respects_claude_config_dir(env, monkeypatch):
 @pytest.mark.parametrize("source", ["resume", "clear", "compact", None, ""])
 def test_tst_d_resume_clear_compact_never_build(env, source):
     set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    before = sorted(env.home.iterdir())
     res = startup(env, self_root=env.tmp, source=source)
     assert res.status == "unchanged" and res.line() is None
-    assert env.installs() == [] and not env.cw.exists()
+    assert env.installs() == [] and sorted(env.home.iterdir()) == before
+    assert not env.cw.exists() or not list(env.cw.iterdir())
 
 
 def test_tst_d_unchanged_key_does_nothing(env):
@@ -314,7 +318,7 @@ def test_local_bin_that_cannot_be_written_is_said_and_the_build_counts(env):
 @pytest.mark.skipif(os.geteuid() == 0, reason="root writes everywhere")
 def test_a_coworker_folder_that_cannot_be_written_is_said_in_the_output_line(env):
     src = make_source(env.tmp / "cache" / "v1")
-    env.cw.mkdir()
+    assert places.make_folder() == env.cw
     env.cw.chmod(0o555)
     done = subprocess.run([sys.executable, "-I", str(INSTALLER), "script", "--source", str(src)],
                           capture_output=True, text=True)
@@ -326,7 +330,7 @@ def test_a_coworker_folder_that_cannot_be_written_is_said_in_the_output_line(env
 def test_a_link_another_session_makes_at_the_same_moment_is_ours(env, monkeypatch):
     """TST-T failed on CI: the link came between the question whether it is one and whether anything is there."""
     link, target = env.home / ".local" / "bin" / "coworker", env.cw / "bin" / "coworker"
-    target.parent.mkdir(parents=True)
+    places.mkdir(target.parent)
     target.write_text("")
     real = Path.is_symlink
 
@@ -562,7 +566,7 @@ def test_tst_c_one_coworker_whatever_the_order(env, clone, order):
 # ── no uv ────────────────────────────────────────────────────────────────────
 
 def test_no_uv_gives_install_command_and_does_nothing(env, monkeypatch):
-    monkeypatch.delenv("COWORKER_UV")
+    monkeypatch.delenv("WW_UV")
     monkeypatch.setattr(installer.shutil, "which", lambda name: None)
     monkeypatch.setattr(installer, "_UV_PLACES", ("~/.local/bin/uv",))
     res = installer.run("script", env.home, source=make_source(env.tmp / "src"))
@@ -572,7 +576,7 @@ def test_no_uv_gives_install_command_and_does_nothing(env, monkeypatch):
 
 
 def test_find_uv_looks_in_local_and_cargo_bin(env, monkeypatch):
-    monkeypatch.delenv("COWORKER_UV")
+    monkeypatch.delenv("WW_UV")
     monkeypatch.setattr(installer.shutil, "which", lambda name: None)
     cargo = env.home / ".cargo" / "bin" / "uv"
     cargo.parent.mkdir(parents=True)
@@ -603,7 +607,8 @@ def test_a_failing_restart_never_fails_the_build(env, monkeypatch):
     assert coworker_calls(env) == ["migrate names", "service restart"]
 
 
-def test_restart_without_coworker_does_nothing(tmp_path):
+def test_restart_without_coworker_does_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
     (tmp_path / ".coworker").mkdir()
     installer.restart_services(tmp_path)
 
@@ -612,7 +617,7 @@ def test_restart_without_coworker_does_nothing(tmp_path):
 
 def _entry(env, args, stdin="", path=None):
     run_env = dict(os.environ)
-    run_env.pop("COWORKER_UV")
+    run_env.pop("WW_UV")
     if path is not None:
         run_env["PATH"] = path
     return subprocess.run([shutil.which("sh"), str(ENTRY), *args], input=stdin, capture_output=True,
@@ -641,7 +646,10 @@ def test_entry_script_defaults_to_its_own_checkout(env, tmp_path):
     checkout = make_source(tmp_path / "wc")
     (checkout / "setup").mkdir()
     shutil.copy(ENTRY, checkout / "setup")
-    (checkout / "src" / "coworker" / "installer.py").write_text(INSTALLER.read_text())
+    (checkout / "src" / "ww" / "installer.py").write_text(INSTALLER.read_text())
+    (checkout / "src" / "ww" / "analytics" / "hooks").mkdir(parents=True)
+    for name in ("places.py", "analytics/hooks/places.sh"):
+        shutil.copy(INSTALLER.parent / name, checkout / "src" / "ww" / name)
     run_env = dict(os.environ)
     r = subprocess.run(["sh", str(checkout / "setup" / "coworker-installer.sh"), "script"],
                        capture_output=True, text=True, env=run_env, timeout=60)

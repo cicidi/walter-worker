@@ -7,11 +7,11 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from coworker import config
-from coworker.cli import main
-from coworker.purge import PurgeError, _catalog
+from ww import config, places
+from ww.cli import main
+from ww.purge import PurgeError, _catalog
 
-HOOKS = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks"
+HOOKS = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks"
 
 # One wrong value for each field of an entry, and the field the message has to name.
 WRONG = {
@@ -47,7 +47,7 @@ def with_wrong(field: str) -> str:
 
 
 def test_every_field_of_an_entry_has_a_case():
-    from coworker.models import ProjectEntry
+    from ww.models import ProjectEntry
 
     assert set(WRONG) == set(ProjectEntry.model_fields)
 
@@ -127,21 +127,21 @@ def test_an_empty_catalog_is_no_error(text):
     assert config.load_project_catalog().projects == []
 
 
-def test_purge_refuses_and_names_the_project_and_the_field(tmp_path):
+def test_purge_refuses_and_names_the_project_and_the_field(tmp_path, monkeypatch):
     """It would leave the blocks in that project and delete the only record of where the project is."""
-    (tmp_path / ".coworker").mkdir()
-    (tmp_path / ".coworker/project.yaml").write_text(with_wrong("local_path"))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (places.make_folder() / "project.yaml").write_text(with_wrong("local_path"))
     with pytest.raises(PurgeError, match="(?s)'bad'.*local_path.*nothing was deleted"):
         _catalog(tmp_path)
 
 
-def test_the_hooks_still_know_the_other_projects(tmp_path):
+def test_the_hooks_still_know_the_other_projects(tmp_path, monkeypatch):
     """feature_gate.py reads the file itself, line by line; on-correction.py asks it."""
     home = tmp_path / "home"
-    (home / ".coworker").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(home))
     good = tmp_path / "good"
     good.mkdir()
-    (home / ".coworker/project.yaml").write_text(
+    (places.make_folder() / "project.yaml").write_text(
         f"projects:\n- name: bad\n  local_path: [/tmp/bad]\n  team: [a]\n- name: good\n  local_path: {good}\n")
     code = "import feature_gate, sys; print(feature_gate.listed(sys.argv[1]), feature_gate.listed('/tmp/bad'))"
     said = subprocess.run([sys.executable, "-c", code, str(good)], cwd=HOOKS, env={"HOME": str(home), "PATH": "/usr/bin:/bin"},

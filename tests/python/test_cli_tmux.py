@@ -13,10 +13,10 @@ import pytest
 from click.testing import CliRunner
 from tmux_server import tmux_server, wait_for
 
-from coworker import cli_tmux
+from ww import cli_tmux
 
 SOURCE = Path(cli_tmux.__file__).parent.parent
-PROGRAM = ("import click; from coworker.cli_tmux import register_tmux; "
+PROGRAM = ("import click; from ww.cli_tmux import register_tmux; "
            "main = click.Group(); register_tmux(main); main()")
 
 

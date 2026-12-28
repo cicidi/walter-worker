@@ -4,8 +4,8 @@ from __future__ import annotations
 import pytest
 from textual import events
 
-from coworker import look
-from coworker.tui.app import PAGES
+from ww import look
+from ww.tui.app import PAGES
 
 from test_tui import drive, settle, until
 

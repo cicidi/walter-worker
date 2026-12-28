@@ -188,6 +188,37 @@ print(cfg.get('model'), 'hooks' in cfg)
   [ -z "$(ls "$HOME/.claude" | grep -v '^settings.json$')" ]
 }
 
+# TST-AD: after the move ~/.coworker is a link to ~/.ww, and the manifest still says the older name.
+move_the_folder() {
+  mv "$HOME/.coworker" "$HOME/.ww"
+  touch "$HOME/.ww/.walter-worker"
+  ln -s .ww "$HOME/.coworker"
+}
+
+@test "after the move uninstall removes its files and keeps the folder, the link and the data" {
+  move_the_folder
+  run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
+  [ "$status" -eq 0 ]
+  [ "$(readlink "$HOME/.coworker")" = .ww ]
+  [ -f "$HOME/.ww/.walter-worker" ]
+  [ -f "$HOME/.ww/.env" ]
+  [ -f "$HOME/.ww/analytics/analytics.db" ]
+  [ -f "$HOME/.ww/memory/graph.json" ]
+  [ ! -f "$HOME/.ww/scripts/thing.sh" ]
+  [ ! -f "$HOME/.ww/install-manifest.json" ]
+}
+
+@test "a manifest that owns ~/.ww does not empty it" {
+  move_the_folder
+  sed -i.bak 's|/\.coworker"\]|/.ww"]|' "$HOME/.ww/install-manifest.json"
+  grep -q '/\.ww"\]' "$HOME/.ww/install-manifest.json"
+  run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.ww/.env" ]
+  [ -f "$HOME/.ww/memory/graph.json" ]
+  [ "$(readlink "$HOME/.coworker")" = .ww ]
+}
+
 @test "a settings.json that cannot be read: nothing is removed, with either manifest" {
   # The files went first, and only then did the script find the hooks unreachable;
   # with an old manifest it even said that the hooks were removed.

@@ -13,7 +13,7 @@ last_verified: 2026-11-24
 
 `ww` is walter-worker's command-line tool. This feature covers its configuration core: `init` creates configuration files, `sync` writes that configuration into each AI coding tool's own settings files, `status` summarizes it, `project` keeps a catalog of the user's repositories, `skill` manages skills and the review queue for skills the memory loop proposes, `upgrade` rewrites markers of an older form in the `CLAUDE.local.md` files, `restore` brings back files from the automatic backups, and `state-update` keeps a daily progress note in the project. Analytics, the feature system, memory, and the auto-worker have their own specifications.
 
-The configuration lives in `coworker.yaml` files: one global file at `~/.coworker/coworker.yaml` and an optional project file at `<project>/.coworker/coworker.yaml`. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The [design](../design/core-cli-design.md) states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
+The configuration lives in `coworker.yaml` files: one global file at `~/.ww/coworker.yaml` and an optional project file at `<project>/.ww/coworker.yaml`. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The [design](../design/core-cli-design.md) states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
 ## Goals and Success Metrics
 
@@ -37,7 +37,7 @@ As a developer whose file was changed by mistake, I want `ww restore <label>` to
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | `init --global` creates `~/.coworker/coworker.yaml` from a template when it is missing and never overwrites it. |
+| **PRD-A** | `init --global` creates `~/.ww/coworker.yaml` from a template when it is missing and never overwrites it. |
 | **PRD-B** | `init --project` detects the project's language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, `CLAUDE.local.md`, and `.gitignore` entries. It writes no `CLAUDE.md`. What already exists stays: a configuration file is kept as it is; in `CLAUDE.local.md` only the facts about the project are renewed, after a backup; `.gitignore` only gets missing lines. |
 | **PRD-C** | The effective configuration is the global file merged with the nearest project file, with documented precedence. An invalid file is reported with a message naming the file, not a stack trace. |
 | **PRD-D** | `sync` writes the configured MCP servers, permissions, and skills into each selected tool, and adds no hook (ARD-G). It keeps every entry the user wrote, removes only entries it wrote earlier that are no longer configured, and backs up a file before changing it. A failure in one tool does not stop the others. |
@@ -67,7 +67,7 @@ PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-
 
 ## Out of Scope
 
-A Cursor adapter: `sync` does not write Cursor configuration; skills reach Cursor through a script ([install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md)). Expanding `$VARIABLE` references or reading `~/.coworker/.env` for secrets: values are copied as written (QUES-G in the design). The feature commands, analytics, memory, and the auto-worker.
+A Cursor adapter: `sync` does not write Cursor configuration; skills reach Cursor through a script ([install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md)). Expanding `$VARIABLE` references or reading `~/.ww/.env` for secrets: values are copied as written (QUES-G in the design). The feature commands, analytics, memory, and the auto-worker.
 
 ## Resources Needed
 
@@ -92,3 +92,4 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.13 | 2026-12-26 | PRD-AH to PRD-AK added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.14 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.14.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.15.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

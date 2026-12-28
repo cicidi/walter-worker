@@ -24,7 +24,7 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | Job | What it runs | What it catches |
 |---|---|---|
 | `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux, started with an empty home folder | A failing test; a test that cannot be loaded without optional packages; anything the tests left in that home folder |
-| `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
+| `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md) DSGN-CP). `WW_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
 | `lint` | `ruff check src tests` with ruff 0.15.21, and on a pull request `.githooks/pre-commit` (DSGN-I) | Unused imports, unused results, and ruff's other default findings; a changed skill without a new version |
 | `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `ww analytics create-db` and `ww status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
@@ -106,19 +106,19 @@ This implements PRD-O and PRD-P. The five files in `scripts/` are not part of th
 
 | Script | What it does | Writes, deletes or sends | Caller |
 |---|---|---|---|
-| `migrate_mem0_to_qdrant_server.py` | Copies the memory store in `~/.coworker/memory/vector` to a Qdrant server; exits 1 when a count is too low | Writes to the server at `--url`, by default on this machine | The steps that `ww memory qdrant-steps` prints, and `setup/qdrant/README.md` |
-| `migrate_features.py` | Moves `~/.coworker/initiatives/` to `~/.coworker/features/`; only lists without `--apply`, and refuses when the target exists | Moves the folder | None; a comment in `src/coworker/config.py` names it. To be removed after version 0.2.0 |
+| `migrate_mem0_to_qdrant_server.py` | Copies the memory store in `~/.ww/memory/vector` to a Qdrant server; exits 1 when a count is too low | Writes to the server at `--url`, by default on this machine | The steps that `ww memory qdrant-steps` prints, and `setup/qdrant/README.md` |
+| `migrate_features.py` | Moves `~/.ww/initiatives/` to `~/.ww/features/`; only lists without `--apply`, and refuses when the target exists | Moves the folder | None; a comment in `src/ww/config.py` names it. To be removed after version 0.2.0 |
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
 | `seed_dashboard.py` | Fills the analytics database it is given with invented sessions | See below | None |
 | `bridge_to_obsidian.py` | Writes the analytics database as notes for the program Obsidian | Under `~/obsidian/coworker-brain/wiki/` it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy | None |
 
 Five more files were removed on 2026-12-26, because they no longer fitted the repository (QUES-E): the decision extractor and the gap filler, which wrote to `docs/<name>/` instead of `docs/features/<name>/`, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit `08b78233`. No script sends anything to a model now.
 
-**`seed_dashboard.py`** empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that `COWORKER_ANALYTICS_DB` names, and refuses the database in use before it opens anything (QUES-D). The database in use is the one that `session.storage.path` gives without that variable. `~/.coworker/analytics/analytics.db` always counts as in use too. A link to either is also refused. A developer who has set the variable for every shell has named that file and gets no question.
+**`seed_dashboard.py`** empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that `WW_ANALYTICS_DB` names, and refuses the database in use before it opens anything (QUES-D). The database in use is the one that `session.storage.path` gives without that variable. `~/.ww/analytics/analytics.db` always counts as in use too, and so does the one in `~/.coworker`. A link to any of them is also refused. A developer who has set the variable for every shell has named that file and gets no question.
 
 The refusal is needed because the deletion has no other check. In one transaction the script runs `DELETE` without a condition on `file_ops`, `tool_calls`, `messages`, `session_summaries`, `session_stats`, `knowledge`, `skills` and `sessions`. It fails only when `replies`, `graph_queries` or `knowledge_sessions` holds a row that refers to a session or card.
 
-`seed_dashboard.py` and `bridge_to_obsidian.py` import `src.coworker`, so they start only with the repository root on Python's path, for example as `python3 -m scripts.seed_dashboard` from the root.
+`seed_dashboard.py` and `bridge_to_obsidian.py` import `src.ww`, so they start only with the repository root on Python's path, for example as `python3 -m scripts.seed_dashboard` from the root.
 
 ## Testing Decisions
 
@@ -171,3 +171,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.6 | 2026-12-26 | DSGN-E: the skill check in CI, the fixed shellcheck. DSGN-F: a home folder for each test. DSGN-G: no format check is asked for. DSGN-I: the three defects of the hook are mended. DSGN-J: five scripts left (IMPL-I) |
 | 0.7 | 2026-12-26 | The program is called `ww` |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

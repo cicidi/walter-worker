@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from ww import places
+
 REPO = Path(__file__).resolve().parents[2]
 PROBE = '''
 import os
@@ -52,7 +54,7 @@ AT_LOAD = Path.home()
 
 @pytest.mark.parametrize("n", [1, 2])
 def test_plain(n):
-    from coworker import config
+    from ww import config
     assert AT_LOAD == Path.home() == config.GLOBAL_DIR.parent != Path(os.environ["STARTED_WITH"])
     assert list(Path.home().iterdir()) == []
     (Path.home() / "folder").mkdir()
@@ -82,7 +84,7 @@ def test_each_test_has_an_empty_home_folder_of_its_own(tmp_path, args, asked):
 
 def _database(path: Path) -> Path:
     """A database with one session, and none of the rows that make the deletion fail by accident."""
-    from coworker.analytics.db import init_db
+    from ww.analytics.db import init_db
 
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = init_db(path)
@@ -101,33 +103,46 @@ def _sessions(path: Path) -> list[str]:
 
 
 def _seed(home: Path, **env: str) -> subprocess.CompletedProcess:
-    clean = {k: v for k, v in os.environ.items() if k not in ("COWORKER_ANALYTICS_DB", "COWORKER_CONFIG")}
+    clean = {k: v for k, v in os.environ.items() if not k.startswith(("WW_", "COWORKER_"))}
     return subprocess.run([sys.executable, "-m", "scripts.seed_dashboard", "2"], cwd=REPO, capture_output=True, text=True,
                           env={**clean, "HOME": str(home), **env}, timeout=120)
 
 
-def test_the_seed_script_refuses_the_database_in_use(tmp_path):
-    usual = _database(tmp_path / ".coworker" / "analytics" / "analytics.db")
+@pytest.mark.parametrize("folder", places.FOLDERS)
+def test_the_seed_script_refuses_the_database_in_use(tmp_path, folder):
+    usual = _database(tmp_path / folder / "analytics" / "analytics.db")
+    (tmp_path / folder / places.MARKER).touch()
     link = tmp_path / "link.db"
     link.symlink_to(usual)
-    for env in ({}, {"COWORKER_ANALYTICS_DB": str(usual)}, {"COWORKER_ANALYTICS_DB": "~/.coworker/analytics/analytics.db"},
-                {"COWORKER_ANALYTICS_DB": str(link)}):
+    for env in ({}, {"WW_ANALYTICS_DB": str(usual)}, {"WW_ANALYTICS_DB": f"~/{folder}/analytics/analytics.db"},
+                {"WW_ANALYTICS_DB": str(link)}):
         done = _seed(tmp_path, **env)
-        assert done.returncode != 0 and "COWORKER_ANALYTICS_DB" in done.stderr, env
+        assert done.returncode != 0 and "WW_ANALYTICS_DB" in done.stderr, env
         assert _sessions(usual) == ["mine"], env
 
 
 def test_the_seed_script_refuses_the_database_the_settings_file_names(tmp_path):
     moved = _database(tmp_path / "data" / "mine.db")
-    (tmp_path / ".coworker").mkdir()
-    (tmp_path / ".coworker" / "walter-worker.json").write_text(f'{{"session": {{"storage": {{"path": "{moved}"}}}}}}')
-    for env in ({}, {"COWORKER_ANALYTICS_DB": str(moved)}):
+    (tmp_path / ".ww").mkdir()
+    (tmp_path / ".ww" / places.MARKER).touch()
+    (tmp_path / ".ww" / "walter-worker.json").write_text(f'{{"session": {{"storage": {{"path": "{moved}"}}}}}}')
+    for env in ({}, {"WW_ANALYTICS_DB": str(moved)}):
         assert _seed(tmp_path, **env).returncode != 0
         assert _sessions(moved) == ["mine"], env
 
 
+def test_the_seed_script_stops_when_the_two_names_of_the_variable_differ(tmp_path):
+    """The shell can name the database in use under one of them, and only the owner knows under which."""
+    mine = _database(tmp_path / "mine.db")
+    new, old = places.both_names({"WW_ANALYTICS_DB": ""})
+    for one, other in ((new, old), (old, new)):
+        done = _seed(tmp_path, **{one: str(mine), other: str(tmp_path / "try.db")})
+        assert done.returncode != 0 and new in done.stderr and old in done.stderr
+        assert _sessions(mine) == ["mine"]
+
+
 def test_the_seed_script_fills_a_database_named_for_it(tmp_path):
-    done = _seed(tmp_path, COWORKER_ANALYTICS_DB=str(tmp_path / "try.db"))
+    done = _seed(tmp_path, WW_ANALYTICS_DB=str(tmp_path / "try.db"))
     assert done.returncode == 0, done.stderr
     assert len(_sessions(tmp_path / "try.db")) == 2
-    assert not (tmp_path / ".coworker").exists()
+    assert not any((tmp_path / name).exists() for name in places.FOLDERS)

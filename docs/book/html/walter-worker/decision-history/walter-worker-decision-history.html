@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
+<td>2026-12-26</td>
+<td>While the old name goes: a new machine has the link <code>~/.coworker</code> too; a project&#x27;s <code>.ww/</code> is read before its <code>.coworker/</code> and nothing there is moved; the old names end only when nothing uses them, and the-super-lab is changed first. The owner.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-P">ARD-P</a></td>
 <td>2026-12-26</td>
 <td>The name <code>coworker</code> is given up; everything says <code>ww</code>. The owner.</td>
@@ -121,6 +126,8 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a></h4>
+<p>The owner said yes to all three on 2026-12-26 (session 3b33cd4c), after a review had argued against <a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>. The link: the-super-lab reads <code>~/.coworker</code> in its skill spec-publish and in its commit check, so a new machine without the link breaks them. Rejected: changing the-super-lab first and waiting for it. The project&#x27;s folder: three checkouts on the owner&#x27;s machine hold a <code>coworker.yaml</code> there. Rejected: leaving that folder on the old name. The end: <a class="id-ref" href="#ARD-P">ARD-P</a> rejects keeping both names, and the plan named no end for the link, the package and the variables. Rejected: deciding it when <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-R">IMPL-R</a> comes up.</p>
 <h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a></h4>
 <p>The owner, 2026-12-26: take the name <code>coworker</code> away and use <code>ww</code> for all. The work is one ticket (cicidi/agent-job-tracker#157), because installed hooks, timers and the data folder hold the old name and have to be moved without a break.</p>
 <p>Rejected: keeping both names for good.</p>
@@ -146,7 +153,7 @@
 <p>The owner asked on 2026-12-25 whether new features were needed to give the recent pull requests a proper home, and approved this plan after seeing where each of pull requests 124 to 163 is specified. None was needed. Four areas stood at the top level although this feature&#x27;s PRD already counted two of them as its own; the PRD still named setup-deploy, which install-and-uninstall had replaced on 2026-12-15; and it did not name walter-worker-swarm at all. Pull requests 144 and 154 had put the settings file, the model switch, the edit gate and the skill rules into the install specification.</p>
 <p>The owner&#x27;s approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and <a href="../../install-and-uninstall/prd/install-and-uninstall-prd-settings.html#moved-requirements">install-and-uninstall</a> lists each old id with its new one. Nothing was checked against the code again.</p>
 <p><strong>后来的修改。</strong> The areas are at the top level again: <a href="#ard-m">ARD-M</a>.</p>
-<p>Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (<a href="../../../../../src/coworker/constants.py"><code>src/coworker/constants.py</code></a>); moving computer-config, which is outside this feature by the PRD.</p>
+<p>Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (<code>src/coworker/constants.py</code>); moving computer-config, which is outside this feature by the PRD.</p>
 <p><strong>后来的修改。</strong> The older documents are no longer kept in place: <a href="#ard-l">ARD-L</a>.</p>
 <h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
 <p>A research note proposed setting <code>core.hooksPath</code> in the main clone. Its outcome was &quot;not done&quot;, because the setting changes every session that shares the clone, &quot;so it waits for the user&quot;. The review of the note ran the hook and found defects that &quot;must be fixed before it is turned on&quot;. Rejected for now: turning it on at once. Evidence: research (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch3.md</code> at <code>07fe388</code>) and its review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch3-advocate.md</code> at <code>07fe388</code>). The rule behind the hook is core-cli <a class="id-ref" href="#ARD-J">ARD-J</a>.</p>
@@ -222,6 +229,11 @@
 <td>0.10</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#ARD-P">ARD-P</a> added</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

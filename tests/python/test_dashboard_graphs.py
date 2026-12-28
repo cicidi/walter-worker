@@ -1,13 +1,13 @@
 """The two graphs the dashboard draws from the user's own files (PRD 2026-12-23 P2-4)."""
 import json
-import os
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from coworker.dashboard import graphs
-from coworker.models import ProjectCatalog, ProjectEntry
+from ww import settings
+from ww.dashboard import graphs
+from ww.models import ProjectCatalog, ProjectEntry
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def catalog(monkeypatch):
 
 def rules(text, name="skill-rules.yaml"):
     """Write the skill-order file and name it in the settings file the tests use."""
-    file = Path(os.environ["COWORKER_CONFIG"])
+    file = settings.user_file()
     file.parent.mkdir(parents=True, exist_ok=True)
     order = file.parent / name
     if text is not None:
@@ -81,17 +81,18 @@ def test_a_file_the_parser_chokes_on_is_a_problem_and_not_an_error(text):
 
 
 def test_a_name_that_cannot_be_sent_as_text_does_not_break_the_route():
-    from coworker.dashboard import app as dashboard
+    from ww.dashboard import app as dashboard
 
     rules('{"a": ["\\ud800"]}', name="order.json")
     assert TestClient(dashboard.app).get("/api/v2/skills/order").status_code == 200
 
 
-def test_the_order_is_read_as_the_skill_gate_reads_it():
+def test_the_order_is_read_as_the_skill_gate_reads_it(monkeypatch):
     """Of two rules for one skill the first counts, a skill can wait for itself, and a rule that is no list is not used."""
     import importlib.util
 
     gate_file = Path(graphs.__file__).parents[1] / "analytics/hooks/skill_gate.py"
+    monkeypatch.syspath_prepend(gate_file.parent)  # as when it runs as a script: it imports the hooks beside it
     spec = importlib.util.spec_from_file_location("skill_gate_for_graphs", gate_file)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
@@ -103,7 +104,7 @@ def test_the_order_is_read_as_the_skill_gate_reads_it():
 
 
 def test_the_page_can_ask_for_both(catalog):
-    from coworker.dashboard import app as dashboard
+    from ww.dashboard import app as dashboard
 
     rules("b: [a]\n")
     client = TestClient(dashboard.app)

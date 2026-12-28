@@ -1,6 +1,6 @@
 """P3/P4 regression tests: fence-awareness, duplicate headings, empty sections,
 protected-range enforcement, and raise-on-unknown classification."""
-from coworker.semantic_merge import (
+from ww.semantic_merge import (
     KEEP, OVERWRITE,
     SectionClassification,
     apply_merge,
@@ -77,13 +77,13 @@ def test_round_trip_repo_template():
     trip byte-identically."""
     from pathlib import Path
     repo = Path(__file__).resolve().parents[2]
-    tmpl = repo / "src" / "coworker" / "templates" / "project_claude_md.py"
+    tmpl = repo / "src" / "ww" / "templates" / "project_claude_md.py"
     if not tmpl.exists():
         return  # template not available — skip
     # generate a plausible output: the template's generate() function
     import sys
     sys.path.insert(0, str(repo / "src"))
-    from coworker.templates.project_claude_md import generate_project_claude_md
+    from ww.templates.project_claude_md import generate_project_claude_md
     text = generate_project_claude_md("test-project")
     header, sections = parse_sections(text)
     out = sections_to_text(header, sections)

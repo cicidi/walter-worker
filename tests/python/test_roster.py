@@ -14,7 +14,7 @@ TEAM = "session-f4016f24"
 
 @pytest.fixture
 def db():
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.execute("PRAGMA foreign_keys=ON")
@@ -43,7 +43,7 @@ def _row(conn, sid):
 
 def test_import_fills_team_and_name(db, tmp_path):
     """TST-E: a teammate's transcript gives its team and its name; one without them leaves both empty."""
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics.auto_import import import_claude_jsonl
 
     import_claude_jsonl(_transcript(tmp_path, MATE, 1, teamName=TEAM, agentName="impl-1"), db)
     import_claude_jsonl(_transcript(tmp_path, LEAD, 0, agentName="app-lead"), db)
@@ -56,8 +56,8 @@ def test_import_fills_team_and_name(db, tmp_path):
 @pytest.mark.parametrize("lead_first", [True, False])
 def test_lead_and_members(db, tmp_path, lead_first):
     """TST-F: the lead is the session whose id the team's name starts, whichever was stored first."""
-    from coworker.analytics import roster
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics import roster
+    from ww.analytics.auto_import import import_claude_jsonl
 
     lead = _transcript(tmp_path, LEAD, 0)
     mate = _transcript(tmp_path, MATE, 1, teamName=TEAM, agentName="impl-1")
@@ -90,8 +90,8 @@ def _starts(path: Path, *names: str) -> Path:
 @pytest.mark.parametrize("order", ["old new mate", "mate old new", "old mate new mate", "new mate old new old"])
 def test_after_clear_the_lead_is_the_session_that_started_the_member(db, tmp_path, order):
     """TST-F: after /clear the team keeps its name, and its new members belong to the new session (#170)."""
-    from coworker.analytics import roster
-    from coworker.analytics.auto_import import import_claude_jsonl
+    from ww.analytics import roster
+    from ww.analytics.auto_import import import_claude_jsonl
 
     before, twin = "11111111-feb1-43aa-b1b4-c0f6edd5b32a", "22222222-feb1-43aa-b1b4-c0f6edd5b32a"
     files = {"old": [_starts(_transcript(tmp_path, LEAD, 0), "impl-1")],
@@ -108,7 +108,7 @@ def test_after_clear_the_lead_is_the_session_that_started_the_member(db, tmp_pat
 
 
 def test_team_name_of_another_shape_has_no_lead():
-    from coworker.analytics import roster
+    from ww.analytics import roster
 
     assert roster.lead_prefix("session-f4016f24") == "f4016f24"
     assert roster.lead_prefix("my-team") is None
@@ -117,7 +117,7 @@ def test_team_name_of_another_shape_has_no_lead():
 
 def test_old_database_gets_the_columns(tmp_path):
     """The migration adds the three columns to a database made before them and keeps its rows."""
-    from coworker.analytics.db import get_db
+    from ww.analytics.db import get_db
 
     path = tmp_path / "old.db"
     old = sqlite3.connect(path)

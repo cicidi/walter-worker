@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from coworker.dashboard.app import app
+from ww.dashboard.app import app
 
 SPEC = Path(__file__).resolve().parents[2] / "docs/features/ui/features/web-dashboard"
 PLANNED: set[str] = set()  # endpoints the design describes and the code does not have yet

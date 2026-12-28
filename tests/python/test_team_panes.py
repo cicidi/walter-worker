@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from coworker.analytics.hooks import team_panes
+from ww.analytics.hooks import team_panes
 
 pytestmark = pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
 LEAD = "1234abcd-0000-4000-8000-000000000000"

@@ -70,7 +70,7 @@ def test_wrong_history_default_dir_holds_the_real_entries():
     path — it would have created the phantom directory and written an INDEX
     there, leaving the real one stale.
     """
-    from coworker.memory import wrong_history
+    from ww.memory import wrong_history
 
     base = ROOT / wrong_history.WH_DIR
     assert base.is_dir(), f"WH_DIR {wrong_history.WH_DIR!r} does not exist"
@@ -158,10 +158,10 @@ def test_no_bash_substitution_inside_python3_c_blocks():
 def test_uninstall_knows_every_hook_the_old_install_owned():
     """The rule that finds the old install must cover all that install.sh put in place.
 
-    uninstall.sh removes the hooks by this rule (src/coworker/migrate.py), because the manifest goes
+    uninstall.sh removes the hooks by this rule (src/ww/migrate.py), because the manifest goes
     stale: `coworker sync` in earlier releases added state-update without rewriting it.
     """
-    from coworker import migrate
+    from ww import migrate
 
     # setup/install.sh's OUR_HOOK_CMDS, frozen when IMPL-K deleted it, and its hook folder.
     for command in ("coworker memory capture", "coworker memory close", "coworker state-update",
@@ -185,8 +185,8 @@ def test_the_feature_name_rule_has_one_definition():
     """
     import pytest
 
-    from coworker.config import _validate_feature_name
-    from coworker.features.manager import FeatureManager
+    from ww.config import _validate_feature_name
+    from ww.features.manager import FeatureManager
 
     bad = ["My Feature", "my_feature", "my feature", "-lead", "trail-", "UPPER", ""]
     for name in bad:
@@ -210,9 +210,9 @@ def test_the_self_evolving_docs_path_is_defined_once():
     Asserted by derivation rather than by grepping for the literal, so a module
     that reaches for a *different* path fails here too.
     """
-    from coworker.constants import SELF_EVOLVING_DOCS
+    from ww.constants import SELF_EVOLVING_DOCS
 
-    from coworker.memory import wrong_history
+    from ww.memory import wrong_history
 
     assert wrong_history.WH_DIR.startswith(SELF_EVOLVING_DOCS), (
         f"wrong-history reads {wrong_history.WH_DIR!r}, which is not under "
@@ -240,8 +240,8 @@ def test_every_file_a_hook_writes_is_one_an_importer_reads():
     """
     import re
 
-    hooks = sorted((ROOT / "src" / "coworker" / "analytics" / "hooks").glob("*.sh"))
-    importers = sorted((ROOT / "src" / "coworker" / "analytics").glob("*.py"))
+    hooks = sorted((ROOT / "src" / "ww" / "analytics" / "hooks").glob("*.sh"))
+    importers = sorted((ROOT / "src" / "ww" / "analytics").glob("*.py"))
 
     written = {}  # filename -> where it is written
     for h in hooks:

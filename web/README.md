@@ -1,13 +1,13 @@
 # web
 
-The website this machine's dashboard server offers: the Coworker dashboard and
+The website this machine's dashboard server offers: the walter-worker dashboard and
 every project's spec pages, at one address.
 
 | Address | What it shows | Where the files are |
 |---|---|---|
-| `/` | The home page: one entry for the dashboard, one for the specs | `src/coworker/dashboard/static/index.html` |
-| `/dashboard/` | The Coworker dashboard | `src/coworker/dashboard/static/dashboard/` and `static/app/` |
-| `/specs/` | A page that lists every project with spec pages | Made by `coworker.dashboard.link_specs` each time it is opened, and kept in `specs/index.html` of the website folder |
+| `/` | The home page: one entry for the dashboard, one for the specs | `src/ww/dashboard/static/index.html` |
+| `/dashboard/` | The walter-worker dashboard | `src/ww/dashboard/static/dashboard/` and `static/app/` |
+| `/specs/` | A page that lists every project with spec pages | Made by `ww.dashboard.link_specs` each time it is opened, and kept in `specs/index.html` of the website folder |
 | `/specs/<project>/` | That project's spec pages | The project's own `docs/book/html`, through a link |
 
 Every page has a way back, so no address has to be remembered:
@@ -32,12 +32,12 @@ committed: the links are different on every machine.
 ## Refresh the links
 
 ```bash
-~/.coworker/bin/python -m coworker.dashboard.link_specs
+~/.ww/bin/python -m ww.dashboard.link_specs
 ```
 
 The server runs it each time `/specs/` is opened, so running it by hand is
 needed only without the server. It looks one and two folders deep under
-`~/project` (`--root`, or `COWORKER_PROJECTS_ROOT` for the server, changes
+`~/project` (`--root`, or `WW_PROJECTS_ROOT` for the server, changes
 that) and skips linked git worktrees, so each project appears once.
 
 The script does not build a project's pages. A project with specs but no pages
@@ -48,6 +48,6 @@ them: git writes the two in any order, so a smaller gap means nothing.
 ## Where the server looks
 
 The website folder is `web/` of the checkout when the server runs from a
-checkout, and `~/.coworker/web` when it runs from an installed package, which has
-no checkout above it. Set `COWORKER_WEB_DIR` to use another folder. The pages are
+checkout, and `~/.ww/web` when it runs from an installed package, which has
+no checkout above it. Set `WW_WEB_DIR` to use another folder. The pages are
 behind the same password as the dashboard.

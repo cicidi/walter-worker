@@ -1,6 +1,6 @@
 {
   "name": "walter-worker",
-  "description": "Session hooks, analytics, memory and the program ww for Claude Code. Its data stays in ~/.coworker/ on this machine.",
+  "description": "Session hooks, analytics, memory and the program ww for Claude Code. Its data stays in ~/.ww/ on this machine.",
   "author": {
     "name": "cicidi"
   },
@@ -11,7 +11,7 @@
     "tracker_repo": {
       "type": "string",
       "title": "Tracker repository",
-      "description": "owner/repo of your GitHub tracker. It must be a private repository; a public one is refused. Leave empty to keep the tracker in a local folder (~/.coworker/tracker/).",
+      "description": "owner/repo of your GitHub tracker. It must be a private repository; a public one is refused. Leave empty to keep the tracker in a local folder (~/.ww/tracker/).",
       "default": ""
     },
     "cloud_llm": {

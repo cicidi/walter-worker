@@ -85,11 +85,11 @@ def test_the_schema_file_names_every_field():
 def test_scaffold_conforms(monkeypatch):
     """Running 'ww skill new test-skill' produces schema-compliant output."""
     from click.testing import CliRunner
-    from coworker.cli import main
+    from ww.cli import main
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp:
-        monkeypatch.setattr("coworker.cli.GLOBAL_DIR", Path(tmp))
+        monkeypatch.setattr("ww.cli.GLOBAL_DIR", Path(tmp))
         runner = CliRunner()
         monkeypatch.chdir(tmp)
         result = runner.invoke(main, ["skill", "new", "test-skill"])

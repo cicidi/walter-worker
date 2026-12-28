@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from coworker.redact import GONE, redact
+from ww.redact import GONE, redact
 
 PW = "Zq7hunterX9wv"  # made up
 LONG = "a1B2" * 9

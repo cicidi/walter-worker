@@ -24,8 +24,8 @@ def _make_jsonl(path: Path, lines: list[dict]) -> Path:
 @pytest.fixture
 def import_db(monkeypatch):
     """In-memory SQLite with full schema, patched get_db."""
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -41,7 +41,7 @@ def import_db(monkeypatch):
 
 
 def test_parse_session_yaml_basic(tmp_path):
-    from coworker.analytics.import_data import parse_session_yaml
+    from ww.analytics.import_data import parse_session_yaml
 
     d = tmp_path / "sess"
     d.mkdir()
@@ -62,7 +62,7 @@ def test_parse_session_yaml_basic(tmp_path):
 
 
 def test_parse_session_yaml_file_not_exists(tmp_path):
-    from coworker.analytics.import_data import parse_session_yaml
+    from ww.analytics.import_data import parse_session_yaml
 
     d = tmp_path / "no-yaml"
     d.mkdir()
@@ -70,7 +70,7 @@ def test_parse_session_yaml_file_not_exists(tmp_path):
 
 
 def test_parse_session_yaml_empty_file(tmp_path):
-    from coworker.analytics.import_data import parse_session_yaml
+    from ww.analytics.import_data import parse_session_yaml
 
     d = tmp_path / "empty-yaml"
     d.mkdir()
@@ -79,7 +79,7 @@ def test_parse_session_yaml_empty_file(tmp_path):
 
 
 def test_parse_session_yaml_no_colon_lines(tmp_path):
-    from coworker.analytics.import_data import parse_session_yaml
+    from ww.analytics.import_data import parse_session_yaml
 
     d = tmp_path / "bad-yaml"
     d.mkdir()
@@ -94,7 +94,7 @@ def test_parse_session_yaml_no_colon_lines(tmp_path):
 
 def test_import_session_basic(import_db, tmp_path):
     """Import a complete session with messages, tools, and skills."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess1"
     d.mkdir()
@@ -134,7 +134,7 @@ def test_import_session_basic(import_db, tmp_path):
     assert s["model"] == "claude-3"
     assert s["feature"] == "my-init"
     assert s["branch"] == "feat/x"
-    from coworker.analytics.normalize import utc_iso
+    from ww.analytics.normalize import utc_iso
     assert s["created_at"] == utc_iso("2025-01-01T10:00:00")
     assert s["closed_at"] == utc_iso("2025-01-01T10:30:00")
 
@@ -182,7 +182,7 @@ def test_import_session_basic(import_db, tmp_path):
 
 def test_the_calls_of_hook_records_are_stored_in_utc(import_db, tmp_path):
     """The hooks write local time with an offset; times are compared as text, so every table holds UTC."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-utc"
     d.mkdir()
@@ -206,7 +206,7 @@ def test_the_calls_of_hook_records_are_stored_in_utc(import_db, tmp_path):
 
 def test_import_session_no_yaml(import_db, tmp_path):
     """Session without session.yaml — uses directory name as session_id."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "dir-name-sess"
     d.mkdir()
@@ -221,7 +221,7 @@ def test_import_session_no_yaml(import_db, tmp_path):
 
 def test_import_session_with_empty_messages_empty_tools(import_db, tmp_path):
     """Empty messages and tools files should not crash."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-empty-files"
     d.mkdir()
@@ -243,7 +243,7 @@ def test_import_session_with_empty_messages_empty_tools(import_db, tmp_path):
 
 def test_import_session_no_message_or_tool_files(import_db, tmp_path):
     """Session without messages.jsonl or tools.jsonl should not crash."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-no-files"
     d.mkdir()
@@ -267,7 +267,7 @@ def test_import_session_no_message_or_tool_files(import_db, tmp_path):
 
 def test_import_session_with_bad_json_messages(import_db, tmp_path):
     """Messages with bad JSON lines should be skipped."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-bad-msg"
     d.mkdir()
@@ -292,7 +292,7 @@ def test_import_session_with_bad_json_messages(import_db, tmp_path):
 
 def test_import_session_with_bad_json_tools(import_db, tmp_path):
     """Tools with bad JSON lines should be skipped."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-bad-tool"
     d.mkdir()
@@ -320,7 +320,7 @@ def test_import_session_with_bad_json_tools(import_db, tmp_path):
 
 def test_import_session_blank_lines_skipped(import_db, tmp_path):
     """Blank lines in messages and tools files should be skipped."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-blank"
     d.mkdir()
@@ -358,7 +358,7 @@ def test_import_session_blank_lines_skipped(import_db, tmp_path):
 
 def test_import_session_file_ops_with_different_keys(import_db, tmp_path):
     """File ops with filePath and path keys."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-file-keys"
     d.mkdir()
@@ -405,7 +405,7 @@ def test_import_session_file_ops_with_different_keys(import_db, tmp_path):
 
 def test_import_session_with_edit_and_glob_ops(import_db, tmp_path):
     """Edit and Glob operations should create file_ops entries."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-edit-glob"
     d.mkdir()
@@ -459,7 +459,7 @@ def test_import_session_with_edit_and_glob_ops(import_db, tmp_path):
 
 def test_import_session_with_skill_calls(import_db, tmp_path):
     """Skill invocations should increment skills table."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-skills"
     d.mkdir()
@@ -523,7 +523,7 @@ def _skill_totals(conn) -> dict[str, int]:
 
 def test_import_session_counts_every_skill_call(import_db, tmp_path):
     """Three calls of one skill in a session are three uses, not one."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-repeat"
     d.mkdir()
@@ -537,7 +537,7 @@ def test_import_session_counts_every_skill_call(import_db, tmp_path):
 
 def test_import_session_again_adds_only_new_skill_calls(import_db, tmp_path):
     """Importing the same folder again counts nothing twice; a call made since then is counted once."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-again"
     d.mkdir()
@@ -555,7 +555,7 @@ def test_import_session_again_adds_only_new_skill_calls(import_db, tmp_path):
 
 def test_import_session_skill_args_as_json_string(import_db, tmp_path):
     """Skill args may be a JSON string instead of a dict."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-skill-str"
     d.mkdir()
@@ -587,7 +587,7 @@ def test_import_session_skill_args_as_json_string(import_db, tmp_path):
 
 def test_import_session_skill_args_bad_json_string(import_db, tmp_path):
     """Bad JSON string in skill args should be handled gracefully."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-skill-bad"
     d.mkdir()
@@ -617,7 +617,7 @@ def test_import_session_skill_args_bad_json_string(import_db, tmp_path):
 
 def test_import_session_file_op_args_as_json_string(import_db, tmp_path):
     """File op args as a JSON string should be parsed."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-fo-str"
     d.mkdir()
@@ -649,7 +649,7 @@ def test_import_session_file_op_args_as_json_string(import_db, tmp_path):
 
 def test_import_session_file_op_bad_json_string(import_db, tmp_path):
     """Bad JSON string for file op args should be handled gracefully."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-fo-bad"
     d.mkdir()
@@ -681,7 +681,7 @@ def test_import_session_file_op_bad_json_string(import_db, tmp_path):
 
 def test_import_session_duration_invalid_timestamps(import_db, tmp_path):
     """Invalid created/closed timestamps should not crash duration calc."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-bad-ts"
     d.mkdir()
@@ -701,7 +701,7 @@ def test_import_session_duration_invalid_timestamps(import_db, tmp_path):
 
 def test_import_session_duration_missing_closed(import_db, tmp_path):
     """Missing closed_at should give None duration."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-no-closed"
     d.mkdir()
@@ -719,7 +719,7 @@ def test_import_session_duration_missing_closed(import_db, tmp_path):
 
 def test_import_session_with_bash_tool(import_db, tmp_path):
     """Bash tool calls should be counted in bash_count."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-bash"
     d.mkdir()
@@ -751,7 +751,7 @@ def test_import_session_with_bash_tool(import_db, tmp_path):
 
 def test_import_session_missing_args_handled(import_db, tmp_path):
     """Tool calls with no args should be handled gracefully."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-no-args"
     d.mkdir()
@@ -783,7 +783,7 @@ def test_import_session_missing_args_handled(import_db, tmp_path):
 
 def test_import_session_post_has_no_args(import_db, tmp_path):
     """Post-phase only tool call; no args, so no file_op."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-post-only"
     d.mkdir()
@@ -817,7 +817,7 @@ def test_import_session_post_has_no_args(import_db, tmp_path):
 def test_import_session_tool_no_phase(import_db, tmp_path):
     """Tool call without a phase field is not added to pre_calls or post_calls,
     so it won't appear in all_call_ids. It's effectively skipped."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-no-phase"
     d.mkdir()
@@ -849,8 +849,8 @@ def test_import_session_tool_no_phase(import_db, tmp_path):
 
 def test_import_all_no_sessions_dir(monkeypatch, tmp_path, capsys):
     """When SESSIONS directory does not exist, print message and return."""
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -865,8 +865,8 @@ def test_import_all_no_sessions_dir(monkeypatch, tmp_path, capsys):
 
 
 def test_import_all_with_sessions(monkeypatch, tmp_path, capsys):
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -891,8 +891,8 @@ def test_import_all_with_sessions(monkeypatch, tmp_path, capsys):
 
 
 def test_import_all_skips_dot_dirs(monkeypatch, tmp_path, capsys):
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -917,8 +917,8 @@ def test_import_all_skips_dot_dirs(monkeypatch, tmp_path, capsys):
 
 
 def test_import_all_skips_no_yaml(monkeypatch, tmp_path, capsys):
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -940,8 +940,8 @@ def test_import_all_skips_no_yaml(monkeypatch, tmp_path, capsys):
 
 
 def test_import_all_skips_files_not_dirs(monkeypatch, tmp_path, capsys):
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -961,8 +961,8 @@ def test_import_all_skips_files_not_dirs(monkeypatch, tmp_path, capsys):
 
 
 def test_import_all_multiple_sessions(monkeypatch, tmp_path, capsys):
-    from coworker.analytics import import_data as id_mod
-    from coworker.analytics.db import SCHEMA
+    from ww.analytics import import_data as id_mod
+    from ww.analytics.db import SCHEMA
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
@@ -990,7 +990,7 @@ def test_import_all_multiple_sessions(monkeypatch, tmp_path, capsys):
 
 def test_import_session_with_ide_field(import_db, tmp_path):
     """Session yaml with an 'ide' field."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-ide"
     d.mkdir()
@@ -1009,7 +1009,7 @@ def test_import_session_with_ide_field(import_db, tmp_path):
 
 def test_import_session_message_without_all_fields(import_db, tmp_path):
     """Messages missing some fields should still be inserted with defaults."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-partial-msg"
     d.mkdir()
@@ -1033,8 +1033,8 @@ def test_import_session_message_without_all_fields(import_db, tmp_path):
 
 def test_import_session_pre_and_post_merge(import_db, tmp_path):
     """Pre-phase tool call provides args, post-phase provides result/duration."""
-    from coworker.analytics.import_data import import_session
-    from coworker.analytics.normalize import utc_iso
+    from ww.analytics.import_data import import_session
+    from ww.analytics.normalize import utc_iso
 
     d = tmp_path / "sess-merged"
     d.mkdir()
@@ -1079,7 +1079,7 @@ def test_import_session_pre_and_post_merge(import_db, tmp_path):
 
 def test_import_session_multiple_skill_calls_same_name(import_db, tmp_path):
     """Multiple calls to the same skill: total_calls goes up once per call."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "sess-multi-skill"
     d.mkdir()
@@ -1124,7 +1124,7 @@ def test_import_session_multiple_skill_calls_same_name(import_db, tmp_path):
 def test_import_session_keeps_long_raw_message_whole(import_db, tmp_path, monkeypatch):
     """Messages from the raw transcript were cut at 10,000 characters. The
     owner wants the full text kept; the database is local."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     raw_dir = tmp_path / ".claude" / "projects" / "-work-proj"
@@ -1144,7 +1144,7 @@ def test_import_session_keeps_long_raw_message_whole(import_db, tmp_path, monkey
 
 def test_import_session_keeps_queued_prompt(import_db, tmp_path, monkeypatch):
     """A prompt written while a turn ran is "queued", not "typed"; it is still the user's."""
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     raw_dir = tmp_path / ".claude" / "projects" / "-work-proj"
@@ -1162,8 +1162,8 @@ def test_import_session_keeps_queued_prompt(import_db, tmp_path, monkeypatch):
 
 def test_import_session_replaces_a_slug_project_with_the_cwd_name(tmp_path):
     """session.yaml can record the transcript-folder slug as the project."""
-    from coworker.analytics.db import init_db
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.db import init_db
+    from ww.analytics.import_data import import_session
 
     session_dir = tmp_path / "s-slug"
     session_dir.mkdir()
@@ -1177,7 +1177,7 @@ def test_import_session_replaces_a_slug_project_with_the_cwd_name(tmp_path):
 
 
 def test_a_damaged_line_of_the_hook_records_costs_only_itself(import_db, tmp_path):
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     d = tmp_path / "s1"
     d.mkdir()
@@ -1196,7 +1196,7 @@ def test_a_damaged_line_of_the_hook_records_costs_only_itself(import_db, tmp_pat
 
 def test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one(import_db, tmp_path, monkeypatch):
     import subprocess
-    from coworker.analytics.import_data import import_session
+    from ww.analytics.import_data import import_session
 
     here = tmp_path / "other"
     here.mkdir()

@@ -45,7 +45,7 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | PRD-AE | The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Only Claude Code's stored replies count for this; what another tool stored does not. Days without a session, a session that was only opened, and a reply that is still running are not failures. |
 | PRD-AF | The Claude Code state check fails when `~/.claude.json` holds nothing but MCP servers (the outside tools Claude Code can call), or cannot be read as a JSON object. |
 | PRD-AG | `ww check --tests` runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools' output. A run that takes longer than its time limit is a failure and is stopped with every process it started. |
-| PRD-AH | Each run writes its result and its time to a file under `~/.coworker/status/`. A reader never sees half a file. The quick checks and the test run do not overwrite each other's result. |
+| PRD-AH | Each run writes its result and its time to a file under `~/.ww/status/`. A reader never sees half a file. The quick checks and the test run do not overwrite each other's result. |
 | PRD-AI | At session start, when every recent result passed, the user sees one line and the model gets nothing. When no check ever ran, nothing is shown. A run in which every check was skipped is not called passed. |
 | PRD-AJ | At session start, a failure names the failed checks, with the time of their own run, to the user and to the model. The model is told that it concerns this machine's installation and not the session's project, and not to investigate or fix it unless the user asks. |
 | PRD-AK | A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep does not count as such a case. A result that cannot be read is reported, and the rest of the session-start message stays. The user is told of both in every folder, not only in a catalog project. |
@@ -77,3 +77,4 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | 0.3 | 2026-12-26 | PRD-AB, PRD-AI, PRD-AJ, PRD-AK say what the answers to QUES-H to QUES-M decided |
 | 0.4 | 2026-12-27 | PRD-AD, PRD-AE, PRD-AG: hooks that are turned off, replies of another tool, a run that is given up (ARD-AL) |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

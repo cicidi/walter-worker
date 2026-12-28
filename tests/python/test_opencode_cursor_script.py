@@ -19,8 +19,8 @@ from test_installer import FAKE_UV
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "setup" / "opencode-cursor.sh"
-WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/coworker/installer.py",
-            "src/coworker/__init__.py", "skills", ".opencode")
+WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/ww/installer.py",
+            "src/ww/places.py", "src/ww/analytics/hooks/places.sh", "src/ww/__init__.py", "skills", ".opencode")
 
 
 def git(*args, cwd=None):
@@ -71,10 +71,16 @@ def fill_tsl(work: Path) -> None:
     write(work / "personal-skills" / "gamma" / "SKILL.md", "---\nname: gamma\n---\n")
 
 
-@pytest.fixture
-def env(tmp_path):
+@pytest.fixture(params=["new machine", "older folder", "moved"])
+def env(request, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
+    if request.param == "older folder":
+        (home / ".coworker").mkdir()
+    elif request.param == "moved":
+        (home / ".ww").mkdir()
+        (home / ".ww/.walter-worker").touch()
+        (home / ".coworker").symlink_to(".ww")
     fakebin = tmp_path / "fakebin"
     fakebin.mkdir()
     # coworker's Python must find the test venv (and so `coworker`) through a link chain.
@@ -90,7 +96,7 @@ def env(tmp_path):
         git("config", name, "test", cwd=ww)
         git("config", name, "test", cwd=tsl)
     base = {k: v for k, v in os.environ.items()
-            if not k.startswith(("CLAUDE_", "XDG_", "FAKE_UV_", "COWORKER_"))}
+            if not k.startswith(("CLAUDE_", "XDG_", "FAKE_UV_", "WW_", "COWORKER_"))}
     run_env = {**base,
                "HOME": str(home),
                # No real `claude`, `opencode` or `uv` from the developer's PATH.
@@ -102,15 +108,16 @@ def env(tmp_path):
     (tmp_path / "gitconfig").write_text("[user]\n\tname = test\n\temail = t@example.com\n")
 
     class Env:
-        pass
+        @property
+        def cw(self):  # the folder in use now
+            return home / (".ww" if (home / ".ww/.walter-worker").exists() else ".coworker")
+        src = property(lambda self: self.cw / "src")
+        plugin = property(lambda self: str(self.src / "walter-worker" / ".opencode" / "coworker-analytics"))
     e = Env()
     e.home, e.tmp, e.ww, e.tsl, e.fakebin, e.env = home, tmp_path, ww, tsl, fakebin, run_env
-    e.cw = home / ".coworker"
-    e.src = e.cw / "src"
     e.oc_skills = home / ".config" / "opencode" / "skills"
     e.cursor_skills = home / ".cursor" / "skills"
     e.oc_config = home / ".config" / "opencode" / "config.json"
-    e.plugin = str(e.src / "walter-worker" / ".opencode" / "coworker-analytics")
     return e
 
 
@@ -126,6 +133,44 @@ def links(folder: Path) -> dict:
 
 def yaml_of(e) -> dict:
     return yaml.safe_load((e.cw / "coworker.yaml").read_text())
+
+
+def test_a_new_machine_gets_the_folder_with_the_link_and_an_older_folder_stays(env):
+    older = (env.home / ".coworker").is_dir() and not (env.home / ".coworker").is_symlink()
+    r = run(env, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    if older:
+        assert not (env.home / ".coworker").is_symlink() and not os.path.lexists(env.home / ".ww")
+    else:
+        assert os.readlink(env.home / ".coworker") == ".ww" and (env.home / ".ww/.walter-worker").is_file()
+    assert f"{env.cw}/src" in run(env, "help").stdout
+
+
+def test_what_was_linked_before_the_move_is_still_ours(env):
+    """The links and the plugin entry say the older name; update writes the new one, and uninstall takes both."""
+    if (env.home / ".coworker").is_symlink() or not (env.home / ".coworker").exists():
+        pytest.skip("this is about a machine that moves")
+    env.cursor_skills.mkdir(parents=True)
+    assert run(env, "install", "--personal", "--cloud-llm", "off").returncode == 0
+    before = links(env.cursor_skills)
+    assert before and all("/.coworker/src/" in at for at in before.values())
+    moved = subprocess.run([sys.executable, "-c", "from ww import folder_move; folder_move.move()"], capture_output=True,
+                           text=True, env={**env.env, "PYTHONPATH": str(REPO / "src")})
+    assert moved.returncode == 0, moved.stderr
+    kept = env.tmp / "kept"
+    shutil.copytree(env.home, kept, symlinks=True)
+    r = run(env, "update")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Left alone" not in r.stdout
+    assert links(env.cursor_skills) == {name: at.replace("/.coworker/", "/.ww/") for name, at in before.items()}
+    assert json.loads(env.oc_config.read_text())["plugin"] == [env.plugin]
+    # The uninstall right after the move, with no update in between.
+    shutil.rmtree(env.home)
+    shutil.copytree(kept, env.home, symlinks=True)
+    assert run(env, "uninstall").returncode == 0
+    assert links(env.cursor_skills) == links(env.oc_skills) == {}
+    assert not json.loads(env.oc_config.read_text()).get("plugin")
+    assert os.readlink(env.home / ".coworker") == ".ww" and (env.home / ".ww/bin/coworker").exists()
 
 
 def test_install_update_uninstall_tst_p(env):
@@ -174,7 +219,7 @@ def test_install_update_uninstall_tst_p(env):
     write(e.tsl / "import-skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
     shutil.rmtree(e.tsl / "import-skills" / "beta")
     commit_and_push(e.tsl, "skills change")
-    write(e.ww / "src" / "coworker" / "__init__.py", "VERSION = 'v2'\n")
+    write(e.ww / "src" / "ww" / "__init__.py", "VERSION = 'v2'\n")
     commit_and_push(e.ww, "code change")
     r = run(e, "update")
     assert r.returncode == 0, r.stdout + r.stderr
@@ -204,6 +249,28 @@ def test_install_update_uninstall_tst_p(env):
     assert cfg["options"]["tracker_repo"] == "me/tracker"
     assert cfg["opencode"] == {"enabled": False}
     assert "Kept the rest of" in r.stdout
+
+
+def test_the_uninstall_works_with_a_build_that_has_no_package_ww(env):
+    """The clone was updated and the program was not: the helpers then read the source in the clone (walter-worker TST-AE)."""
+    env.oc_config.parent.mkdir(parents=True)
+    assert run(env, "install", "--cloud-llm", "off").returncode == 0
+    site = [p for p in sys.path if Path(p).name in ("site-packages", "dist-packages")]
+    older = f"import sys; sys.path[:0] = {site!r}; exec(sys.argv.pop(1))"  # -S: not the editable install of this checkout
+    python = env.cw / "bin/python"
+    python.unlink()
+    python.write_text(f"""#!/bin/sh
+[ "$1 $2" = "-I -c" ] || exit 9
+shift 2
+exec "{sys.executable}" -I -S -c "{older}" "$@"
+""")
+    python.chmod(0o755)
+    assert subprocess.run([str(python), "-I", "-c", "import yaml, click"]).returncode == 0
+    assert subprocess.run([str(python), "-I", "-c", "import ww"], capture_output=True).returncode == 1
+    shutil.copytree(REPO / "src/ww", env.src / "walter-worker/src/ww", dirs_exist_ok=True)
+    r = run(env, "uninstall")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert not json.loads(env.oc_config.read_text()).get("plugin") and yaml_of(env)["opencode"] == {"enabled": False}
 
 
 def test_opencode_config_changes_only_by_our_entry(env):

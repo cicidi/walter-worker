@@ -8,7 +8,7 @@ and refreshed last_used on entries the curator was about to expire.
 
 from __future__ import annotations
 
-from coworker.dashboard import queries_evolution as qe
+from ww.dashboard import queries_evolution as qe
 
 
 class FakeMem0:

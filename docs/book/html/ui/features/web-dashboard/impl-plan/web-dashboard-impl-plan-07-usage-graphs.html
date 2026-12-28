@@ -42,19 +42,19 @@
 <p><a class="id-ref" href="#IMPL-DW">IMPL-DW</a> and <a class="id-ref" href="#IMPL-DX">IMPL-DX</a> depend on nothing and can be built in either order. <a class="id-ref" href="#IMPL-DY">IMPL-DY</a> shows what they answer, so it comes last.</p>
 <a id="impl-dw--the-counts-of-four-periods"></a><h3 id="IMPL-DW"><a id="impl-dw"></a><a class="id-ref" href="#IMPL-DW">IMPL-DW</a> — The counts of four periods</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（提交 <code>2544e4b</code>；审查后的修正提交 <code>5e7ca44</code>）</p>
-<p><code>usage</code> in <a href="../../../../../../../src/coworker/dashboard/queries_v2.py"><code>src/coworker/dashboard/queries_v2.py</code></a> and the route <code>/api/v2/usage</code> (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a>). The uses of skills are taken one by one from <code>_skill_uses</code>, which the Skills table now uses too, so both count by one rule.</p>
+<p><code>usage</code> in <code>src/coworker/dashboard/queries_v2.py</code> and the route <code>/api/v2/usage</code> (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a>). The uses of skills are taken one by one from <code>_skill_uses</code>, which the Skills table now uses too, so both count by one rule.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DY">IMPL-DY</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FR">TST-FR</a> passes.</p>
 <a id="impl-dx--the-two-graphs-from-the-users-files"></a><h3 id="IMPL-DX"><a id="impl-dx"></a><a class="id-ref" href="#IMPL-DX">IMPL-DX</a> — The two graphs from the user&#x27;s files</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（提交 <code>2544e4b</code>；审查后的修正提交 <code>5e7ca44</code>）</p>
-<p><code>project_graph</code> and <code>skill_order</code> in <a href="../../../../../../../src/coworker/dashboard/graphs.py"><code>src/coworker/dashboard/graphs.py</code></a>, and the routes <code>/api/v2/projects/graph</code> and <code>/api/v2/skills/order</code> (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>).</p>
+<p><code>project_graph</code> and <code>skill_order</code> in <code>src/coworker/dashboard/graphs.py</code>, and the routes <code>/api/v2/projects/graph</code> and <code>/api/v2/skills/order</code> (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DT">DSGN-DT</a>).</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DY">IMPL-DY</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FS">TST-FS</a> passes.</p>
 <a id="impl-dy--the-table-and-the-drawing-on-the-pages"></a><h3 id="IMPL-DY"><a id="impl-dy"></a><a class="id-ref" href="#IMPL-DY">IMPL-DY</a> — The table and the drawing on the pages</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（提交 <code>2544e4b</code>；审查后的修正提交 <code>5e7ca44</code>）</p>
-<p><code>flow</code> in <a href="../../../../../../../src/coworker/dashboard/static/app/ui.js"><code>src/coworker/dashboard/static/app/ui.js</code></a> draws a graph (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>). <code>pages-core.js</code> puts the table of periods on the Overview, the project graph on the Projects page and the skill order on the page Tools and skills.</p>
+<p><code>flow</code> in <code>src/coworker/dashboard/static/app/ui.js</code> draws a graph (<a class="id-ref" href="../design/web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>). <code>pages-core.js</code> puts the table of periods on the Overview, the project graph on the Projects page and the skill order on the page Tools and skills.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DW">IMPL-DW</a>, <a class="id-ref" href="#IMPL-DX">IMPL-DX</a></p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FT">TST-FT</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FU">TST-FU</a> pass, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a> is run by hand.</p>

@@ -9,34 +9,33 @@ import yaml
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from coworker import backup, config, migrate, settings, switches
-from coworker.cli import main
-from coworker.dashboard.app import app
-from coworker.models import ProjectCatalog, ProjectEntry
+from ww import backup, config, migrate, places, settings, switches
+from ww.cli import main
+from ww.dashboard.app import app
+from ww.models import ProjectCatalog, ProjectEntry
 
 HEADERS = {"X-Coworker-Dashboard": "1"}
 
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    from coworker.analytics.hooks import pr_mode
+    from ww.analytics.hooks import pr_mode
 
     home = tmp_path / "home"
-    (home / ".coworker" / "bin").mkdir(parents=True)
-    program = home / ".coworker" / "bin" / "ww"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    program = places.make_folder() / "bin" / "ww"
+    program.parent.mkdir()
     program.write_text("#!/bin/sh\n")
     program.chmod(0o755)
     for name in ("spec-write", "wayfinder"):
         (home / ".claude" / "skills" / name).mkdir(parents=True)
         (home / ".claude" / "skills" / name / "SKILL.md").write_text("---\nname: x\n---\n")
-    monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
-    monkeypatch.delenv(settings.FILE_ENV, raising=False)
-    for key in settings.KEYS:
-        if key.env:
-            monkeypatch.delenv(key.env, raising=False)
-    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(home / ".coworker" / "flags.json"))
-    monkeypatch.setattr(config, "GLOBAL_CONFIG", home / ".coworker" / "coworker.yaml")
+    for name in places.both_names({key.env: "" for key in settings.KEYS if key.env} | {settings.FILE_ENV: ""}):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("WW_FLAGS_FILE", str(home / ".ww" / "flags.json"))
+    monkeypatch.setattr(config, "GLOBAL_CONFIG", home / ".ww" / "coworker.yaml")
     monkeypatch.setattr(pr_mode.feature_gate, "HOME", str(home))
     return home
 
@@ -83,7 +82,7 @@ def test_a_setting_is_written_where_its_command_writes_it(home, name):
 
 
 def test_the_older_file_that_switches_off_is_shown_and_can_be_overruled(home):
-    (home / ".coworker" / "notify-off").touch()
+    (home / ".ww" / "notify-off").touch()
     assert not row("hooks.notify")["on"] and "notify-off" in row("hooks.notify")["source"]
     switches.put("hooks.notify", "true")
     assert row("hooks.notify")["on"] and settings.get("hooks.notify") is True
@@ -151,10 +150,10 @@ def test_a_status_line_of_the_users_own_is_kept(home):
 
 def test_what_a_project_changes_is_named(home):
     folder = shop(home)
-    own = write(folder / ".coworker" / "walter-worker.json", {
+    own = write(folder / ".ww" / "walter-worker.json", {
         "hooks": {"feature_gate": False, "peers": False}, "skills": {"auto_apply": ["wayfinder"]}})
     local = write(folder / ".claude" / "settings.local.json", {
-        "env": {"COWORKER_NOTIFY": "0"}, "statusLine": {"type": "command", "command": "theirs.sh"}})
+        "env": {"WW_NOTIFY": "0"}, "statusLine": {"type": "command", "command": "theirs.sh"}})
     assert row("hooks.feature_gate")["on"] and row("hooks.feature_gate")["overrides"] == [{"where": str(own), "says": "off"}]
     assert row("hooks.peers")["overrides"] == [], "a setting of the user's file alone is not read from a project's"
     assert row("hooks.notify")["overrides"] == [{"where": str(local), "says": "off"}]
@@ -164,26 +163,43 @@ def test_what_a_project_changes_is_named(home):
 
 def test_a_variable_that_decides_is_named_and_the_switch_refused(home, monkeypatch):
     folder = shop(home)
-    write(folder / ".coworker" / "walter-worker.json", {"hooks": {"feature_gate": True}})
-    file = write(home / ".claude" / "settings.json", {"env": {"COWORKER_FEATURE_GATE": "off"}})
+    write(folder / ".ww" / "walter-worker.json", {"hooks": {"feature_gate": True}})
+    file = write(home / ".claude" / "settings.json", {"env": {"WW_FEATURE_GATE": "off"}})
     gate = row("hooks.feature_gate")
     assert not gate["on"] and gate["source"] == str(file) and str(file) in gate["locked"]
     assert gate["overrides"] == [], "the variable wins over the project's file too"
-    monkeypatch.setenv("COWORKER_NOTIFY", "0")
-    assert not row("hooks.notify")["on"] and "COWORKER_NOTIFY" in row("hooks.notify")["locked"]
+    monkeypatch.setenv("WW_NOTIFY", "0")
+    assert not row("hooks.notify")["on"] and "WW_NOTIFY" in row("hooks.notify")["locked"]
     for name in ("hooks.feature_gate", "hooks.notify"):
         with pytest.raises(settings.Refused, match="change nothing"):
             switches.put(name, "true")
     assert not settings.user_file().exists()
 
 
+@pytest.mark.parametrize("old_first", [True, False])
+def test_a_variable_with_its_old_name_is_found_and_named(home, old_first):
+    """The hooks take the new name first, whichever file holds it (DSGN-L)."""
+    folder = shop(home)
+    new, old = places.both_names({"WW_NOTIFY": ""})
+    files = [folder / ".claude" / name for name in ("settings.local.json", "settings.json")]
+    write(files[old_first], {"env": {old: "0"}})
+    assert row("hooks.notify")["overrides"] == [{"where": str(files[old_first]), "says": "off"}]
+    write(files[not old_first], {"env": {new: "1"}})
+    assert row("hooks.notify")["overrides"] == [{"where": str(files[not old_first]), "says": "on"}]
+    write(home / ".claude" / "settings.json", {"env": {old: "0"}})
+    assert old in row("hooks.notify")["locked"] and new not in row("hooks.notify")["locked"]
+    files[not old_first].unlink()
+    write(home / ".claude" / "settings.json", {"env": {new: "1"}})
+    assert row("hooks.notify")["on"] and row("hooks.notify")["overrides"] == []
+
+
 def test_the_pr_mode_is_shown_and_has_no_switch(home):
     import time
 
-    file = write(home / ".coworker" / "pr-mode.json", {"/p/shop": "auto", "/p/odd": "maybe"})
+    file = write(home / ".ww" / "pr-mode.json", {"/p/shop": "auto", "/p/odd": "maybe"})
     for sid, state in (("s1", "idle"), ("s2", "ended")):
-        write(home / ".coworker" / "analytics" / "sessions" / sid / "pr-mode", "auto\n")
-        write(home / ".coworker" / "analytics" / "live" / sid, f"state={state}\nlast={int(time.time())}\ncwd=/p/{sid}\n")
+        write(home / ".ww" / "analytics" / "sessions" / sid / "pr-mode", "auto\n")
+        write(home / ".ww" / "analytics" / "live" / sid, f"state={state}\nlast={int(time.time())}\ncwd=/p/{sid}\n")
     assert switches.listing()["pr_mode"] == {
         "default": "auto", "repos": [{"repo": "/p/shop", "mode": "auto"}], "sessions": [{"id": "s1", "cwd": "/p/s1", "mode": "auto"}]}
     before = file.read_text()

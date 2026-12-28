@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-The memory platform lets walter-worker remember across sessions. At the end of each Claude Code session, it asks a language model to extract lessons and candidate skills from the transcript. Lessons go into a local vector store, a database that finds text by meaning rather than by exact words. Facts about code, documents, and decisions go into a local knowledge graph at `~/.coworker/memory/graph.json`. Later sessions query both, and a weekly curator ages old memories. A snapshot of the project's memories can be written into `~/CLAUDE.local.md`, so the next session starts with them. A related command group, `ww knowledge`, summarizes recorded sessions into the analytics database. Capture runs once per session, from a detached SessionEnd hook (design DSGN-A, ARD-H).
+The memory platform lets walter-worker remember across sessions. At the end of each Claude Code session, it asks a language model to extract lessons and candidate skills from the transcript. Lessons go into a local vector store, a database that finds text by meaning rather than by exact words. Facts about code, documents, and decisions go into a local knowledge graph at `~/.ww/memory/graph.json`. Later sessions query both, and a weekly curator ages old memories. A snapshot of the project's memories can be written into `~/CLAUDE.local.md`, so the next session starts with them. A related command group, `ww knowledge`, summarizes recorded sessions into the analytics database. Capture runs once per session, from a detached SessionEnd hook (design DSGN-A, ARD-H).
 
 This feature implements PRD-E of the [parent walter-worker PRD](../../walter-worker/prd/walter-worker-prd.md), and it must meet the parent's PRD-G (no component blocks a session through its own failure) and PRD-H (session content leaves the machine only where documented). Terms are defined in the [parent glossary](../../walter-worker/design/walter-worker-design.md#glossary).
 
@@ -95,3 +95,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.11 | 2026-12-26 | PRD-AF to PRD-AI added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.12 | 2026-12-27 | PRD-AB: a model that does not answer counts once a day |
 | 0.12.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.13.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from coworker.analytics.lookups import answer, opens_file, questions, searched_in
+from ww.analytics.lookups import answer, opens_file, questions, searched_in
 
 
 def bash(command):

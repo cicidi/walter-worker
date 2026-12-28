@@ -7,23 +7,26 @@
 # ~/.coworker/src/, builds coworker with setup/coworker-installer.sh (DSGN-B), and
 # links the skill folders into ~/.config/opencode/skills/ and ~/.cursor/skills/.
 # POSIX sh, so it runs the same on Linux and macOS.
+#
+# It has no places.sh beside it, so it writes the folder's two names itself. On a machine that
+# moved, or a new one, the folder is ~/.ww and ~/.coworker is a link to it (walter-worker DSGN-L).
 set -u
 
 usage() {
-  cat <<'EOF'
+  cat <<EOF
 Usage: opencode-cursor.sh install [--personal] [--tracker-repo OWNER/REPO] [--cloud-llm VALUE]
        opencode-cursor.sh update [--personal]
        opencode-cursor.sh uninstall
 
-  install    Clone walter-worker and the-super-lab into ~/.coworker/src/, build coworker,
+  install    Clone walter-worker and the-super-lab into $CW/src/, build coworker,
              link the skills into opencode and cursor, register the opencode analytics plugin.
              Without the Claude Code walter-worker plugin it asks for the two options.
   update     Pull both clones, rebuild when walter-worker changed, refresh the skill links.
-  uninstall  Remove the skill links, the opencode plugin entry and ~/.coworker/src/.
-             The rest of ~/.coworker/ (the program, your data and settings) stays.
+  uninstall  Remove the skill links, the opencode plugin entry and $CW/src/.
+             The rest of $CW/ (the program, your data and settings) stays.
 
   --personal              this is a personal machine: also link the-super-lab personal-skills/,
-                          and keep "profile": "personal" in ~/.coworker/walter-worker.json.
+                          and keep "profile": "personal" in $CW/walter-worker.json.
                           Without it the profile in that file decides (default: work).
   --tracker-repo REPO     owner/repo of your private GitHub tracker (empty: local tracker)
   --cloud-llm VALUE       off, deepseek or gemini (default off)
@@ -36,44 +39,74 @@ log() { printf '%s\n' "$*"; }
 die() { printf 'walter-worker: %s\n' "$*" >&2; exit 1; }
 
 [ -n "${HOME:-}" ] || die "HOME is not set."
-CW="$HOME/.coworker"
-SRC="$CW/src"
-WW="$SRC/walter-worker"
-TSL="$SRC/the-super-lab"
+# The folder in use, as places.sh finds it.
+use_folder() {
+  CW="$HOME/.ww"
+  if [ ! -f "$CW/.walter-worker" ]; then
+    if [ -e "$CW" ] || [ -L "$CW" ] || [ -e "$HOME/.coworker" ]; then CW="$HOME/.coworker"; fi
+  fi
+  SRC="$CW/src"
+  WW="$SRC/walter-worker"
+  TSL="$SRC/the-super-lab"
+  PLUGIN_PATH="$WW/.opencode/coworker-analytics"
+}
+use_folder
 WW_REPO_URL=${WW_REPO_URL:-https://github.com/cicidi/walter-worker.git}
 TSL_REPO_URL=${TSL_REPO_URL:-https://github.com/cicidi/the-super-lab.git}
 OPENCODE_DIR="$HOME/.config/opencode"
 OPENCODE_SKILLS="$OPENCODE_DIR/skills"
 OPENCODE_CONFIG="$OPENCODE_DIR/config.json"
 CURSOR_SKILLS="$HOME/.cursor/skills"
-PLUGIN_PATH="$WW/.opencode/coworker-analytics"
 SKIPPED=""
 unset ARG_TRACKER ARG_CLOUD
+
+# A new machine gets ~/.ww with its marker, and ~/.coworker as a link to it, before anything is
+# written; a machine that lost the link gets it back. A folder that is there stays as it is.
+make_folder() {
+  if [ ! -e "$HOME/.coworker" ] && [ ! -L "$HOME/.coworker" ]; then
+    if [ -f "$HOME/.ww/.walter-worker" ] || { [ ! -e "$HOME/.ww" ] && [ ! -L "$HOME/.ww" ]; }; then
+      ln -s .ww "$HOME/.coworker" || die "cannot write in $HOME."
+    fi
+  fi
+  if [ "$(readlink "$HOME/.coworker")" = .ww ]; then
+    mkdir -p "$HOME/.ww" && touch "$HOME/.ww/.walter-worker" || die "cannot create $HOME/.ww."
+  fi
+  use_folder
+}
+
+# Does this link lead into src/ in our folder? A link from before the move says the older name.
+ours() {
+  case "$(readlink "$1")" in "$HOME/.ww/src/"*|"$HOME/.coworker/src/"*) return 0 ;; esac
+  return 1
+}
 
 # Small Python helpers, run with coworker's own Python (~/.coworker/bin/python).
 HELPER='
 import json, os, sys
-cmd, args = sys.argv[1], sys.argv[2:]
+# The built package comes first; an older build has no package ww and reads the one of the clone.
+sys.path.append(sys.argv[1])
+cmd, args = sys.argv[2], sys.argv[3:]
 if cmd == "options-get":
-    from coworker.options import read_options
+    from ww.options import read_options
     o = read_options()
     print(o.tracker_repo)
     print(o.cloud_llm)
 elif cmd == "options-set":
-    from coworker.options import mirror_plugin_options
+    from ww.options import mirror_plugin_options
     mirror_plugin_options(os.environ)
 elif cmd == "profile":
-    # The profile of this machine (coworker/settings.py). With an argument and no
+    # The profile of this machine (ww/settings.py). With an argument and no
     # profile set yet, the argument is kept as the profile.
-    from coworker.settings import find, get, set_user
+    from ww.settings import find, get, set_user
     if args and (args[0] == "set" or find("profile").layer == "default"):
         set_user("profile", "personal")
     print(get("profile"))
 elif cmd == "opencode-enabled":
-    from coworker.options import set_opencode_enabled
+    from ww.options import set_opencode_enabled
     set_opencode_enabled(args[0] == "true")
 elif cmd in ("plugin-add", "plugin-remove"):
-    config, plugin = args
+    config, *mine = args
+    plugin = mine[0]
     cfg = {}
     if os.path.exists(config):
         with open(config) as f:
@@ -88,15 +121,15 @@ elif cmd in ("plugin-add", "plugin-remove"):
         if plugin not in plugins:
             plugins.append(plugin)
     else:
-        if plugin not in plugins:
+        if not set(mine) & set(plugins):
             sys.exit(0)
-        plugins.remove(plugin)
+        plugins[:] = [p for p in plugins if p not in mine]
         if not plugins:
             del cfg["plugin"]
     if "plugin" in cfg and plugins == before:
         sys.exit(0)
     # As `ww sync` writes it: a copy in ~/.coworker/backups/ first, then replaced in one step.
-    from coworker.adapters.claude import _write_json_atomic
+    from ww.adapters.claude import _write_json_atomic
     from pathlib import Path
     _write_json_atomic(Path(config), cfg)
 '
@@ -104,7 +137,7 @@ elif cmd in ("plugin-add", "plugin-remove"):
 py() {
   python="$CW/bin/python"
   [ -x "$python" ] || return 1
-  "$python" -I -c "$HELPER" "$@"
+  "$python" -I -c "$HELPER" "$WW/src" "$@"
 }
 
 has_opencode() { command -v opencode >/dev/null 2>&1 || [ -d "$OPENCODE_DIR" ]; }
@@ -160,11 +193,12 @@ link_tree() {
     name=${dir##*/}
     target="$dest/$name"
     if [ -L "$target" ]; then
-      case "$(readlink "$target")" in
-        "$SRC"/*) rm -f "$target" ;;
-        *) SKIPPED="$SKIPPED
-  $target"; continue ;;
-      esac
+      if ours "$target"; then rm -f "$target"
+      else
+        SKIPPED="$SKIPPED
+  $target"
+        continue
+      fi
     elif [ -e "$target" ]; then
       SKIPPED="$SKIPPED
   $target"
@@ -180,9 +214,7 @@ unlink_ours() {
   [ -d "$dest" ] || return 0
   for link in "$dest"/*; do
     [ -L "$link" ] || continue
-    case "$(readlink "$link")" in
-      "$SRC"/*) rm -f "$link" ;;
-    esac
+    if ours "$link"; then rm -f "$link"; fi
   done
 }
 
@@ -190,14 +222,15 @@ has_personal_links() {
   for dest in "$OPENCODE_SKILLS" "$CURSOR_SKILLS"; do
     for link in "$dest"/*; do
       [ -L "$link" ] || continue
-      case "$(readlink "$link")" in "$TSL/personal-skills/"*) return 0 ;; esac
+      ours "$link" || continue
+      case "$(readlink "$link")" in */the-super-lab/personal-skills/*) return 0 ;; esac
     done
   done
   return 1
 }
 
 # Personal skills go only on a machine whose profile is personal (walter-worker.json,
-# coworker/settings.py). --personal says so and is kept there. A machine that has
+# ww/settings.py). --personal says so and is kept there. A machine that has
 # the links from before the profile existed is taken as personal once.
 personal_profile() {
   if [ "$PERSONAL" = 1 ]; then profile=$(py profile set)
@@ -254,7 +287,7 @@ set_options() {
   cloud=${ARG_CLOUD-$(printf '%s\n' "$current" | sed -n 2p)}
   if tty_ok; then
     if [ -z "${ARG_TRACKER+x}" ]; then
-      log "tracker_repo: owner/repo of your private GitHub tracker; empty keeps the tracker in ~/.coworker/tracker/."
+      log "tracker_repo: owner/repo of your private GitHub tracker; empty keeps the tracker in $CW/tracker/."
       printf 'tracker_repo [%s]: ' "$tracker" >/dev/tty
       read -r answer </dev/tty && [ -n "$answer" ] && tracker=$answer
     fi
@@ -281,6 +314,7 @@ model_note() {
 
 do_install() {
   command -v git >/dev/null 2>&1 || die "git is needed; install git and run this again."
+  make_folder
   if [ -d "$WW/.git" ] || [ -d "$TSL/.git" ]; then
     log "walter-worker is already in $SRC; updating it."
   fi
@@ -314,6 +348,8 @@ do_uninstall() {
   log "Skill links removed from opencode and cursor."
   if [ -f "$OPENCODE_CONFIG" ]; then
     py plugin-remove "$OPENCODE_CONFIG" "$PLUGIN_PATH" \
+      "$HOME/.ww/src/walter-worker/.opencode/coworker-analytics" \
+      "$HOME/.coworker/src/walter-worker/.opencode/coworker-analytics" \
       || die "could not remove the analytics plugin from $OPENCODE_CONFIG."
     log "opencode analytics plugin removed from $OPENCODE_CONFIG."
   fi

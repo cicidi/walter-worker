@@ -1,8 +1,8 @@
-"""Tests for coworker.autoworker.state — state file management."""
+"""Tests for ww.autoworker.state — state file management."""
 
 from __future__ import annotations
 
-from coworker.autoworker.state import (
+from ww.autoworker.state import (
     add_open_question,
     get_open_questions,
     has_been_checked,

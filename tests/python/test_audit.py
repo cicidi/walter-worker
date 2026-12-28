@@ -1,9 +1,9 @@
-"""Tests for coworker.memory.audit — audit trail and gap detection."""
+"""Tests for ww.memory.audit — audit trail and gap detection."""
 
 from __future__ import annotations
 
 import pytest
-from coworker.memory.audit import check_gaps, write_audit_record
+from ww.memory.audit import check_gaps, write_audit_record
 
 
 class TestWriteAuditRecord:
@@ -38,7 +38,7 @@ class TestWriteAuditRecord:
         assert "error" in content
 
     def test_a_tilde_path_is_expanded(self, tmp_path, monkeypatch):
-        """capture passes "~/.coworker/memory/", and Path() keeps the tilde.
+        """capture passes "~/.ww/memory/", and Path() keeps the tilde.
 
         Every record then went to a literal `~` directory under the session's
         cwd instead of the user's home, which is how that path ended up
@@ -46,9 +46,9 @@ class TestWriteAuditRecord:
         """
         monkeypatch.setenv("HOME", str(tmp_path))
         write_audit_record(
-            "~/.coworker/memory/audit.log", "stop", "sess_tilde", "session-end", 0, 1, "ok"
+            "~/.ww/memory/audit.log", "stop", "sess_tilde", "session-end", 0, 1, "ok"
         )
-        written = tmp_path / ".coworker" / "memory" / "audit.log"
+        written = tmp_path / ".ww" / "memory" / "audit.log"
         assert written.exists()
         assert "sess_tilde" in written.read_text()
 
@@ -108,7 +108,7 @@ class TestRebuildIndex:
     def db(self):
         import sqlite3
 
-        from coworker.analytics.db import SCHEMA
+        from ww.analytics.db import SCHEMA
 
         conn = sqlite3.connect(":memory:")
         conn.row_factory = sqlite3.Row
@@ -125,7 +125,7 @@ class TestRebuildIndex:
         return conn
 
     def test_does_not_raise(self, db):
-        from coworker.memory.audit import rebuild_index
+        from ww.memory.audit import rebuild_index
 
         class FakeMem0:
             def delete_all(self): pass
@@ -135,7 +135,7 @@ class TestRebuildIndex:
         rebuild_index(db, FakeMem0())  # would raise AttributeError before
 
     def test_rebuilds_from_transcripts(self, db):
-        from coworker.memory.audit import rebuild_index
+        from ww.memory.audit import rebuild_index
 
         class FakeMem0:
             def __init__(self):

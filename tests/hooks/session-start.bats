@@ -12,9 +12,11 @@ setup() {
   # A copy of the plugin with the real installer: it returns at once unless the
   # session source is startup.
   ROOT="$TEST_TMP/plugin"
-  mkdir -p "$ROOT/hooks" "$ROOT/setup"
+  mkdir -p "$ROOT/hooks" "$ROOT/setup" "$ROOT/src/ww/analytics/hooks"
   cp "$REPO/hooks/session-start.sh" "$ROOT/hooks/"
   cp "$REPO/setup/coworker-installer.sh" "$ROOT/setup/"
+  cp "$REPO/src/ww/places.py" "$ROOT/src/ww/"
+  cp "$REPO"/src/ww/analytics/hooks/*.* "$ROOT/src/ww/analytics/hooks/"
   HOOK="$ROOT/hooks/session-start.sh"
 }
 

@@ -15,7 +15,7 @@ Builds the [design](../design/tmux-design.md). The tasks that put it onto a mach
 
 - No test and no command of this plan touches the tmux server of the person who runs it: tests set `TMUX_TMPDIR` and `HOME` to folders of their own, unset `TMUX`, and use the server name `default` there; `-L` only for the cases with a server of another name.
 - Shell code runs with the `bash` 3.2 of macOS and uses no option that only GNU tools have.
-- New code goes under `src/coworker/` with tests under `tests/`, and passes `ruff`, `shellcheck` and `pytest`.
+- New code goes under `src/ww/` with tests under `tests/`, and passes `ruff`, `shellcheck` and `pytest`.
 
 ## Acceptance Criteria
 
@@ -96,3 +96,4 @@ Verify: TST-B passes.
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.0 | 2026-12-27 | IMPL-E added and done |
 | 0.3.1 | 2026-12-27 | IMPL-D done; IMPL-E: its pull request |
+| 0.4.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

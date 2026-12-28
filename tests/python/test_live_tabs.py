@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from coworker.dashboard import live, tabs
+from ww.dashboard import live, tabs
 
 PANES = [{"tty_name": "/dev/pts/3", "tab_title": "shop", "title": "vim"}, {"tty_name": "/dev/pts/4", "tab_title": "", "title": "a shell"}]
 ITERM = "/dev/ttys001\tnotes\n/dev/ttys002\tdesk\n"

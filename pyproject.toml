@@ -23,11 +23,11 @@ dependencies = [
 
 [project.optional-dependencies]
 # openai and networkx are listed here as well as under [memory] because the test
-# suite imports coworker.memory.llm and coworker.memory.query at module level,
+# suite imports ww.memory.llm and ww.memory.query at module level,
 # and both of those import their dependency at module level. Without them a
 # `pip install -e ".[test]"` (what CI runs) fails at collection, not at run time.
 # Keep these in step with [memory].
-test = ["pytest", "httpx", "openai>=1.0", "networkx>=3.0"]
+test = ["pytest", "httpx", "openai>=1.0", "networkx>=3.0", "setuptools>=68", "wheel"]  # the last two: a test builds the wheel
 # tests/browser opens the dashboard in Chromium; without this those tests skip.
 # After installing: playwright install chromium
 browser-test = ["playwright>=1.48"]
@@ -44,8 +44,8 @@ memory = [
 ]
 
 [project.scripts]
-coworker = "coworker.cli:old_name"
-ww = "coworker.cli:main"
+coworker = "ww.cli:old_name"
+ww = "ww.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -58,7 +58,7 @@ markers = [
 ]
 
 [tool.setuptools.package-data]
-coworker = []
-"coworker.dashboard" = ["static/**/*"]
-"coworker.tui" = ["*.tcss"]
-"coworker.tmux" = ["tmux.conf", "restore_on_start.sh"]
+ww = []
+"ww.dashboard" = ["static/**/*"]
+"ww.tui" = ["*.tcss"]
+"ww.tmux" = ["tmux.conf", "restore_on_start.sh"]

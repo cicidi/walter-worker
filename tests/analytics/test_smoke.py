@@ -1,10 +1,10 @@
 """Smoke tests for the analytics CLI subcommands — guards the P1 class:
 packaging (relative imports) and the once/stats-key crash. Uses CliRunner
-against a temp DB via COWORKER_ANALYTICS_DB, never the developer's real DB.
+against a temp DB via WW_ANALYTICS_DB, never the developer's real DB.
 """
 from click.testing import CliRunner
 
-from coworker.cli import main
+from ww.cli import main
 
 
 def test_analytics_create_db_and_once(tmp_path, monkeypatch):
@@ -12,11 +12,11 @@ def test_analytics_create_db_and_once(tmp_path, monkeypatch):
 
     Regression guard for:
       - P1: 'ww analytics once' crashed with KeyError on wrong stat keys
-      - P1: modules unimportable when installed (from src.coworker... -> relative)
+      - P1: modules unimportable when installed (from src.ww... -> relative)
       - get_db() now bootstraps the schema, so 'once' works on a fresh DB
     """
     db = tmp_path / "analytics.db"
-    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(db))
+    monkeypatch.setenv("WW_ANALYTICS_DB", str(db))
     monkeypatch.setenv("HOME", str(tmp_path))
 
     runner = CliRunner()

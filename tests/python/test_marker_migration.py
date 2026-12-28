@@ -11,12 +11,12 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from coworker import backup
-from coworker.cli import main
-from coworker.config import save_project_catalog
-from coworker.marker_migration import known_files, migrate_files, migrate_text
-from coworker.models import ProjectCatalog, ProjectEntry
-from coworker.templates.local_claude_md import inject_feature_into_local_md
+from ww import backup
+from ww.cli import main
+from ww.config import save_project_catalog
+from ww.marker_migration import known_files, migrate_files, migrate_text
+from ww.models import ProjectCatalog, ProjectEntry
+from ww.templates.local_claude_md import inject_feature_into_local_md
 
 OLD = """# Personal Working Context
 
@@ -152,7 +152,7 @@ def test_interactive_upgrade_asks_before_rewriting(home, monkeypatch):
     # here would not reach the command. Give the cli module a sys whose
     # stdout says it is a terminal.
     monkeypatch.setattr(
-        "coworker.cli.sys",
+        "ww.cli.sys",
         SimpleNamespace(stdout=SimpleNamespace(isatty=lambda: True), exit=sys.exit),
     )
 

@@ -17,9 +17,9 @@ import pytest
 from click.testing import CliRunner
 from rich.cells import cell_len
 
-from coworker import cli_lead, inbox
-from coworker.cli import main
-from coworker.dashboard import answers, live
+from ww import cli_lead, inbox
+from ww.cli import main
+from ww.dashboard import answers, live
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers"
 NOW = 1_000_000.0
@@ -618,15 +618,16 @@ def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
 def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, monkeypatch):
     """The real loop in a pane of a tmux server of its own, on a machine where no session waits."""
-    (tmp_path / "home/.coworker/analytics/live").mkdir(parents=True)
+    (tmp_path / "home/.ww/analytics/live").mkdir(parents=True)
+    (tmp_path / "home/.ww/.walter-worker").touch()
     # A session that runs and does not wait; the page's code reads its totals from the database.
-    (tmp_path / "home/.coworker/analytics/live/a").write_text(f"state=idle\nsince={int(time.time())}\nlast={int(time.time())}\ncwd=/\n")
+    (tmp_path / "home/.ww/analytics/live/a").write_text(f"state=idle\nsince={int(time.time())}\nlast={int(time.time())}\ncwd=/\n")
     (tmp_path / "claude").write_text(f"""#!/bin/sh\necho '[{{"sessionId": "a", "pid": {os.getpid()}, "status": "idle", "cwd": "/"}}]'\n""")
     (tmp_path / "claude").chmod(0o755)
     database = tmp_path / "analytics.db"
     database.write_text("no database " * 100)
     env = {**os.environ, "TMUX_TMPDIR": str(tmp_path), "HOME": str(tmp_path / "home"), "PATH": f"{tmp_path}:/usr/bin:/bin",
-           "COWORKER_ANALYTICS_DB": str(database),
+           "WW_ANALYTICS_DB": str(database),
            "PYTHONPATH": str(Path(inbox.__file__).parents[1])}
     env.pop("TMUX", None)
 
@@ -640,7 +641,7 @@ def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, mon
         return shown
     try:
         tmux("-f", "/dev/null", "new-session", "-d", "-s", "t", "-x", "40", "-y", "12",
-             f"sh -c '{sys.executable} -c \"from coworker.cli import main; main()\" lead inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
+             f"sh -c '{sys.executable} -c \"from ww.cli import main; main()\" lead inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
         assert "could not be read (DatabaseError" in " ".join(until("could not be read").split())
         database.unlink()  # it can be read again
         assert "No session waits for you." in (shown := until("No session")) and "could not" not in shown

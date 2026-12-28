@@ -88,7 +88,7 @@
 </tbody></table></div>
 <p>The wrong-history is a folder of recorded past mistakes, each with a severity and the prevention rule learned from it.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>What the agent changes in the repository is governed by the user&#x27;s Claude Code permission settings, not by this feature. The rule classes for gap checking in <a href="../../../../../src/coworker/autoworker/rules.py"><code>src/coworker/autoworker/rules.py</code></a> are not called by either command and are not part of this contract. Creating GitHub issues, commits, or branches is not done by the Python code.</p>
+<p>What the agent changes in the repository is governed by the user&#x27;s Claude Code permission settings, not by this feature. The rule classes for gap checking in <a href="../../../../../src/ww/autoworker/rules.py"><code>src/ww/autoworker/rules.py</code></a> are not called by either command and are not part of this contract. Creating GitHub issues, commits, or branches is not done by the Python code.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <p>The <code>claude</code> command-line tool on the path for <code>run</code>; Python with pytest for <code>find-issues</code>. Tests are under <code>tests/python/</code>.</p>
 <h3 id="change-log">Change Log</h3>
@@ -121,6 +121,11 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
 </tr>
 </tbody></table></div>
       </div>

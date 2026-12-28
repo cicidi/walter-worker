@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from coworker.memory.query import (
+from ww.memory.query import (
     query,
     graph_traverse,
     _cut_by_budget,
@@ -21,7 +21,7 @@ from coworker.memory.query import (
     _bfs_from_seeds,
     MAX_SEEDS,
 )
-from coworker.memory.graph import Graph, Node, Edge
+from ww.memory.graph import Graph, Node, Edge
 
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ class TestTokenBudget:
             }
             for i in range(10)
         ]
-        with patch("coworker.memory.query.graph_traverse", return_value=many_results):
+        with patch("ww.memory.query.graph_traverse", return_value=many_results):
             result = query(graph, "test", mode="graph", budget=200)
             # With budget=200 → char_budget=600, each result costs len(label)+50 ≈ 90
             # So ~6 results expected
@@ -238,7 +238,7 @@ class TestSourceTagging:
         graph = Graph(nodes=nodes, links=[])
 
         # Mock graph_traverse to return a known result
-        with patch("coworker.memory.query.graph_traverse") as mock_gt:
+        with patch("ww.memory.query.graph_traverse") as mock_gt:
             mock_gt.return_value = [{
                 "node_id": "n0", "label": "test", "type": "code",
                 "provenance": "graphify", "depth": 0, "path_weight": 1.0,
@@ -265,7 +265,7 @@ class TestSourceTagging:
             {"memory": "test memory", "score": 0.8, "metadata": {"type": "pattern"}},
         ])
 
-        with patch("coworker.memory.query.graph_traverse") as mock_gt:
+        with patch("ww.memory.query.graph_traverse") as mock_gt:
             mock_gt.return_value = [{
                 "node_id": "n0", "label": "test code", "type": "code",
                 "provenance": "graphify", "depth": 0, "path_weight": 1.0,
@@ -364,7 +364,7 @@ class TestVectorScorePreservation:
         mem0 = _make_mock_mem0([
             {"memory": "A", "score": 0.68, "metadata": {}},
         ])
-        with patch("coworker.memory.query.graph_traverse") as mock_gt:
+        with patch("ww.memory.query.graph_traverse") as mock_gt:
             mock_gt.return_value = [{
                 "node_id": "n0", "label": "graph item", "type": "code",
                 "provenance": "graphify", "depth": 0, "path_weight": 1.0,
@@ -392,7 +392,7 @@ class TestGraphTraverseEdgeCases:
         assert "s1::a" in found and found & {n.id for n in code}
 
     def test_no_seeds_returns_empty(self):
-        with patch("coworker.memory.query._graphify_seeds", return_value=[]):
+        with patch("ww.memory.query._graphify_seeds", return_value=[]):
             result = graph_traverse(_make_test_graph(5), "xyzabc123_nonexistent")
             assert result == []
 
