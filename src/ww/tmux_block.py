@@ -398,6 +398,50 @@ def found_in(home: Path) -> list[Found]:
     return same_lines(_split(conf_file(home))[0])
 
 
+# ── a status-right of the user's own ────────────────────────────────────────
+
+_SAVE_CALL = re.compile(r"#\{\?[^#]*#\{==[^,]*,default\},#\([^()]*continuum_save\.sh\),\}")
+ADDED = "# walter-worker: this saves the tmux sessions"
+
+
+def save_line() -> str:
+    """The line that adds the saving call of the shipped status-right to another one. The call shows nothing."""
+    right = next(s.value for s in shipped_settings() if s.option == "status-right" and not s.append)
+    return f'set -ga status-right "{_SAVE_CALL.search(right)[0]}"  {ADDED}\n'
+
+
+def stops_saving(home: Path) -> Command | None:
+    """The user's command below the block that sets status-right without the call that saves, so that nothing is saved."""
+    lines, at, _ = _split(conf_file(home))
+    try:
+        said = [(c, one) for c in commands("".join(lines[at:])) if (one := setting(c.words)) and one.option == "status-right"]
+    except ValueError:
+        return None
+    last = max((n for n, (_, one) in enumerate(said) if not one.append), default=None)
+    if last is None or any("continuum_save.sh" in one.value for _, one in said[last:]):
+        return None
+    found = said[last][0]
+    return Command(found.words, found.first + at, found.last + at, found.inside)
+
+
+def add_save_line(home: Path) -> None:
+    """Put the saving call below the user's status-right, once the block is in. take_block_out() takes it out again."""
+    path, found = conf_file(home), stops_saving(home)
+    if not found:
+        return
+    backup.snapshot([path], "setup")
+    lines, at, _ = _split(path)
+    _write(path, _join(lines[:at]) + BLOCK + _join([*_own(lines[at:found.last + 1]), save_line(), *_own(lines[found.last + 1:])]))
+
+
+def _is_added(line: str) -> bool:
+    return line.rstrip("\n").endswith(ADDED)
+
+
+def _own(lines: list[str]) -> list[str]:
+    return [line for line in lines if not _is_added(line)]
+
+
 def too_late(home: Path) -> list[str]:
     """Options in the user's file that a plugin reads only when it is loaded, and that stand below the block."""
     lines, at, _ = _split(conf_file(home))
@@ -486,7 +530,7 @@ def take_block_out(home: Path) -> Path:
     lines, _, there = _split(path)
     if not there and not kept.get("lines"):
         return path
-    text = _join([line for line, _ in _merge(lines, kept.get("lines", []))])
+    text = _join([line for line, _ in _merge(_own(lines), kept.get("lines", []))])
     if path.exists():
         backup.snapshot([path], "setup-remove")
     if not text and kept.get("created"):

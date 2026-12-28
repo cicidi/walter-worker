@@ -397,7 +397,7 @@ Blocks: nothing
 
 Files: `src/ww/tasks.py`, `src/ww/cli_task.py`, `src/ww/analytics/hooks/on-session-start.sh`, `skills/worktree-lead/SKILL.md`, and their tests.
 
-Verify: TST-AX and TST-AY pass.
+Verify: TST-AY and TST-AZ pass.
 
 ## Change Log
 

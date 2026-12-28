@@ -321,6 +321,58 @@ def test_the_server_reads_the_old_setup_again_after_remove(server):
     assert server.tmux("show", "-gv", "status-right") == "#(/x/continuum_save.sh) old"
 
 
+# ── a status-right of the user's own (TST-BK) ───────────────────────────────
+
+OWN = "set -g base-index 1\nset -g status-right '%H:%M #[fg=red]mine'\nset -g @last 1\n"
+
+
+@pytest.mark.parametrize("text, stops", [
+    (OWN, True),
+    ("set -g status-right x\nset -ga status-right '#(/p/continuum_save.sh)'\n", False),
+    ("set -g status-right '#(/p/continuum_save.sh) x'\n", False),
+    ("set -ga status-right x\n", False),
+    ("set -g status-right '#(/p/continuum_save.sh)'\nset -g status-right x\n", True),
+    ("set -g status-left x\n", False),
+    ("set -g status-right 'not closed\n", False),
+])
+def test_a_status_right_that_stops_the_saving_is_found(home, text, stops):
+    (home / ".tmux.conf").write_text(text)
+    assert bool(tmux_block.stops_saving(home)) is stops
+    notes = "\n".join(setup_steps.configuration_step(home).notes)
+    assert ("so nothing is saved" in notes) is stops and (tmux_block.ADDED in notes) is stops
+
+
+def test_with_a_yes_it_stays_and_saves_and_remove_takes_only_the_line_out(server):
+    conf = server.home / ".tmux.conf"
+    conf.write_text(OWN)
+    server.start()
+    setup(server.home, answer=False)
+    assert conf.read_text() == BLOCK + OWN, "kept when the user says no"
+    assert "continuum_save.sh" not in server.tmux("show", "-gv", "status-right")
+
+    step = setup_steps.configuration_step(server.home)
+    assert step.act(lambda question: True)
+    for _ in range(2):  # read once more, it is still there once
+        tmux_block.reload(server.home)
+        shown = server.tmux("show", "-gv", "status-right")
+        assert shown.startswith("%H:%M #[fg=red]mine") and shown.count("continuum_save.sh") == 1
+    assert "mine" == server.tmux("display-message", "-p", "#{T;=/200:status-right}")[-4:].strip(), "the call shows nothing"
+    assert tmux_block.stops_saving(server.home) is None, "nothing is left to ask"
+
+    remove(server.home)
+    assert conf.read_text() == OWN
+
+
+def test_a_new_status_right_below_the_line_is_found_again(home):
+    conf = home / ".tmux.conf"
+    conf.write_text(OWN)
+    setup(home, answer=True)
+    conf.write_text(conf.read_text() + "set -g status-right other")
+    setup(home, answer=True)
+    assert conf.read_text().count(tmux_block.ADDED) == 1 and conf.read_text().endswith(tmux_block.save_line())
+    assert tmux_block.stops_saving(home) is None
+
+
 def key(server, name):
     return server.run("list-keys", "-T", "prefix", name).stdout
 

@@ -48,6 +48,8 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; when the server comes back, one press loads them | `tests/browser/test_pages.py` `test_the_live_page_says_why_and_since_when_it_is_old_and_loads_again`, `test_the_live_page_never_takes_a_failure_for_no_session`, `test_a_search_that_fails_says_why_and_is_tried_again` | pass 2026-12-26 |
 | **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none; what a project, a variable or an unreadable file decides is shown; the three new settings stop what they name | `tests/python/test_switches.py`; `tests/browser/test_pages.py` `test_every_switch_stands_on_the_flags_page_and_changes_its_own_file`, `test_a_switch_that_is_not_saved_says_why_and_stays`; `tests/tui/test_tui.py` `test_the_flags_page_has_every_switch`; `tests/python/test_cloud_switch.py` `test_memory_capture_switched_off_asks_nobody_and_drops_what_waits`; `tests/python/test_handoff.py` `test_switched_off_no_handoff_is_written_and_none_is_promised`; `tests/python/test_session_start_peers.py` `test_switched_off_it_says_nothing_at_the_start_and_nothing_at_a_message`; `tests/hooks/on-session-start.bats` | pass 2026-12-26 |
 | **TST-HL** | PRD-GD | No password, a wrong one, ten wrong ones, the right one meanwhile and later | `tests/python/test_dashboard_auth.py` | pass 2026-12-26 |
+| **TST-HM** | PRD-I, PRD-E | The stored notes of a session are on its page and have a row of their own in Data health; active time leaves long gaps out on every way into the database, and old rows are corrected once | `tests/python/test_dashboard_v2.py` `TestSessionNotes`; `tests/python/test_active_minutes.py` | pass 2026-12-27 |
+| **TST-HN** | PRD-CB | walter-worker's own calls of `claude -p` are not on the board | `tests/python/test_live_quick.py` | pass 2026-12-27 |
 
 The open questions are in the [design](../design/web-dashboard-design.md#open-questions).
 
@@ -128,3 +130,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.33.2 | 2026-12-27 | PRD-CA has one row in the traceability; the introduction says when TST-J was written |
 | 0.34.0 | 2026-12-27 | TST-HG: a review of a file |
 | 0.35.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.36.0 | 2026-12-27 | TST-HM and TST-HN added |

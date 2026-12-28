@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
+<td>2026-12-27</td>
+<td>Text a model writes for the user is in the language of <code>output.language</code>; when that is empty, in the language of the user&#x27;s messages. This replaces the fixed language of <a class="id-ref" href="#ARD-T">ARD-T</a>; the short English name of a skill stays.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
 <td>2026-12-27</td>
 <td>Wrong-history entries are written to <code>~/.ww/memory/wrong-history/</code>, not into the project the command runs in.</td>
@@ -116,6 +121,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The prompts for the outcome summary, the handoff, the skill drafts and the description of a picture named Chinese, so every user got Chinese text, also one who works in English. The issue list of 2026-12-27 (ww-n06) asked for one setting that every prompt uses, and for a test that no prompt names a language. An empty setting follows the user&#x27;s messages, so an installation needs no setup. The owner&#x27;s own reason in <a class="id-ref" href="#ARD-T">ARD-T</a> still holds: with <code>output.language</code> set to <code>Simplified Chinese</code>, the drafts are in Chinese as before. Rejected: the language of the system&#x27;s locale, because it is English on many machines whose user writes Chinese. Evidence: <code>new-issues-2026-12-27.md</code>, issue ww-n06; <a href="../../../../../tests/python/test_language.py"><code>tests/python/test_language.py</code></a>.</p>
 <h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
 <p><strong>Depends on:</strong> none</p>
 <p>A user reported on 2026-12-23 that the lesson folder was made inside whatever project the command ran in. The path was relative to the current folder, so a lesson was seen only from the folder it was written in, <code>refresh</code> run elsewhere erased the block, and a private lesson could be committed by accident. The owner agreed on 2026-12-27 to the proposed place in the home folder. Entries already committed in a project are still read there, so nothing had to be moved. Rejected: finding the project&#x27;s root and writing there, because the lesson would still sit in a repository that may be public. Evidence: the owner&#x27;s answer of 2026-12-27 to <a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a> (&quot;ok&quot;).</p>
@@ -212,6 +220,11 @@
 <td>0.9.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#ARD-X">ARD-X</a> added: wrong-history is kept in the home folder</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a> added: the language of generated text is a setting</td>
 </tr>
 </tbody></table></div>
       </div>

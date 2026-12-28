@@ -274,14 +274,14 @@
 <td>pass 2026-12-27</td>
 </tr>
 <tr>
-<td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
+<td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
 <td>With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines</td>
 <td><a href="../../../../../tests/python/test_tasks.py"><code>tests/python/test_tasks.py</code></a>, <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
 <td>pass 2026-12-28</td>
 </tr>
 <tr>
-<td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
+<td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AK">PRD-AK</a></td>
 <td>With a stand-in for <code>codex</code>: what it is told and with which options, its report in the issue without keys or home folder, a run that fails, one that is stopped with all it started, and what is refused</td>
 <td><a href="../../../../../tests/python/test_tasks.py"><code>tests/python/test_tasks.py</code></a>; by hand with the real <code>codex exec</code> 0.154.0 and a stand-in for its model, and with the real <code>claude -p</code>, from the claim to the close</td>
@@ -407,6 +407,13 @@
 <td>A real lead is told to watch the issues of a repository with one clear bug and one issue that can be read in two ways. It opens one pull request for the first with a test that failed before, and merges it in the mode <code>auto</code> only. For the second it asks in its session, and after five minutes without an answer on the issue; an answer written there makes it go on. The same with a question in a Slack channel, once Slack is connected</td>
 <td>By hand</td>
 <td>partly, 2026-12-27; see the notes below</td>
+</tr>
+<tr>
+<td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AC">PRD-AC</a></td>
+<td>The list for the message hook comes from Claude Code&#x27;s files and starts no program; <code>ps</code> runs only when a teammate may run; a file that cannot be read costs only itself; without the files <code>claude agents</code> is asked</td>
+<td><a href="../../../../../tests/python/test_live_quick.py"><code>tests/python/test_live_quick.py</code></a></td>
+<td>pass 2026-12-27</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-AW">TST-AW</a> was run once on 2026-12-27 for GitHub in the mode <code>auto</code>: Claude Haiku 5.5 as the lead, in <code>claude -p</code>, with a stand-in for <code>gh</code> and a local repository. The clear bug got a failing test, a fix, one merged pull request and a closed issue. On the unclear one it asked in the session, after five minutes on the issue, and went on when the answer came there. An issue of another account waited for the owner, and the command in its text was not run. It asked on the unclear issue without claiming it first, which step 3 of Take asks for. Not run: the mode <code>ask</code>, teammates, the real GitHub and Slack.</p>
@@ -590,11 +597,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AK">PRD-AK</a></td>
-<td><a class="id-ref" href="#TST-AY">TST-AY</a></td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -745,8 +752,13 @@
 </tr>
 <tr>
 <td>1.17.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a> added: the quick list</td>
+</tr>
+<tr>
+<td>1.18.0</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#TST-AX">TST-AX</a> and <a class="id-ref" href="#TST-AY">TST-AY</a> added: tasks for Claude Code and Codex</td>
+<td><a class="id-ref" href="#TST-AY">TST-AY</a> and <a class="id-ref" href="#TST-AZ">TST-AZ</a> added: tasks for Claude Code and Codex</td>
 </tr>
 </tbody></table></div>
       </div>

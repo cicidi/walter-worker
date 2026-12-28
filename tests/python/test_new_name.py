@@ -231,7 +231,8 @@ import json, os, sqlite3, sys, time
 home, me = sys.argv[1:]
 con, wrote, failed, n = None, [], [], 0
 print("ready", flush=True)
-while not os.path.exists(f"{home}/stop"):
+end = time.time() + 60  # with a full disk the file `stop` cannot be made, and four of these filled /tmp for 37 minutes
+while time.time() < end and not os.path.exists(f"{home}/stop"):
     n += 1
     at = f"{home}/.coworker/analytics/sessions/{me}-{n % 7}"
     try:

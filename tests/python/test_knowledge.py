@@ -518,7 +518,8 @@ def test_a_long_session_is_sent_with_its_whole_instruction(messages, calls):
             "tool_calls": [{"tool": "Bash", "args": "pytest " + "y" * 300}] * calls}
     prompt = build_summary_prompt(data)
     assert len(prompt) <= MAX_PROMPT_CHARS
-    assert prompt.startswith("Project: shop") and prompt.endswith(f"## Task\nSummarise the session above. Reply with JSON only:\n{_SUMMARY_FIELDS}\n")
+    assert prompt.startswith("Project: shop") and prompt.endswith(f"Reply with JSON only:\n{_SUMMARY_FIELDS}\n")
+    assert "## Task\nSummarise the session above. Write every text in the language most of the user's messages are written in." in prompt
     assert "[tool] Bash pytest" in prompt
     assert not messages or prompt.count("x") > 5000, "the conversation keeps at least half of the room"
 

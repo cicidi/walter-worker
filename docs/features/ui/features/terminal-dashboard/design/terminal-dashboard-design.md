@@ -88,7 +88,7 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 | Of a session on the Live page | What Claude Code itself suggests there; after `/` at the start, the commands and skills on this machine; the user's earlier prompts in the same project; those in other projects; then the last word, from the same places except the commands |
 | Of the search | Earlier searches since the program started; for a word in Latin letters, the words the user's prompts use most; short prompts |
 
-Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
+Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. When several plugins share one folder of skills, each has only the ones its marketplace lists for it. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
 
 An empty line of a session shows Claude Code's whole suggestion, and `→` or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts used are the 3,000 newest ones that have one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
 
@@ -194,3 +194,4 @@ Removing the folder `src/ww/tui`, `cli_tui.py`, its tests, and the package from 
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.2 | 2026-12-27 | A card that changes its place moves there (ui DSGN-F); the decisions named are ARD-DQ to ARD-DU |
 | 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.13.0 | 2026-12-27 | DSGN-EB: only the skills a plugin's marketplace lists |

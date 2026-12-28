@@ -108,12 +108,15 @@ class TestTrainingStagesApprovableSkills:
         assert items, "nothing was staged"
         assert items[0].get("source_session"), "sandbox will reject this at approval"
 
-    def test_staged_skill_is_described_in_chinese(self):
-        """The owner reads the description to approve the draft (memory-platform ARD-T)."""
+    def test_staged_skill_is_described_in_the_language_chosen(self):
+        """The owner reads the description to approve the draft (memory-platform ARD-T, ARD-Y)."""
         import re
 
+        from ww import settings
         from ww.memory import pending
         from ww.memory.train import auto_generate_skills
+
+        settings.set_user("output.language", "Simplified Chinese")
 
         auto_generate_skills(self._mem0_returning("deploy-thing", 5), None, None,
                              min_occurrences=3)

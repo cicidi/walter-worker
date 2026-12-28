@@ -56,6 +56,10 @@ class SearchModelMissing(ConfigError):
     """The model that finds notes by meaning is not here yet; the step can be done later (search_model.py)."""
 
 
+class StoreBusy(ConfigError):
+    """Another process has the store open. The embedded store takes one at a time, so the step can be done later."""
+
+
 class Mem0Error(Exception):
     """Raised when a mem0 operation fails after all retries."""
 
@@ -63,6 +67,10 @@ class Mem0Error(Exception):
 # mem0's model setting when no cloud model is allowed: an address on this
 # machine (the discard port), so even a stray call cannot leave it (DSGN-D).
 NO_MODEL_URL = "http://127.0.0.1:9/v1"
+
+
+#: How long an opening of the embedded store waits for the process that has it.
+BUSY_WAIT_SECONDS = 5.0
 
 
 class Mem0Client:
@@ -123,6 +131,7 @@ class Mem0Client:
         Raises:
             ConfigError: mem0 init fails.
             SearchModelMissing: the embedding model is not downloaded yet. mem0 would fetch it here.
+            StoreBusy: another process still has the embedded store after BUSY_WAIT_SECONDS.
         """
         from . import search_model
 
@@ -168,12 +177,23 @@ class Mem0Client:
             "vector_store": {"provider": "qdrant", "config": vector_store},
         }
 
-        try:
-            memory = Memory.from_config(config)
-        except Exception as exc:
-            raise ConfigError(f"Failed to initialize mem0: {exc}") from exc
+        until = time.monotonic() + BUSY_WAIT_SECONDS
+        while True:
+            try:
+                memory = Memory.from_config(config)
+                break
+            except Exception as exc:
+                if "already accessed by another instance" not in str(exc):
+                    raise ConfigError(f"Failed to initialize mem0: {exc}") from exc
+                if time.monotonic() >= until:
+                    raise StoreBusy("another process has the lesson store open; try again in a moment") from exc
+            time.sleep(0.2)
 
         return cls(memory, infer_allowed=cloud is not None)
+
+    def close(self) -> None:
+        """Let go of the store, so that another process can open it."""
+        self._memory.vector_store.client.close()
 
     # ------------------------------------------------------------------
     # CRUD
@@ -381,3 +401,19 @@ class Mem0Client:
     def delete_all(self) -> None:
         """Reset the memory store — removes ALL entries. Irreversible."""
         self._memory.reset()
+
+
+class BriefClient:
+    """A Mem0Client for work that asks the model in between: it has the store open only during each call.
+
+    A training run held it for over an hour, and until then every other reader failed.
+    """
+
+    def __getattr__(self, name: str):
+        def call(*args, **kwargs):
+            client = Mem0Client.from_config()
+            try:
+                return getattr(client, name)(*args, **kwargs)
+            finally:
+                client.close()
+        return call

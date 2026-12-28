@@ -98,15 +98,25 @@ function summaryBlock(at, summary) {
   return box;
 }
 
+// What `ww knowledge summarize` kept of the session for later ones. It is no summary, so it stands apart.
+function notesBlock(n) {
+  if (!n) return null;
+  return disclosure(`Notes for later sessions, from ${fmt.day(n.generated_at)}`, () => h("div", null,
+    n.context_to_remember ? h("p", null, n.context_to_remember) : null,
+    n.efficiency_tip ? h("p", null, h("b", null, "Tip: "), n.efficiency_tip) : null,
+    n.memory_keywords ? h("p", { class: "note" }, n.memory_keywords) : null), { open: true });
+}
+
 export async function sessionDetail(row) {
   const id = row.id || row.session_id;
   const at = encodeURIComponent(id);
-  const [events, resume, summary] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`), api(`sessions/${at}/summary`)]);
+  const [events, resume, summary, notes] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`), api(`sessions/${at}/summary`), api(`sessions/${at}/notes`)]);
   const prompts = events.filter((e) => e.prompt);
   const rows = events.filter((e) => e.kind !== "file_op");
   return h("div", { class: "detail-body" },
     h("p", { class: "note" }, "Session ", h("code", null, id), row.branch ? [" on branch ", h("code", null, row.branch)] : null),
     summaryBlock(at, summary),
+    notesBlock(notes),
     resumeLine(resume),
     prompts.length ? disclosure(`${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"} you wrote`, () =>
       h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts), p.seconds ? `, worked ${fmt.mins(p.seconds / 60)}` : null), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,

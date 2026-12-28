@@ -23,6 +23,7 @@ This is a part of the [test plan](install-and-uninstall-test-plan.md). Case iden
 | **TST-BD** | PRD-AT | `--remove` gives back the file as it was before setup, byte for byte, even when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes; after a restore no line is there twice; a status bar that setup could not switch on stays when the user switches it on | the same file, `tests/python/test_setup.py` | pass 2026-12-27 |
 | **TST-BE** | PRD-AU | The check fails without a plugin, without the block and without the call in `status-right`; it is skipped where setup never ran | `tests/python/test_cli_check.py` | pass 2026-12-26 |
 | **TST-BF** | PRD-AN, PRD-AT | A fresh session without tmux shows the line once a day; a changed shipped file is copied again; purge stops while the block is there | `tests/hooks/on-session-start.bats`, `tests/python/test_purge.py` | pass 2026-12-26 |
+| **TST-BK** | PRD-AP, PRD-AT | A `status-right` that stops the saving is found, and one that saves is not; after a yes the user's line stays and the running server calls the save once, also when it reads the file twice; after a no nothing changes; `--remove` gives the file back byte for byte | `tests/python/test_tmux_block.py`, from `test_a_status_right_that_stops_the_saving_is_found` on | pass 2026-12-27 |
 
 ## Test Execution Order
 
@@ -41,3 +42,4 @@ Every case passes.
 | 0.2 | 2026-12-26 | After the spec review: cases for what is kept and put back |
 | 0.3 | 2026-12-27 | TST-BB and TST-BD: more than one file, a restore before `--remove`, a file that cannot be read |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.0 | 2026-12-27 | TST-BK added: a `status-right` of the user's own |

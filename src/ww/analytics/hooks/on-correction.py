@@ -4,9 +4,9 @@
 Reads a Claude Code hook JSON payload from stdin, inspects the top-level
 `prompt` field, and decides whether the user's message indicates a
 correction. (Hook payloads are flat — there is no `data` wrapper.) Writes a
-trace file with status:draft if it does — the self-heal skill then picks
-it up and instructs the AI to either fill in the detail or delete the
-file as a false positive.
+trace file with status:draft if it does, and says so to the model, which can
+fill in the detail or delete the file as a false positive. Nothing else reads
+the traces.
 
 Precision guards:
 - Confidence-weighted patterns (high-weight phrases contribute more).

@@ -1,6 +1,6 @@
 ---
 name: project
-version: 0.1.2
+version: 0.1.3
 description: |
   Use when managing the project catalog — add, edit, remove, list, show,
   or sync projects. Use when the user mentions project catalog, adding a
@@ -35,7 +35,7 @@ these at their start (`ww feature facts <name>`, the lines `Context of`).
 ## When NOT to Use
 
 - Creating an feature (cross-project work context) → use /feature
-- Managing skills → use /skill
+- Managing skills → use /skill-builder
 
 ## Process
 

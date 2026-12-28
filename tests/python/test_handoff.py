@@ -1,6 +1,7 @@
 """Reading and writing the handoff in the tracker (SDD ARD-DC), with gh and the model replaced."""
 import json
 import os
+import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -10,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from ww import handoff, places, tracker
+from ww import handoff, places, settings, tracker
 from ww.cli import main
 from ww.redact import GONE, redact
 
@@ -65,7 +66,7 @@ def box(tmp_path, monkeypatch):
     monkeypatch.setattr(handoff, "_gh", gh)
     monkeypatch.setattr(tracker, "_gh", gh)
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
-    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
+    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True, chinese=True: "无")
 
     def edited(session="s1", feature="pay", ts=T0, said="please add the refund"):
         folder = tmp_path / ".ww/analytics/sessions" / session
@@ -103,7 +104,7 @@ def test_a_handoff_is_out_of_date_only_when_its_open_pr_ended_after_it(box):
 
 def test_show_prefers_this_branch_and_adds_the_last_written_by_hand(box, monkeypatch):
     monkeypatch.setattr(handoff, "_git", lambda root, *a: "feat/pay")
-    box.comments = [comment(T0, body="- 下一步: by hand"), comment(T0 + 1, title=handoff.AUTO, body="- 下一步: by script"),
+    box.comments = [comment(T0, body="- 下一步: by hand"), comment(T0 + 1, title="（自动生成）", body="- 下一步: by script"),
                     comment(T0 + 2, branch="fix/other", body="- 下一步: elsewhere")]
     text = handoff.show("pay", str(box.root))
     assert "by hand" in text and "by script" in text and "elsewhere" not in text
@@ -141,7 +142,7 @@ def test_auto_writes_one_handoff_with_no_secret_in_it_or_in_the_question(box):
     assert handoff.auto("s1", str(talk), llm=box.llm) == ["pay: posted"]
     (number, repo, body), = box.posted
     assert (number, repo) == ("7", "me/tracker")
-    assert body.startswith("## Handoff — ") and body.splitlines()[0].endswith(handoff.AUTO)
+    assert body.startswith("## Handoff — ") and handoff.AUTO.search(body.splitlines()[0])
     assert "- 还没做的: 文档" in body and "\n  - 写了测试" in body and "- 重要决定和原因: 无" in body
     assert body.splitlines()[-2] == "<!-- session:s1 -->" and body.splitlines()[-1].startswith("<!-- written:")
     assert key not in box.asked[0] and "TOOL OUTPUT" not in box.asked[0] and "I added it." in box.asked[0]
@@ -352,8 +353,26 @@ def test_auto_posts_what_git_knows_when_the_model_fails_twice(box, monkeypatch, 
     talk = box.edited()
     assert handoff.auto("s1", str(talk), llm=broken_then(box, "{", "[1]")) == ["pay: posted"]
     body = box.posted[0][2]
-    assert f"- 本次做了: 不知道：LLM 两次都没给出能读的回答，看会话记录 {talk}" in body
+    assert f"- Done: Not known: the model gave no answer that can be read, twice. See the transcript {talk}" in body
     assert "a.py" in body and "\n<!-- session:s1 -->\n" in body
+
+
+@pytest.mark.parametrize("done, chosen, heading, title", [
+    ("加了退款", "", "- 本次做了: ", "（自动生成）"),
+    ("Added the refund", "", "- Done: ", " (automatic)"),
+    ("Added the refund", "Simplified Chinese", "- 本次做了: ", "（自动生成）"),
+])
+def test_the_headings_are_in_the_language_of_the_text_or_the_one_chosen(box, done, chosen, heading, title):
+    """core-cli DSGN-K, output.language. An English one is known for an automatic one too, with its open work."""
+    if chosen:
+        settings.set_user("output.language", chosen)
+    talk = box.edited()
+    assert handoff.auto("s1", str(talk), llm=broken_then(box, json.dumps({"done": [done]}))) == ["pay: posted"]
+    body = box.posted[0][2]
+    assert heading + done in body and body.splitlines()[0].endswith(title)
+    assert handoff.AUTO.search(body.splitlines()[0]) and handoff.OPEN_WORK.search(body)
+    if title == " (automatic)":
+        assert not re.search(r"[\u4e00-\u9fff]", body.replace("无", "")), body
 
 
 def test_with_the_flag_off_a_twice_broken_answer_is_a_failure_as_before(box, monkeypatch, tmp_path):
@@ -614,7 +633,7 @@ def test_auto_of_a_teammate_names_its_task(box):
     with open(talk, "a") as f:
         f.write("\n" + json.dumps({"type": "system", "teamName": "t", "agentName": "impl-k-2"}))
     handoff.auto("s1", str(talk), llm=box.llm)
-    assert box.posted[0][2].splitlines()[0].endswith(f"feat/pay @ app — IMPL-K{handoff.AUTO}")
+    assert box.posted[0][2].splitlines()[0].endswith("feat/pay @ app — IMPL-K（自动生成）")
 
 
 # ── the diary: reading (TST-AC) ─────────────────────────────────────────────

@@ -237,6 +237,44 @@ def _teammates(processes: list[list[str]], known: dict[str, dict]) -> dict[str, 
     return mates
 
 
+def _own_call(entry: dict) -> bool:
+    """A `claude -p` that walter-worker started to ask the model. It is nobody's session."""
+    return os.path.realpath(entry.get("cwd") or "/") == os.path.realpath(places.model_calls())
+
+
+def _from_files() -> dict[str, dict] | None:
+    """The running sessions by id, from the file Claude Code keeps of each of its processes. None when it keeps none.
+
+    `claude agents --json` gives the same entries and takes most of a second on a Mac.
+    """
+    folder, alive = claude_dir(Path.home()) / "sessions", {}
+    if not folder.is_dir():
+        return None
+    for path in folder.glob("*.json"):
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            os.kill(int(entry["pid"]), 0)
+            alive[entry["sessionId"]] = entry
+        except PermissionError:
+            alive[entry["sessionId"]] = entry  # it runs, as another user
+        except (OSError, ValueError, LookupError, TypeError):
+            continue  # it has ended, or the file is being written
+    return {sid: entry for sid, entry in alive.items() if not _own_call(entry)}
+
+
+def _quick() -> dict[str, dict] | None:
+    """What a hook needs of the running sessions: no pane and no tab. ps is asked only when a teammate may run."""
+    alive = _from_files()
+    if alive is None:
+        return _ask_claude()
+    return {**alive, **_teammates(_processes(), alive)} if _teammates([], alive) else alive
+
+
+def _processes() -> list[list[str]]:
+    rows = [line.split(None, 4) for line in _run("ps", "-ww", "-eo", "pid=,ppid=,tty=,etime=,args=").splitlines()]
+    return [p for p in rows if len(p) > 2 and p[0].isdigit() and p[1].isdigit()]
+
+
 def _ask_claude() -> dict[str, dict] | None:
     """The sessions whose process is alive, by id, each with its tmux pane. None when Claude Code cannot be asked."""
     command = _claude()
@@ -250,11 +288,10 @@ def _ask_claude() -> dict[str, dict] | None:
         return None
     # A background session that has stopped is listed too; only a live one has a process id.
     alive = {e["sessionId"]: e for e in entries
-             if isinstance(e, dict) and e.get("sessionId") and e.get("pid")}
+             if isinstance(e, dict) and e.get("sessionId") and e.get("pid") and not _own_call(e)}
     for entry in alive.values():
         entry["background"] = entry.get("status") == "busy" and _only_a_program_runs(entry)
-    processes = [line.split(None, 4) for line in _run("ps", "-ww", "-eo", "pid=,ppid=,tty=,etime=,args=").splitlines()]
-    processes = [p for p in processes if len(p) > 2 and p[0].isdigit() and p[1].isdigit()]
+    processes = _processes()
     alive.update(_teammates(processes, alive))
     panes = _panes() if alive else {}
     parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
@@ -570,7 +607,7 @@ def _led(folders: set[str]) -> dict[str, str]:
     return {f: name for f in folders if (name := led_project(f, catalog))}
 
 
-def live_sessions(now: float | None = None) -> dict:
+def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     """Every session that had an event in the last two days: its state and its totals so far.
 
     A record counts the prompts and tool calls since the last Stop, and the
@@ -578,6 +615,9 @@ def live_sessions(now: float | None = None) -> dict:
     time grows with the turn that is running. A running session no hook has
     written a record for is listed with the state Claude Code gives it, and
     the time it started stands for its last event.
+
+    `quick` is for the hook that runs at every message: who runs, where and in which state. The pane, the tab,
+    the context and the documents are left out, because finding them took over two seconds on a Mac.
     """
     now = time.time() if now is None else now
     try:
@@ -596,7 +636,7 @@ def live_sessions(now: float | None = None) -> dict:
             records[path.name], files[path.name] = record, path
         else:
             silent.add(path.name)
-    alive, watched = running(now)
+    alive, watched = (_quick(), False) if quick else running(now)
     for sid, entry in (alive or {}).items():
         if sid in records or sid in silent:
             continue
@@ -656,7 +696,7 @@ def live_sessions(now: float | None = None) -> dict:
         turn = _int(record.get("turn"))
         if state == "working" and turn and not background:
             active = (active or 0) + (now - turn) / 60
-        status, context = _shown(sid, _context(sid, agent) if state != "ended" else None)
+        status, context = (None, None) if quick else _shown(sid, _context(sid, agent) if state != "ended" else None)
         cwd = folders[sid] or None
         project = led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None
         checkout = str(spec_progress.checkout_of(Path(cwd))) if cwd else None
@@ -698,8 +738,10 @@ def live_sessions(now: float | None = None) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
-            **_work(record.get("spec") or edited.get(sid), cwd, _worked(sid)),
+            **({} if quick else _work(record.get("spec") or edited.get(sid), cwd, _worked(sid))),
         })
+    if quick:
+        return {"now": now, "sessions": sessions}
     ran = by_script([{"id": s["id"], "cwd": records[s["id"]].get("cwd"), "prompts": s["prompts"]} for s in sessions])
     for session in sessions:
         session["by_script"] = session["id"] in ran

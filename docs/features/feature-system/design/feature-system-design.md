@@ -169,7 +169,7 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **The gate and the skills kept on.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 
-**The handoff written at the end.** With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. A session that was killed meanwhile is still found by the next sweep.
+**The handoff written at the end.** It is written in the language of `output.language` (core-cli DSGN-K). Its heading ends in `（自动生成）` or `(automatic)`, and both are known for an automatic one. With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. A session that was killed meanwhile is still found by the next sweep.
 
 **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. When one of those skills is switched off, the refusal tells the session to ask the user, who can switch it on or type it, because a call of it would be refused too. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
@@ -306,3 +306,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.27.0 | 2026-12-27 | `feature create` makes the folder `design`, which `ww lead start` asks for, and no longer `spec` |
 | 1.28.0 | 2026-12-27 | DSGN-F: `ww upgrade` keeps Windows line ends and goes on past a file it cannot write |
 | 1.29.0 | 2026-12-27 | DSGN-G: edits made by Codex (ARD-Y) |
+| 1.30.0 | 2026-12-27 | DSGN-K: the language of the automatic handoff |

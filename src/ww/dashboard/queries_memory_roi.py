@@ -262,7 +262,7 @@ def _inject(memory_dir: Path, home: Path) -> dict:
 
 def _summaries(conn, ran: tuple[str, ...] = ()) -> dict:
     """The summaries a session's row shows (outcome.py). `ww knowledge summarize` fills the same table with notes
-    for later sessions; a session that has only those says "No summary yet", so they are counted apart."""
+    for later sessions, which the row shows apart from the summary, so they are counted apart too."""
     n, first, last = conn.execute("""SELECT COUNT(*), MIN(outcome_at), MAX(outcome_at) FROM session_summaries
         WHERE COALESCE(outcome, '') != '' AND session_id NOT IN (SELECT value FROM json_each(?))""", (json.dumps(ran),)).fetchone()
     notes, noted = conn.execute("""SELECT COUNT(*), MAX(generated_at) FROM session_summaries

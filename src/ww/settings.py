@@ -148,6 +148,9 @@ KEYS: tuple[Key, ...] = (
         old=_marker("memory", "feature-notes", "off")),
     Key("memory.capture", True, "Whether notes are taken from a session when it ends. The text of the session goes to "
         "the model for it, which costs tokens.", user_only=True),
+    Key("output.language", "", "The language of what the model writes for you: summaries, handoffs, notes and the "
+        "descriptions of skill drafts, such as English or Simplified Chinese. Empty: that of your messages in the session.",
+        env="WW_OUTPUT_LANGUAGE", user_only=True),
     Key("skills.auto_apply", [], "Skills whose text is put before the model at every session start."),
     Key("skills.rules_file", "", "A file that says which skills must have run in a session before a skill may "
         "(the skill gate refuses the call otherwise).", user_only=True),

@@ -15,6 +15,7 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-Y | 2026-12-27 | Text a model writes for the user is in the language of `output.language`; when that is empty, in the language of the user's messages. This replaces the fixed language of ARD-T; the short English name of a skill stays. |
 | ARD-X | 2026-12-27 | Wrong-history entries are written to `~/.ww/memory/wrong-history/`, not into the project the command runs in. |
 | ARD-T | 2026-12-25 | The sentence that describes a skill draft is written in Simplified Chinese. The capture prompt keeps asking for a short English name; the name of an offer stays as the summary model writes it. |
 | ARD-J | 2026-12-16 | Language-model calls go to Haiku through `claude -p`; DeepSeek or Gemini is used only when the plugin option `cloud_llm` names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of ARD-B; the local vector store and embeddings of ARD-B stay. |
@@ -32,6 +33,12 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | ARD-U | 2026-06-12 | Recorded sessions are analyzed afterwards and on request, over the analytics database, which also gets the results. Nothing is analyzed while a session runs. |
 
 ## Evidence Appendix
+
+### ARD-Y
+
+**Depends on:** none
+
+The prompts for the outcome summary, the handoff, the skill drafts and the description of a picture named Chinese, so every user got Chinese text, also one who works in English. The issue list of 2026-12-27 (ww-n06) asked for one setting that every prompt uses, and for a test that no prompt names a language. An empty setting follows the user's messages, so an installation needs no setup. The owner's own reason in ARD-T still holds: with `output.language` set to `Simplified Chinese`, the drafts are in Chinese as before. Rejected: the language of the system's locale, because it is English on many machines whose user writes Chinese. Evidence: `new-issues-2026-12-27.md`, issue ww-n06; `tests/python/test_language.py`.
 
 ### ARD-X
 
@@ -120,3 +127,4 @@ The product document written the day before lists among its non-goals "No real-t
 | 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.2 | 2026-12-27 | ARD-W: a note that its two open effects were settled on 2026-12-26 |
 | 0.9.0 | 2026-12-27 | ARD-X added: wrong-history is kept in the home folder |
+| 0.10.0 | 2026-12-27 | ARD-Y added: the language of generated text is a setting |

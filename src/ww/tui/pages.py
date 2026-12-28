@@ -63,7 +63,16 @@ def _summary(src: Source, sid: str) -> list:
                 again="here", slow=True, hint="Sends your prompts and the first sentence of each reply to Claude Haiku (and to the cloud model cloud_llm allows, if any)")
     if s:
         blocks.append(Note(f"{fmt.date(s['at'])}, {s['model']}"))
-    return [*blocks, Acts([write])]
+    return [*blocks, Acts([write]), *_notes(src, sid)]
+
+
+def _notes(src: Source, sid: str) -> list:
+    """What `ww knowledge summarize` kept of the session for later ones."""
+    n = src.ask("session_notes", sid)
+    if not n:
+        return []
+    return [Note(f"Notes for later sessions, from {fmt.day(n['generated_at'])}:"),
+            *[Note(n[key]) for key in ("context_to_remember", "efficiency_tip", "memory_keywords") if n[key]]]
 
 
 def _event(e: dict) -> list:

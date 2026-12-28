@@ -33,16 +33,18 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-AO** | PRD-AD | Without the model: start and stop hooks return at once, one download runs, and the work put off is done later; a failed or incomplete download is made again; without the memory extra nothing is downloaded | `tests/python/test_search_model.py`, with a stand-in for the download. By hand, with a temporary home folder: the real download, one killed in the middle, a lost model file, two at once, and no network | pass 2026-12-26 |
 | **TST-AP** | PRD-AE | Good notes stay after an empty answer, which is reported; eight long messages are sent with the whole instruction | TST-AE and TST-AI of the part on the knowledge commands | pass 2026-12-26 |
 | **TST-AQ** | PRD-N, PRD-O, PRD-P | Eight hours ahead of UTC, a session from 01:00 is in the window of `today` and not in that of `yesterday`; a session with notes is skipped unless `--all` is given; the same card twice counts one and has one link row | TST-AC and TST-AG of the part on the knowledge commands; `tests/python/test_cli.py` `test_analyze_skips_sessions_that_have_notes`, `test_analyze_has_nothing_to_do_when_all_have_notes`; `tests/python/test_knowledge.py` `test_a_session_with_only_an_outcome_has_no_notes` | pass 2026-12-26 |
-| **TST-AR** | PRD-A | A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is not JSON each leave one audit line with the kind of failure and no text of the session; a run that hangs ends at the limit; a machine that is not set up leaves no line | `tests/python/test_capture_failures.py` | pass 2026-12-26 |
+| **TST-AR** | PRD-A | An unreadable transcript, a provider that fails and an answer that is not JSON each leave one audit line with the kind of failure and no text of the session; a run that hangs ends at the limit; a machine that is not set up leaves no line | `tests/python/test_capture_failures.py` | pass 2026-12-26 |
 | **TST-AS** | PRD-AF | A copy, another lesson on the topic, the same session twice, a search that fails | `tests/python/test_capture.py` `TestDuplicateCheck` | pass 2026-12-26 |
 | **TST-AT** | PRD-AG | An answer cut off after, and before, a whole lesson | `tests/python/test_capture.py` `TestACutOffReplyKeepsItsCompleteLessons` | pass 2026-12-26 |
 | **TST-AU** | PRD-AH | What is picked, and the switch | `tests/python/test_inject.py` `TestNotesForAFeature`, `TestFeatureNotesCommand`; `tests/hooks/on-session-start.bats` "gives the session the notes picked for its feature, five at most" and the cases on "picked notes" | pass 2026-12-26 |
 | **TST-AV** | PRD-AI | No use is counted | `test_mem0_client.py` `test_does_not_update_entries`; `test_capture.py` `test_the_check_does_not_count_as_a_use`; `test_inject.py` `test_searches_only_the_features_projects_and_does_not_count_as_a_use`; `test_dashboard_v2.py` `test_browse_filters_and_never_searches` | pass 2026-12-26 |
 | **TST-AW** | none (DSGN-C) | `memory metrics` prints the score of the dashboard, 0 without data, and no rate | `tests/python/test_metrics.py`; `test_cli.py` `TestMemoryMetricsCommand` | pass 2026-12-26 |
+| **TST-AX** | PRD-A | The store is in use: an opening waits, then says so; another fault is said at once; a capture is queued, also when the store was taken while the model answered, and no attempt is counted; training does not hold the store while the model works | `tests/python/test_store_busy.py`; `tests/python/test_capture_failures.py` `test_a_store_held_open_elsewhere`, `test_a_store_taken_while_the_model_answered` | pass 2026-12-27 |
+| **TST-AY** | PRD-B, PRD-C | A damaged `graph.json`: each command and both endpoints of the dashboard name the file and the way out; `init --force` keeps a backup and repairs it, with Graphify's output and without; a graph that can be read is never replaced by an empty one | `tests/python/test_damaged_graph.py` | pass 2026-12-27 |
 
 TST-AA to TST-AL are in the part [the knowledge commands](memory-platform-test-plan-session-knowledge.md).
 
-Not covered today: `memory init`, `sync` and `close` with a damaged `graph.json` (QUES-C). The open questions are in the [design](../design/memory-platform-design.md#open-questions).
+The open questions are in the [design](../design/memory-platform-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -56,9 +58,9 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 
 | Requirement | Test cases |
 |---|---|
-| PRD-A | TST-A, TST-AR |
-| PRD-B | TST-B |
-| PRD-C | TST-C |
+| PRD-A | TST-A, TST-AR, TST-AX |
+| PRD-B | TST-B, TST-AY |
+| PRD-C | TST-C, TST-AY |
 | PRD-D | TST-D |
 | PRD-E | TST-E |
 | PRD-F | TST-F, TST-X |
@@ -114,3 +116,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.23.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.23.2 | 2026-12-27 | TST-A to TST-J have a Result, from a run on this day; TST-A cites the test that replaced a deleted one, and a hook test by its present name; the introduction follows the present test markers; QUES-K and QUES-L left the list of untested behavior, because TST-AR covers them; Traceability names TST-AR for PRD-A |
 | 0.24.0 | 2026-12-27 | TST-J covers the place of the wrong-history entries (ARD-X) |
+| 0.25.0 | 2026-12-27 | TST-AX and TST-AY added: a store in use, a damaged graph |

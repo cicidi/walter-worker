@@ -42,7 +42,7 @@ Four sources are joined for each session. No source alone is enough, and the tab
 | tmux | The window and pane the process is in now | A session can be moved after its last event |
 | Analytics database | Totals up to the end of the last turn, and the last prompt and reply when the state record lacks them | The state record counts only the turn that runs |
 
-A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A record with an event in the last five seconds is believed, because the list may not hold a new session yet. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
+A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A call that walter-worker itself makes to `claude -p`, for a summary or lessons, is in the running list too and is no session: it runs in the folder `~/.ww/model-calls/`, and the board leaves out what runs there. A record with an event in the last five seconds is believed, because the list may not hold a new session yet. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
 
 This clause covers PRD-EL.
 
@@ -355,3 +355,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.45 | 2026-12-26 | DSGN-CX: the first cost shown is kept (PRD-FG) |
 | 0.45.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.46.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.47.0 | 2026-12-27 | DSGN-CB: walter-worker's own model calls are not on the board |

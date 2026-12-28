@@ -274,7 +274,7 @@ walter-worker writes into managed comment blocks — your own content is never t
 
 **Operational skills** — `/dashboard` `/feature` `/project` `/memory` `/knowledge` `/status` `/pr-mode` `/lead-watch` — live here.
 
-**Development skills** — `/auto-tdd` `/bug` `/wayfinder` `/to-spec` `/implement` … — live in **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
+**Development skills** — `/auto-tdd` `/bug` `/wayfinder` `/spec-ingest` `/implement` … — live in **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
 
 ## Testing
 

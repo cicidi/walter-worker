@@ -43,6 +43,7 @@ The sections, with the settings a project's file may also set in bold:
 | `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
 | `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `auto_handoff`, `peers`, `rules_file` |
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
+| `output` | `language`: the language of the text a model writes for the user, such as `English` or `Simplified Chinese`; empty by default, which means the language of the user's messages |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
 **Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
@@ -50,6 +51,8 @@ The sections, with the settings a project's file may also set in bold:
 **Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.
 
 **Forms.** A setting can stand in its section or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.
+
+**The language of generated text.** `src/ww/language.py` turns `output.language` into the words a prompt uses, and every prompt whose answer the user reads takes them from there: the outcome summary, the session notes, the handoff, the skill drafts and the description of a picture. No prompt names a language itself; `tests/python/test_language.py` fails when one does. The headings of a handoff, which no model writes, are in Chinese or in English, whichever fits the setting or, without one, the text of the handoff. A skill's name stays English, because it is typed as a command. Only the user's own file sets the language, because the value goes into prompts.
 
 **Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They accept every form the package accepts (`src/ww/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
 
@@ -79,3 +82,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.5 | 2026-12-26 | DSGN-K: the forms a value may have; what `config set` refuses and keeps |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.7.0 | 2026-12-27 | DSGN-K: `output.language` (memory-platform ARD-Y) |

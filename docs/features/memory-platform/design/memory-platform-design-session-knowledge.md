@@ -23,7 +23,7 @@ This implements PRD-R. Three pieces of work are called a summary of a session:
 | The outcome summary | The end of a session, or the button on the session's page | The outcome columns of the table `session_summaries` | [analytics-dashboard DSGN-G](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md) and [DSGN-CY](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md) |
 | The knowledge commands | A person, or an agent that follows the `knowledge` skill | The notes columns of the same table, and the table `knowledge` | This part |
 
-No hook, setup script or service runs a `ww knowledge` command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes.
+No hook, setup script or service runs a `ww knowledge` command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes. Where notes exist, the session's page shows them below the outcome, and Data health counts them in a row of their own.
 
 ### DSGN-L — `knowledge summarize`
 
@@ -89,7 +89,7 @@ This implements PRD-Q. Two kinds of request are sent, both through the model cli
 | Header | The project's name, or the working folder when there is none; the feature; the number of messages and of tool calls | none |
 | Messages | Each stored message that has text, with its type | 1,500 characters each; together, what the tool calls leave free |
 | Tool calls | After all messages: each tool's name, its duration and its arguments. Results are not sent | 400 characters of arguments each; together, half of the room, or what the messages leave free when that is more |
-| Task | The instruction to summarize and answer with JSON only, with the four field names, and at most three cards | none |
+| Task | The instruction to summarize and answer with JSON only, with the four field names, at most three cards, and the language to write in (core-cli DSGN-K, `output.language`) | none |
 | Whole prompt | Everything above | 12,000 characters |
 
 The room is what 12,000 characters leave after the header and the task. A part that is cut ends in `…[truncated]`. Known forms of secrets are taken out of each message and each tool call before it is cut ([DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction)). Until 2026-12-26 the end of the whole prompt was cut. That is where the task stands, so a session with eight long messages was sent without its instruction (QUES-X).
@@ -130,3 +130,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.8.0 | 2026-12-27 | The prompt asks for cards (QUES-G) |
+| 0.9.0 | 2026-12-27 | DSGN-K: where the notes are shown; DSGN-O: the language of the answer |

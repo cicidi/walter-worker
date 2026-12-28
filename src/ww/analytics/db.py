@@ -221,8 +221,32 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     _migrate_add_reply_columns(conn)
     _migrate_rename_initiative_to_feature(conn)
     _migrate_worktree_projects(conn)
+    _migrate_active_minutes(conn)
     conn.commit()
     return conn
+
+
+def active_minutes(conn: sqlite3.Connection, session_id: str) -> int | None:
+    """The minutes a session was worked in: gaps over 30 minutes between events are idle time. None without events.
+
+    The span from first to last made a session resumed a week later read as 10,000 minutes.
+    """
+    return conn.execute(
+        """SELECT CAST(SUM(CASE WHEN gap <= 1800 THEN gap ELSE 0 END) / 60 AS INTEGER) FROM (
+               SELECT (julianday(ts) - julianday(LAG(ts) OVER (ORDER BY ts))) * 86400 AS gap
+               FROM (SELECT ts FROM messages WHERE session_id = ? AND ts != ''
+                     UNION ALL SELECT ts FROM tool_calls WHERE session_id = ? AND ts != ''))""",
+        (session_id, session_id)).fetchone()[0]
+
+
+def _migrate_active_minutes(conn: sqlite3.Connection) -> None:
+    """Once for each database: sessions imported from the hooks' files had the whole span as their active time."""
+    if conn.execute("PRAGMA user_version").fetchone()[0] >= 1:
+        return
+    for (sid,) in conn.execute("SELECT session_id FROM session_stats WHERE duration_min > 30").fetchall():
+        if (active := active_minutes(conn, sid)) is not None:
+            conn.execute("UPDATE session_stats SET duration_min = ? WHERE session_id = ? AND duration_min > ?", (active, sid, active))
+    conn.execute("PRAGMA user_version = 1")
 
 
 def _migrate_add_reply_columns(conn: sqlite3.Connection) -> None:

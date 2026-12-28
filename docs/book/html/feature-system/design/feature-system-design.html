@@ -144,7 +144,7 @@
 <a id="dsgn-k--switches-of-the-gate-skills-kept-on-and-skill-order"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Switches of the gate, skills kept on, and skill order</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-R">PRD-R</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-S">PRD-S</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-T">PRD-T</a>. The settings named here are in the settings file (core-cli <a class="id-ref" href="#DSGN-K">DSGN-K</a>). What the hooks do outside the catalog is install-and-uninstall <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>.</p>
 <p><strong>The gate and the skills kept on.</strong> In a catalog project, <code>hooks.feature_gate: false</code> (for the machine, or in that project&#x27;s own file) and the folders of <code>hooks.feature_gate_skip</code> need no feature for an edit. <code>hooks.sdd_scope</code> replaces the <code>sdd_scope</code> line. One exception to &quot;the model is told nothing outside the catalog&quot;: the skills of <code>skills.auto_apply</code> are named to the model in every folder, because the user wrote that list; a project&#x27;s own list is read only in a catalog project (<a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>).</p>
-<p><strong>The handoff written at the end.</strong> With <code>hooks.auto_handoff: false</code> no session gets one (<a class="id-ref" href="#DSGN-H">DSGN-H</a>), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. A session that was killed meanwhile is still found by the next sweep.</p>
+<p><strong>The handoff written at the end.</strong> It is written in the language of <code>output.language</code> (core-cli <a class="id-ref" href="#DSGN-K">DSGN-K</a>). Its heading ends in <code>（自动生成）</code> or <code>(automatic)</code>, and both are known for an automatic one. With <code>hooks.auto_handoff: false</code> no session gets one (<a class="id-ref" href="#DSGN-H">DSGN-H</a>), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. A session that was killed meanwhile is still found by the next sweep.</p>
 <p><strong>Skill order.</strong> <code>skills.rules_file</code> names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. When one of those skills is switched off, the refusal tells the session to ask the user, who can switch it on or type it, because a call of it would be refused too. The format is described at the top of <code>skill_gate.py</code> (<a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a>.</p>
 <a id="dsgn-l-to-dsgn-p--the-standing-rules"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a> — The standing rules</h4>
@@ -640,6 +640,11 @@
 <td>1.29.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: edits made by Codex (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Y">ARD-Y</a>)</td>
+</tr>
+<tr>
+<td>1.30.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: the language of the automatic handoff</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -1,4 +1,4 @@
-"""`ww task`: the tasks of the tracker for any agent, and starting another agent for one (walter-worker-swarm TST-AX, TST-AY)."""
+"""`ww task`: the tasks of the tracker for any agent, and starting another agent for one (walter-worker-swarm TST-AY, TST-AZ)."""
 from __future__ import annotations
 
 import json
@@ -92,7 +92,7 @@ def _ww(shop, *args, env=None):
     return done.exit_code, done.output
 
 
-# ── TST-AX: who has a task ──
+# ── TST-AY: who has a task ──
 
 
 def test_the_agent_is_known_by_its_environment():
@@ -223,7 +223,7 @@ def test_without_a_repository_the_tracker_and_the_feature_decide(hub, shop, monk
     assert "are not on GitHub (local)" in CliRunner().invoke(main, ["task", "list", "-p", str(shop)]).output
 
 
-# ── TST-AY: another agent for one task ──
+# ── TST-AZ: another agent for one task ──
 
 
 @pytest.fixture

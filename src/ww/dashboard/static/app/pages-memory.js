@@ -65,7 +65,8 @@ const WHERE_COL = { key: "searched_in", label: "Searched in", render: (x) => x.n
 
 // A question without an answer: what the graph would say today, and the session that asked.
 async function missedDetail(x) {
-  const [found, session] = await Promise.all([api("v2/memory/graph-answer", { q: x.args }), sessionDetail({ id: x.session_id })]);
+  const [found, session] = await Promise.all([api("v2/memory/graph-answer", { q: x.args }).catch((err) => err), sessionDetail({ id: x.session_id })]);
+  if (found instanceof Error) return h("div", null, h("p", null, found.message), session);
   return h("div", null,
     h("p", null, found.length ? "The closest the knowledge graph holds today, whether it fits or not:" : "The knowledge graph holds nothing on it either."),
     found.length ? h("ul", null, found.map((n) => h("li", null, n.label, n.source_file ? h("span", { class: "note" }, ` ${n.source_file}`) : null))) : null,
@@ -128,7 +129,7 @@ function injectSection(i) {
 function summariesSection(s, of) {
   return section("Session summaries", "What a session did and what is left, in one paragraph. It is written when a session ends; the button on a session's row writes it at once.",
     finding(s.count ? "good" : "plain", s.count ? `${fmt.n(s.count)} of ${fmt.n(of)} sessions have a summary, the newest from ${fmt.day(s.last)}.` : "No session has a summary yet."),
-    s.notes ? finding("plain", `${fmt.n(s.notes)} ${s.notes === 1 ? "session holds" : "sessions hold"} older notes from \`ww knowledge summarize\`, the newest from ${fmt.day(s.notes_last)}. They are not shown on the session's row.`) : null);
+    s.notes ? finding("plain", `${fmt.n(s.notes)} ${s.notes === 1 ? "session holds" : "sessions hold"} notes for later sessions from \`ww knowledge summarize\`, the newest from ${fmt.day(s.notes_last)}. They are on the session's row, below the summary.`) : null);
 }
 
 function browser(store) {
