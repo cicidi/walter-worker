@@ -1291,7 +1291,7 @@ def test_a_card_that_comes_when_its_board_is_left_does_not_end_the_program(board
     board.live.put("one", "busy")
 
     async def steps(app, pilot):
-        await until(pilot, lambda: bool(app.screen.query(boards.Card)))
+        await until(pilot, lambda: bool(app.screen.query("Card .face")))  # a card comes before what is in it
         app.screen.query_one(boards.Board)._pruning = True  # and it stays so: what is left runs on until the program ends
         old = app.screen.query_one(boards.Card)
         await old.query_one(".face").remove()
