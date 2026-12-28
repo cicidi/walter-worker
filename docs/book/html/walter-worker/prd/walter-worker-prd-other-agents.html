@@ -44,9 +44,14 @@
 <td>The rules of a project are written once and every agent follows them</td>
 <td>A session of Codex and one of Claude Code in the same checkout are given the same text</td>
 </tr>
+<tr>
+<td>A feature works in both agents</td>
+<td>For each finished feature the owner can use it in Claude Code and in Codex, or read in its spec what Codex does not allow</td>
+</tr>
 </tbody></table></div>
 <h3 id="user-stories">User Stories</h3>
 <ul>
+<li>As somebody who uses both agents, I want a new feature to work in either, so that I need not remember which session can do what.</li>
 <li>As somebody who uses Claude Code and Codex in one project, I want to write a rule once, so that the two do not drift apart.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
@@ -58,11 +63,16 @@
 <td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
 <td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the shared rules of a project, and its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> only takes them in with the line <code>@AGENTS.md</code>. The user&#x27;s private rules and the feature stay in <code>CLAUDE.local.md</code>, and a session of Codex is given that file too (<a href="../decision-history/walter-worker-decision-history.html#ard-s">ARD-S</a>, design <a href="../design/walter-worker-design-other-agents.html">DSGN-M</a>).</td>
 </tr>
+<tr>
+<td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
+<td>A feature counts as finished only when it works in Claude Code and in Codex. Where Codex does not allow a part of it, the feature&#x27;s spec names that part and the reason, and where the user would look for it, the program says so too (cicidi/walter-worker#275).</td>
+</tr>
 </tbody></table></div>
 <p>What else holds for a session of Codex stands in its area: its records and its place on the Live page in PRD-T and PRD-U of <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a>, and its tasks in PRD-AJ and PRD-AK of <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</p>
 <p>The two checks before a change, for a feature and for the pull request mode, hold in Codex by <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and PRD-AF of <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
+<li>OpenCode in the rule of <a class="id-ref" href="#PRD-AB">PRD-AB</a>: what it supports is said in each area (cicidi/walter-worker#273 has its sessions on the Live page).</li>
 <li>A lead that runs in Codex: only Claude Code leads a team for now, and Codex takes tasks. The owner decided it in cicidi/walter-worker#251.</li>
 <li>Rules for all projects of a user, which Codex reads from the user&#x27;s own <code>~/.codex/AGENTS.md</code>.</li>
 </ul>
@@ -89,6 +99,11 @@
 <td>0.1.1</td>
 <td>2026-12-28</td>
 <td>Where the records and the tasks of Codex are specified</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AB">PRD-AB</a>: a feature is finished when it works in both agents, the owner&#x27;s rule (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>
