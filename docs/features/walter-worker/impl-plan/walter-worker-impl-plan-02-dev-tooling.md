@@ -241,6 +241,18 @@ Verify: its tests pass on a home folder with only `~/.ww`, and no skill or tool 
 
 Status: todo
 
+## IMPL-T — The feature list and its pictures
+
+The list of PRD-Y in the specification and in the README, a script that draws the pictures, and a test that keeps them together.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `docs/features/walter-worker/prd/walter-worker-prd-feature-list.md`, `README.md`, `scripts/feature_pictures.py`, `scripts/seed_dashboard.py`, `pic/features/`, `tests/python/test_feature_list.py`
+
+Verify: TST-AF passes.
+
+Status: done 2026-12-27 (06699154, cicidi/walter-worker#253)
+
 ## Change Log
 
 | Version | Date | Description |
@@ -255,3 +267,4 @@ Status: todo
 | 0.8 | 2026-12-26 | Files that no task named: IMPL-K, IMPL-L and IMPL-Q; who edits the guard's list |
 | 0.9 | 2026-12-26 | IMPL-K to IMPL-R after the review of DSGN-L; IMPL-S added (ARD-Q) |
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.10.0 | 2026-12-27 | IMPL-T added and done |
