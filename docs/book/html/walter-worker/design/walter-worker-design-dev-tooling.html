@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html" aria-current="page">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html" aria-current="page">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -180,7 +180,7 @@
 </tbody></table></div>
 <p>Nothing in the repository sets <code>core.hooksPath</code> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>), and nobody has to set it, because CI makes the same check.</p>
 <a id="dsgn-j--the-scripts"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The scripts</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>. The five files in <code>scripts/</code> are not part of the installed package.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>, and <a class="id-ref" href="../prd/walter-worker-prd-feature-list.html#PRD-Y">PRD-Y</a> and <a class="id-ref" href="../prd/walter-worker-prd-feature-list.html#PRD-Z">PRD-Z</a> of the <a href="../prd/walter-worker-prd-feature-list.html">feature list</a>. The six files in <code>scripts/</code> are not part of the installed package.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Script</th>
 <th>What it does</th>
@@ -212,6 +212,12 @@
 <td>None</td>
 </tr>
 <tr>
+<td><code>feature_pictures.py</code></td>
+<td>Draws the pictures of the feature list: it runs the real program in a temporary home folder with invented data and photographs it</td>
+<td>Writes <code>pic/features/</code>; the temporary folder is deleted at the end</td>
+<td>None; by hand, for a new or changed feature</td>
+</tr>
+<tr>
 <td><code>bridge_to_obsidian.py</code></td>
 <td>Writes the analytics database as notes for the program Obsidian</td>
 <td>Under <code>~/obsidian/coworker-brain/wiki/</code> it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy</td>
@@ -221,6 +227,7 @@
 <p>Five more files were removed on 2026-12-26, because they no longer fitted the repository (<a class="id-ref" href="walter-worker-design.html#QUES-E">QUES-E</a>): the decision extractor and the gap filler, which wrote to <code>docs/&lt;name&gt;/</code> instead of <code>docs/features/&lt;name&gt;/</code>, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit <code>08b78233</code>. No script sends anything to a model now.</p>
 <p><strong><code>seed_dashboard.py</code></strong> empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that <code>WW_ANALYTICS_DB</code> names, and refuses the database in use before it opens anything (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>). The database in use is the one that <code>session.storage.path</code> gives without that variable. <code>~/.ww/analytics/analytics.db</code> always counts as in use too, and so does the one in <code>~/.coworker</code>. A link to any of them is also refused. A developer who has set the variable for every shell has named that file and gets no question.</p>
 <p>The refusal is needed because the deletion has no other check. In one transaction the script runs <code>DELETE</code> without a condition on <code>file_ops</code>, <code>tool_calls</code>, <code>messages</code>, <code>session_summaries</code>, <code>session_stats</code>, <code>knowledge</code>, <code>skills</code> and <code>sessions</code>. It fails only when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds a row that refers to a session or card.</p>
+<p><strong><code>feature_pictures.py</code></strong> holds one function for each picture, and draws all of them or those named as arguments. The home folder it makes is as long as <code>/home/you</code>, which replaces it on the pictures, so that tables stay straight. A command that fails, or a page with a failed address, stops it. Somebody has to look at each changed picture before it is committed: no test can say that nothing private is on it. <a href="../../../../../tests/python/test_feature_list.py"><code>tests/python/test_feature_list.py</code></a> compares the list, the README, the pictures and the functions.</p>
 <p><code>seed_dashboard.py</code> and <code>bridge_to_obsidian.py</code> import <code>src.ww</code>, so they start only with the repository root on Python&#x27;s path, for example as <code>python3 -m scripts.seed_dashboard</code> from the root.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>The cases are in the <a href="../test-plan/walter-worker-test-plan-dev-tooling.html">test plan part</a>. <code>migrate_features.py</code>, <code>migrate_frontmatter.py</code> and <code>bridge_to_obsidian.py</code> have no automated test.</p>
@@ -330,6 +337,11 @@
 <td>0.8.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="walter-worker-design.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: <code>feature_pictures.py</code> (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-T">IMPL-T</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

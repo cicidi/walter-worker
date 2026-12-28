@@ -4,10 +4,11 @@ The specifications of walter-worker, in the order of a book: from installing to 
 
 ## 0. Overview: walter-worker
 
-Covers the overview, the shared rules, the glossary, developer tooling.
+Covers the overview, the feature list, the shared rules, the glossary, developer tooling.
 
 - [walter-worker — PRD](features/walter-worker/prd/walter-worker-prd.md)
 - [walter-worker — PRD: developer tooling](features/walter-worker/prd/walter-worker-prd-dev-tooling.md)
+- [walter-worker — PRD: feature list](features/walter-worker/prd/walter-worker-prd-feature-list.md)
 - [walter-worker — Design](features/walter-worker/design/walter-worker-design.md)
 - [walter-worker — Design: developer tooling](features/walter-worker/design/walter-worker-design-dev-tooling.md)
 - [walter-worker Implementation Plan](features/walter-worker/impl-plan/walter-worker-impl-plan.md)

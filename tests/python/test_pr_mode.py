@@ -170,6 +170,16 @@ def test_the_github_tools_ask(box):
     assert not box.asks(tool="mcp__github__create_pull_request_review", owner="me", repo="app")
 
 
+def test_codex_gets_a_refusal_because_it_cannot_ask(box):
+    call = {"session_id": "s1", "turn_id": "t1", "cwd": str(box.repo), "tool_name": "Bash", "tool_input": {"command": "gh pr create"}}
+    said = json.loads(box.run("gate", payload=call))["hookSpecificOutput"]
+    assert said["permissionDecision"] == "deny" and "pr-mode auto" in said["permissionDecisionReason"]
+    # Codex keeps a message that starts with / for itself, so there the command is typed without it.
+    assert "PR mode: auto" in json.loads(box.run("prompt", payload={**call, "prompt": "pr-mode auto"}))["reason"]
+    assert box.run("gate", payload=call) == ""
+    assert box.run("prompt", payload={"session_id": "s1", "cwd": str(box.repo), "prompt": "pr-mode ask"}) == "", "not in Claude Code"
+
+
 def test_the_session_wins_over_the_repo_and_the_repo_over_the_default(fresh):
     assert fresh.show() == "auto default" and not fresh.asks("gh pr create")
     fresh.typed("/pr-mode ask --repo")

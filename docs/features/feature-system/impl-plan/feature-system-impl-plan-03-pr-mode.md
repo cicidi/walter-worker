@@ -61,6 +61,18 @@ Blocks: none.
 
 Verify: TST-BF passes.
 
+## IMPL-W The two checks in Codex
+
+Status: done 2026-12-27 (959d8901)
+
+The feature gate reads the patches of Codex, and the PR mode refuses there what it asks in Claude Code (DSGN-G, DSGN-S, ARD-Y; cicidi/walter-worker#251).
+
+Depends on: none.
+
+Blocks: none.
+
+Verify: TST-BN passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -69,3 +81,4 @@ Verify: TST-BF passes.
 | 0.2 | 2026-12-26 | IMPL-T added |
 | 0.3 | 2026-12-26 | IMPL-T is done |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.0 | 2026-12-27 | IMPL-W added and done |

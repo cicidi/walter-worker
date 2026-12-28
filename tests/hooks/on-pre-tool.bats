@@ -180,4 +180,21 @@ assert said['permissionDecision'] == 'ask' and 'belongs to the feature demo' in 
   _skill s5 lead-watch ",\"agent_id\":\"a1\""
   [ -e "$WW/analytics/sessions/s1/lead" ] && [ -e "$WW/analytics/sessions/s2/lead" ]
   for other in s3 s4 s5; do [ -d "$WW/analytics/sessions/$other" ] && [ ! -e "$WW/analytics/sessions/$other/lead" ]; done
+
+@test "in Codex the edit of a checkout without a feature is refused" {
+  _call "{\"session_id\":\"s1\",\"turn_id\":\"t1\",\"cwd\":\"$PROJ\",\"tool_name\":\"apply_patch\",\"tool_input\":{\"command\":\"*** Begin Patch\n*** Add File: a.py\n+x\n*** End Patch\"}}"
+  [[ "$output" == *'"deny"'* ]]
+  _call "{\"session_id\":\"s1\",\"turn_id\":\"t1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"apply_patch <<E\n*** Begin Patch\n*** Add File: a.py\n+x\n*** End Patch\nE\"}}"
+  [[ "$output" == *'"deny"'* ]]
+}
+
+@test "Codex, which cannot ask, gets a refusal in ask, also when the gate cannot start" {
+  _asks
+  local call="{\"session_id\":\"s1\",\"turn_id\":\"t1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"gh pr create --fill\"}}"
+  _call "$call"
+  [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
+  printf '#!/bin/sh\ncase "$1" in *pr_mode.py) exit 1 ;; esac\nexec python3 "$@"\n' > "$WW/bin/python"
+  chmod +x "$WW/bin/python"
+  _call "$call"
+  [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
 }

@@ -48,6 +48,13 @@
 <p><code>draw</code> (<a href="../../../../../../../src/ww/analytics/draw_status.py"><code>src/ww/analytics/draw_status.py</code></a>) prints the four rows of <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-A">PRD-A</a>. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds, and none of them writes to the repository: a refreshed index could make a commit fail that is made at the same moment. A control character in a name or a commit title is shown as a space. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-B">PRD-B</a>).</p>
 <p>For a session whose model a router put in Claude&#x27;s place, two figures differ from what Claude Code reports (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-C">PRD-C</a>). The cost is worked out from the tokens in the transcript and the price of each model, each reply counted once although the transcript repeats its tokens on several lines, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
 <p>The version is the first seven characters of the commit that the installed <code>ww</code> was built from, and the day of the build, both from <code>~/.ww/build.json</code>. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.</p>
+<p>A session is a lead (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-H">PRD-H</a>) when one of three things holds. <code>leads</code> in <a href="../../../../../../../src/ww/analytics/roster.py"><code>src/ww/analytics/roster.py</code></a> looks at them in this order:</p>
+<ol>
+<li>It used one of the skills for leads, <code>worktree-lead</code> or <code>lead-watch</code>. The hooks then put the empty file <code>lead</code> into the session&#x27;s folder, <code>~/.ww/analytics/sessions/&lt;session id&gt;/</code>. It stays when the session is resumed. A subagent that uses the skill leaves no mark.</li>
+<li>Its name ends in <code>-lead</code>, as the sessions that <code>ww lead start</code> starts.</li>
+<li>The database has a teammate that names it as its lead.</li>
+</ol>
+<p>The database is opened for reading only. When it is busy for 0.2 seconds, the bar goes on without it. The Live page takes the first of the three as well, so that a lead without teammates has its mark there too.</p>
 <p>Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner&#x27;s theme.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Row</th>
@@ -55,7 +62,7 @@
 </tr></thead><tbody>
 <tr>
 <td>1</td>
-<td>📁 project path teal 43, bold; 🎯 feature gold 214, or <code>none</code> in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, <code>@</code> yellow 220, computer sky 117; 🕐 start silver 250</td>
+<td>📁 project path teal 43, bold; 🎯 feature gold 214, or <code>none</code> in red 131; 👑 Agent Lead <code>true</code> yellow 220, bold, or <code>false</code> silver 250; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, <code>@</code> yellow 220, computer sky 117; 🕐 start silver 250</td>
 </tr>
 <tr>
 <td>2</td>
@@ -234,6 +241,11 @@
 <td>0.6.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: Agent Lead (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-H">PRD-H</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

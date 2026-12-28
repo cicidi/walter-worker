@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker — PRD: feature list · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-feature-list.html" aria-current="page">walter-worker — PRD: feature list</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>prd</span> / <span>walter-worker — PRD: feature list</span></nav>
+    <article class="doc" data-doc="walter-worker/prd/walter-worker-prd-feature-list">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>walter-worker — PRD: feature list</h1>
+        <p class="source">Canonical: docs/features/walter-worker/prd/walter-worker-prd-feature-list.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker--prd-feature-list">walter-worker — PRD: feature list</h2>
+<p>This is a part of the <a href="walter-worker-prd.html">parent PRD</a>. It lists what walter-worker offers its user, one row for each feature. Here a feature is something the user can see or use, not the unit of work that <code>ww feature</code> manages.</p>
+<h3 id="overview">Overview</h3>
+<p>The specifications are ordered by area, and an area holds many requirements, so a reader could not see in one place what walter-worker can do. This list is that place. The <a href="../../../../../README.md"><code>README.md</code></a> of the repository shows the same rows with the pictures. What a feature must do exactly is in the document of its area.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>A newcomer sees what walter-worker does without reading a specification</td>
+<td>The README has every feature of this list, with a picture</td>
+</tr>
+<tr>
+<td>The list stays complete</td>
+<td>A test fails when an area has no feature in the list, or a feature has no picture</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As somebody who finds the repository, I want to see what it can do, with pictures, so that I can decide whether to install it.</li>
+<li>As the owner, I want each finished feature to appear in the list, so that I do not have to remember what is there.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-Y"><a id="prd-y"></a><a class="id-ref" href="#PRD-Y">PRD-Y</a></strong></td>
+<td>The list below names every feature of walter-worker that a user can see or use, and the README shows the same names, sentences and pictures. The pull request that completes a feature adds its row and its picture to both (<a href="../decision-history/walter-worker-decision-history.html#ard-r">ARD-R</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></strong></td>
+<td>A picture shows the real program with made-up data and nothing of a real user. One command draws the pictures again (design <a href="../design/walter-worker-design-dev-tooling.html">DSGN-J</a>).</td>
+</tr>
+</tbody></table></div>
+<h4 id="the-list">The list</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>Area</th>
+<th>Picture</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Setup in one command</strong></td>
+<td>Installs and configures tmux, its plugins and the status bar. It shows every step first and takes its work out again; <code>ww check</code> says later whether all still works.</td>
+<td><a href="../../install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a></td>
+<td><a href="../../../../../pic/features/setup.png">setup</a></td>
+</tr>
+<tr>
+<td><strong>tmux sessions that come back</strong></td>
+<td>One tmux session for each checkout, with the folder and the number of waiting sessions in the bar. After a restart the windows are back, each with the command that resumes its Claude session.</td>
+<td><a href="../../tmux/prd/tmux-prd.html">tmux</a></td>
+<td><a href="../../../../../pic/features/tmux.png">tmux</a></td>
+</tr>
+<tr>
+<td><strong>Project catalog and one settings file</strong></td>
+<td>Your projects with their folders, owners and dependencies, and every setting with its value and where it came from.</td>
+<td><a href="../../core-cli/prd/core-cli-prd.html">core-cli</a></td>
+<td><a href="../../../../../pic/features/settings.png">settings</a></td>
+</tr>
+<tr>
+<td><strong>Features</strong></td>
+<td>A piece of work has a name, a worktree, a branch and documents. A new session is told what they are, the latest decisions and the last handoff.</td>
+<td><a href="../../feature-system/prd/feature-system-prd.html">feature-system</a></td>
+<td><a href="../../../../../pic/features/feature.png">feature</a></td>
+</tr>
+<tr>
+<td><strong>Edit gate</strong></td>
+<td>Claude cannot change a file in a checkout that has no feature, and is told how to give it one.</td>
+<td><a href="../../feature-system/prd/feature-system-prd.html">feature-system</a></td>
+<td><a href="../../../../../pic/features/edit-gate.png">edit-gate</a></td>
+</tr>
+<tr>
+<td><strong>Standing rules</strong></td>
+<td>Sentences every session has to follow, each with a switch. A changed switch reaches every checkout at once.</td>
+<td><a href="../../feature-system/prd/feature-system-prd-standing-rules.html">feature-system</a></td>
+<td><a href="../../../../../pic/features/standing-rules.png">standing-rules</a></td>
+</tr>
+<tr>
+<td><strong>Claude status bar</strong></td>
+<td>Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code, and whether the session is an agent lead.</td>
+<td><a href="../../ui/features/claude-status-bar/prd/claude-status-bar-prd.html">claude-status-bar</a></td>
+<td><a href="../../../../../pic/features/status-bar.png">status-bar</a></td>
+</tr>
+<tr>
+<td><strong>Live page</strong></td>
+<td>Every running session on one page in the browser: what it does, which ones wait for you, and buttons to answer them.</td>
+<td><a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">web-dashboard</a></td>
+<td><a href="../../../../../pic/features/live-page.png">live-page</a></td>
+</tr>
+<tr>
+<td><strong>Recorded sessions and their use</strong></td>
+<td>Prompts, tool calls, tokens and cost of every session, recorded on this machine: when you work, what fails, what it costs.</td>
+<td><a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a></td>
+<td><a href="../../../../../pic/features/overview.png">overview</a></td>
+</tr>
+<tr>
+<td><strong>Session history and search</strong></td>
+<td>Find an earlier session by the words said in it, and get the command that resumes it.</td>
+<td><a href="../../ui/features/web-dashboard/prd/web-dashboard-prd-session-search.html">web-dashboard</a></td>
+<td><a href="../../../../../pic/features/session-history.png">session-history</a></td>
+</tr>
+<tr>
+<td><strong>Dashboard in the terminal</strong></td>
+<td>The pages and actions of the web dashboard, without a server or a browser.</td>
+<td><a href="../../ui/features/terminal-dashboard/prd/terminal-dashboard-prd.html">terminal-dashboard</a></td>
+<td><a href="../../../../../pic/features/terminal-dashboard.png">terminal-dashboard</a></td>
+</tr>
+<tr>
+<td><strong>Memory across sessions</strong></td>
+<td>Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used.</td>
+<td><a href="../../memory-platform/prd/memory-platform-prd.html">memory-platform</a></td>
+<td><a href="../../../../../pic/features/memory.png">memory</a></td>
+</tr>
+<tr>
+<td><strong>A lead and its team</strong></td>
+<td>One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository.</td>
+<td><a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a></td>
+<td><a href="../../../../../pic/features/lead.png">lead</a></td>
+</tr>
+<tr>
+<td><strong>Unattended review</strong></td>
+<td>A look through a project&#x27;s requirements, design and tests that writes down what it found, once or in a loop.</td>
+<td><a href="../../autoworker/prd/autoworker-prd.html">autoworker</a></td>
+<td><a href="../../../../../pic/features/review-loop.png">review-loop</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>What a feature must do in detail: the PRD of its area.</li>
+<li>Features that are planned and not built.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> the repository is public, so a picture holds no data of a real user (<a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a> of the <a href="walter-worker-prd-dev-tooling.html">part on developer tooling</a>).</li>
+<li><strong>Preferences:</strong> not apply.</li>
+<li><strong>Time:</strong> not apply; the owner set no date.</li>
+<li><strong>Resources:</strong> not apply.</li>
+<li><strong>Tools:</strong> Playwright with Chromium, and tmux, to draw the pictures.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#PRD-Y">PRD-Y</a>, <a class="id-ref" href="#PRD-Z">PRD-Z</a> and the list (cicidi/walter-worker#253)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-28</td>
+<td>Claude status bar: whether the session is a lead (cicidi/walter-worker#262)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-prd-dev-tooling.html"><span class="label">Previous</span>walter-worker — PRD: developer tooling</a><a class="next" href="../decision-history/walter-worker-decision-history.html"><span class="label">Next</span>walter-worker — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
