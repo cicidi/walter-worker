@@ -32,8 +32,9 @@
       
       <div class="doc-body">
         <h2 id="walter-worker-swarm--design-asking-other-models">walter-worker Swarm — Design: asking other models</h2>
-<p>This is a part of the <a href="walter-worker-swarm-design.html">design</a>. It says how the <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD part on asking other models</a> is met; the words tool, provider, level, seat and team are explained there. Open questions stand in the <a href="walter-worker-swarm-design.html#open-questions">design&#x27;s table</a>, <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> to <a class="id-ref" href="walter-worker-swarm-design.html#QUES-V">QUES-V</a>.</p>
-<p>What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.154.0 and OpenCode 1.19.5. It carries one of three marks. <strong>Tried</strong> means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model&#x27;s service and writes down what it is sent. The record is <code>../raw/research/2026-12-28-ask-tools-trial.md</code>. <strong>Documented</strong> means that it was read in the tool&#x27;s own help or documentation and not tried. <strong>UNKNOWN</strong> means neither. One real model has answered: <code>openai/gpt-6.3-astra</code> through OpenCode. Codex was updated to 0.180.0 later that day; its trials are to be repeated (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AH">IMPL-AH</a>).</p>
+<p>This is a part of the <a href="walter-worker-swarm-design.html">design</a>. It says how the <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD part on asking other models</a> is met; the words tool, provider, level, seat and team are explained there. Open questions stand in the <a href="walter-worker-swarm-design.html#open-questions">design&#x27;s table</a>, <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> to <a class="id-ref" href="walter-worker-swarm-design.html#QUES-X">QUES-X</a>.</p>
+<p>What is said about a tool holds for Claude Code 2.1.349, Codex CLI 0.180.0 and OpenCode 1.19.5. It carries one of three marks. <strong>Tried</strong> means that it was tried on 2026-12-28 against a stand-in: a small server on the same machine that takes the place of the model&#x27;s service and writes down what it is sent. The record is <code>../raw/research/2026-12-28-ask-tools-trial.md</code>. <strong>Documented</strong> means that it was read in the tool&#x27;s own help or documentation and not tried. <strong>UNKNOWN</strong> means neither.</p>
+<p>The three calls below were also made with the real services on that day, two for each tool, from the command tool of a session of Claude Code, with short invented texts at the level <code>low</code>. All six were answered. <code>claude-opus-5-6</code>, <code>gpt-6.3-astra</code> and <code>deepseek/deepseek-v4-pro</code> gave the right sum. <code>claude-fable-5-2</code>, <code>gpt-6.3-astra</code> and <code>zai-coding-plan/glm-5.4</code> were asked for a word in a file that the text named in six ways, and answered that they had no file. A call read between 135 and 724 tokens. OpenAI&#x27;s two calls cost $0.0066 together, reckoned with the prices of the list.</p>
 <h3 id="problem-statement">Problem Statement</h3>
 <p>The three programs are called in different ways, and none of them is made to answer a text and do nothing else. Each is a coding agent. By default it adds the user&#x27;s own instruction files to the text, offers the model tools that read files, and in some cases picks another level or another model without a word. The trials found one such case or more in each of the three (<a class="id-ref" href="#DSGN-U">DSGN-U</a> to <a class="id-ref" href="#DSGN-W">DSGN-W</a>).</p>
 <h3 id="solution">Solution</h3>
@@ -42,11 +43,11 @@
 <a id="dsgn-r--the-command"></a><h4 id="DSGN-R"><a id="dsgn-r"></a><a class="id-ref" href="#DSGN-R">DSGN-R</a> — The command</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a>. The three stages of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> are carried out in this order:</p>
 <ol>
-<li><strong>The call is read.</strong> Read the settings and resolve every name to a seat (<a class="id-ref" href="#DSGN-S">DSGN-S</a>). Read the text. Look whether the output folder can be written and is free.</li>
-<li><strong>The seats are checked.</strong> Look whether the machine is offline (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>) and whether this is a sandbox without network (<a class="id-ref" href="#DSGN-Z">DSGN-Z</a>). Refresh the list of models if it is too old (<a class="id-ref" href="#DSGN-X">DSGN-X</a>). Check all seats, each in a thread of its own (<a class="id-ref" href="#DSGN-T">DSGN-T</a>).</li>
-<li><strong>The seats are asked.</strong> Take the keys out of the text (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>). Make <code>facts.json</code> with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask all seats, each in a thread of its own, write each answer when it arrives, and write <code>facts.json</code> again at the end.</li>
+<li><strong>The call is read.</strong> Read the settings and look at the form of every name (<a class="id-ref" href="#DSGN-S">DSGN-S</a>). Read the text. Look whether the output folder, or the nearest folder above it that exists, can be written, and whether the names are free.</li>
+<li><strong>The seats are checked.</strong> Look whether this is a sandbox without network (<a class="id-ref" href="#DSGN-Z">DSGN-Z</a>). Refresh the list of models if it is too old (<a class="id-ref" href="#DSGN-X">DSGN-X</a>), and settle with it what stands after an <code>@</code>. Check all seats, each in a thread of its own (<a class="id-ref" href="#DSGN-T">DSGN-T</a>). Print the reason of each that failed. End here when none is left.</li>
+<li><strong>The seats are asked.</strong> Take the keys out of the text and print the places (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>). Make the folder and <code>facts.json</code>, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write <code>facts.json</code> again at the end.</li>
 </ol>
-<p>Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. <code>facts.json</code> is replaced in one step. So a reader never sees half of a file.</p>
+<p>Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. On a file system without links the answer is written straight to its name with the same option as <code>facts.json</code>, so that a paid answer is not lost. <code>facts.json</code> is replaced in one step. So a reader never sees half of a file.</p>
 <p>An adapter offers these two operations. They are all that the command knows of a tool:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Operation</th>
@@ -55,15 +56,16 @@
 </tr></thead><tbody>
 <tr>
 <td><code>check</code></td>
-<td>The seat</td>
+<td>The seat, the list of models</td>
 <td>The reason why it cannot be used, or an empty text; the sentences for <code>limits</code></td>
 </tr>
 <tr>
 <td><code>ask</code></td>
-<td>The seat, the text without keys, an empty folder, the time limit</td>
+<td>The seat, the text without keys, the time limit</td>
 <td>The answer or the reason, the model that answered, the tokens read and written</td>
 </tr>
 </tbody></table></div>
+<p>Both start their programs with one function of the adapter, <code>command</code>. It gives the arguments, the variables and the folder for a seat. Its argument <code>service</code> is the address of a test service. <code>ask</code> never sets it, and an address that is not on the machine itself is an error. Only <code>scripts/try_ask_tools.py</code> sets it (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>). With it, Claude Code gets <code>ANTHROPIC_BASE_URL</code>, Codex a provider of its own by <code>-c model_providers</code>, and OpenCode the <code>baseURL</code> of the provider in its settings text, each with an invented key. All three ways were tried.</p>
 <p><code>ww task run</code> keeps its own way of starting an agent. Only the function that waits for a program and ends it is shared (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>).</p>
 <a id="dsgn-s--seats-teams-and-switches-in-the-settings"></a><h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> — Seats, teams and switches in the settings</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a>. Four keys are added to the settings file (core-cli <a href="../../core-cli/design/core-cli-design.html">DSGN-K</a>):</p>
@@ -98,12 +100,12 @@
 <td>Empty</td>
 </tr>
 </tbody></table></div>
-<p>The settings know text, numbers, switches and lists today. An object is a new type there: <code>ww config set</code> takes it as JSON, and its value is checked when it is written, so that a wrong seat is refused at once.</p>
-<p><code>ask.seats</code> and <code>ask.teams</code> differ from every other key in one point: the value is put together from all places, name by name, with the project before the user and the user before the default. For the other keys the first place that has a value wins as a whole.</p>
-<p>A value that cannot be used is dropped by the settings today, with a remark, and the next place counts. For the keys under <code>ask.</code> that would let a seat that comes with walter-worker step in for one the user has mistyped, against <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>. The three commands therefore ask the settings for their remarks too, and do what the table in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a> says for the key or the file that a remark is about. A team is looked at only when it is asked for, so a mistake in another one does no harm.</p>
+<p>The settings know text, numbers, switches and lists today. An object is a new type there: <code>ww config set</code> takes it as JSON, and its value is checked when it is written, so that a wrong seat is refused at once. It replaces the user&#x27;s whole value: to change one of several seats, the others are given too, or the file is edited.</p>
+<p><code>ask.seats</code> and <code>ask.teams</code> differ from every other key in one point: the value is put together from all places, name by name, with the project before the user and the user before the default. For the other keys the first place that has a value wins as a whole. <code>ww config show</code> names the user&#x27;s file as the source when it adds at least one name.</p>
+<p>A value that cannot be used is dropped by the settings today, with a remark, and the next place counts. For the keys under <code>ask.</code> that would let a seat that comes with walter-worker step in for one the user has mistyped, against <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>. The three commands therefore ask the settings for their remarks too, and do what the table in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a> says for the key or the file that a remark is about. Remarks are sentences today. They get the key and the file as data beside the sentence; what <code>ww config show</code> prints stays the same. <code>llm.provider</code> is among the keys that <code>ww ask</code> looks at this way: today <code>&quot;of&quot;</code> in place of <code>&quot;off&quot;</code> falls back to <code>claude</code>, and the text would be sent. A team is looked at only when it is asked for, so a mistake in another one does no harm.</p>
 <p><code>ww team show</code> reads the same way and prints; it asks no tool.</p>
 <a id="dsgn-t--the-check"></a><h4 id="DSGN-T"><a id="dsgn-t"></a><a class="id-ref" href="#DSGN-T">DSGN-T</a> — The check</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>. The order of the points stands in the PRD. The first four need no program. The rest is asked of the tool each time, because a login can end at any moment:</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>. The order of the points stands in the PRD. The first four need no program. The rest is asked of the tool each time, because a login can end at any moment. The tool gets the same variables and the same folders for the check as for the call, so that both see the same:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Point</th>
 <th>Claude Code</th>
@@ -124,23 +126,24 @@
 </tr>
 <tr>
 <td>Its levels</td>
-<td>From the list of models, as far as <code>--effort</code> knows them</td>
+<td>Those of the list of models that <code>claude --help</code> names under <code>--effort</code>: low, medium, high, xhigh and max (seen in its help)</td>
 <td>From the same output, without <code>ultra</code></td>
 <td>The <code>variants</code> in <code>opencode models &lt;provider&gt; --verbose</code> (tried)</td>
 </tr>
 </tbody></table></div>
 <ul>
+<li><strong>Do Codex&#x27;s settings still exist?</strong> The whole call of <a class="id-ref" href="#DSGN-W">DSGN-W</a> is started once with an empty standard input. Codex reads its settings first. When all are known, it ends with &quot;No prompt provided via stdin&quot;; otherwise it names the setting or the feature that it does not know. Both end with code 1, and no request is made (tried). Any other end fails the seat.</li>
 <li><strong>Codex.</strong> <code>--bundled</code> gives the list that is built into the program. Without it, a router in the user&#x27;s <code>config.toml</code> replaces the list (tried), and the check would speak about another service.</li>
 <li><strong>Two sources.</strong> The tables of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> say which one decides. The installed program is asked where it can answer, because it is what gets the text; the list of models only makes the message better.</li>
 <li><strong>An expired key.</strong> On 2026-12-28 <code>opencode models opencode</code> listed <code>gpt-6.3-astra</code>, and the call itself was refused with &quot;This API key has expired&quot; (code 401). No tool has a command that asks its service about the login without a paid call, as far as was found. The seat fails while it is asked, with these words as the reason.</li>
 <li><strong>An outdated Codex.</strong> A model that Codex does not know and that the list of models has under <code>openai</code> leads to the message &quot;update Codex&quot;. It can be wrong for a model that OpenAI does not offer in Codex at all; nothing on the machine tells the two apart.</li>
 <li><strong>OpenCode without a login.</strong> OpenCode says the same for an unknown provider and for one without a login. The list of models tells the two apart.</li>
-<li><strong>Why the level is checked here.</strong> None of the tools refuses a wrong one. Claude Code warns and takes the default, OpenCode sends none, and Codex takes the nearest or sends the wrong word on (all tried).</li>
+<li><strong>Why the level is checked here.</strong> None of the tools refuses a wrong one. Claude Code warns and takes the default, so its warning on the error output makes the seat a failed one; OpenCode sends none, and Codex takes the nearest or sends the wrong word on (all tried).</li>
 </ul>
 <p>The model that answered is compared after the call, as <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> says. Claude Code names it. Codex names one only when its service passed the text to another model: its program holds the message &quot;model rerouted:&quot; for that, which was not seen in a trial. OpenCode names none. So a model that a service swaps without a word stays unnoticed with these two, and the facts then say &quot;unknown&quot;.</p>
 <a id="dsgn-u--the-adapter-of-claude-code"></a><h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a> — The adapter of Claude Code</h4>
 <p>The call, with the text on standard input:</p>
-<pre><code>claude -p --safe-mode --tools &quot;&quot; --disable-slash-commands --no-session-persistence
+<pre><code>claude -p --safe-mode --setting-sources &quot;&quot; --tools &quot;&quot; --disable-slash-commands --no-session-persistence
   --model &lt;model&gt; --effort &lt;level&gt; --system-prompt &lt;our sentence&gt;
   --settings {&quot;switchModelsOnFlag&quot;: false} --output-format stream-json --verbose</code></pre>
 <div class="table-wrap"><table><thead><tr>
@@ -165,8 +168,13 @@
 </tr>
 <tr>
 <td><code>--safe-mode</code></td>
-<td>Leaves out the user&#x27;s instruction files, skills, plugins, hooks and MCP servers</td>
-<td>Tried for the instruction files</td>
+<td>Leaves out the user&#x27;s instruction files, skills, plugins, hooks and MCP servers. Hooks and settings of an organization stay (<a href="https://code.claude.com/docs/en/debug-your-config">its documentation</a>)</td>
+<td>Tried for the instruction files and a hook; documented for the rest. A skill was not sent, but neither without the option</td>
+</tr>
+<tr>
+<td><code>--setting-sources &quot;&quot;</code></td>
+<td>Leaves out the user&#x27;s settings. With <code>--safe-mode</code> alone two of them still count: <code>maxEffortLevel: low</code> made a seat with <code>--effort high</code> ask at <code>low</code>, and an <code>ANTHROPIC_BASE_URL</code> under <code>env</code> led the text to that address</td>
+<td>Tried for both</td>
 </tr>
 <tr>
 <td><code>--output-format stream-json</code></td>
@@ -175,19 +183,24 @@
 </tr>
 <tr>
 <td><code>switchModelsOnFlag: false</code>, <code>CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1</code></td>
-<td>Claude Code can pass a text to another model when its service flags it, or when the account has no access to the model (<a href="https://code.claude.com/docs/en/model-config.md">its documentation</a>)</td>
+<td>Claude Code can pass a text to another model when its service flags it, or when the account has no access to the model (<a href="https://code.claude.com/docs/en/model-config.md">its documentation</a>). A third way, <code>fallbackModel</code>, is a setting of the user&#x27;s and is left out with them</td>
 <td>Documented; that the options are accepted was tried</td>
 </tr>
 <tr>
 <td><code>--no-session-persistence</code></td>
 <td>No conversation is kept</td>
-<td>Documented</td>
+<td>Tried: no file under <code>projects</code> afterwards</td>
+</tr>
+<tr>
+<td>All forms of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> of naming a file or a command</td>
+<td>Sent as text, in one request</td>
+<td>Tried</td>
 </tr>
 </tbody></table></div>
 <p>The answer is complete when the last event says so without an error and the model stopped by itself, and not because it reached its longest answer.</p>
-<p><code>claude_env</code> of <a href="../../../../../src/ww/memory/llm.py"><code>src/ww/memory/llm.py</code></a> builds the environment and takes out the variables that lead Claude Code to another service. <code>CLAUDE_CODE_EFFORT_LEVEL</code> is taken out too, because it counts before <code>--effort</code> (documented). A level in the user&#x27;s settings is not used with <code>--safe-mode</code>: with <code>effortLevel</code> set to <code>low</code> and no <code>--effort</code>, the request still held the model&#x27;s own default, <code>medium</code> (tried).</p>
-<p>It runs in the folder <code>~/.ww/model-calls</code>, as the summaries do, because the Live page knows by that folder that a run of Claude Code is no session of the user&#x27;s.</p>
-<p>Claude Code 2.1.349 does not know <code>claude-opus-5-6</code>: it writes &quot;unrecognized_model&quot; on the error output and sends the name and the level as they are (tried). Whether the service accepts that is UNKNOWN until the first real call.</p>
+<p><code>claude_env</code> of <a href="../../../../../src/ww/memory/llm.py"><code>src/ww/memory/llm.py</code></a> is not used here. It takes out four variables, none of them when <code>llm.keep_claude_env</code> is on, and it leaves those that lead Claude Code to the Claude of another company&#x27;s cloud, such as <code>CLAUDE_CODE_USE_BEDROCK</code>. The adapter passes on only what <a class="id-ref" href="#DSGN-Y">DSGN-Y</a> lists, and <code>CLAUDE_CONFIG_DIR</code> and <code>CLAUDE_CODE_OAUTH_TOKEN</code> besides. With <code>llm.keep_claude_env</code> on, the seat fails the check (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>).</p>
+<p>It runs in the folder <code>~/.ww/model-calls</code>, as the summaries do, because the Live page knows by that folder that a run of Claude Code is no session of the user&#x27;s (<code>_own_call</code> in <a href="../../../../../src/ww/dashboard/live.py"><code>src/ww/dashboard/live.py</code></a>). cicidi/walter-worker#272 names an empty temporary folder. This one is empty too, and its path, which holds the user&#x27;s login name, is allowed by <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>. A name such as <code>@../</code> in the text leads from there to walter-worker&#x27;s own files, but no file named in a text is read (tried).</p>
+<p>Claude Code 2.1.349 does not know <code>claude-opus-5-6</code>: it writes &quot;unrecognized_model&quot; on the error output and sends the name and the level as they are (tried). The service accepts it: the model answered under this name (2026-12-28). With the real service the warning did not appear.</p>
 <a id="dsgn-v--the-adapter-of-opencode"></a><h4 id="DSGN-V"><a id="dsgn-v"></a><a class="id-ref" href="#DSGN-V">DSGN-V</a> — The adapter of OpenCode</h4>
 <p>The call, with the text on standard input:</p>
 <pre><code>opencode run --pure -m &lt;provider/model&gt; --variant &lt;level&gt; --agent ask --title ask --format json</code></pre>
@@ -236,14 +249,20 @@
 <td>No plugins</td>
 <td>Documented</td>
 </tr>
+<tr>
+<td>All forms of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> of naming a file or a command, a first line with <code>/</code>, a skill in <code>~/.claude</code> and <code>~/.agents</code></td>
+<td>Sent as text, in one request; the skill&#x27;s words are not in it</td>
+<td>Tried</td>
+</tr>
 </tbody></table></div>
-<p>All other variables whose name begins with <code>OPENCODE_</code> are taken out, except <code>OPENCODE_API_KEY</code> and <code>OPENCODE_AUTH_CONTENT</code>, which are logins. <code>OPENCODE_PERMISSION</code> of a calling session could otherwise allow tools again.</p>
+<p>Of the caller&#x27;s variables it gets what <a class="id-ref" href="#DSGN-Y">DSGN-Y</a> lists, <code>XDG_DATA_HOME</code>, <code>OPENCODE_AUTH_CONTENT</code>, and the ones that the list of models names as the login of the seat&#x27;s own provider, such as <code>DEEPSEEK_API_KEY</code>. The key of another provider is not passed on. <code>OPENCODE_PERMISSION</code> of a calling session, which could allow tools again, stays out like every other. It runs in an empty temporary folder.</p>
 <p>The empty settings folder has a price: a provider that the user defined in OpenCode&#x27;s own settings file is not known here. The logins are in another folder and stay in use.</p>
 <p>The event <code>step_finish</code> holds the tokens and why the model stopped; only <code>stop</code> is a complete answer. The tokens read are <code>input</code> and the two values under <code>cache</code> together, and the tokens written are <code>output</code> and <code>reasoning</code> together: for a text of 13,225 tokens <code>input</code> alone was 3 (seen with the real service, 2026-12-28). The events do not name the model.</p>
 <a id="dsgn-w--the-adapter-of-codex"></a><h4 id="DSGN-W"><a id="dsgn-w"></a><a class="id-ref" href="#DSGN-W">DSGN-W</a> — The adapter of Codex</h4>
 <p>The call, with the text on standard input:</p>
 <pre><code>codex exec --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules --strict-config
-  -s read-only --json -m &lt;model&gt; --disable &lt;feature&gt;... -c &lt;setting&gt;... -</code></pre>
+  -s read-only --json -m &lt;model&gt; --effort &lt;level&gt; --web-search disabled
+  --disable &lt;feature&gt;... -c &lt;setting&gt;... -</code></pre>
 <p><strong>Taking the tools away.</strong> <code>-s read-only</code> still lets the model read every file. Switching the features off left the tool that changes files and the subagents on offer. What works is a catalog of our own, the setting <code>model_catalog_json</code> (<a href="https://learn.chatgpt.com/docs/config-file/config-reference">its documentation</a>): a file that tells Codex what a model can do. The adapter takes the entry of the asked model from <code>codex debug models --bundled</code> and changes these fields:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Field</th>
@@ -278,13 +297,14 @@
 <td>Our sentence</td>
 </tr>
 </tbody></table></div>
-<p>These features are switched off besides: <code>shell_tool</code>, <code>unified_exec</code>, <code>code_mode_host</code>, <code>multi_agent</code>, <code>sleep_tool</code>, <code>apps</code>, <code>plugins</code>, <code>image_generation</code>, <code>view_image</code>, <code>goals</code>, <code>hooks</code>, <code>skill_search</code>, <code>tool_suggest</code>, <code>browser_use</code>, <code>computer_use</code>, <code>in_app_browser</code>; and <code>web_search</code> is <code>disabled</code>.</p>
-<p>Tried with the entries of <code>gpt-6-astra</code> and <code>gpt-5.5</code>: the only tool left is <code>request_user_input</code>, which answers that it is unavailable. The stand-in asked for commands, files, a patch and a subagent under 17 names. Codex refused each as an &quot;unsupported call&quot;. The refusal comes from Codex&#x27;s list of tools, before any sandbox, so it does not rest on the fact that the sandbox of the machine of the trial cannot start a command. Whether the real service accepts a request in this form is UNKNOWN.</p>
+<p>These features are switched off besides: <code>shell_tool</code>, <code>unified_exec</code>, <code>code_mode_host</code>, <code>multi_agent</code>, <code>sleep_tool</code>, <code>apps</code>, <code>plugins</code>, <code>image_generation</code>, <code>view_image</code>, <code>goals</code>, <code>hooks</code>, <code>skill_search</code>, <code>tool_suggest</code>, <code>browser_use</code>, <code>computer_use</code>, <code>in_app_browser</code>.</p>
+<p>Tried with <code>gpt-6.3-astra</code> in 0.180.0, and before with <code>gpt-6-astra</code> and <code>gpt-5.5</code> in 0.154.0: the only tool left is <code>request_user_input</code>, which answers that it is unavailable. The stand-in asked for commands, files, a patch and a subagent under 17 names. Codex refused each as an &quot;unsupported call&quot;. The refusal comes from Codex&#x27;s list of tools, before any sandbox, so it does not rest on the fact that the sandbox of the machine of the trial cannot start a command. OpenAI accepts a request in this form (two real calls, 2026-12-28).</p>
 <p><strong>Leaving out the user&#x27;s text.</strong> These settings are <code>false</code>: <code>include_environment_context</code>, <code>include_permissions_instructions</code>, <code>include_collaboration_mode_instructions</code>, <code>include_apps_instructions</code>, <code>skills.include_instructions</code>, <code>skills.bundled.enabled</code>. <code>project_doc_max_bytes</code> is 0. A text that holds <code>$name</code> of an installed skill still brings that skill&#x27;s file, unless <code>skills.config</code> switches the file off by its path. The adapter lists every <code>SKILL.md</code> there that lies below the <code>skills</code> folder of Codex&#x27;s settings, below <code>~/.agents/skills</code>, or below <code>/etc/codex/skills</code> (<a href="https://learn.chatgpt.com/docs/build-skills">its documentation</a> names the last two). This was tried for the first folder.</p>
 <p><strong>What cannot be left out.</strong> Codex sends the file <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of its settings folder. No setting against it was found, neither in the documentation nor in the trial. A settings folder of our own would avoid it, but the login is in that folder, and Codex writes a renewed login there: a copy could end the user&#x27;s login. So the check looks for the file, and for <code>AGENTS.override.md</code>, and says it. It is the only exception of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>, point 11).</p>
-<p><strong>The right service.</strong> <code>--ignore-user-config</code> leaves out <code>config.toml</code> with its router and its default model, and the login stays in use (documented; that a router is left out was tried). <code>OPENAI_BASE_URL</code> stands in the program; whether it leads Codex to another address is UNKNOWN, so it is taken out of the environment.</p>
-<p><strong>A complete answer</strong> ends with the event <code>turn.completed</code>. <code>turn.failed</code> or <code>error</code> makes the seat a failed one, whatever text came before.</p>
-<p><strong>After an update of Codex.</strong> <code>--strict-config</code> makes a setting that Codex no longer knows an error, and so is an unknown feature (tried). The seat then fails with Codex&#x27;s own words and sends nothing with a tool switched on. A new tool under a new name would not be noticed; Risks in the <a href="walter-worker-swarm-design.html#risks-and-mitigations">design</a> has it.</p>
+<p><strong>The right service.</strong> <code>--ignore-user-config</code> leaves out <code>config.toml</code> with its router and its default model, and the login stays in use (documented; that a router is left out was tried). <code>OPENAI_BASE_URL</code> stands in the program; whether it leads Codex to another address is UNKNOWN. It does not matter: of the caller&#x27;s variables Codex gets only what <a class="id-ref" href="#DSGN-Y">DSGN-Y</a> lists, and <code>CODEX_HOME</code>. It runs in an empty temporary folder.</p>
+<p><strong>No background server.</strong> Codex 0.180.0 runs the sessions of its window in a server of its own, <code>codex app-server</code>. <code>codex exec</code> does not use it. With such a server running for the same settings folder, <code>exec</code> spoke to the service itself and started no server. So the variables of the adapter are the ones that count, the time limit ends the real work, and nothing is left when the process group is ended (all tried).</p>
+<p><strong>A complete answer</strong> ends with the event <code>turn.completed</code>. <code>turn.failed</code>, or an end without either, makes the seat a failed one, whatever text came before. An event <code>error</code> alone does not: Codex writes one for each time it opens the connection again (&quot;Reconnecting... 1/5&quot;, tried), and may then answer.</p>
+<p><strong>After an update of Codex.</strong> <code>--strict-config</code> makes a setting that Codex no longer knows an error, and so is an unknown feature (tried). The check finds it without a text (<a class="id-ref" href="#DSGN-T">DSGN-T</a>), and the seat fails with Codex&#x27;s own words. A new tool under a new name would not be noticed; Risks in the <a href="walter-worker-swarm-design.html#risks-and-mitigations">design</a> has it.</p>
 <a id="dsgn-x--the-list-of-models"></a><h4 id="DSGN-X"><a id="dsgn-x"></a><a class="id-ref" href="#DSGN-X">DSGN-X</a> — The list of models</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a>. The list is fetched from &lt;https://models.dev/api.json&gt;, the source that OpenCode uses too. On 2026-12-28 it had 7.5 MB with 330 providers and was the same as OpenCode&#x27;s own copy (tried). OpenCode&#x27;s <code>models --refresh</code> is not used for it: it reports success without a network (tried).</p>
 <p>The file <code>~/.ww/models.json</code> keeps the time of fetching and, for each model, these fields:</p>
@@ -302,7 +322,11 @@
 </tr>
 <tr>
 <td>Levels</td>
-<td>The values of the entry <code>effort</code> in <code>reasoning_options</code></td>
+<td>The values of the entry with the type <code>effort</code> in <code>reasoning_options</code>. Its other types, <code>toggle</code> and <code>budget_tokens</code>, are no levels and are left out. For OpenCode the variants that the tool names count</td>
+</tr>
+<tr>
+<td>Login</td>
+<td><code>env</code> of the provider: the names of the variables that hold its key</td>
 </tr>
 <tr>
 <td>Release date</td>
@@ -317,17 +341,20 @@
 <td>Set by walter-worker: the model is no longer in the list, and a seat still uses it. The old row is then carried over at each refresh, so that its family stays known, until the model is back or no seat has it</td>
 </tr>
 </tbody></table></div>
-<p>The file holds all providers, so a login that is made later finds its models there. What counts as a list stands in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a>. The new and the gone models are found by comparing the old file with the new list; which of them are shown is decided after that. The file is replaced in one step.</p>
-<p>At the moment of a refresh, <code>opencode models --refresh</code> is run too when OpenCode is there, so that OpenCode knows the new models. Its result does not matter for the list.</p>
+<p>The file holds all providers, so a login that is made later finds its models there. What counts as a list stands in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a>. The new and the gone models are found by comparing the old file with the new list, and are kept in the file with the time until the next comparison; which of them are shown is decided after that. The file is replaced in one step.</p>
+<p>At the moment of a refresh, <code>opencode models --refresh</code> is run too when OpenCode is there and <code>llm.provider</code> allows it, so that OpenCode knows the new models. Its result does not matter for the list.</p>
 <p><code>ww models</code> asks the tools as the check does, but once for each tool, not for each model. OpenCode&#x27;s models come from <code>opencode models --verbose</code>, which lists the providers with a login. The <code>openai</code> rows of the list hold models for pictures, speech and search too; the condition &quot;has levels&quot; of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a> keeps them out.</p>
-<a id="dsgn-y--starting-stopping-keys-offline"></a><h4 id="DSGN-Y"><a id="dsgn-y"></a><a class="id-ref" href="#DSGN-Y">DSGN-Y</a> — Starting, stopping, keys, offline</h4>
+<p>The newest of a family leaves out special forms, as <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a> says. On the list of 2026-12-28 this names the right model for the 15 families of OpenAI, Anthropic, DeepSeek and Z.AI that were looked at. Leaving out every name that is another one with something after it would name <code>claude-opus-5</code> in place of <code>claude-opus-5-6</code>.</p>
+<a id="dsgn-y--starting-stopping-keys-llmprovider"></a><h4 id="DSGN-Y"><a id="dsgn-y"></a><a class="id-ref" href="#DSGN-Y">DSGN-Y</a> — Starting, stopping, keys, <code>llm.provider</code></h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a> and the ends of a call in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>.</p>
-<p><strong>Starting.</strong> Every program is started without a shell and in a process group of its own. The variable <code>PWD</code> is set to its working folder. OpenCode takes its folder from <code>PWD</code> and not from the folder it is started in: with the caller&#x27;s <code>PWD</code> it sent the path and the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of the caller&#x27;s checkout (tried). Every variable whose name ends with <code>_BASE_URL</code> is taken out, because the tools&#x27; libraries can take the address of the service from it; which of them do was not tried. The text goes to standard input. No argument holds any part of it.</p>
-<p><strong>Stopping.</strong> <code>_wait</code> in <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a> does this already for one program: at the time limit and at Ctrl-C it ends the whole group. The programs of the check are started and ended the same way. With several programs in threads, Ctrl-C and TERM reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When <code>ww ask</code> is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.</p>
-<p><strong>Keys.</strong> <code>redact</code> of <a href="../../../../../src/ww/redact.py"><code>src/ww/redact.py</code></a> runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.</p>
-<p><strong>Offline.</strong> The setting is <code>llm.provider</code>. It is the only one with which a user keeps text from leaving through walter-worker. It is read before any tool is asked, and with <code>off</code> no adapter is called and nothing is fetched. When the user&#x27;s settings file cannot be read, <code>ww models</code> does the same. <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks whether that is what the owner wants for Claude Code.</p>
+<p><strong>Starting.</strong> Every program is started without a shell and in a process group of its own. The variable <code>PWD</code> is set to its working folder. OpenCode takes its folder from <code>PWD</code> and not from the folder it is started in: with the caller&#x27;s <code>PWD</code> it sent the path and the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of the caller&#x27;s checkout (tried).</p>
+<p><strong>Variables.</strong> A program gets only these of the caller, and what its adapter adds: <code>PATH</code>, <code>HOME</code>, <code>USER</code>, <code>LOGNAME</code>, <code>SHELL</code>, <code>TERM</code>, <code>TMPDIR</code>, <code>LANG</code> and those that begin with <code>LC_</code>; <code>XDG_RUNTIME_DIR</code> and <code>DBUS_SESSION_BUS_ADDRESS</code>, through which a login can be kept; and for a network behind a proxy <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code>, <code>NO_PROXY</code> in capital and small letters, <code>SSL_CERT_FILE</code>, <code>SSL_CERT_DIR</code> and <code>NODE_EXTRA_CA_CERTS</code>. A list of what must be taken out would never be complete. All three tools answered with the first two groups (tried); the third was not tried.</p>
+<p>The text goes to standard input. No argument holds any part of it.</p>
+<p><strong>Stopping.</strong> <code>_wait</code> in <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a> does this already for one program: at the time limit and at Ctrl-C it ends the whole group. It reads the standard output only. <code>ww ask</code> needs the error output too, because the reasons stand there, so <code>_wait</code> gets an option for it and stays as it is for <code>ww task run</code>. The programs of the check are started and ended the same way. With several programs in threads, Ctrl-C, TERM and HUP, the signal of a closed terminal, reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When <code>ww ask</code> is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.</p>
+<p><strong>Keys.</strong> <a href="../../../../../src/ww/redact.py"><code>src/ww/redact.py</code></a> gets a second function beside <code>redact</code>, with the same patterns and the three gentler rules of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>. It gives the text back together with the line and the kind of each place. <code>redact</code> itself does not change. The new function was tried in a draft: it takes out all 43 secrets of <a href="../../../../../tests/python/test_redact.py"><code>tests/python/test_redact.py</code></a>, leaves its 18 ordinary texts, and changes one place in the 93 documents under <code>docs/features</code>, where <code>redact</code> changes seven. It runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.</p>
+<p><strong><code>llm.provider</code>.</strong> It is read before any tool is asked. With <code>off</code> the adapters of Codex and OpenCode are not called, not even for the check. When the user&#x27;s settings file cannot be read, <code>ww models</code> calls no adapter at all. <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks whether that is what the owner wants.</p>
 <a id="dsgn-z--called-from-each-of-the-three-tools"></a><h4 id="DSGN-Z"><a id="dsgn-z"></a><a class="id-ref" href="#DSGN-Z">DSGN-Z</a> — Called from each of the three tools</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. A calling session leaves variables behind for the commands it runs. An adapter takes out those that would change its own tool; the logins stay. For Claude Code these are <code>CLAUDECODE</code>, <code>CLAUDE_CODE_SESSION_ID</code>, <code>CLAUDE_EFFORT</code> and the ones of <a class="id-ref" href="#DSGN-U">DSGN-U</a>, for OpenCode those of <a class="id-ref" href="#DSGN-V">DSGN-V</a>, and for Codex <code>CODEX_THREAD_ID</code>, <code>CODEX_CI</code> and the ones that begin with <code>CODEX_SANDBOX</code>.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. A calling session leaves variables behind for the commands it runs, such as <code>CLAUDECODE</code>, <code>CLAUDE_EFFORT</code> or <code>CODEX_THREAD_ID</code>. None of them is on the list of <a class="id-ref" href="#DSGN-Y">DSGN-Y</a>, so none reaches a tool.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Caller</th>
 <th>What it does with a command</th>
@@ -335,8 +362,13 @@
 </tr></thead><tbody>
 <tr>
 <td>Claude Code</td>
-<td>Runs it with the user&#x27;s network. A call of some minutes needs its background mode</td>
-<td>A <code>claude -p</code> inside a session is in use for the summaries</td>
+<td>Runs it with the user&#x27;s network. Its tool ends a command after two minutes by default and after ten at most, so a call of some minutes needs its background mode</td>
+<td>Tried: the six real calls were started this way, none of them in the background</td>
+</tr>
+<tr>
+<td>Claude Code with its own sandbox</td>
+<td>Can forbid writing outside the checkout and ask before a service is reached (<a href="https://code.claude.com/docs/en/sandboxing">its documentation</a>). <code>ww ask</code> then hands over the words of the system or the tool</td>
+<td>Documented</td>
 </tr>
 <tr>
 <td>OpenCode</td>
@@ -349,7 +381,7 @@
 <td>See below</td>
 </tr>
 </tbody></table></div>
-<p><strong>In the sandbox of Codex</strong> the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is set. The name stands in the program 0.154.0; that it is set there was not seen, because the sandbox does not start on the machine of the trial. <code>ww ask</code> looks for it first and ends with the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>.</p>
+<p><strong>In the sandbox of Codex</strong> the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>. A comment in Codex&#x27;s source says that it is set for a command without network (<a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/exec.rs"><code>codex-rs/core/src/exec.rs</code></a>). It was not seen, because the sandbox does not start on the machine of the trial. <code>ww ask</code> looks for it first and ends with the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>.</p>
 <p>Codex can also be told by a rule in <code>~/.codex/rules/default.rules</code> to run a command outside the sandbox without a question (<a href="https://learn.chatgpt.com/docs/agent-configuration/rules">its documentation</a>). <code>ww</code> does not print such a rule: <code>prefix_rule(pattern=[&quot;ww&quot;, &quot;ask&quot;], decision=&quot;allow&quot;)</code> would let every later session of Codex send any text it can read to the user&#x27;s seats. A run of Codex without a person, which cannot ask, therefore cannot use <code>ww ask</code>. Whether the owner wants the rule all the same is <a class="id-ref" href="walter-worker-swarm-design.html#QUES-V">QUES-V</a>.</p>
 <p>On a Linux that does not let programs open a sandbox, every command inside Codex fails before <code>ww</code> starts, so no message of ours can appear there. A command that the user allows outside the sandbox should run there too; that is an inference and was not tried.</p>
 <a id="dsgn-aa--room-for-model-team-and-for-the-record-of-a-call"></a><h4 id="DSGN-AA"><a id="dsgn-aa"></a><a class="id-ref" href="#DSGN-AA">DSGN-AA</a> — Room for <code>model-team</code> and for the record of a call</h4>
@@ -357,9 +389,9 @@
 <p>cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. It is not part of this design. What it needs from here is kept possible:</p>
 <ul>
 <li>Each seat of a call has one place where it starts and one where it ends, with the time, the seat, and the result or the reason. A failed check has the same reason at hand.</li>
-<li>The caller is known from <code>CLAUDE_CODE_SESSION_ID</code> or <code>CODEX_THREAD_ID</code>. These are read before an adapter takes them out.</li>
+<li>The caller is known from <code>CLAUDE_CODE_SESSION_ID</code> or <code>CODEX_THREAD_ID</code>. <code>ww ask</code> reads them itself; no tool gets them.</li>
 <li>The labels role, team and document will come as options of <code>ww ask</code>. The names <code>--role</code>, <code>--team</code> and <code>--about</code> stay free for them.</li>
-<li>The number of the command&#x27;s own process is what tells a call that runs from one that was killed.</li>
+<li><code>pid</code> in <code>facts.json</code>, the number of the command&#x27;s own process, tells a call that runs from one that was killed.</li>
 <li><code>facts.json</code> can get further fields. A reader must ignore those it does not know.</li>
 </ul>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -389,6 +421,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>Follows PRD 0.2.0: three stages, two sources of the check, when an answer is complete, no lasting rule for Codex; OpenCode&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in folders above, and how it counts tokens</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable and the first real calls: Codex 0.180.0; a short list of variables in place of names to take out; <code>--setting-sources &quot;&quot;</code>; the check proves Codex&#x27;s settings without a text; <code>error</code> of Codex is no end; the way to a test service; gentler rules for keys; long calls</td>
 </tr>
 </tbody></table></div>
       </div>

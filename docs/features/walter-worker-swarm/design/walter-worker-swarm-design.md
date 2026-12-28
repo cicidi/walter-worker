@@ -308,7 +308,7 @@ A lead watches only while its session is open. Two leads that watch one reposito
 | `ww task release <number>` | Gives it back, with `--note` for the next one |
 | `ww task run <number> --with codex` | Claims it for the other agent, starts that one and writes its report into the issue |
 
-**The claim.** It is the comment `claimed-by: <branch> @ <folder> <time> (<agent> <session>)` with the label `claimed`. The agent is read from the names that Codex and Claude Code give their commands: `CODEX_THREAD_ID` and `CLAUDECODE`. A claim holds for 24 hours, until `handed-off:` or its own `released:` follows. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.
+**The claim.** It is the comment `claimed-by: <branch> @ <folder> <time> (<agent> <session>)` with the label `claimed`. The agent is read from the names that Codex and Claude Code give their commands: `CODEX_THREAD_ID` and `CLAUDECODE`. A claim holds for 24 hours, until `handed-off:` or its own `released:` follows. Only comments of the user's own account count, because on a public repository anybody can write these words. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.
 
 **Starting the other agent.** `run` gives `codex exec` or `claude -p` the text of the issue and the owner's own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After `--minutes` it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.
 
@@ -532,6 +532,7 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.20.0 | 2026-12-28 | DSGN-L: a lead without teammates is marked too |
 | 1.21.0 | 2026-12-27 | DSGN-J: the hook reads files and starts no program |
 | 1.22.0 | 2026-12-28 | DSGN-Q: tasks for Claude Code and Codex (ARD-AI) |
+| 1.22.1 | 2026-12-28 | DSGN-Q: comments of other accounts claim and give back nothing |
 | 1.23.0 | 2026-12-28 | The part on asking other models, DSGN-R to DSGN-AA; QUES-Q to QUES-U; three risks and two terms (cicidi/walter-worker#272) |
 | 1.23.1 | 2026-12-28 | QUES-S and QUES-U: the first calls to a real service |
 | 1.23.2 | 2026-12-28 | QUES-V: a lasting rule for Codex; QUES-U answered |

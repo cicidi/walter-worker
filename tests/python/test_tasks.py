@@ -125,6 +125,16 @@ def test_a_claim_holds_until_it_is_given_back(hub, comments, held):
     assert tasks.claims(hub.issues[1]) == []
 
 
+def test_a_comment_of_somebody_else_claims_and_gives_back_nothing(hub, shop):
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "claimed-by: feat/x @ other x (codex 1)")
+    hub.comment(1, "handed-off: a passer-by", login="stranger")
+    assert [c["checkout"] for c in tasks.claims(hub.issues[1])] == ["other"]
+    hub.add(2)
+    hub.comment(2, "claimed-by: x @ y", login="stranger")
+    assert _ww(shop, "claim", "2")[0] == 0
+
+
 def test_codex_claims_a_task_and_claude_is_told_who_has_it(hub, shop):
     hub.add(1)
     code, said = _ww(shop, "claim", "1", env=CODEX)

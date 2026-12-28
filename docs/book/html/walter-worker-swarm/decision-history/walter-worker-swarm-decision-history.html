@@ -41,9 +41,14 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AU">ARD-AU</a></td>
+<td>2026-12-28</td>
+<td>Answered for the owner: five details that followed from the second review. A reviewed text must arrive as it was written, so the rules for keys are gentler for <code>ww ask</code> than for summaries, and every replaced place is named. A tool gets only the variables it needs. The real programs are led to a test service only by a script.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AT">ARD-AT</a></td>
 <td>2026-12-28</td>
-<td>This feature is built with the team <code>claude</code>: Fable, not Astra, reviews the documents that are left and writes the test plan. Codex with the API key is used only for tests with the real program, in few and short calls. The owner. It replaces the model in <a class="id-ref" href="#ARD-AP">ARD-AP</a>.</td>
+<td>This feature is built with the team <code>claude</code>: Fable, not Astra, reviews the documents and writes the test plan. Fable reviewed all three, the PRD part a second time after Astra. Codex with the API key is used only for tests with the real program, in few and short calls. The owner. It replaces the model in <a class="id-ref" href="#ARD-AP">ARD-AP</a>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AS">ARD-AS</a></td>
@@ -53,7 +58,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-AR">ARD-AR</a></td>
 <td>2026-12-28</td>
-<td>Answered for the owner: eleven details of asking models, listed in the appendix. Among them: one seat that fails the check stops the whole call, <code>llm.provider: off</code> means an offline machine, and the seats that come with walter-worker ask at the level <code>high</code>.</td>
+<td>Answered for the owner: eleven details of asking models, listed in the appendix. Among them: a seat that fails the check is named and the others are asked, with <code>llm.provider: off</code> only Claude is asked, and the seats that come with walter-worker ask at the level <code>high</code>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AQ">ARD-AQ</a></td>
@@ -68,7 +73,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-AO">ARD-AO</a></td>
 <td>2026-12-28</td>
-<td>Teams of roles with a default. All providers are allowed unless the owner switches one off, and then the call ends with an error and never goes to another model. The owner.</td>
+<td>Teams of roles with a default. Such a team is a set of seats and no agent team (<a class="id-ref" href="#ARD-F">ARD-F</a>). All providers are allowed unless the owner switches one off, and then the call ends with an error and never goes to another model. The owner.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AN">ARD-AN</a></td>
@@ -272,11 +277,22 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-au"></a>
+<a id="ard-au--what-followed-from-the-second-review"></a><h4 id="ARD-AU"><a class="id-ref" href="#ARD-AU">ARD-AU</a> — What followed from the second review</h4>
+<p><strong>Status.</strong> Answered for the owner by the session that wrote the documents, 2026-12-28, after the review by Fable. The owner can overturn each one (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-R">QUES-R</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AR">ARD-AR</a>, <a class="id-ref" href="#ARD-AT">ARD-AT</a></p>
+<ol>
+<li><strong>The rules for keys are gentler for <code>ww ask</code> than for summaries.</strong> Reason: they changed plain sentences. &quot;The token is refreshed every hour&quot; lost a word, and a line <code>BEGIN PRIVATE KEY</code> without an end took the rest of the document with it. A summary bears that, a review does not. The gentler rules left all eight sentences of the review as they were and still took out all 43 secrets of the tests of <code>redact</code> (tried). A password that is one plain word in a sentence now passes. <strong>Rejected:</strong> the full rules (the critic reviews another text than the author wrote); no rules (R6 of the issue); stopping the call whenever something is found (one place in 93 documents of this repository is still replaced, wrongly, and would stop its review).</li>
+<li><strong>Every replaced place is named, before the text is sent and in the facts.</strong> Reason: only then does the caller know that the critic saw something else.</li>
+<li><strong>A tool gets only the variables it needs.</strong> Reason: a list of variables to take out is never complete; the review found four for Claude Code that were missing. All three tools answered with the short list (tried). <code>ANTHROPIC_API_KEY</code> is left out, as for summaries, because each call with it would be paid by use. <strong>Rejected:</strong> taking out what is known to be harmful.</li>
+<li><strong>Only a script leads the real programs to a test service.</strong> Reason: what <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> promises can only be seen in what the real program sends, and a door for that in the command would be a door for everybody&#x27;s texts. <strong>Rejected:</strong> a setting or a variable for the address; a note in <code>facts.json</code> that the door was used, because the command has none.</li>
+<li><strong><code>ww ask</code> keeps no record of its own.</strong> Reason: cicidi/walter-worker#277 will keep one for all calls. <strong>Rejected:</strong> a second record until then.</li>
+</ol>
 <a id="ard-at"></a>
 <a id="ard-at--the-team-claude-builds-this-feature"></a><h4 id="ARD-AT"><a class="id-ref" href="#ARD-AT">ARD-AT</a> — The team <code>claude</code> builds this feature</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272, whose order of work was changed.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AO">ARD-AO</a>, <a class="id-ref" href="#ARD-AP">ARD-AP</a></p>
-<p><strong>Reason.</strong> The owner wants to spare the OpenAI key: every call with it is paid by use. The order of <a class="id-ref" href="#ARD-AP">ARD-AP</a> stays, and so does the rule that the author and the critic are different models. Astra had reviewed the PRD part and the decisions before this. It did not review the design or the implementation plan. <strong>Rejected:</strong> the team <code>claude-codex</code> for this feature, for now.</p>
+<p><strong>Reason.</strong> The owner wants to spare the OpenAI key: every call with it is paid by use. The order of <a class="id-ref" href="#ARD-AP">ARD-AP</a> stays, and so does the rule that the author and the critic are different models. Astra had reviewed the PRD part and the decisions before this. cicidi/walter-worker#272 asks that Fable reviews each document, so it reviewed those two as well, without knowing Astra&#x27;s review, and then the design and the implementation plan. <strong>Rejected:</strong> the team <code>claude-codex</code> for this feature, for now.</p>
 <a id="ard-as"></a>
 <a id="ard-as--model-team-is-a-part-of-walter-worker"></a><h4 id="ARD-AS"><a class="id-ref" href="#ARD-AS">ARD-AS</a> — <code>model-team</code> is a part of walter-worker</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in the lead session of cicidi/walter-worker#272.</p>
@@ -287,19 +303,19 @@
 <p><strong>Status.</strong> Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each one (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-R">QUES-R</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AJ">ARD-AJ</a>, <a class="id-ref" href="#ARD-AK">ARD-AK</a>, <a class="id-ref" href="#ARD-AL">ARD-AL</a>, <a class="id-ref" href="#ARD-AM">ARD-AM</a>, <a class="id-ref" href="#ARD-AO">ARD-AO</a></p>
 <ol>
-<li><strong>One seat that fails the check stops the whole call.</strong> Reason: cicidi/walter-worker#272 says that every seat is checked before the first text is sent, and cicidi/the-super-lab#133 that a seat that does not work stops the run before it starts. <strong>Rejected:</strong> asking the good seats anyway (a team without its critic would go unnoticed, and it costs money).</li>
-<li><strong>A machine is offline when <code>llm.provider</code> is <code>off</code>, and then Claude is not asked either.</strong> Reason: walter-worker has no other setting that keeps text on the machine, and the issue asks that no program is started. It is stricter than what the owner decided for that setting on 2026-12-25, where Claude is still asked for summaries (memory-platform <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-S">QUES-S</a>). <strong>Rejected:</strong> a new setting for it (a second switch for one wish); letting Claude&#x27;s seats through (the issue says that nothing is sent). Design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks the owner.</li>
+<li><strong>A seat that fails the check gets no text, and the others are asked.</strong> Reason: cicidi/walter-worker#272 asks both that every seat is checked before the first text is sent (R5) and that, of three seats of which one is broken, two answers and one reason come back (R3). Both hold this way. The run of <code>model-team</code> that stops when a seat does not work (cicidi/the-super-lab#133, R8) is its own matter: it runs <code>ww ask --check</code> first. <strong>Rejected:</strong> stopping the whole call, as these documents said until the second review; R3 would then fail for the plainest kind of a broken seat.</li>
+<li><strong>With <code>llm.provider: off</code>, the seats of Codex and OpenCode are refused and those of Claude Code are asked.</strong> Reason: the owner decided on 2026-12-25 that this setting is about models asked through an API and that <code>claude -p</code> stays in use (memory-platform <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-S">QUES-S</a>). A seat of Claude Code is <code>claude -p</code>. A machine that sends nothing at all, as R6 of cicidi/walter-worker#272 has it, sets <code>anthropic</code> in <code>ask.off</code> besides. <strong>Rejected:</strong> reading <code>off</code> as &quot;offline&quot; and refusing Claude too, as these documents said until the second review; an agent&#x27;s choice cannot stand against the owner&#x27;s. A setting of its own for it, because the two that exist can say it. Design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks the owner.</li>
 <li><strong>A seat names an exact model, never a word such as <code>opus</code> that the tool resolves.</strong> Reason: the tool decides what such a word means. Claude Code 2.1.349 took <code>opus</code> for <code>claude-opus-5-5</code>, while <code>claude-opus-5-6</code> was out. The switch of <a class="id-ref" href="#ARD-AO">ARD-AO</a>, the check of the level and the comparison with the model that answered need one name. The name with a date after it counts as the same model, because providers name a fixed version that way; that this holds for every provider was not checked. &quot;The newest Opus&quot; of the issue is therefore the newest one on 2026-12-28, and a newer one is named after a refresh. <strong>Rejected:</strong> the word, which would follow new models by itself.</li>
-<li><strong>The seats that come with walter-worker ask at the level <code>high</code>.</strong> Reason: the default of a tool can be low (Codex 0.154.0 has <code>low</code> for <code>gpt-6-astra</code>), and cicidi/the-super-lab#133 puts finding a mistake before money and time. <strong>Rejected:</strong> no level (the facts could then only say &quot;unknown&quot;).</li>
+<li><strong>The seats that come with walter-worker ask at the level <code>high</code>.</strong> Reason: the default of a tool can be low (Codex 0.180.0 has <code>low</code> for <code>gpt-6.3-astra</code>), and cicidi/the-super-lab#133 puts finding a mistake before money and time. Each of the five models has this level in its tool, and each answered one real call on 2026-12-28, at the level <code>low</code>. <strong>Rejected:</strong> no level (the facts could then only say &quot;unknown&quot;).</li>
 <li><strong>The level <code>ultra</code> of Codex is refused.</strong> Reason: it works with several agents. With those switched off, Codex sent <code>xhigh</code> instead, without a word. <strong>Rejected:</strong> letting Codex choose the nearest level.</li>
 <li><strong>An answer that comes from another model than the one asked is a failure, and is not handed over.</strong> Reason: <a class="id-ref" href="#ARD-AO">ARD-AO</a>. When the tool does not say which model answered, the answer is handed over and the facts say &quot;unknown&quot;; otherwise no seat of OpenCode could be used. <strong>Rejected:</strong> handing over another model&#x27;s answer with a remark (a reader of the answer file does not see the remark).</li>
-<li><strong>Seats and switches stand only in the user&#x27;s file. A project can set teams, and a team names seats, never a model.</strong> Reason: a repository must not bring in a service that the user does not know. A project that the user put into the catalog may choose among the seats that the user has not switched off, and so also where its texts go; cicidi/walter-worker#272 asks for teams for one project. <code>ww team show</code> names the file that made the choice. <strong>Rejected:</strong> seats in a project&#x27;s file; asking the user before a project&#x27;s team is used (putting the project into the catalog is that step).</li>
+<li><strong>Seats and switches stand only in the user&#x27;s file. A project can set teams, and a team names seats, never a model.</strong> Reason: a repository must not bring in a service that the user does not know. A project that the user put into the catalog may choose among the seats that the user has not switched off, and so also where its texts go; cicidi/walter-worker#272 asks for teams for one project. <code>ww team show</code> names the file that made the choice. <strong>Rejected:</strong> seats in a project&#x27;s file; asking the user before a project&#x27;s team is used (putting the project into the catalog is that step). Design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-W">QUES-W</a> asks the owner.</li>
 <li><strong><code>big-group</code> has no role <code>judge</code>.</strong> Reason: the table of cicidi/the-super-lab#133 names three roles. The same issue says that its main model judges the test plans, and that a team that names a judge lets it decide on points the author refused. The author would then judge its own refusals. <strong>Rejected:</strong> <code>judge</code> = <code>opus</code>.</li>
 <li><strong>The time limit is 20 minutes for a seat, and a call does not write over an earlier answer.</strong> Reason: a review of a long document takes minutes, and an old answer in the folder must not be taken for a new one. How long a review takes was not measured.</li>
 <li><strong>walter-worker fetches the list from models.dev itself.</strong> Reason: OpenCode, which the issue&#x27;s draft names for it, said &quot;Models cache refreshed&quot; and ended with 0 when there was no network, and the file it writes is described nowhere. The list is the same one, and a machine without OpenCode gets it too. <strong>Rejected:</strong> <code>opencode models --refresh</code> as the only source.</li>
-<li><strong>Codex&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the one exception to &quot;the model sees only the text&quot;.</strong> Reason: Codex sends that file of its settings folder, and no setting against it was found. The check says so, and the seat stays usable. <strong>Rejected:</strong> refusing every seat of Codex while the file is there; a settings folder of our own (the login is in the real one, and Codex renews it there).</li>
+<li><strong>Codex&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> may be sent along.</strong> Reason: Codex sends that file of its settings folder, and no setting against it was found. The check says so, and the seat stays usable. On 2026-12-28 the owner&#x27;s machine had no such file. The only other exception to &quot;the model sees only the text&quot; is what an organization sets for Claude Code on a machine it manages. Design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-X">QUES-X</a> asks the owner. <strong>Rejected:</strong> refusing every seat of Codex while the file is there; a settings folder of our own (the login is in the real one, and Codex renews it there).</li>
 </ol>
-<p>What the tools do, as named above, was tried on 2026-12-28 without a real model: <code>../raw/research/2026-12-28-ask-tools-trial.md</code>.</p>
+<p>Points 1, 2, 4 and 11 were changed on 2026-12-28 after the review by Fable and the first real calls. What the tools do, as named above, was tried on 2026-12-28: <code>../raw/research/2026-12-28-ask-tools-trial.md</code>.</p>
 <a id="ard-aq"></a>
 <a id="ard-aq--seven-days-the-commands-no-automatic-change"></a><h4 id="ARD-AQ"><a class="id-ref" href="#ARD-AQ">ARD-AQ</a> — Seven days, the commands, no automatic change</h4>
 <p><strong>Status.</strong> The agent, in the table of decisions of cicidi/walter-worker#272. <code>ww team show</code> was added by the session that wrote the documents, because that issue asks for a command that prints a team and names none. It is <code>show</code> in a group <code>ww team</code>, because cicidi/walter-worker#279 plans further commands there.</p>
@@ -311,7 +327,7 @@
 <p><strong>Depends on:</strong> none</p>
 <p><strong>What it says.</strong> (1) The lead writes the PRD, the design and the decision history, then the implementation plan. (2) <code>gpt-6.3-astra</code>, this model and no other, reviews each of them. (3) It writes the test plan from the PRD and the decision history alone, without the design, the implementation plan or the code. (4) Then it is built. Until <code>ww ask</code> exists it is called by hand and gets text only, without access to the checkout; while Codex is not logged in, through OpenCode.</p>
 <p><strong>Reason.</strong> It is the way of working that <code>model-team</code> (<a class="id-ref" href="#ARD-AS">ARD-AS</a>) will automate, done by hand this time. Its aim is to find mistakes before code is written, by letting a model of another kind check each document. The test plan is written without the design and the code, so that the tests follow what was asked and not how it was built (cicidi/the-super-lab#133). The lead answers every point of the review, and what it refuses goes to the owner. When Astra cannot be reached, the work stops and the owner is told. <strong>Rejected:</strong> another model in Astra&#x27;s place.</p>
-<p><strong>后来的修改。</strong> The model is now Fable (<a class="id-ref" href="#ARD-AT">ARD-AT</a>). The order stays.</p>
+<p><strong>后来的修改。</strong> The model is now Fable (<a class="id-ref" href="#ARD-AT">ARD-AT</a>). The order stays. The real calls that show whether the design works at all were made before the test plan and not after the building, because their result can change the PRD.</p>
 <a id="ard-ao"></a>
 <a id="ard-ao--teams-and-everything-allowed-unless-switched-off"></a><h4 id="ARD-AO"><a class="id-ref" href="#ARD-AO">ARD-AO</a> — Teams, and everything allowed unless switched off</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272. The three teams and their members are the owner&#x27;s, in the table of decisions of cicidi/the-super-lab#133; Astra as the critic of <code>big-group</code> is the agent&#x27;s there. The members, with &quot;Opus&quot; and &quot;Fable&quot; read as the newest ones:</p>
@@ -657,6 +673,11 @@
 <td>0.17.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AT">ARD-AT</a>: the team <code>claude</code> builds this feature; a line in <a class="id-ref" href="#ARD-AP">ARD-AP</a></td>
+</tr>
+<tr>
+<td>0.18.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable: <a class="id-ref" href="#ARD-AU">ARD-AU</a>; <a class="id-ref" href="#ARD-AR">ARD-AR</a> points 1 and 2 turned round, 4 and 11 brought up to date; lines in <a class="id-ref" href="#ARD-AO">ARD-AO</a>, <a class="id-ref" href="#ARD-AP">ARD-AP</a> and <a class="id-ref" href="#ARD-AT">ARD-AT</a></td>
 </tr>
 </tbody></table></div>
       </div>
