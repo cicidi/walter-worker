@@ -149,7 +149,7 @@ Files: `src/ww/memory/claude_memory.py`, `cli_memory.py`, `mcp_server.py`, `src/
 
 Verify: TST-AZ passes.
 
-Status: in progress
+Status: done 2026-12-28 (PR #281)
 
 ## Change Log
 
