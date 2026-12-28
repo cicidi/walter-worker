@@ -13,7 +13,7 @@ This is a part of the [implementation plan](web-dashboard-impl-plan-05-session-h
 
 ## Global Constraints
 
-The search stores nothing in the database. Words typed by the user reach the database only as values of a query. No automated test reads or writes the owner's real database: each test makes a database of its own in a temporary folder, named through `COWORKER_ANALYTICS_DB`. The code that makes the resume command and the code that replaces secrets are used as they are and are not copied.
+The search stores nothing in the database. Words typed by the user reach the database only as values of a query. No automated test reads or writes the owner's real database: each test makes a database of its own in a temporary folder, named through `WW_ANALYTICS_DB`. The code that makes the resume command and the code that replaces secrets are used as they are and are not copied.
 
 ## Acceptance Criteria
 
@@ -95,3 +95,4 @@ The route and the page of DSGN-DX, and the division of the line of DSGN-DY. The 
 | 0.6 | 2026-12-26 | IMPL-EA, the search bar |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.8.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

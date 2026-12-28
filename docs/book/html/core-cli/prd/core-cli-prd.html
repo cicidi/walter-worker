@@ -34,7 +34,7 @@
         <h2 id="core-cli--prd">Core CLI — PRD</h2>
 <h3 id="overview">Overview</h3>
 <p><code>ww</code> is walter-worker&#x27;s command-line tool. This feature covers its configuration core: <code>init</code> creates configuration files, <code>sync</code> writes that configuration into each AI coding tool&#x27;s own settings files, <code>status</code> summarizes it, <code>project</code> keeps a catalog of the user&#x27;s repositories, <code>skill</code> manages skills and the review queue for skills the memory loop proposes, <code>upgrade</code> rewrites markers of an older form in the <code>CLAUDE.local.md</code> files, <code>restore</code> brings back files from the automatic backups, and <code>state-update</code> keeps a daily progress note in the project. Analytics, the feature system, memory, and the auto-worker have their own specifications.</p>
-<p>The configuration lives in <code>coworker.yaml</code> files: one global file at <code>~/.coworker/coworker.yaml</code> and an optional project file at <code>&lt;project&gt;/.coworker/coworker.yaml</code>. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The <a href="../design/core-cli-design.html">design</a> states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
+<p>The configuration lives in <code>coworker.yaml</code> files: one global file at <code>~/.ww/coworker.yaml</code> and an optional project file at <code>&lt;project&gt;/.ww/coworker.yaml</code>. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The <a href="../design/core-cli-design.html">design</a> states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -65,7 +65,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
-<td><code>init --global</code> creates <code>~/.coworker/coworker.yaml</code> from a template when it is missing and never overwrites it.</td>
+<td><code>init --global</code> creates <code>~/.ww/coworker.yaml</code> from a template when it is missing and never overwrites it.</td>
 </tr>
 <tr>
 <td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
@@ -166,7 +166,7 @@
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-prd-settings.html#PRD-O">PRD-O</a> to <a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a>, the settings file, are in the part <a href="core-cli-prd-settings.html">the settings file</a>. <a class="id-ref" href="core-cli-prd-skills.html#PRD-R">PRD-R</a> to <a class="id-ref" href="core-cli-prd-skills.html#PRD-Y">PRD-Y</a>, the skills this repository ships and the records of proposed skills, are in the part <a href="core-cli-prd-skills.html">the shipped skills</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>A Cursor adapter: <code>sync</code> does not write Cursor configuration; skills reach Cursor through a script (<a href="../../install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a>). Expanding <code>$VARIABLE</code> references or reading <code>~/.coworker/.env</code> for secrets: values are copied as written (<a class="id-ref" href="../design/core-cli-design.html#QUES-G">QUES-G</a> in the design). The feature commands, analytics, memory, and the auto-worker.</p>
+<p>A Cursor adapter: <code>sync</code> does not write Cursor configuration; skills reach Cursor through a script (<a href="../../install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a>). Expanding <code>$VARIABLE</code> references or reading <code>~/.ww/.env</code> for secrets: values are copied as written (<a class="id-ref" href="../design/core-cli-design.html#QUES-G">QUES-G</a> in the design). The feature commands, analytics, memory, and the auto-worker.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <p>Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites under <code>tests/python/</code> are the regression net.</p>
 <h3 id="change-log">Change Log</h3>
@@ -249,6 +249,11 @@
 <td>0.14.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.15.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

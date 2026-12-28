@@ -40,11 +40,11 @@
 <h3 id="user-stories">User Stories</h3>
 <p>The user stories are in the <a href="../prd/autoworker-prd.html#user-stories">PRD</a>.</p>
 <h3 id="implementation-decisions">Implementation Decisions</h3>
-<p>The agent runs as <code>claude -p &lt;prompt&gt; --output-format json</code> so the supervisor can read a structured result (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-B">ARD-B</a>). A missing <code>claude</code> command is a failed round, never a silent fallback to a tool-less mode (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>). There is no <code>coworker autoworker</code> command; the two commands are <code>ww run</code> and <code>ww find-issues run</code>.</p>
+<p>The agent runs as <code>claude -p &lt;prompt&gt; --output-format json</code> so the supervisor can read a structured result (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-B">ARD-B</a>). A missing <code>claude</code> command is a failed round, never a silent fallback to a tool-less mode (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>). There is no <code>ww autoworker</code> command; the two commands are <code>ww run</code> and <code>ww find-issues run</code>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a--ww-run"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>ww run</code></h4>
 <p><code>ww run [--loop] [--max-hours 12] [--project walter-worker]</code> prints a hint and exits 0 without <code>--loop</code>, which implements <a class="id-ref" href="../prd/autoworker-prd.html#PRD-A">PRD-A</a>. <code>--max-hours</code> accepts whole hours only. <code>--max-hours 0</code> runs no round, still writes a completed summary, and exits 0.</p>
-<p>With <code>--loop</code>, the command first imports the memory client, the language-model client, and the analytics database module, and tries to set the three up. The <code>openai</code> package need not be installed (<a class="id-ref" href="#QUES-G">QUES-G</a>). If any setup step fails, it prints &quot;Running in reduced mode&quot; and continues. None of the three is used by the loop. Setup creates <code>~/.coworker/memory/vector</code> and the analytics database (by default <code>~/.coworker/analytics/analytics.db</code>) only when the <code>mem0</code> package is installed and <code>DEEPSEEK_API_KEY</code> is set. Otherwise the first setup step fails and the later steps are skipped.</p>
+<p>With <code>--loop</code>, the command first imports the memory client, the language-model client, and the analytics database module, and tries to set the three up. The <code>openai</code> package need not be installed (<a class="id-ref" href="#QUES-G">QUES-G</a>). If any setup step fails, it prints &quot;Running in reduced mode&quot; and continues. None of the three is used by the loop. Setup creates <code>~/.ww/memory/vector</code> and the analytics database (by default <code>~/.ww/analytics/analytics.db</code>) only when the <code>mem0</code> package is installed and <code>DEEPSEEK_API_KEY</code> is set. Otherwise the first setup step fails and the later steps are skipped.</p>
 <a id="dsgn-b--rounds-and-stopping"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rounds and stopping</h4>
 <p>Before the first round, the supervisor reads the wrong-history entries in <code>docs/features/self-evolving-agent/wrong-history/entries/</code> under the current folder. It keeps only entries whose severity is critical or high and that state a prevention rule. If at least one kept entry is critical, the supervisor writes every kept rule, critical and high alike, as a delimited block into <code>~/CLAUDE.local.md</code> in the home folder, replacing any earlier block. If no kept entry is critical, nothing is written, even when high entries exist. The lessons that the prompt tells the agent to record use severity high, so they never trigger an injection by themselves.</p>
 <p>This is how <a class="id-ref" href="../prd/autoworker-prd.html#PRD-F">PRD-F</a> is implemented, with two limits. Claude Code reads <code>CLAUDE.local.md</code> files from the working folder and its parent folders, so the block reaches the agent only when the working folder is inside the home folder. An injection error is caught and logged as a warning, and the run continues without the rules (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
@@ -106,7 +106,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The wrong-history commands are specified in the <a href="../../memory-platform/design/memory-platform-design.html">memory-platform design</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p><a href="../../../../../src/coworker/autoworker/rules.py"><code>src/coworker/autoworker/rules.py</code></a> and <code>state.py</code> define gap checks, a requirement auditor, a dead-code detector, and state helpers that have unit tests but no caller in either command. One of them still reads the documentation path from before the move to <code>docs/features/</code>.</p>
+<p><a href="../../../../../src/ww/autoworker/rules.py"><code>src/ww/autoworker/rules.py</code></a> and <code>state.py</code> define gap checks, a requirement auditor, a dead-code detector, and state helpers that have unit tests but no caller in either command. One of them still reads the documentation path from before the move to <code>docs/features/</code>.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Doing the audit in Python with the rule classes was the earlier direction; the shipped commands delegate it to the agent instead, which can read any document and edit code. Running the agent through an API client without tools was rejected, because an audit that cannot read files or run tests reports nothing real (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -186,7 +186,7 @@
 <tr>
 <td><strong id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></strong></td>
 <td><code>run --loop</code> imports the <code>openai</code> package before its reduced-mode error handling, so an install without the <code>memory</code> extra stops with <code>ModuleNotFoundError</code> before any round. Move the imports inside the error handling, or declare the extra required?</td>
-<td>No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in <a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a>.</td>
+<td>No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in <a href="../../../../../src/ww/memory/llm.py"><code>src/ww/memory/llm.py</code></a>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -213,7 +213,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
-<p>Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status <code>in_progress</code> and has no summary. The state and report files can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to <code>~/CLAUDE.local.md</code> must be removed by hand. Setup may also create <code>~/.coworker/memory/vector</code> and the analytics database outside the repository (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). The memory and analytics commands share them, so deleting them affects those commands too.</p>
+<p>Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status <code>in_progress</code> and has no summary. The state and report files can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to <code>~/CLAUDE.local.md</code> must be removed by hand. Setup may also create <code>~/.ww/memory/vector</code> and the analytics database outside the repository (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). The memory and analytics commands share them, so deleting them affects those commands too.</p>
 <h3 id="terms">Terms</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Term</th>
@@ -267,6 +267,11 @@
 <td>0.5.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
 </tr>
 </tbody></table></div>
       </div>

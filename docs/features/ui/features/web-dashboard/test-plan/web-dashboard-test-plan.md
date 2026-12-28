@@ -57,7 +57,7 @@ Run `test_dashboard.py` first, then the launch tests in `test_cli.py`, then `tes
 
 ## Expected Pass Threshold
 
-Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand, because taste cannot be computed. TST-DJ runs before a release, with `COWORKER_CHECK_DB` set to a copy of the database.
+Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand, because taste cannot be computed. TST-DJ runs before a release, with `WW_CHECK_DB` set to a copy of the database.
 
 ## Traceability
 
@@ -127,3 +127,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.33.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.33.2 | 2026-12-27 | PRD-CA has one row in the traceability; the introduction says when TST-J was written |
 | 0.34.0 | 2026-12-27 | TST-HG: a review of a file |
+| 0.35.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

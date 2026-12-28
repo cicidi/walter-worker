@@ -131,6 +131,41 @@
 <td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-N">TST-N</a> and <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a> of the <a href="walter-worker-test-plan-dev-tooling.html">part on developer tooling</a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td>The new folder and variable count before the old ones, in Python and in the shell, and both give the same folder; a <code>~/.ww</code> that is not ours does not count; a project&#x27;s <code>.ww/</code> counts before its <code>.coworker/</code> in each folder on the way up; only the files on the guard&#x27;s list name an old one</td>
+<td><a href="../../../../../tests/python/test_places.py"><code>tests/python/test_places.py</code></a></td>
+<td>pass 2026-12-26; the guard&#x27;s list still names the files of <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-L">IMPL-L</a> to <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-Q">IMPL-Q</a></td>
+</tr>
+<tr>
+<td><strong id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td>With only the old folder, only the new one, or the new one and its link, every area reads and writes the same data; the tmux file finds its scripts and plugins in all three</td>
+<td><a href="../../../../../tests/python/test_places.py"><code>tests/python/test_places.py</code></a> and the tests of each area</td>
+<td>pass 2026-12-27 on Linux, on a clean clone of <code>cd6b4a0a</code></td>
+</tr>
+<tr>
+<td><strong id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td>The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder <code>~/.ww</code> that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it</td>
+<td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a></td>
+<td>pass 2026-12-27 on Linux, on a clean clone of <code>f8ac2af0</code>; the swap call on a Mac was not tried</td>
+</tr>
+<tr>
+<td><strong id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td>A new installation has <code>~/.ww</code>, with <code>~/.coworker</code> as a link to it; the purge removes both; the uninstall leaves both</td>
+<td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a>, <code>tests/setup/</code></td>
+<td>pass 2026-12-27 on Linux, on a clean clone of <code>cd6b4a0a</code></td>
+</tr>
+<tr>
+<td><strong id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td><code>python -m coworker.&lt;module&gt;</code> of an older hook runs the module of the package <code>ww</code>, and both names give the same module object; a new hook works with a build that has no <code>ww</code></td>
+<td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a></td>
+<td>pass 2026-12-27, Linux</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> to <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-U">TST-U</a>, about the repository&#x27;s own checks, tests and scripts, are in the part <a href="walter-worker-test-plan-dev-tooling.html">developer tooling</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -184,7 +219,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
-<td><a class="id-ref" href="#TST-V">TST-V</a>, <a class="id-ref" href="#TST-Z">TST-Z</a></td>
+<td><a class="id-ref" href="#TST-V">TST-V</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a> to <a class="id-ref" href="#TST-AE">TST-AE</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -247,6 +282,16 @@
 <td>0.11</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-Z">TST-Z</a> added</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AA">TST-AA</a> to <a class="id-ref" href="#TST-AE">TST-AE</a> added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AA">TST-AA</a> to <a class="id-ref" href="#TST-AE">TST-AE</a> after the review of <a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

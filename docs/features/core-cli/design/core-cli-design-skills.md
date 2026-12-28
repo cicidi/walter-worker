@@ -57,7 +57,7 @@ This implements PRD-S and PRD-Y. `skills/SCHEMA.md` holds the rules, for the shi
 | `disable-model-invocation` | no | `true` or `false`: whether only the user can start the skill; `pr-mode` has it | its form |
 | any other | not permitted | | there is none |
 
-walter-worker's own code reads three of the fields: `init --project` reads `name` and `description` (`src/coworker/config.py`), and the dashboard reads `description` and `when-to-use` (`src/coworker/dashboard/app.py`). Which fields each AI tool reads is UNKNOWN from this repository.
+walter-worker's own code reads three of the fields: `init --project` reads `name` and `description` (`src/ww/config.py`), and the dashboard reads `description` and `when-to-use` (`src/ww/dashboard/app.py`). Which fields each AI tool reads is UNKNOWN from this repository.
 
 The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests/python/test_skill_factory_integration.py`. Each folder in its `skills/` with a file at the top level needs a `SKILL.md`; the folder `spec-html-standard`, which holds reference documents, is the one exception. Each `SKILL.md` in `skills/`, `import-skills/` and `personal-skills/` needs a `name` and a `description`. The checkout is the folder in `$THE_SUPER_LAB_DIR`, else `~/project/the-super-lab`, else `~/project/the-super-lab-worktrees/the-super-lab`, which `ww feature start` makes. Without one these tests are skipped.
 
@@ -78,13 +78,13 @@ This implements PRD-W. A NAME that is not in small letters, digits and dashes is
 
 The frontmatter has the five required fields: `name` is NAME as typed, `version` is `0.1.0`, and the other three hold text to replace. The body has the sections "When to use" and "Steps".
 
-The command does not register the skill. It prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `ww skill list` does not show the skill. It exits with 0, even when the file already exists. The option `--project` is gone, because nothing looks into a project's `.coworker/skills/` (QUES-AH).
+The command does not register the skill. It prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `ww skill list` does not show the skill. It exits with 0, even when the file already exists. The option `--project` is gone, because nothing looks into a project's `.ww/skills/` (QUES-AH).
 
 ### DSGN-P — The record of a proposed skill, and of an approved one
 
-This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not apply to an offer that the user keeps from a session's page ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md) DSGN-L).
+This implements PRD-X. The code is `src/ww/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not apply to an offer that the user keeps from a session's page ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md) DSGN-L).
 
-A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes, and it holds small letters, digits and dashes only (PRD-AG).
+A proposed skill is one file, `~/.ww/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes, and it holds small letters, digits and dashes only (PRD-AG).
 
 | Field | Written | Meaning |
 |---|---|---|
@@ -112,7 +112,7 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 
 ## Reversibility
 
-A shipped skill, the schema and the tests are files under version control. An approved skill is removed by hand: the folder `~/.coworker/skills/<id>/`, `~/.claude/commands/<id>.md` and, where opencode is switched on, `~/.opencode/instructions/<id>.md`. No command does it.
+A shipped skill, the schema and the tests are files under version control. An approved skill is removed by hand: the folder `~/.ww/skills/<id>/`, `~/.claude/commands/<id>.md` and, where opencode is switched on, `~/.opencode/instructions/<id>.md`. No command does it.
 
 ## Change Log
 
@@ -127,3 +127,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.2 | 2026-12-27 | DSGN-P: the check runs before anything is recorded, and `approved` is written last, as in the code; approving an approved skill again changes nothing |
 | 0.7.0 | 2026-12-27 | DSGN-L: the skill `lead-watch`; `pr-mode` 0.2.0 |
+| 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

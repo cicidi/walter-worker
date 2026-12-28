@@ -54,32 +54,32 @@
 <td>1</td>
 <td><a href="../features/claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></td>
 <td>under the prompt of Claude Code</td>
-<td><a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>, <code>ww statusline</code></td>
+<td><a href="../../../../../src/ww/analytics/draw_status.py"><code>src/ww/analytics/draw_status.py</code></a>, <code>ww statusline</code></td>
 </tr>
 <tr>
 <td>2</td>
 <td><a href="../features/web-dashboard/design/web-dashboard-design.html">web-dashboard</a></td>
 <td>a browser, on <code>localhost:8099</code></td>
-<td><code>src/coworker/dashboard/</code></td>
+<td><code>src/ww/dashboard/</code></td>
 </tr>
 <tr>
 <td>3</td>
 <td><a href="../features/terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></td>
 <td>a terminal, with <code>ww dashboard</code></td>
-<td><code>src/coworker/tui/</code></td>
+<td><code>src/ww/tui/</code></td>
 </tr>
 </tbody></table></div>
 <p>The order is the owner&#x27;s (<a class="id-ref" href="../prd/ui-prd.html#PRD-A">PRD-A</a>).</p>
 <a id="dsgn-b"></a>
 <a id="dsgn-b--one-source-for-a-figure"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — One source for a figure</h4>
-<p>The status bar receives a session&#x27;s figures from Claude Code and works out the cost and the size of the context. It keeps them in <code>~/.coworker/analytics/status/&lt;session&gt;.json</code>, and the web dashboard reads them there. The terminal dashboard calls the functions behind the web pages&#x27; addresses and works out nothing itself. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-B">PRD-B</a>.</p>
+<p>The status bar receives a session&#x27;s figures from Claude Code and works out the cost and the size of the context. It keeps them in <code>~/.ww/analytics/status/&lt;session&gt;.json</code>, and the web dashboard reads them there. The terminal dashboard calls the functions behind the web pages&#x27; addresses and works out nothing itself. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-B">PRD-B</a>.</p>
 <a id="dsgn-c"></a>
 <a id="dsgn-c--colors"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Colors</h4>
 <p>The hex values are in <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>. A place that has only 256 colors uses the nearest one; the table for the status bar is <code>COLORS</code> in <code>draw_status.py</code>. The status bar and tmux&#x27;s bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>.</p>
 <p>None of the three opens a connection to another machine by itself: the status bar runs <code>git</code> and <code>tmux</code>, the web dashboard listens on this machine only, and the terminal dashboard has no server. The button that writes the summary of a session asks the model through <code>outcome.py</code>. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-D">PRD-D</a>.</p>
 <a id="dsgn-d"></a>
 <a id="dsgn-d--one-look"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — One look</h4>
-<p><a href="../../../../../src/coworker/look.py"><code>src/coworker/look.py</code></a> holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for <code>blocks.py</code> and as variables of <code>app.tcss</code>. The web page keeps its variables in <code>app.css</code>, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session&#x27;s name, which is worked out from the name. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-E">PRD-E</a>.</p>
+<p><a href="../../../../../src/ww/look.py"><code>src/ww/look.py</code></a> holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for <code>blocks.py</code> and as variables of <code>app.tcss</code>. The web page keeps its variables in <code>app.css</code>, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session&#x27;s name, which is worked out from the name. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-E">PRD-E</a>.</p>
 <p>The states keep their colors: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project&#x27;s name stands on a background of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-F">PRD-F</a>.</p>
 <p>The sample page is the address <code>/dashboard/#/look</code> on the web, to which <code>/dashboard/look</code> leads, and <code>ww dashboard look</code> in the terminal. Neither is in the left column. The sample page calls the functions that draw the real pages, gives them made-up data, and shows every part in every state: the keys of the left column, the cards in the four states, the stages, the kinds of documents, the bars, a table, and the lines to type in.</p>
 <a id="dsgn-e--the-left-column"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The left column</h4>
@@ -112,7 +112,7 @@
 <tr>
 <td>1</td>
 <td>The name of the terminal&#x27;s tab, then the state and the time in it</td>
-<td><a href="../../../../../src/coworker/dashboard/tabs.py"><code>src/coworker/dashboard/tabs.py</code></a></td>
+<td><a href="../../../../../src/ww/dashboard/tabs.py"><code>src/ww/dashboard/tabs.py</code></a></td>
 </tr>
 <tr>
 <td>2</td>
@@ -262,6 +262,11 @@
 <td>0.5.2</td>
 <td>2026-12-27</td>
 <td>The decisions named include <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-D">ARD-D</a></td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
 </tr>
 </tbody></table></div>
       </div>

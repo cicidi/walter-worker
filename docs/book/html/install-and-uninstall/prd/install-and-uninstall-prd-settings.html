@@ -72,7 +72,7 @@
 <tr>
 <td id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></td>
 <td>P1-3</td>
-<td>When no <code>ww</code> program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so. A new session builds the program instead, and the other hooks still do nothing. No hook ever runs a <code>coworker</code> program that it finds on the <code>PATH</code>, the list of folders the shell searches for programs.</td>
+<td>When no <code>ww</code> program built by walter-worker is found, the hook at the start of a session that was resumed, cleared or compacted tells the user so. A new session builds the program instead, and the other hooks still do nothing. No hook ever runs a <code>ww</code> or <code>coworker</code> program that it finds on the <code>PATH</code>, the list of folders the shell searches for programs.</td>
 </tr>
 <tr>
 <td id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></td>
@@ -143,7 +143,7 @@
 <p>The settings file and its commands, the model switch, the edit gate and the skill settings: see <a href="#moved-requirements">Moved requirements</a>.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
-<li><strong>Limits:</strong> The hooks cannot import the <code>coworker</code> package.</li>
+<li><strong>Limits:</strong> The hooks cannot import the <code>ww</code> package.</li>
 <li><strong>Preferences:</strong> Privacy first, as in the entry file.</li>
 <li><strong>Time:</strong> not apply. The owner set no deadline.</li>
 <li><strong>Resources:</strong> not apply. The work needs no machine or service beyond the ones the entry file names.</li>
@@ -179,6 +179,11 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

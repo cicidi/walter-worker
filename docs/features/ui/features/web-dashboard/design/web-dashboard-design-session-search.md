@@ -105,7 +105,7 @@ With `--json` the command prints one JSON object and nothing else: `query` with 
 
 At the start of a session the hook `on-session-start.sh` gives the model a note. In a project of the catalog the note names `ww search` and says what it lists. It says to use the search when CLAUDE.local.md and the tracker do not say what an earlier session decided or did. That is the order the owner set (ARD-DN). It also says that the search finds words that were said and not their meaning, that the words of a query must appear in one message, and that words in one pair of quotes are one phrase. It says that the printed command is for the user to run, and that what is found was said at that time and can be out of date.
 
-The note says nothing about the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.coworker/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
+The note says nothing about the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.ww/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
 
 This clause covers PRD-FF.
 
@@ -179,3 +179,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.11 | 2026-12-27 | DSGN-DP and DSGN-DR: a project without sessions is told apart from words without finds; `<name>-worktrees`; bytes that are no text, and the first and last day there is |
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.2 | 2026-12-27 | Drawbacks: the time of a search is the one measured as built (DSGN-DN) |
+| 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

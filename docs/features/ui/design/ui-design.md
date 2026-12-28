@@ -35,9 +35,9 @@ ARD-A, ARD-C and ARD-D in the [decision history](../decision-history/ui-decision
 
 | Order | Sub-feature | Where it is seen | Code |
 |---|---|---|---|
-| 1 | [claude-status-bar](../features/claude-status-bar/design/claude-status-bar-design.md) | under the prompt of Claude Code | `src/coworker/analytics/draw_status.py`, `ww statusline` |
-| 2 | [web-dashboard](../features/web-dashboard/design/web-dashboard-design.md) | a browser, on `localhost:8099` | `src/coworker/dashboard/` |
-| 3 | [terminal-dashboard](../features/terminal-dashboard/design/terminal-dashboard-design.md) | a terminal, with `ww dashboard` | `src/coworker/tui/` |
+| 1 | [claude-status-bar](../features/claude-status-bar/design/claude-status-bar-design.md) | under the prompt of Claude Code | `src/ww/analytics/draw_status.py`, `ww statusline` |
+| 2 | [web-dashboard](../features/web-dashboard/design/web-dashboard-design.md) | a browser, on `localhost:8099` | `src/ww/dashboard/` |
+| 3 | [terminal-dashboard](../features/terminal-dashboard/design/terminal-dashboard-design.md) | a terminal, with `ww dashboard` | `src/ww/tui/` |
 
 The order is the owner's (PRD-A).
 
@@ -45,7 +45,7 @@ The order is the owner's (PRD-A).
 
 ### DSGN-B — One source for a figure
 
-The status bar receives a session's figures from Claude Code and works out the cost and the size of the context. It keeps them in `~/.coworker/analytics/status/<session>.json`, and the web dashboard reads them there. The terminal dashboard calls the functions behind the web pages' addresses and works out nothing itself. This meets PRD-B.
+The status bar receives a session's figures from Claude Code and works out the cost and the size of the context. It keeps them in `~/.ww/analytics/status/<session>.json`, and the web dashboard reads them there. The terminal dashboard calls the functions behind the web pages' addresses and works out nothing itself. This meets PRD-B.
 
 <a id="dsgn-c"></a>
 
@@ -59,7 +59,7 @@ None of the three opens a connection to another machine by itself: the status ba
 
 ### DSGN-D — One look
 
-`src/coworker/look.py` holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session's name, which is worked out from the name. This implements PRD-E.
+`src/ww/look.py` holds the colors by their meaning: the background and text colors, the four states, the stages of a feature, the kinds of a document, the project, and the items of the status block. The values are those the web page has now. The terminal takes them from there, for `blocks.py` and as variables of `app.tcss`. The web page keeps its variables in `app.css`, because it is a plain file; a test compares the two and fails when one differs. No other file of the two dashboards writes a color as a number, with three exceptions: black and white shadows, the icon of the web page, which cannot read a variable, and the background of a tmux session's name, which is worked out from the name. This implements PRD-E.
 
 The states keep their colors: working sky, waiting crayon, ready forest, idle grey (web-dashboard PRD-CD). A project's name stands on a background of one color, the same in both, chosen so that the text has a contrast of 4.5 to 1 or more. This implements PRD-F.
 
@@ -83,7 +83,7 @@ On the Live page one timer drives the signs and the figures, and it stops when n
 
 | Line | What | Where it comes from |
 |---|---|---|
-| 1 | The name of the terminal's tab, then the state and the time in it | `src/coworker/dashboard/tabs.py` |
+| 1 | The name of the terminal's tab, then the state and the time in it | `src/ww/dashboard/tabs.py` |
 | 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name is shown there, without its path | `place` in `live.py` |
 | 3 | The session's name; the mark of a lead or a teammate | Claude Code's list |
 | 4 | What the user and what Claude said last. Whoever spoke last stands below | web-dashboard DSGN-CF |
@@ -154,3 +154,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.5 | 2026-12-26 | DSGN-G: the order on a card and the name of the tab (ARD-D) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | The decisions named include ARD-D |
+| 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -17,7 +17,7 @@ AI coding tools each keep their own configuration, skills, and history in their 
 
 ## Solution
 
-One package owns the machine-side setup. Each area is a feature with its own specification, so a change can be checked against a small contract. The areas share three rules (DSGN-B), and share the user's home folder layout under `~/.coworker/`.
+One package owns the machine-side setup. Each area is a feature with its own specification, so a change can be checked against a small contract. The areas share three rules (DSGN-B), and share the user's home folder layout under `~/.ww/`.
 
 ## User Stories
 
@@ -33,17 +33,17 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 
 | Area | Code | Specification | Parent requirement |
 |---|---|---|---|
-| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_setup.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
-| Configuration commands, settings file and sync | `src/coworker/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../../core-cli/design/core-cli-design.md) | PRD-B |
-| tmux: configuration, names, save and restore | `src/coworker/tmux/`, `cli_tmux.py`, `tmux_sessions.py` | [tmux design](../../tmux/design/tmux-design.md) | PRD-Q |
-| The Claude status bar | `src/coworker/analytics/draw_status.py` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design.md) | PRD-R |
-| Features | `src/coworker/features/` | [feature-system design](../../feature-system/design/feature-system-design.md) | PRD-C |
-| Session capture and import, relations between sessions | `src/coworker/analytics/`, `cli_session.py` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
-| Web dashboard | `src/coworker/dashboard/` | [web-dashboard design](../../ui/features/web-dashboard/design/web-dashboard-design.md) | PRD-D |
-| Terminal dashboard | `src/coworker/tui/`, `cli_tui.py` | [terminal-dashboard design](../../ui/features/terminal-dashboard/design/terminal-dashboard-design.md) | PRD-R |
-| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
-| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
-| The lead of a feature, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
+| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/ww/service.py`, `cli_setup.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
+| Configuration commands, settings file and sync | `src/ww/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../../core-cli/design/core-cli-design.md) | PRD-B |
+| tmux: configuration, names, save and restore | `src/ww/tmux/`, `cli_tmux.py`, `tmux_sessions.py` | [tmux design](../../tmux/design/tmux-design.md) | PRD-Q |
+| The Claude status bar | `src/ww/analytics/draw_status.py` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design.md) | PRD-R |
+| Features | `src/ww/features/` | [feature-system design](../../feature-system/design/feature-system-design.md) | PRD-C |
+| Session capture and import, relations between sessions | `src/ww/analytics/`, `cli_session.py` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
+| Web dashboard | `src/ww/dashboard/` | [web-dashboard design](../../ui/features/web-dashboard/design/web-dashboard-design.md) | PRD-D |
+| Terminal dashboard | `src/ww/tui/`, `cli_tui.py` | [terminal-dashboard design](../../ui/features/terminal-dashboard/design/terminal-dashboard-design.md) | PRD-R |
+| Memory and knowledge | `src/ww/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
+| Review loop | `src/ww/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
+| The lead of a feature, teams and the list of running sessions | `src/ww/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 
 <a id="dsgn-k"></a>
@@ -67,29 +67,33 @@ The specifications have two levels, and a feature has at most three sub-features
 
 ### DSGN-B — Rules every area follows
 
-Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `ww restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
+Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.ww/backups/<timestamp>-<label>/`, restorable with `ww restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
 
 The package installs one program under two names, `ww` and `coworker` (PRD-X). `coworker` is the older one and is taken out in steps (ARD-P):
 
 | Step | What | State |
 |---|---|---|
 | 1 | Every text, skill and message says `ww`. Started as `coworker`, the program names `ww` in one line on standard error, and only to a terminal, because hooks and timers call it too | built (IMPL-J) |
-| 2 | What is installed runs `~/.coworker/bin/ww`. After a build `ww migrate names` changes the old path in the status line, the services and the tmux file | built (IMPL-J) |
-| 3 | The folder becomes `~/.ww/`, the variables `WW_*`, the Python package `ww`, and the service `coworker-qdrant` becomes `walter-worker-qdrant` (DSGN-L) | planned (IMPL-K to IMPL-Q) |
+| 2 | What is installed runs `~/.ww/bin/ww`. After a build `ww migrate names` changes the old path in the status line, the services and the tmux file | built (IMPL-J) |
+| 3 | The folder becomes `~/.ww/`, the variables `WW_*`, the Python package `ww`, and the service `coworker-qdrant` becomes `walter-worker-qdrant` (DSGN-L) | built (IMPL-K to IMPL-Q) |
 | 4 | The command `coworker` goes | waits until every machine of the owner has steps 1 to 3 and the-super-lab uses the new names (IMPL-S, IMPL-R) |
 
 Stored calls, hooks and timers of earlier versions keep the old name, so the code that looks for them knows both.
 
 ### DSGN-C — Shared home layout
 
+In every specification `~/.ww` means the folder in use. On a machine that has not moved, that is `~/.coworker` (DSGN-L).
+
+Until 2026-12-27 the package was in `src/coworker`, so a citation of an earlier commit names a file there.
+
 | Path | Owner |
 |---|---|
-| `~/.coworker/coworker.yaml`, `project.yaml`, `features/` | core-cli, feature-system |
-| `~/.coworker/analytics/` (hooks, session files, database, traces) | analytics-listener |
-| `~/.coworker/memory/`, `pending/`, `safety/` | memory-platform |
-| `~/.coworker/backups/` | every area that overwrites files |
-| `~/.coworker/walter-worker.json` | core-cli |
-| `~/.coworker/install-manifest.json` | install-and-uninstall (written by the old install) |
+| `~/.ww/coworker.yaml`, `project.yaml`, `features/` | core-cli, feature-system |
+| `~/.ww/analytics/` (hooks, session files, database, traces) | analytics-listener |
+| `~/.ww/memory/`, `pending/`, `safety/` | memory-platform |
+| `~/.ww/backups/` | every area that overwrites files |
+| `~/.ww/walter-worker.json` | core-cli |
+| `~/.ww/install-manifest.json` | install-and-uninstall (written by the old install) |
 
 <a id="dsgn-d"></a>
 
@@ -137,7 +141,7 @@ The terminal program and skill authoring are outside this feature, as stated in 
 
 ## Further Notes
 
-The documents from before the current spec standard were deleted on 2026-12-26. Their last version is at commit `07fe388`, and a document that still needs one as evidence names its path there (ARD-L). `docs/features/self-evolving-agent/wrong-history/` stays, because `src/coworker/memory/wrong_history.py` reads and writes it.
+The documents from before the current spec standard were deleted on 2026-12-26. Their last version is at commit `07fe388`, and a document that still needs one as evidence names its path there (ARD-L). `docs/features/self-evolving-agent/wrong-history/` stays, because `src/ww/memory/wrong_history.py` reads and writes it.
 
 ## Alternatives Considered
 
@@ -159,7 +163,7 @@ Step 3 of DSGN-B, which implements PRD-X. The hard part is that sessions run whi
 
 - **One place for the names.** One module answers where the folder is and what a variable holds; one shell file does the same for the hooks. A guard test finds other code that writes the folder's name or a variable's old name. The module uses only the standard library and runs on Python 3.9, so a script that runs before the package is built loads it by its path.
 - **The exceptions.** Some files can use neither: `hooks/hooks.json`, the two shipped tmux files and the block in the user's tmux file, `session-end.ts` for OpenCode, the Qdrant unit and `setup/opencode-cursor.sh`. They keep `~/.coworker`, which works on every machine as long as the link is there.
-- **The folder.** The new folder is `~/.ww`, and `~/.coworker` stays as a link to it, so a running session, an open database and an older hook go on. The move first makes the link under the new name and then swaps the two names in one call (`renameat2` with `RENAME_EXCHANGE`), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one.
+- **The folder.** The new folder is `~/.ww`, and `~/.coworker` stays as a link to it, so a running session, an open database and an older hook go on. The move first makes the link under the new name and then swaps the two names in one call (`renameat2` with `RENAME_EXCHANGE`), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one. The move has been run on Linux only; the call for a Mac is written and was never tried.
 - **Without that call.** The folder is renamed and then the link is made. When a hook made a new `~/.coworker` in between, its files are moved in; a file that is in both goes to `backups/` and is named. When the link cannot be made, the folder is renamed back.
 - **Which folder counts.** Our folder holds a file `.walter-worker`, written when the folder is made or just before it is moved. `~/.ww` counts when it holds that file; otherwise `~/.coworker` counts, on a new machine too, and one line says why. When both are real folders, `ww check` names the second one.
 - **The removal.** Only `ww purge` removes the folder and the link. The uninstall leaves both, because it never deletes data (install-and-uninstall ARD-M).
@@ -209,13 +213,13 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | Marketplace | A catalog file, `.claude-plugin/marketplace.json`, that lists the plugins a repository offers |
 | uv | A Python package and tool installer; it can also download the Python version a tool needs |
 | LaunchAgent | A macOS per-user background service, the counterpart of a systemd user unit on Linux |
-| Feature | A named piece of work that may span projects, recorded under `~/.coworker/features/` |
+| Feature | A named piece of work that may span projects, recorded under `~/.ww/features/` |
 | `CLAUDE.local.md` | A personal, uncommitted instruction file Claude Code reads at the start of every session |
-| Manifest | `~/.coworker/install-manifest.json`, the installer's record of what it wrote |
+| Manifest | `~/.ww/install-manifest.json`, the installer's record of what it wrote |
 | Backup label | The word at the end of a backup folder's name, naming the command that took it |
 | Transcript | The file Claude Code keeps for each session under `~/.claude/projects/` |
 | Vector store | A database that finds text by meaning |
-| Knowledge graph | `~/.coworker/memory/graph.json`, typed nodes joined by typed edges |
+| Knowledge graph | `~/.ww/memory/graph.json`, typed nodes joined by typed edges |
 | Headless session | A Claude Code run started with `-p`, which runs one prompt and exits |
 | Wrong-history | Recorded past mistakes and the rules learned from them |
 | Open Question | A tracked gap or undecided point, with an owner and a blocking flag, in a design's Open Questions table |
@@ -266,3 +270,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.20 | 2026-12-26 | DSGN-B: the four steps of the new name; the first two are built (IMPL-J) |
 | 0.21 | 2026-12-26 | DSGN-L: step 3 of the new name, planned |
 | 0.22 | 2026-12-26 | DSGN-L after its review: the link on a new machine, the swap, which folder counts, the folder in a project, the exceptions, the end (ARD-Q) |
+| 0.23.0 | 2026-12-27 | DSGN-B: step 3 is built. DSGN-C: `~/.ww` is the folder in use. DSGN-L: the move was run on Linux only |

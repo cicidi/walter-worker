@@ -39,7 +39,7 @@
 <li>Code is based on <code>master</code> at <code>44112ad</code> or later. Work happens on branches of the form <code>feat/install-and-uninstall-&lt;task&gt;</code> and lands through pull requests.</li>
 <li>No task may send session content off the machine by default (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-C">PRD-C</a>). A task that touches a language-model call or the tracker keeps <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-E">TST-E</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-I">TST-I</a> passing.</li>
 <li>No task writes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> file (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-L">PRD-L</a>).</li>
-<li>No task deletes anything under <code>~/.coworker/</code> except <code>ww purge</code> after confirmation, and the installer&#x27;s removal of an old build (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a>).</li>
+<li>No task deletes anything under <code>~/.ww/</code> except <code>ww purge</code> after confirmation, and the installer&#x27;s removal of an old build (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a>).</li>
 <li>Every task runs on Linux and on macOS; a task that adds shell code uses only commands present on both (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-I">DSGN-I</a>).</li>
 <li>Changes to the-super-lab (<a class="id-ref" href="#IMPL-J">IMPL-J</a>) are made in that repository and follow its own CLAUDE.md.</li>
 <li>A task that changes behavior updates the design and the test-plan in the same pull request.</li>
@@ -154,6 +154,11 @@
 <td>0.7.2</td>
 <td>2026-12-27</td>
 <td>The list of parts names <a class="id-ref" href="install-and-uninstall-impl-plan-03-health-check.html#IMPL-AF">IMPL-AF</a> (part 03) and <a class="id-ref" href="install-and-uninstall-impl-plan-04-setup.html#IMPL-AG">IMPL-AG</a> (part 04)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-27</td>
+<td>Global Constraints: <code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

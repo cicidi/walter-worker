@@ -37,7 +37,7 @@
 <ul>
 <li>No test and no command of this plan touches the tmux server of the person who runs it: tests set <code>TMUX_TMPDIR</code> and <code>HOME</code> to folders of their own, unset <code>TMUX</code>, and use the server name <code>default</code> there; <code>-L</code> only for the cases with a server of another name.</li>
 <li>Shell code runs with the <code>bash</code> 3.2 of macOS and uses no option that only GNU tools have.</li>
-<li>New code goes under <code>src/coworker/</code> with tests under <code>tests/</code>, and passes <code>ruff</code>, <code>shellcheck</code> and <code>pytest</code>.</li>
+<li>New code goes under <code>src/ww/</code> with tests under <code>tests/</code>, and passes <code>ruff</code>, <code>shellcheck</code> and <code>pytest</code>.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <ul>
@@ -48,19 +48,19 @@
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> share no file and can be done side by side. <a class="id-ref" href="#IMPL-C">IMPL-C</a> needs the names of <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-D">IMPL-D</a> needs all of them, and setup.</p>
 <a id="impl-a--the-shipped-configuration-and-the-restore-script"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — The shipped configuration and the restore script</h3>
 <p>Status: done 2026-12-26 (commits <code>b26e11bb</code> to <code>6b1c9a97</code>)</p>
-<p><a href="../../../../../src/coworker/tmux/tmux.conf"><code>src/coworker/tmux/tmux.conf</code></a> and <code>restore_on_start.sh</code>, and both in the package data of <code>pyproject.toml</code> (<a class="id-ref" href="../design/tmux-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-E">DSGN-E</a>).</p>
+<p><code>src/coworker/tmux/tmux.conf</code> and <code>restore_on_start.sh</code>, and both in the package data of <code>pyproject.toml</code> (<a class="id-ref" href="../design/tmux-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-A">TST-A</a> to <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-E">TST-E</a> pass.</p>
 <a id="impl-b--ww-tmux-open"></a><h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — <code>ww tmux open</code></h3>
 <p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
-<p><a href="../../../../../src/coworker/cli_tmux.py"><code>src/coworker/cli_tmux.py</code></a> with the command <code>open</code>, and the rule for the name in one function (<a class="id-ref" href="../design/tmux-design.html#DSGN-C">DSGN-C</a>).</p>
+<p><code>src/coworker/cli_tmux.py</code> with the command <code>open</code>, and the rule for the name in one function (<a class="id-ref" href="../design/tmux-design.html#DSGN-C">DSGN-C</a>).</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-C">IMPL-C</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-F">TST-F</a> passes.</p>
 <a id="impl-c--noting-and-resuming-claude-code-sessions"></a><h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Noting and resuming Claude Code sessions</h3>
 <p>Status: done 2026-12-26 (commit <code>cd5a4a13</code>)</p>
-<p><code>ww tmux note</code> and <code>ww tmux resume</code> in <a href="../../../../../src/coworker/tmux_sessions.py"><code>src/coworker/tmux_sessions.py</code></a>, and the two hooks of tmux-resurrect in the shipped configuration (<a class="id-ref" href="../design/tmux-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-G">DSGN-G</a>).</p>
+<p><code>ww tmux note</code> and <code>ww tmux resume</code> in <code>src/coworker/tmux_sessions.py</code>, and the two hooks of tmux-resurrect in the shipped configuration (<a class="id-ref" href="../design/tmux-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../design/tmux-design.html#DSGN-G">DSGN-G</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-G">TST-G</a> and <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-H">TST-H</a> pass.</p>
@@ -106,6 +106,11 @@
 <td>0.3.1</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#IMPL-D">IMPL-D</a> done; <a class="id-ref" href="#IMPL-E">IMPL-E</a>: its pull request</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-27</td>
+<td>Global Constraints: <code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker DSGN-L)</td>
 </tr>
 </tbody></table></div>
       </div>

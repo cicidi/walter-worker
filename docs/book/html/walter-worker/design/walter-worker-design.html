@@ -36,7 +36,7 @@
 <h3 id="problem-statement">Problem Statement</h3>
 <p>AI coding tools each keep their own configuration, skills, and history in their own formats and places. Without one owner, configurations drift, skills duplicate, past sessions are forgotten, and a tool that writes another tool&#x27;s files can destroy the user&#x27;s own settings.</p>
 <h3 id="solution">Solution</h3>
-<p>One package owns the machine-side setup. Each area is a feature with its own specification, so a change can be checked against a small contract. The areas share three rules (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), and share the user&#x27;s home folder layout under <code>~/.coworker/</code>.</p>
+<p>One package owns the machine-side setup. Each area is a feature with its own specification, so a change can be checked against a small contract. The areas share three rules (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), and share the user&#x27;s home folder layout under <code>~/.ww/</code>.</p>
 <h3 id="user-stories">User Stories</h3>
 <p>The user stories are in the <a href="../prd/walter-worker-prd.html#user-stories">parent PRD</a> and in each area&#x27;s PRD.</p>
 <h3 id="implementation-decisions">Implementation Decisions</h3>
@@ -51,67 +51,67 @@
 </tr></thead><tbody>
 <tr>
 <td>Install, update, uninstall, services, health check</td>
-<td><a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>, <code>setup/</code>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a>, <code>cli_setup.py</code>, <code>cli_check.py</code>, <code>purge.py</code>, <code>migrate.py</code></td>
+<td><a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>, <code>setup/</code>, <a href="../../../../../src/ww/service.py"><code>src/ww/service.py</code></a>, <code>cli_setup.py</code>, <code>cli_check.py</code>, <code>purge.py</code>, <code>migrate.py</code></td>
 <td><a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-A">PRD-A</a></td>
 </tr>
 <tr>
 <td>Configuration commands, settings file and sync</td>
-<td><a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a>, <code>settings.py</code>, <code>cli_config.py</code>, <code>config.py</code>, <code>adapters/</code>, <code>semantic_merge.py</code>, <code>backup.py</code></td>
+<td><a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <code>settings.py</code>, <code>cli_config.py</code>, <code>config.py</code>, <code>adapters/</code>, <code>semantic_merge.py</code>, <code>backup.py</code></td>
 <td><a href="../../core-cli/design/core-cli-design.html">core-cli design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-B">PRD-B</a></td>
 </tr>
 <tr>
 <td>tmux: configuration, names, save and restore</td>
-<td><code>src/coworker/tmux/</code>, <code>cli_tmux.py</code>, <code>tmux_sessions.py</code></td>
+<td><code>src/ww/tmux/</code>, <code>cli_tmux.py</code>, <code>tmux_sessions.py</code></td>
 <td><a href="../../tmux/design/tmux-design.html">tmux design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-Q">PRD-Q</a></td>
 </tr>
 <tr>
 <td>The Claude status bar</td>
-<td><a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a></td>
+<td><a href="../../../../../src/ww/analytics/draw_status.py"><code>src/ww/analytics/draw_status.py</code></a></td>
 <td><a href="../../ui/features/claude-status-bar/design/claude-status-bar-design.html">claude-status-bar design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-R">PRD-R</a></td>
 </tr>
 <tr>
 <td>Features</td>
-<td><code>src/coworker/features/</code></td>
+<td><code>src/ww/features/</code></td>
 <td><a href="../../feature-system/design/feature-system-design.html">feature-system design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-C">PRD-C</a></td>
 </tr>
 <tr>
 <td>Session capture and import, relations between sessions</td>
-<td><code>src/coworker/analytics/</code>, <code>cli_session.py</code></td>
+<td><code>src/ww/analytics/</code>, <code>cli_session.py</code></td>
 <td><a href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-D">PRD-D</a></td>
 </tr>
 <tr>
 <td>Web dashboard</td>
-<td><code>src/coworker/dashboard/</code></td>
+<td><code>src/ww/dashboard/</code></td>
 <td><a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-D">PRD-D</a></td>
 </tr>
 <tr>
 <td>Terminal dashboard</td>
-<td><code>src/coworker/tui/</code>, <code>cli_tui.py</code></td>
+<td><code>src/ww/tui/</code>, <code>cli_tui.py</code></td>
 <td><a href="../../ui/features/terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-R">PRD-R</a></td>
 </tr>
 <tr>
 <td>Memory and knowledge</td>
-<td><code>src/coworker/memory/</code>, <code>analytics/knowledge.py</code></td>
+<td><code>src/ww/memory/</code>, <code>analytics/knowledge.py</code></td>
 <td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-E">PRD-E</a></td>
 </tr>
 <tr>
 <td>Review loop</td>
-<td><code>src/coworker/autoworker/</code>, <code>cli_autoworker.py</code></td>
+<td><code>src/ww/autoworker/</code>, <code>cli_autoworker.py</code></td>
 <td><a href="../../autoworker/design/autoworker-design.html">autoworker design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-F">PRD-F</a></td>
 </tr>
 <tr>
 <td>The lead of a feature, teams and the list of running sessions</td>
-<td><a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>, <code>cli_lead.py</code>, <code>analytics/roster.py</code></td>
+<td><a href="../../../../../src/ww/lead.py"><code>src/ww/lead.py</code></a>, <code>cli_lead.py</code>, <code>analytics/roster.py</code></td>
 <td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-I">PRD-I</a></td>
 </tr>
@@ -182,7 +182,7 @@
 </tr>
 </tbody></table></div>
 <a id="dsgn-b--rules-every-area-follows"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
-<p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>ww restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
+<p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.ww/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>ww restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
 <p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). <code>coworker</code> is the older one and is taken out in steps (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Step</th>
@@ -196,48 +196,50 @@
 </tr>
 <tr>
 <td>2</td>
-<td>What is installed runs <code>~/.coworker/bin/ww</code>. After a build <code>ww migrate names</code> changes the old path in the status line, the services and the tmux file</td>
+<td>What is installed runs <code>~/.ww/bin/ww</code>. After a build <code>ww migrate names</code> changes the old path in the status line, the services and the tmux file</td>
 <td>built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-J">IMPL-J</a>)</td>
 </tr>
 <tr>
 <td>3</td>
-<td>The folder <code>~/.coworker/</code>, the variables <code>COWORKER_*</code>, the package and the service names</td>
-<td>open: other programs and running sessions use them</td>
+<td>The folder becomes <code>~/.ww/</code>, the variables <code>WW_*</code>, the Python package <code>ww</code>, and the service <code>coworker-qdrant</code> becomes <code>walter-worker-qdrant</code> (<a class="id-ref" href="#DSGN-L">DSGN-L</a>)</td>
+<td>built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-K">IMPL-K</a> to <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-Q">IMPL-Q</a>)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>The command <code>coworker</code> goes</td>
-<td>open: after every machine of the owner has steps 1 and 2</td>
+<td>waits until every machine of the owner has steps 1 to 3 and the-super-lab uses the new names (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-S">IMPL-S</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-R">IMPL-R</a>)</td>
 </tr>
 </tbody></table></div>
 <p>Stored calls, hooks and timers of earlier versions keep the old name, so the code that looks for them knows both.</p>
 <a id="dsgn-c--shared-home-layout"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
+<p>In every specification <code>~/.ww</code> means the folder in use. On a machine that has not moved, that is <code>~/.coworker</code> (<a class="id-ref" href="#DSGN-L">DSGN-L</a>).</p>
+<p>Until 2026-12-27 the package was in <code>src/coworker</code>, so a citation of an earlier commit names a file there.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Path</th>
 <th>Owner</th>
 </tr></thead><tbody>
 <tr>
-<td><code>~/.coworker/coworker.yaml</code>, <code>project.yaml</code>, <code>features/</code></td>
+<td><code>~/.ww/coworker.yaml</code>, <code>project.yaml</code>, <code>features/</code></td>
 <td>core-cli, feature-system</td>
 </tr>
 <tr>
-<td><code>~/.coworker/analytics/</code> (hooks, session files, database, traces)</td>
+<td><code>~/.ww/analytics/</code> (hooks, session files, database, traces)</td>
 <td>analytics-listener</td>
 </tr>
 <tr>
-<td><code>~/.coworker/memory/</code>, <code>pending/</code>, <code>safety/</code></td>
+<td><code>~/.ww/memory/</code>, <code>pending/</code>, <code>safety/</code></td>
 <td>memory-platform</td>
 </tr>
 <tr>
-<td><code>~/.coworker/backups/</code></td>
+<td><code>~/.ww/backups/</code></td>
 <td>every area that overwrites files</td>
 </tr>
 <tr>
-<td><code>~/.coworker/walter-worker.json</code></td>
+<td><code>~/.ww/walter-worker.json</code></td>
 <td>core-cli</td>
 </tr>
 <tr>
-<td><code>~/.coworker/install-manifest.json</code></td>
+<td><code>~/.ww/install-manifest.json</code></td>
 <td>install-and-uninstall (written by the old install)</td>
 </tr>
 </tbody></table></div>
@@ -344,7 +346,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The terminal program and skill authoring are outside this feature, as stated in the <a href="../prd/walter-worker-prd.html#out-of-scope">parent PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p>The documents from before the current spec standard were deleted on 2026-12-26. Their last version is at commit <code>07fe388</code>, and a document that still needs one as evidence names its path there (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-L">ARD-L</a>). <code>docs/features/self-evolving-agent/wrong-history/</code> stays, because <a href="../../../../../src/coworker/memory/wrong_history.py"><code>src/coworker/memory/wrong_history.py</code></a> reads and writes it.</p>
+<p>The documents from before the current spec standard were deleted on 2026-12-26. Their last version is at commit <code>07fe388</code>, and a document that still needs one as evidence names its path there (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-L">ARD-L</a>). <code>docs/features/self-evolving-agent/wrong-history/</code> stays, because <a href="../../../../../src/ww/memory/wrong_history.py"><code>src/ww/memory/wrong_history.py</code></a> reads and writes it.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>One large specification for the whole package was rejected: it would exceed the size limit, and a reader checking one change would have to load all of it.</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -359,6 +361,26 @@
 <td>Each area cites the commit it was checked against</td>
 </tr>
 </tbody></table></div>
+<a id="dsgn-l--the-folder-the-variables-and-the-package"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — The folder, the variables and the package</h4>
+<p>Step 3 of <a class="id-ref" href="#DSGN-B">DSGN-B</a>, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>. The hard part is that sessions run while it happens, and the-super-lab, older plugin versions and the user&#x27;s own files name <code>~/.coworker</code>. So nothing that worked before may stop:</p>
+<ul>
+<li><strong>One place for the names.</strong> One module answers where the folder is and what a variable holds; one shell file does the same for the hooks. A guard test finds other code that writes the folder&#x27;s name or a variable&#x27;s old name. The module uses only the standard library and runs on Python 3.9, so a script that runs before the package is built loads it by its path.</li>
+<li><strong>The exceptions.</strong> Some files can use neither: <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>, the two shipped tmux files and the block in the user&#x27;s tmux file, <code>session-end.ts</code> for OpenCode, the Qdrant unit and <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a>. They keep <code>~/.coworker</code>, which works on every machine as long as the link is there.</li>
+<li><strong>The folder.</strong> The new folder is <code>~/.ww</code>, and <code>~/.coworker</code> stays as a link to it, so a running session, an open database and an older hook go on. The move first makes the link under the new name and then swaps the two names in one call (<code>renameat2</code> with <code>RENAME_EXCHANGE</code>), so no hook finds the old name missing. A second run changes nothing, and a run that was stopped before the swap is finished by the next one. The move has been run on Linux only; the call for a Mac is written and was never tried.</li>
+<li><strong>Without that call.</strong> The folder is renamed and then the link is made. When a hook made a new <code>~/.coworker</code> in between, its files are moved in; a file that is in both goes to <code>backups/</code> and is named. When the link cannot be made, the folder is renamed back.</li>
+<li><strong>Which folder counts.</strong> Our folder holds a file <code>.walter-worker</code>, written when the folder is made or just before it is moved. <code>~/.ww</code> counts when it holds that file; otherwise <code>~/.coworker</code> counts, on a new machine too, and one line says why. When both are real folders, <code>ww check</code> names the second one.</li>
+<li><strong>The removal.</strong> Only <code>ww purge</code> removes the folder and the link. The uninstall leaves both, because it never deletes data (install-and-uninstall <a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>).</li>
+<li><strong>When it moves.</strong> Only when the owner runs <code>ww migrate names --folder</code>, never by a plugin update on its own. A new machine gets <code>~/.ww</code> from the start, with the link <code>~/.coworker</code>, because the-super-lab still reads the old path (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>). Whatever makes the folder makes the link in the same step.</li>
+<li><strong>What is rewritten.</strong> After the move the status line, the services that <code>ww service install</code> wrote and the two links in <code>~/.local/bin</code> name <code>~/.ww</code>. The links to skills change at the next update of <code>opencode-cursor.sh</code>. Code that looks for a stored link compares the file name and the folder it leads to, not the text. What is written names the folder in use, never a fixed one.</li>
+<li><strong>The folder in a project.</strong> <code>&lt;project&gt;/.ww/</code> is read first and <code>&lt;project&gt;/.coworker/</code> after it, in each folder on the way up. The program never moves it, and the file keeps the name <code>coworker.yaml</code> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</li>
+<li><strong>The variables.</strong> <code>WW_&lt;NAME&gt;</code> counts first and <code>COWORKER_&lt;NAME&gt;</code> after it, so a shell profile or a service file of the user goes on. <code>ww check</code> names each old one that is set. A program that ours starts gets both names, because its hooks can be older. <code>ww migrate names</code> renames the variable in our own services.</li>
+<li><strong>The package.</strong> <code>src/coworker</code> becomes <code>src/ww</code>. A small package <code>coworker</code> stays that leads to it, because hooks of an older plugin version run <code>python -m coworker.…</code> with the new build. It is an import hook that returns the real module of <code>ww</code>, so a module is never loaded twice; it can also run one with <code>-m</code>, and it leaves the module its own <code>__spec__</code> and <code>__loader__</code>.</li>
+<li><strong>New hooks with an older build.</strong> A resumed session does not build, so this is ordinary. The hooks then read the source that lies beside them in the plugin.</li>
+<li><strong>Memory servers.</strong> One that runs from an editable checkout has to be restarted when the renamed source reaches that checkout. The owner says when.</li>
+<li><strong>The service.</strong> <code>coworker-qdrant.service</code> was made by hand from this repository&#x27;s file. The file and the instructions get the new name, and the instructions say to disable and delete the old unit first, because two units would share one port and one store. The unit on a machine is the user&#x27;s; <code>ww check</code> and <code>ww purge</code> look for both names.</li>
+<li><strong>The end.</strong> The link, the package <code>coworker</code> and the variables <code>COWORKER_*</code> go with step 4 or after it, when <code>ww check</code> finds no use of them on any machine of the owner. It looks at services and their drop-ins, tmux, cron and the memory server&#x27;s entry (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>).</li>
+</ul>
+<p>The names are taken from the owner&#x27;s words, &quot;use <code>ww</code> for all&quot; (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>). <code>walter-worker.json</code> and the services <code>walter-worker-*</code> keep the product&#x27;s name.</p>
 <h3 id="open-questions">Open Questions</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -484,7 +506,7 @@
 </tr>
 <tr>
 <td>Feature</td>
-<td>A named piece of work that may span projects, recorded under <code>~/.coworker/features/</code></td>
+<td>A named piece of work that may span projects, recorded under <code>~/.ww/features/</code></td>
 </tr>
 <tr>
 <td><code>CLAUDE.local.md</code></td>
@@ -492,7 +514,7 @@
 </tr>
 <tr>
 <td>Manifest</td>
-<td><code>~/.coworker/install-manifest.json</code>, the installer&#x27;s record of what it wrote</td>
+<td><code>~/.ww/install-manifest.json</code>, the installer&#x27;s record of what it wrote</td>
 </tr>
 <tr>
 <td>Backup label</td>
@@ -508,7 +530,7 @@
 </tr>
 <tr>
 <td>Knowledge graph</td>
-<td><code>~/.coworker/memory/graph.json</code>, typed nodes joined by typed edges</td>
+<td><code>~/.ww/memory/graph.json</code>, typed nodes joined by typed edges</td>
 </tr>
 <tr>
 <td>Headless session</td>
@@ -708,6 +730,21 @@
 <td>0.20</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the four steps of the new name; the first two are built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-J">IMPL-J</a>)</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: step 3 of the new name, planned</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a> after its review: the link on a new machine, the swap, which folder counts, the folder in a project, the exceptions, the end (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-Q">ARD-Q</a>)</td>
+</tr>
+<tr>
+<td>0.23.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: step 3 is built. <a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>~/.ww</code> is the folder in use. <a class="id-ref" href="#DSGN-L">DSGN-L</a>: the move was run on Linux only</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -18,7 +18,7 @@ Which clause is built, and since when, is in the [implementation plan](../impl-p
 | Term | Meaning |
 |---|---|
 | Hook | A script Claude Code runs when a named event happens in a session, such as the end of a turn |
-| State record | One small file per session in `~/.coworker/analytics/live/`, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed |
+| State record | One small file per session in `~/.ww/analytics/live/`, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed |
 | Running list | What `claude agents --json` prints: the sessions whose process is alive, with Claude Code's own state for each. It leaves out the teammates of an agent team that run in panes of their own; the server adds them from the process list (design of walter-worker-swarm, DSGN-K) |
 | Board | The part of the Live page that shows the running sessions |
 | Status line | The text Claude Code prints below its prompt, with model, cost, and context use |
@@ -135,7 +135,7 @@ This clause covers PRD-EU.
 A session names its feature by what it edits. The first rule that gives an answer is used.
 
 1. **The spec it edited last.** When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database's list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session's own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.
-2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.coworker/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts here, although rule 1 does not see it.
+2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.ww/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts here, although rule 1 does not see it.
 3. **The marker of its folder.** `ww feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
 4. **None.** The row says "no feature".
 
@@ -285,7 +285,7 @@ The script is the owner's and not part of walter-worker, so the installer does n
 | Context window | The script; else the JSON document | The share of DSGN-CG is worked out with it, for every model |
 | Lines added and removed | The JSON document | The Live page |
 
-One file per session, `~/.coworker/analytics/status/<session>.json`, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.
+One file per session, `~/.ww/analytics/status/<session>.json`, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.
 
 Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in `~/.claude.json`, which hold the cost of one session per project; no resume was observed. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.
 
@@ -354,3 +354,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.44 | 2026-12-26 | The clauses name the new requirements PRD-EL to PRD-FU |
 | 0.45 | 2026-12-26 | DSGN-CX: the first cost shown is kept (PRD-FG) |
 | 0.45.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.46.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

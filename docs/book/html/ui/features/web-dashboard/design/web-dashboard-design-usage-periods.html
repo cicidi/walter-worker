@@ -88,7 +88,7 @@
 <p>The filters for agent, model and project apply, and so does &quot;Only mine&quot;. The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.</p>
 <a id="dsgn-dt--two-graphs-read-from-the-users-own-files"></a><h3 id="DSGN-DT"><a id="dsgn-dt"></a><a class="id-ref" href="#DSGN-DT">DSGN-DT</a> — Two graphs read from the user&#x27;s own files</h3>
 <p>Neither graph is in the analytics database. Each is read from a file of the user when the page asks, so an edit of the file shows at the next load. Nothing is stored and nothing is written.</p>
-<p><strong>The projects.</strong> <code>/api/v2/projects/graph</code> reads the project catalog, <code>~/.coworker/project.yaml</code>. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as &quot;pay is upstream of shop&quot; in the entry of shop and &quot;shop is downstream of pay&quot; in the entry of pay. That counts as one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because &quot;cannot be read&quot; is not &quot;has no dependency&quot;. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DW">PRD-DW</a>.</p>
+<p><strong>The projects.</strong> <code>/api/v2/projects/graph</code> reads the project catalog, <code>~/.ww/project.yaml</code>. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as &quot;pay is upstream of shop&quot; in the entry of shop and &quot;shop is downstream of pay&quot; in the entry of pay. That counts as one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because &quot;cannot be read&quot; is not &quot;has no dependency&quot;. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DW">PRD-DW</a>.</p>
 <p><strong>The skills.</strong> <code>/api/v2/skills/order</code> reads the skill-order file, the YAML or JSON file that the setting <code>skills.rules_file</code> names (DSGN-M of the feature install-and-uninstall). For a skill, that file lists the skills that must have run earlier in the session. An edge goes from each of those to the skill. The file is read as the skill gate reads it, the hook that refuses a skill whose earlier skills have not run. Of two rules for one skill the first counts. The answer names the skills that wait for themselves, and those whose rule is not a list, which the gate skips. Names are compared as the gate compares them: without a leading <code>/</code> and without the plugin before the colon. The answer also holds the path of the file, and a sentence when the file cannot be read or parsed; in that case there are no nodes. With no file set the answer holds an empty path. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a>.</p>
 <p>Neither route takes the filters: a catalog and a rule file have no time and no agent.</p>
 <p>Each of the three routes of this part fails alone: its section then says that it could not load, and the rest of the page is shown.</p>
@@ -113,7 +113,7 @@
 <tr>
 <td>Are 7 days seven calendar days or 168 hours?</td>
 <td>AI 查</td>
-<td><a class="id-ref" href="#DSGN-DS">DSGN-DS</a>; <code>Filters.where</code> in <a href="../../../../../../../src/coworker/dashboard/queries_v2.py"><code>src/coworker/dashboard/queries_v2.py</code></a> counts 168 hours for the filter bar</td>
+<td><a class="id-ref" href="#DSGN-DS">DSGN-DS</a>; <code>Filters.where</code> in <a href="../../../../../../../src/ww/dashboard/queries_v2.py"><code>src/ww/dashboard/queries_v2.py</code></a> counts 168 hours for the filter bar</td>
 </tr>
 <tr>
 <td>Does a long session count today?</td>
@@ -128,7 +128,7 @@
 <tr>
 <td>Where do the edges between skills come from?</td>
 <td>AI 查</td>
-<td><a class="id-ref" href="#DSGN-DT">DSGN-DT</a>; <a href="../../../../../../../src/coworker/analytics/hooks/skill_gate.py"><code>src/coworker/analytics/hooks/skill_gate.py</code></a> <code>required</code></td>
+<td><a class="id-ref" href="#DSGN-DT">DSGN-DT</a>; <a href="../../../../../../../src/ww/analytics/hooks/skill_gate.py"><code>src/ww/analytics/hooks/skill_gate.py</code></a> <code>required</code></td>
 </tr>
 <tr>
 <td>Is a drawing library needed?</td>
@@ -184,6 +184,11 @@
 <td>0.6.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-27</td>
+<td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

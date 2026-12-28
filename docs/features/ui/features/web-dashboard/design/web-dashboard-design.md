@@ -31,7 +31,7 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 ### DSGN-A — Starting the server
 
-`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
+`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `WW_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.ww/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `WW_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
 
 This clause covers PRD-FT, PRD-GD.
 
@@ -86,7 +86,7 @@ All read endpoints are `GET` under `/api/`. Today's page reads mainly the endpoi
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 | `/api/v2/look` | the sample page | Made-up sessions, features and figures that show every part in every state ([ui](../../../design/ui-design.md#dsgn-d--one-look) DSGN-D) |
 
-A prompt, on every page, is a message in the user's own words. A transcript files more than that under `user`, so one rule in `src/coworker/analytics/prompts.py` decides, and every count, opening prompt, and list of prompts uses it:
+A prompt, on every page, is a message in the user's own words. A transcript files more than that under `user`, so one rule in `src/ww/analytics/prompts.py` decides, and every count, opening prompt, and list of prompts uses it:
 
 | Message | Prompt? |
 |---|---|
@@ -125,7 +125,7 @@ This clause covers PRD-FA, PRD-FY.
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown; 409 with the reason when a file it needs is wrong or cannot be read |
-| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written |
+| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.ww/flags.json`; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written |
 | `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is not a switch, 409 with the reason when nothing was changed |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
@@ -151,7 +151,7 @@ A made-up model name is replaced at the import (analytics-listener DSGN-C).
 
 ### DSGN-CA — One site
 
-The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.coworker/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address that dates from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
+The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.ww/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address that dates from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
 
 This clause covers PRD-FR, PRD-FS.
 
@@ -185,7 +185,7 @@ Until 2026-12-13 no test opened a page. The server's answers were tested and the
 |---|---|---|
 | Server tests | The numbers are right for known records | With every change, in CI |
 | Browser tests, `tests/browser/` | The page shows those numbers, and each control does what it says | With every change, in CI in a job of its own, where a missing browser is a failure |
-| The same pages on a copy of the real data | Every page opens, and the totals at its head equal a plain count in the database | By hand before a release, with `COWORKER_CHECK_DB` |
+| The same pages on a copy of the real data | Every page opens, and the totals at its head equal a plain count in the database | By hand before a release, with `WW_CHECK_DB` |
 
 A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
@@ -240,7 +240,7 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 
 ## Testing Decisions
 
-Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](#dsgn-cp)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the [test plan](../test-plan/web-dashboard-test-plan.md).
+Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](#dsgn-cp)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.ww`), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the [test plan](../test-plan/web-dashboard-test-plan.md).
 
 ## Out of Scope
 
@@ -277,10 +277,10 @@ The page Flags shows the flags of `flags.py`, and besides them every switch that
 
 | Switch | Kept in | Its command |
 |---|---|---|
-| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.coworker/walter-worker.json` | `ww config set` |
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.ww/walter-worker.json` | `ww config set` |
 | The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `ww config set` |
 | The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `ww config set` |
-| OpenCode | `opencode.enabled` in `~/.coworker/coworker.yaml` | `setup/opencode-cursor.sh` |
+| OpenCode | `opencode.enabled` in `~/.ww/coworker.yaml` | `setup/opencode-cursor.sh` |
 | The status line | `statusLine` in Claude Code's `settings.json` | `ww statusline on` and `off` |
 
 A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one, which only the status line's command does. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
@@ -350,11 +350,11 @@ Stopping the server ends all access. The write actions change skill status and p
 | 403, 404, 422, 500 | HTTP status codes: refused, not found, invalid input, server error |
 | WebSocket | A connection that stays open so the server can answer repeated requests quickly |
 | DNS rebinding | An attack in which a foreign website changes what its domain name points to, so the browser sends that site's requests to the dashboard and treats the answers as same-origin |
-| Circuit breaker | A counter in `~/.coworker/safety/circuit_state.json` that allows at most three skill proposals per 24-hour window; resetting it sets the count to zero |
+| Circuit breaker | A counter in `~/.ww/safety/circuit_state.json` that allows at most three skill proposals per 24-hour window; resetting it sets the count to zero |
 | Memory snapshot | The block of the current project's memories that the memory platform writes between markers in `~/CLAUDE.local.md`, so the next session starts with them |
-| Memory loop | The memory platform's process that, at the end of each session, extracts lessons and candidate skills and stages the skills in `~/.coworker/pending/skills/` for approval |
+| Memory loop | The memory platform's process that, at the end of each session, extracts lessons and candidate skills and stages the skills in `~/.ww/pending/skills/` for approval |
 | Knowledge cards | Entries in the analytics database's `knowledge` table that `ww knowledge` derives from recorded sessions |
-| Hook directories | The per-session folders under `~/.coworker/analytics/sessions/` that the analytics listener's hook scripts write while a session runs |
+| Hook directories | The per-session folders under `~/.ww/analytics/sessions/` that the analytics listener's hook scripts write while a session runs |
 | Full-text index | A table that lists, for each piece of text, the rows that hold it, so that a search does not read every row (DSGN-DN) |
 | Trigram | A run of three characters. A full-text index can cut text into trigrams, so that it needs no spaces between words (DSGN-DN) |
 
@@ -413,3 +413,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.48.1 | 2026-12-27 | QUES-L: Claude Haiku writes the summary since memory-platform ARD-J |
 | 0.48.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.48.3 | 2026-12-27 | DSGN-C: `flags` and `health` stand once; 46 endpoints counted in the code; DSGN-DW places PRD-FM and PRD-GD |
+| 0.49.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

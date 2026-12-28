@@ -44,7 +44,7 @@ The filters for agent, model and project apply, and so does "Only mine". The tim
 
 Neither graph is in the analytics database. Each is read from a file of the user when the page asks, so an edit of the file shows at the next load. Nothing is stored and nothing is written.
 
-**The projects.** `/api/v2/projects/graph` reads the project catalog, `~/.coworker/project.yaml`. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as "pay is upstream of shop" in the entry of shop and "shop is downstream of pay" in the entry of pay. That counts as one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because "cannot be read" is not "has no dependency". This implements PRD-DW.
+**The projects.** `/api/v2/projects/graph` reads the project catalog, `~/.ww/project.yaml`. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as "pay is upstream of shop" in the entry of shop and "shop is downstream of pay" in the entry of pay. That counts as one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because "cannot be read" is not "has no dependency". This implements PRD-DW.
 
 **The skills.** `/api/v2/skills/order` reads the skill-order file, the YAML or JSON file that the setting `skills.rules_file` names (DSGN-M of the feature install-and-uninstall). For a skill, that file lists the skills that must have run earlier in the session. An edge goes from each of those to the skill. The file is read as the skill gate reads it, the hook that refuses a skill whose earlier skills have not run. Of two rules for one skill the first counts. The answer names the skills that wait for themselves, and those whose rule is not a list, which the gate skips. Names are compared as the gate compares them: without a leading `/` and without the plugin before the colon. The answer also holds the path of the file, and a sentence when the file cannot be read or parsed; in that case there are no nodes. With no file set the answer holds an empty path. This implements PRD-DX.
 
@@ -70,10 +70,10 @@ This clause covers PRD-FV.
 
 | 子问题 | 归属 | 依据 |
 |---|---|---|
-| Are 7 days seven calendar days or 168 hours? | AI 查 | DSGN-DS; `Filters.where` in `src/coworker/dashboard/queries_v2.py` counts 168 hours for the filter bar |
+| Are 7 days seven calendar days or 168 hours? | AI 查 | DSGN-DS; `Filters.where` in `src/ww/dashboard/queries_v2.py` counts 168 hours for the filter bar |
 | Does a long session count today? | AI 查完人决定 | DSGN-DS; QUES-CT |
 | Is this what the older dashboard showed? | 人决定 | UNKNOWN; the older dashboard is not on this machine (QUES-CS) |
-| Where do the edges between skills come from? | AI 查 | DSGN-DT; `src/coworker/analytics/hooks/skill_gate.py` `required` |
+| Where do the edges between skills come from? | AI 查 | DSGN-DT; `src/ww/analytics/hooks/skill_gate.py` `required` |
 | Is a drawing library needed? | AI 查 | DSGN-DU; the graphs on record are small: the catalog on the owner's machine held 14 projects on 2026-12-25 (TST-FV) |
 
 ## Drawbacks and risks of this part
@@ -97,3 +97,4 @@ The three routes and the three sections of the pages can be removed without touc
 | 0.5 | 2026-12-26 | The clauses name the new requirements PRD-FV |
 | 0.6 | 2026-12-26 | "Only mine" in place of the switch |
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

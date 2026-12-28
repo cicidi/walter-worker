@@ -18,7 +18,7 @@ IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-i
 - Code is based on `master` at `44112ad` or later. Work happens on branches of the form `feat/install-and-uninstall-<task>` and lands through pull requests.
 - No task may send session content off the machine by default (PRD-C). A task that touches a language-model call or the tracker keeps TST-E and TST-I passing.
 - No task writes a `CLAUDE.md` file (PRD-L).
-- No task deletes anything under `~/.coworker/` except `ww purge` after confirmation, and the installer's removal of an old build (PRD-F, PRD-G).
+- No task deletes anything under `~/.ww/` except `ww purge` after confirmation, and the installer's removal of an old build (PRD-F, PRD-G).
 - Every task runs on Linux and on macOS; a task that adds shell code uses only commands present on both (DSGN-I).
 - Changes to the-super-lab (IMPL-J) are made in that repository and follow its own CLAUDE.md.
 - A task that changes behavior updates the design and the test-plan in the same pull request.
@@ -184,3 +184,4 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 | 0.1 | 2026-12-15 | First draft: IMPL-A to IMPL-L |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.2 | 2026-12-27 | The list of parts names IMPL-AF (part 03) and IMPL-AG (part 04) |
+| 0.8.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Memory Platform — Design: the knowledge commands
 
-This is a part of the [memory platform design](memory-platform-design.md). It meets the [PRD part on the knowledge commands](../prd/memory-platform-prd-session-knowledge.md). The clause letters continue from the entry file, which ends at DSGN-J. The behavior was read from the code at `07fe388`, and the points marked "tried" were run on 2026-12-25 with a temporary home folder, a temporary database and a stand-in for the model. The code is `src/coworker/analytics/knowledge.py` and `src/coworker/analytics/cli_knowledge.py`.
+This is a part of the [memory platform design](memory-platform-design.md). It meets the [PRD part on the knowledge commands](../prd/memory-platform-prd-session-knowledge.md). The clause letters continue from the entry file, which ends at DSGN-J. The behavior was read from the code at `07fe388`, and the points marked "tried" were run on 2026-12-25 with a temporary home folder, a temporary database and a stand-in for the model. The code is `src/ww/analytics/knowledge.py` and `src/ww/analytics/cli_knowledge.py`.
 
 ## Design
 
@@ -50,7 +50,7 @@ This implements PRD-N and the batch half of PRD-S. `ww knowledge analyze [--sinc
 | `all`, or the flag `--all` without `--since` | Every session |
 | Anything else | None: the command names the value and the accepted forms, and exits 1 |
 
-A day is a day of the machine's own clock. The command turns the start of the day into UTC, the form in which the importers store creation times (`utc_iso` in `src/coworker/analytics/normalize.py`), and compares the two.
+A day is a day of the machine's own clock. The command turns the start of the day into UTC, the form in which the importers store creation times (`utc_iso` in `src/ww/analytics/normalize.py`), and compares the two.
 
 An empty window prints `No sessions found since <value>.` and exits 0. When no model may be asked, the command says so and exits 1 before it starts the batch. Otherwise a session that fails is noted and the batch goes on. At the end the command prints `summarized <done>/<found> sessions (<n> cards)`, and one `skipped <id>: <reason>` line for each failure on the error stream. It exits 1 only when no session was summarized.
 
@@ -128,3 +128,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.5 | 2026-12-26 | DSGN-M: real times, `yesterday` is that day only, sessions with notes are skipped unless `--all` is given. DSGN-N: cards are linked, and only stored cards are counted (IMPL-Y) |
 | 0.6 | 2026-12-26 | DSGN-L, DSGN-M: a session that holds nothing is not sent. DSGN-N: lists are stored as text. DSGN-O: secrets are taken out before the cut |
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

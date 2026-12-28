@@ -16,7 +16,7 @@ This is a part of the [implementation plan](install-and-uninstall-impl-plan.md).
 ## Global Constraints
 
 - The constraints of the entry file hold here too: nothing is sent off the machine by default, no `CLAUDE.md` is written, and every task runs on Linux and on macOS.
-- A hook never imports the `coworker` package.
+- A hook never imports the `ww` package.
 
 ## Acceptance Criteria
 
@@ -65,3 +65,4 @@ IMPL-R needs the settings file (core-cli IMPL-M). IMPL-V and IMPL-W depend on no
 | 0.1 | 2026-12-25 | First draft, written after walter-worker PR #144 was merged: IMPL-O to IMPL-W |
 | 0.2 | 2026-12-25 | IMPL-Q: `off` no longer stops Haiku |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.4.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

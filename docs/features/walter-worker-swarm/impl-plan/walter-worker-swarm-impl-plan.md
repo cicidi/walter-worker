@@ -17,8 +17,8 @@ This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision 
 - `ww lead brief` and `ww lead reopen` read and print. `ww lead start` starts Claude Code. `ww lead inbox` reads, and types only an answer the owner gave. `ww handoff write` adds to the diary and to the tracker. None of them deletes or overwrites a file of the owner's.
 - Nothing in this plan writes an instruction file into a folder of checkouts, and nothing installs a line into the owner's tmux configuration: such lines are printed.
 - The command of a permission prompt is read from the pane each time. It is written to no log and no database, and is given only to the terminal window and to a browser on this machine (design DSGN-N).
-- The terminal window reads with `read` of `src/coworker/dashboard/answers.py` and sends through `answer` of `src/coworker/dashboard/live.py`, which makes the check before a key. It copies neither and never calls `answers.send` by itself.
-- New code goes under `src/coworker/` with tests under `tests/python/`, and passes `ruff` and `pytest` before it is committed.
+- The terminal window reads with `read` of `src/ww/dashboard/answers.py` and sends through `answer` of `src/ww/dashboard/live.py`, which makes the check before a key. It copies neither and never calls `answers.send` by itself.
+- New code goes under `src/ww/` with tests under `tests/python/`, and passes `ruff` and `pytest` before it is committed.
 - A change of behavior updates the design, this plan and the test plan in the same pull request.
 - A decision that was answered for the owner may be overturned (design QUES-J). A task builds such a decision so that a different answer means a change in one place.
 - A skill whose text changes gets a new `version:` line in the same commit; the commit hook that checks this, `.githooks/pre-commit`, runs only where someone turned it on (core-cli QUES-AC).
@@ -393,3 +393,4 @@ Verify: TST-AU, TST-AV and TST-AQ pass; TST-AW is run with a real lead.
 | 1.4.0 | 2026-12-27 | IMPL-X: an even layout of the teammates' panes |
 | 1.5.0 | 2026-12-27 | IMPL-Y: a lead watches a source (ARD-AH) |
 | 1.5.1 | 2026-12-27 | IMPL-Y: TST-AW is run in part |
+| 1.6.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

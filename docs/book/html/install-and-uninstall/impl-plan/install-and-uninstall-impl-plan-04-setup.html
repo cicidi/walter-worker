@@ -47,13 +47,13 @@
 <p><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> comes first. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> can be done side by side after it. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> comes after these three. <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> depends on nothing.</p>
 <a id="impl-ab--the-frame-of-ww-setup-tmux-and-the-plugins"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — The frame of <code>ww setup</code>, tmux and the plugins</h3>
 <p>Status: done 2026-12-26 (8829da05)</p>
-<p><a href="../../../../../src/coworker/cli_setup.py"><code>src/coworker/cli_setup.py</code></a> and <code>setup_steps.py</code>: the list of steps, the options, the question, the steps for tmux, the plugins, <code>claude-tmux</code> and the status bar (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-S">DSGN-S</a>). The step for the configuration is called here and built in <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>.</p>
+<p><code>src/coworker/cli_setup.py</code> and <code>setup_steps.py</code>: the list of steps, the options, the question, the steps for tmux, the plugins, <code>claude-tmux</code> and the status bar (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-S">DSGN-S</a>). The step for the configuration is called here and built in <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>.</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a>, <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AZ">TST-AZ</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BA">TST-BA</a> and claude-status-bar <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-C">TST-C</a> pass.</p>
 <a id="impl-ac--the-block-in-tmuxconf"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> — The block in <code>~/.tmux.conf</code></h3>
 <p>Status: done 2026-12-26 (8829da05)</p>
-<p><a href="../../../../../src/coworker/tmux_block.py"><code>src/coworker/tmux_block.py</code></a>: writing, updating and removing the block, and finding the lines the shipped file replaces (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-T">DSGN-T</a>).</p>
+<p><code>src/coworker/tmux_block.py</code>: writing, updating and removing the block, and finding the lines the shipped file replaces (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-T">DSGN-T</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, tmux <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-A">IMPL-A</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BB">TST-BB</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BC">TST-BC</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BD">TST-BD</a> pass.</p>
@@ -72,7 +72,7 @@
 <a id="impl-ag--the-versions-of-a-machine"></a><h3 id="IMPL-AG"><a id="impl-ag"></a><a class="id-ref" href="#IMPL-AG">IMPL-AG</a> — The versions of a machine</h3>
 <p><code>ww status --versions</code> (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-BA">PRD-BA</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
-<p>Files: <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a>, <a href="../../../../../src/coworker/installer.py"><code>src/coworker/installer.py</code></a>, <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a></p>
+<p>Files: <code>src/coworker/cli.py</code>, <code>src/coworker/installer.py</code>, <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-BJ">TST-BJ</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #207)</p>
 <h3 id="change-log">Change Log</h3>

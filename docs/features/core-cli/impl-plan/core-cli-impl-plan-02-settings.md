@@ -13,10 +13,10 @@ This is a part of the [implementation plan](core-cli-impl-plan.md). It records t
 
 ## Global Constraints
 
-- A hook never imports the `coworker` package. It reads the settings file with Python's standard library, and any error lets the tool call through.
+- A hook never imports the `ww` package. It reads the settings file with Python's standard library, and any error lets the tool call through.
 - A setting that the settings file does not name behaves as it did before this part. No task removes an older place of a setting.
 - A project's own settings file is read only in a project of the catalog, the list of projects that `ww project` keeps. It can never switch a model on, name a model's address or key, name another memory server, or change a path of the machine. It may name the project's own tracker, which must still be private.
-- No test reads the real `~/.coworker/walter-worker.json`. pytest points `COWORKER_CONFIG` at a file that does not exist unless a test says otherwise (`tests/conftest.py`); the tests of the file itself and the bats tests use a temporary home folder.
+- No test reads the real `~/.ww/walter-worker.json`. pytest points `WW_CONFIG` at a file that does not exist unless a test says otherwise (`tests/conftest.py`); the tests of the file itself and the bats tests use a temporary home folder.
 
 ## Acceptance Criteria
 
@@ -53,3 +53,4 @@ The parts of walter-worker that read a setting ask the settings module: the trac
 | 0.1 | 2026-12-25 | Moved from install-and-uninstall, where these were IMPL-O and IMPL-P (parent ARD-C) |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.1.2 | 2026-12-27 | Acceptance Criteria, IMPL-N: `tracker.url` and `tracker.auth` are no longer settings (QUES-Y) |
+| 0.2.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

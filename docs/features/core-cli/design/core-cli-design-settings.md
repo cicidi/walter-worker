@@ -17,19 +17,19 @@ This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD p
 
 This implements PRD-O, PRD-P and PRD-Q.
 
-Every setting can be written in `~/.coworker/walter-worker.json` (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value set in its older place. `COWORKER_CONFIG` names another file, which the tests use. The code is `src/coworker/settings.py`.
+Every setting can be written in `~/.ww/walter-worker.json` (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value set in its older place. `WW_CONFIG` names another file, which the tests use. The code is `src/ww/settings.py`.
 
 For one setting, the first place that has a value wins:
 
 | Order | Place | Notes |
 |---|---|---|
 | 1 | its environment variable | for one run; an empty variable counts as unset |
-| 2 | `<project>/.coworker/walter-worker.json` | only in a catalog project or a worktree of one, and never for a setting marked "user file only" |
-| 3 | `~/.coworker/walter-worker.json` | the user's file |
-| 4 | the place it had before | the `cloud_llm` and `tracker_repo` options (install-and-uninstall DSGN-C), `sdd_scope` in `coworker.yaml`, the marker files `~/.coworker/notify-off` and `feature-notes/off` |
+| 2 | `<project>/.ww/walter-worker.json` | only in a catalog project or a worktree of one, and never for a setting marked "user file only" |
+| 3 | `~/.ww/walter-worker.json` | the user's file |
+| 4 | the place it had before | the `cloud_llm` and `tracker_repo` options (install-and-uninstall DSGN-C), `sdd_scope` in `coworker.yaml`, the marker files `~/.ww/notify-off` and `feature-notes/off` |
 | 5 | the default | |
 
-The tracker keeps the order of install-and-uninstall DSGN-E, in which a project's places come before the machine's: the project's settings file, the project's `tracker:` line, the user's settings file, the global `tracker:` line, the `tracker_repo` option, then the local folder (`src/coworker/tracker.py` `resolve`).
+The tracker keeps the order of install-and-uninstall DSGN-E, in which a project's places come before the machine's: the project's settings file, the project's `tracker:` line, the user's settings file, the global `tracker:` line, the `tracker_repo` option, then the local folder (`src/ww/tracker.py` `resolve`).
 
 The sections, with the settings a project's file may also set in bold:
 
@@ -51,7 +51,7 @@ The sections, with the settings a project's file may also set in bold:
 
 **Forms.** A setting can stand in its section or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.
 
-**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They accept every form the package accepts (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
+**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They accept every form the package accepts (`src/ww/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
 
 **Who reads the settings.** What a setting changes is described with the feature that reads it:
 
@@ -78,3 +78,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.4 | 2026-12-26 | DSGN-K: `tracker.url` and `tracker.auth` are gone (QUES-Y) |
 | 0.5 | 2026-12-26 | DSGN-K: the forms a value may have; what `config set` refuses and keeps |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |

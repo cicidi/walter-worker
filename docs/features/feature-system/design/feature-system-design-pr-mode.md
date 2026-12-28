@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Feature System — Design: the PR mode
 
-This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Clauses continue from the part [the standing rules](feature-system-design-standing-rules.md), which ends at DSGN-P. Behavior was read from the code at commit `f723df5a`; what IMPL-T changed was read again on 2026-12-26. Unless another file is named, the code is `src/coworker/analytics/hooks/pr_mode.py`.
+This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Clauses continue from the part [the standing rules](feature-system-design-standing-rules.md), which ends at DSGN-P. Behavior was read from the code at commit `f723df5a`; what IMPL-T changed was read again on 2026-12-26. Unless another file is named, the code is `src/ww/analytics/hooks/pr_mode.py`.
 
 The PR mode is specified here because what a hook asks or refuses belongs to this feature (walter-worker [DSGN-D](../../walter-worker/design/walter-worker-design.md#dsgn-d)).
 
@@ -43,10 +43,10 @@ This implements PRD-AD, PRD-AE and PRD-AJ.
 
 | Level | File | Content |
 |---|---|---|
-| Session | `~/.coworker/analytics/sessions/<session id>/pr-mode` | One word, `ask` or `auto` |
-| Repository | `~/.coworker/pr-mode.json` | One entry for each repository: the path of its original checkout, and the word |
+| Session | `~/.ww/analytics/sessions/<session id>/pr-mode` | One word, `ask` or `auto` |
+| Repository | `~/.ww/pr-mode.json` | One entry for each repository: the path of its original checkout, and the word |
 
-A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on `~/.coworker/.pr-mode.lock` from reading the file until it is written (QUES-V).
+A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on `~/.ww/.pr-mode.lock` from reading the file until it is written (QUES-V).
 
 The function `mode_at` gives the mode for a session and a folder. It takes the session's word, or the repository's when the session has none. With neither, the answer is `auto` when the folder is in a project of the catalog (ARD-V) or in no git checkout at all (ARD-X); for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file and an unknown word in the repository file count as no setting. A repository file that is not valid JSON, and a session file that is not UTF-8 text or holds an unknown word, may have said `ask`: while one is there, the answer there without another setting is `ask`, shown as `ask (unreadable setting)`.
 
@@ -106,7 +106,7 @@ Calls that other programs make are not found. On 2026-12-26 the gate let `curl -
 
 ### DSGN-U The mode in the status line
 
-This implements PRD-AH. `pull_requests` in `src/coworker/analytics/draw_status.py` calls `mode_at` and draws, for example, `🔀 PR: ask (repo)` beside the branch. The colors are in the [core CLI design](../../core-cli/design/core-cli-design.md) DSGN-J.
+This implements PRD-AH. `pull_requests` in `src/ww/analytics/draw_status.py` calls `mode_at` and draws, for example, `🔀 PR: ask (repo)` beside the branch. The colors are in the [core CLI design](../../core-cli/design/core-cli-design.md) DSGN-J.
 
 Claude Code redraws the line after a message, but `/pr-mode` starts no turn. For the switch to show within seconds, `statusLine` in `~/.claude/settings.json` needs `refreshInterval`, a number of seconds. `ww statusline on` writes 5. Where the line was switched on before that, running the command once more adds the number; a number that the user chose is kept.
 
@@ -155,3 +155,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | 0.4.0 | 2026-12-27 | DSGN-Q and the flow: the default is `auto`; an unreadable file asks (ARD-V) |
 | 0.5.0 | 2026-12-27 | DSGN-S and the flow: no question for a call that would switch the mode (ARD-W) |
 | 0.6.0 | 2026-12-27 | DSGN-Q, DSGN-S and the flow: in `auto` another repository or none no longer asks (ARD-X) |
+| 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
