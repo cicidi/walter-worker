@@ -112,3 +112,59 @@ class TestIndexKeepsTheWholeRule:
         text = path.read_text()
         assert "the rest of the rule follows" in text, "index kept only line one"
         assert "Anti-pattern" not in text
+
+
+class TestRecordEntry:
+    """`ww memory wrong-history record`: no lesson is lost and the index stays readable."""
+
+    LONG = "the dashboard shows an empty table when the import runs twice in the "
+
+    def _record(self, tmp_path, monkeypatch, *args):
+        from click.testing import CliRunner
+
+        from ww.cli import main
+
+        monkeypatch.chdir(tmp_path)
+        return CliRunner().invoke(main, ["memory", "wrong-history", "record", *args])
+
+    def _entries(self, tmp_path):
+        from ww.memory.wrong_history import WH_DIR
+
+        return sorted((tmp_path / WH_DIR / "entries").iterdir())
+
+    def _index(self, tmp_path):
+        from ww.memory.wrong_history import WH_DIR
+
+        return (tmp_path / WH_DIR / "INDEX.md").read_text()
+
+    def test_two_lessons_with_the_same_first_words_are_both_kept(self, tmp_path, monkeypatch):
+        """The file name holds 60 characters of the summary, so both got one name and the second was dropped."""
+        self._record(tmp_path, monkeypatch, "--summary", self.LONG + "morning", "--rule", "RULE ONE")
+        self._record(tmp_path, monkeypatch, "--summary", self.LONG + "evening", "--rule", "RULE TWO")
+        self._record(tmp_path, monkeypatch, "--summary", self.LONG + "evening", "--rule", "RULE THREE")
+
+        assert len(self._entries(tmp_path)) == 3
+        assert all(rule in self._index(tmp_path) for rule in ("RULE ONE", "RULE TWO", "RULE THREE"))
+
+    def test_the_same_lesson_twice_is_one_entry_and_says_so(self, tmp_path, monkeypatch):
+        first = self._record(tmp_path, monkeypatch, "--summary", "s", "--rule", "r")
+        again = self._record(tmp_path, monkeypatch, "--summary", "s", "--rule", "r")
+
+        assert "Created" in first.output
+        assert "Created" not in again.output and "Already recorded" in again.output
+        assert len(self._entries(tmp_path)) == 1
+
+    def test_line_breaks_and_pipes_do_not_break_the_index(self, tmp_path, monkeypatch):
+        self._record(tmp_path, monkeypatch, "--summary", "a | b\n`c`", "--rule", "first part\n\nsecond part | end")
+
+        (entry,) = self._entries(tmp_path)
+        assert entry.name.endswith("-a-b-c.md")
+        (row,) = [line for line in self._index(tmp_path).splitlines() if entry.name in line]
+        assert "first part second part" in row
+        assert len(row.replace("\\|", "").split("|")) == 6
+
+    def test_a_missing_rule_fails(self, tmp_path, monkeypatch):
+        result = self._record(tmp_path, monkeypatch, "--summary", "only")
+
+        assert result.exit_code == 2
+        assert "--rule" in result.output

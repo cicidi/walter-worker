@@ -159,22 +159,30 @@ def record_entry(
     impact: str = "",
     tags: list[str] | None = None,
     session_id: str = "",
-) -> Path | None:
+) -> tuple[Path | None, bool]:
     """Create a new wrong-history entry programmatically.
 
     Called by the auto-worker after fixing a bug to document the lesson.
-    Returns the path to the created entry, or None on failure.
+    Returns the entry's path (None on failure) and whether this call created it.
     """
+    # Both are read back as one line: a heading, and a rule that ends at a blank line.
+    summary, prevention_rule = " ".join(summary.split()), " ".join(prevention_rule.split())
     d = Path(WH_DIR) / "entries"
     d.mkdir(parents=True, exist_ok=True)
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    slug = summary.lower().replace(" ", "-").replace("/", "-")[:60]
+    slug = re.sub(r"[^\w.]+", "-", summary.lower()).strip("-")[:60]
     path = d / f"{today}-{slug}.md"
 
-    if path.exists():
-        logger.info("Wrong-history entry already exists: %s", path.name)
-        return path
+    # The name holds only the start of the summary, so a taken name can be another lesson.
+    number = 1
+    while path.exists():
+        text = path.read_text()
+        if _extract_field(text, "# ", "") == summary and _extract_rule(text) == prevention_rule:
+            logger.info("Wrong-history entry already exists: %s", path.name)
+            return path, False
+        number += 1
+        path = d / f"{today}-{slug}-{number}.md"
 
     tag_list = ", ".join(tags) if tags else ""
     content = f"""---
@@ -207,10 +215,10 @@ tags: [{tag_list}]
         path.write_text(content)
         logger.info("Created wrong-history entry: %s", path.name)
         _rebuild_index()
-        return path
+        return path, True
     except Exception as e:
         logger.error("Failed to create wrong-history entry: %s", e)
-        return None
+        return None, False
 
 
 def _rebuild_index() -> tuple[int, Path]:
@@ -264,8 +272,9 @@ def _rebuild_index() -> tuple[int, Path]:
         lines.append("|------|-------|----------|-----------------|")
         for item in items:
             rule_short = (item["rule"][:80] + "...") if len(item["rule"]) > 80 else item["rule"]
+            title, rule_short = (cell.replace("|", "\\|") for cell in (item["summary"], rule_short))
             lines.append(
-                f"| {item['date']} | [{item['summary']}](entries/{item['slug']}.md) "
+                f"| {item['date']} | [{title}](entries/{item['slug']}.md) "
                 f"| {item['category']} | {rule_short} |"
             )
         lines.append("")
