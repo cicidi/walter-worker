@@ -144,7 +144,7 @@
 <p>A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux&#x27;s buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says &quot;Copied&quot; when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied, never run, and it is not copied while its session runs. The Session history follows the states of the running sessions every three seconds. When they cannot be read, the last states stay, and no command is copied. This implements <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EE">PRD-EE</a>.</p>
 <p>The Overview loads again once a minute, as on the web, but only when a figure has changed, and not while a row, a button, or a filter is in use.</p>
 <h5 id="the-rest-of-a-typed-text">The rest of a typed text</h5>
-<p><code>hints.py</code> looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. Textual shows the rest dim behind the cursor.</p>
+<p><code>dashboard/completion.py</code> looks for a whole text that begins with what is typed, without regard to capitals. When there is none, it completes the last word, even in the middle of a sentence. The web page uses the same module (<a href="../../web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-dg">DSGN-DG</a>). <code>hints.py</code> hands the result to Textual, which shows the rest dim behind the cursor.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Line</th>
 <th>Where the rest comes from, in this order</th>
@@ -373,6 +373,11 @@
 <td>0.14.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-EC">DSGN-EC</a>: the two boxes of what was said last (ui <a class="id-ref" href="../../../decision-history/ui-decision-history.html#ARD-E">ARD-E</a>)</td>
+</tr>
+<tr>
+<td>0.14.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-EB">DSGN-EB</a>: the rules stand in a module that the web page uses too (cicidi/walter-worker#271)</td>
 </tr>
 </tbody></table></div>
       </div>

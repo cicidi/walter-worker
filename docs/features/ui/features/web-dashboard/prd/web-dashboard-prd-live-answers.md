@@ -48,6 +48,7 @@ Typing into a session is the most powerful thing the dashboard can do, and the d
 | **PRD-DH** | An answer is sent only while the session still waits on the question the owner saw; otherwise it is refused and the card says so. |
 | **PRD-DI** | A reply that ends by asking the owner to pick, such as "Reply with A or B", counts as waiting, like one that ends with a question mark. |
 | **PRD-DK** | A card whose session sits at its empty prompt, waiting or not, takes a new prompt from this machine, and shows the prompt Claude Code suggests there; a click puts that suggestion in the box to send or change (ARD-DE). |
+| **PRD-GE** | While the owner types in the line of a card, the likely rest of the text stands dim behind the cursor, the same as in the terminal dashboard (ARD-DX). `→` or Tab takes it; it is never sent unless it was taken. Earlier prompts are given to a browser on this machine only. |
 | **PRD-DL** | The state of a card is marked by a small moving figure: a person typing for working, a farmer at work for idle, a raised hand for waiting, a person making OK for ready (ARD-DF, ARD-DH). |
 | **PRD-DJ** | Text the owner types is sent as text and never run; neither the dashboard nor its logs keep it. |
 | **PRD-EW** | A permission prompt after another question takes no answer for a moment, on the page and in the terminal dashboard. So no key meant for the first question approves it. |
@@ -77,3 +78,4 @@ A session that does not run in tmux cannot be answered from the page; the card s
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.8 | 2026-12-26 | PRD-EW added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.9.0 | 2026-12-28 | PRD-GE: a typed text is completed (cicidi/walter-worker#271) |
