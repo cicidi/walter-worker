@@ -68,7 +68,7 @@ The shipped file sets what the owner's file set (PRD-A): the terminal `tmux-256c
 
 An option that an older tmux does not know is set with `set -q`, which says nothing. The prefix key followed by Ctrl-c opens `claude-tmux` in a pop-up; when the program is missing, the pop-up says how to install it (PRD-H). The prefix key followed by `a` opens `ww lead inbox` for the project of the current pane ([walter-worker-swarm DSGN-N](../../walter-worker-swarm/design/walter-worker-swarm-design.md)).
 
-The status bar (PRD-C) has the background `#102D46`. The name of the session is on the left, in yellow. The folder of the current pane is on the right. The folder is written by tmux's own format, with the home folder replaced by `~`, so no script runs for it. Only `$HOME` itself or `$HOME/` is replaced: `/home/x2` is not `~2`. After the folder come a yellow ❓ and the number that `ww lead inbox --count` prints, which tmux asks for again every 15 seconds; without `~/.coworker/bin/ww` nothing stands there. The current window has a yellow background. The colors are the palette of [ui PRD-C](../../ui/prd/ui-prd.md#functional-requirements).
+The status bar (PRD-C) has the background `#102D46`. The name of the session is on the left, in yellow. The folder of the current pane is on the right. The folder is written by tmux's own format, with the home folder replaced by `~`, so no script runs for it. Only `$HOME` itself or `$HOME/` is replaced: `/home/x2` is not `~2`. After the folder come a yellow ❓ and the number that `ww lead inbox --count` prints, which tmux asks for again every 15 seconds; without `~/.coworker/bin/ww` nothing stands there. The current window has a yellow background. Its color is written in small letters, `#f2c94c`: tmux reads this style as a format too, and there `#F` stands for the marks of a window, so that the yellow was lost before. When setup looks for lines of the user that the shipped file makes needless, a color in a style counts as the same in capitals. The colors are the palette of [ui PRD-C](../../ui/prd/ui-prd.md#functional-requirements).
 
 <a id="dsgn-c"></a>
 
@@ -209,3 +209,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.8.0 | 2026-12-27 | DSGN-B: the key and the count of the waiting sessions (QUES-B, ARD-G) |
 | 0.9.0 | 2026-12-27 | The folder is `~/.ww`; the shipped file says `~/.coworker`, which leads there (walter-worker DSGN-L) |
 | 0.10.0 | 2026-12-27 | DSGN-C: a `#` in a name or a folder |
+| 0.10.1 | 2026-12-28 | The current window gets its yellow background |
