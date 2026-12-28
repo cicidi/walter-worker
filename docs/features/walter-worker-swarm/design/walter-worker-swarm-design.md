@@ -316,6 +316,10 @@ A lead watches only while its session is open. Two leads that watch one reposito
 
 A new session of a feature whose tracker is on GitHub is told of `list`, `claim` and `done`.
 
+### Asking other models
+
+DSGN-R to DSGN-AA are in the part [asking other models](walter-worker-swarm-design-asking-models.md): `ww ask`, `ww team` and `ww models`, for PRD-AL to PRD-AX.
+
 ## Testing Decisions
 
 Three kinds of test are used, and the [test plan](../test-plan/walter-worker-swarm-test-plan.md) says which case uses which.
@@ -380,6 +384,9 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | The hook refuses a task it should let through, and the lead cannot work | Its message names the rule and the id it looked for; the owner can start the lead without the hook, with `--no-task-hook` (DSGN-H) |
 | A lead goes on against the gate or hands out a task the plan does not have | The hook refuses a task that is not labelled as the plan's when it is created; what it cannot see is listed in DSGN-H, and the task names on the Live page show it |
 | A command, or a file that is changed, draws a second, harmless-looking prompt inside the box | The reader flags a prompt with a border-like line in its box, or with one at column 0 and as wide as the pane above its top, and such a prompt is answered in the pane (DSGN-N) |
+| An update of Claude Code, Codex or OpenCode brings the model a new tool or sends the user's text along again, and a seat sees more than its text | The trial of PRD-AO is run again after an update of a tool. For Codex a setting that no longer exists is an error (DSGN-W) |
+| A key that `redact` does not know is sent to a provider | The rules find only the usual forms, and the PRD says so. The owner can switch providers off (PRD-AX) |
+| A project's file chooses a team whose seats send the text to a service the owner did not expect | It can only name the user's seats, it is read only in a project of the catalog, and `ww team` prints which file the team came from (PRD-AW) |
 
 ## Open Questions
 
@@ -401,6 +408,11 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | QUES-N | Does a `TaskCreated` hook given inside `--settings` run, for the lead and for a teammate in a pane of its own? Do the lead's tasks go through the tool the hook watches? What does it get, does a refusal stop the task, and what happens when the hook itself fails? | Yes, tried with real sessions of Claude Code 2.1.349 on 2026-12-25 (`../raw/research/2026-12-25-task-hook-trial.md`). The hook runs for a task the lead creates and for one a teammate creates, in a pane or inside the lead. It gets the title as `task_subject` and the folder as `cwd`; `teammate_name` is there only for a teammate. Exit code 2 stops the task, and the session sees the hook's message as the tool's error. A hook that crashes, runs out of time or cannot be started lets the task through without a word; with `"onFailure": "block"` it refuses. A title changed afterwards and the start of a teammate do not run the hook. So the hook stays in the start command's settings and is installed nowhere else | AI | no |
 | QUES-O | How does Claude Code 2.1.349 draw the box of a permission prompt in the cases DSGN-N needs: a command of several lines, a command taller than the pane, a change to a file, a tool whose prompt has no box, and a command that itself holds lines like the borders? Does Claude Code shorten a long command, and how far up can the pane's earlier lines be read? | Answered by the trial of IMPL-U, `../raw/research/2026-12-25-permission-prompt-screens.md`; the screens are `perm_*.txt` under `tests/python/fixtures/live_answers/`. Commands and file changes have a box; of the tools tried, only the start of a workflow has none. Border-like lines of a command have a bar before them; those in a wrapped line of a file have nothing before them, and fooled the reader as it was before IMPL-S. A command is not shortened, up to 200 lines. The start of a prompt taller than the pane can be read from the pane's earlier lines in the default screen mode, and not at all in fullscreen mode. DSGN-N is corrected by this. Not seen: whether an answered tall prompt stays in the earlier lines, and a teammate's prompt in the lead's session | AI | no |
 | QUES-P | Does the Slack half of the skill `lead-watch` work in practice? | Open: no Slack MCP server is connected on this machine (seen 2026-12-27), so that half of the skill was not tried | Owner | no |
+| QUES-Q | With `llm.provider: off`, are the seats of Claude Code refused too? | The author chose yes: the issue asks that no program is started on an offline machine. The other way is that only Codex and OpenCode are refused, as Claude is still asked for summaries (memory-platform QUES-S). A third way is a setting of its own (ARD-AR, point 2) | Owner | no |
+| QUES-R | Does the owner overturn one of the ten details of ARD-AR? | The owner has not seen them yet | Owner | no |
+| QUES-S | Do the calls of DSGN-U to DSGN-W work with the real services, and does PRD-AO hold there? Above all: does OpenAI accept a request of Codex with the changed catalog, and does Anthropic accept `claude-opus-5-6` from Claude Code 2.1.349? | UNKNOWN: only a stand-in was asked. It is tried with the real programs in IMPL-AK | AI | no |
+| QUES-T | Does `ww ask` work from inside a real session of Codex and of OpenCode, and does Codex's sandbox set `CODEX_SANDBOX_NETWORK_DISABLED`? | UNKNOWN. The sandbox of Codex does not start on the owner's machine. It is tried in IMPL-AK | AI | no |
+| QUES-U | How does the seat `astra` get to work on the owner's machine? Codex is not logged in there, and version 0.154.0 does not know `gpt-6.3-astra` | Either the owner logs Codex in and updates it, or sets the seat to `opencode:opencode/gpt-6.3-astra@high`, which goes through OpenCode's own service at the same price (<https://models.dev/api.json>, 2026-12-28). Recommended: the first one, because the owner wants OpenAI's models through Codex (ARD-AJ) | Owner | no |
 
 QUES-A to QUES-I were talked through on 2026-12-25 in the feature's map in the tracker, cicidi/agent-job-tracker#102. Each question, and each further one that came up in the talk, had an issue of its own (#103 to #109, #113 to #118, #123, #124), and every one of those issues is closed. No question is marked blocking, so the gate of DSGN-H lets this feature's own plan be worked.
 
@@ -434,6 +446,9 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | Is a key sent to a pane in copy mode, or to a window with synchronized panes, taken by the right program? | AI 查 | No, by tmux 3.4's source as read by the review of 2026-12-25 (`cmd-send-keys.c`, `window.c`); not tried here. DSGN-N refuses both |
 | Does an instruction file in the folder of checkouts reach the sessions below it? | AI 查 | Yes, seen on this machine on 2026-12-25: session f6a4fba2, started in the checkout `walter-worker-swarm`, was given the `CLAUDE.local.md` of the folder above it, `walter-worker-worktrees`, together with the checkout's own |
 | Does the owner overturn a decision that was answered for the owner? | 人决定 | QUES-J |
+| Can each of the three tools be called so that a model sees only the text? | AI 查 | Yes against a stand-in: `../raw/research/2026-12-28-ask-tools-trial.md`. With the real services UNKNOWN (QUES-S) |
+| Does a call work from inside a real session of Codex and of OpenCode? | AI 查 | UNKNOWN (QUES-T) |
+| Offline and Claude's seats, the ten details of ARD-AR, how the seat `astra` gets a login | 人决定 | QUES-Q, QUES-R, QUES-U |
 | What a lead does when the plan itself is wrong | 人决定 | It asks the owner and the plan is changed first (DSGN-I, ARD-Q) |
 
 ## Glossary
@@ -461,7 +476,9 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | Permission prompt | The question Claude Code shows before it runs a tool that its settings do not allow outright |
 | Pop-up | A window that tmux draws over the current pane for one program and removes when the program ends |
 | Project catalog | walter-worker's list of the owner's projects and their folders |
+| Provider | The service that receives a text for a model, such as `anthropic` or `deepseek` ([asking other models](../prd/walter-worker-swarm-prd-asking-models.md)) |
 | Roster | The record of which session started in which folder and belonged to which team. The checkout and the feature of that folder are worked out when the roster is read |
+| Seat | A tool, a model and an effort level under a short name, such as `astra`. `ww ask` sends a text to it |
 | Skill | A file of instructions Claude Code loads when a task fits its description |
 | Teammate | A session started by a lead as a member of its team |
 | Teammate mode | The Claude Code option that says where teammates run: `auto`, `tmux` or `in-process` |
@@ -512,3 +529,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 1.20.0 | 2026-12-28 | DSGN-L: a lead without teammates is marked too |
 | 1.21.0 | 2026-12-27 | DSGN-J: the hook reads files and starts no program |
 | 1.22.0 | 2026-12-28 | DSGN-Q: tasks for Claude Code and Codex (ARD-AI) |
+| 1.23.0 | 2026-12-28 | The part on asking other models, DSGN-R to DSGN-AA; QUES-Q to QUES-U; three risks and two terms (cicidi/walter-worker#272) |
