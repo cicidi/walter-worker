@@ -504,7 +504,7 @@ def test_words_no_message_holds_list_nothing(words):
     assert result.output.strip() == 'No recorded message holds "nothing-holds-this" and "second word".'
     as_json = _run("nothing-holds-this", "--json")
     assert as_json.exit_code == 0
-    assert json.loads(as_json.stdout) == {"query": ["nothing-holds-this"], "sessions": []}
+    assert json.loads(as_json.stdout) == {"query": ["nothing-holds-this"], "sessions": [], "more": False}
 
 
 def test_the_line_for_no_finds_names_the_limits_that_were_given(words):
@@ -522,7 +522,7 @@ def test_a_project_without_sessions_is_not_taken_for_words_without_finds(words, 
     assert f"No sessions are recorded under the project {name}, so" in result.stderr
     assert result.stderr.strip().endswith("with one of: alpha, beta")
     as_json = _run("orca", "--project", name, "--json")
-    assert json.loads(as_json.stdout) == {"query": ["orca"], "sessions": []}
+    assert json.loads(as_json.stdout) == {"query": ["orca"], "sessions": [], "more": False}
     assert "with one of: alpha, beta" in as_json.stderr
 
 
@@ -639,3 +639,15 @@ def test_a_page_search_the_database_refuses_says_so():
     with TestClient(app, base_url="http://localhost") as client:
         answer = client.get("/api/v2/sessions/search", params={"q": "x " * 1100})
         assert answer.status_code == 503 and "did not answer the search" in answer.json()["detail"]
+
+
+def test_a_cut_list_says_that_there_are_more(words):
+    """A list cut at --limit looked like all there is."""
+    total = len(_ids("orca", limit=100))
+    assert total > 1
+    cut = _run("orca", "--limit", str(total - 1))
+    assert f"more sessions than the {total - 1} listed" in cut.stdout
+    assert "more sessions" not in _run("orca", "--limit", str(total)).stdout
+    asked = json.loads(_run("orca", "--limit", "1", "--json").stdout)
+    assert asked["more"] is True and len(asked["sessions"]) == 1
+    assert json.loads(_run("orca", "--limit", "100", "--json").stdout)["more"] is False

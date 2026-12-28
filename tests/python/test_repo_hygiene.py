@@ -62,18 +62,12 @@ def test_no_source_file_points_at_the_pre_migration_docs_layout():
     )
 
 
-def test_wrong_history_default_dir_holds_the_real_entries():
-    """WH_DIR named a directory that does not exist.
-
-    Every read found nothing, so wrong-history looked empty while its entries
-    sat under docs/features/. Worse, `index` does mkdir(parents=True) on the
-    path — it would have created the phantom directory and written an INDEX
-    there, leaving the real one stale.
-    """
+def test_wrong_history_project_dir_holds_the_committed_entries():
+    """The constant once named a directory that does not exist, so every read found nothing."""
     from ww.memory import wrong_history
 
-    base = ROOT / wrong_history.WH_DIR
-    assert base.is_dir(), f"WH_DIR {wrong_history.WH_DIR!r} does not exist"
+    base = ROOT / wrong_history.PROJECT_DIR
+    assert base.is_dir(), f"PROJECT_DIR {wrong_history.PROJECT_DIR!r} does not exist"
     assert (base / "entries").is_dir(), "wrong-history entries/ is not there"
 
 
@@ -214,16 +208,16 @@ def test_the_self_evolving_docs_path_is_defined_once():
 
     from ww.memory import wrong_history
 
-    assert wrong_history.WH_DIR.startswith(SELF_EVOLVING_DOCS), (
-        f"wrong-history reads {wrong_history.WH_DIR!r}, which is not under "
+    assert wrong_history.PROJECT_DIR.startswith(SELF_EVOLVING_DOCS), (
+        f"wrong-history reads {wrong_history.PROJECT_DIR!r}, which is not under "
         f"{SELF_EVOLVING_DOCS!r}"
     )
 
     # The generated instruction shown to the agent names the same place.
-    assert SELF_EVOLVING_DOCS in wrong_history.WH_DIR
+    assert SELF_EVOLVING_DOCS in wrong_history.PROJECT_DIR
 
     # And the path it names exists in this repo, which is what broke before.
-    assert (ROOT / wrong_history.WH_DIR).is_dir()
+    assert (ROOT / wrong_history.PROJECT_DIR).is_dir()
 
 
 def test_every_file_a_hook_writes_is_one_an_importer_reads():

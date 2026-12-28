@@ -12,6 +12,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from .. import places
 from ..constants import SELF_EVOLVING_DOCS
 
 logger = logging.getLogger(__name__)
@@ -20,9 +21,16 @@ logger = logging.getLogger(__name__)
 #: a wrapped multi-line value ends.
 _FIELD_LABEL_RE = re.compile(r"^\*\*[^*]+:\*\*")
 
-WH_DIR = f"{SELF_EVOLVING_DOCS}/wrong-history"
+#: Where entries were written until 2026-12-27, relative to the current folder.
+#: A project may have committed such entries: they are still read, never written.
+PROJECT_DIR = f"{SELF_EVOLVING_DOCS}/wrong-history"
 MARKER_START = "<!-- WRONG-HISTORY START -->"
 MARKER_END = "<!-- WRONG-HISTORY END -->"
+
+
+def folder() -> Path:
+    """The one place entries are written to, whatever folder the command runs in (DSGN-I)."""
+    return places.folder() / "memory" / "wrong-history"
 
 
 def _extract_rule(text: str) -> str:
@@ -54,14 +62,15 @@ def _extract_rule(text: str) -> str:
 def extract_rules(entries_dir: str | None = None) -> list[dict]:
     """Extract prevention rules from all wrong-history entries.
 
+    Without `entries_dir` it reads our own folder and the entries that the
+    current project has committed.
     Returns list of {date, severity, category, rule, summary, session_id}.
     """
-    d = Path(entries_dir or WH_DIR) / "entries"
-    if not d.exists():
-        return []
+    bases = [Path(entries_dir)] if entries_dir else [folder(), Path(PROJECT_DIR)]
+    paths = {p.name: p for base in reversed(bases) for p in (base / "entries").glob("*.md")}
 
     rules: list[dict] = []
-    for entry_path in sorted(d.glob("*.md"), reverse=True):
+    for _, entry_path in sorted(paths.items(), reverse=True):
         try:
             text = entry_path.read_text()
         except Exception:
@@ -167,8 +176,8 @@ def record_entry(
     """
     # Both are read back as one line: a heading, and a rule that ends at a blank line.
     summary, prevention_rule = " ".join(summary.split()), " ".join(prevention_rule.split())
-    d = Path(WH_DIR) / "entries"
-    d.mkdir(parents=True, exist_ok=True)
+    d = folder() / "entries"
+    places.mkdir(d)
 
     today = datetime.now().strftime("%Y-%m-%d")
     slug = re.sub(r"[^\w.]+", "-", summary.lower()).strip("-")[:60]
@@ -228,7 +237,7 @@ def _rebuild_index() -> tuple[int, Path]:
     reported neither before, so "INDEX rebuilt" was the same message whether
     the file had six entries or none.
     """
-    d = Path(WH_DIR) / "entries"
+    d = folder() / "entries"
     entries = sorted(d.glob("*.md"), reverse=True) if d.exists() else []
 
     by_severity: dict[str, list[dict]] = {"critical": [], "high": [], "medium": [], "low": []}
@@ -256,9 +265,7 @@ def _rebuild_index() -> tuple[int, Path]:
         "# Wrong History — Index",
         "",
         "> **Purpose:** Prevent repeating past mistakes.",
-        # Derived, not written out: this line is generated into CLAUDE.local.md
-        # and was a second copy of the path the module already holds.
-        f"> **Check before coding:** `grep -rl \"<keyword>\" {WH_DIR}/entries/`",
+        f"> **Check before coding:** `grep -rl \"<keyword>\" {d}/`",
         "",
     ]
 
@@ -287,8 +294,8 @@ def _rebuild_index() -> tuple[int, Path]:
             icon = {"critical": "🔴", "high": "🟡", "medium": "🟠", "low": "⚪"}.get(sev, "")
             lines.append(f"- **{icon} {sev.capitalize()}:** {count}")
 
-    idx_path = Path(WH_DIR) / "INDEX.md"
-    idx_path.parent.mkdir(parents=True, exist_ok=True)
+    idx_path = folder() / "INDEX.md"
+    places.mkdir(idx_path.parent)
     idx_path.write_text("\n".join(lines) + "\n")
     logger.info("Rebuilt wrong-history INDEX with %d entries", total)
     return total, idx_path

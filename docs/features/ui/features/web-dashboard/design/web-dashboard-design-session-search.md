@@ -90,7 +90,7 @@ The command is `ww search` (ARD-DK). `ww` is the name of the program, and `cowor
 
 | Case | What the command does |
 |---|---|
-| Sessions are found | Prints them as DSGN-DQ says and ends with exit code 0 |
+| Sessions are found | Prints them as DSGN-DQ says and ends with exit code 0. When more sessions have a find than `--limit` lists, a last line says so |
 | No message holds the terms | Prints one line that says so, with the terms and with the project and the date when they were given, lists nothing, and ends with exit code 0 |
 | No session is recorded under the project given | Says on standard error that this says nothing about the words, with at most 12 names that have sessions, and ends with exit code 0. With `--json` the object with an empty list is printed as well |
 | No words are given, or every argument is empty or only spaces | Prints how the command is used and ends with exit code 2 |
@@ -99,7 +99,7 @@ The command is `ww search` (ARD-DK). `ww` is the name of the program, and `cowor
 | The database does not exist | Says where it looked, creates nothing, and ends with exit code 1 |
 | The database cannot be read, because another program holds it locked for more than five seconds or the file is damaged | Says so and ends with exit code 1 |
 
-With `--json` the command prints one JSON object and nothing else: `query` with the terms, and `sessions`, a list that is empty when nothing is found. Each session has `id`, `ide`, `project`, `feature`, `name`, `created_at`, `matched_at`, `matches`, `snippet`, and `resume`. `created_at` is the stored time of the session and `matched_at` that of its best message, both in UTC. `resume` holds `command` and `reason` as DSGN-I gives them: both can be set, and both are null for a session of a tool that DSGN-I has no command for. This implements PRD-DQ and PRD-DS.
+With `--json` the command prints one JSON object and nothing else: `query` with the terms, `sessions`, a list that is empty when nothing is found, and `more`, true when `--limit` left sessions out. Each session has `id`, `ide`, `project`, `feature`, `name`, `created_at`, `matched_at`, `matches`, `snippet`, and `resume`. `created_at` is the stored time of the session and `matched_at` that of its best message, both in UTC. `resume` holds `command` and `reason` as DSGN-I gives them: both can be set, and both are null for a session of a tool that DSGN-I has no command for. This implements PRD-DQ and PRD-DS.
 
 ## DSGN-DV — The note at the start of a session
 
@@ -180,3 +180,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.2 | 2026-12-27 | Drawbacks: the time of a search is the one measured as built (DSGN-DN) |
 | 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.13.0 | 2026-12-27 | DSGN-DR: a list that `--limit` cut says that there are more |

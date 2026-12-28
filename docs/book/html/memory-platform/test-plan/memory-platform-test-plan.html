@@ -107,8 +107,8 @@
 <tr>
 <td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-J">PRD-J</a></td>
-<td>Wrong-history entries keep their continuation lines</td>
-<td><a href="../../../../../tests/python/test_wrong_history.py"><code>tests/python/test_wrong_history.py</code></a> <code>test_the_continuation_is_kept</code></td>
+<td>Wrong-history entries keep their continuation lines; they are written in the home folder and read from every folder, and entries a project has committed are still read</td>
+<td><a href="../../../../../tests/python/test_wrong_history.py"><code>tests/python/test_wrong_history.py</code></a> <code>test_the_continuation_is_kept</code>, <code>TestRecordEntry</code></td>
 <td>pass 2026-12-27</td>
 </tr>
 <tr>
@@ -211,7 +211,7 @@
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> are in the part <a href="memory-platform-test-plan-session-knowledge.html">the knowledge commands</a>.</p>
-<p>Not covered today: <code>memory init</code>, <code>sync</code> and <code>close</code> with a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
+<p>Not covered today: <code>memory init</code>, <code>sync</code> and <code>close</code> with a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> and <a href="../../../../../tests/python/test_mem0_client.py"><code>tests/python/test_mem0_client.py</code></a> first, because the stores underlie everything else. Then capture, curator, injection, safety, and knowledge tests, then the memory classes in <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -460,6 +460,11 @@
 <td>0.23.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> have a Result, from a run on this day; <a class="id-ref" href="#TST-A">TST-A</a> cites the test that replaced a deleted one, and a hook test by its present name; the introduction follows the present test markers; <a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a> left the list of untested behavior, because <a class="id-ref" href="#TST-AR">TST-AR</a> covers them; Traceability names <a class="id-ref" href="#TST-AR">TST-AR</a> for <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
+</tr>
+<tr>
+<td>0.24.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a> covers the place of the wrong-history entries (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-X">ARD-X</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

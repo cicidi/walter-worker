@@ -15,6 +15,7 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-X | 2026-12-27 | Wrong-history entries are written to `~/.ww/memory/wrong-history/`, not into the project the command runs in. |
 | ARD-T | 2026-12-25 | The sentence that describes a skill draft is written in Simplified Chinese. The capture prompt keeps asking for a short English name; the name of an offer stays as the summary model writes it. |
 | ARD-J | 2026-12-16 | Language-model calls go to Haiku through `claude -p`; DeepSeek or Gemini is used only when the plugin option `cloud_llm` names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of ARD-B; the local vector store and embeddings of ARD-B stay. |
 | ARD-H | 2026-11-24 | The session summary (memory capture, then close) runs once per session from a detached SessionEnd hook; the Stop hook no longer runs capture or close. |
@@ -31,6 +32,12 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | ARD-U | 2026-06-12 | Recorded sessions are analyzed afterwards and on request, over the analytics database, which also gets the results. Nothing is analyzed while a session runs. |
 
 ## Evidence Appendix
+
+### ARD-X
+
+**Depends on:** none
+
+A user reported on 2026-12-23 that the lesson folder was made inside whatever project the command ran in. The path was relative to the current folder, so a lesson was seen only from the folder it was written in, `refresh` run elsewhere erased the block, and a private lesson could be committed by accident. The owner agreed on 2026-12-27 to the proposed place in the home folder. Entries already committed in a project are still read there, so nothing had to be moved. Rejected: finding the project's root and writing there, because the lesson would still sit in a repository that may be public. Evidence: the owner's answer of 2026-12-27 to QUES-F ("ok").
 
 ### ARD-T
 
@@ -112,3 +119,4 @@ The product document written the day before lists among its non-goals "No real-t
 | 0.8 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.2 | 2026-12-27 | ARD-W: a note that its two open effects were settled on 2026-12-26 |
+| 0.9.0 | 2026-12-27 | ARD-X added: wrong-history is kept in the home folder |

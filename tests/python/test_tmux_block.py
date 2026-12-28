@@ -352,3 +352,15 @@ def test_a_plugin_the_users_file_loads_has_its_keys_after_remove(server):
     assert all(f"{places.OLD_FOLDER}/tmux/plugins" in key(server, name) for name in ("C-s", "C-r"))
     remove(server.home)
     assert all("/.tmux/plugins/tmux-resurrect/" in key(server, name) for name in ("C-s", "C-r"))
+
+
+@pytest.mark.parametrize("held", [
+    [], {"lines": 5}, {"lines": [1, 2]}, {"lines": [["a"]]}, {"lines": [[1, True]]}, {"conf": 7},
+])
+def test_a_kept_file_changed_by_hand_is_refused_with_its_path(tmp_path, monkeypatch, held):
+    """`ww setup --remove` ended in a Python error."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    places.make_folder()
+    tmux_block.kept_path(tmp_path).write_text(json.dumps(held))
+    with pytest.raises(tmux_block.BlockError, match="cannot be read"):
+        tmux_block.load_kept(tmp_path)

@@ -21,7 +21,7 @@ from pathlib import Path
 from .templates.local_claude_md import FEATURE_PLACEHOLDER
 
 _START_HEADING_RE = re.compile(
-    r"(<!--\s*INITIATIVE:(\S+)\s+START\s*-->[ \t]*\n)## Active Initiative:"
+    r"(<!--\s*INITIATIVE:(\S+)\s+START\s*-->[ \t]*\r?\n)## Active Initiative:"
 )
 _MARKER_RE = re.compile(r"<!--\s*INITIATIVE:(\S+)\s+(START|END)\s*-->")
 _PLACEHOLDER_RE = re.compile(r"<!--\s*INITIATIVE_PLACEHOLDER\s*-->")
@@ -66,14 +66,17 @@ def known_files() -> list[Path]:
     return files
 
 
-def migrate_files(paths: list[Path], dry_run: bool = False) -> list[Path]:
-    """Rewrite the files that carry old markers. Returns the ones that (would) change."""
+def migrate_files(paths: list[Path], dry_run: bool = False, failed: list[str] | None = None) -> list[Path]:
+    """Rewrite the files that carry old markers. Returns the ones that (would) change.
+
+    A file that cannot be written is left out, and named with the reason in `failed`.
+    """
     from . import backup
 
     pending: list[tuple[Path, str]] = []
     for path in paths:
         try:
-            content = path.read_text(encoding="utf-8")
+            content = path.read_bytes().decode("utf-8")  # read_text would drop the \r of a Windows file
         except (OSError, UnicodeDecodeError):
             continue
         updated = migrate_text(content)
@@ -81,6 +84,14 @@ def migrate_files(paths: list[Path], dry_run: bool = False) -> list[Path]:
             pending.append((path, updated))
     if pending and not dry_run:
         backup.snapshot([p for p, _ in pending], "initiative-markers")
+        written = []
         for path, updated in pending:
-            path.write_text(updated, encoding="utf-8")
+            try:
+                path.write_bytes(updated.encode("utf-8"))
+            except OSError as exc:
+                if failed is not None:
+                    failed.append(f"{path}: {exc.strerror}")
+            else:
+                written.append(path)
+        return written
     return [p for p, _ in pending]

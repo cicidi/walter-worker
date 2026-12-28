@@ -79,7 +79,7 @@
 <tr>
 <td><strong id="TST-FO"><a id="tst-fo"></a><a class="id-ref" href="#TST-FO">TST-FO</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DQ">PRD-DQ</a></td>
-<td><code>--project</code> keeps only that project&#x27;s sessions; <code>--since</code> keeps only messages of that day and later, counted in local time; <code>--limit</code> cuts the list; the session with the newest found message comes first; a limit of 0 or 101 and a date that is not a date are refused with exit code 2, and so are bytes that are not UTF-8 and a day too far away to count from, without a Python error; <code>&lt;name&gt;-worktrees</code> finds the sessions of <code>&lt;name&gt;</code></td>
+<td><code>--project</code> keeps only that project&#x27;s sessions; <code>--since</code> keeps only messages of that day and later, counted in local time; <code>--limit</code> cuts the list, and a cut list says that there are more; the session with the newest found message comes first; a limit of 0 or 101 and a date that is not a date are refused with exit code 2, and so are bytes that are not UTF-8 and a day too far away to count from, without a Python error; <code>&lt;name&gt;-worktrees</code> finds the sessions of <code>&lt;name&gt;</code></td>
 <td><a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a>, new</td>
 <td>pass 2026-12-27</td>
 </tr>
@@ -261,6 +261,11 @@
 <td>0.11.2</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-FM">TST-FM</a> names both programs, <code>ww search</code> and <code>coworker search</code></td>
+</tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-27</td>
+<td><a class="id-ref" href="#TST-FO">TST-FO</a>: a cut list says that there are more</td>
 </tr>
 </tbody></table></div>
       </div>
