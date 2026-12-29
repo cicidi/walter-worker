@@ -148,7 +148,7 @@
 <tr>
 <td><strong id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
-<td>The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder <code>~/.ww</code> that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it</td>
+<td>The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept, and it replaces none that came into the new folder meanwhile; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder <code>~/.ww</code> that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it</td>
 <td><a href="../../../../../tests/python/test_new_name.py"><code>tests/python/test_new_name.py</code></a></td>
 <td>pass 2026-12-27 on Linux, on a clean clone of <code>f8ac2af0</code>; pass 2026-12-28 on a Mac of GitHub, the swap call included (<a href="https://github.com/cicidi/walter-worker/actions/runs/52367611818">run</a>)</td>
 </tr>
@@ -363,6 +363,11 @@
 <td>0.16.4</td>
 <td>2026-12-28</td>
 <td>Traceability of <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AD">PRD-AD</a></td>
+</tr>
+<tr>
+<td>0.16.5</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AC">TST-AC</a>: a file that comes into <code>~/.ww</code> during the move is not replaced</td>
 </tr>
 <tr>
 <td>0.17.0</td>

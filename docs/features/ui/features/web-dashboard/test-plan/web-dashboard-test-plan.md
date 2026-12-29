@@ -29,7 +29,7 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-CA** | PRD-CA | The home page leads to both parts, old addresses lead on, and a spec page gets the way back | `tests/python/test_web_site.py` | pass 2026-12-13 |
 | **TST-CQ** | PRD-CQ | By hand in a browser: every page has the colors of the theme. TST-DD measures the contrast | By hand on a local port | pass 2026-12-13 |
 | **TST-CR** | PRD-CR | The groups and their order are those of DSGN-CN (the test reads the source text; TST-CT uses the column) | `tests/python/test_dashboard_v2.py` `test_the_navigation_groups_the_pages` | pass 2026-12-13 |
-| **TST-CT** | PRD-B, PRD-CR | Each of the eleven pages opens at two window widths without an error and is loaded and drawn once, and the left column leads to every one | `tests/browser/test_pages.py` `test_every_page_opens`, `test_a_page_is_drawn_once`, `test_the_left_column_leads_to_every_page` | pass 2026-12-13 |
+| **TST-CT** | PRD-B, PRD-CR | Each page opens at two window widths without an error and is loaded and drawn once, and the left column leads to every one | `tests/browser/test_pages.py` `test_every_page_opens`, `test_a_page_is_drawn_once`, `test_the_left_column_leads_to_every_page` | pass 2026-12-13 |
 | **TST-CU** | PRD-C | A page whose data cannot be loaded says so and can be tried again; a memory store that cannot be read is named and not shown as zero | `tests/browser/test_pages.py` `test_a_page_whose_data_fails_says_so`, `test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero` | pass 2026-12-13 |
 | **TST-CV** | PRD-CA | The home page leads to the dashboard and the specs, and an address from before leads on | `tests/browser/test_pages.py` `test_the_home_page_leads_to_both_parts` | pass 2026-12-13 |
 | **TST-CW** | PRD-B, PRD-E | The Overview shows the figures of the known data; a filter narrows every page and can be cleared | `tests/browser/test_pages.py` `test_the_overview_shows_the_recorded_figures`, `test_a_filter_narrows_every_page_and_can_be_cleared` | pass 2026-12-13 |
@@ -133,3 +133,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.35.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.36.0 | 2026-12-27 | TST-HM and TST-HN added |
 | 0.37.0 | 2026-12-28 | TST-HT added (from IMPL-U of cicidi/walter-worker#302) |
+| 0.37.1 | 2026-12-28 | TST-CT without a fixed number of pages |
