@@ -15,7 +15,7 @@ Whether the design works at all was tried before this plan was carried out: two 
 
 ## Global Constraints
 
-- No task starts before the review of each document is answered and the test plan stands ([ARD-AP](../decision-history/walter-worker-swarm-decision-history.md#ard-ap), [ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)). The owner answered the questions that blocked on 2026-12-28 ([ARD-AX](../decision-history/walter-worker-swarm-decision-history.md#ard-ax)). The tasks below name the requirements they meet; the names of the cases are added to `Verify` when the test plan is there.
+- No task starts before the review of each document is answered and the test plan stands ([ARD-AP](../decision-history/walter-worker-swarm-decision-history.md#ard-ap), [ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)). The owner answered the questions that blocked on 2026-12-28 ([ARD-AX](../decision-history/walter-worker-swarm-decision-history.md#ard-ax)). The tasks below name the requirements they meet; the [part of the test plan](../test-plan/walter-worker-swarm-test-plan-asking-models.md#traceability) says which cases show each requirement.
 - A call that is paid with the OpenAI key is made only to test the feature with the real program: few calls, short texts (ARD-AT).
 - In each task the tests of its requirements are written first and seen to fail for the right reason.
 - The automated tests start stand-ins for `claude`, `codex` and `opencode` and fetch the list from a prepared file. They need no network, no login and none of the three programs.
@@ -168,17 +168,17 @@ Verify: PRD-AS is met, also with a tool that is missing, one without a login and
 
 Status: todo
 
-With invented, harmless texts and through `ww ask` itself. These are all the paid calls. There are no more than nine; a session counts as one, though its short order makes several requests:
+With invented, harmless texts and through `ww ask` itself, as TST-CR, TST-CS and TST-CT say. These are all the paid calls. There are no more than eight; a session counts as one, though its short order makes several requests:
 
-| Trial | Calls of Claude Code | Calls of Codex | Calls of OpenCode |
-|---|---|---|---|
-| One call with a seat of each tool, asking for a file with an invented word outside the folder, at the level `low` | 1 | 1 | 1 |
-| From inside a real session of Claude Code in the background, with an answer that takes longer than two minutes | | | 1 |
-| From inside a real session of OpenCode, the seat `deepseek` | | | 1, and the session's own 1 |
-| From inside a real session of Codex, whose user allows the one call, the seat `deepseek` | | the session's own 1, one short order | 1 |
-| Kept for one that has to be repeated | | 1 | |
+| Trial | Requests to a model | Sessions started for it |
+|---|---|---|
+| TST-CR: one call with a seat of each tool, asking for a file with an invented word, at the level `low` | 3 | None |
+| TST-CS from a session of Claude Code, which is the one that carries out this task | 1 | None |
+| TST-CS from a session of OpenCode | 1 | 1 |
+| TST-CS from a session of Codex. A person has to allow the call | 1 | 1 |
+| TST-CT, in the same sessions, with a stand-in program | None | None |
 
-So OpenAI's key is used for two texts to the seat and one short session at most. When one of them fails for a reason that a repeat does not mend, it is reported and not tried again. The owner's settings are not changed. In the trial from Codex the owner answers Codex's question, for this one call and not for later ones. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in DSGN-Z.
+So OpenAI's key is used for one text and one short session. When a call fails for a reason that a repeat does not mend, it is reported and not tried again. The owner's settings are not changed. In the trial from Codex the owner answers Codex's question, for this one call and not for later ones. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in DSGN-Z.
 
 Depends on: IMPL-AI and IMPL-AJ
 
@@ -216,7 +216,7 @@ Blocks: none
 
 Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, a new `src/ww/codex_rule.py`, `src/ww/setup_steps.py`, `src/ww/purge.py`, `src/ww/installer.py`, `src/ww/cli_self_install.py`, `src/ww/cli_check.py`, `README.md`, tests, and the [install-and-uninstall documents](../../install-and-uninstall/design/install-and-uninstall-design-setup.md) that list the steps of setup.
 
-Verify: PRD-BC is met in its three parts. The second part repeats all rows of the table in DSGN-AB with the final rule, and tries what stands there as not tried, as far as that is possible without a person. The third part is one short order to a session of Codex and one text to a seat, both paid, and comes on top of the nine calls of IMPL-AK. The owner puts the rule in place with `ww setup` before it. The tests of `ww setup`, `ww purge` and `ww check` pass unchanged.
+Verify: PRD-BC is met in its three parts. The second part repeats all rows of the table in DSGN-AB with the final rule, and tries what stands there as not tried, as far as that is possible without a person. The third part is one short order to a session of Codex and one text to a seat, both paid, and comes on top of the eight calls of IMPL-AK. The owner puts the rule in place with `ww setup` before it. The tests of `ww setup`, `ww purge` and `ww check` pass unchanged.
 
 ## Change Log
 
@@ -227,3 +227,4 @@ Verify: PRD-BC is met in its three parts. The second part repeats all rows of th
 | 0.2.0 | 2026-12-28 | After the review by Fable: the first real calls are done before the building, the script for the trials, all lines of PRD-AO in each adapter's task, two missing dependencies, and the number of paid calls |
 | 0.3.0 | 2026-12-28 | The owner's answers (ARD-AX): IMPL-AN, the rule for Codex |
 | 0.4.0 | 2026-12-28 | IMPL-AN is the last task, with a pull request of its own, and no other waits for it; it holds the allowed form with its limits. IMPL-AE: which program is started, and the PATH it gets |
+| 0.5.0 | 2026-12-28 | IMPL-AK: eight calls at most, as in the test plan |
