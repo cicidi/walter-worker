@@ -317,6 +317,7 @@ class Dashboard(App):
             main.fill(lambda: make(self.source, extra), focus=focus)
 
     @work(exclusive=True, group="left-out")
+    @while_shown
     async def leave_out(self, filtered: bool | str) -> None:
         """How many sessions "Only mine" leaves out of the page."""
         line = self.screen_stack[0].query_one("#left-out", Static)
@@ -413,6 +414,7 @@ class Dashboard(App):
         self.go("sessions", q=words)
 
     @work(exclusive=True, group="options")
+    @while_shown
     async def options(self) -> None:
         try:
             found = await asyncio.to_thread(self.source.ask, "v2_filters", self.source.scope())
@@ -494,6 +496,7 @@ class Dashboard(App):
         self._to_search()
 
     @work(exclusive=True, group="to-search")
+    @while_shown
     async def _to_search(self) -> None:
         """Hands the words on when the page is there."""
         early, main = self.early, self.screen_stack[0].query_one("#main", Page)
