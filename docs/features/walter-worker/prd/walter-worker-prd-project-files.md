@@ -29,12 +29,13 @@ Three words are used below. A *checkout* is a folder with the files of a reposit
 | Work goes on during the change | A session that ran before the update can still edit files until it ends |
 | Nobody loses rules without being told | In a prepared project where `AGENTS.md` is hidden, or the private context was not handed over, the user or the model is told before the first edit; only with all hooks off does it take `ww check` |
 | A company's file is never taken for the user's own | Without the user's answer no commit is made for a project's `CLAUDE.md`, and nothing is ever pushed |
+| Both files count in a company project | A word that stands only in `CLAUDE.md` and one that stands only in `AGENTS.md` are each in the first request of Claude Code, Codex and OpenCode, once |
 
 ## User Stories
 
 - As somebody who uses several agents, I want one place for the rules and one for my notes, so that it does not matter which agent I start.
 - As somebody with many checkouts, I want one command that moves everything and tells me what it did, so that I need not go through the folders.
-- As a member of a team at work, I want our `CLAUDE.md` to stay and only lead to the new files, so that my colleagues notice nothing.
+- As a member of a team at work, I want our `CLAUDE.md` to stay and only lead to the new files, and my own `AGENTS.md` to count beside it, so that my colleagues notice nothing and every agent reads both.
 - As the owner of a repository, I want to see a change of its shared file before it goes anywhere, so that I can take it or throw it away.
 
 ## Functional Requirements
@@ -50,13 +51,14 @@ R1 to R13 are the requirements of the issue.
 | **PRD-AI** | A text longer than the agent accepts is cut, and the session is told where the rest is (R6) (design DSGN-R). |
 | **PRD-AJ** | When `AGENTS.md` is hidden, or the private context cannot be handed over, somebody is told: at the start of a session, by the edit gate without locking anybody out, and in `ww check` (R7). The user is told once for each change, not in every session. A `CLAUDE.md` that takes in `AGENTS.md` hides nothing and gives no notice (design DSGN-P, DSGN-R, DSGN-W). |
 | **PRD-AK** | `ww upgrade` moves the private file, word for word and without a question, in every checkout of every catalog project and in the folders above them (R8) (design DSGN-T). |
-| **PRD-AL** | What becomes of a committed `CLAUDE.md` depends on whose project it is. In a personal project `ww upgrade` moves it to `AGENTS.md`, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to `AGENTS.md` and `AGENTS.local.md`; walter-worker makes no `AGENTS.md` there, and where one stands, Codex and OpenCode are told to read `CLAUDE.md` too. The user says once which kind a project is; until then nothing is done (R9) (design DSGN-U). |
+| **PRD-AL** | What becomes of a committed `CLAUDE.md` depends on whose project it is. In a personal project `ww upgrade` moves it to `AGENTS.md`, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to `AGENTS.md` and `AGENTS.local.md`. The user says once which kind a project is; until then nothing is done (R9) (design DSGN-U). |
 | **PRD-AM** | Git ignores `AGENTS.local.md` before anything private is written under that name, in a folder above a checkout too. When git tracks a file of that name, nothing is written to it and the user is told (R12) (design DSGN-T). |
 | **PRD-AN** | No private file is moved while an older session runs or an agent's installed walter-worker is older. What an older program writes after the move is not lost (design DSGN-V). |
 | **PRD-AO** | The move can be shown before it is done, makes a copy first, changes nothing the second time, and can be finished after it was stopped. The way back is described. The change of a shared file waits as one commit on a local branch, which is not pushed; the user's working folder is not touched. This changes the "commits nothing" of R10 (design DSGN-T, DSGN-U, DSGN-V). |
 | **PRD-AP** | The report names each moved file, each file left alone with its reason, each branch to look at, each line that takes in another file or still names an old file, and what other people of a project will notice (R11) (design DSGN-T, DSGN-U). |
 | **PRD-AQ** | Messages, templates, skills and the documents of the current state use the new names. The old ones stay only where the move, the reading of old files and company projects are described, and in the history (R13) (design DSGN-S). |
 | **PRD-AR** | Who removes walter-worker is told that no agent reads `AGENTS.local.md` by itself, and where these files are (design DSGN-V). |
+| **PRD-AS** | In a company project `AGENTS.md` is the user's own file, unless the company has committed one. `ww upgrade` makes it with one sentence that leads to `CLAUDE.md`; git ignores it, and it is in no commit. Claude Code, Codex and OpenCode each get both files, once, without relying on the model to open one. When git replaces the user's file by one of the team, the user is told and finds the last copy (design DSGN-U). |
 
 ## Out of Scope
 
@@ -81,3 +83,4 @@ R1 to R13 are the requirements of the issue.
 | 0.1.0 | 2026-12-28 | PRD-AE to PRD-AQ (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | After a review: PRD-AE, PRD-AG, PRD-AH, PRD-AJ, PRD-AL, PRD-AN and PRD-AO changed, PRD-AR added; personal and company projects (ARD-AA to ARD-AF) |
 | 0.3.0 | 2026-12-28 | PRD-AG, PRD-AJ, PRD-AL: once for each change; Codex and OpenCode in a company project (ARD-AH, ARD-AI) |
+| 0.4.0 | 2026-12-28 | PRD-AS and its goal; PRD-AL shorter: the owner's answer to QUES-O (ARD-AJ) |

@@ -15,14 +15,15 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-AI | 2026-12-28 | walter-worker makes no `AGENTS.md` in a company project. Where one stands, Codex and OpenCode are told to read `CLAUDE.md` too, and the user is told. The lead; the owner has not confirmed it yet. |
+| ARD-AJ | 2026-12-28 | In a company project the team's file is `CLAUDE.md` and the user's own is `AGENTS.md`. Each leads to the other, and every agent gets both. The owner. That `AGENTS.md` stays out of git unless the team has committed one, and how each agent gets both, is the lead's reading; the owner has not confirmed it yet. |
+| ~~ARD-AI~~ | 2026-12-28 | ~~walter-worker makes no `AGENTS.md` in a company project. Where one stands, Codex and OpenCode are told to read `CLAUDE.md` too, and the user is told. The lead.~~ Replaced by [ARD-AJ](#ard-aj). |
 | ARD-AH | 2026-12-28 | A state that the user knows and leaves is told, and an edit refused for it, once for each change. After that only `ww check` names it. The lead; the owner has not confirmed it yet. |
 | ARD-AF | 2026-12-28 | In a personal project `CLAUDE.md` becomes `AGENTS.md`. In a company project it stays and gets lines that lead to `AGENTS.md` and `AGENTS.local.md`. The owner. The user says which kind a project is, and it is never guessed. |
 | ARD-AE | 2026-12-28 | Whenever `AGENTS.md` is hidden or the private context cannot be handed over, somebody is told. The lead; the owner has not confirmed it yet. |
-| ARD-AD | 2026-12-28 | The private files in the folders above are handed over too, as a second text. The lead; the owner has not confirmed it yet. |
+| ARD-AD | 2026-12-28 | The private files in the folders above are handed over too, as a second text. The lead; the owner confirmed it on 2026-12-28. |
 | ARD-AC | 2026-12-28 | Nothing private is moved on a machine as long as an older session runs or an agent's installed walter-worker is older. The lead; the owner has not confirmed it yet. |
-| ARD-AB | 2026-12-28 | The change of a shared file is one commit on a new local branch, made in a temporary worktree and not pushed. The lead; the owner has not confirmed it yet. |
-| ARD-AA | 2026-12-28 | Only `ww upgrade` moves files, and it does not ask before it moves private ones. A command that writes never moves anything. The lead; the owner has not confirmed it yet. |
+| ARD-AB | 2026-12-28 | The change of a shared file is one commit on a new local branch, made in a temporary worktree and not pushed. The lead; the owner confirmed it on 2026-12-28. |
+| ARD-AA | 2026-12-28 | Only `ww upgrade` moves files, and it does not ask before it moves private ones. A command that writes never moves anything. The lead; the owner confirmed it on 2026-12-28. |
 | ARD-Z | 2026-12-28 | The private text is handed over by hook entries of its own, also outside the catalog. The agent. Its last part, only the file of the session's own checkout, is changed by [ARD-AD](#ard-ad). |
 | ~~ARD-Y~~ | 2026-12-28 | ~~A repository in which a session from before this change runs waits with the move, and is written to under the old name until then. The agent.~~ Replaced by [ARD-AC](#ard-ac). |
 | ~~ARD-X~~ | 2026-12-28 | ~~`ww upgrade` moves the files. It ignores the new name through the repository's own list, merges no texts, and leaves the change of a shared file uncommitted and announced to git. The agent.~~ Replaced by [ARD-AA](#ard-aa) and [ARD-AB](#ard-ab). |
@@ -33,6 +34,20 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 
 The identifier ARD-AG is not used here, because the branch `fix/299-bats-macos` holds one that is not merged yet.
 
+<a id="ard-aj"></a>
+
+### ARD-AJ
+
+**Depends on:** ARD-AF, ARD-AB, ARD-W
+
+The owner, in a session on 2026-12-28, in answer to QUES-O: 「我用公司电脑,team 用claude.md 所以我的文件改成AGENTS.md 然后告诉还要看claude.md 两个都要看」. In English: I use a company computer, the team uses CLAUDE.md, so my file becomes AGENTS.md, and it says to look at CLAUDE.md too; both have to be read. This replaces ARD-AI.
+
+*The lead's reading, for the owner to see.* An `AGENTS.md` that walter-worker makes there is the owner's own. It is kept out of git and out of every commit, so the team gets no file it did not ask for. One that the team has committed gets the sentence on the local branch. The private notes, today `CLAUDE.local.md`, become `AGENTS.local.md` as everywhere. The words "my file becomes AGENTS.md" could also mean that the notes go into `AGENTS.md`. They do not have to, because the owner's answer to QUES-K names both `AGENTS.md` and `AGENTS.local.md` for company projects, and walter-worker writes a feature's entries into the private file of every project.
+
+*How both are read.* "Both have to be read" cannot rest on a sentence that a model may or may not follow. The trials in design DSGN-U found a sure way in each agent. Rejected for Codex: its fallback names, which it does not use beside an `AGENTS.md`. Rejected for OpenCode: a change of the user's settings file, because the plugin can do the same in memory. Rejected for all: the text of `CLAUDE.md` copied into `AGENTS.md`, because the copy gets old.
+
+*What it costs.* Git overwrites an ignored file without a word when the team commits one of that name. That is why a copy is kept.
+
 <a id="ard-ai"></a>
 
 ### ARD-AI
@@ -41,7 +56,7 @@ The identifier ARD-AG is not used here, because the branch `fix/299-bats-macos` 
 
 The lines of ARD-AF invite an `AGENTS.md` beside a company's `CLAUDE.md`. In trials Codex 0.180.0 and OpenCode 1.19.5 then read only the `AGENTS.md`, so the company's rules were gone for both and nobody was told. The start message reaches both agents and changes no file of the company.
 
-Not decided: a line in `AGENTS.md` that names `CLAUDE.md`. It would also help an agent without walter-worker, and it changes one more file of the company (QUES-O).
+**后来的修改。** The owner wants an `AGENTS.md` of their own there. Replaced by [ARD-AJ](#ard-aj).
 
 <a id="ard-ah"></a>
 
@@ -49,7 +64,7 @@ Not decided: a line in `AGENTS.md` that names `CLAUDE.md`. It would also help an
 
 **Depends on:** ARD-AE
 
-This changes how often ARD-AE speaks. Two files with text of their own, or a company that has not merged the lines, can stay so for ever, and rightly. A refused edit in every session would then be a price without a use. What counts as a change is which files or which setting are the cause, not the text in them.
+This changes how often ARD-AE speaks. Two files with text of their own can stay so for ever, and rightly. A refused edit in every session would then be a price without a use. What counts as a change is which files or which setting are the cause, not the text in them.
 
 The sentence for the model stays in each session. It stops nobody, and without it a new session does not know that there are rules it was not given. Rejected: an answer "I know this one" that the user gives, because the record does the same without a question.
 
@@ -107,7 +122,7 @@ Rejected: moving at once and telling the user to restart every session, because 
 
 ARD-X left the change in the working folder and announced the new file to git (`git add --intent-to-add`). The review tried that state, and the author repeated the two worst cases: `git restore .` leaves an empty `AGENTS.md` beside the old `CLAUDE.md`, and a merge of an unrelated change refuses to run. A plain rename lets `git commit -a` commit the removal alone. A staged one stopped every real merge in the reviewer's trial. None of the three is safe to leave in a folder where somebody works.
 
-A commit on a branch of its own changes nothing there, and it can be looked at, merged, or deleted. It is a commit, though, and R10 of the issue says "commits nothing"; that is why the owner is asked (QUES-N).
+A commit on a branch of its own changes nothing there, and it can be looked at, merged, or deleted. It is a commit, though, and R10 of the issue says "commits nothing"; that is why the owner was asked, and said yes (QUES-N).
 
 Rejected: pushing the branch or opening a pull request, because that shows the change to others before the owner has seen it.
 
@@ -200,3 +215,4 @@ Rejected: `AGENTS.override.md` for the private text, because Codex reads it in p
 | 0.1.0 | 2026-12-28 | ARD-V to ARD-Z (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | After a review: ARD-AA to ARD-AE of the lead, ARD-X and ARD-Y replaced, ARD-Z changed in part; ARD-AF of the owner |
 | 0.3.0 | 2026-12-28 | ARD-AH and ARD-AI of the lead; ARD-AE changed in part |
+| 0.4.0 | 2026-12-28 | ARD-AJ of the owner, with the lead's reading, replaces ARD-AI; the owner confirmed ARD-AA, ARD-AB and ARD-AD (QUES-N) |

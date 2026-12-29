@@ -326,3 +326,4 @@ The dashboard gained new views (session monitor, file ops, skill usage, unified 
 | 2026-12-28 | 0.10.0 | Part 03 added: [the project's two files](walter-worker-impl-plan-03-project-files.md), IMPL-W to IMPL-AD |
 | 2026-12-28 | 0.10.1 | Part 03 goes to IMPL-AE (cicidi/walter-worker#286) |
 | 2026-12-28 | 0.10.2 | Part 03 has IMPL-AF (cicidi/walter-worker#286) |
+| 2026-12-28 | 0.10.3 | Part 03 has IMPL-AG (cicidi/walter-worker#286) |

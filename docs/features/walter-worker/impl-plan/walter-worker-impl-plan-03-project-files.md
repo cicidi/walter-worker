@@ -35,11 +35,11 @@ Two branches touch the same files and are not merged. This was read with `git di
 
 So the code begins when both are merged, and the list of places is made again then. The check of OpenCode's plugin (cicidi/walter-worker#285) is merged. The new tests of `feat/272-ask-any-model` write `CLAUDE.md` files on purpose, to see what reaches a model; the guard test of IMPL-W has to know them.
 
-IMPL-Z and IMPL-AB also wait for the owner's answer to QUES-N.
+The owner has answered QUES-N and QUES-O, so no task waits for an answer.
 
 ## Execution order
 
-IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Y waits for its answer, and with it everything that gives a private file the new name; IMPL-AA does not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
+IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Y waits for its answer, and with it everything that gives a private file the new name; IMPL-AA does not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AG gives every agent both files of a company project; it is the task that makes an `AGENTS.md` there, so none is made before Codex and OpenCode get the `CLAUDE.md` beside it. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
 
 ## IMPL-W — Everything reads both names
 
@@ -127,20 +127,36 @@ Verify: each obstacle of DSGN-W in a prepared folder is named with its path, in 
 
 Status: todo
 
-The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's, and the start message names a company's `CLAUDE.md` to Codex and OpenCode. The line of QUES-O is added only when the owner has said yes.
+The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's.
 
 **Depends on:** IMPL-Z, IMPL-AA
-**Blocks:** IMPL-AC
+**Blocks:** IMPL-AC, IMPL-AG
 
-Files: `src/ww/models.py`, `src/ww/cli.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`, `src/ww/analytics/hooks/on-session-start.sh`
+Files: `src/ww/models.py`, `src/ww/cli.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`
 
 Verify:
 
 - No kind, a kind that is neither of the two, `--yes`, and a run without a terminal: no branch, and the project is named.
 - Personal: every row of the table of DSGN-U, and each obstacle stops it, among them an old private file in another worktree and in the folder of the worktrees.
-- Company: the commit only adds the lines, a second run adds none, the text of `CLAUDE.md` before them is the same byte for byte, and `.gitignore` is untouched. In a session each of the three files arrives once.
-- Company with an `AGENTS.md`: Codex and OpenCode are told to read `CLAUDE.md`; without one, none is made.
+- Company: the commit only adds the lines, a second run adds none, the text of `CLAUDE.md` before them is the same byte for byte, and `.gitignore` is untouched. An `AGENTS.md` that git tracks gets its sentence in the same commit; an untracked one is in no commit.
 - Both: a default branch that cannot be told gives no commit and the project is named; the user's checkout, with unfinished work on another branch, is the same before and after; the branch has no upstream; nothing is pushed; a commit hook that refuses leaves neither a branch nor a worktree.
+
+## IMPL-AG — A company project: every agent has both files
+
+Status: todo
+
+The user's own `AGENTS.md`, the third text of the hand-over, the entry in OpenCode's list, and the copy against `git pull` (PRD-AS, DSGN-U). First the hand-over and the plugin, then the making of the file. The third text is one more pair of hook entries, which the user approves once in Codex.
+
+**Depends on:** IMPL-AB
+**Blocks:** IMPL-AC
+
+Files: `src/ww/project_files.py`, `src/ww/features/worktree.py`, `src/ww/analytics/hooks/on-private-context.sh`, `src/ww/analytics/hooks/on-session-start.sh`, `hooks/hooks.json`, `.opencode/coworker-analytics/index.ts`, `src/ww/cli_check.py`
+
+Verify:
+
+- On the bench, in Claude Code, Codex and OpenCode, at the top, in a subfolder and in a helper, with the lines in `CLAUDE.md` and without them: a word of each file is in the request once. A helper of OpenCode is tried here for the first time.
+- The file that `ww upgrade` makes holds the sentence alone, `git status` does not show it, and it is in no commit. A second run changes nothing.
+- After a `git pull` that brings the team's `AGENTS.md`, the user's text is in the copy and the user is told once.
 
 ## IMPL-AC — The words
 
@@ -148,7 +164,7 @@ Status: todo
 
 Messages, templates, skills, the README and the documents of the current state use the new names (PRD-AQ), and `ww init` no longer prints the command that makes a `CLAUDE.md`. The parts on agents beside Claude Code take over the table of DSGN-P. The release notes say what changes for a user, and what a colleague notices.
 
-**Depends on:** IMPL-Z, IMPL-AB
+**Depends on:** IMPL-Z, IMPL-AB, IMPL-AG
 **Blocks:** IMPL-AD
 
 Files: the rows of the list that name IMPL-AC, `CHANGELOG.md`
@@ -186,3 +202,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.1.0 | 2026-12-28 | IMPL-W to IMPL-AD (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | After a review: one mover (IMPL-Y, IMPL-Z), notices before moves (IMPL-X, IMPL-AA), the kind of a project (IMPL-AB), this repository last (IMPL-AE); cicidi/walter-worker#285 is merged |
 | 0.3.0 | 2026-12-28 | IMPL-AF: a real model is asked before a version with the new name; the test plan is there; IMPL-X, IMPL-Z, IMPL-AA and IMPL-AB follow design 0.3.0 |
+| 0.4.0 | 2026-12-28 | IMPL-AG; nothing waits for the owner's answers any more (QUES-N, QUES-O); IMPL-AB without the start message |

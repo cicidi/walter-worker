@@ -40,9 +40,14 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
-<td><a class="id-ref" href="#ARD-AI">ARD-AI</a></td>
+<td><a class="id-ref" href="#ARD-AJ">ARD-AJ</a></td>
 <td>2026-12-28</td>
-<td>walter-worker makes no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a company project. Where one stands, Codex and OpenCode are told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and the user is told. The lead; the owner has not confirmed it yet.</td>
+<td>In a company project the team&#x27;s file is <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and the user&#x27;s own is <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. Each leads to the other, and every agent gets both. The owner. That <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> stays out of git unless the team has committed one, and how each agent gets both, is the lead&#x27;s reading; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
+<td><del><a class="id-ref" href="#ARD-AI">ARD-AI</a></del></td>
+<td>2026-12-28</td>
+<td><del>walter-worker makes no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a company project. Where one stands, Codex and OpenCode are told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and the user is told. The lead.</del> Replaced by <a href="#ard-aj">ARD-AJ</a>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AH">ARD-AH</a></td>
@@ -62,7 +67,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-AD">ARD-AD</a></td>
 <td>2026-12-28</td>
-<td>The private files in the folders above are handed over too, as a second text. The lead; the owner has not confirmed it yet.</td>
+<td>The private files in the folders above are handed over too, as a second text. The lead; the owner confirmed it on 2026-12-28.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AC">ARD-AC</a></td>
@@ -72,12 +77,12 @@
 <tr>
 <td><a class="id-ref" href="#ARD-AB">ARD-AB</a></td>
 <td>2026-12-28</td>
-<td>The change of a shared file is one commit on a new local branch, made in a temporary worktree and not pushed. The lead; the owner has not confirmed it yet.</td>
+<td>The change of a shared file is one commit on a new local branch, made in a temporary worktree and not pushed. The lead; the owner confirmed it on 2026-12-28.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AA">ARD-AA</a></td>
 <td>2026-12-28</td>
-<td>Only <code>ww upgrade</code> moves files, and it does not ask before it moves private ones. A command that writes never moves anything. The lead; the owner has not confirmed it yet.</td>
+<td>Only <code>ww upgrade</code> moves files, and it does not ask before it moves private ones. A command that writes never moves anything. The lead; the owner confirmed it on 2026-12-28.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
@@ -107,15 +112,22 @@
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
 <p>The identifier ARD-AG is not used here, because the branch <code>fix/299-bats-macos</code> holds one that is not merged yet.</p>
+<a id="ard-aj"></a>
+<h4 id="ARD-AJ"><a class="id-ref" href="#ARD-AJ">ARD-AJ</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AF">ARD-AF</a>, <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-W">ARD-W</a></p>
+<p>The owner, in a session on 2026-12-28, in answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a>: 「我用公司电脑,team 用claude.md 所以我的文件改成AGENTS.md 然后告诉还要看claude.md 两个都要看」. In English: I use a company computer, the team uses CLAUDE.md, so my file becomes AGENTS.md, and it says to look at CLAUDE.md too; both have to be read. This replaces <a class="id-ref" href="#ARD-AI">ARD-AI</a>.</p>
+<p>*The lead&#x27;s reading, for the owner to see.* An <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that walter-worker makes there is the owner&#x27;s own. It is kept out of git and out of every commit, so the team gets no file it did not ask for. One that the team has committed gets the sentence on the local branch. The private notes, today <code>CLAUDE.local.md</code>, become <code>AGENTS.local.md</code> as everywhere. The words &quot;my file becomes AGENTS.md&quot; could also mean that the notes go into <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. They do not have to, because the owner&#x27;s answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-K">QUES-K</a> names both <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code> for company projects, and walter-worker writes a feature&#x27;s entries into the private file of every project.</p>
+<p>*How both are read.* &quot;Both have to be read&quot; cannot rest on a sentence that a model may or may not follow. The trials in design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a> found a sure way in each agent. Rejected for Codex: its fallback names, which it does not use beside an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. Rejected for OpenCode: a change of the user&#x27;s settings file, because the plugin can do the same in memory. Rejected for all: the text of <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> copied into <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, because the copy gets old.</p>
+<p>*What it costs.* Git overwrites an ignored file without a word when the team commits one of that name. That is why a copy is kept.</p>
 <a id="ard-ai"></a>
 <h4 id="ARD-AI"><a class="id-ref" href="#ARD-AI">ARD-AI</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AF">ARD-AF</a></p>
 <p>The lines of <a class="id-ref" href="#ARD-AF">ARD-AF</a> invite an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside a company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. In trials Codex 0.180.0 and OpenCode 1.19.5 then read only the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, so the company&#x27;s rules were gone for both and nobody was told. The start message reaches both agents and changes no file of the company.</p>
-<p>Not decided: a line in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that names <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It would also help an agent without walter-worker, and it changes one more file of the company (<a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a>).</p>
+<p><strong>后来的修改。</strong> The owner wants an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of their own there. Replaced by <a href="#ard-aj">ARD-AJ</a>.</p>
 <a id="ard-ah"></a>
 <h4 id="ARD-AH"><a class="id-ref" href="#ARD-AH">ARD-AH</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AE">ARD-AE</a></p>
-<p>This changes how often <a class="id-ref" href="#ARD-AE">ARD-AE</a> speaks. Two files with text of their own, or a company that has not merged the lines, can stay so for ever, and rightly. A refused edit in every session would then be a price without a use. What counts as a change is which files or which setting are the cause, not the text in them.</p>
+<p>This changes how often <a class="id-ref" href="#ARD-AE">ARD-AE</a> speaks. Two files with text of their own can stay so for ever, and rightly. A refused edit in every session would then be a price without a use. What counts as a change is which files or which setting are the cause, not the text in them.</p>
 <p>The sentence for the model stays in each session. It stops nobody, and without it a new session does not know that there are rules it was not given. Rejected: an answer &quot;I know this one&quot; that the user gives, because the record does the same without a question.</p>
 <a id="ard-af"></a>
 <h4 id="ARD-AF"><a class="id-ref" href="#ARD-AF">ARD-AF</a></h4>
@@ -144,7 +156,7 @@
 <h4 id="ARD-AB"><a class="id-ref" href="#ARD-AB">ARD-AB</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
 <p><a class="id-ref" href="#ARD-X">ARD-X</a> left the change in the working folder and announced the new file to git (<code>git add --intent-to-add</code>). The review tried that state, and the author repeated the two worst cases: <code>git restore .</code> leaves an empty <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside the old <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and a merge of an unrelated change refuses to run. A plain rename lets <code>git commit -a</code> commit the removal alone. A staged one stopped every real merge in the reviewer&#x27;s trial. None of the three is safe to leave in a folder where somebody works.</p>
-<p>A commit on a branch of its own changes nothing there, and it can be looked at, merged, or deleted. It is a commit, though, and R10 of the issue says &quot;commits nothing&quot;; that is why the owner is asked (<a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a>).</p>
+<p>A commit on a branch of its own changes nothing there, and it can be looked at, merged, or deleted. It is a commit, though, and R10 of the issue says &quot;commits nothing&quot;; that is why the owner was asked, and said yes (<a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a>).</p>
 <p>Rejected: pushing the branch or opening a pull request, because that shows the change to others before the owner has seen it.</p>
 <a id="ard-aa"></a>
 <h4 id="ARD-AA"><a class="id-ref" href="#ARD-AA">ARD-AA</a></h4>
@@ -207,6 +219,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AH">ARD-AH</a> and <a class="id-ref" href="#ARD-AI">ARD-AI</a> of the lead; <a class="id-ref" href="#ARD-AE">ARD-AE</a> changed in part</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AJ">ARD-AJ</a> of the owner, with the lead&#x27;s reading, replaces <a class="id-ref" href="#ARD-AI">ARD-AI</a>; the owner confirmed <a class="id-ref" href="#ARD-AA">ARD-AA</a>, <a class="id-ref" href="#ARD-AB">ARD-AB</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a> (<a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

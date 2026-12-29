@@ -131,7 +131,7 @@
 <td>The project&#x27;s two files (planned)</td>
 <td><code>src/ww/project_files.py</code></td>
 <td><a href="walter-worker-design-project-files.html">the part of this design</a></td>
-<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a> to <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a> to <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AS">PRD-AS</a></td>
 </tr>
 </tbody></table></div>
 <a id="dsgn-k"></a>
@@ -482,7 +482,7 @@
 <tr>
 <td id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></td>
 <td>Private text in a folder above a checkout reaches Claude Code today. With R5 of #286 it no longer does. Is that wanted?</td>
-<td>decided (the lead, 2026-12-28): nothing is taken away, those files are handed over too (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ad">ARD-AD</a>); the owner&#x27;s word is asked in <a class="id-ref" href="#QUES-N">QUES-N</a></td>
+<td>decided (the lead, 2026-12-28): nothing is taken away, those files are handed over too (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ad">ARD-AD</a>); the owner said yes in <a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -496,14 +496,14 @@
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>The lead changed three things in the words of #286. The change of a shared file is one commit on a local branch, not &quot;commits nothing&quot; (R10). The private files of the folders above are handed over, not only the checkout&#x27;s own (R5). And &quot;automatic&quot; means one command, <code>ww upgrade</code>, which a line at the start of a session names. Does the owner agree?</td>
-<td>Recommended: yes to all three (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-aa">ARD-AA to ARD-AE</a>, with <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AH">ARD-AH</a> and <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AI">ARD-AI</a>). Not answered; the plan follows them, and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a> wait for the answer</td>
+<td>decided (the owner, 2026-12-28): yes to all three 「可以」 (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-aa">ARD-AA, ARD-AB, ARD-AD</a>)</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></td>
 <td>A company project has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. May the commit that adds the lines to <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> also add one line there, that says to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too?</td>
-<td>Recommended: yes. Codex and OpenCode otherwise read only <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and the line also helps a colleague without walter-worker (<a href="walter-worker-design-project-files.html#dsgn-u">DSGN-U</a>). Not answered; until then walter-worker only tells the session</td>
+<td>decided (the owner, 2026-12-28): there the user&#x27;s own file is <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, it says to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and both have to be read (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-aj">ARD-AJ</a>). An <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that the team has committed gets the line on the local branch: the lead&#x27;s reading</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -827,6 +827,11 @@
 <td>0.27.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#QUES-O">QUES-O</a> added (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.27.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-O">QUES-O</a> decided; <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AS">PRD-AS</a> (cicidi/walter-worker#286)</td>
 </tr>
 </tbody></table></div>
       </div>

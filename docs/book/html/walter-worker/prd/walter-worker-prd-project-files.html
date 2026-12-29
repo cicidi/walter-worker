@@ -66,12 +66,16 @@
 <td>A company&#x27;s file is never taken for the user&#x27;s own</td>
 <td>Without the user&#x27;s answer no commit is made for a project&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and nothing is ever pushed</td>
 </tr>
+<tr>
+<td>Both files count in a company project</td>
+<td>A word that stands only in <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and one that stands only in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> are each in the first request of Claude Code, Codex and OpenCode, once</td>
+</tr>
 </tbody></table></div>
 <h3 id="user-stories">User Stories</h3>
 <ul>
 <li>As somebody who uses several agents, I want one place for the rules and one for my notes, so that it does not matter which agent I start.</li>
 <li>As somebody with many checkouts, I want one command that moves everything and tells me what it did, so that I need not go through the folders.</li>
-<li>As a member of a team at work, I want our <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> to stay and only lead to the new files, so that my colleagues notice nothing.</li>
+<li>As a member of a team at work, I want our <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> to stay and only lead to the new files, and my own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> to count beside it, so that my colleagues notice nothing and every agent reads both.</li>
 <li>As the owner of a repository, I want to see a change of its shared file before it goes anywhere, so that I can take it or throw it away.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
@@ -110,7 +114,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></strong></td>
-<td>What becomes of a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> depends on whose project it is. In a personal project <code>ww upgrade</code> moves it to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>; walter-worker makes no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> there, and where one stands, Codex and OpenCode are told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too. The user says once which kind a project is; until then nothing is done (R9) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
+<td>What becomes of a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> depends on whose project it is. In a personal project <code>ww upgrade</code> moves it to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>. The user says once which kind a project is; until then nothing is done (R9) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></strong></td>
@@ -135,6 +139,10 @@
 <tr>
 <td><strong id="PRD-AR"><a id="prd-ar"></a><a class="id-ref" href="#PRD-AR">PRD-AR</a></strong></td>
 <td>Who removes walter-worker is told that no agent reads <code>AGENTS.local.md</code> by itself, and where these files are (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a></strong></td>
+<td>In a company project <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the user&#x27;s own file, unless the company has committed one. <code>ww upgrade</code> makes it with one sentence that leads to <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>; git ignores it, and it is in no commit. Claude Code, Codex and OpenCode each get both files, once, without relying on the model to open one. When git replaces the user&#x27;s file by one of the team, the user is told and finds the last copy (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -173,6 +181,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="#PRD-AL">PRD-AL</a>: once for each change; Codex and OpenCode in a company project (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AH">ARD-AH</a>, <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AI">ARD-AI</a>)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AS">PRD-AS</a> and its goal; <a class="id-ref" href="#PRD-AL">PRD-AL</a> shorter: the owner&#x27;s answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a> (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AJ">ARD-AJ</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

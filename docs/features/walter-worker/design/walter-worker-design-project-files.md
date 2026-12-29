@@ -11,7 +11,7 @@ last_verified: 2026-12-28
 
 This is a part of the [parent design](walter-worker-design.md). It meets the [PRD part on the project's two files](../prd/walter-worker-prd-project-files.md). The open questions QUES-K to QUES-O are in the [parent design](walter-worker-design.md#open-questions). Nothing of it is built yet; until the tasks of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) are done, [DSGN-M](walter-worker-design-other-agents.md) says what holds.
 
-Line numbers of the program are those of commit `02bca9b0`. A review found 23 points in the first version. The lead decided those that change the design, and the owner has not confirmed these decisions yet (QUES-N). The rule for personal and company projects is the owner's (QUES-K).
+Line numbers of the program are those of commit `02bca9b0`. A review found 23 points in the first version. The lead decided those that change the design. The owner confirmed the three that change the words of the issue (QUES-N). The rule for personal and company projects is the owner's (QUES-K, QUES-O).
 
 ## Problem Statement
 
@@ -35,9 +35,9 @@ This implements PRD-AE and PRD-AJ, and replaces the table of DSGN-M when it is b
 
 | File | Holds | Claude Code | Codex | OpenCode | Cursor |
 |---|---|---|---|---|---|
-| `AGENTS.md` | the shared rules, in the repository | by itself, when no old file is in the way | by itself | by itself | by itself |
+| `AGENTS.md` | the shared rules, in the repository; in a company project that has none, the user's own file (DSGN-U) | by itself, when no old file is in the way; in a company project by the line in `CLAUDE.md`, otherwise by hand-over | by itself | by itself | by itself |
 | `AGENTS.local.md` | the private context, never in the repository | hand-over | hand-over | hand-over, through its plugin | when the sentence in `AGENTS.md` says to read it |
-| `CLAUDE.md`, only in a company project (DSGN-U) | the company's rules, and the lines that lead to the other two | by itself | the start message says to read it | without an `AGENTS.md` by itself, otherwise the start message says to read it | not looked at |
+| `CLAUDE.md`, only in a company project (DSGN-U) | the company's rules, and the lines that lead to the other two | by itself | hand-over, when an `AGENTS.md` is beside it; otherwise the start message says to read it | its plugin puts it on OpenCode's own list of files | when the sentence in `AGENTS.md` says to read it |
 
 What Claude Code, Codex and OpenCode read by themselves was tried, and so was the hand-over in Claude Code and Codex (DSGN-Q). Cursor was not tried. Its column is from [its page on rules](https://cursor.com/docs/context/rules), which names `AGENTS.md`, calls the product Grok Build and covers its Agents Window. [Its page on hooks](https://cursor.com/docs/agent/hooks) has a `sessionStart` hook that can add text, so a hand-over there may be possible. Giving Cursor only the sentence is a choice for now, not a limit of the product.
 
@@ -109,6 +109,8 @@ This implements PRD-AG, PRD-AH, PRD-AI and PRD-AJ.
 
 **Two texts.** One script, `on-private-context.sh`, makes them. The first is the private file at the top of the session's checkout. The second is every other private file on the way from the working folder up to the home folder: in a folder above, such as the one that holds the worktrees, in the main checkout when the session runs in a worktree inside it, or in a subfolder where the session started. All of these reach Claude Code today, so all are handed over ([ARD-AD](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ad)). Only a file that belongs to the user and that git does not track is taken, because another one may have been written by somebody else.
 
+A company project has a third text, the one of the two shared files that the agent does not read by itself (DSGN-U).
+
 **Its own entries.** For Claude Code, `hooks/hooks.json` gets two entries under `SessionStart` and two under `SubagentStart`, one for each text. They are apart from the message of `on-session-start.sh`, because Claude Code measures each hook by itself and allows 10,000 characters. A longer text is replaced by a preview of 2,000 characters and the path of a file that the model is not asked to read ([documentation](https://code.claude.com/docs/en/hooks.md); seen in the trials with 12,000 characters, also with `additionalContextLimit` set). That message may already use 3,100 characters for the facts of a feature and 5,500 for its handoff (`on-session-start.sh:288,289`).
 
 **For whom.**
@@ -124,6 +126,8 @@ Codex keeps its present way because it skips a new or changed hook until the use
 **What is said.** Each text begins with one sentence: whose rules these are, that the user expects them to be followed in this project as they would be from the agent's own private file, and the path. The first text adds that it counts where another private file says something else. The second says that a feature named there belongs to other work, as the start message does today (`on-session-start.sh:204`). For a file in a subfolder where the session started it says instead that it counts for that subfolder. Each has to say its rank itself, because the order of the two is not fixed. A line at the end marks where the text stops. Nothing in it changes from call to call, such as a time or an identifier. The documentation says that a teammate is given the text again only when it no longer holds the copy; equal texts keep that true however Claude Code compares them.
 
 **Too long.** Each of the two ends after 9,500 characters. In the second the nearest file is taken first, and the ones above it share what is left. The next line says how many characters are missing and in which files. When a text has a line that takes in another file (`@path`), one sentence says that this file is not included and can be read.
+
+In Codex the whole message of `on-session-start.sh` has one limit, 48,000 bytes (tried in DSGN-U), and a Chinese character takes three. What does not fit is cut from the texts in this order: a company's `CLAUDE.md`, the files above, the checkout's own file. Otherwise Codex drops the middle of the message without telling which file it was.
 
 **Old and new names.** Claude Code reads an old private file by itself, so the entries leave it out there; Codex and OpenCode get its text. When a folder has both names with different texts, both reach the agent, and the start says so in one line, with both paths and which of the two was changed last.
 
@@ -208,12 +212,12 @@ flowchart TD
 
 ### DSGN-U — The shared file: a personal project and a company project
 
-This implements PRD-AL, PRD-AO and PRD-AP. The owner decided on 2026-12-28 that the two kinds of project are treated differently ([ARD-AF](../decision-history/walter-worker-decision-history-02-project-files.md#ard-af)):
+This implements PRD-AL, PRD-AO, PRD-AP and PRD-AS. The owner decided on 2026-12-28 that the two kinds of project are treated differently ([ARD-AF](../decision-history/walter-worker-decision-history-02-project-files.md#ard-af)):
 
 | Kind | What becomes of `CLAUDE.md` |
 |---|---|
 | `personal`: a project of the user | its text moves to `AGENTS.md`, and it is gone |
-| `company`: a project of the user's company | it stays, and gets lines that lead to `AGENTS.md` and `AGENTS.local.md`. No text is moved |
+| `company`: a project of the user's company | it stays, and gets lines that lead to `AGENTS.md` and `AGENTS.local.md`. No text is moved. The user's own `AGENTS.md` leads back to it |
 | not answered yet | nothing happens. The project goes on as today |
 
 **How the kind is known.** The catalog, `~/.ww/project.yaml`, has no such field today: an entry has a name, a path, a repository, a team, owners and facts about running it (`models.py:93-106`). It gets the field `kind`. The user answers once: `ww upgrade` asks at a terminal for each project that has no kind and either a committed `CLAUDE.md` or an `AGENTS.md` that names the old private file, and `ww project edit <name> --kind personal` or `company` sets or changes it. `--yes` is no answer, and neither is a run without a terminal; then the report names the project and the command. walter-worker never guesses, and a team, an address or an owner in the catalog is shown beside the question but decides nothing. The skill research of the-super-lab takes a topic for work unless the user says it is personal (`skills/research/SOURCES.md` there). This rule is stricter: without an answer not even the harmless change is made. A value that is neither of the two counts as no answer. An older `ww` drops fields it does not know when it writes the catalog (core-cli QUES-T), and then the question comes again.
@@ -271,7 +275,7 @@ The form was tried with Claude Code 2.1.349:
 | `@` lines for both files, and neither file is there | no message; the model sees the two lines as text |
 | `@` lines for both, both files there | both texts arrive |
 | the same, and the hand-over runs | `AGENTS.local.md` arrives **twice** |
-| the same, and the session starts in a subfolder | `CLAUDE.md` arrives, neither of the two does, and no message |
+| the first, with both files there, and the session starts in a subfolder | `CLAUDE.md` arrives, neither of the two does, and no message |
 | a sentence alone | neither text arrives by itself; the model sees the sentence, in a subfolder too |
 | the sentence and `@AGENTS.md`, with the hand-over | `AGENTS.md` and `AGENTS.local.md` arrive once each, in a subagent too; in a subfolder without the hand-over the model has the sentence |
 | the sentence and `@AGENTS.md`, with an old `CLAUDE.local.md` beside them and no hand-over | `CLAUDE.md`, `AGENTS.md` and the old file arrive; nothing is hidden |
@@ -280,12 +284,47 @@ So the private file has no `@` line: the hand-over brings it, and the sentence l
 
 `/init` does not make a new file there. Its text tells the model to suggest improvements to a `CLAUDE.md` that exists. Whether a model would drop the lines then is UNKNOWN; `ww check` names a company project whose `CLAUDE.md` has lost them.
 
-**A company project that has an `AGENTS.md`.** Codex and OpenCode read that file and then no longer the `CLAUDE.md` beside it, as trials showed. The company's rules are lost for both without a word. So `ww upgrade` never makes an `AGENTS.md` in a company project. Where one stands ([ARD-AI](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ai)):
+**`AGENTS.md` in a company project.** The team works with `CLAUDE.md`. The user's own file there is `AGENTS.md`, it says that `CLAUDE.md` is to be read too, and every agent is to have both ([ARD-AJ](../decision-history/walter-worker-decision-history-02-project-files.md#ard-aj)). It holds one sentence: read `CLAUDE.md` and `AGENTS.local.md` in this folder too, when they are there. Nothing is copied from `CLAUDE.md`. The user can write more into it.
 
-- the start message tells a session of Codex or OpenCode to read `CLAUDE.md` before it changes anything. Today Codex is told so only when there is no `AGENTS.md` (`on-session-start.sh:259`);
-- the user is told as in DSGN-W, and `ww check` names the project.
+| Found in a checkout | What `ww upgrade` does |
+|---|---|
+| no `AGENTS.md`, also none in the commit the branch starts from | makes one with the sentence, after git was told to ignore it (`info/exclude`, as in DSGN-T). It is in no commit |
+| an `AGENTS.md` that git does not track | it is the user's own: it gets the sentence at its end when it does not name `CLAUDE.md`, after a copy, and git is told to ignore it |
+| an `AGENTS.md` that git tracks | it is the company's: the commit on the local branch adds the sentence, as it adds the lines to `CLAUDE.md` |
+| one of the two is a link to the other | nothing, and `CLAUDE.md` gets no lines: every agent reads the one text already, which a trial showed |
+| no `CLAUDE.md` | nothing |
 
-One line in `AGENTS.md` would do the same without walter-worker: "The rules of this project are in `CLAUDE.md` in this folder. Read it too." In a trial all three agents had the line in their first request. Codex and OpenCode did not get the text of `CLAUDE.md` by it, so it depends on the model opening the file; Claude Code got each of the two files once. With the line there, the program says nothing more. It is a change of one more file of the company, so whether the commit adds it is the owner's choice (QUES-O). Until then it does not.
+A new worktree gets the user's own `AGENTS.md` from the checkout it is made from, as it gets the private notes (DSGN-S), because git does not bring an ignored file along.
+
+**Both files in every agent.** The sentence alone is not enough: Codex and OpenCode read `AGENTS.md` and then no longer the `CLAUDE.md` beside it. With the sentence they had the sentence and not the text. So each agent gets the missing file in a way that does not depend on the model, and the sentence is the second means. All of this was tried on 2026-12-28 with a word in each file; "once" is how often the word was in the request:
+
+| Agent | Tried | `CLAUDE.md` | `AGENTS.md` |
+|---|---|---|---|
+| Claude Code 2.1.349 | `CLAUDE.md` with the two lines, `AGENTS.md` with the sentence | once | once |
+| | the same, and `@CLAUDE.md` in `AGENTS.md` in place of the sentence | once | once |
+| | the same as the first, from a subfolder | once | **not at all** |
+| | from a subfolder, and a hook hands `AGENTS.md` over | once | once |
+| | `CLAUDE.md` without the lines | once | **not at all** |
+| | without the lines, and a hook hands `AGENTS.md` over | once | once |
+| | with the lines and the setting `claude-md-and-agents-md`, at the top and from a subfolder | once | once |
+| Codex 0.180.0 | both files | **not at all** | once |
+| | both files, and `project_doc_fallback_filenames = ["CLAUDE.md"]` in the user's settings | **not at all** | once |
+| | both files, and a hook hands `CLAUDE.md` over | once | once |
+| OpenCode 1.19.5 | both files | **not at all** | once |
+| | both files, and the plugin adds `CLAUDE.md` to the setting `instructions` when it is loaded; also from a subfolder | once | once |
+| | the same without an `AGENTS.md` | once | - |
+
+- **Claude Code** gets a third text by the hand-over, with hook entries of its own like the other two (DSGN-R): `AGENTS.md`, when `hidden_by` names something for it, or when the session starts in a subfolder. With the setting `claude-md-and-agents-md` it says nothing, because Claude Code then reads the file itself. So both files are read before the branch is merged, and also when the company never takes the lines.
+- **Codex** gets `CLAUDE.md` when an `AGENTS.md` is beside it: at the start as the last part of the message of `on-session-start.sh`, and in a helper by the third entry. Its fallback names do not help, because Codex uses them only in a folder without an `AGENTS.md`.
+- **OpenCode** gets it from the plugin, which adds the path of the file to `instructions` in memory. No settings file is written. OpenCode then reads the whole file itself, and once also where it would have read it anyway. That its helpers get it too is an inference: the setting is one for all sessions. IMPL-AG tries it.
+
+There is no circle. Claude Code took each file once even when each had an `@` line to the other, and Codex and OpenCode fill in no `@` lines. `AGENTS.md` still gets a sentence, because an `@` line tells those two nothing.
+
+The third text has the limit of the other two in Claude Code, 9,500 characters. Codex keeps 48,000 bytes of what a hook says with today's `additionalContextLimit` of 12,000: in a trial 47,000 letters arrived whole and 49,000 did not, and 15,500 Chinese characters did and 16,500 did not. `CLAUDE.md` comes last there and gets what the rest of the message leaves (DSGN-R). The entry itself is not changed for this, because Codex would skip it until the user approves it again. A text that is cut says where the rest is, as in DSGN-R, and a third text that did not arrive is treated like a missing private one.
+
+**The user's own `AGENTS.md` can be overwritten by git.** Git takes an ignored file for one that nobody needs. When the team commits an `AGENTS.md` of its own, `git pull` puts it in the place of the user's without a word, which two trials showed. Without the entry in `info/exclude` git refused the pull and nothing was lost, but then the file is one `git add .` away from the team's repository. So the entry stays, and the start of each session copies the user's own `AGENTS.md` to `~/.ww/backups/` when it changed. When git tracks an `AGENTS.md` where the user's own was, the user is told once, with the path of the copy. What was written after the last start of a session is not in the copy. Rules that must not be lost are safer in `AGENTS.local.md`, a name that a team has less reason to commit; the report of `ww upgrade` says so.
+
+`ww check` names a company project whose `AGENTS.md` does not name `CLAUDE.md`. `ww uninstall` names the user's own `AGENTS.md` files with the private ones (DSGN-V), because without walter-worker Codex and OpenCode have only the sentence there.
 
 The private file is ignored through `info/exclude`, as everywhere, and the company's `.gitignore` stays as it is. The private files themselves are moved as everywhere (DSGN-T). The obstacles above do not matter here, because `CLAUDE.md` is read in any case.
 
@@ -333,18 +372,16 @@ This implements PRD-AJ.
 
 A file that hides `AGENTS.md` can come back after the move in several ways. Claude Code's `/init` tells the model to create a `CLAUDE.md`. A colleague commits one, or a branch brings one: in the reviewer's trial such a merge ended without a message and with both files. So three places look for it ([ARD-AE](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ae)).
 
-**A `CLAUDE.md` with the line `@AGENTS.md` hides nothing.** That is the state of a company project (DSGN-U), and none of the three says anything there. Before the lines are merged such a project can have an `AGENTS.md` that Claude Code does not read, and then the notice is right.
+**A `CLAUDE.md` with the line `@AGENTS.md` hides nothing.** That is the state of a company project (DSGN-U), and none of the three says anything there. Before the lines are merged Claude Code does not read the `AGENTS.md` of such a project by itself. There it is handed over (DSGN-U), so the start and the gate say nothing about it either, unless the hand-over failed.
 
 **The start of a session.** In a catalog project the start script of a Claude Code session asks `hidden_by` for the working folder; Codex and OpenCode read `AGENTS.md` whatever lies beside it. When an `AGENTS.md` there or above is hidden, the user gets one line with the reason and the way out, which is `ww upgrade` or the setting `claude-md-and-agents-md`. The model gets one sentence: which `AGENTS.md` was not loaded, and that it should be read before anything is changed. Codex is told today in the same way about a `CLAUDE.md` without an `AGENTS.md`.
-
-In a company project whose `CLAUDE.md` has the two lines, a Claude Code session that starts in a subfolder does not get `AGENTS.md` (table in DSGN-U). There the model gets the same sentence with the path of `AGENTS.md`; the user gets no line, because nothing is wrong.
 
 **The edit gate.** It does two things, and only in catalog projects, as with its other checks:
 
 - When `AGENTS.md` was hidden at the start of a Claude Code session, its first edit is refused once with the same sentence, like a missing hand-over (DSGN-R). The next try goes through.
 - An edit that would make a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`, at the top or in a subfolder, is refused when the project has an `AGENTS.md` and none of the three at its top. With the setting `claude-md-and-agents-md` it is not. The refusal names the right file. A `CLAUDE.md` with the line `@AGENTS.md` is let through. The user can make any of them by hand.
 
-**Once for each change.** Some of these states last, and rightly: two files that both have text of their own, or a company that has not merged the lines. So the user's line and the refused edit come once for each change, not in every session ([ARD-AH](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ah)). The program keeps, for each checkout, what it has told: which `AGENTS.md`, hidden by which files or setting, or which private files were not handed over. The record is a file in `~/.ww/status/`, where the start script already keeps when it last spoke about `ww setup` (`on-session-start.sh:144`). When that list changes, it speaks again; an edit of the text in the files is no change. When the state is gone, the record goes too. After that `ww check` goes on naming the state, and so does the status line where it has something to say. The one sentence for the model stays in every session, because each new session needs it to find the rules, and it stops nobody.
+**Once for each change.** Some of these states last, and rightly: two files in a personal project that both have text of their own, or a setting that the user wants as it is. So the user's line and the refused edit come once for each change, not in every session ([ARD-AH](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ah)). The program keeps, for each checkout, what it has told: which `AGENTS.md`, hidden by which files or setting, or which private files were not handed over. The record is a file in `~/.ww/status/`, where the start script already keeps when it last spoke about `ww setup` (`on-session-start.sh:144`). When that list changes, it speaks again; an edit of the text in the files is no change. When the state is gone, the record goes too. After that `ww check` goes on naming the state, and so does the status line where it has something to say. The one sentence for the model stays in every session, because each new session needs it to find the rules, and it stops nobody.
 
 The gate sees the edits that an agent makes with its own tools. A file that a command makes in another way is found at the next start.
 
@@ -371,8 +408,9 @@ It recommends the setting `claude-md-and-agents-md`, with which a forgotten priv
 | Codex: hand-over to a helper and after shortening | AI 查 | tried in DSGN-Q: QUES-M |
 | Teammates | AI 查 | tried in DSGN-Q |
 | Whether a model follows a handed-over rule as strictly | AI 查完人决定 | UNKNOWN: IMPL-AF |
-| A line in a company's `AGENTS.md` | 人决定 | QUES-O, tried in DSGN-U |
-| One command, a commit on a branch, the folders above | 人决定 | QUES-N |
+| Whose `AGENTS.md` it is in a company project, and that both files are read | 人决定 | QUES-O, ARD-AJ |
+| How each agent gets both files there | AI 查 | tried in DSGN-U |
+| One command, a commit on a branch, the folders above | 人决定 | the owner said yes: QUES-N |
 | Whether Cursor reads any of the old names | AI 查 | UNKNOWN: its page on rules does not say |
 
 ## Test Strategy
@@ -389,7 +427,9 @@ The ways to give Claude Code both files are in DSGN-Q. The other rejected option
 - The private text no longer stands under Claude Code's words that such instructions override its defaults (DSGN-Q).
 - A checkout's private text over 9,500 characters is no longer read whole by Claude Code, and the files above share as much again.
 - `@path` lines in a private file are no longer filled in for Claude Code.
-- A company project keeps two shared files. With an `AGENTS.md` there, Codex and OpenCode have the company's rules only when the model follows the start message. In Claude Code a session that starts in a subfolder gets `AGENTS.md` only when the model follows the sentence of the start script.
+- A company project keeps two shared files. A long `CLAUDE.md` reaches Codex only up to the limit of its hook, and a long `AGENTS.md` that is handed over to Claude Code only up to 9,500 characters.
+- Each checkout of a company project has its own copy of the user's `AGENTS.md`. Copies that are changed later differ.
+- In a company project a `CLAUDE.md` in a subfolder reaches Codex no more than today.
 - A helper that did not get the text is not noticed: the mark is one for the session.
 - One session that nobody ends keeps the whole machine waiting. Everything goes on working under the old names meanwhile.
 
@@ -398,6 +438,7 @@ The ways to give Claude Code both files are in DSGN-Q. The other rejected option
 | Risk | Mitigation |
 |---|---|
 | A model follows a handed-over rule less strictly | The two sentences of DSGN-Q; IMPL-AF asks a real model before a version with the new name is released |
+| `git pull` overwrites the user's own `AGENTS.md` in a company project | A copy at the start of each session, and a notice with its path (DSGN-U) |
 | All hooks are off, and nothing in the session can say so | `ww check`, and the sentence in the shared file. The owner accepted in the issue that the hook is the only way |
 | A company's file is changed as if it were the user's own | The kind is answered by the user and never guessed; the change waits on a local branch; nothing is pushed |
 | Claude Code changes the limit, or what hides `AGENTS.md` | The start of a session and `ww check` name what they know, and the trials can be repeated for a new version |
@@ -414,3 +455,4 @@ DSGN-V, "The way back".
 | 0.1.0 | 2026-12-28 | DSGN-P to DSGN-W (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | After a review with 23 points: one mover, the shared file on a local branch, the folders above are handed over, the machine waits for older programs, nothing is hidden in silence (ARD-AA to ARD-AE); `--undo` is gone. Personal and company projects (ARD-AF) |
 | 0.3.0 | 2026-12-28 | After a second look with nine points: a default branch that cannot be told, who leaves the mark, `hidden_by` and the setting, once for each change (ARD-AH), a company's `AGENTS.md` (ARD-AI, QUES-O), a real model before the release (IMPL-AF); `ww init` leaves `.gitignore` alone |
+| 0.4.0 | 2026-12-28 | The owner's answers to QUES-N and QUES-O: in a company project `AGENTS.md` is the user's own file, and every agent gets both files without relying on the model (ARD-AJ) |

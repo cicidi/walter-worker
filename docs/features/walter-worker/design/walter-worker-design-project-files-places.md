@@ -74,7 +74,7 @@ This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its
 
 ## Not there yet
 
-These places name none of the files today and change all the same: `models.py:93-106`, `cli.py:1012-1063` and `cli_check.py` get the kind of a project and the check (IMPL-AA, IMPL-AB).
+These places name none of the files today and change all the same: `models.py:93-106`, `cli.py:1012-1063` and `cli_check.py` get the kind of a project and the check (IMPL-AA, IMPL-AB). `features/worktree.py:133-140` and `hooks/hooks.json` get what a company project needs, and so does `.opencode/coworker-analytics/index.ts` (IMPL-AG).
 
 ## Skills and documents
 
@@ -165,3 +165,4 @@ Specifications that state the current state, without decision histories, change 
 | 0.1.0 | 2026-12-28 | The list at `02bca9b0` (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | Lines of `02bca9b0`; what a search cannot find; the tasks of the changed plan |
 | 0.2.1 | 2026-12-28 | Lines of `02bca9b0`; `ww init` leaves `.gitignore` alone |
+| 0.2.2 | 2026-12-28 | The places of IMPL-AG |
