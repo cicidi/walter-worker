@@ -153,7 +153,7 @@ def test_the_card_shows_what_the_record_holds(machine, monkeypatch):
 def test_a_session_whose_process_is_gone_has_ended(machine, state):
     ended = subprocess.Popen(["true"])
     ended.wait()
-    machine.session("ses_gone", state=state, process=f"{ended.pid} {machine.started}")
+    machine.session("ses_gone", state=state, last=int(time.time()), process=f"{ended.pid} {machine.started}")
     machine.session("ses_later", state=state, process=f"{os.getpid()} Mon Jan  1 00:00:00 2024")  # the number belongs to another one now
     machine.session(state=state)
     assert (shown("ses_gone")["state"], shown("ses_later")["state"]) == ("ended", "ended")

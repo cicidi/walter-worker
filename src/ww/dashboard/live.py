@@ -741,7 +741,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
                 says = "unknown"  # it runs, and its record was closed while it was not seen
             if says != state:
                 state, since = says, last or None
-        elif state not in OPEN or now - last <= NEW_S:
+        elif state not in OPEN or (now - last <= NEW_S and not (gone and agent == "opencode")):  # its process is written first
             pass
         elif not gone:
             if state != "idle" and now - last > STALE_S:
