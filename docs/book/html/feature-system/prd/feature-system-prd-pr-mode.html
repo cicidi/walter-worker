@@ -67,7 +67,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
-<td>In the mode <code>ask</code>, a call that opens or merges a pull request waits for the user&#x27;s yes, whatever permission mode Claude Code is in. In the mode <code>auto</code> it goes on, except as <a class="id-ref" href="#PRD-AE">PRD-AE</a> says. Codex cannot ask the user in the middle of a call, so there the call is refused in <code>ask</code> (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Y">ARD-Y</a>).</td>
+<td>In the mode <code>ask</code>, a call that opens or merges a pull request waits for the user&#x27;s yes, whatever permission mode Claude Code is in. In the mode <code>auto</code> it goes on, except as <a class="id-ref" href="#PRD-AE">PRD-AE</a> says. Codex and OpenCode cannot ask the user in the middle of a call, so there the call is refused in <code>ask</code> (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Y">ARD-Y</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
@@ -79,7 +79,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
-<td>The user switches the mode by typing <code>/pr-mode</code>, in Codex <code>pr-mode</code> without the slash, or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds.</td>
+<td>The user switches the mode by typing <code>/pr-mode</code>, in Codex <code>pr-mode</code> without the slash, or in Claude Code with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds.</td>
 </tr>
 <tr>
 <td><del><strong>PRD-AG</strong></del></td>
@@ -102,7 +102,7 @@
 <ul>
 <li>Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is not a security boundary (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>).</li>
 <li>Pushes, comments, reviews and closing a pull request.</li>
-<li>AI tools other than Claude Code and Codex.</li>
+<li>AI tools other than Claude Code, Codex and OpenCode.</li>
 <li>A place in the list that Shift+Tab goes through, and a mode in the status line that can be clicked (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-S">ARD-S</a>).</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -153,6 +153,16 @@
 <td>0.6.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#PRD-AC">PRD-AC</a>, <a class="id-ref" href="#PRD-AF">PRD-AF</a>: the mode in Codex (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Y">ARD-Y</a>)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AC">PRD-AC</a>, <a class="id-ref" href="#PRD-AF">PRD-AF</a>: the mode in OpenCode (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>)</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AF">PRD-AF</a>: in OpenCode only the command <code>/pr-mode</code> (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

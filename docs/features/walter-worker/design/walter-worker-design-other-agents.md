@@ -9,11 +9,11 @@ last_verified: 2026-12-28
 
 # walter-worker — Design: agents beside Claude Code
 
-This is a part of the [parent design](walter-worker-design.md). It meets the [PRD part on agents beside Claude Code](../prd/walter-worker-prd-other-agents.md). What is said of Codex was tried with version 0.154.0.
+This is a part of the [parent design](walter-worker-design.md). It meets the [PRD part on agents beside Claude Code](../prd/walter-worker-prd-other-agents.md). What is said of Codex was tried with version 0.154.0, and of OpenCode with 1.19.5.
 
 ## Problem Statement
 
-Claude Code loads `CLAUDE.md` and `CLAUDE.local.md`. Codex loads `AGENTS.md` and neither of the two ([its documentation](https://learn.chatgpt.com/docs/agent-configuration/agents-md)). A project with rules for Claude Code alone therefore had none in Codex, and a session there did not know its feature's context.
+Claude Code loads `CLAUDE.md` and `CLAUDE.local.md`. Codex loads `AGENTS.md` and neither of the two ([its documentation](https://learn.chatgpt.com/docs/agent-configuration/agents-md)). A project with rules for Claude Code alone therefore had none in Codex, and a session there did not know its feature's context. OpenCode loads `AGENTS.md` too and not `CLAUDE.local.md`, and it runs none of the hooks that hold the rules in the other two.
 
 ## Goals and Non-goals
 
@@ -41,13 +41,35 @@ The hook `on-session-start.sh` knows Codex by `in_codex` in `feature_gate.py`: a
 
 Codex shortens what a hook says to about 2,500 tokens and drops the middle. The hook's entry in `hooks/hooks.json` therefore sets `additionalContextLimit` to 12,000. Claude Code 2.1.349 accepts the entry and ignores that key.
 
+### DSGN-N — The plugin inside OpenCode
+
+This implements PRD-AB and PRD-AC, and in OpenCode the checks of [feature-system](../../feature-system/design/feature-system-design.md) DSGN-G and DSGN-S.
+
+OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own process. `index.ts` is the only file that knows OpenCode's names. It turns what happens into the data that a hook of Claude Code gets, and `hook-scripts.ts` starts the script of that hook.
+
+| In OpenCode | Script | What the plugin does with the answer |
+|---|---|---|
+| `tool.execute.before`, for a tool that changes files, `bash`, or a tool named after a pull request | `on-pre-tool.sh` | Throws the refusal, which ends the call and reaches the model. It keeps a note for `tool.execute.after`, which puts it behind the output of the session's next tool that succeeds |
+| `command.execute.before`, for the command `pr-mode` | `on-user-prompt.sh` | Shows the answer as a notice and stops the command (feature-system DSGN-R) |
+| `experimental.chat.system.transform`, before each request to the model | `on-session-start.sh` | Adds the text to the system prompt. The text is added every time, so it is still there after OpenCode shortened the conversation. The script runs once for a session, and again when a `CLAUDE.local.md` of its folder or of one above changed, for example because a feature was activated |
+
+**What the start tells.** It is the text of DSGN-M with three differences. OpenCode reads `CLAUDE.md` when there is no `AGENTS.md`, so it is not told to. No automatic handoff is promised, because none is written when a session of OpenCode ends. A line for the user, such as the result of the health check, is not shown.
+
+**Subagents.** A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session's PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either. When OpenCode does not say within 3 seconds whether a session has a parent, the session gets no text and cannot switch the PR mode, and OpenCode is asked again the next time. Its calls are still checked, under its own id.
+
+**A stopped call.** OpenCode makes an edit also when the user stopped the session while the script ran. The plugin hears of the stop as the event `session.error` with the name `MessageAbortedError`. It then ends the script and throws, so the edit is not made. The user's next message is not touched by it.
+
+**Nothing recorded.** The scripts keep no session folder and no state record for OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). The log of changed files is the exception: the gate reads it itself.
+
+**Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds. After that it is stopped with everything it started, and the work goes on as if it had said nothing. The edit gate waits up to 33 seconds for a checkout that is new, so a patch into two new worktrees can take longer than 60 and then goes on unchecked. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
+
 ### DSGN-O — A feature works in both agents
 
 This implements PRD-AD. The specification of a feature says what a session of Codex gets, in the clause that says it for Claude Code or in one beside it. What Codex does not allow stands there with the reason and the version it was seen in. The review of a feature asks for it. The first clause written this way is [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg) of the web dashboard.
 
 ## Test Strategy
 
-PRD-AD is a rule for documents and is checked in the review of each feature. For PRD-AA there is TST-AG of the [test plan](../test-plan/walter-worker-test-plan.md). Codex itself needs an account or a stand-in for the model, so the last part is done by hand.
+PRD-AD is a rule for documents and is checked in the review of each feature. TST-AH of the [test plan](../test-plan/walter-worker-test-plan.md) covers OpenCode, and TST-AG covers Codex. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.
 
 ## Risks and Mitigations
 
@@ -55,10 +77,14 @@ PRD-AD is a rule for documents and is checked in the review of each feature. For
 |---|---|
 | A line `@file` inside `CLAUDE.local.md` is not taken in by Codex | None; the model sees the line and can read the file |
 | Codex renames its session files, and the hook takes it for Claude Code | The calls are still recognized by their turn; the start then lacks the private file |
+| OpenCode changes its plugin interface; its documentation already describes another one | Only `index.ts` knows the interface. A plugin that OpenCode cannot use checks nothing, and nothing says so yet |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | DSGN-M (cicidi/walter-worker#251) |
-| 0.2.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
+| 0.2.0 | 2026-12-28 | DSGN-N: OpenCode (cicidi/walter-worker#273) |
+| 0.2.1 | 2026-12-28 | DSGN-N: only the command switches the PR mode; the text follows a changed `CLAUDE.local.md`; unknown sessions; 60 seconds |
+| 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
+| 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |

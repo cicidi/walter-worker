@@ -32,9 +32,9 @@
       
       <div class="doc-body">
         <h2 id="walter-worker--design-agents-beside-claude-code">walter-worker — Design: agents beside Claude Code</h2>
-<p>This is a part of the <a href="walter-worker-design.html">parent design</a>. It meets the <a href="../prd/walter-worker-prd-other-agents.html">PRD part on agents beside Claude Code</a>. What is said of Codex was tried with version 0.154.0.</p>
+<p>This is a part of the <a href="walter-worker-design.html">parent design</a>. It meets the <a href="../prd/walter-worker-prd-other-agents.html">PRD part on agents beside Claude Code</a>. What is said of Codex was tried with version 0.154.0, and of OpenCode with 1.19.5.</p>
 <h3 id="problem-statement">Problem Statement</h3>
-<p>Claude Code loads <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code>. Codex loads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and neither of the two (<a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">its documentation</a>). A project with rules for Claude Code alone therefore had none in Codex, and a session there did not know its feature&#x27;s context.</p>
+<p>Claude Code loads <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code>. Codex loads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and neither of the two (<a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">its documentation</a>). A project with rules for Claude Code alone therefore had none in Codex, and a session there did not know its feature&#x27;s context. OpenCode loads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> too and not <code>CLAUDE.local.md</code>, and it runs none of the hooks that hold the rules in the other two.</p>
 <h3 id="goals-and-non-goals">Goals and Non-goals</h3>
 <p>The rules reach both agents without a second copy. Rules for all projects of a user are not covered: Codex reads those from <code>~/.codex/AGENTS.md</code>, which is the user&#x27;s file, and walter-worker does not write it.</p>
 <h3 id="design">Design</h3>
@@ -73,10 +73,39 @@
 <li>It leaves out the warning about the <code>CLAUDE.local.md</code> of a parent folder, because Codex loaded none.</li>
 </ul>
 <p>Codex shortens what a hook says to about 2,500 tokens and drops the middle. The hook&#x27;s entry in <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> therefore sets <code>additionalContextLimit</code> to 12,000. Claude Code 2.1.349 accepts the entry and ignores that key.</p>
+<a id="dsgn-n--the-plugin-inside-opencode"></a><h4 id="DSGN-N"><a id="dsgn-n"></a><a class="id-ref" href="#DSGN-N">DSGN-N</a> — The plugin inside OpenCode</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AB">PRD-AB</a> and <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AC">PRD-AC</a>, and in OpenCode the checks of <a href="../../feature-system/design/feature-system-design.html">feature-system</a> <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-G">DSGN-G</a> and DSGN-S.</p>
+<p>OpenCode starts the plugin in <code>.opencode/coworker-analytics/</code> inside its own process. <code>index.ts</code> is the only file that knows OpenCode&#x27;s names. It turns what happens into the data that a hook of Claude Code gets, and <code>hook-scripts.ts</code> starts the script of that hook.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>In OpenCode</th>
+<th>Script</th>
+<th>What the plugin does with the answer</th>
+</tr></thead><tbody>
+<tr>
+<td><code>tool.execute.before</code>, for a tool that changes files, <code>bash</code>, or a tool named after a pull request</td>
+<td><code>on-pre-tool.sh</code></td>
+<td>Throws the refusal, which ends the call and reaches the model. It keeps a note for <code>tool.execute.after</code>, which puts it behind the output of the session&#x27;s next tool that succeeds</td>
+</tr>
+<tr>
+<td><code>command.execute.before</code>, for the command <code>pr-mode</code></td>
+<td><code>on-user-prompt.sh</code></td>
+<td>Shows the answer as a notice and stops the command (feature-system DSGN-R)</td>
+</tr>
+<tr>
+<td><code>experimental.chat.system.transform</code>, before each request to the model</td>
+<td><code>on-session-start.sh</code></td>
+<td>Adds the text to the system prompt. The text is added every time, so it is still there after OpenCode shortened the conversation. The script runs once for a session, and again when a <code>CLAUDE.local.md</code> of its folder or of one above changed, for example because a feature was activated</td>
+</tr>
+</tbody></table></div>
+<p><strong>What the start tells.</strong> It is the text of <a class="id-ref" href="#DSGN-M">DSGN-M</a> with three differences. OpenCode reads <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> when there is no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, so it is not told to. No automatic handoff is promised, because none is written when a session of OpenCode ends. A line for the user, such as the result of the health check, is not shown.</p>
+<p><strong>Subagents.</strong> A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session&#x27;s PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either. When OpenCode does not say within 3 seconds whether a session has a parent, the session gets no text and cannot switch the PR mode, and OpenCode is asked again the next time. Its calls are still checked, under its own id.</p>
+<p><strong>A stopped call.</strong> OpenCode makes an edit also when the user stopped the session while the script ran. The plugin hears of the stop as the event <code>session.error</code> with the name <code>MessageAbortedError</code>. It then ends the script and throws, so the edit is not made. The user&#x27;s next message is not touched by it.</p>
+<p><strong>Nothing recorded.</strong> The scripts keep no session folder and no state record for OpenCode, because its sessions come from its own database (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a> QUES-S). The log of changed files is the exception: the gate reads it itself.</p>
+<p><strong>Never in the way.</strong> No failure leaves the plugin; only a refusal does. A script has 60 seconds. After that it is stopped with everything it started, and the work goes on as if it had said nothing. The edit gate waits up to 33 seconds for a checkout that is new, so a patch into two new worktrees can take longer than 60 and then goes on unchecked. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or <code>opencode.enabled</code> in <code>~/.ww/coworker.yaml</code> is not on, no script is started. The switch is read each time, so it holds at once.</p>
 <a id="dsgn-o--a-feature-works-in-both-agents"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — A feature works in both agents</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AD">PRD-AD</a>. The specification of a feature says what a session of Codex gets, in the clause that says it for Claude Code or in one beside it. What Codex does not allow stands there with the reason and the version it was seen in. The review of a feature asks for it. The first clause written this way is <a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a> of the web dashboard.</p>
 <h3 id="test-strategy">Test Strategy</h3>
-<p><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AD">PRD-AD</a> is a rule for documents and is checked in the review of each feature. For <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AA">PRD-AA</a> there is <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AG">TST-AG</a> of the <a href="../test-plan/walter-worker-test-plan.html">test plan</a>. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.</p>
+<p><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AD">PRD-AD</a> is a rule for documents and is checked in the review of each feature. <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AH">TST-AH</a> of the <a href="../test-plan/walter-worker-test-plan.html">test plan</a> covers OpenCode, and <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AG">TST-AG</a> covers Codex. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
@@ -89,6 +118,10 @@
 <tr>
 <td>Codex renames its session files, and the hook takes it for Claude Code</td>
 <td>The calls are still recognized by their turn; the start then lacks the private file</td>
+</tr>
+<tr>
+<td>OpenCode changes its plugin interface; its documentation already describes another one</td>
+<td>Only <code>index.ts</code> knows the interface. A plugin that OpenCode cannot use checks nothing, and nothing says so yet</td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -104,6 +137,21 @@
 </tr>
 <tr>
 <td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: OpenCode (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: only the command switches the PR mode; the text follows a changed <code>CLAUDE.local.md</code>; unknown sessions; 60 seconds</td>
+</tr>
+<tr>
+<td>0.2.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: a call that the user stops is not made; what 60 seconds do not cover</td>
+</tr>
+<tr>
+<td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-O">DSGN-O</a> (cicidi/walter-worker#275)</td>
 </tr>

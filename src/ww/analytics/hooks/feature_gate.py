@@ -55,9 +55,9 @@ OFF_WORDS = ("0", "false", "off", "no")
 # The coworker the hook found (common.sh), else the one on the PATH.
 COWORKER = os.environ.get("CW") or "ww"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
-# Codex changes files with one tool, or a shell command of the same name, whose text names each file.
+# Codex changes files with one tool, which OpenCode has too, or a shell command of the same name, whose text names each file.
 PATCH = "apply_patch"
-PATCHED = re.compile(r"(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+?)\s*$")
+PATCHED = re.compile(r"(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to):[^\S\n]*(.+?)\s*$")
 # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
@@ -220,10 +220,14 @@ def commit_folder(words, folder):
     return folder if words[i:i + 1] == ["commit"] else ""
 
 
-def in_codex(payload):
-    """Whether Codex sent the payload and not Claude Code: its calls and prompts name their turn. The start
-    of a session has no turn yet; there the name of the session's file tells."""
-    return "turn_id" in payload or os.path.basename(str(payload.get("transcript_path"))).startswith("rollout-")
+def other_agent(payload):
+    """The name of the agent that sent the payload, "" for Claude Code. The plugin of OpenCode says it. The calls
+    and prompts of Codex name their turn. The start of a session has no turn yet; there the name of the session's
+    file tells."""
+    if payload.get("agent") == "opencode":
+        return "OpenCode"
+    named = os.path.basename(str(payload.get("transcript_path"))).startswith("rollout-")
+    return "Codex" if "turn_id" in payload or named else ""
 
 
 def patched(text, folder):
@@ -253,7 +257,7 @@ def targets_of(payload):
         if run.name == "git":
             folder = commit_folder(run.words[1:], run.folder)
             targets += [os.path.realpath(folder)] if folder else []
-        elif run.name == PATCH and in_codex(payload):
+        elif run.name == PATCH and other_agent(payload) == "Codex":
             targets += patched(command, run.folder)
     return list(dict.fromkeys(targets))
 

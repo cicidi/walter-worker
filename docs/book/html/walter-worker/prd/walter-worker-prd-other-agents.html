@@ -32,9 +32,9 @@
       
       <div class="doc-body">
         <h2 id="walter-worker--prd-agents-beside-claude-code">walter-worker — PRD: agents beside Claude Code</h2>
-<p>This is a part of the <a href="walter-worker-prd.html">parent PRD</a>. It says what walter-worker does for a session of an agent that is not Claude Code. Codex, the coding agent of OpenAI, is the first of them; OpenCode has its own requirements in the areas that support it.</p>
+<p>This is a part of the <a href="walter-worker-prd.html">parent PRD</a>. It says what walter-worker does for a session of an agent that is not Claude Code. They are Codex, the coding agent of OpenAI, and OpenCode, an open source agent that works with the models of many makers.</p>
 <h3 id="overview">Overview</h3>
-<p>walter-worker was built for Claude Code. Codex can install the same plugin and runs most of its hooks, which are the scripts an agent starts at fixed moments of a session. It reads other files, though, and sends other data, so what holds in Claude Code did not hold there. The owner wants every agent to work by the same rules and to show up in the same places (cicidi/walter-worker#251).</p>
+<p>walter-worker was built for Claude Code. Codex can install the same plugin and runs most of its hooks, which are the scripts an agent starts at fixed moments of a session. It reads other files, though, and sends other data, so what holds in Claude Code did not hold there. OpenCode knows neither the plugin nor its hooks; it loads a plugin of its own kind. The owner wants every agent to work by the same rules and to show up in the same places (cicidi/walter-worker#251, cicidi/walter-worker#273).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -42,7 +42,7 @@
 </tr></thead><tbody>
 <tr>
 <td>The rules of a project are written once and every agent follows them</td>
-<td>A session of Codex and one of Claude Code in the same checkout are given the same text</td>
+<td>A session of Codex, one of OpenCode and one of Claude Code in the same checkout are given the same text</td>
 </tr>
 <tr>
 <td>A feature works in both agents</td>
@@ -53,6 +53,7 @@
 <ul>
 <li>As somebody who uses both agents, I want a new feature to work in either, so that I need not remember which session can do what.</li>
 <li>As somebody who uses Claude Code and Codex in one project, I want to write a rule once, so that the two do not drift apart.</li>
+<li>As somebody who works in OpenCode for a day, I want its session to know my feature and to stop where Claude Code stops, so that I need not watch it more closely.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -64,16 +65,25 @@
 <td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the shared rules of a project, and its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> only takes them in with the line <code>@AGENTS.md</code>. The user&#x27;s private rules and the feature stay in <code>CLAUDE.local.md</code>, and a session of Codex is given that file too (<a href="../decision-history/walter-worker-decision-history.html#ard-s">ARD-S</a>, design <a href="../design/walter-worker-design-other-agents.html">DSGN-M</a>).</td>
 </tr>
 <tr>
+<td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
+<td>A session of OpenCode starts with what a session of Codex is given: <code>CLAUDE.local.md</code>, the active feature, its last handoff and the open tasks (<a href="../decision-history/walter-worker-decision-history.html#ard-t">ARD-T</a>, design <a class="id-ref" href="../design/walter-worker-design-other-agents.html#DSGN-N">DSGN-N</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
+<td>Nothing walter-worker does in OpenCode stops OpenCode: when a script is missing, fails or hangs, the work goes on. While support for OpenCode is off, nothing is checked and nothing is added.</td>
+</tr>
+<tr>
 <td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
 <td>A feature counts as finished only when it works in Claude Code and in Codex. Where Codex does not allow a part of it, the feature&#x27;s spec names that part and the reason, and where the user would look for it, the program says so too (<a href="../decision-history/walter-worker-decision-history.html#ard-u">ARD-U</a>, design <a href="../design/walter-worker-design-other-agents.html">DSGN-O</a>).</td>
 </tr>
 </tbody></table></div>
 <p>What else holds for a session of Codex stands in its area: its records and its place on the Live page in PRD-T and PRD-U of <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a>, and its tasks in PRD-AJ and PRD-AK of <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</p>
-<p>The two checks before a change, for a feature and for the pull request mode, hold in Codex by <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and PRD-AF of <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</p>
+<p>The two checks before a change, for a feature and for the pull request mode, hold in Codex and in OpenCode by <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and PRD-AF of <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
-<li>OpenCode in the rule of <a class="id-ref" href="#PRD-AD">PRD-AD</a>: what it supports is said in each area (cicidi/walter-worker#273 has its sessions on the Live page).</li>
-<li>A lead that runs in Codex: only Claude Code leads a team for now, and Codex takes tasks. The owner decided it in cicidi/walter-worker#251.</li>
+<li>A lead that runs in Codex or OpenCode: only Claude Code leads a team for now. The owner decided it in cicidi/walter-worker#251 and cicidi/walter-worker#273.</li>
+<li>OpenCode on the Live page: a later step of cicidi/walter-worker#273.</li>
+<li>OpenCode in the rule of <a class="id-ref" href="#PRD-AD">PRD-AD</a>: what it supports is said in each area.</li>
 <li>Rules for all projects of a user, which Codex reads from the user&#x27;s own <code>~/.codex/AGENTS.md</code>.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -82,7 +92,7 @@
 <li><strong>Preferences:</strong> the rules stand under the file name that most agents read.</li>
 <li><strong>Time:</strong> not apply; the owner set no date.</li>
 <li><strong>Resources:</strong> not apply.</li>
-<li><strong>Tools:</strong> the Codex program, to try a change in a real session.</li>
+<li><strong>Tools:</strong> the Codex and the OpenCode program, to try a change in a real session.</li>
 </ul>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -103,12 +113,12 @@
 <tr>
 <td>0.2.0</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#PRD-AD">PRD-AD</a>: a feature is finished when it works in both agents, the owner&#x27;s rule (cicidi/walter-worker#275)</td>
+<td><a class="id-ref" href="#PRD-AB">PRD-AB</a>, <a class="id-ref" href="#PRD-AC">PRD-AC</a>: OpenCode (cicidi/walter-worker#273)</td>
 </tr>
 <tr>
-<td>0.2.1</td>
+<td>0.3.0</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#PRD-AD">PRD-AD</a> names its decision and its clause</td>
+<td><a class="id-ref" href="#PRD-AD">PRD-AD</a>: a feature is finished when it works in both agents, the owner&#x27;s rule, with its decision and its clause (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

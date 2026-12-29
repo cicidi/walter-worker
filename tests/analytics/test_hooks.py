@@ -884,6 +884,20 @@ def test_codex_is_not_told_of_a_parents_file_that_it_never_loads(tmp_path):
     assert "comes from a parent folder" in _told_at_the_start(tmp_path)
 
 
+# ---- walter-worker TST-AH: the start of a session of OpenCode ----
+
+def test_opencode_is_given_the_private_file_and_nothing_that_does_not_hold_there(tmp_path):
+    (tmp_path / "CLAUDE.local.md").write_text("of the home folder\n")
+    local = "Answer in French.\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n"
+    told = _told_at_the_start(tmp_path, local, ["CLAUDE.md"], agent="opencode")
+    assert told.index("Answer in French.") < told.index("Feature: shop")
+    assert "which OpenCode does not load by itself" in told and "Codex does not" not in told
+    assert "the rules of this project" not in told, "OpenCode reads CLAUDE.md when there is no AGENTS.md"
+    assert "ww handoff write shop" in told and "automatic one" not in told
+    ours = tmp_path / ".ww/analytics"
+    assert not (ours / "live").exists() and not list(ours.glob("sessions/*/*.yaml"))
+
+
 # ---- analytics-listener TST-AA: the records of a session of Codex ----
 
 def test_a_session_of_codex_is_recorded_as_one(tmp_path):

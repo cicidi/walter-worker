@@ -2,7 +2,7 @@
 
 ask: the call waits for the user's yes, in every permission mode, also in auto mode.
 auto: the call goes on.
-Codex cannot ask, so there the call is refused in the mode ask.
+Codex and OpenCode cannot ask, so there the call is refused in the mode ask.
 
 A mode is set for one session or for one repo and all its worktrees. The session wins
 over the repo. With neither, it is auto in a project of the catalog and outside any repo, and
@@ -607,7 +607,7 @@ def main(args):
     payload = json.load(sys.stdin)
     if args[0] == "prompt":
         typed = PROMPT.fullmatch(str(payload.get("prompt") or ""))
-        if typed and (typed[1] or feature_gate.in_codex(payload)):  # Codex keeps what starts with / for itself
+        if typed and (typed[1] or feature_gate.other_agent(payload) == "Codex"):  # Codex keeps what starts with / for itself
             said = switch(typed[2].split(), str(payload.get("session_id") or ""), payload.get("cwd") or os.getcwd())
             print(json.dumps({"decision": "block", "reason": said}))
         return
@@ -617,9 +617,11 @@ def main(args):
         reason = f"The PR mode could not be checked ({type(error).__name__}), so this call needs the user's yes."
     if reason:
         decision = "ask"
-        if feature_gate.in_codex(payload):  # it cannot ask: it reports an error and lets the call go on
+        agent = feature_gate.other_agent(payload)
+        if agent:  # it cannot ask: Codex reports an error and lets the call go on
             decision = "deny"
-            reason += " Codex cannot ask for it. Tell the user: to allow it, they type pr-mode auto as a message; then repeat the call."
+            word = "pr-mode auto as a message" if agent == "Codex" else "/pr-mode auto"
+            reason += f" {agent} cannot ask for it. Tell the user: to allow it, they type {word}; then repeat the call."
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
                                                  "permissionDecisionReason": reason, **note(*args[1:])}}))
 

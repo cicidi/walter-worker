@@ -186,7 +186,7 @@ The dashboard, session summaries, knowledge cards, and hook registration are spe
 
 ## Further Notes
 
-The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing itself: it only starts the session summary when OpenCode quits and asks for `ww state-update` before a compaction. Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
+The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing itself: it starts the session summary when OpenCode quits, asks for `ww state-update` before a compaction, and holds the rules of a session (walter-worker DSGN-N). Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
 
 ## Alternatives Considered
 
@@ -284,4 +284,5 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.25.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.26.0 | 2026-12-28 | DSGN-G: sessions of Codex (cicidi/walter-worker#251) |
 | 0.27.0 | 2026-12-28 | DSGN-H: a running and an ended session of Codex (cicidi/walter-worker#251) |
-| 0.27.1 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |
+| 0.27.1 | 2026-12-28 | Further Notes: what the OpenCode plugin does (cicidi/walter-worker#273) |
+| 0.27.2 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |

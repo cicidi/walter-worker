@@ -112,8 +112,9 @@ def _opencode() -> dict:
         locked = f"{config.GLOBAL_CONFIG} cannot be read: {' '.join(str(error).split())[:200]}"
     return {"name": "opencode", "kind": "setting", "on": on, "default": False, "where": str(config.GLOBAL_CONFIG),
             "source": str(config.GLOBAL_CONFIG) if on else "default", "locked": locked, "overrides": [],
-            "what": "OpenCode support: its sessions are recorded, approved skills are written for it, and `ww sync` "
-                    "writes its settings. The recorder inside OpenCode comes with setup/opencode-cursor.sh."}
+            "what": "OpenCode support: its sessions are recorded and follow the edit gate and the PR mode, approved skills "
+                    "are written for it, and `ww sync` writes its settings. The plugin inside OpenCode comes with "
+                    "setup/opencode-cursor.sh."}
 
 
 def _pr_mode() -> dict:
