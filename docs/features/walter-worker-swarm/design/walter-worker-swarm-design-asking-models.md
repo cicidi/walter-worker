@@ -31,7 +31,7 @@ This implements PRD-AL, PRD-AN and PRD-AR. The three stages of PRD-AL are carrie
 
 1. **The call is read.** Read the settings and look at the form of every name (DSGN-S). Read the text. Look whether the output folder, or the nearest folder above it that exists, can be written, and whether the names are free.
 2. **The seats are checked.** Look whether this is a sandbox without network (DSGN-Z). Refresh the list of models if it is too old (DSGN-X), and settle with it what stands after an `@`. Check all seats, each in a thread of its own (DSGN-T). Print the reason of each that failed. End here when none is left.
-3. **The seats are asked.** Take the keys out of the text and print the places (DSGN-Y). Make the folder, for `--new-folder` a fresh one with the mode 0700 whose path is printed first, and `facts.json`, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write `facts.json` again at the end.
+3. **The seats are asked.** Take the keys out of the text and print the places (DSGN-Y). Make the folder and `facts.json`, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write `facts.json` again at the end.
 
 Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. On a file system without links the answer is written straight to its name with the same option as `facts.json`, so that a paid answer is not lost. `facts.json` is replaced in one step. So a reader never sees half of a file.
 
@@ -209,7 +209,11 @@ This implements PRD-AQ and the ends of a call in PRD-AN.
 
 **Starting.** Every program is started without a shell and in a process group of its own. The variable `PWD` is set to its working folder. OpenCode takes its folder from `PWD` and not from the folder it is started in: with the caller's `PWD` it sent the path and the `AGENTS.md` of the caller's checkout (tried).
 
-**Variables.** A program gets only these of the caller, and what its adapter adds: `PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `TERM`, `TMPDIR`, `LANG` and those that begin with `LC_`; `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, through which a login can be kept; and for a network behind a proxy `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` in capital and small letters, `SSL_CERT_FILE`, `SSL_CERT_DIR` and `NODE_EXTRA_CA_CERTS`. A list of what must be taken out would never be complete. All three tools answered with the first two groups (tried); the third was not tried.
+**Which program.** One function finds the program of a tool. It takes the first one of the name on the PATH, follows its links, and compares both paths with the places of PRD-AP. The projects come from the catalog. A worktree is found by its file `.git`: it names a folder under `.git/worktrees/` of the checkout it belongs to, and the file `gitdir` there names the worktree back. Both are read as text, because `git` started in a folder of a session's choice reads settings that the session may have written. `settings._in_catalog` starts `git` today and stays as it is.
+
+A started program gets a PATH made of the folder its program was found in, before links are followed, and `/usr/local/bin`, `/usr/bin` and `/bin`. The first is needed because a tool installed with `npm` can be a script that looks for `node` beside it. With this PATH all three tools of the owner's machine start, and Claude Code and Codex find their login (tried, without a call to a model).
+
+**Variables.** A program gets only these of the caller, and what its adapter adds: `HOME`, `USER`, `LOGNAME`, `SHELL`, `TERM`, `TMPDIR`, `LANG` and those that begin with `LC_`; `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, through which a login can be kept; and for a network behind a proxy `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` in capital and small letters, `SSL_CERT_FILE`, `SSL_CERT_DIR` and `NODE_EXTRA_CA_CERTS`. A list of what must be taken out would never be complete. All three tools answered with the first two groups and the caller's `PATH` (tried); the third was not tried.
 
 The text goes to standard input. No argument holds any part of it.
 
@@ -232,7 +236,7 @@ This implements PRD-AV. A calling session leaves variables behind for the comman
 
 **In the sandbox of Codex** the variable `CODEX_SANDBOX_NETWORK_DISABLED` is `1`. It is no sign by itself: a command that a rule allowed ran outside the sandbox and had the variable all the same, with a way to the network and the right to write anywhere (tried). So `ww ask` also asks the system for a way out: it connects a UDP socket to an address outside the machine, which sends no packet and fails when there is no way. Only when the variable is set and this fails does it end with the message of PRD-AV. Outside the sandbox the call succeeded (tried). That it fails inside is an inference from Codex's sandbox having no network; it was not seen, because the sandbox does not start on the machine of the trial.
 
-A rule lets `ww ask` out of the sandbox for good (DSGN-AB). Without it, Codex asks the user at each call, and a run of Codex without a person cannot use `ww ask`.
+A rule will let one form of `ww ask` out of the sandbox for good (DSGN-AB). It is built last. Without it, Codex asks the user at each call, and a run of Codex without a person cannot use `ww ask`.
 
 On a Linux that does not let programs open a sandbox, every command inside Codex fails before `ww` starts, so no message of ours can appear there. A command that a rule allows runs there all the same (tried).
 
@@ -250,38 +254,48 @@ cicidi/walter-worker#277 will show the calls of a session on its card and keep t
 
 ### DSGN-AB — The rule for Codex
 
-This implements PRD-BC. The file is `$CODEX_HOME/rules/walter-worker.rules`, or `~/.codex/rules/walter-worker.rules` without that variable:
+This implements PRD-BC, where the rule itself stands. The file `walter-worker.rules` begins with two lines of comment, before the rule:
 
 ```
 # Written by "ww setup" of walter-worker. "ww setup --remove" takes it out.
-# It lets a session of Codex send any text it names to the models you have a login for, without asking you.
-prefix_rule(
-    pattern = ["/home/me/.ww/bin/ww", "ask", "--new-folder"],
-    decision = "allow",
-    justification = "walter-worker: ask other models",
-)
+# It lets every session of Codex send files of your catalog's projects to your seats, without asking you.
 ```
 
-The path is `bin/ww` in walter-worker's folder. It is a link that stays when walter-worker is updated, and it leads to a copy of the program under `~/.ww/tools/` and never to a checkout. The examples that Codex can hold in a rule (`match`, `not_match`) are left out: a wrong one stops Codex from starting, and setup checks the same before.
+The path in the rule is a link that stays when walter-worker is updated. It leads to a copy of the program under `~/.ww/tools/`, or, after `ww self-install --editable`, to a program that runs the files of a checkout; so there is no rule with such a build. `~/.ww/build.json` says in `editable` which one it is. The examples that Codex can hold in a rule (`match`, `not_match`) are left out: a wrong one stops Codex from starting, and setup checks the same before.
 
-What Codex 0.180.0 did with this rule, in a settings folder of its own, with a service that asked for these commands and a program in place of `ww` that wrote down each start:
+**The record.** When the user agrees, setup writes `codex-rule.json` into walter-worker's folder, with the full paths of the rule file, the settings file, walter-worker's folder and Codex's settings folder, the program of each tool, and the version of Codex that proved the file. The allowed form finds the record from the place of its own running code and not from a variable. Without a record it refuses. `ww setup --remove`, `ww purge` and `ww self-install --editable` find the rule file through the record too, so a changed `CODEX_HOME` does not hide it.
+
+**One function for the conditions** gives back the first one that is not met. Setup, the allowed form and `ww check` all use it. It compares paths with the same function as DSGN-Y.
+
+**The input** is opened first, without waiting for a pipe. Then the opened file is looked at: its kind, its size, the number of its names, and its path with all links followed, which Linux gives under `/proc/self/fd` and macOS through `F_GETPATH`. The text is read from this open file, so a file that is exchanged in between changes nothing. The limit of 500,000 bytes is about five times the largest document under `docs` in this repository on 2026-12-28 (99,537 bytes); five seats are as many as come with walter-worker.
+
+**The closed list of options.** A table in the code names each option of `ww ask` as allowed or refused with `--from-codex`. A test compares it with the options that the command has.
+
+**What Codex 0.180.0 did**, in a settings folder of its own, with a service that asked for these commands and a program in place of `ww` that wrote down each start. The first group was tried with an earlier word in place of `--from-codex`, the second with a rule that held only a path. That the word itself changes nothing is an inference; IMPL-AN repeats all rows with the final rule.
 
 | Command | Seen |
 |---|---|
-| `<path> ask --new-folder glm --input a.md`; with quotes around single words; from another working folder; twice, joined by `&&` | Ran, outside the sandbox, without a question |
-| `<path> purge`; `<path> ask glm --out x`; `ww ask --new-folder glm`, with another `ww` first on the PATH; a link to `<path>` | Did not run outside the sandbox. Neither `ww` was started |
+| The allowed form; with quotes around single words; from another working folder; twice, joined by `&&` | Ran, outside the sandbox, without a question |
+| `<path> purge`; `<path> ask` with another option in place of the fixed word; the short name, with another `ww` first on the PATH; a link to `<path>` | Did not run outside the sandbox. Neither `ww` was started |
 | The allowed form with `&& touch x`, `; <path> purge`, a second line, `&`, a pipe, `>`, `<<`, `$(...)`, `~/x`, `*.md`, `X=1` before it, `exec` before it, after `unset` or `export` | The whole line stayed in the sandbox. Nothing in it ran outside |
 | The allowed form with a shell of the session's own named for it | The own shell was not used |
 | The allowed form without the rule file | Stayed in the sandbox |
 | A rule file with an unknown word, an unknown function or a wrong example | Codex did not start, and named the file |
+| **Second group:** the form continued on the next line after `\`; twice, joined by `;` | Ran outside the sandbox, with the words put together |
+| The form with `$HOME`, backquotes, `<(...)`, `{a,b}`, `<<<` or a comment; with `\|\| touch x`; in brackets; after `!`, `time` or `command`; inside `sh -c`, `bash -c` or `bash -lc`; the path with `???` in it, or with a letter more | The whole line stayed in the sandbox. Nothing in it ran outside |
+| The form in a project that is marked as trusted, whose `.codex/config.toml` sets variables for commands | Ran outside the sandbox **with these variables**, among them `PYTHONPATH`, `LD_PRELOAD` and `WW_CONFIG` |
+| The same in a project that is not marked as trusted | Ran outside the sandbox without them |
+| Without a rule of ours, `touch x` in a trusted project whose own `.codex/rules/` allows it | Ran outside the sandbox. In a project that is not trusted it stayed inside |
 
-These were runs of `codex exec`. That the window of Codex treats a rule the same way is documented ([rules](https://learn.chatgpt.com/docs/agent-configuration/rules)) and not tried. The page calls rules experimental. When an update of Codex can no longer read the file, Codex names it, and `ww setup --remove` takes it out.
+So a variable reaches the allowed form only from a project that the user trusts, and such a project can already allow itself every command. That is why nothing is built against `PYTHONPATH`. Codex keeps the folder `.codex` of a project from being written by a session when it exists ([its documentation](https://learn.chatgpt.com/docs/agent-approvals-security)).
 
-**The step of `ww setup`** stands beside the others in `src/ww/setup_steps.py` ([install-and-uninstall DSGN-S](../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-s)). It is a question about something of the user's, like the lines of `~/.tmux.conf`, and those are what `--yes` answers with no. Whether Codex support is on is read from `codex plugin list --json`: an entry with the `pluginId` `walter-worker@walter-worker` and `enabled` true (tried for on and off). The file is first written to a temporary folder and given to `codex execpolicy check --rules`, which gives `allow` for the one form and no decision for the others (tried). Then it is moved into place in one step. Setup keeps no copy: the text to compare with is made anew.
+**Not tried:** variables that come from the user's shell through `direnv`, `mise` or the like; a command that is handed over as separate words without a shell; a session that was started in the home folder; and the window of Codex, because all of these were runs of `codex exec`. That the window treats a rule the same way is documented ([rules](https://learn.chatgpt.com/docs/agent-configuration/rules)). The page calls rules experimental. When an update of Codex can no longer read the file, Codex names it, and `ww setup --remove` takes it out.
+
+**The step of `ww setup`** stands beside the others in `src/ww/setup_steps.py` ([install-and-uninstall DSGN-S](../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-s)). It is a question about something of the user's, like the lines of `~/.tmux.conf`, and those are what `--yes` answers with no. That the plugin is on is read from `codex plugin list --json` (tried for on and off). The file is first written to a temporary folder and given to `codex execpolicy check --rules`, which gives `allow` for the one form and no decision for the others (tried). Then the record is written, and after it the rule is moved into place in one step.
 
 **Purge.** `blockers` in `src/ww/purge.py` names `ww setup --remove` while the file is there, as it does for the block in the tmux configuration.
 
-**What stays open.** The rule cannot look at what follows `--new-folder`, so which file is sent is limited only by what the user may read. `ww ask` does not take a tool's program from the calling folder (PRD-AP); a session that calls from another folder than its own gets round this when a folder of its checkout stands on the user's PATH. cicidi/walter-worker#277 will keep a record of every call.
+**What stays open** stands in PRD-BC. The check of the conditions cannot help against a session that can write to walter-worker's folder, because it could change the check itself. cicidi/walter-worker#277 will keep a record of every call.
 
 ## Out of Scope
 
@@ -297,3 +311,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.2.0 | 2026-12-28 | Follows PRD 0.2.0: three stages, two sources of the check, when an answer is complete, no lasting rule for Codex; OpenCode's `AGENTS.md` in folders above, and how it counts tokens |
 | 0.3.0 | 2026-12-28 | After the review by Fable and the first real calls: Codex 0.180.0; a short list of variables in place of names to take out; `--setting-sources ""`; the check proves Codex's settings without a text; `error` of Codex is no end; the way to a test service; gentler rules for keys; long calls |
 | 0.4.0 | 2026-12-28 | DSGN-AB: the rule for Codex, tried with 0.180.0 (ARD-AX); DSGN-Z: Codex sets its variable outside the sandbox too, so a second sign is needed |
+| 0.5.0 | 2026-12-28 | Follows PRD 0.5.0. DSGN-AB: the allowed form, the record, the conditions, more trials (forms of the line, variables of a trusted project); DSGN-Y: which program is started, and the PATH it gets |
