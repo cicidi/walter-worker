@@ -291,7 +291,10 @@ class TestWhatTheUserSaid:
     NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
                 "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
                 "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
-                "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>"]
+                "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>",
+                "[Request interrupted by user]", "[Request interrupted by user for tool use]\n",
+                "[Request interrupted: the session ended before this agent finished. Nobody asked it to stop.]",
+                "Another Claude session sent a message:\n<message>done</message>"]
 
     @pytest.fixture
     def told(self, db, monkeypatch):
@@ -331,6 +334,27 @@ class TestWhatTheUserSaid:
     def test_timeline_marks_the_users_words(self, told):
         said = [e["prompt"] for e in told.query_session_timeline("c") if e["prompt"]]
         assert said == ["/loop 15 min check the dashboard", "the log\n\nwhy does it fail?"]
+
+    def test_every_figure_leaves_out_the_note_of_a_stopped_turn(self, told):
+        """Interrupting a turn wrote the two most frequent "prompts" of a real database."""
+        assert v2.pulse(Filters())["kpis"]["prompts"] == 5 + len(self.SAID)
+        assert not [r for r in v2.prompts(Filters())["short_repeats"] if r["text"].startswith("[")]
+        conn = v2.get_db()
+        conn.execute("INSERT INTO session_stats (session_id, turn_count, updated_at) VALUES ('c', 13, '')")  # every message
+        conn.execute("UPDATE sessions SET model = 'claude-x' WHERE id = 'c'")  # a model with one session is left out
+        conn.commit()
+        conn.close()
+        assert [r["avg_turns"] for r in v2.shape(Filters())["by_model"]] == [2.0]  # two in a, two in c
+
+    @pytest.mark.parametrize("text", [
+        "[Request interrupted by user] stands in my list, why?", "[Request interrupted by user]\nsee [1]",
+        "[WIP] fix the login", "[Request a review]", "Another Claude session sent a message to me, what now?"])
+    def test_typed_text_with_a_bracket_is_a_prompt(self, db, text):
+        conn = v2.get_db()
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', 100, 'user', ?, ?)", (text, _ago(1)))
+        conn.commit()
+        conn.close()
+        assert v2.session_totals(["c"])["c"]["last_prompt"] == text
 
 
 class TestOtherPages:
