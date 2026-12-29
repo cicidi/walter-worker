@@ -80,6 +80,30 @@ def test_a_word_in_the_text_and_a_chinese_question_are_found(own):
     assert _names("退款窗口") == ["tests-need-redis"]
 
 
+@pytest.mark.parametrize("words", ["memory memories", "issue issues", "file files", "query queries", "cookie cookies", "branch branches",
+                                   "cache caches", "process processes", "status statuses", "alias aliases", "string strings",
+                                   "id ids", "pr prs", "api apis", "change changes changed changing", "save saves saved saving",
+                                   "fail fails failed failing", "bus buses", "gas gases", "lens lenses", "bias biases biased", "alias aliased", "canvas canvases",
+                                   "focus focuses focused", "free frees freed", "agree agreed", "use uses used using", "stop stops stopped stopping",
+                                   "plan plans planned planning", "log logs logged logging", "commit committed", "setting settings", "guide guides guided", "quote quoted",
+                                   "fuel fueled", "call called calling", "pass passed", "add added adding"])
+def test_a_word_finds_its_plural_and_the_other_way_round(own, words):
+    for held in words.split():
+        own[1](SHOP, "note", f"Zebra {held}")
+        assert {asked: _names(asked) for asked in words.split()} == dict.fromkeys(words.split(), ["note"]), held
+
+
+@pytest.mark.parametrize("asked, held", [("new", "news"), ("it", "its"), ("io", "ios"), ("state", "stats status statute"),
+                                         ("process", "processor proceed"), ("not", "note"), ("plan", "plane"), ("local", "locale"), ("past", "paste"),
+                                         ("str", "string"), ("quit", "quite"), ("suit", "suite"), ("guid", "guide"), ("set", "setting settings"), ("proceed", "process"),
+                                         ("gas", "ga"), ("10", "10s"), ("she", "sh"), ("记", "记忆"), ("忆记", "记忆")])
+def test_a_word_does_not_find_another_word(own, asked, held):
+    own[1](SHOP, "zebra", held)
+    assert _names(asked) == []
+    own[1](SHOP, "zebra", asked)
+    assert [name for word in held.split() for name in _names(word)] == []
+
+
 def test_a_project_limits_the_notes(own):
     assert _names("deploy site by hand") == ["deploy-by-hand"]
     assert _names("deploy site by hand", project="shop") == []
