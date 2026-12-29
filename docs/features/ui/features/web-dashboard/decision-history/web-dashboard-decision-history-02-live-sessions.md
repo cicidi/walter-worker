@@ -4,7 +4,7 @@ type: decision-history
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-13
+last_verified: 2026-12-28
 ---
 
 # Web Dashboard — Decision History, part 02 (live sessions)
@@ -17,6 +17,7 @@ This document holds the owner's decisions since 2026-12-12 about the board of ru
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-EA | 2026-12-28 | A session of OpenCode has a card on the Live page and in `ww dashboard`, like one of Claude Code or Codex. |
 | ARD-CQ | 2026-12-14 | Of the rule files only the `CLAUDE.local.md` of the checkout is counted and shown. |
 | ARD-CN | 2026-12-14 | The dashboard shows the figures of the status line in real time. Where its cost and the database's differ, the status line's is shown. |
 | ARD-CK | 2026-12-14 | The tiles on a session's row open the local Markdown files, the rule files included, and not the HTML pages. |
@@ -30,6 +31,18 @@ This document holds the owner's decisions since 2026-12-12 about the board of ru
 | ARD-G | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
 
 ## Evidence Appendix
+
+<a id="ard-ea"></a>
+
+### ARD-EA
+
+The owner decided in cicidi/walter-worker#273 that OpenCode gets what Codex got, the Live page among it. Requirement R4 of cicidi/walter-worker#273 asks for the card: the states working, waiting, idle and ended, one card for a session with its subagents, and none for a background call of walter-worker.
+
+The issue leaves out answering such a session from the card. Its table names that rule, "show instead of answer", as the agent's. The trials of 2026-12-28 showed a sure way to answer. Whether it is built is for the owner to decide (QUES-CX in the [entry design](../design/web-dashboard-design.md#open-questions)).
+
+Chosen by the agent: the plugin inside OpenCode writes the state record, because OpenCode's database does not tell that a session waits. How it does so is in the [design part on OpenCode](../design/web-dashboard-design-live-opencode.md). Rejected: reading the database or the screen. Evidence: the issue, read on 2026-12-28; the trials named in the design part.
+
+**Depends on:** ARD-J (each session shows a live state), ARD-CC (the states), walter-worker/ARD-T (OpenCode).
 
 ### ARD-CQ
 
@@ -117,3 +130,4 @@ Rejected: showing only what the database records, which lacks the tmux session n
 | 0.10 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.2 | 2026-12-27 | The part numbers of live cards (03), live answers (04) and ARD-DB (04) match their files |
+| 0.11.0 | 2026-12-28 | ARD-EA: a session of OpenCode has a card (cicidi/walter-worker#273) |

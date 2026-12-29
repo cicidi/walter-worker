@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 IMPL-A to IMPL-D were written after the code shipped: each records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/web-dashboard-design.md).
 
-This plan holds the tasks of the site as a whole. The other tasks are in its parts: [live sessions](web-dashboard-impl-plan-02-live-sessions.md), [live cards](web-dashboard-impl-plan-03-live-cards.md), [answers](web-dashboard-impl-plan-04-live-answers.md), [session history](web-dashboard-impl-plan-05-session-history.md), [search](web-dashboard-impl-plan-06-session-search.md) and [usage and graphs](web-dashboard-impl-plan-07-usage-graphs.md). A task named under Depends on or Blocks can be in another of these parts. IMPL-EB to IMPL-ED are in the plan of [terminal-dashboard](../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.md).
+This plan holds the tasks of the site as a whole. The other tasks are in its parts: [live sessions](web-dashboard-impl-plan-02-live-sessions.md), [live cards](web-dashboard-impl-plan-03-live-cards.md), [answers](web-dashboard-impl-plan-04-live-answers.md), [session history](web-dashboard-impl-plan-05-session-history.md), [search](web-dashboard-impl-plan-06-session-search.md), [usage and graphs](web-dashboard-impl-plan-07-usage-graphs.md) and [sessions of OpenCode](web-dashboard-impl-plan-08-live-opencode.md). A task named under Depends on or Blocks can be in another of these parts. IMPL-EB to IMPL-ED are in the plan of [terminal-dashboard](../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.md).
 
 ## Global Constraints
 
@@ -258,3 +258,4 @@ Status: done 2026-12-26 (PR #195)
 | 0.27 | 2026-12-26 | IMPL-EH is done |
 | 0.28 | 2026-12-26 | IMPL-EI is done |
 | 0.28.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.29.0 | 2026-12-28 | Part 08, sessions of OpenCode (cicidi/walter-worker#273) |

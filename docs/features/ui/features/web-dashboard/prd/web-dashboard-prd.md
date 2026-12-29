@@ -20,6 +20,7 @@ This document holds what concerns the whole site; what concerns one part of the 
 | Part | What the user gets |
 |---|---|
 | [live sessions](web-dashboard-prd-live-sessions.md), [answers](web-dashboard-prd-live-answers.md) | The sessions that run now, their cards, and answers from the page |
+| [sessions of OpenCode](web-dashboard-prd-live-opencode.md) | The same for a session of OpenCode; not built yet |
 | [session history](web-dashboard-prd-session-history.md), [search](web-dashboard-prd-session-search.md) | Past sessions: one opened session, its summary, the command that resumes it, and the search |
 | [usage and graphs](web-dashboard-prd-usage-graphs.md) | How much was done, what was used, and the graphs of projects, skills and knowledge |
 
@@ -101,3 +102,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.20 | 2026-12-26 | PRD-GD, the password, added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.21 | 2026-12-26 | PRD-FQ and PRD-FY follow PRD-GA: a script's sessions are left out only on the Live board and with "Only mine" |
 | 0.21.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.22.0 | 2026-12-28 | The part on sessions of OpenCode (cicidi/walter-worker#273) |
