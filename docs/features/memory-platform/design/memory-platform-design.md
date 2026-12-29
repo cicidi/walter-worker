@@ -217,6 +217,11 @@ The `claude` command is started without `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL`,
 
 `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `ww memory validate` start (QUES-S). `ww ask` follows the same switch: with `off` it starts neither Codex nor OpenCode, and a seat of Claude Code can be asked ([walter-worker-swarm PRD-AQ](../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.md)). Every message except the system message, which holds the program's own instructions, is passed through `ww.redact` before any model is asked, in the model client (`src/ww/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`).
 
+Claude Code itself opens each file that a text names as `@path`, below the redaction, and carries out a text that begins with `/`.
+So the model client sets `CLAUDE_CODE_DISABLE_ATTACHMENTS=1` and puts an empty line before such a text, as `ww ask` does (`NO_FILES`, `as_text`).
+The user's settings stay in force, unlike in `ww ask`, because their login or gateway can stand there.
+The agents of the auto-worker, `ww memory validate` and `ww task run` do not get the variable: it also takes away their list of skills.
+
 A text that is cut to a length is also redacted before the cut, each message or transcript line by itself. A private key is recognized by its first line. When the text was cut first, a key without that line was sent to the model, and a mere mention of that line took out everything after it, including the instruction to the model. This holds for capture and `memory train` (`end_of` in `src/ww/memory/capture.py`), the knowledge commands and the outcome summary (`tests/python/test_prompts_without_keys.py`, `test_knowledge.py`).
 
 What waits when no model answers (PRD-AB) is designed in install-and-uninstall DSGN-D. A capture also waits there for the search model (DSGN-A).
@@ -378,3 +383,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.38.0 | 2026-12-28 | DSGN-J: the setting `llm.timeout`, and training queues a session the model gave no answer for; DSGN-A: the limit of a run and the times follow the setting |
 | 0.39.0 | 2026-12-28 | DSGN-J: training stops when the model is away, the job names the project, and the run says why a session was not trained |
 | 0.39.1 | 2026-12-28 | `llm.provider: off` holds for `ww ask` too (cicidi/walter-worker#272) |
+| 0.40.0 | 2026-12-28 | DSGN-J: a file or a command that a text names stays text; what holds for agents |
