@@ -150,7 +150,7 @@ class LLMClient:
         model: str | None = None,
         base_url: str | None = None,
         api_key: str | None = None,
-        timeout: int = 120,
+        timeout: int | None = None,
         max_retries: int = 3,
         fallback: bool | tuple[str, ...] = True,
     ):
@@ -163,7 +163,7 @@ class LLMClient:
                 "base_url": base_url or "https://api.deepseek.com",
                 "api_key": api_key or os.environ.get("DEEPSEEK_API_KEY", ""),
             }
-        self._timeout = timeout
+        self._timeout = timeout or settings.get("llm.timeout")
         self._max_retries = max_retries
         # True: the cloud model `cloud_llm` allows may stand in for the primary.
         # False: the text may go to the primary only. A tuple of provider names
@@ -358,8 +358,11 @@ class LLMClient:
         for attempt in range(self._max_retries):
             try:
                 places.mkdir(places.model_calls())
-                proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
-                                      cwd=places.model_calls(), timeout=self._timeout)
+                try:
+                    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
+                                          cwd=places.model_calls(), timeout=self._timeout)
+                except subprocess.TimeoutExpired:  # its message is the whole command, with the system prompt
+                    raise TimeoutError(f"no answer within {self._timeout} second{'' if self._timeout == 1 else 's'}") from None
                 out = json.loads(proc.stdout or "{}")
                 if proc.returncode != 0 or out.get("is_error") or "result" not in out:
                     raise RuntimeError(f"claude exited {proc.returncode}: {(out.get('result') or proc.stderr)[:300]}")

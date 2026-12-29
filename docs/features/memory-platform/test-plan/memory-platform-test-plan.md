@@ -41,7 +41,8 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-AW** | none (DSGN-C) | `memory metrics` prints the score of the dashboard, 0 without data, and no rate | `tests/python/test_metrics.py`; `test_cli.py` `TestMemoryMetricsCommand` | pass 2026-12-26 |
 | **TST-AX** | PRD-A | The store is in use: an opening waits, then says so; another fault is said at once; a capture is queued, also when the store was taken while the model answered, and no attempt is counted; training does not hold the store while the model works | `tests/python/test_store_busy.py`; `tests/python/test_capture_failures.py` `test_a_store_held_open_elsewhere`, `test_a_store_taken_while_the_model_answered` | pass 2026-12-27 |
 | **TST-AY** | PRD-B, PRD-C | A damaged `graph.json`: each command and both endpoints of the dashboard name the file and the way out; `init --force` keeps a backup and repairs it, with Graphify's output and without; a graph that can be read is never replaced by an empty one | `tests/python/test_damaged_graph.py` | pass 2026-12-27 |
-| **TST-AZ** | PRD-AJ | A note found by its name, its text and in Chinese; nothing for a question that fits none; `--project`, `--days`, a moved folder, a damaged file, no folder; both commands and the MCP server show it, also when the store fails; Claude's files stay as they were | `tests/python/test_claude_memory.py` | pass 2026-12-28 |
+| **TST-AZ** | PRD-AJ | A note found by its name, its text and in Chinese; by the singular and the plural of a word, by its forms in -ed and -ing; but not by another word that looks alike (`new` and `news`, `quit` and `quite`); nothing for a question that fits none; `--project`, `--days`, the local date, the name of a project outside `~/project/`, each folder of the disk listed at most once for it, as many notes as asked for, a moved folder, a damaged file (a date that does not exist, very deep nesting, half a character), no folder; both commands and the MCP server show it, also when the store fails; without the store, `memory search` ends with exit status 0 after a match and 1 without one; Claude's files stay as they were | `tests/python/test_claude_memory.py` | pass 2026-12-28 |
+| **TST-BA** | PRD-A, PRD-AB | `llm.timeout`: a model that is slower gives no answer, one within the time does; the summary and the handoff wait as long; capture has time for three tries; a time that cannot be is refused. Training: a session the model gives no answer for is queued once and done later from the database; one that waits is passed over; one that never works is dropped on the third day; with capture off, or a cloud model allowed, none is queued and the run says why; after three in a row without an answer the run stops. A run of the queue starts no job after its time; a request of the dashboard waits five minutes at most | `tests/python/test_llm_timeout.py`; `tests/python/test_settings.py` `test_a_time_for_the_model_that_cannot_be_is_refused`, `test_the_time_for_the_model_is_kept` | pass 2026-12-28 |
 
 TST-AA to TST-AL are in the part [the knowledge commands](memory-platform-test-plan-session-knowledge.md).
 
@@ -59,7 +60,7 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 
 | Requirement | Test cases |
 |---|---|
-| PRD-A | TST-A, TST-AR, TST-AX |
+| PRD-A | TST-A, TST-AR, TST-AX, TST-BA |
 | PRD-B | TST-B, TST-AY |
 | PRD-C | TST-C, TST-AY |
 | PRD-D | TST-D |
@@ -78,7 +79,7 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | PRD-Y | TST-C |
 | PRD-Z | TST-AN |
 | PRD-AA | TST-AD |
-| PRD-AB | TST-AM |
+| PRD-AB | TST-AM, TST-BA |
 | PRD-AC | TST-X |
 | PRD-AD | TST-AO |
 | PRD-AE | TST-AP |
@@ -120,3 +121,11 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.24.0 | 2026-12-27 | TST-J covers the place of the wrong-history entries (ARD-X) |
 | 0.25.0 | 2026-12-27 | TST-AX and TST-AY added: a store in use, a damaged graph |
 | 0.26.0 | 2026-12-28 | TST-AZ added: Claude Code's own memory |
+| 0.26.1 | 2026-12-28 | TST-AZ: singular and plural |
+| 0.26.2 | 2026-12-28 | TST-AZ: `memory search` without the store |
+| 0.27.0 | 2026-12-28 | TST-AZ: the date, the name of the project, the number of notes |
+| 0.27.1 | 2026-12-28 | TST-AZ: forms in -ed and -ing, words that look alike |
+| 0.27.2 | 2026-12-28 | TST-AZ: more damaged files |
+| 0.27.3 | 2026-12-28 | TST-AZ: the disk is listed once, two folders with the same dashes, a home folder |
+| 0.28.0 | 2026-12-28 | TST-BA added: `llm.timeout`, and training that queues |
+| 0.29.0 | 2026-12-28 | TST-BA: training stops when the model is away; the time of a queue run and of a dashboard request |

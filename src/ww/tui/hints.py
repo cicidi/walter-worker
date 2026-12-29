@@ -11,12 +11,12 @@ __all__ = ["Known", "PromptHints", "SearchHints", "commands"]
 class PromptHints(Suggester):
     """For a session's line."""
 
-    def __init__(self, known: Known, project: str, suggested):
+    def __init__(self, known: Known, project: str, suggested, agent: str = "claude-code"):
         super().__init__(use_cache=False, case_sensitive=True)  # what stands before the word being typed stays as it is
-        self.known, self.project, self.suggested = known, project, suggested
+        self.known, self.project, self.suggested, self.agent = known, project, suggested, agent
 
     async def get_suggestion(self, value: str) -> str | None:
-        return complete(self.known, self.project, self.suggested(), value)
+        return complete(self.known, self.project, self.suggested(), value, self.agent)
 
 
 class SearchHints(Suggester):

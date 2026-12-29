@@ -59,7 +59,7 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-X** | Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name. |
 | **PRD-Y** | `memory search` for a project that has no notes says so. |
 | **PRD-Z** | A session that a script ran, or that ran in a temporary folder, adds to the memory like any other. |
-| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day. |
+| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, also those of `ww memory train`, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day. |
 | **PRD-AC** | The model is asked to describe a candidate skill in the language of the setting `output.language`, or in that of the user's messages when it is empty, and, at the end of a session, to give it a short English name. |
 | **PRD-AD** | The model that finds notes by meaning is downloaded in the background. No session waits for it; until it is there, the steps that need it are put off, not lost. |
 | **PRD-AE** | Good notes are never replaced by an answer that cannot be read, and a long session is sent with its whole instruction; what is cut is the conversation. |
@@ -99,3 +99,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.13.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.14.0 | 2026-12-27 | PRD-AC: the language is a setting (ARD-Y) |
 | 0.15.0 | 2026-12-28 | PRD-AJ: Claude Code's own memory is searched too (ARD-Z) |
+| 0.16.0 | 2026-12-28 | PRD-AB: the notes of `ww memory train` wait too |

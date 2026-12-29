@@ -57,9 +57,11 @@ The older dashboard is not on the machine this part was written on, so how its p
 | **PRD-FM** | On Insights, tokens, and the cost where each reply has one, are listed under the model that gave the reply. A made-up name set by a launcher is replaced by the real one. |
 | **PRD-FO** | The Memory page reports a failed capture as a problem only when every attempt failed. A failure that later succeeded is not one. |
 | **PRD-FP** | The Memory page says how many notes each active feature gives to a new session, or why it gives none. |
+| **PRD-GM** | The Memory page also shows the notes that Claude Code keeps by itself: those that `ww memory search` finds, each with its project, type, file, text and the local date of its last change. A question that memory had no answer to shows which of these notes fit it today. The text of a note is shown as text, and who may read it is the same as for the stored lessons. |
 
 ## Out of Scope
 
+- Changing or deleting a note of Claude Code's own memory from the page.
 - Another page for MCP usage or for the skill catalog: both are on the page Tools and skills.
 - Editing the project catalog or the skill-order file from the page. The page reads them.
 - Dependencies between skills that no file states, such as one skill's text naming another.
@@ -85,3 +87,4 @@ The older dashboard is not on the machine this part was written on, so how its p
 | 0.7 | 2026-12-26 | PRD-DW: a wrong entry of the catalog is named |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.2 | 2026-12-27 | PRD-DW: a project with no arrow is named under the drawing, as built |
+| 0.8.0 | 2026-12-28 | PRD-GM added: Claude Code's own memory (cicidi/walter-worker#291) |

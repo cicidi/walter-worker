@@ -53,13 +53,14 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | PRD-AM | On a machine where the services are installed, the quick checks run every half hour. The test run is added, twice a day, only where the user names a source checkout. |
 | PRD-AY | A service started from a Claude session uses the system's own `rm`, not the stand-in that guards Claude's commands. |
 | PRD-BC | Where OpenCode is installed and its support is on, the check fails when OpenCode was used on its screen without walter-worker's plugin. The plugin leaves a mark for this, which holds nothing of a session. It neither delays nor stops OpenCode, also when it cannot be written. The message says that the edit gate and the PR mode are off, and what to do. The check opens no conversation. Of OpenCode's settings, which can hold a key, it uses only the place of the plugin. It is skipped when it cannot be sure (cicidi/walter-worker#285). |
+| PRD-BD | The same check fails when OpenCode was used while its plugin, the hook scripts or the skills were of another version than `ww`, whichever of the two is the older one. The message gives the one command that brings them together. The check changes nothing itself. It is quiet when `ww` was built from a checkout of the user's own (cicidi/walter-worker#297). |
 
 ## Out of Scope
 
 - Repairing what a check finds.
 - Looking for secrets and import errors in the code. The project's CI does that on every pull request.
 - The bats suites (tests of the shell hooks) in the scheduled test run.
-- Checks of a Cursor installation, and of anything in OpenCode but the plugin of PRD-BC.
+- Checks of a Cursor installation, and of anything in OpenCode but what PRD-BC and PRD-BD name.
 
 ## Resources Needed
 
@@ -81,3 +82,4 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | 0.5.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.6.0 | 2026-12-28 | PRD-BC: the plugin in OpenCode; OpenCode is no longer out of scope (cicidi/walter-worker#285) |
 | 0.6.1 | 2026-12-28 | PRD-BC: the check takes the place of the plugin from OpenCode's settings |
+| 0.7.0 | 2026-12-28 | PRD-BD: one version of walter-worker in OpenCode and in `ww` (cicidi/walter-worker#297) |
