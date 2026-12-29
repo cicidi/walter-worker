@@ -72,7 +72,7 @@ Verify: TST-E passes.
 
 ## IMPL-E — What git knows of the branch
 
-Status: todo
+Status: done 2026-12-28 (72971e34)
 
 The items remote, local_change and last_commit in `draw_status.py`, with one call of git for the branch and its files (DSGN-D).
 
@@ -84,7 +84,7 @@ Verify: TST-F to TST-H and TST-L pass.
 
 ## IMPL-F — What GitHub knows of it
 
-Status: todo
+Status: done 2026-12-28 (72971e34)
 
 `src/ww/analytics/branch_state.py`: the file, the process and the question; the setting `statusline.github` in `settings.py` and `switches.py` (DSGN-E).
 
@@ -102,3 +102,4 @@ Verify: TST-I to TST-K pass.
 | 0.2 | 2026-12-26 | IMPL-C done |
 | 0.3.0 | 2026-12-28 | IMPL-D added and done |
 | 0.4.0 | 2026-12-28 | IMPL-E and IMPL-F added |
+| 0.4.1 | 2026-12-28 | IMPL-E and IMPL-F done |
