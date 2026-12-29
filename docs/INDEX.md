@@ -21,6 +21,7 @@ Covers the overview, the feature list, the shared rules, the glossary, developer
 - [walter-worker — Implementation Plan, part 03 (the project's two files)](features/walter-worker/impl-plan/walter-worker-impl-plan-03-project-files.md)
 - [walter-worker — Test Plan](features/walter-worker/test-plan/walter-worker-test-plan.md)
 - [walter-worker — Test Plan: developer tooling](features/walter-worker/test-plan/walter-worker-test-plan-dev-tooling.md)
+- [walter-worker — Test Plan: the project's two files](features/walter-worker/test-plan/walter-worker-test-plan-project-files.md)
 - [walter-worker — Decision History](features/walter-worker/decision-history/walter-worker-decision-history.md)
 - [walter-worker — Decision History, part 02 (the project's two files)](features/walter-worker/decision-history/walter-worker-decision-history-02-project-files.md)
 
