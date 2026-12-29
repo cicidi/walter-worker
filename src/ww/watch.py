@@ -22,14 +22,14 @@ WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):(.*)")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
 QUERY = """query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){
 issues(first:50,after:$endCursor,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){pageInfo{hasNextPage endCursor}
-nodes{number title url author{login} viewerDidAuthor labels(first:50){nodes{name}}
-comments(last:50){nodes{id body author{login} viewerDidAuthor}}}}}}"""
-SAID = "nodes{id body createdAt author{login} viewerDidAuthor}"
+nodes{number title url author{__typename login} viewerDidAuthor labels(first:50){nodes{name}}
+comments(last:50){nodes{id body author{__typename login} viewerDidAuthor}}}}}}"""
+SAID = "nodes{id body createdAt author{__typename login} viewerDidAuthor}"
 # A reply on a pull request, or on an issue after it was closed. Any reply moves its own to the top.
 FINISHED = f"""query($owner:String!,$name:String!){{repository(owner:$owner,name:$name){{
-issues(first:30,states:CLOSED,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{number title url author{{login}} viewerDidAuthor
+issues(first:30,states:CLOSED,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{number title url author{{__typename login}} viewerDidAuthor
 labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}}}}}}
-pullRequests(first:30,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{id number title url body createdAt author{{login}} viewerDidAuthor
+pullRequests(first:30,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{id number title url body createdAt author{{__typename login}} viewerDidAuthor
 labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}} reviews(last:30){{{SAID}}}
 reviewThreads(last:30){{nodes{{comments(last:10){{{SAID}}}}}}}}}}}}}}}"""
 
@@ -85,6 +85,10 @@ def _by(written: dict) -> str:
     return f"{who} ({'owner' if written['viewerDidAuthor'] else 'NOT THE OWNER'})"
 
 
+def _by_bot(written: dict) -> bool:
+    return (written["author"] or {}).get("__typename") == "Bot"
+
+
 def _by_session(written: dict) -> bool:
     """Whether a session wrote it, not a person. From another account a session's first word counts only with
     the branch @ folder or repo@commit after it."""
@@ -109,7 +113,7 @@ def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[
             continue
         comments = issue["comments"]["nodes"]
         own = [n for n, c in enumerate(comments) if mark(name) in c["body"]]
-        after = [c for c in comments[own[-1] + 1:] if not _by_session(c)] if own else []
+        after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and not _by_bot(c)] if own else []
         if after:
             key, what = after[-1]["id"], f"answer on {kind}#{issue['number']} by {_by(after[-1])}"
         elif not kind and "claimed" not in has and (not own or GIVEN_BACK.match(comments[own[-1]]["body"])):
