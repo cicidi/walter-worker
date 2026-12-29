@@ -23,7 +23,7 @@ This is a part of the [implementation plan](install-and-uninstall-impl-plan.md).
 
 ## IMPL-AJ — `ww migrate` converts the registry and the feature folders
 
-Status: todo
+Status: done 2026-12-28 (commit `7cebf648`)
 
 The conversion, the command, the lock of the catalog commands, and the check `old data`.
 
@@ -40,3 +40,4 @@ Verify: TST-FT to TST-FY pass.
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: IMPL-AJ (cicidi/walter-worker#300) |
+| 0.1.1 | 2026-12-28 | IMPL-AJ done |

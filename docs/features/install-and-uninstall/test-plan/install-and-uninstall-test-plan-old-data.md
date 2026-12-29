@@ -15,12 +15,12 @@ This is a part of the [test plan](install-and-uninstall-test-plan.md). It tests 
 
 | ID | Covers | Given | Expect | How it runs | Result |
 |---|---|---|---|---|---|
-| TST-FT | PRD-BF, PRD-BG | both old layouts, each alone, and neither | `ww project list` and `ww feature list` show every entry, each feature links its `context.md` and `sources.json`, paths that lead nowhere are carried over and named; with neither, nothing is written | `test_old_layout.py`, section "both layouts" | not run |
-| TST-FU | PRD-BF | an entry that exists today with the same, with more and with other content; two old entries of one name, equal and different; names that are no file names or differ only in case; an entry of today that cannot be read | today's content is unchanged in every case, and the outcome is that of the table in DSGN-X | the same file, section "names and conflicts" | not run |
-| TST-FV | PRD-BF | files that are damaged, empty, not UTF-8 or not readable; a key twice; one damaged entry among good ones; links in place of the files and folders; fields that today's form does not know | the good entries are converted, the others stay, every field that is not carried over is named, and no value is printed | the same file, section "damaged" | not run |
-| TST-FW | PRD-BH | a run that stops after each of its writes; a second run; a record or a catalog that another `ww` writes meanwhile; a full disk at the backup; `--dry-run` | the next run finishes with nothing lost or doubled; the second run changes no file; the other command's entry survives; nothing is changed; no file is written | the same file, section "interrupted and at the same time" | not run |
-| TST-FX | PRD-BH | a converted folder, and one converted twice | `ww restore` brings back the old files and `project.yaml` byte for byte; each run has its own backup | the same file, section "the way back" | not run |
-| TST-FY | PRD-BE | one old layout, the other, both, neither, and a converted folder | the check `old data` fails and names what is there and `ww migrate`; with neither, and after the conversion, it is skipped | the same file, section "ww check" | not run |
+| TST-FT | PRD-BF, PRD-BG | both old layouts, each alone, and neither | `ww project list` and `ww feature list` show every entry, each feature links its `context.md` and `sources.json`, paths that lead nowhere are carried over and named; with neither, nothing is written | `test_old_layout.py`, section "both layouts" | pass 2026-12-28 |
+| TST-FU | PRD-BF | an entry that exists today with the same, with more and with other content; two old entries of one name, equal and different; names that are no file names or differ only in case; an entry of today that cannot be read | today's content is unchanged in every case, and the outcome is that of the table in DSGN-X | the same file, section "names and conflicts" | pass 2026-12-28 |
+| TST-FV | PRD-BF | files that are damaged, empty, not UTF-8 or not readable; a key twice; one damaged entry among good ones; links in place of the files and folders; fields that today's form does not know | the good entries are converted, the others stay, every field that is not carried over is named, and no value is printed | the same file, section "damaged" | pass 2026-12-28 |
+| TST-FW | PRD-BH | a run that stops after each of its writes; a second run; a record or a catalog that another `ww` writes meanwhile; a full disk at the backup; `--dry-run` | the next run finishes with nothing lost or doubled; the second run changes no file; the other command's entry survives; nothing is changed; no file is written | the same file, section "interrupted and at the same time" | pass 2026-12-28 |
+| TST-FX | PRD-BH | a converted folder, and one converted twice | `ww restore` brings back the old files and `project.yaml` byte for byte; each run has its own backup | the same file, section "the way back" | pass 2026-12-28 |
+| TST-FY | PRD-BE | one old layout, the other, both, neither, and a converted folder | the check `old data` fails and names what is there and `ww migrate`; with neither, and after the conversion, it is skipped | the same file, section "ww check" | pass 2026-12-28 |
 
 Not covered: real files of the older install, because none is at hand (QUES-P), and a power cut.
 
@@ -46,3 +46,4 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: TST-FT to TST-FY (cicidi/walter-worker#300) |
+| 0.1.1 | 2026-12-28 | TST-FT to TST-FY pass; `ww migrate` also run once from the command line on an invented old folder |

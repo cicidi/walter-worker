@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="install-and-uninstall--test-plan-the-data-of-an-older-install">Install and Uninstall — Test Plan: the data of an older install</h2>
-<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-old-data.html">PRD part</a> and the <a href="../design/install-and-uninstall-design-old-data.html">design part</a> on the data of an older install. The automated cases are in <code>tests/python/test_old_layout.py</code>, each in a temporary home folder with invented old files. &quot;Stays&quot; means that an entry is in its old place and is named with the reason, as the design part says.</p>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-old-data.html">PRD part</a> and the <a href="../design/install-and-uninstall-design-old-data.html">design part</a> on the data of an older install. The automated cases are in <a href="../../../../../tests/python/test_old_layout.py"><code>tests/python/test_old_layout.py</code></a>, each in a temporary home folder with invented old files. &quot;Stays&quot; means that an entry is in its old place and is named with the reason, as the design part says.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -48,7 +48,7 @@
 <td>both old layouts, each alone, and neither</td>
 <td><code>ww project list</code> and <code>ww feature list</code> show every entry, each feature links its <code>context.md</code> and <code>sources.json</code>, paths that lead nowhere are carried over and named; with neither, nothing is written</td>
 <td><code>test_old_layout.py</code>, section &quot;both layouts&quot;</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FU"><a id="tst-fu"></a><a class="id-ref" href="#TST-FU">TST-FU</a></td>
@@ -56,7 +56,7 @@
 <td>an entry that exists today with the same, with more and with other content; two old entries of one name, equal and different; names that are no file names or differ only in case; an entry of today that cannot be read</td>
 <td>today&#x27;s content is unchanged in every case, and the outcome is that of the table in <a class="id-ref" href="../design/install-and-uninstall-design-old-data.html#DSGN-X">DSGN-X</a></td>
 <td>the same file, section &quot;names and conflicts&quot;</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FV"><a id="tst-fv"></a><a class="id-ref" href="#TST-FV">TST-FV</a></td>
@@ -64,7 +64,7 @@
 <td>files that are damaged, empty, not UTF-8 or not readable; a key twice; one damaged entry among good ones; links in place of the files and folders; fields that today&#x27;s form does not know</td>
 <td>the good entries are converted, the others stay, every field that is not carried over is named, and no value is printed</td>
 <td>the same file, section &quot;damaged&quot;</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FW"><a id="tst-fw"></a><a class="id-ref" href="#TST-FW">TST-FW</a></td>
@@ -72,7 +72,7 @@
 <td>a run that stops after each of its writes; a second run; a record or a catalog that another <code>ww</code> writes meanwhile; a full disk at the backup; <code>--dry-run</code></td>
 <td>the next run finishes with nothing lost or doubled; the second run changes no file; the other command&#x27;s entry survives; nothing is changed; no file is written</td>
 <td>the same file, section &quot;interrupted and at the same time&quot;</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FX"><a id="tst-fx"></a><a class="id-ref" href="#TST-FX">TST-FX</a></td>
@@ -80,7 +80,7 @@
 <td>a converted folder, and one converted twice</td>
 <td><code>ww restore</code> brings back the old files and <code>project.yaml</code> byte for byte; each run has its own backup</td>
 <td>the same file, section &quot;the way back&quot;</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FY"><a id="tst-fy"></a><a class="id-ref" href="#TST-FY">TST-FY</a></td>
@@ -88,7 +88,7 @@
 <td>one old layout, the other, both, neither, and a converted folder</td>
 <td>the check <code>old data</code> fails and names what is there and <code>ww migrate</code>; with neither, and after the conversion, it is skipped</td>
 <td>the same file, section &quot;ww check&quot;</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
 <p>Not covered: real files of the older install, because none is at hand (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-P">QUES-P</a>), and a power cut.</p>
@@ -128,6 +128,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>First version: <a class="id-ref" href="#TST-FT">TST-FT</a> to <a class="id-ref" href="#TST-FY">TST-FY</a> (cicidi/walter-worker#300)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-FT">TST-FT</a> to <a class="id-ref" href="#TST-FY">TST-FY</a> pass; <code>ww migrate</code> also run once from the command line on an invented old folder</td>
 </tr>
 </tbody></table></div>
       </div>

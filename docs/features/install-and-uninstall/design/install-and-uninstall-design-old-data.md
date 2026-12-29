@@ -46,7 +46,7 @@ This implements PRD-BF, PRD-BG and PRD-BH (`src/ww/old_layout.py`; the command i
 |---|---|
 | is not in today's files | it is added |
 | is in today's files, and they hold everything it says | it counts as done |
-| is in today's files with other content | today's entry stays as it is; the fields that differ are named; the old entry is in the backup |
+| is in today's files with other content (a field that the old file does not give is no difference) | today's entry stays as it is; the fields that differ are named; the old entry is in the backup |
 | has the name of an entry of today that cannot be read | it stays, because today's file has to be corrected first |
 | stands twice in the registry with different content | both stay, because nothing says which one is right; two equal ones count as one |
 | cannot be read, has no name, or misses a field that today's form needs | it stays, with the reason |

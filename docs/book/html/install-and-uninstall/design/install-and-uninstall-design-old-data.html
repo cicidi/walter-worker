@@ -66,7 +66,7 @@
 <li><code>context.md</code> and <code>sources.json</code> are linked and never read, so their form does not matter.</li>
 </ul>
 <a id="dsgn-x-what-ww-migrate-does"></a><h4 id="DSGN-X"><a id="dsgn-x"></a><a class="id-ref" href="#DSGN-X">DSGN-X</a> What <code>ww migrate</code> does</h4>
-<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BF">PRD-BF</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BG">PRD-BG</a> and <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BH">PRD-BH</a> (<code>src/ww/old_layout.py</code>; the command is in <a href="../../../../../src/ww/cli_migrate.py"><code>src/ww/cli_migrate.py</code></a>). <code>ww migrate</code> without a subcommand converts, and <code>ww migrate --dry-run</code> prints the same lines and writes nothing, not even a lock file.</p>
+<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BF">PRD-BF</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BG">PRD-BG</a> and <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BH">PRD-BH</a> (<a href="../../../../../src/ww/old_layout.py"><code>src/ww/old_layout.py</code></a>; the command is in <a href="../../../../../src/ww/cli_migrate.py"><code>src/ww/cli_migrate.py</code></a>). <code>ww migrate</code> without a subcommand converts, and <code>ww migrate --dry-run</code> prints the same lines and writes nothing, not even a lock file.</p>
 <ol>
 <li>It reads the old and the new files and decides about each entry on its own (table below).</li>
 <li>It copies the old files it will change, and <code>project.yaml</code>, into one new folder <code>~/.ww/backups/&lt;time&gt;-old-layout/</code>. When that fails, nothing is changed.</li>
@@ -86,7 +86,7 @@
 <td>it counts as done</td>
 </tr>
 <tr>
-<td>is in today&#x27;s files with other content</td>
+<td>is in today&#x27;s files with other content (a field that the old file does not give is no difference)</td>
 <td>today&#x27;s entry stays as it is; the fields that differ are named; the old entry is in the backup</td>
 </tr>
 <tr>
