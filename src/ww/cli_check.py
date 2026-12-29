@@ -301,6 +301,73 @@ def check_tmux(home: Path) -> Result:
     return True, f"tmux {version}, its plugins and the block are in place"
 
 
+#: The plugin in OpenCode renews its mark once a minute at most; the rest is for a slow start.
+MAX_UNMARKED_SECONDS = 600
+#: A session of OpenCode can be this old and still run the plugin of its start, which may leave no mark yet.
+OLD_SESSION_SECONDS = 7 * 86400
+OPENCODE_SCRIPT = "setup/opencode-cursor.sh"
+
+
+def _changed_at(path: Path) -> float:
+    """When the file was last written; 0 when it is not there."""
+    return path.stat().st_mtime if path.is_file() else 0
+
+
+def _registered_plugins(home: Path) -> list[Path]:
+    """The folders of walter-worker's plugin that OpenCode's settings name. Those files can hold keys: nothing else is kept."""
+    settings = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "opencode"
+    files = [f for f in (settings / name for name in ("config.json", "opencode.json", "opencode.jsonc")) if f.is_file()]
+    return [Path(found) for f in files for found in re.findall(
+        r'"(?:file://)?(/[^"\n]*/\.opencode/coworker-analytics)(?:/|/index\.ts)?"', f.read_text(encoding="utf-8", errors="replace"))]
+
+
+def _opencode_version(mark: Path) -> str:
+    try:
+        said = re.match(r"[\w.+-]{1,40}$", mark.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        said = None
+    return f" in OpenCode {said[0]}" if said else ""
+
+
+def check_opencode_plugin(home: Path) -> Result:
+    """walter-worker's plugin was loaded when OpenCode was last used on its screen.
+
+    Two times of files are compared: OpenCode's list of prompts, which is not read, and the plugin's mark (mark.ts).
+    """
+    from . import config
+    try:
+        if not shutil.which("opencode") or not config.opencode_enabled():
+            return None
+    except Exception:  # noqa: BLE001 - a damaged coworker.yaml does not say whether the support is on
+        return None
+    used = _changed_at(Path(os.environ.get("XDG_STATE_HOME") or home / ".local" / "state") / "opencode" / "prompt-history.jsonl")
+    mark = home / places.OLD_FOLDER / "status" / "opencode-plugin"  # the plugin knows our folder by this name
+    seen = _changed_at(mark)
+    if not used or max(used, seen) > time.time() + MAX_UNMARKED_SECONDS:  # never used, or the clock was ahead
+        return None
+    version = _opencode_version(mark) if seen else ""
+    if used <= seen + MAX_UNMARKED_SECONDS:
+        return True, f"walter-worker's plugin was loaded{version} when OpenCode was last used"
+    plugins = [p for p in _registered_plugins(home) if p.is_dir()]
+    if used < _changed_at(config.GLOBAL_CONFIG) or \
+            any(not 0 < _changed_at(p / "mark.ts") < used - OLD_SESSION_SECONDS for p in plugins):
+        return None
+    if mark.is_dir():
+        return False, f"{_shown(mark, home)} is a folder, so walter-worker's plugin in OpenCode cannot leave its mark; delete it"
+    last, at = (time.strftime("%Y-%m-%d %H:%M", time.localtime(t)) if t else "never" for t in (seen, used))
+    said = (f"OpenCode was used at {at} without walter-worker's plugin (last loaded: {last}{version}), "
+            "so the edit gate and the PR mode are off there; ")
+    if not plugins:
+        return False, (f"{said}it is not installed: curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/"
+                       f"{OPENCODE_SCRIPT} | sh -s -- install, and then quit OpenCode and start it again")
+    checkout = plugins[0].parents[1]
+    todo = f"update it with sh {_shown(checkout / OPENCODE_SCRIPT, home)} update" \
+        if checkout.resolve() == (places.folder() / "src" / "walter-worker").resolve() else f"update {_shown(checkout, home)}"
+    log = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share") / "opencode" / "log"
+    return False, (f"{said}quit OpenCode and start it again; if this line stays, {todo}; "
+                   f"if that does not help, OpenCode's log in {_shown(log, home)} may say why: search it for \"plugin\"")
+
+
 # ── the names from before (walter-worker DSGN-L) ─────────────────────────────
 
 #: The folder, a variable, the program or the Python package under its older name.
@@ -395,6 +462,7 @@ QUICK = {
     "session data": check_session_data,
     "claude state": check_claude_state,
     "tmux": check_tmux,
+    "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
 }
 
