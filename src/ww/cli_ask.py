@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import NoReturn
 
 import click
+from click.core import ParameterSource
 
 from .settings import Refused
 
@@ -53,15 +54,28 @@ def _own_program() -> str:
     return str(own if own.exists() else Path(sys.argv[0]).absolute())
 
 
+def _refuse_options(ctx: click.Context) -> None:
+    """Raises Refused for an option that may not stand beside --from-codex, also for one that this list does not know yet."""
+    from .codex_rule import OPTIONS
+
+    for option in ctx.command.params:
+        if isinstance(option, click.Option) and option.name != "from_codex" and not OPTIONS.get(option.name) \
+                and ctx.get_parameter_source(option.name) is not ParameterSource.DEFAULT:
+            raise Refused(f"{option.opts[0]} cannot stand beside --from-codex")
+
+
 def register_ask(main_group: click.Group) -> None:
     @main_group.command("ask")
     @click.argument("seats", nargs=-1, required=True, metavar="SEAT...")
+    @click.option("--from-codex", is_flag=True, help="For a session of Codex, where your yes in `ww setup` lets it run this outside the sandbox. "
+                  "It takes seats only, sends a file of a project of the catalog, and puts the answers into a new folder that it prints.")
     @click.option("--input", "file", metavar="FILE", help="The text, in UTF-8. - reads it from the standard input.")
     @click.option("--out", metavar="FOLDER", help="Where the answers and facts.json go. It is made when it is missing.")
     @click.option("--minutes", type=click.IntRange(1, 1440), default=20, show_default=True, help="The time limit for each seat, at most a day.")
     @click.option("--check", is_flag=True, help="Only check the seats: write nothing and send nothing.")
     @click.option("--json", "as_json", is_flag=True, help="With --check: print JSON for a program to read.")
-    def ask_(seats: tuple[str, ...], file: str | None, out: str | None, minutes: int, check: bool, as_json: bool):
+    @click.pass_context
+    def ask_(ctx: click.Context, seats: tuple[str, ...], from_codex: bool, file: str | None, out: str | None, minutes: int, check: bool, as_json: bool):
         """Send a text to one or more models; each answer becomes a file.
 
         A session (Claude Code, Codex, OpenCode) starts this in the background of
@@ -80,31 +94,42 @@ def register_ask(main_group: click.Group) -> None:
         ww ask astra glm --input plan.md --out reviews
         ww ask --check opus astra
         """
-        from . import ask
+        from . import ask, codex_rule
         from .ask_run import Ended, ended_from_outside
 
         try:
             with ended_from_outside():
+                if from_codex:
+                    _refuse_options(ctx)
                 if as_json and not check:
                     raise Refused("--json is only for --check")
-                if not check and not (file and out):
+                if not check and not (file and (out or from_codex)):
                     raise Refused(f"{'--input' if not file else '--out'} is missing")
-                call = ask.Call(list(seats), _say, _say_aside)
-                text = _read(file) if file else None
+                if from_codex:
+                    agreed, tops = codex_rule.allow(seats)
+                    text = ask.text_of(codex_rule.text_of_input(file, tops), file) if file else None
+                    call = ask.Call(list(seats), _say, _say_aside, agreed.programs)
+                else:
+                    call = ask.Call(list(seats), _say, _say_aside)
+                    text = _read(file) if file else None
                 if check:
                     code, rows = call.only_check(text, as_json)
                     if as_json:
                         _json(rows)
                 else:
-                    code = call.ask(text, Path(out), minutes)
+                    code = call.ask(text, Path(out) if out else None, minutes)
         except Ended:
             sys.exit(ask.ENDED)
         except Refused as exc:
             _refuse(exc)
         if call.sandboxed:
-            again = [*seats, *(["--input", file] if file else []), *(["--out", out] if out else []),
-                     *(["--minutes", str(minutes)] if minutes != 20 else []), *(["--check"] if check else []), *(["--json"] if as_json else [])]
-            _say_aside(ask.outside_the_sandbox(shlex.join([_own_program(), "ask", *again])))
+            again = [*seats, *(["--input", file] if file else [])]
+            more = [*(["--minutes", str(minutes)] if minutes != 20 else []), *(["--check"] if check else []), *(["--json"] if as_json else [])]
+            _say_aside(ask.outside_the_sandbox(shlex.join(
+                [_own_program(), "ask", *(["--from-codex"] if from_codex else []), *again, *(["--out", out] if out else []), *more])))
+            if not from_codex and file != "-" and all(seat.name in call.names for seat in call.seats) and codex_rule.in_force():
+                _say_aside("Your rule for Codex allows this form without a question; its answers go to a new folder that it prints:\n  "
+                           + shlex.join([str(codex_rule.program()), "ask", "--from-codex", *again, *more]))
         sys.exit(code)
 
     @main_group.command("models")

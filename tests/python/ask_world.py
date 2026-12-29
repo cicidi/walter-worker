@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import ask_places, model_list, seats
+from ww import ask_places, cli_setup, codex_rule, model_list, seats, setup_steps
 from ww.models import ProjectCatalog, ProjectEntry
 
 STAND_IN = Path(__file__).parent / "fixtures" / "ask_tool.py"
@@ -162,10 +162,32 @@ class World:
 
     def start(self, *args: str, cwd: Path | None = None, patches: dict | None = None, env: dict | None = None, **how) -> subprocess.Popen:
         """The command as a program of its own, for what needs one: signals, and two calls at once."""
-        changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL, **(patches or {})}
+        changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL,
+                   "ww.codex_rule.CODE": codex_rule.CODE, **(patches or {})}
         surroundings = {**os.environ, "WW_ASK_TEST": json.dumps(changed), "PYTHONPATH": str(Path(ask_places.__file__).parents[1]), **(env or {})}
         return subprocess.Popen([sys.executable, str(STAND_IN.with_name("ask_main.py")), *args], cwd=cwd or self.work, env=surroundings,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **how)
+
+    # ── the rule for Codex ──────────────────────────────────────────────────
+
+    def for_a_rule(self):
+        """Everything that a rule for Codex needs: walter-worker runs from its own folder, and its plugin is on in Codex."""
+        for folder in (".ww/bin", ".ww/tools/build/lib/ww", ".codex/rules"):
+            (self.home / folder).mkdir(parents=True, exist_ok=True)
+        (self.home / ".ww/bin/ww").write_text("#!/bin/sh\n")
+        self.patch.setattr(codex_rule, "CODE", str(self.home / ".ww/tools/build/lib/ww/codex_rule.py"))
+        self.patch.setattr(setup_steps, "setup_steps", lambda home: [setup_steps.codex_rule_step(home)])
+        self.rule = self.home / ".codex/rules/walter-worker.rules"
+        self.plan("codex", plugin=True)
+
+    def setup(self, *args: str, answers: str | None = None, **more) -> Said:
+        """`ww setup` with the step of the rule only. Answers are typed at a terminal; None is no terminal."""
+        self.patch.setattr(cli_setup, "_stdin_is_tty", lambda: answers is not None)
+        return self.ww("setup", *args, input=answers or "", **more)
+
+    def from_codex(self, *args: str, cwd: Path | None = None, **more) -> Said:
+        """The allowed form, called in the project."""
+        return self.ww("ask", "--from-codex", *args, cwd=cwd or self.project, **more)
 
     def ask(self, *seats: str, out: str = "out", **more) -> Said:
         return self.ww("ask", *seats, "--input", "q.md", "--out", out, **more)
@@ -182,6 +204,17 @@ class World:
 @pytest.fixture
 def world(tmp_path, monkeypatch):
     return World(tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def ruled(world):
+    """The world after a yes to the rule for Codex, with a text in the project."""
+    world.for_a_rule()
+    said = world.setup(answers="y\n")
+    assert said.code == 0 and world.rule.is_file(), said
+    (world.project / "q.md").write_text("What is a good name for a boat?")
+    world.forget()
+    return world
 
 
 @pytest.fixture

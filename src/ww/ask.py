@@ -12,8 +12,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import seats, teams
-from .ask_check import SANDBOX, Checked, Checker, about_list, list_for
+from . import places, seats, teams
+from .ask_check import SANDBOX, Checked, Checker, about_list, in_codex_sandbox, list_for
 from .ask_run import Ended, Programs, Stopped, held_back
 from .ask_tool import Failed, count, reason
 from .redact import redact_for_review
@@ -44,13 +44,17 @@ def answer_file(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]", "-", name) + ".md"
 
 
-def check_folder(folder: Path, names: list[str]) -> None:
-    """Raises Refused when the answers of these seats cannot be written there. Makes nothing."""
+def check_files(names: list[str]) -> None:
+    """Raises Refused when two of these seats lead to the same file."""
     files: dict[str, str] = {}
     for name in names:
         other = files.setdefault(answer_file(name).lower(), name)
         if other is not name or names.count(name) > 1:
             raise Refused(f"{other} and {name} lead to the same file {answer_file(name)}")
+
+
+def check_folder(folder: Path, names: list[str]) -> None:
+    """Raises Refused when the answers of these seats cannot be written there. Makes nothing."""
     there = folder
     while not os.path.lexists(there) and there != there.parent:
         there = there.parent
@@ -106,6 +110,26 @@ def take_folder(folder: Path, facts: dict) -> None:
         raise Refused(f"{folder} cannot be written: {exc}") from exc
 
 
+def enter_new_folder() -> Path:
+    """Make a folder in the folder for temporary files, which only the user can open, and make it the current one.
+
+    Sessions can write around it. One that moves it and puts a link in its place then changes nothing: what is written to the
+    current folder goes to the folder itself, and not to what its name leads to by now.
+    """
+    made = Path(tempfile.mkdtemp(prefix="ww-answers-", dir=Path(tempfile.gettempdir()).resolve()))
+    try:
+        held = os.open(made, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            os.fchdir(held)
+        finally:
+            os.close(held)
+        if Path(os.getcwd()) != made:
+            raise Refused(f"{made} was exchanged while it was made")
+    except OSError as exc:
+        raise Refused(f"{made} cannot be used: {exc}") from exc
+    return made
+
+
 def replace_facts(folder: Path, facts: dict) -> None:
     draft = folder / f".{FACTS}.{os.getpid()}"
     try:
@@ -133,23 +157,32 @@ def _first_facts(checked: Checked) -> dict:
 class Call:
     """One `ww ask`, from the names of the command line to its exit code."""
 
-    def __init__(self, names: list[str], out: Say, err: Say) -> None:
+    def __init__(self, names: list[str], out: Say, err: Say, fixed: dict[str, str] | None = None) -> None:
         configured = seats.configured()
         self.off, self.provider = seats.usable("ask.off"), seats.usable("llm.provider")
         self.seats: list[Seat] = [seats.named(name, configured) for name in names]
-        self.configured = list(configured.values())
+        self.configured, self.names = list(configured.values()), list(configured)
         self.out, self.err, self.programs = out, err, Programs()
-        self.sandboxed = False
+        self.sandboxed, self.fixed = False, fixed
 
     def check(self, scratch: Path) -> tuple[Checker, list[Checked]]:
         """Stage 2: every seat in a thread of its own."""
         models = list_for(self.configured)
         for line in about_list(models):
             self.err(line)
-        checker = Checker(self.off, self.provider, models, self.programs, scratch)
+        checker = Checker(self.off, self.provider, models, self.programs, scratch, self.fixed)
         self.sandboxed = checker.sandboxed
         with ThreadPoolExecutor(len(self.seats)) as pool:
             return checker, self.programs.results(pool, [pool.submit(checker.check, seat) for seat in self.seats])
+
+    def _scratch(self) -> tempfile.TemporaryDirectory:
+        """The folder for what the tools need during the call.
+
+        A call that a rule lets out of Codex's sandbox has it in our folder: a session can write in the folder for temporary
+        files, and what lies there steers programs that run outside the sandbox.
+        """
+        inside = self.fixed is None or in_codex_sandbox()
+        return tempfile.TemporaryDirectory(prefix="ww-ask-", dir=None if inside else places.folder(), ignore_cleanup_errors=True)
 
     def say_places(self, places: list[dict], say: Say) -> None:
         if places:
@@ -158,7 +191,7 @@ class Call:
 
     def only_check(self, text: str | None, as_json: bool) -> tuple[int, list[dict]]:
         """`ww ask --check`: writes nothing and sends nothing."""
-        with tempfile.TemporaryDirectory(prefix="ww-ask-", ignore_cleanup_errors=True) as scratch:
+        with self._scratch() as scratch:
             checked = self.check(Path(scratch))[1]
         if text is not None:
             self.say_places(redact_for_review(text)[1], self.err if as_json else self.out)
@@ -177,10 +210,16 @@ class Call:
         for line in ([] if bad_only else c.limits) + c.notes:
             say(f"  {seat.name}: {line}" if bad_only else f"  {line}")
 
-    def ask(self, text: str, folder: Path, minutes: int) -> int:
-        """Send the text to every seat that passes the check, and write the files. The exit code."""
-        check_folder(folder, [seat.name for seat in self.seats])
-        with tempfile.TemporaryDirectory(prefix="ww-ask-", ignore_cleanup_errors=True) as scratch:
+    def ask(self, text: str, folder: Path | None, minutes: int) -> int:
+        """Send the text to every seat that passes the check, and write the files. The exit code.
+
+        Without a folder the answers go to a new one in the folder for temporary files, which only the user can open.
+        """
+        names, self.place = [seat.name for seat in self.seats], folder
+        check_files(names)
+        if folder:
+            check_folder(folder, names)
+        with self._scratch() as scratch:
             checker, checked = self.check(Path(scratch))
             good = [c for c in checked if not c.reason]
             text, places = redact_for_review(text)
@@ -191,8 +230,12 @@ class Call:
             taken = False
             try:
                 with held_back():
+                    if not folder:
+                        self.place, folder = enter_new_folder(), Path()
                     take_folder(folder, facts)
                     taken = True
+                if folder != self.place:
+                    self.out(f"The answers go to {self.place}")
                 self._say_not_asked(checked)
                 self.say_places(places, self.err)
                 self._send(checker, checked, facts, text, folder, minutes)
@@ -221,7 +264,7 @@ class Call:
         try:
             replace_facts(folder, facts)
         except OSError as exc:
-            self.err(f"{folder / FACTS} could not be saved: {exc}")
+            self.err(f"{self.place / FACTS} could not be saved: {exc}")
             return 1
         return 0 if all(f["ok"] for f in facts["seats"]) else 1
 
@@ -248,7 +291,7 @@ class Call:
 
         def say(done: dict) -> None:
             took = f" after {done['seconds']} s" if done["seconds"] is not None else ""
-            self.out(f"{done['seat']}: answered{took}, {folder / done['file']}" if done["ok"] else f"{done['seat']}: failed{took}, {done['reason']}")
+            self.out(f"{done['seat']}: answered{took}, {self.place / done['file']}" if done["ok"] else f"{done['seat']}: failed{took}, {done['reason']}")
 
         todo = [(c, f) for c, f in zip(checked, facts["seats"]) if not c.reason]
         with ThreadPoolExecutor(len(todo)) as pool:

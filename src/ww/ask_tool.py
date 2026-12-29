@@ -89,9 +89,9 @@ class Tool:
     #: What the tool calls a level and a seat cannot have, with the reason.
     no_levels: dict[str, str] = {}
 
-    def __init__(self, programs: Programs, scratch: Path, models: Models, cwd: Path) -> None:
-        self.programs, self.scratch, self.models = programs, scratch, models
-        self.program, self.missing = ask_places.find(self.name, cwd)
+    def __init__(self, programs: Programs, scratch: Path, models: Models, cwd: Path, fixed: dict[str, str] | None = None) -> None:
+        self.programs, self.scratch, self.models, self.fixed = programs, scratch, models, fixed
+        self.program, self.missing = ask_places.find(self.name, cwd) if fixed is None else ask_places.fixed(self.name, fixed.get(self.name), cwd)
         self._said: dict[tuple[str, ...], Done] = {}
         self._lock = threading.Lock()
 
@@ -104,7 +104,11 @@ class Tool:
         return folder
 
     def environment(self, seat: Seat | None = None) -> dict[str, str]:
-        return ask_places.environment(self.program, self.folder(), self.also)
+        env = ask_places.environment(self.program, self.folder(), self.also)
+        if self.fixed is not None:  # what the tool itself keeps for a moment may not lie where a session of Codex can change it
+            (self.scratch / "tmp").mkdir(exist_ok=True)
+            env["TMPDIR"] = str(self.scratch / "tmp")
+        return env
 
     def question(self, *args: str, env: dict[str, str] | None = None) -> Done:
         """Ask the program itself. Raises Refused when it does not answer in time or cannot be started."""

@@ -12,14 +12,15 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import click
 
-from . import backup, codex_title, migrate, places, tmux_block
+from . import backup, codex_rule, codex_title, migrate, places, tmux_block
 from .adapters.claude import _write_json_atomic
 from .cli_migrate import switch_status_line
+from .settings import Refused
 from .tmux_block import TMUX_NEEDED, new_enough, tmux_version
 
 #: The two plugins and the commit each is fetched at (tmux ARD-D).
@@ -366,8 +367,94 @@ def codex_step() -> Step | None:
                        "The title of a Codex window is then the id of its session. --yes leaves the file as it is."])
 
 
+RULE = "Codex rule"
+
+
+def _lines(text: str) -> list[str]:
+    return [f"  {line}" for line in text.splitlines()]
+
+
+def _rules_out(why: str = "") -> list[Step]:
+    """A step for each file with the rule. One that the user changed is shown, and goes only after a question of its own."""
+    def step(file: Path, changed: bool) -> Step:
+        def act(ask: Ask) -> bool:
+            if changed and not ask(f"Delete {file}, which was changed?"):
+                click.echo(f"{file} is left as it is.")
+                return True
+            try:
+                if changed:
+                    backup.snapshot([file], "codex-rule")
+                codex_rule.take_out(file)
+            except OSError as error:
+                click.echo(f"{file} was not deleted: {error}")
+                return False
+            click.echo(f"{file} is deleted. A session of Codex that runs now keeps the rule until it ends.")
+            return True
+
+        return Step(RULE, f"take out {file}, which lets sessions of Codex run `ww ask --from-codex` without a question"
+                    + (f": {why}" if why else ""), act, notes=["This file was changed:", *_lines(codex_rule.shown(file))] if changed else [])
+
+    return [step(file, changed) for file, changed in codex_rule.standing().items()]
+
+
+def codex_rule_step(home: Path) -> Step | None:
+    """The rule for Codex (walter-worker-swarm DSGN-AB). None on a machine without Codex and without the rule."""
+    standing, before = codex_rule.standing(), codex_rule.record()
+    try:
+        new, missing = codex_rule.wanted()
+        facts = codex_rule.question()
+    except Refused as why:
+        if not standing:
+            return Step(RULE, str(why)) if str(why) != codex_rule.NO_CODEX else None
+        step = _rules_out(str(why))[0]
+        step.choice = next(iter(standing.values()))  # --yes takes it out, but not one that was changed
+        return step
+    file = new.places.rule
+    if other := next((one for one in standing if one != file), None):
+        return Step(RULE, f"{other} stands for another settings folder of Codex. To have it in {file.parent} instead, "
+                          "run `ww setup --remove` first")
+    changed = standing.get(file, False)
+
+    def put() -> bool:
+        try:
+            if changed:
+                backup.snapshot([file], "codex-rule")
+            codex_rule.put(new)
+        except (Refused, OSError) as error:
+            click.echo(f"The rule for Codex was not written: {error}")
+            return False
+        return True
+
+    if file in standing and not changed and before:
+        if before == new:
+            return _in_place(RULE, str(file))
+        if replace(before, codex_version=new.codex_version) == new:
+            return Step(RULE, f"prove {file} again: Codex is {new.codex_version} now, and it was {before.codex_version}", lambda ask: put())
+
+    def act(ask: Ask) -> bool:
+        if changed and not ask(f"Replace {file}, which was changed?"):
+            click.echo(f"{file} is left as it is.")
+            return True
+        click.echo(facts)
+        if not ask("Allow it?"):
+            click.echo("Codex goes on asking you at each call." if not standing else f"{file} is left as it is.")
+            return True
+        if not put():
+            return False
+        click.echo(f"{file} is written. A session of Codex that runs now keeps what it had; the rule holds for those that start after this.")
+        click.echo(f"What they can run then, by this full path only: {codex_rule.program()} ask --from-codex SEAT... --input FILE")
+        return True
+
+    notes = [*(["This file is there and was changed:", *_lines(codex_rule.shown(file))] if changed else []),
+             "Setup asks whether to write this rule. --yes does not write it.", *_lines(new.text),
+             f"The temporary folder is {new.places.tmp}, and your settings are in {new.places.settings}.",
+             "These programs would be started:", *(f"  {at}" for at in new.programs.values()), *(f"  not {tool}: {why}" for tool, why in missing.items())]
+    return Step(RULE, f"let sessions of Codex ask other models without a question, with a rule in {file}", act, choice=True, notes=notes)
+
+
 def setup_steps(home: Path) -> list[Step]:
-    steps = [tmux_step(), plugins_step(home), configuration_step(home), claude_tmux_step(home), status_bar_step(home), codex_step()]
+    steps = [tmux_step(), plugins_step(home), configuration_step(home), claude_tmux_step(home), status_bar_step(home), codex_step(),
+             codex_rule_step(home)]
     return [step for step in steps if step]
 
 
@@ -391,8 +478,8 @@ def remove_steps(home: Path) -> list[Step]:
         block = tmux_block.block_there(home)
         saves = tmux_block.saves(home)
     except (tmux_block.BlockError, OSError) as error:
-        return [Step("configuration", str(error), failed=True)]
-    steps = []
+        return [*_rules_out(), Step("configuration", str(error), failed=True)]
+    steps = _rules_out()
 
     def configuration(ask: Ask) -> bool:
         try:
