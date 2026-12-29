@@ -6,8 +6,9 @@ on:
   pull_request:
 
 jobs:
-  # Linux only. Tests run on the system the work is done on: a change made on
-  # a Mac is tested on that Mac before the pull request (PRD-J, ARD-N).
+  # Linux. Tests run on the system the work is done on: a change made on a Mac
+  # is tested on that Mac before the pull request (PRD-J, ARD-N). The job
+  # `macos` runs a few files on a Mac after a push to master.
   test:
     runs-on: ubuntu-latest
     steps:
@@ -129,3 +130,46 @@ jobs:
       # runtime OpenCode loads it with; without bun those tests skip.
       - uses: oven-sh/setup-bun@v2
       - run: bats tests/setup/ tests/hooks/
+
+  # The files that failed on a Mac because of the tests, not of the code: they
+  # did not reckon with its login profile, its bash 3.2 and its tools (#292,
+  # #299). Only after a push to master, so no pull request waits for a Mac
+  # (ARD-AG).
+  macos:
+    if: github.event_name == 'push'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tests/python/test_new_name.py runs the hooks of an earlier version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: oven-sh/setup-bun@v2
+      - run: brew install tmux bats-core
+      - run: pip install -e ".[test]"
+      # As in the job `test`: without tmux or the plugins the tmux tests fail here.
+      - name: Fetch the tmux plugins
+        run: |
+          python - <<'EOF'
+          import os, sys
+          from pathlib import Path
+          from ww.setup_steps import PLUGINS, fetch_plugin
+          wrong = [f"{name}: {said}" for name in PLUGINS if (said := fetch_plugin(Path(os.environ["RUNNER_TEMP"]), name))]
+          sys.exit("\n".join(wrong) or None)
+          EOF
+      # Where an installed Claude Code can stand. The profile of a login shell
+      # puts this folder first, and no test may run what is there.
+      - run: |
+          printf '#!/bin/sh\nexit 1\n' | sudo tee /usr/local/bin/claude
+          sudo chmod 755 /usr/local/bin/claude
+      # -rs names the reason of each skipped test.
+      - run: python -m pytest tests/python/test_tmux_sessions.py tests/python/test_setup.py tests/python/test_new_name.py -q -rs
+        env:
+          WW_TMUX_TESTS: required
+          WW_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.ww/tmux/plugins
+      - if: ${{ !cancelled() }}
+        run: bats tests/hooks/opencode-rules.bats
