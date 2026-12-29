@@ -11,14 +11,16 @@ import os
 import queue
 import re
 import secrets
+import sqlite3
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 
 from . import places
 from .ask_run import Ended
 from .redact import redact_for_review
+from .settings import Refused
 
 # ── why a seat failed; nothing else is kept as a reason (PRD-BH) ────────────
 
@@ -32,19 +34,24 @@ STOPPED = "stopped"
 ANOTHER_MODEL = "another model answered"
 NOT_SAVED = "answer not saved"
 NO_ANSWER = "no complete answer"
+BROKEN_OFF = "broken off"
 
 #: The labels of a call and how long each can be.
 LABELS = {"role": 40, "team": 40, "about": 200}
 #: How long the command waits for the last writing.
 LAST_SECOND = 1
+#: How long the file of a call is kept, in seconds; the Live page looks back as far (RECENT_S in dashboard/live.py).
+KEPT = 48 * 3600
+#: The names in the folder: a record, its lock, or a draft of it.
+_NAME = re.compile(r"(\.?)(\d{8}T\d{6}Z)-[0-9a-f]{6}\.(json|lock)(?:\.\w+)?")
 
 
 def folder() -> Path:
     return places.folder() / "analytics" / "asks"
 
 
-def now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def now(at: datetime | None = None) -> str:
+    return (at or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def new_id() -> str:
@@ -98,9 +105,13 @@ def _seat(facts: dict, phrase: str | None, ended: str | None) -> dict:
             "seconds": facts["seconds"], "tokens_in": _known(facts["tokens_in"]), "tokens_out": _known(facts["tokens_out"])}
 
 
+def _json(record: dict) -> bytes:
+    return (json.dumps(record, indent=1, ensure_ascii=False) + "\n").encode()
+
+
 def _put(file: Path, data: bytes) -> None:
     """Write a file in one step, so that nobody sees half of it. Its draft has a name with a dot."""
-    draft = file.with_name(f".{file.name}")
+    draft = file.with_name(f".{file.name}.{secrets.token_hex(3)}")
     try:
         with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as held:
             held.write(data)
@@ -175,7 +186,7 @@ class Record:
         if not self._lock:
             self._lock = self._take_lock()
         record = {**self._head, "seats": [_seat(seat, *ends.get(seat["seat"], (None, None))) for seat in seats]}
-        _put(folder() / f"{self.call}.json", (json.dumps(record, indent=1, ensure_ascii=False) + "\n").encode())
+        _put(folder() / f"{self.call}.json", _json(record))
 
     def _first(self) -> dict:
         """What stays the same for the whole call."""
@@ -205,3 +216,152 @@ class Record:
             held.close()
             raise
         return held
+
+
+# ── reading the files (DSGN-AE) ─────────────────────────────────────────────
+
+
+def files(at: datetime | None = None) -> Iterator[tuple[Path, str, bool]]:
+    """Each file of ours in the folder, its kind (record, lock or draft), and whether its call began more than 48 hours ago."""
+    try:
+        names = sorted(os.listdir(folder()))
+    except OSError:
+        return
+    for name in names:
+        if found := _NAME.fullmatch(name):
+            began = datetime.strptime(found[2], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+            old = ((at or datetime.now(timezone.utc)) - began).total_seconds() > KEPT
+            yield folder() / name, "draft" if found[1] else {"json": "record", "lock": "lock"}[found[3]], old
+
+
+def _read(file: Path) -> dict | None:
+    """The record in a file, or None when it is none."""
+    try:
+        record = json.loads(file.read_bytes())
+        json.dumps(record, ensure_ascii=False).encode()  # nothing in it that cannot be written
+        head = {name: value for name, value in record.items() if name != "seats"}
+        good = record["call"] == file.stem and record["seats"] and all(
+            isinstance(value, str | int | None) for part in (head, *record["seats"]) for value in part.values()) and all(
+            isinstance(seat["seat"], str) and seat["state"] in ("running", "done", "failed") for seat in record["seats"])
+        return record if good else None
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
+        return None
+
+
+def _open_seats(record: dict) -> list[dict]:
+    return [seat for seat in record["seats"] if seat["state"] == "running"]
+
+
+def _lives(file: Path) -> bool:
+    """Whether the call of a record still holds its lock."""
+    try:
+        with open(file.with_suffix(".lock"), "rb") as held:
+            fcntl.flock(held, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        return False
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+
+
+def look_at(file: Path) -> dict | None:
+    """The record as it is to be shown: the open seats of a call that is gone are broken off. Writes nothing."""
+    record = _read(file)
+    if record and _open_seats(record) and not _lives(file):
+        record = _read(file) or record  # the call may have written its end in the meantime
+        for seat in _open_seats(record):
+            seat |= {"state": "failed", "reason": BROKEN_OFF}
+    return record
+
+
+def look() -> list[dict]:
+    """The records of the last 48 hours, the newest first."""
+    found = [look_at(file) for file, kind, old in files() if kind == "record" and not old]
+    return [record for record in reversed(found) if record]
+
+
+# ── the import (PRD-BJ, DSGN-AF) ────────────────────────────────────────────
+
+
+def _close(file: Path, found: str) -> dict | None:
+    """Write down that a call was broken off, when nobody holds its lock. The record as the file then has it."""
+    lock = file.with_suffix(".lock")
+    with open(os.open(lock, os.O_RDWR | os.O_CREAT, 0o600), "rb") as held:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:  # somebody looks at it just now, or closes it too
+            return _read(file)
+        record = _read(file)
+        if record and _open_seats(record):
+            for seat in _open_seats(record):
+                seat |= {"state": "failed", "reason": BROKEN_OFF, "found": found}
+            _put(file, _json(record))
+        lock.unlink(missing_ok=True)
+    return record
+
+
+def _store(conn: sqlite3.Connection, record: dict) -> None:
+    """One row for each seat. A row that has ended stays as it is, and what was noted of an answer stays always."""
+    head = {name: record.get(name) for name in ("call", "agent", "session", *LABELS, "characters", "started")}
+    for seat in record["seats"]:
+        row = {**head, **{name: seat.get(name) for name in ("seat", "tool", "provider", "model_asked", "model_answered", "level", "state", "reason",
+                                                            "ended", "found", "seconds", "tokens_in", "tokens_out")}}
+        conn.execute(f"INSERT INTO asks ({', '.join(row)}) VALUES ({', '.join(f':{name}' for name in row)}) ON CONFLICT (call, seat) DO UPDATE SET "
+                     + ", ".join(f"{name} = excluded.{name}" for name in row) + " WHERE asks.state = 'running'", row)
+
+
+def take_in(conn: sqlite3.Connection, at: datetime | None = None) -> None:
+    """Bring the record files into the table `asks`, close what was broken off, and remove what is older than 48 hours."""
+    for file, kind, old in files(at):
+        if kind != "record":
+            if old and not (kind == "lock" and file.with_suffix(".json").exists()):
+                file.unlink(missing_ok=True)
+            continue
+        record = _read(file)
+        if record and _open_seats(record) and not _lives(file):
+            with contextlib.suppress(OSError):
+                record = _close(file, now(at))
+        if record:
+            _store(conn, record)
+            conn.commit()
+        if old and not (record and _open_seats(record)):
+            file.unlink(missing_ok=True)
+            file.with_suffix(".lock").unlink(missing_ok=True)
+    for (call,) in conn.execute("SELECT DISTINCT call FROM asks WHERE state = 'running'").fetchall():
+        if not (folder() / f"{call}.json").exists():
+            conn.execute("UPDATE asks SET state = 'failed', reason = ?, found = ? WHERE call = ? AND state = 'running'", (BROKEN_OFF, now(at), call))
+    conn.commit()
+
+
+# ── what the two commands do (PRD-BK, PRD-BL, DSGN-AH) ──────────────────────
+
+
+def rows(conn: sqlite3.Connection, session: str = "") -> list[dict]:
+    """The asked seats of a session, or all of them, the newest call first. `session` is an id or its first 8 characters or more. Raises Refused."""
+    if session:
+        known = [row[0] for row in conn.execute("SELECT id FROM (SELECT id FROM sessions UNION SELECT session FROM asks) WHERE SUBSTR(id, 1, ?) = ?",
+                                                (len(session), session))]
+        if len(session) < 8 or not known or len(known) > 1 and session not in known:
+            raise Refused(f"{len(known)} sessions have an id that starts with {session!r}. Give the whole id, or enough of its start, 8 characters at least.")
+        session = session if session in known else known[0]
+    found = conn.execute("SELECT * FROM asks WHERE ? = '' OR session = ? ORDER BY started DESC, call DESC, rowid", (session, session))
+    return [{**row, "chosen": None if row["chosen"] is None else bool(row["chosen"])} for row in map(dict, found)]
+
+
+def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = None, accepted: int | None = None, chosen: bool | None = None) -> None:
+    """Add to a seat what came of its answer. What is None stays as it was. Raises Refused, and then nothing is stored."""
+    given = {name: value for name, value in (("points", points), ("accepted", accepted), ("chosen", chosen)) if value is not None}
+    row = conn.execute("SELECT * FROM asks WHERE call = ? AND seat = ?", (call, seat)).fetchone()
+    if not given:
+        raise Refused("nothing is given to add")
+    if not row:
+        raise Refused(f"no call {call} with a seat {seat} is known")
+    if row["state"] != "done" and row["reason"] != BROKEN_OFF:
+        raise Refused(f"{seat} has no answer: it " + ("still runs" if row["state"] == "running" else f"failed, {row['reason']}"))
+    points, accepted = given.get("points", row["points"]), given.get("accepted", row["accepted"])
+    if min(points or 0, accepted or 0) < 0:
+        raise Refused("a number of points is never negative")
+    if points is not None and accepted is not None and accepted > points:
+        raise Refused(f"{accepted} points accepted are more than the {points} raised")
+    conn.execute(f"UPDATE asks SET {', '.join(f'{name} = :{name}' for name in given)} WHERE call = :call AND seat = :seat", {**given, "call": call, "seat": seat})
+    conn.commit()

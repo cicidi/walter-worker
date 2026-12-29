@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import base64
+import contextlib
+import fcntl
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -11,6 +14,7 @@ import tempfile
 import threading
 import time
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -22,6 +26,8 @@ from ww.models import ProjectCatalog, ProjectEntry
 
 STAND_IN = Path(__file__).parent / "fixtures" / "ask_tool.py"
 LEVELS = ["low", "medium", "high"]
+ASKED = {"astra": ("codex", "openai", "gpt-6.3-astra"), "glm": ("opencode", "zai-coding-plan", "glm-5.4"),
+         "opus": ("claude", "anthropic", "claude-opus-5-6"), "deepseek": ("opencode", "deepseek", "deepseek-v4-pro")}
 KEPT = ("LANG", "LC_ALL", "USER", "LOGNAME", "SHELL", "TERM")
 
 
@@ -150,6 +156,34 @@ class World:
     def kept(self) -> list[dict]:
         """The record of each call, the oldest first."""
         return [json.loads(p.read_text()) for p in sorted(self.asks.glob("[!.]*.json"))]
+
+    def keep(self, hours: float = 1, seats: tuple[str, ...] = ("done",), **head) -> dict:
+        """The record of a call that began so many hours ago, as `ww ask` leaves it; one seat for each state or phrase of a failure."""
+        began = datetime.now(timezone.utc) - timedelta(hours=hours)
+        stamp = lambda more: (began + timedelta(seconds=more)).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+        record = {"call": f"{began:%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}", "agent": None, "session": None, "role": None, "team": None, "about": None,
+                  "characters": 31, "started": stamp(0), **head, "seats": []}
+        for (name, (tool, provider, asked)), state in zip(ASKED.items(), seats):
+            done, runs = state == "done", state == "running"
+            record["seats"].append({
+                "seat": name, "tool": tool, "provider": provider, "model_asked": asked, "model_answered": asked if done else None, "level": "high",
+                "state": state if done or runs else "failed", "reason": None if done or runs else state, "ended": None if runs else stamp(185),
+                "found": None, "seconds": 185 if done else None, "tokens_in": 11 if done else None, "tokens_out": 7 if done else None})
+        self.asks.mkdir(parents=True, exist_ok=True)
+        self.put(record)
+        return record
+
+    def put(self, record: dict) -> Path:
+        file = self.asks / f"{record['call']}.json"
+        file.write_text(json.dumps(record))
+        return file
+
+    @contextlib.contextmanager
+    def alive(self, record: dict):
+        """As long as this holds, the call of the record lives."""
+        with open(self.asks / f"{record['call']}.lock", "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            yield
 
     def record(self, tool: str = "", asked: bool | None = True) -> list[dict]:
         """How the stand-ins were started: those that got the text, or with asked=None every start."""

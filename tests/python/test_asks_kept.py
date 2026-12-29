@@ -53,3 +53,16 @@ def test_tokens_are_whole_numbers_or_empty(world, said, kept):
     world.plan("claude", reply={"between": "", "tokens": [said, 0, 1, 0]})
     assert world.ask("opus").code == 0
     assert world.kept()[0]["seats"][0]["tokens_in"] == kept
+
+
+def test_the_rows_keep_no_text_and_no_name(world):  # TST-DW
+    from ww import asks
+    from ww.analytics.db import get_db
+
+    a_call_full_of_markers(world)
+    conn = get_db()
+    asks.take_in(conn)
+    rows = [dict(row) for row in conn.execute("SELECT * FROM asks")]
+    conn.close()
+    assert len(rows) == 2 and {row["characters"] for row in rows} == {world.kept()[0]["characters"]}
+    assert [word for word in (*MARKERS, *KEYS) if word in repr(rows)] == []

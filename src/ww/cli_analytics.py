@@ -74,6 +74,7 @@ def register_analytics(main_group: click.Group) -> None:
         import json
         import sys
         from pathlib import Path
+        from . import asks
         from .analytics import auto_import, codex
 
         try:
@@ -91,6 +92,7 @@ def register_analytics(main_group: click.Group) -> None:
                 auto_import.import_claude_jsonl(path, conn)
             if payload.get("hook_event_name") == "SessionEnd":
                 auto_import.catch_up(conn)
+            asks.take_in(conn)
         finally:
             conn.close()
 
