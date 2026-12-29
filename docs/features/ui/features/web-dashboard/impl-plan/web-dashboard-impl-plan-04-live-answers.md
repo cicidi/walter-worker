@@ -109,7 +109,7 @@ The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/compl
 
 ## IMPL-EK — Answer a session of Codex
 
-**状态：** 已完成 2026-12-28（commits `47824c19`, `7bffdf9f`, `a727a80f`, `a45c3486`）
+**状态：** 已完成 2026-12-28（commits `47824c19`, `7bffdf9f`, `a727a80f`, `a45c3486`, `78c94339`）
 
 `answers.py` gets a reader for the screen of Codex, and `live.py` finds the pane by its title (DSGN-EG). `codex_title.py` holds the setting for it, which `ww setup` offers to write. `send` pastes the answer to a text question, refuses a text with `!` and looks at the line after Enter. The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.
 

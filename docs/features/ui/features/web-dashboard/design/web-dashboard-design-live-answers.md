@@ -173,6 +173,8 @@ Every row between the title and the answers is shown, as the question or as the 
 
 An edit has its text above the prompt, in the conversation. It is taken as the command only when it stands directly above the prompt, names the same files, and has as many added and removed lines as its head says.
 
+Codex 0.180.0 shows only the first three rows of each file, and below the edit "+ Show details", in every size of the pane tried. That row stands there also when all of the change is shown and only the unchanged lines around it are left out. The end of a long line can be missing while the count of the lines is right. So an edit with that row is taken only when each of its files has fewer than three rows. A longer one says "Codex shows only the beginning of the edit" and is answered in the terminal. 0.154.0 shows the whole edit.
+
 ### The state
 
 Codex tells when it asks for an approval, but nothing when the owner has answered in the terminal. While the approved command runs, the record still says waiting. When the screen then shows "esc to interrupt" above the line, the card says working and takes no answer. A question of Codex's own tool `request_user_input` has no event either. The card says waiting when that was the last tool and the screen shows neither the line nor a running turn.
@@ -189,15 +191,16 @@ The rest of a typed text is offered as for Claude Code, except for a text that b
 
 ### What takes no answer here
 
-The card says "answer in the terminal" and why. This holds for a session whose window is not found, a prompt that is flagged, a dialog that is not known here (the grant of permissions, a question of `request_user_input`, a menu, the Command Center beside the session), and a line someone has begun to type on.
+The card says "answer in the terminal" and why. This holds for a session whose window is not found, an edit that Codex folds, a prompt that is flagged in another way, a dialog that is not known here (the grant of permissions, a question of `request_user_input`, a menu, the Command Center beside the session), and a line someone has begun to type on.
 
 ### Codex 0.180.0
 
-This version was installed on the owner's machine on 2026-12-28. Three things are different from 0.154.0:
+This version was installed on the owner's machine on 2026-12-28. Four things are different from 0.154.0:
 
 - Sessions run in a background server (`codex app-server`), which one window starts and all windows share. The hooks run there, so the process and the tmux name they write down tell no window. This is why the title is used, for both versions.
 - The line to type on stands between two rules, and the row that says a turn runs stands above them. In shell mode a `!` stands in place of `›`, and the line takes no text from here.
 - The Command Center shows the running sessions beside the current one and can switch to them. While it is open, no line is read.
+- An edit of three rows or more in one file is folded (see "When a prompt is certain").
 
 A session goes on in the server when its window is closed. When it waited, it still waits: the Command Center lists it as "Needs input", and its card says waiting, with no window to answer in. `codex resume <id>` opens it again. An idle session stays on the Live page as well until the server stops.
 

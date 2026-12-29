@@ -82,7 +82,7 @@
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EK">IMPL-EK</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HO">TST-HO</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HP">TST-HP</a> pass, and <a href="../../../../../../../tests/tui/test_typing.py"><code>tests/tui/test_typing.py</code></a> passes unchanged.</p>
 <a id="impl-ek--answer-a-session-of-codex"></a><h3 id="IMPL-EK"><a id="impl-ek"></a><a class="id-ref" href="#IMPL-EK">IMPL-EK</a> — Answer a session of Codex</h3>
-<p><strong>状态：</strong> 已完成 2026-12-28（commits <code>47824c19</code>, <code>7bffdf9f</code>, <code>a727a80f</code>, <code>a45c3486</code>）</p>
+<p><strong>状态：</strong> 已完成 2026-12-28（commits <code>47824c19</code>, <code>7bffdf9f</code>, <code>a727a80f</code>, <code>a45c3486</code>, <code>78c94339</code>）</p>
 <p><code>answers.py</code> gets a reader for the screen of Codex, and <code>live.py</code> finds the pane by its title (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>). <code>codex_title.py</code> holds the setting for it, which <code>ww setup</code> offers to write. <code>send</code> pastes the answer to a text question, refuses a text with <code>!</code> and looks at the line after Enter. The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DP">IMPL-DP</a>, <a class="id-ref" href="#IMPL-EJ">IMPL-EJ</a></p>
 <p><strong>挡住：</strong> 无</p>

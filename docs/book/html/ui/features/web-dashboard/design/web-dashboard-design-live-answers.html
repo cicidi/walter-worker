@@ -221,6 +221,7 @@
 </ul>
 <p>Every row between the title and the answers is shown, as the question or as the command. So a text that is made to look like a part of the prompt can shift the border between the two, and can hide nothing. Codex leaves out signs that steer a terminal or are not seen; its own prompt does not show them either.</p>
 <p>An edit has its text above the prompt, in the conversation. It is taken as the command only when it stands directly above the prompt, names the same files, and has as many added and removed lines as its head says.</p>
+<p>Codex 0.180.0 shows only the first three rows of each file, and below the edit &quot;+ Show details&quot;, in every size of the pane tried. That row stands there also when all of the change is shown and only the unchanged lines around it are left out. The end of a long line can be missing while the count of the lines is right. So an edit with that row is taken only when each of its files has fewer than three rows. A longer one says &quot;Codex shows only the beginning of the edit&quot; and is answered in the terminal. 0.154.0 shows the whole edit.</p>
 <h4 id="the-state">The state</h4>
 <p>Codex tells when it asks for an approval, but nothing when the owner has answered in the terminal. While the approved command runs, the record still says waiting. When the screen then shows &quot;esc to interrupt&quot; above the line, the card says working and takes no answer. A question of Codex&#x27;s own tool <code>request_user_input</code> has no event either. The card says waiting when that was the last tool and the screen shows neither the line nor a running turn.</p>
 <h4 id="sending-and-what-is-not-sent">Sending, and what is not sent</h4>
@@ -232,13 +233,14 @@
 </ul>
 <p>The rest of a typed text is offered as for Claude Code, except for a text that begins with <code>/</code> or <code>!</code>. Codex runs those as commands of its own or of the shell, and what walter-worker knows after <code>/</code> are the commands and skills of Claude Code.</p>
 <h4 id="what-takes-no-answer-here">What takes no answer here</h4>
-<p>The card says &quot;answer in the terminal&quot; and why. This holds for a session whose window is not found, a prompt that is flagged, a dialog that is not known here (the grant of permissions, a question of <code>request_user_input</code>, a menu, the Command Center beside the session), and a line someone has begun to type on.</p>
+<p>The card says &quot;answer in the terminal&quot; and why. This holds for a session whose window is not found, an edit that Codex folds, a prompt that is flagged in another way, a dialog that is not known here (the grant of permissions, a question of <code>request_user_input</code>, a menu, the Command Center beside the session), and a line someone has begun to type on.</p>
 <h4 id="codex-01800">Codex 0.180.0</h4>
-<p>This version was installed on the owner&#x27;s machine on 2026-12-28. Three things are different from 0.154.0:</p>
+<p>This version was installed on the owner&#x27;s machine on 2026-12-28. Four things are different from 0.154.0:</p>
 <ul>
 <li>Sessions run in a background server (<code>codex app-server</code>), which one window starts and all windows share. The hooks run there, so the process and the tmux name they write down tell no window. This is why the title is used, for both versions.</li>
 <li>The line to type on stands between two rules, and the row that says a turn runs stands above them. In shell mode a <code>!</code> stands in place of <code>›</code>, and the line takes no text from here.</li>
 <li>The Command Center shows the running sessions beside the current one and can switch to them. While it is open, no line is read.</li>
+<li>An edit of three rows or more in one file is folded (see &quot;When a prompt is certain&quot;).</li>
 </ul>
 <p>A session goes on in the server when its window is closed. When it waited, it still waits: the Command Center lists it as &quot;Needs input&quot;, and its card says waiting, with no window to answer in. <code>codex resume &lt;id&gt;</code> opens it again. An idle session stays on the Live page as well until the server stops.</p>
 <h3 id="子问题归属">子问题归属</h3>

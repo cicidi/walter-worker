@@ -99,8 +99,8 @@ To answer a session of Codex in tmux from the Live page or `ww dashboard`, its w
 terminal_title = ["thread-id"]
 ```
 
-This was tried with Codex 0.154.0 and 0.180.0. A text that begins with `!` is not sent, because Codex would run it as
-a command.
+This was tried with Codex 0.154.0 and 0.180.0. Two things are left to the terminal: an edit of three lines or more in one
+file, because 0.180.0 shows only its beginning, and a text that begins with `!`, because Codex would run it as a command.
 
 ### Set up the terminal
 
