@@ -96,6 +96,8 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 | Text the user pasted, shown without the marks Claude Code puts around it | yes |
 | A skill without a request, or a setting such as `/model` | no; Insights counts commands on their own |
 | The summary after a compaction, notices of finished tasks, output of local commands | no |
+| Claude Code's note that a turn was stopped, such as `[Request interrupted by user]`, when it is the whole message | no; typed text that begins with a bracket, or that quotes the note, is a prompt |
+| A message of another Claude session, which Claude Code opens with `Another Claude session sent a message:` | no |
 | A model's name as the very first message, such as `deepseek` | no; the owner's launcher `claude-proxy` hands its own argument on to `claude`. On 2026-12-14 this was the opening of 67 sessions |
 
 In an opened session's timeline the messages that are not prompts carry the mark "system", the user's words the mark "you", and Claude's words the mark "agent".
@@ -229,7 +231,7 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 | Part | Requirements | Clauses | Decisions |
 |---|---|---|---|
 | the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FM, PRD-FN, PRD-FQ to PRD-FY, PRD-GA, PRD-GB, PRD-GD | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EE | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV, ARD-DW |
-| [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW, PRD-GC, PRD-GE | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL, DSGN-EF | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM, ARD-DX |
+| [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW, PRD-GC, PRD-GE, PRD-GF | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL, DSGN-EF, DSGN-EG | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM, ARD-DX to ARD-DZ |
 | [session history](web-dashboard-design-session-history.md), with [an opened session](web-dashboard-design-session-page.md) and [search](web-dashboard-design-session-search.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA, PRD-EX to PRD-FF, PRD-FZ | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
 | [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FL, PRD-FO, PRD-FP, PRD-GM | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU, DSGN-EM | ARD-CM, ARD-CS, ARD-DG |
 | the sub-feature [terminal-dashboard](../../terminal-dashboard/design/terminal-dashboard-design.md) | PRD-EB to PRD-EK | DSGN-EA to DSGN-ED | ARD-DQ to ARD-DU |
@@ -338,6 +340,7 @@ The PR mode is shown, for the machine, each repository and each running session,
 | QUES-CP | Should a session's opening note send Claude to the session search, beside or instead of the memory search? | Answered by the owner on 2026-12-25: the note names `ww search` (ARD-DN, DSGN-DV). The memory search was removed from it the same day. | cicidi | no |
 | QUES-CQ | Must all terms of a query stand in one message, or may they be spread over a session (DSGN-DP)? | Answered by the owner on 2026-12-25: one message (ARD-DN). | cicidi | no |
 | QUES-CR | Is redaction by fixed patterns enough for text of other sessions that Claude reads through `ww search` (DSGN-DO)? | Answered by the owner on 2026-12-25: yes for the first version (ARD-DN). It is what the handoff and the outcome summary use. | cicidi | no |
+| QUES-CW | Codex 0.180.0 runs all sessions in a background server, so the Live page cannot tell the window of a session. May walter-worker find it by the title of the window, which needs `terminal_title = ["thread-id"]` in the user's own Codex settings? | Answered by the owner on 2026-12-28: yes, by the title (ARD-DZ). | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
 | QUES-CS | Do the usage table and the two graphs show what the owner used in the older skill-factory dashboard (DSGN-DS, DSGN-DT)? | UNKNOWN: that dashboard is not on this machine. A first version stands, built from the words of the owner's list. | cicidi | no |
 | QUES-CT | Should a session that runs over several days count as active on each day it did something (DSGN-DS)? | Yes, by the AI's choice: otherwise today's work in a session begun yesterday would not show. | cicidi | no |
@@ -421,4 +424,7 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.49.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.50.0 | 2026-12-27 | DSGN-C: the notes endpoint; DSGN-E: active time is counted one way |
 | 0.51.0 | 2026-12-28 | DSGN-C: the endpoint that completes a typed text; DSGN-DW places PRD-GE and ARD-DX |
-| 0.52.0 | 2026-12-28 | DSGN-C: the endpoint of Claude Code's own memory; DSGN-DW places PRD-GM and DSGN-EM |
+| 0.52.0 | 2026-12-28 | DSGN-C: the note of a stopped turn and a message of another session are no prompts |
+| 0.53.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
+| 0.53.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
+| 0.54.0 | 2026-12-28 | DSGN-C: the endpoint of Claude Code's own memory; DSGN-DW places PRD-GM and DSGN-EM |

@@ -627,7 +627,7 @@ function askParts(s, canSend, follows) {
   let line = null, input = null;
   if (canSend && ask.free !== null) {
     input = h("input", { type: "text", class: "live-free", maxlength: "2000", autocomplete: "off", "aria-label": prompt ? "A prompt for the session" : "Your answer",
-      placeholder: ask.kind === "permission" ? "No, and tell Claude what to do instead" : prompt ? "Send a prompt" : "Type an answer" });
+      placeholder: ask.kind === "permission" ? `No, and tell ${s.agent === "codex" ? "Codex" : "Claude"} what to do instead` : prompt ? "Send a prompt" : "Type an answer" });
     const button = h("button", { type: "submit" }, "Send");
     controls.push(input, button);
     line = h("form", { class: "live-free-line", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }); } },
@@ -937,6 +937,12 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
         if (button.disabled) el.dataset.sign = ""; // a prompt was sent, and the session is ready for the next one
         else suggest(button, s.ask.suggestion);
       }
+      const sent = el.querySelector(".live-free:disabled");
+      if (sent && s.ask?.kind === "prompt" && el.dataset.since !== String(s.since)) { // it was done before this look at it
+        sent.value = "";
+        el.dataset.sign = "";
+      }
+      el.dataset.since = s.since;
       const sign = s.ask ? JSON.stringify([s.ask.mark, data.can_send, data.can_send ? null : s.ask.suggestion, s.ask.question, s.ask.answers]) : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;

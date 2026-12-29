@@ -574,9 +574,10 @@ def _completed(session_id: str, typed: str) -> str | None:
     line = live.line(session_id)
     if not typed.strip() or not line:
         return None
+    project, suggested, agent = line
     known = completion.Known()
     known.load()  # at each request: the server runs for weeks, and what was written since it started counts too
-    return completion.complete(known, *line, typed)
+    return completion.complete(known, project, suggested, typed, agent)
 
 
 @app.get("/api/v2/sessions/{session_id}/resume")
