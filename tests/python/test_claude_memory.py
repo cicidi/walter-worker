@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from datetime import datetime
 
 import pytest
@@ -174,6 +175,43 @@ def test_a_dash_in_the_name_of_a_project_is_kept_where_it_is_known(own, tmp_path
     assert _label("zebra stripes", "site") == [], "that is another project"
 
 
+def test_two_folders_with_the_same_dashes_are_both_named(own, tmp_path):
+    (tmp_path / "old" / "site").mkdir(parents=True)
+    (tmp_path / "old-site").mkdir()
+    own[1](re.sub("[^A-Za-z0-9]", "-", str(tmp_path / "old-site")), "note", "Zebra stripes")
+    assert _label("zebra stripes") == ["old-site or site"], "nothing tells which of them it was"
+    assert _label("zebra stripes", "site") == ["site"] and _label("zebra stripes", "old-site") == ["old-site"]
+
+
+@pytest.mark.parametrize("slug", ["-home-jane", "-Users-jane", "-root", "C--Users-jane"])
+def test_a_home_folder_does_not_show_whose_it_is(own, slug):
+    own[1](slug, "note", "Zebra stripes")
+    assert _label("zebra stripes") == ["home"] == _label("zebra stripes", "home") and _label("zebra stripes", "jane") == []
+
+
+def test_the_disk_is_listed_once_and_only_for_what_is_shown(own, tmp_path, monkeypatch):
+    listed, scandir, listdir = Counter(), os.scandir, os.listdir
+
+    def counted(real):
+        def to(path="."):
+            if not str(path).startswith(str(own[0])):  # the notes themselves are read, whatever the label
+                listed[str(path)] += 1
+            return real(path)
+        return to
+
+    slug = re.sub("[^A-Za-z0-9]", "-", str(tmp_path / "work"))
+    for n in range(30):
+        (tmp_path / "work" / f"repo{n}").mkdir(parents=True)
+        own[1](f"{slug}-repo{n}", "note", "Zebra stripes" if n < 20 else "Lion mane")
+        own[1](f"{slug}-gone-{n}", "note", "Zebra stripes")
+    monkeypatch.setattr(os, "scandir", counted(scandir))
+    monkeypatch.setattr(os, "listdir", counted(listdir))
+    assert len(claude_memory.find("zebra stripes", limit=100)[0]) == 50
+    assert listed[str(tmp_path / "work")] == 1 == max(listed.values())
+    listed.clear()
+    assert _names("quokka") == [] and _names("zebra stripes", "elsewhere") == [] and not listed, "nothing to name"
+
+
 def test_an_index_that_holds_notes_itself_is_searched(own):
     (own[0] / "projects" / SHOP / "memory" / "MEMORY.md").write_text("# Memory\n\nInvoices are printed on Fridays\n", encoding="utf-8")
     assert _names("invoices printed") == ["MEMORY"]
@@ -287,3 +325,9 @@ def test_the_server_answers_with_it(ask):
     ask[0].error = RuntimeError("the store is gone")
     failed = call()
     assert failed["isError"] and "the store is gone" in failed["content"][0]["text"] and "refund-window.md" in failed["content"][0]["text"]
+
+
+def test_more_days_than_there_were_is_said_without_a_traceback(ask):
+    done = ask[1]("search", "refund window", "--days", "99999999999")
+    assert done.exit_code == 2 and "36500" in done.output
+    assert ask[1]("search", "refund window", "--days", "36500").exit_code == 0
