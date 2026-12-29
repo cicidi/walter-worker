@@ -48,13 +48,13 @@ cicidi/the-super-lab#133 can write its text against the PRD part from now on, an
 
 Status: todo
 
-The table, its checks and its output (DSGN-AJ, DSGN-AK). First the documents are compared with master, and brought in line. `asks.caller` is split, so that the tool is known also without an id. The comparison of the session with the author is written as one function, because IMPL-AX calls it again.
+The table, its checks and its output (DSGN-AJ, DSGN-AK). First the documents are compared with master, and brought in line. `asks.caller` is split, so that the tool is known also without an id. The model of the running answer is read by `model_now`, with a stand-in file for each tool in the form that PRD-BN gives. The comparison of the session with the author is written as one function, because IMPL-AX calls it again. `scripts/try_ask_tools.py` gets the trial of DSGN-AK, so that it is repeated before each release.
 
 Depends on: IMPL-AP
 
 Blocks: IMPL-AX
 
-Files: a new `src/ww/team_run.py`, `src/ww/cli_ask.py`, `src/ww/asks.py`, and tests. Documents: PRD-AW, which says that walter-worker gives the names of roles no meaning; DSGN-AA.
+Files: a new `src/ww/team_run.py`, a new `src/ww/analytics/model_now.py`, `src/ww/cli_ask.py`, `src/ww/asks.py`, `scripts/try_ask_tools.py`, and tests. Documents: PRD-AW, which says that walter-worker gives the names of roles no meaning; DSGN-AA.
 
 Verify: PRD-BM without the parts on a changed setting and a table written by hand, PRD-BN without the comparison at a step, and PRD-BO without the count of texts are met.
 
@@ -62,13 +62,13 @@ Verify: PRD-BM without the parts on a changed setting and a table written by han
 
 Status: todo
 
-A step with its folder, `sent.txt`, the labels, the limit of texts, the comparison of the table with the settings and with the session, the refusal of a text that was answered already, and the closing lines (DSGN-AL). `Call.ask` runs a function of the caller once the folder is taken.
+A step with its folder, `sent.txt`, the labels, the limit of texts, the comparison of the table with the settings and with the session, the refusal of a text that was answered already or is being answered, and the closing lines (DSGN-AL). For this `asks.py` gets the function that says whether a call still lives. `Call.ask` runs a function of the caller once the folder is taken.
 
 Depends on: IMPL-AW
 
 Blocks: IMPL-AY
 
-Files: `src/ww/team_run.py`, `src/ww/ask.py`, `src/ww/cli_ask.py`, and tests. Documents: DSGN-R (the new argument).
+Files: `src/ww/team_run.py`, `src/ww/ask.py`, `src/ww/asks.py`, `src/ww/cli_ask.py`, and tests. Documents: DSGN-R (the new argument).
 
 Verify: PRD-BP and PRD-BT are met, and what IMPL-AW left open of PRD-BM, PRD-BN and PRD-BO. The printed command of PRD-BT is tried with the real `ww session asked-note`. A test stops the command in the check, while asking and after the last answer.
 
@@ -90,13 +90,13 @@ Verify: PRD-BQ is met except for blind copies. Among the tests are a material th
 
 Status: todo
 
-The copies, the names, the choice and its way into the record (DSGN-AN), blind copies as material, and the function in `asks.py` that says whether a call still lives.
+The copies, the names, the choice and its way into the record (DSGN-AN), and blind copies as material.
 
 Depends on: IMPL-AY and IMPL-AS
 
 Blocks: IMPL-BA
 
-Files: a new `src/ww/blind.py`, `src/ww/asks.py`, `src/ww/cli_ask.py`, and tests.
+Files: a new `src/ww/blind.py`, `src/ww/cli_ask.py`, and tests.
 
 Verify: PRD-BR, PRD-BS and the rest of PRD-BQ are met. The rule for names is run once over the 30 test plans of this repository at commit `9b140323`, with the five seats that come with walter-worker and an empty list of models. The number of places, and what is replaced, are compared with a count that a second, plain search for the same names makes; the draft found 907 places in 29 of them, with the names of the list. An automated test holds that `free`, `image`, `reasoning`, `auto`, `step`, `command`, `text`, `model`, `default`, `low`, `medium`, `open`, `cost`, `pass`, `coding`, `research`, `vision` and `banana` stay, also with a seat whose model has such a word in its name.
 
@@ -135,7 +135,7 @@ Blocks: none
 
 Files: none, except results in the test plan and the marks in the design.
 
-Verify: the acceptance list of cicidi/walter-worker#279 is met point by point, with the day and the versions; the lines on the card and the id of OpenCode are looked at when IMPL-AT and IMPL-AQ are built, and named as open otherwise.
+Verify: the acceptance list of cicidi/walter-worker#279 is met point by point, with the day and the versions; the output of each start says that the session's model was found, in OpenCode in its window (UNKNOWN in DSGN-AK) once IMPL-AQ is built; the lines on the card and the id of OpenCode are looked at when IMPL-AT and IMPL-AQ are built, and named as open otherwise.
 
 ## Change Log
 
@@ -143,3 +143,4 @@ Verify: the acceptance list of cicidi/walter-worker#279 is met point by point, w
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: IMPL-AW to IMPL-BB (cicidi/walter-worker#279) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BF): the tasks as the requirements now stand, a check of the names that can fail, seats of the trial in a settings file, and what cicidi/walter-worker#272 and cicidi/walter-worker#277 have built |
+| 0.3.0 | 2026-12-28 | After the second look (ARD-BG): the running answer's model in IMPL-AW, whether a call lives in IMPL-AX |

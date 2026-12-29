@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-BG">ARD-BG</a></td>
+<td>2026-12-28</td>
+<td>The lead session, after the second look: the session&#x27;s model is read from the tool&#x27;s own file at each comparison, and an unknown model stops the command until the session names it. Four smaller points are in the appendix. It changes points 1, 2, 6 and 10 of <a class="id-ref" href="#ARD-BF">ARD-BF</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
 <td>2026-12-28</td>
 <td>After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session&#x27;s rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of <a class="id-ref" href="#ARD-BE">ARD-BE</a>.</td>
@@ -327,6 +332,18 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-bg"></a>
+<a id="ard-bg--the-model-of-the-running-answer"></a><h4 id="ARD-BG"><a class="id-ref" href="#ARD-BG">ARD-BG</a> — The model of the running answer</h4>
+<p><strong>Status.</strong> Points 1 and 2 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, after a second look at the documents by Claude Opus 5.6. The rest follows its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BF">ARD-BF</a>, <a class="id-ref" href="#ARD-BE">ARD-BE</a></p>
+<ol>
+<li><strong>The session&#x27;s model is read from the tool&#x27;s own file at the start and at each step.</strong> Reason: walter-worker stores an answer when it has ended. A new session of Fable that is told to go on with a run would be compared by its tool alone, and be criticized by Fable. <strong>Rejected:</strong> the stored model; the whole import before each comparison, which reads every subagent and needs the database.</li>
+<li><strong>An unknown model stops the command, and <code>--session-model</code> names it.</strong> It is kept that the model was named and not found. Reason: a remark is read by nobody (<a class="id-ref" href="#ARD-BE">ARD-BE</a>, point 2). <strong>Rejected:</strong> going on with the tool alone; believing the named model against one that was found.</li>
+<li><strong><code>--role main=</code> changes the table and nothing in the comparison.</strong> Reason: the model is now that of the running answer, so there is no old one to argue with. <strong>Rejected:</strong> a session with another model than its author, as <a class="id-ref" href="#ARD-BF">ARD-BF</a>, point 2, still allowed.</li>
+<li><strong>In Claude Code the command waits one second, and up to ten for an answer.</strong> Reason: its running answer stood in the file a tenth of a second after the command began, and before that the model of the answer before (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AK">DSGN-AK</a>). <strong>Rejected:</strong> reading at once.</li>
+<li><strong>The same text is refused also while a step with it still runs.</strong> A step that ended without an answer does not count, so the text is then paid for again. Reason: a session that sees no answer repeats the command. <strong>Rejected:</strong> a promise that a repeated command never costs.</li>
+<li><strong>The rule for links holds for <code>--input</code> too, <code>replaced</code> names the part, and a digit may stand behind a name of the fixed list.</strong> Reason: the text of <code>--input</code> goes to the same services, a line without its file says nothing, and <code>GPT5</code> names a maker.</li>
+</ol>
 <a id="ard-bf"></a>
 <a id="ard-bf--what-the-review-changed-in-a-team-of-models"></a><h4 id="ARD-BF"><a class="id-ref" href="#ARD-BF">ARD-BF</a> — What the review changed in a team of models</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28, after the review by Fable, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AJ">QUES-AJ</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
@@ -345,6 +362,7 @@
 <li><strong>Names in blind copies come from a fixed list and from the full names of the seats&#x27; models.</strong> Reason: 362 of 941 words in the names of models are ordinary words (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AN">DSGN-AN</a>). <strong>Rejected:</strong> a rule for each word, with or without an option that leaves one out.</li>
 <li><strong>A run must be a new folder, and the text that was sent is called <code>sent.txt</code>.</strong> Reason: an existing folder can be open to others, and an answer can be called <code>sent.md</code>. <strong>Rejected:</strong> changing the mode of a folder that the command did not make.</li>
 </ol>
+<p><strong>后来的修改。</strong> <a href="#ard-bg">ARD-BG</a> changes point 1 (the model is that of the running answer, and must be known), 2 (<code>--role main=</code> allows no other model), 6 (also for <code>--input</code>) and 10 (also while a step runs).</p>
 <a id="ard-be"></a>
 <a id="ard-be--ten-details-of-a-team-of-models"></a><h4 id="ARD-BE"><a class="id-ref" href="#ARD-BE">ARD-BE</a> — Ten details of a team of models</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
@@ -920,6 +938,11 @@
 <td>0.27.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-BF">ARD-BF</a>: what the review by Fable changed in a team of models; a line in <a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
+</tr>
+<tr>
+<td>0.28.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BG">ARD-BG</a>: the model of the running answer, after the second look; a line in <a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
 </tr>
 </tbody></table></div>
       </div>

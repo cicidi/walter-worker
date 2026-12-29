@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BG | 2026-12-28 | The lead session, after the second look: the session's model is read from the tool's own file at each comparison, and an unknown model stops the command until the session names it. Four smaller points are in the appendix. It changes points 1, 2, 6 and 10 of ARD-BF. |
 | ARD-BF | 2026-12-28 | After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session's rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of ARD-BE. |
 | ARD-BE | 2026-12-28 | Decided for the lead session: ten details of a team of models, listed in the appendix (design QUES-AH to QUES-AL). It answers what ARD-BB, point 9, left to cicidi/walter-worker#279. |
 | ARD-BD | 2026-12-28 | Decided for the lead session: of `model-team` only four commands are built, `ww team start`, `ask`, `blind` and `reveal`. No program carries out rounds. |
@@ -77,6 +78,21 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-bg"></a>
+
+### ARD-BG — The model of the running answer
+
+**Status.** Points 1 and 2 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, after a second look at the documents by Claude Opus 5.6. The rest follows its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AL).
+
+**Depends on:** ARD-BF, ARD-BE
+
+1. **The session's model is read from the tool's own file at the start and at each step.** Reason: walter-worker stores an answer when it has ended. A new session of Fable that is told to go on with a run would be compared by its tool alone, and be criticized by Fable. **Rejected:** the stored model; the whole import before each comparison, which reads every subagent and needs the database.
+2. **An unknown model stops the command, and `--session-model` names it.** It is kept that the model was named and not found. Reason: a remark is read by nobody (ARD-BE, point 2). **Rejected:** going on with the tool alone; believing the named model against one that was found.
+3. **`--role main=` changes the table and nothing in the comparison.** Reason: the model is now that of the running answer, so there is no old one to argue with. **Rejected:** a session with another model than its author, as ARD-BF, point 2, still allowed.
+4. **In Claude Code the command waits one second, and up to ten for an answer.** Reason: its running answer stood in the file a tenth of a second after the command began, and before that the model of the answer before (DSGN-AK). **Rejected:** reading at once.
+5. **The same text is refused also while a step with it still runs.** A step that ended without an answer does not count, so the text is then paid for again. Reason: a session that sees no answer repeats the command. **Rejected:** a promise that a repeated command never costs.
+6. **The rule for links holds for `--input` too, `replaced` names the part, and a digit may stand behind a name of the fixed list.** Reason: the text of `--input` goes to the same services, a line without its file says nothing, and `GPT5` names a maker.
+
 <a id="ard-bf"></a>
 
 ### ARD-BF — What the review changed in a team of models
@@ -97,6 +113,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 10. **A text that a seat has answered is not sent to it again without `--seat`.** Reason: a session whose tool ended the command repeats it. **Rejected:** a remark that comes when the text is already on its way.
 11. **Names in blind copies come from a fixed list and from the full names of the seats' models.** Reason: 362 of 941 words in the names of models are ordinary words (DSGN-AN). **Rejected:** a rule for each word, with or without an option that leaves one out.
 12. **A run must be a new folder, and the text that was sent is called `sent.txt`.** Reason: an existing folder can be open to others, and an answer can be called `sent.md`. **Rejected:** changing the mode of a folder that the command did not make.
+
+**后来的修改。** [ARD-BG](#ard-bg) changes point 1 (the model is that of the running answer, and must be known), 2 (`--role main=` allows no other model), 6 (also for `--input`) and 10 (also while a step runs).
 
 <a id="ard-be"></a>
 
@@ -755,3 +773,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
 | 0.26.0 | 2026-12-28 | ARD-BD and ARD-BE: a team of models (cicidi/walter-worker#279) |
 | 0.27.0 | 2026-12-28 | ARD-BF: what the review by Fable changed in a team of models; a line in ARD-BE |
+| 0.28.0 | 2026-12-28 | ARD-BG: the model of the running answer, after the second look; a line in ARD-BF |
