@@ -180,7 +180,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue backgroun
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
-The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. Each page is a key, and the key of the open page is pressed in ([ui](../../../design/ui-design.md#dsgn-e--the-left-column) DSGN-E). A group cannot be folded, because all twelve pages fit into the window. In a narrow window the column becomes one row, without the lines.
+The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. Each page is a key, and the key of the open page is pressed in ([ui](../../../design/ui-design.md#dsgn-e--the-left-column) DSGN-E). A group cannot be folded, because all pages fit into the window. In a narrow window the column becomes one row, without the lines.
 
 Live has the address `#/live`. Session history keeps `#/sessions`, so that older links go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its background. This implements PRD-CQ and PRD-CR.
 
@@ -437,5 +437,6 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.55.0 | 2026-12-28 | DSGN-A: 503 while the password cannot be read; the start asks the setting; without a password only the loopback address answers (from IMPL-U of cicidi/walter-worker#302) |
 | 0.55.1 | 2026-12-28 | DSGN-A after a review: one read of the password at a time |
 | 0.56.0 | 2026-12-28 | DSGN-EE: the switch `statusline.github` |
+| 0.56.1 | 2026-12-28 | The left column without a fixed number of pages |
 | 0.57.0 | 2026-12-28 | DSGN-DW places the part on sessions of OpenCode; QUES-CX, QUES-CY and QUES-CZ (cicidi/walter-worker#273) |
 | 0.57.1 | 2026-12-28 | QUES-CX, QUES-CY and QUES-CZ answered; DSGN-DW places ARD-EB and ARD-EC |

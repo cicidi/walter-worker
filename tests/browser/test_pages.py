@@ -1644,7 +1644,7 @@ def test_a_rule_is_switched_and_the_file_follows(page, board):
 
 def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, board):
     """TST-HK"""
-    from ww import config, settings
+    from ww import config, flags, settings, switches
 
     skill = board.home / ".claude" / "skills" / "wayfinder"
     skill.mkdir(parents=True)
@@ -1652,13 +1652,17 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
     (board.home / ".claude" / "settings.json").write_text('{"statusLine": {"type": "command", "command": "mine.sh"}}')
     modes = board.home / ".ww" / "pr-mode.json"
     modes.write_text('{"/p/shop": "auto"}')
+    every = [*flags.listing(), *switches.listing()["switches"]]
+    on, total = sum(switch["on"] for switch in every), len(every)
     go(page, board, "flags", "Flags")
-    expect(figure(page, "Switched on")).to_have_text("9 of 12")
+    for switch in every:
+        expect(page.get_by_role("switch", name=f"Switch {'off' if switch['on'] else 'on'}: {switch['name']}", exact=True)).to_be_visible()
+    expect(figure(page, "Switched on")).to_have_text(f"{on} of {total}")
     page.get_by_role("switch", name="Switch off: hooks.peers").click()
     back = page.get_by_role("switch", name="Switch on: hooks.peers")
     expect(back).to_have_attribute("aria-checked", "false")
     expect(back).to_be_focused()  # the row was drawn anew, and the keyboard is where it was
-    expect(figure(page, "Switched on")).to_have_text("8 of 12")
+    expect(figure(page, "Switched on")).to_have_text(f"{on - 1} of {total}")
     assert settings.get("hooks.peers") is False
     page.get_by_role("switch", name="Switch on: opencode").click()
     expect(page.get_by_role("switch", name="Switch off: opencode")).to_be_visible()
@@ -1671,8 +1675,8 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
     expect(page.get_by_role("switch", name="Do not keep on: wayfinder")).to_have_attribute("aria-checked", "true")
     assert settings.get("skills.auto_apply") == ["wayfinder"]
     page.get_by_role("switch", name="Switch off: skill:wayfinder").click()
-    expect(figure(page, "Switched on")).to_have_text("8 of 12")
-    mine = page.locator(".rule").filter(has_text="statusline")
+    expect(figure(page, "Switched on")).to_have_text(f"{on - 1} of {total}")
+    mine = page.locator(".rule").filter(has=page.get_by_role("switch", name="Switch on: statusline", exact=True))
     expect(mine.get_by_role("switch")).to_be_disabled()
     expect(mine).to_contain_text("To replace it: ww statusline on --replace")
     mode = section(page, "pr-mode")
