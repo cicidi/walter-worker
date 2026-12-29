@@ -17,6 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import places
 from ..memory.llm import claude_env
 
 logger = logging.getLogger(__name__)
@@ -27,9 +28,11 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def _spawn_agent(prompt: str, work_dir: str = ".", timeout_sec: int = 300) -> dict:
+def _spawn_agent(prompt: str, work_dir: str = ".", timeout_sec: int = 300,
+                 add_dir: str | Path | None = None) -> dict:
     """Spawn a Claude Code agent session to perform a task.
 
+    `add_dir` is a folder outside `work_dir` that the agent may read too.
     Returns {"success": bool, "output": str, "tool_calls": int}
 
     Headless Claude Code is `claude -p`. The argv here used to be
@@ -47,7 +50,8 @@ def _spawn_agent(prompt: str, work_dir: str = ".", timeout_sec: int = 300) -> di
     """
     try:
         result = subprocess.run(
-            ["claude", "-p", prompt, "--output-format", "json"],
+            ["claude", "-p", prompt, "--output-format", "json",
+             *(["--add-dir", str(add_dir)] if add_dir else [])],
             capture_output=True, text=True, cwd=work_dir, timeout=timeout_sec + 30,
             # Nobody is there to say which feature the work is for (SDD PIPE-H-I). The
             # variables that route `claude` to another provider are left out (DSGN-D).
@@ -105,11 +109,11 @@ class AutoWorkerAgent:
         self.mem0 = mem0_client
         self.db = db
         self.project = project
-        self.state_dir = Path(state_dir)
+        self.state_dir = Path(state_dir) if state_dir else places.autoworker()
         self.work_dir = work_dir
-        self.state_dir.mkdir(parents=True, exist_ok=True)
+        places.mkdir(self.state_dir)
         # One file for the whole run, also when it goes past midnight.
-        self.state_path = self.state_dir / f"auto-worker-{datetime.now(timezone.utc):%Y-%m-%d}-state.md"
+        self.state_path = self.state_dir / f"auto-worker-{datetime.now():%Y-%m-%d}-state.md"
         self.header = ""  # what this run wrote at its beginning
 
     def _inject_wrong_history(self) -> None:
@@ -177,7 +181,7 @@ class AutoWorkerAgent:
                 ) + wrong_history_note
 
             # Spawn the agent
-            result = _spawn_agent(prompt, work_dir=self.work_dir, timeout_sec=600)
+            result = _spawn_agent(prompt, work_dir=self.work_dir, timeout_sec=600, add_dir=self.state_dir)
             session_log.append({"round": round_num, "success": result["success"],
                                 "output_len": len(result["output"])})
 
@@ -217,7 +221,7 @@ class AutoWorkerAgent:
 
     def _build_base_prompt(self, task: str | None = None) -> str:
         """Build the initial agent prompt with full context."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = datetime.now().strftime("%Y-%m-%d")
 
         lines = [
             "You are the walter-worker Auto-Worker — an autonomous QA agent.",
@@ -391,13 +395,10 @@ def run_autoworker_loop(
     Spawns one agent per round. Each agent has full tool access
     (grep, bash, read, edit) and autonomously investigates and fixes.
     """
-    from ww.constants import SELF_EVOLVING_DOCS
-
-    sd = state_dir or f"{SELF_EVOLVING_DOCS}/state"
     agent = AutoWorkerAgent(
         mem0_client=mem0_client,
         db=db,
         project=project,
-        state_dir=sd,
+        state_dir=state_dir,
     )
     return agent.run(max_hours=max_hours, task=task)

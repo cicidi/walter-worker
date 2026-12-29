@@ -97,12 +97,25 @@
 </tbody></table></div>
 <p>The hook <code>on-user-prompt.sh</code> hands a message that names <code>pr-mode</code> to <code>pr_mode.py prompt</code>. When the whole message is the command, the script carries it out and answers with <code>decision: block</code>: Claude Code shows the reply, and the message does not reach the model. The hook ends there, before it records the prompt. Otherwise the dashboard would show the session as working on a turn that never began. Any other message goes on as usual.</p>
 <p>The reply names the mode, what set it, and what it means. An unknown word, or <code>--repo</code> outside a git checkout, changes nothing and says so. When <code>--repo</code> is used in a session that has a setting of its own, the reply says that the session&#x27;s setting still wins.</p>
+<p>In OpenCode only the command <code>/pr-mode</code> counts, which OpenCode makes of the skill; <code>pr-mode</code> as a message, as in Codex, switches nothing. The plugin hands the words after the command to the script, stops the command with an error, so that no turn starts, and shows the reply as a notice. A subagent&#x27;s session, and one of which OpenCode does not say whether it is a subagent&#x27;s, switches nothing. In this way the mode cannot be switched by:</p>
+<ul>
+<li>a prompt that the model sends with the tool <code>task</code>, into a new session or an existing one</li>
+<li>the text of another command file, of a skill, or of a prompt from an MCP (Model Context Protocol) server</li>
+<li>what OpenCode itself writes into a session, for example after it shortened the conversation</li>
+</ul>
+<p>The check stops a mistake, not a model that means to get around it (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>). These ways to switch the mode, or to switch the checks off, stay open:</p>
+<ul>
+<li>The model&#x27;s shell can write walter-worker&#x27;s settings, start <code>opencode run --command pr-mode</code> for the session, or send the command to OpenCode&#x27;s server when that listens on a port. The plugin cannot tell such a command from a typed one.</li>
+<li>The tools <code>write</code>, <code>edit</code> and <code>apply_patch</code> can change walter-worker&#x27;s settings: <code>~/.ww/pr-mode.json</code> holds the modes, and <code>enabled: false</code> in <code>~/.ww/coworker.yaml</code> ends all checks in OpenCode. OpenCode lets them do so without a question where its permission <code>external_directory</code> is <code>allow</code>.</li>
+<li>A repository can bring a plugin of its own, as <code>.opencode/plugin/x.ts</code>. OpenCode loads it, and it can run the command <code>/pr-mode</code> by itself when a session starts.</li>
+</ul>
 <p><a href="../../../../../skills/pr-mode/SKILL.md"><code>skills/pr-mode/SKILL.md</code></a> makes the command known to Claude Code. The model cannot start it (<code>disable-model-invocation: true</code>). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.</p>
 <p>The shortcut is an entry in the user&#x27;s <code>~/.claude/keybindings.json</code> that runs <code>command:pr-mode</code>; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry, because the file is the user&#x27;s (<a class="id-ref" href="feature-system-design.html#QUES-W">QUES-W</a>).</p>
 <a id="dsgn-s-the-question-before-a-call"></a><h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> The question before a call</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>.</p>
 <p><code>on-pre-tool.sh</code> first looks for a few words in the call, and for a program named by its path, so that most calls start no further program. A call that has them goes to <code>pr_mode.py gate</code>. When the user has to decide, the script prints <code>permissionDecision: &quot;ask&quot;</code> with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>) comes before the question, and a note from that gate is shown together with the question.</p>
 <p>Codex has no such question. It reports <code>ask</code> as an error and runs the call. When the data of a call has the key <code>turn_id</code>, which only Codex sends, the script prints <code>deny</code> instead, also when <code>pr_mode.py</code> cannot be started. The reason tells the model what the user can do: type <code>pr-mode auto</code> as a message. It has no slash, because Codex takes a message that begins with one for a command of its own.</p>
+<p>OpenCode has no such question for a plugin either, so there the script also prints <code>deny</code>. Its plugin marks what it sends with <code>&quot;agent&quot;: &quot;opencode&quot;</code>. A call whose tool <code>bash</code> names another folder in <code>workdir</code> is read as if it began with a <code>cd</code> to that folder. A tool of an MCP server is recognized by its name, as in <code>github_create_pull_request</code>.</p>
 <p>The question holds in Claude Code&#x27;s default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in <code>claude -p</code> and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a>). The reason therefore tells Claude to stop and report instead of trying another way.</p>
 <p>A call can name its repository with <code>-R</code>, with a link, or in the variable <code>GH_REPO</code>. When that is not the <code>origin</code> of its folder&#x27;s checkout and the session has no mode, the settings are searched for a checkout with that <code>origin</code>, and its mode holds. When there is none, the mode of the folder holds (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-X">ARD-X</a>). A call made in a folder outside any repository, as after <code>cd /tmp</code>, is judged by the folder the session is in, so that leaving a repository set to <code>ask</code> hides nothing. The same goes for a <code>gh api</code> path with a variable whose value the command does not give, such as <code>repos/$REPO/pulls</code>. In a fork, the original repository counts as another one (<a class="id-ref" href="feature-system-design.html#QUES-X">QUES-X</a>). An error while the call is judged asks. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words <code>on-pre-tool.sh</code> looks for. Otherwise every command would ask while the script is broken (<a class="id-ref" href="feature-system-design.html#QUES-U">QUES-U</a>).</p>
 <p>A call that would switch the mode is not looked for since <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-W">ARD-W</a>. That Claude leaves the mode alone is written in the skills <code>pr-mode</code>, <code>walter-worker-fix</code> and <code>lead-watch</code>, and nothing enforces it.</p>
@@ -245,6 +258,21 @@
 <td>0.8.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-S">DSGN-S</a>: in Codex the call is refused (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Y">ARD-Y</a>)</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-R">DSGN-R</a>, <a class="id-ref" href="#DSGN-S">DSGN-S</a>: OpenCode (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>)</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-R">DSGN-R</a>: in OpenCode only the command switches, and what stays open (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Z">ARD-Z</a>)</td>
+</tr>
+<tr>
+<td>0.9.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-R">DSGN-R</a>: two more ways that stay open in OpenCode, the edit tools and a plugin of the repository</td>
 </tr>
 </tbody></table></div>
       </div>

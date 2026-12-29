@@ -147,6 +147,13 @@
 <td><code>test_an_edit_in_codex_is_checked</code>, <code>test_what_codex_may_change_without_a_feature</code>, <code>test_codex_gets_a_refusal_because_it_cannot_ask</code>, <code>on-pre-tool.bats</code>; by hand in Codex 0.154.0 with a stand-in for the model</td>
 <td>pass 2026-12-27</td>
 </tr>
+<tr>
+<td><strong id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
+<td>In OpenCode an edit, a patch and a commit in a checkout without a feature are refused, also by a subagent, in another <code>workdir</code>, or for a file outside the session&#x27;s checkout; with a feature they go on. A pull request in <code>ask</code> is refused, also inside a longer command, and goes on after the command <code>/pr-mode auto</code>. The same words switch nothing when they come as a message, from the tool <code>task</code>, from another command file, or into a session that is a subagent&#x27;s or unknown</td>
+<td><code>test_opencode_gets_a_refusal_because_it_cannot_ask</code>, <code>test_a_patch_without_a_plain_space_before_the_name</code>, <code>on-pre-tool.bats</code>, <code>opencode-rules.bats</code>; by hand in OpenCode 1.19.5 with a stand-in for the model</td>
+<td>pass 2026-12-28, OpenCode 1.19.5</td>
+</tr>
 </tbody></table></div>
 <p>The cases that judge a call run in a project set to <code>ask</code>; in <code>auto</code> a call that was missed would look like one that may go on.</p>
 <p>No test covers:</p>
@@ -167,7 +174,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-BN">TST-BN</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a></td>
@@ -179,7 +186,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
-<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BN">TST-BN</a></td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a></td>
@@ -244,6 +251,21 @@
 <td>0.8.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-BN">TST-BN</a> added</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BO">TST-BO</a> added</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BO">TST-BO</a> passes</td>
+</tr>
+<tr>
+<td>0.9.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BO">TST-BO</a>: what must not switch the mode; run again, passes</td>
 </tr>
 </tbody></table></div>
       </div>

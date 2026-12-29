@@ -298,7 +298,7 @@
 <p>Its hooks build <code>ww</code> as those of Claude Code do. The other plugins of the marketplace are not installed with it.</p>
 <p><strong>opencode and cursor</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-C">ARD-C</a>): one script with <code>install</code>, <code>update</code> and <code>uninstall</code>.</p>
 <ul>
-<li><strong>Install</strong> clones walter-worker and the-super-lab from <code>master</code> into <code>~/.ww/src/</code>, runs the installer (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), asks for the two options when there is no Claude Code plugin (<a class="id-ref" href="#DSGN-C">DSGN-C</a>), links the walter-worker skills and the the-super-lab <code>skills/</code> and <code>import-skills/</code> into <code>~/.config/opencode/skills/</code> and <code>~/.cursor/skills/</code> (personal skills only on request), and registers the analytics plugin in opencode&#x27;s <code>config.json</code> (today&#x27;s logic: <code>setup/install.sh:763-786</code>; the file is created when it is missing). Running the script is itself the user&#x27;s choice, so the user no longer sets the old <code>opencode.enabled</code> switch by hand: install sets it to <code>true</code> when opencode is present, and uninstall sets it to <code>false</code>. A skill folder that is already there and is not the script&#x27;s own link (an old install copied skills) is left alone and named in the output. A folder of standards that skills read is linked too: it is enough that the folder holds any <code>.md</code> file. An entry that an earlier checkout left in <code>config.json</code> is dropped first.</li>
+<li><strong>Install</strong> clones walter-worker and the-super-lab from <code>master</code> into <code>~/.ww/src/</code>, runs the installer (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), asks for the two options when there is no Claude Code plugin (<a class="id-ref" href="#DSGN-C">DSGN-C</a>), links the walter-worker skills and the the-super-lab <code>skills/</code> and <code>import-skills/</code> into <code>~/.config/opencode/skills/</code> and <code>~/.cursor/skills/</code> (personal skills only on request), and registers walter-worker&#x27;s opencode plugin in opencode&#x27;s <code>config.json</code> (today&#x27;s logic: <code>setup/install.sh:763-786</code>; the file is created when it is missing). Running the script is itself the user&#x27;s choice, so the user no longer sets the old <code>opencode.enabled</code> switch by hand: install sets it to <code>true</code> when opencode is present, and uninstall sets it to <code>false</code>. The plugin holds the feature gate and the PR mode in opencode and gives a session its context (walter-worker <a class="id-ref" href="install-and-uninstall-design-health-check.html#DSGN-N">DSGN-N</a>); it runs the scripts of the clone, so an update brings both. A skill folder that is already there and is not the script&#x27;s own link (an old install copied skills) is left alone and named in the output. A folder of standards that skills read is linked too: it is enough that the folder holds any <code>.md</code> file. An entry that an earlier checkout left in <code>config.json</code> is dropped first.</li>
 <li><strong>Update</strong> pulls both clones, runs the installer, and refreshes the links: new skills are linked, links to skills that are gone are removed, and personal skills stay linked when they were.</li>
 <li><strong>Uninstall</strong> removes the links that point into <code>~/.ww/src/</code>, the <code>config.json</code> entry and <code>~/.ww/src/</code>, and leaves the rest of <code>~/.ww/</code>.</li>
 </ul>
@@ -669,7 +669,7 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Should opencode and cursor get hooks too? (moved from setup-deploy <a class="id-ref" href="#QUES-B">QUES-B</a>)</td>
-<td>Deferred by the owner on 2026-11-23</td>
+<td>Deferred by the owner on 2026-11-23. <strong>For opencode decided 2026-12-28 by the owner:</strong> yes, through its plugin (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-T">ARD-T</a>, cicidi/walter-worker#273). Cursor stays deferred</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -991,6 +991,11 @@
 <td>0.44.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: <code>ww service install</code> and <code>remove</code> take <code>--dry-run</code></td>
+</tr>
+<tr>
+<td>0.45.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: what the opencode plugin does; <a class="id-ref" href="#QUES-C">QUES-C</a> answered for opencode (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

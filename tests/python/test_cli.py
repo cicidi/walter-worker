@@ -2534,6 +2534,19 @@ class TestFindIssuesHonoursProject:
         assert "docs/features/self-evolving-agent" in other
         assert here != other
 
+    def test_without_output_the_report_is_in_the_home_folder(self, tmp_path, monkeypatch):
+        project = tmp_path / "work"
+        project.mkdir()
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
+        monkeypatch.chdir(project)
+
+        result = runner.invoke(main, ["find-issues", "run", "--phases", "prd"])
+
+        assert result.exit_code == 0, result.output
+        [report] = (tmp_path / "home/.ww/autoworker").glob("*/issues-found-*-auto.md")
+        assert "PRD Scan" in report.read_text() and str(report) in result.output.replace("\n", "")
+        assert list(project.iterdir()) == []
+
     def test_an_unknown_project_says_so_rather_than_reading_another(
         self, tmp_path
     ):

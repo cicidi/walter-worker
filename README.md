@@ -126,6 +126,10 @@ sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
 A skill name you already have is skipped, never replaced.
 
+A session of OpenCode gets your private `CLAUDE.local.md`, the feature with its last handoff, the edit gate and
+the PR mode, as one of Codex does. To switch the mode, type the command `/pr-mode`; `pr-mode` as a message does
+nothing there. The Live page does not show OpenCode yet.
+
 ### What it leaves alone
 
 Installing the plugin never edits your `~/.claude/settings.json`, `CLAUDE.md` files or skills:
