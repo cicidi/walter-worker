@@ -96,6 +96,8 @@ def snapshot(paths, label: str, *, trim: bool = True) -> Path:
 #: Timestamped backups kept per label. Only labels that exceed this are
 #: trimmed, so a deliberate one-off snapshot survives however many runs happen.
 KEEP_PER_LABEL = 20
+#: Never trimmed: what `ww migrate` did not take over of a file typed by hand is only there.
+KEEP_ALL = ("old-layout",)
 
 
 def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
@@ -121,8 +123,8 @@ def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
             by_label.setdefault(m.group(1), []).append(entry)
 
     removed: list[Path] = []
-    for dirs in by_label.values():
-        if len(dirs) <= keep_per_label:
+    for label, dirs in by_label.items():
+        if label in KEEP_ALL or len(dirs) <= keep_per_label:
             continue
         for old in sorted(dirs, key=lambda p: p.name)[:-keep_per_label]:
             try:

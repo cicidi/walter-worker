@@ -228,7 +228,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         Graph search: graphify seed scoring → BFS traversal (max depth 6)
         with decay-weighted ranking. Results cut by token budget.
         Vector search: mem0 hybrid retrieval with min_score quality filter.
-        Claude's own memory: its notes that hold the words of the question; not with --mode graph.
+        Claude's own memory: its notes that hold the words of the question, at most 5; not with --mode graph.
         """
         from ww.memory.graph import Graph
         from ww.memory.query import query as graph_query
@@ -465,8 +465,9 @@ def register_memory_commands(main_group: click.Group) -> None:
     @memory.command("search")
     @click.argument("query", callback=_asked)
     @click.option("--project", default=None, help="Filter by project")
-    @click.option("--limit", type=click.IntRange(min=1), default=10, help="Max results")
-    @click.option("--days", type=click.IntRange(min=1), default=None, help="Only notes of the last N days")
+    @click.option("--limit", type=click.IntRange(min=1), default=10,
+                  help="Max results: this many of the stored notes and this many of Claude's own (default: 10)")
+    @click.option("--days", type=click.IntRange(min=1, max=36500), default=None, help="Only notes of the last N days")
     @click.option("--all", "everything", is_flag=True, help="Notes of all time, without looking at recent ones first")
     def memory_search(query, project, limit, days, everything):
         """Search cross-session memory: the last 10 days first, then 30 days, then all (newest session first).
@@ -483,13 +484,16 @@ def register_memory_commands(main_group: click.Group) -> None:
             # app-worktrees holds the checkouts of app; its notes are kept under app.
             project = without_container(project)
         # Before the store, which can be missing or fail: these notes need nothing of it.
-        own, unread = claude_memory.find(query, project, days, min(limit, claude_memory.SHOWN))
+        own, unread = claude_memory.find(query, project, days, limit)
         if own or unread:
             click.echo(claude_memory.said(own, unread) + "\n")
 
         try:
             mem0 = Mem0Client.from_config()
         except Exception as e:
+            if own:  # an answer all the same, as with `ww memory query`
+                click.echo(f"Only Claude's own memory was searched: {e}")
+                return
             # The search did not happen, so the exit status must not claim it
             # did. This printed the reason and returned 0.
             raise click.ClickException(f"mem0 unavailable: {e}")
@@ -692,7 +696,7 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--skip-existing/--no-skip-existing", default=True, help="Skip sessions with existing entries")
     def memory_train(limit, target_skills, target_experiences, skip_existing):
         """Batch-train mem0 from all past sessions in analytics.db."""
-        from ww.memory.train import run_training_pipeline
+        from ww.memory.train import AWAY_AFTER, run_training_pipeline
         from ww.memory.mem0_client import BriefClient, Mem0Client
         from ww.memory.llm import LLMClient, model_available
         from ww.analytics.db import get_db
@@ -724,8 +728,16 @@ def register_memory_commands(main_group: click.Group) -> None:
             f"[green]Training complete: {stats['sessions_processed']} sessions, "
             f"{stats['lessons_extracted']} lessons[/green]"
         )
+        if stats.get("stopped"):
+            click.echo(f"The model gave no answer for {AWAY_AFTER} sessions in a row, so training stopped. "
+                       "Run it again when the model answers.")
+        if waiting := stats.get("queued", 0) + stats.get("waiting", 0):
+            click.echo(f"{waiting} session{' waits' if waiting == 1 else 's wait'} in the queue; "
+                       "tried again at a later session start or end, or with ww llm-queue retry.")
         if stats["errors"]:
-            console.print(f"[yellow]{len(stats['errors'])} errors[/yellow]")
+            console.print(f"[yellow]{len(stats['errors'])} error{'' if len(stats['errors']) == 1 else 's'}[/yellow]")
+            for line in stats["errors"][:5]:
+                click.echo(line)
 
 
     @memory.command("validate")

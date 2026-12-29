@@ -45,7 +45,7 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | Review loop | `src/ww/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
 | The lead of a feature, teams and the list of running sessions | `src/ww/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
-| Agents beside Claude Code: what a session of Codex is given | `AGENTS.md`, `src/ww/analytics/hooks/` | [the part of this design](walter-worker-design-other-agents.md) | PRD-AA |
+| Agents beside Claude Code: what a session of Codex is given | `AGENTS.md`, `src/ww/analytics/hooks/` | [the part of this design](walter-worker-design-other-agents.md) | PRD-AA, PRD-AD |
 | The project's two files (planned) | `src/ww/project_files.py` | [the part of this design](walter-worker-design-project-files.md) | PRD-AE to PRD-AS |
 
 <a id="dsgn-k"></a>
@@ -283,6 +283,7 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.23.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning. DSGN-D: four borders, not three. QUES-B counted again: 7 blocking questions |
 | 0.24.0 | 2026-12-28 | Part added: agents beside Claude Code, DSGN-M; its row in DSGN-A |
 | 0.25.0 | 2026-12-28 | DSGN-L: `--dry-run`; the move ran on a Mac of GitHub |
+| 0.25.1 | 2026-12-28 | DSGN-A: PRD-AD, a feature works in both agents |
 | 0.26.0 | 2026-12-28 | Part added: the project's two files, DSGN-P to DSGN-W; QUES-K to QUES-M (cicidi/walter-worker#286) |
 | 0.27.0 | 2026-12-28 | QUES-K, QUES-L and QUES-M decided, QUES-N added; PRD-AR (cicidi/walter-worker#286) |
 | 0.27.1 | 2026-12-28 | QUES-O added (cicidi/walter-worker#286) |

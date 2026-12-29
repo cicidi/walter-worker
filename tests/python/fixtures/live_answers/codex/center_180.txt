@@ -1,0 +1,41 @@
+  [1mCommand Center[0;2m  by Project  ^g[0m    [2m│[0m
+  [1;4m All 16 [0m [2m Needs you 4 [0m         [2m›[0m  [2m│[0m   [38;5;75m>_ [1m[39mOpenAI Codex[0;2m (v0.180.0)[0m
+  [2m────────────────────────────────[0m  [2m│[0m      [2m/home/ada/trial/proj[0m
+                                    [2m│[0m
+  [2m/home/ada/trial/proj/  16[0m         [2m│[0m [38;5;255m[48;5;238m
+[39m[49m  [1;7m› [48;5;244m○[49m case:fakeline               [0m  [2m│[0m [1;2m[38;5;255m[48;5;238m› [0m[38;5;255m[48;5;238mcase:fakeline
+[39m[49m  [1;7m    Ready                       [0m  [2m│[0m [38;5;255m[48;5;238m
+[39m[49m    [38;5;1m●[39m [38;2;166;227;161mcase:cmd                   [39m   [2m│[0m
+  [2m    Needs input                 [0m  [2m│[0m [2m• [0mHere is a line.
+    [38;5;1m●[39m [38;2;235;160;172mcase:cmd                   [39m   [2m│[0m
+  [2m    Needs input                 [0m  [2m│[0m   ———
+    [38;5;244m○[39m [38;2;249;226;175mcase:cmd                   [39m   [2m│[0m
+  [2m    Ready                       [0m  [2m│[0m   › Ask Codex to do anything
+    [38;5;244m○[39m [38;2;245;194;231mcase:lines                 [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m   ———
+    [38;5;244m○[39m [38;2;250;179;135mcase:lines                 [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m   And so on.
+    [38;5;244m○[39m [38;2;180;190;254mUntitled task              [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m   ──────────────────────────────────────────────────────────────────────
+    [38;5;244m○[39m [38;2;250;179;135mcase:fakeline              [39m   [2m│[0m   ──────────────────────────────────────
+  [2m    Inactive                    [0m  [2m│[0m   › Ask Codex to do anything
+    [38;5;244m○[39m [38;2;137;180;250mcase:fakeend               [39m   [2m│[0m   ──────────────────────────────────────────────────────────────────────
+  [2m    Inactive                    [0m  [2m│[0m   ──────────────────────────────────────
+    [38;5;244m○[39m [38;2;250;179;135mcase:fine                  [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m   Which one do you want?
+    [38;5;244m○[39m [38;2;166;227;161mcase:fine                  [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m   [38;5;116m• [39mA. this
+    [38;5;33m●[39m [38;2;243;139;168mNeeds input: case:fine     [39m   [2m│[0m   [38;5;116m• [39mB. that
+  [2m    Needs input                 [0m  [2m│[0m
+    [38;5;1m●[39m [38;2;180;190;254mcase:cmd                   [39m   [2m│[0m [2m  Worked for <1s • 4:42 PM
+[0m  [2m    Needs input                 [0m  [2m│[0m
+    [38;5;244m○[39m [38;2;250;179;135mcase:cmd                   [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m
+    [38;5;244m○[39m [38;2;116;199;236mcase:shedit                [39m   [2m│[0m
+  [2m    Inactive                    [0m  [2m│[0m
+    [38;5;244m○[39m [38;2;180;190;254mcase:lines                 [39m   [2m│[0m [2m────────────────────────────────────────────────────────────────────────
+[0m  [2m    Inactive                    [0m  [2m│[0m [2m›
+[0m                                    [2m│[0m [2m────────────────────────────────────────────────────────────────────────
+[0m  [2m↓[0m                                 [2m│[0m   [2mgpt-5.4 default · /home/ada/trial/proj · case:fakeline[0m
+  [1m?[0m help · [1mesc[0m back · [1m↑/↓[0m move …    [2m│[0m
+110 40 1

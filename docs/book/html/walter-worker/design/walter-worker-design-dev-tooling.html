@@ -37,7 +37,7 @@
 <p>walter-worker is developed mostly by AI agents on the author&#x27;s machine, where every optional package is installed, keys are set, and the home folder holds real data. Three kinds of mistake follow. A change passes there and fails everywhere else: until commit <code>f2086ae</code> the suite could not even be loaded on a clean machine. A test damages the developer&#x27;s own setup: on 2026-11-24 one replaced the real project catalog (PR #25). And a wrong path or command name inside a text ships without any error: the installer once called a command that never existed (commit <code>d64f86e</code>).</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-e--the-checks-github-runs"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The checks GitHub runs</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a>. <code>.github/workflows/ci.yml</code> starts on every pull request and on every push to <code>master</code>. Its six jobs run independently, each with Python 3.11 where it needs Python.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a>. <code>.github/workflows/ci.yml</code> starts on every pull request and on every push to <code>master</code>. Its seven jobs run independently, each with Python 3.11 where it needs Python. The job <code>macos</code> runs only on a push.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Job</th>
 <th>What it runs</th>
@@ -73,8 +73,14 @@
 <td><code>bats tests/setup/ tests/hooks/</code> on Linux, with <code>bun</code> installed</td>
 <td>A failing test of the old uninstall script, a session hook, or the OpenCode plugin</td>
 </tr>
+<tr>
+<td><code>macos</code></td>
+<td><code>test_tmux_sessions.py</code>, <code>test_setup.py</code>, <code>test_new_name.py</code> and <code>bats tests/hooks/opencode-rules.bats</code>, on a Mac, after a push to <code>master</code></td>
+<td>A test in these files that does not reckon with the login profile, the shell or the tools of macOS</td>
+</tr>
 </tbody></table></div>
-<p>No job runs on a Mac (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>). Anyone who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. A command that works only on Linux is therefore found when somebody works on a Mac, and no longer by GitHub.</p>
+<p>Only the job <code>macos</code> runs on a Mac, and no pull request waits for it (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-AG">ARD-AG</a>). It has tmux and <code>bats</code> from Homebrew and the shell of macOS, bash 3.2. It fetches the two tmux plugins, so a tmux test that would skip fails, as in the job <code>test</code>. It puts a stand-in for an installed Claude Code into <code>/usr/local/bin</code>: the login profile of macOS puts that folder first, and no test may run what stands there. A run costs about 3 minutes of a Mac; this is an estimate from the older jobs on a Mac. <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">GitHub&#x27;s standard machines are free for a public repository</a>.</p>
+<p>Anyone who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. Outside the files of that job, a command that works only on Linux is therefore found when somebody works on a Mac, and not by GitHub.</p>
 <p>Ruff&#x27;s version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). <code>test_skill_versions.py</code> checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
 <a id="dsgn-f--the-test-suite"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a>.</p>
@@ -218,6 +224,12 @@
 <td>None; by hand, for a new or changed feature</td>
 </tr>
 <tr>
+<td><code>try_ask_tools.py</code></td>
+<td>Starts the installed Claude Code, Codex and OpenCode the way <code>ww ask</code> does and leads them to a service on this machine, to see what comes along with a text and what a model can reach (<a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.html">walter-worker-swarm PRD-AO</a>). Ends with 1 when a point does not hold</td>
+<td>A temporary home folder, deleted at the end</td>
+<td>None; by hand, before a release and after an update of one of the three tools</td>
+</tr>
+<tr>
 <td><code>bridge_to_obsidian.py</code></td>
 <td>Writes the analytics database as notes for the program Obsidian</td>
 <td>Under <code>~/obsidian/coworker-brain/wiki/</code> it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy</td>
@@ -342,6 +354,16 @@
 <td>0.9.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: <code>feature_pictures.py</code> (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-T">IMPL-T</a>)</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: <code>try_ask_tools.py</code> (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.11.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: the job <code>macos</code> (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-AG">ARD-AG</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

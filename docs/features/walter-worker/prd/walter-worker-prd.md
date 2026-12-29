@@ -48,7 +48,7 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-R** | The user sees the state of a session under its prompt, in a browser and in a terminal, with the same figures; see [ui](../../ui/prd/ui-prd.md). |
 | **PRD-X** | The product is called walter-worker and its program `ww`. Everything it shows, writes and installs says `ww`. The older name `coworker` still works, tells a person at a terminal about the new one, and will be removed (ARD-P). |
 
-PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md). PRD-Y and PRD-Z, with the list of everything walter-worker offers its user, are in the part [feature list](walter-worker-prd-feature-list.md). PRD-AA, about Codex and other agents, is in the part [agents beside Claude Code](walter-worker-prd-other-agents.md). PRD-AE to PRD-AS, about `AGENTS.md` and `AGENTS.local.md`, are in the part [the project's two files](walter-worker-prd-project-files.md).
+PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md). PRD-Y and PRD-Z, with the list of everything walter-worker offers its user, are in the part [feature list](walter-worker-prd-feature-list.md). PRD-AA and PRD-AD, about Codex and other agents, are in the part [agents beside Claude Code](walter-worker-prd-other-agents.md). PRD-AE to PRD-AS, about `AGENTS.md` and `AGENTS.local.md`, are in the part [the project's two files](walter-worker-prd-project-files.md).
 
 ## Out of Scope
 
@@ -75,6 +75,7 @@ Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.0 | 2026-12-27 | Part added: feature list, PRD-Y and PRD-Z (ARD-R) |
 | 0.12.0 | 2026-12-28 | Part added: agents beside Claude Code, PRD-AA (ARD-S) |
+| 0.12.1 | 2026-12-28 | PRD-AD is named, in the part on agents beside Claude Code |
 | 0.13.0 | 2026-12-28 | Part added: the project's two files, PRD-AE to PRD-AQ (cicidi/walter-worker#286) |
 | 0.13.1 | 2026-12-28 | The part on the project's two files goes to PRD-AR (cicidi/walter-worker#286) |
 | 0.13.2 | 2026-12-28 | The part on the project's two files goes to PRD-AS (cicidi/walter-worker#286) |

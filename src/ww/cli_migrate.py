@@ -1,4 +1,4 @@
-"""`ww migrate check` and `ww statusline` (install-and-uninstall DSGN-H)."""
+"""`ww migrate` and `ww statusline` (install-and-uninstall DSGN-H, DSGN-X)."""
 from __future__ import annotations
 
 import io
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import click
 
-from . import folder_move, migrate, places
+from . import folder_move, migrate, old_layout, places
 
 #: The status-line helper the old install copied to analytics/hooks/ in our folder.
 STATUS_LINE = Path(__file__).parent / "analytics" / "hooks" / "status_line.py"
@@ -83,10 +83,45 @@ def switch_status_line(home: Path, on: bool, replace: bool, dry_run: bool = Fals
             + (f" The file as it was: {saved}" if saved else ""))
 
 
+def tell(report: old_layout.Report, dry_run: bool) -> None:
+    """What `ww migrate` did, or would do: a line for each old entry, and below it what to know about it."""
+    says = {"new": "Would add" if dry_run else "Added", "same": "Already there", "left": "Not converted",
+            "kept": "Stays as it is today", "note": "From the file", "empty": "Holds no projects"}
+    for item in report.items:
+        click.echo("\n    ".join([f"{says[item.kind]}: {item.what}", *item.notes]))
+    if not report.items:
+        click.echo("Nothing to convert.")
+    elif dry_run:
+        click.echo("Nothing was changed.")
+    if report.saved:
+        new = "".join(f"\n    {path}" for path in report.written)
+        click.echo(f"The old files are in {report.saved}. To go back: ww restore {report.saved.name}"
+                   + (f"\nThat leaves the files that are new; delete them by hand:{new}" if new else ""))
+
+
 def register_migrate(main_group: click.Group) -> None:
-    @main_group.group("migrate")
-    def migrate_group():
-        """Moving this machine off the old install (setup/install.sh)."""
+    @main_group.group("migrate", invoke_without_command=True)
+    @click.option("--dry-run", is_flag=True, help="Say what would be converted and write nothing.")
+    @click.pass_context
+    def migrate_group(ctx: click.Context, dry_run: bool):
+        """Bring the projects and features of an older install into today's form.
+
+        Reads project-registry.yaml and features/<name>/feature.yaml in walter-worker's
+        folder. The old files are copied to its backups/ first. What today's files say is
+        never overwritten, and an entry that cannot be converted stays where it is; then the
+        exit status is 1. The commands below are for other parts of an older install.
+        """
+        if ctx.invoked_subcommand:
+            if dry_run:
+                raise click.UsageError(f"Write it behind the command: ww migrate {ctx.invoked_subcommand} --dry-run")
+            return
+        try:
+            report = old_layout.migrate(dry_run)
+        except old_layout.NoBackup as why:
+            raise click.ClickException(f"The backup could not be written: {why}. Nothing was changed.") from None
+        tell(report, dry_run)
+        if any(item.kind == "left" for item in report.items):
+            sys.exit(1)
 
     @migrate_group.command("check")
     @click.option("--plugin-root", type=click.Path(path_type=Path),

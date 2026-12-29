@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case names the requirement it covers and how it runs: an automated test, a CI job, or by hand with the steps. The tasks that make them pass are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md). "A clean machine" means a fresh user account, or a container, with `uv` installed, no `~/.ww/` and no walter-worker plugin.
 
-TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md). TST-AY to TST-BF are in the part [setup of the terminal](install-and-uninstall-test-plan-setup.md).
+TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md). TST-AY to TST-BF are in the part [setup of the terminal](install-and-uninstall-test-plan-setup.md). TST-FT to TST-FY are in the part [the data of an older install](install-and-uninstall-test-plan-old-data.md).
 
 ## Test Cases
 
@@ -109,3 +109,4 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | 0.19.0 | 2026-12-27 | TST-J: a line in a comment or a code block, and a folder below the checkout |
 | 0.20.0 | 2026-12-28 | TST-S: a session of Codex (cicidi/walter-worker#251) |
 | 0.21.0 | 2026-12-28 | TST-U: `--dry-run` |
+| 0.22.0 | 2026-12-28 | Part on the data of an older install added: TST-FT to TST-FY |

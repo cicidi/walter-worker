@@ -31,17 +31,21 @@ Covers install, update, uninstall, setup of tmux and the status bar, services, h
 
 - [Install and Uninstall — PRD](features/install-and-uninstall/prd/install-and-uninstall-prd.md)
 - [Install and Uninstall — PRD: the health check](features/install-and-uninstall/prd/install-and-uninstall-prd-health-check.md)
+- [Install and Uninstall — PRD: the data of an older install](features/install-and-uninstall/prd/install-and-uninstall-prd-old-data.md)
 - [Install and Uninstall — PRD: settings and switches](features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md)
 - [Install and Uninstall — PRD: setup of the terminal](features/install-and-uninstall/prd/install-and-uninstall-prd-setup.md)
 - [Install and Uninstall — Design](features/install-and-uninstall/design/install-and-uninstall-design.md)
 - [Install and Uninstall — Design: the health check](features/install-and-uninstall/design/install-and-uninstall-design-health-check.md)
+- [Install and Uninstall — Design: the data of an older install](features/install-and-uninstall/design/install-and-uninstall-design-old-data.md)
 - [Install and Uninstall — Design: setup of the terminal](features/install-and-uninstall/design/install-and-uninstall-design-setup.md)
 - [Install and Uninstall — Implementation Plan](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
 - [Install and Uninstall — Implementation Plan, part 02 (settings and switches)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-02-settings.md)
 - [Install and Uninstall — Implementation Plan, part 03 (the health check)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-03-health-check.md)
 - [Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-04-setup.md)
+- [Install and Uninstall — Implementation Plan, part 05 (the data of an older install)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-05-old-data.md)
 - [Install and Uninstall — Test Plan](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
 - [Install and Uninstall — Test Plan: the health check](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-health-check.md)
+- [Install and Uninstall — Test Plan: the data of an older install](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-old-data.md)
 - [Install and Uninstall — Test Plan: settings and switches](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.md)
 - [Install and Uninstall — Test Plan: setup of the terminal](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-setup.md)
 - [Install and Uninstall — Decision History](features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
@@ -195,9 +199,13 @@ Covers lessons, knowledge graph, model calls.
 Covers the lead of a feature, teams of sessions.
 
 - [walter-worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
+- [walter-worker Swarm — PRD: asking other models](features/walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.md)
 - [walter-worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)
+- [walter-worker Swarm — Design: asking other models](features/walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md)
 - [walter-worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
+- [walter-worker Swarm — Implementation Plan, part 02 (asking other models)](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan-02-asking-models.md)
 - [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
+- [walter-worker Swarm — Test Plan: asking other models](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-asking-models.md)
 - [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
 
 ## 9. Unattended runs: autoworker
