@@ -1,6 +1,6 @@
 ---
 name: memory
-version: 0.2.2
+version: 0.3.0
 description: |
   Use when searching past session memories, knowledge cards, or the code
   knowledge graph. Use when the user asks to search memory, recall past work,
@@ -23,7 +23,7 @@ compatibility: claude-code,opencode
 
 # memory
 
-Search the memory graph and session memories via `ww memory query`.
+Search the memory graph, session memories and Claude Code's own memory via `ww memory query`.
 
 ## When to Use
 
@@ -61,7 +61,7 @@ ww memory query "<user's question>" --mode both --top-k 30
 **Mode options:**
 - `--mode both` (default) — search both the code graph AND session memories
 - `--mode graph` — code structure only (functions, files, modules)
-- `--mode vector` — session memories only (summaries, knowledge cards)
+- `--mode vector` — session memories and Claude's own memory, no code
 
 **Tuning:**
 - `--top-k 20` — fewer results, faster
@@ -71,11 +71,14 @@ ww memory query "<user's question>" --mode both --top-k 30
 
 ### Step 3: Interpret results
 
-The command outputs two tables:
+The command outputs two tables and a list:
 - 🔗 Knowledge Graph — code nodes (functions, files, modules) with
   labels, types, source files, and path weights
 - 🧠 Session Memory — memory cards from past sessions with content,
   type, and relevance score
+- Claude's own memory — notes Claude Code wrote by itself, in any project, found
+  by the words of the question. Each names its file: read it for the whole note.
+  An English note is not found by a Chinese question; ask in both languages.
 
 Synthesize what was found and present it clearly to the user. A line that
 says a search failed means the question is still open, not that nothing is
