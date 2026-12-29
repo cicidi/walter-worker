@@ -99,7 +99,7 @@ Verify: PRD-BK is met.
 
 ## IMPL-AT — The lines on the web page
 
-Status: todo
+Status: done 2026-12-28 (7846ecff)
 
 The list `asks` for each session, the lines in the page's script, and the two sample sessions (DSGN-AG). A broken-off seat is only shown here; IMPL-AR has the import that writes it. It waits for cicidi/walter-worker#275.
 
@@ -113,7 +113,7 @@ Verify: PRD-BG is met on the web page, in a browser, with a clock that counts an
 
 ## IMPL-AU — The lines in the terminal
 
-Status: todo
+Status: done 2026-12-28 (5ea6c85d)
 
 The same lines on the cards of `ww dashboard` and in `ww dashboard look` (DSGN-AG). It waits for cicidi/walter-worker#275.
 
@@ -146,3 +146,4 @@ Verify: the acceptance list of cicidi/walter-worker#277 is met, point by point, 
 | 0.1.0 | 2026-12-28 | First version: IMPL-AP to IMPL-AV (cicidi/walter-worker#277) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): the thread and the lock in IMPL-AP, what is expected from cicidi/walter-worker#272, the README in IMPL-AR, the interactive Codex and the KILL without the paid key in IMPL-AV |
 | 0.3.0 | 2026-12-28 | IMPL-AP, IMPL-AR and IMPL-AS are built |
+| 0.4.0 | 2026-12-28 | IMPL-AT and IMPL-AU are built, with cicidi/walter-worker#272 and cicidi/walter-worker#275 merged into the branch before they were on master (the lead). Their tests were written together with the code, and then seen to fail on the source before it |

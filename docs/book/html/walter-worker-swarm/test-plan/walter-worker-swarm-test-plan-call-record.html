@@ -375,9 +375,9 @@
 <li><strong>Start.</strong> Two sessions with a card, one of them waiting for the owner. Calls of the first session, one with an <code>--about</code> that holds a marker word; a call without a caller; a call of a session that has no card; and, by the clock of the test, a call of the first session that began 49 hours ago.</li>
 <li><strong>Action.</strong> The test asks for what the page gets, once with these records and once with an empty folder of records. In a second run it starts a call with a held stand-in and asks again two seconds after the stand-in was started with the text, and two seconds after it let the stand-in end. In a third run no seat passes the check.</li>
 <li><strong>Check.</strong> Only the first session has asked seats, and only those of the calls younger than 48 hours. The marker word of <code>--about</code> is nowhere in what the page gets. No session was added for an asked model. The state of each session and the number of waiting sessions are the same with and without the records. In the second run the seat is there as running at the first asking and as done at the other. In the third run the failed seats are there two seconds after the call ended. With the 8 seconds of <a class="id-ref" href="#TST-EJ">TST-EJ</a> this keeps the 10 seconds of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_live_asks.py</code>: <code>test_the_seats_stand_with_their_caller</code>, <code>test_about_never_reaches_the_page</code>, <code>test_the_record_changes_no_state</code>, <code>test_a_seat_is_there_within_two_seconds</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_live_asks.py"><code>tests/python/test_live_asks.py</code></a>: <code>test_the_seats_stand_with_their_caller</code>, <code>test_about_never_reaches_the_page</code>, <code>test_the_record_changes_no_state</code>, <code>test_a_seat_is_there_within_two_seconds</code>, <code>test_a_call_that_no_seat_passes_is_there</code>, <code>test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so</code>, <code>test_a_file_is_read_again_only_when_it_is_another_one</code>, <code>test_a_file_that_is_no_record_costs_only_itself</code></li>
 <li><strong>Before the code:</strong> fails: a session has no asked seats.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ej--a-line-on-the-page-and-how-it-changes"></a><h5 id="TST-EJ"><a id="tst-ej"></a><a class="id-ref" href="#TST-EJ">TST-EJ</a> — A line on the page, and how it changes</h5>
 <ul>
@@ -385,9 +385,9 @@
 <li><strong>Start.</strong> The page with one session that asked one seat of Codex in the role <code>critic</code>, running since 130 seconds.</li>
 <li><strong>Action.</strong> The test reads the line, waits three seconds and reads again. The prepared data then says done after 185 seconds; in a second run, failed with <code>not logged in</code>. In a third run four calls of one seat each run at once on an open card.</li>
 <li><strong>Check.</strong> The line reads <code>codex gpt-6.3-astra · critic · 2m 10s</code>, and three seconds later its time is three seconds more, while the card is still the same element of the page. Within 8 seconds after the data changed, without a reload by the test, the line reads <code>codex gpt-6.3-astra · critic · done in 3m 05s</code>, or <code>… · failed: not logged in</code>. The four calls are four lines. A seat without a role has a line without the middle part.</li>
-<li><strong>Runs:</strong> browser, <code>tests/browser/test_asked_lines.py</code>: <code>test_a_running_line_counts</code>, <code>test_a_line_changes_by_itself</code>, <code>test_four_calls_at_once</code></li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_asked_lines.py"><code>tests/browser/test_asked_lines.py</code></a>: <code>test_a_running_line_counts</code>, <code>test_a_line_changes_by_itself</code>, <code>test_four_calls_at_once</code></li>
 <li><strong>Before the code:</strong> fails: the page draws no such line.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ek--which-seats-have-a-line-of-their-own"></a><h5 id="TST-EK"><a id="tst-ek"></a><a class="id-ref" href="#TST-EK">TST-EK</a> — Which seats have a line of their own</h5>
 <ul>
@@ -395,9 +395,9 @@
 <li><strong>Start.</strong> Prepared sessions, by the clock of the test. A: four running seats and ten that were done within the last hour. B: one running, one failed 20 minutes ago, one failed 2 hours ago, one done 2 hours ago. C: one seat done 10 minutes ago. D: fifteen seats of calls of the last 48 hours. E: a seat that was broken off 3 hours ago and found 10 minutes ago. F: no asked seat.</li>
 <li><strong>Action.</strong> Each card is read folded, folded while its session waits for the owner, and open.</li>
 <li><strong>Check.</strong> Folded, A has three lines of running seats and a fourth that reads <code>asked models: 1 more running, 10 done</code>. Waiting, A has the one line <code>asked models: 4 running, 10 done</code>. Folded, B has a line for the running seat and for the one that failed 20 minutes ago, and nothing of the two seats of 2 hours ago. Folded, C has only a last line with <code>1 done</code>. Open, D has twelve lines and a last line that counts the other three; the done seats have lines there. E has a line on the folded card. On every card running seats stand before failed ones and those before done ones, and within a group the newest call stands first. F looks as it does today.</li>
-<li><strong>Runs:</strong> browser, <code>tests/browser/test_asked_lines.py</code>: <code>test_a_folded_card_has_at_most_four_lines</code>, <code>test_a_waiting_card_has_one_line</code>, <code>test_an_open_card_has_at_most_twelve</code>, <code>test_the_order_of_the_lines</code></li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_asked_lines.py"><code>tests/browser/test_asked_lines.py</code></a>: <code>test_a_folded_card_has_at_most_four_lines</code>, <code>test_a_waiting_card_has_one_line</code>, <code>test_an_open_card_has_at_most_twelve</code>, <code>test_the_order_of_the_lines</code></li>
 <li><strong>Before the code:</strong> fails: the page draws no lines. The check of F passes today and guards.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-el--the-place-of-the-lines-their-texts-and-their-colors"></a><h5 id="TST-EL"><a id="tst-el"></a><a class="id-ref" href="#TST-EL">TST-EL</a> — The place of the lines, their texts and their colors</h5>
 <ul>
@@ -405,9 +405,9 @@
 <li><strong>Start.</strong> A session that does something now and has a status block, with two seats of the same tool and model at two levels, a role of 40 characters that holds <code>&lt;b&gt;</code> and an escape character, and a model with a name of 60 letters. The window of the browser is as narrow as the page allows.</li>
 <li><strong>Action.</strong> The folded and the open card are read.</li>
 <li><strong>Check.</strong> The lines stand after what the session does now and before its status block. The two seats give two equal lines. No line holds the level, a number of tokens, the short name of a seat or the label <code>--about</code>. The role is shown as text: the page has no bold element from it and no escape character. In the narrow window the state of each line is visible whole. Running, done and failed lines have the colors that a working session, a ready session and an error have on the page.</li>
-<li><strong>Runs:</strong> browser, <code>tests/browser/test_asked_lines.py</code>: <code>test_the_lines_stand_before_the_status_block</code>, <code>test_a_role_is_shown_as_text</code>, <code>test_the_state_is_never_cut_on_the_page</code></li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_asked_lines.py"><code>tests/browser/test_asked_lines.py</code></a>: <code>test_the_lines_stand_before_the_status_block</code>, <code>test_a_role_is_shown_as_text</code>, <code>test_the_state_is_never_cut_on_the_page</code></li>
 <li><strong>Before the code:</strong> fails: there are no lines.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-em--the-sample-page-of-the-web"></a><h5 id="TST-EM"><a id="tst-em"></a><a class="id-ref" href="#TST-EM">TST-EM</a> — The sample page of the web</h5>
 <ul>
@@ -416,7 +416,7 @@
 <li><strong>Check.</strong> It has a session with one asked model, and a session that waits for the owner with four asked models of which one failed. The waiting one shows the one line with the numbers.</li>
 <li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_look_page.py"><code>tests/browser/test_look_page.py</code></a>: <code>test_the_samples_with_asked_models</code></li>
 <li><strong>Before the code:</strong> fails: the sample page has no such sessions.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="impl-au--the-lines-in-the-terminal"></a><h4 id="IMPL-AU"><a id="impl-au"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AU">IMPL-AU</a> — The lines in the terminal</h4>
 <a id="tst-en--the-same-lines-in-ww-dashboard"></a><h5 id="TST-EN"><a id="tst-en"></a><a class="id-ref" href="#TST-EN">TST-EN</a> — The same lines in <code>ww dashboard</code></h5>
@@ -425,9 +425,9 @@
 <li><strong>Start.</strong> The sessions A to F of <a class="id-ref" href="#TST-EK">TST-EK</a> and the session of <a class="id-ref" href="#TST-EJ">TST-EJ</a>, given to the terminal dashboard.</li>
 <li><strong>Action.</strong> Each card is read folded, folded and waiting, and open. The running line is read twice, two seconds apart.</li>
 <li><strong>Check.</strong> Every check of <a class="id-ref" href="#TST-EK">TST-EK</a> holds in the terminal, with the same texts of the lines. The time of the running line counts on. The three states have the colors that working, ready and an error have in the terminal.</li>
-<li><strong>Runs:</strong> automated, <code>tests/tui/test_asked_lines.py</code>: <code>test_the_terminal_has_the_lines_of_the_page</code>, <code>test_a_running_line_counts</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/tui/test_asked_lines_terminal.py"><code>tests/tui/test_asked_lines_terminal.py</code></a>: <code>test_the_terminal_has_the_lines_of_the_page</code>, <code>test_the_colors_of_the_states</code>, <code>test_a_running_line_counts</code></li>
 <li><strong>Before the code:</strong> fails: the terminal draws no lines.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-eo--a-narrow-card-in-the-terminal-and-a-waiting-card-in-24-lines"></a><h5 id="TST-EO"><a id="tst-eo"></a><a class="id-ref" href="#TST-EO">TST-EO</a> — A narrow card in the terminal, and a waiting card in 24 lines</h5>
 <ul>
@@ -435,9 +435,9 @@
 <li><strong>Start.</strong> A seat of OpenCode with a model of 60 letters, a role of 40 characters and the state failed with <code>another model answered</code>. A folded card that waits, with a question, three answers and four running seats.</li>
 <li><strong>Action.</strong> The first card is drawn in the narrowest card of the terminal, and then in widths that grow by one cell. The second is drawn in a window of 24 lines.</li>
 <li><strong>Check.</strong> At every width the line ends with the whole state. As the card gets narrower, the model is cut first, then the role, then the tool. In the narrowest card, when even the state does not fit, the reason is cut and <code>failed</code> stays. No line holds an escape character from the role. The waiting card shows its question, all three answers and the one line of asked models.</li>
-<li><strong>Runs:</strong> automated, <code>tests/tui/test_asked_lines.py</code>: <code>test_the_state_is_never_cut</code>, <code>test_what_is_cut_first</code>, <code>test_a_waiting_card_keeps_its_answers_in_sight</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/tui/test_asked_lines_terminal.py"><code>tests/tui/test_asked_lines_terminal.py</code></a>: <code>test_the_state_is_never_cut</code>, <code>test_what_is_cut_first</code>, <code>test_a_waiting_card_keeps_its_answers_in_sight</code></li>
 <li><strong>Before the code:</strong> fails: the terminal draws no lines.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ep--the-sample-page-of-the-terminal"></a><h5 id="TST-EP"><a id="tst-ep"></a><a class="id-ref" href="#TST-EP">TST-EP</a> — The sample page of the terminal</h5>
 <ul>
@@ -446,7 +446,7 @@
 <li><strong>Check.</strong> It has the two sessions of <a class="id-ref" href="#TST-EM">TST-EM</a>, drawn as there.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/tui/test_look.py"><code>tests/tui/test_look.py</code></a>: <code>test_the_samples_with_asked_models</code></li>
 <li><strong>Before the code:</strong> fails: the sample has no such sessions.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="impl-av--real-sessions"></a><h4 id="IMPL-AV"><a id="impl-av"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AV">IMPL-AV</a> — Real sessions</h4>
 <p>These cases run after the installed program and the running dashboard were brought up to date. Each result names the day and the versions of the tools.</p>
@@ -587,6 +587,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-DE">TST-DE</a> to <a class="id-ref" href="#TST-EH">TST-EH</a> without <a class="id-ref" href="#TST-DT">TST-DT</a> and <a class="id-ref" href="#TST-DU">TST-DU</a>: run and passed; the reference run is in the same home folder; <a class="id-ref" href="#TST-EG">TST-EG</a>: the name of a test</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-EI">TST-EI</a> to <a class="id-ref" href="#TST-EP">TST-EP</a>: run and passed; <a class="id-ref" href="#TST-EI">TST-EI</a> has four more tests; the file of <a class="id-ref" href="#TST-EN">TST-EN</a> and <a class="id-ref" href="#TST-EO">TST-EO</a> has another name, because pytest takes no two test files of one name</td>
 </tr>
 </tbody></table></div>
       </div>

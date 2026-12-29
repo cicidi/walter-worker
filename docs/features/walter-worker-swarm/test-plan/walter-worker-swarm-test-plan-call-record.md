@@ -340,9 +340,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** Two sessions with a card, one of them waiting for the owner. Calls of the first session, one with an `--about` that holds a marker word; a call without a caller; a call of a session that has no card; and, by the clock of the test, a call of the first session that began 49 hours ago.
 - **Action.** The test asks for what the page gets, once with these records and once with an empty folder of records. In a second run it starts a call with a held stand-in and asks again two seconds after the stand-in was started with the text, and two seconds after it let the stand-in end. In a third run no seat passes the check.
 - **Check.** Only the first session has asked seats, and only those of the calls younger than 48 hours. The marker word of `--about` is nowhere in what the page gets. No session was added for an asked model. The state of each session and the number of waiting sessions are the same with and without the records. In the second run the seat is there as running at the first asking and as done at the other. In the third run the failed seats are there two seconds after the call ended. With the 8 seconds of TST-EJ this keeps the 10 seconds of PRD-BG.
-- **Runs:** automated, `tests/python/test_live_asks.py`: `test_the_seats_stand_with_their_caller`, `test_about_never_reaches_the_page`, `test_the_record_changes_no_state`, `test_a_seat_is_there_within_two_seconds`
+- **Runs:** automated, `tests/python/test_live_asks.py`: `test_the_seats_stand_with_their_caller`, `test_about_never_reaches_the_page`, `test_the_record_changes_no_state`, `test_a_seat_is_there_within_two_seconds`, `test_a_call_that_no_seat_passes_is_there`, `test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so`, `test_a_file_is_read_again_only_when_it_is_another_one`, `test_a_file_that_is_no_record_costs_only_itself`
 - **Before the code:** fails: a session has no asked seats.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EJ — A line on the page, and how it changes
 
@@ -352,7 +352,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The line reads `codex gpt-6.3-astra · critic · 2m 10s`, and three seconds later its time is three seconds more, while the card is still the same element of the page. Within 8 seconds after the data changed, without a reload by the test, the line reads `codex gpt-6.3-astra · critic · done in 3m 05s`, or `… · failed: not logged in`. The four calls are four lines. A seat without a role has a line without the middle part.
 - **Runs:** browser, `tests/browser/test_asked_lines.py`: `test_a_running_line_counts`, `test_a_line_changes_by_itself`, `test_four_calls_at_once`
 - **Before the code:** fails: the page draws no such line.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EK — Which seats have a line of their own
 
@@ -362,7 +362,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Folded, A has three lines of running seats and a fourth that reads `asked models: 1 more running, 10 done`. Waiting, A has the one line `asked models: 4 running, 10 done`. Folded, B has a line for the running seat and for the one that failed 20 minutes ago, and nothing of the two seats of 2 hours ago. Folded, C has only a last line with `1 done`. Open, D has twelve lines and a last line that counts the other three; the done seats have lines there. E has a line on the folded card. On every card running seats stand before failed ones and those before done ones, and within a group the newest call stands first. F looks as it does today.
 - **Runs:** browser, `tests/browser/test_asked_lines.py`: `test_a_folded_card_has_at_most_four_lines`, `test_a_waiting_card_has_one_line`, `test_an_open_card_has_at_most_twelve`, `test_the_order_of_the_lines`
 - **Before the code:** fails: the page draws no lines. The check of F passes today and guards.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EL — The place of the lines, their texts and their colors
 
@@ -372,7 +372,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The lines stand after what the session does now and before its status block. The two seats give two equal lines. No line holds the level, a number of tokens, the short name of a seat or the label `--about`. The role is shown as text: the page has no bold element from it and no escape character. In the narrow window the state of each line is visible whole. Running, done and failed lines have the colors that a working session, a ready session and an error have on the page.
 - **Runs:** browser, `tests/browser/test_asked_lines.py`: `test_the_lines_stand_before_the_status_block`, `test_a_role_is_shown_as_text`, `test_the_state_is_never_cut_on_the_page`
 - **Before the code:** fails: there are no lines.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EM — The sample page of the web
 
@@ -381,7 +381,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** It has a session with one asked model, and a session that waits for the owner with four asked models of which one failed. The waiting one shows the one line with the numbers.
 - **Runs:** browser, `tests/browser/test_look_page.py`: `test_the_samples_with_asked_models`
 - **Before the code:** fails: the sample page has no such sessions.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AU — The lines in the terminal
 
@@ -391,9 +391,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** The sessions A to F of TST-EK and the session of TST-EJ, given to the terminal dashboard.
 - **Action.** Each card is read folded, folded and waiting, and open. The running line is read twice, two seconds apart.
 - **Check.** Every check of TST-EK holds in the terminal, with the same texts of the lines. The time of the running line counts on. The three states have the colors that working, ready and an error have in the terminal.
-- **Runs:** automated, `tests/tui/test_asked_lines.py`: `test_the_terminal_has_the_lines_of_the_page`, `test_a_running_line_counts`
+- **Runs:** automated, `tests/tui/test_asked_lines_terminal.py`: `test_the_terminal_has_the_lines_of_the_page`, `test_the_colors_of_the_states`, `test_a_running_line_counts`
 - **Before the code:** fails: the terminal draws no lines.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EO — A narrow card in the terminal, and a waiting card in 24 lines
 
@@ -401,9 +401,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** A seat of OpenCode with a model of 60 letters, a role of 40 characters and the state failed with `another model answered`. A folded card that waits, with a question, three answers and four running seats.
 - **Action.** The first card is drawn in the narrowest card of the terminal, and then in widths that grow by one cell. The second is drawn in a window of 24 lines.
 - **Check.** At every width the line ends with the whole state. As the card gets narrower, the model is cut first, then the role, then the tool. In the narrowest card, when even the state does not fit, the reason is cut and `failed` stays. No line holds an escape character from the role. The waiting card shows its question, all three answers and the one line of asked models.
-- **Runs:** automated, `tests/tui/test_asked_lines.py`: `test_the_state_is_never_cut`, `test_what_is_cut_first`, `test_a_waiting_card_keeps_its_answers_in_sight`
+- **Runs:** automated, `tests/tui/test_asked_lines_terminal.py`: `test_the_state_is_never_cut`, `test_what_is_cut_first`, `test_a_waiting_card_keeps_its_answers_in_sight`
 - **Before the code:** fails: the terminal draws no lines.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EP — The sample page of the terminal
 
@@ -412,7 +412,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** It has the two sessions of TST-EM, drawn as there.
 - **Runs:** automated, `tests/tui/test_look.py`: `test_the_samples_with_asked_models`
 - **Before the code:** fails: the sample has no such sessions.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AV — Real sessions
 
@@ -523,3 +523,4 @@ Not covered by a program, because no program can show it here:
 | 0.1.0 | 2026-12-28 | TST-DE to TST-EV for PRD-BD to PRD-BL, written before the code from the PRD part 0.2.0 and the decisions ARD-AZ, ARD-BA and ARD-BB; not reviewed |
 | 0.2.0 | 2026-12-28 | The answers of ARD-BC: TST-DK, TST-DN, TST-DP, TST-DQ, TST-DZ, TST-EE and TST-EG say more; the open points are closed |
 | 0.3.0 | 2026-12-28 | TST-DE to TST-EH without TST-DT and TST-DU: run and passed; the reference run is in the same home folder; TST-EG: the name of a test |
+| 0.4.0 | 2026-12-28 | TST-EI to TST-EP: run and passed; TST-EI has four more tests; the file of TST-EN and TST-EO has another name, because pytest takes no two test files of one name |

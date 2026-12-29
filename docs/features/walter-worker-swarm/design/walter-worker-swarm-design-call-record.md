@@ -111,7 +111,7 @@ A broken-off seat that no import has closed yet has no `found`. The page takes t
 Both surfaces get the entries in the order of PRD-BG. Which get a line, the last line with the numbers, and what is cut first follow the same rule on both; the rule stands once in Python for the terminal and once in the page's script, as for the other lines of a card. The label `about` is not in the list, so it cannot be shown by mistake. All texts are cleaned like the other texts of a card (terminal-dashboard DSGN-ED).
 
 - **Place.** The lines are part of line 5 of the order on a card (ui DSGN-G): after what the session does now, before the status block. In the terminal the keys of a question stand below the whole text of the card, so there each line above them pushes them down. This is why a waiting folded card has one line.
-- **Clock.** The page and the terminal redraw a card only when something on it changed. A running time would change each second, so it is moved like the clock of the state and does not count as a change.
+- **Clock.** The page and the terminal redraw a card only when something on it changed. A running time would change each second, so it is moved like the clock of the state and does not count as a change. In the terminal the lines are a part of the card of their own for this.
 - **Color.** Running, done and failed take the colors that the states "working", "ready" and an error have in `src/ww/look.py`. No color is added.
 - **Samples.** The sample page of the web (`/dashboard/#/look`) and `ww dashboard look` get one session with one asked model and one that waits with four, one of them failed.
 
@@ -175,3 +175,4 @@ As in the [PRD](../prd/walter-worker-swarm-prd-call-record.md#out-of-scope).
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): a thread of its own for the record, a lock in place of the process's number, a fixed order of the tools, only the import closes a broken-off call, the size of the text, what the trial saw |
 | 0.3.0 | 2026-12-28 | After the second look by Fable (ARD-BC): the lock is tried twice and belongs to the call; a running row asks for its file at that moment; `OPENCODE_PID`; a signal in the last second |
 | 0.4.0 | 2026-12-28 | DSGN-AE as built: the trouble of the record is said at the end of the call, and only when the last writing failed; the lock was not tried on macOS |
+| 0.5.0 | 2026-12-28 | DSGN-AG as built: the lines are a part of their own in the terminal |

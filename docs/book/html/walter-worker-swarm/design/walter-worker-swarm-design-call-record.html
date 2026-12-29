@@ -168,7 +168,7 @@
 <p>Both surfaces get the entries in the order of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>. Which get a line, the last line with the numbers, and what is cut first follow the same rule on both; the rule stands once in Python for the terminal and once in the page&#x27;s script, as for the other lines of a card. The label <code>about</code> is not in the list, so it cannot be shown by mistake. All texts are cleaned like the other texts of a card (terminal-dashboard DSGN-ED).</p>
 <ul>
 <li><strong>Place.</strong> The lines are part of line 5 of the order on a card (ui <a class="id-ref" href="walter-worker-swarm-design.html#DSGN-G">DSGN-G</a>): after what the session does now, before the status block. In the terminal the keys of a question stand below the whole text of the card, so there each line above them pushes them down. This is why a waiting folded card has one line.</li>
-<li><strong>Clock.</strong> The page and the terminal redraw a card only when something on it changed. A running time would change each second, so it is moved like the clock of the state and does not count as a change.</li>
+<li><strong>Clock.</strong> The page and the terminal redraw a card only when something on it changed. A running time would change each second, so it is moved like the clock of the state and does not count as a change. In the terminal the lines are a part of the card of their own for this.</li>
 <li><strong>Color.</strong> Running, done and failed take the colors that the states &quot;working&quot;, &quot;ready&quot; and an error have in <a href="../../../../../src/ww/look.py"><code>src/ww/look.py</code></a>. No color is added.</li>
 <li><strong>Samples.</strong> The sample page of the web (<code>/dashboard/#/look</code>) and <code>ww dashboard look</code> get one session with one asked model and one that waits with four, one of them failed.</li>
 </ul>
@@ -278,6 +278,11 @@
 <td>0.4.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-AE">DSGN-AE</a> as built: the trouble of the record is said at the end of the call, and only when the last writing failed; the lock was not tried on macOS</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-AG">DSGN-AG</a> as built: the lines are a part of their own in the terminal</td>
 </tr>
 </tbody></table></div>
       </div>

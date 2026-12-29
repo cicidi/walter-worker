@@ -103,14 +103,14 @@
 <p>Files: <a href="../../../../../src/ww/asks.py"><code>src/ww/asks.py</code></a>, <a href="../../../../../src/ww/cli_session.py"><code>src/ww/cli_session.py</code></a>, and tests.</p>
 <p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a> is met.</p>
 <a id="impl-at--the-lines-on-the-web-page"></a><h3 id="IMPL-AT"><a id="impl-at"></a><a class="id-ref" href="#IMPL-AT">IMPL-AT</a> — The lines on the web page</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28 (7846ecff)</p>
 <p>The list <code>asks</code> for each session, the lines in the page&#x27;s script, and the two sample sessions (<a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AG">DSGN-AG</a>). A broken-off seat is only shown here; <a class="id-ref" href="#IMPL-AR">IMPL-AR</a> has the import that writes it. It waits for cicidi/walter-worker#275.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AR">IMPL-AR</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AU">IMPL-AU</a></p>
 <p>Files: <a href="../../../../../src/ww/asks.py"><code>src/ww/asks.py</code></a>, <a href="../../../../../src/ww/dashboard/live.py"><code>src/ww/dashboard/live.py</code></a>, <a href="../../../../../src/ww/dashboard/static/app/pages-core.js"><code>src/ww/dashboard/static/app/pages-core.js</code></a>, its style sheet, <a href="../../../../../src/ww/dashboard/look_sample.py"><code>src/ww/dashboard/look_sample.py</code></a>, and tests in <code>tests/python/</code> and <code>tests/browser/</code>. Documents: web-dashboard design (the fields of a session, the order and the open card), ui design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-G">DSGN-G</a>.</p>
 <p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a> is met on the web page, in a browser, with a clock that counts and a line that changes by itself. A session with a running model is not redrawn each second. The owner is shown the sample page before the pull request is opened (<a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AD">QUES-AD</a>).</p>
 <a id="impl-au--the-lines-in-the-terminal"></a><h3 id="IMPL-AU"><a id="impl-au"></a><a class="id-ref" href="#IMPL-AU">IMPL-AU</a> — The lines in the terminal</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28 (5ea6c85d)</p>
 <p>The same lines on the cards of <code>ww dashboard</code> and in <code>ww dashboard look</code> (<a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AG">DSGN-AG</a>). It waits for cicidi/walter-worker#275.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AT">IMPL-AT</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AV">IMPL-AV</a></p>
@@ -143,6 +143,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-AP">IMPL-AP</a>, <a class="id-ref" href="#IMPL-AR">IMPL-AR</a> and <a class="id-ref" href="#IMPL-AS">IMPL-AS</a> are built</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AT">IMPL-AT</a> and <a class="id-ref" href="#IMPL-AU">IMPL-AU</a> are built, with cicidi/walter-worker#272 and cicidi/walter-worker#275 merged into the branch before they were on master (the lead). Their tests were written together with the code, and then seen to fail on the source before it</td>
 </tr>
 </tbody></table></div>
       </div>
