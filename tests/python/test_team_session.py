@@ -291,3 +291,128 @@ def test_a_session_of_codex_with_its_own_model_as_author(team):
     session = Session(team, "codex", ASTRA)
     team.refused(team.begin(good=False, env=session.env), "Codex", "--role main=SEAT")
     team.begin("--role", "main=astra", env=session.env)
+
+
+# ── the same at a step: TST-JF, TST-JH, TST-JJ, TST-JL ──────────────────────
+
+
+def of_step(team, step, run="run"):
+    return json.loads((team.work / run / step / "session.json").read_text())
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_step_keeps_what_was_compared(team, tool):
+    team.own(tool)
+    session = Session(team, tool, OWN[tool][0])
+    team.begin(env=session.env)
+    assert team.step("critic", env=session.env).code == 0
+    assert of_step(team, "01-critic") == {"tool": tool, "model": OWN[tool][0], "model_from": "found"}
+
+
+@pytest.mark.parametrize("before, after, seconds", [(OPUS, FABLE, 0.5), (FABLE, OPUS, 0.5), (OPUS, FABLE, 3)])
+def test_a_line_that_comes_late_at_a_step(team, before, after, seconds):
+    team.begin()
+    team.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+    team.opus.says(before)
+    if seconds > 1:
+        team.opus.add(user())
+    timer = threading.Timer(seconds, team.opus.add, [answer(after)])
+    timer.start()
+    said = team.step("critic")
+    timer.join()
+    assert (said.code == 0) == (after == OPUS) and after in said.err + json.dumps(of_step(team, "01-critic") if not said.code else "")
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_an_unknown_model_stops_a_step(team, tool):
+    team.own(tool)
+    author, critic = OWN[tool]
+    session = Session(team, tool, author)
+    team.begin(env=session.env)
+    give_up_at_once(team)
+    session.file.unlink()
+    said = team.step("critic", env=session.env)
+    assert said.code == 2 and "not known" in said.err and "--session-model" in said.err and team.steps() == []
+    assert critic in team.step("critic", "--session-model", critic, env=session.env).err
+    assert team.step("critic", "--session-model", author, env=session.env).code == 0
+    assert of_step(team, "01-critic") == {"tool": tool, "model": author, "model_from": "named"}
+
+
+def test_a_step_from_a_plain_terminal(team):
+    team.begin()
+    assert team.step("critic", env=NO_CLAUDE).code == 0
+    assert of_step(team, "01-critic") == {"tool": None, "model": None, "model_from": None}
+
+
+# ── TST-JV ──────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def begun(team):
+    """A run of `three` whose author, a session of Opus, has made one step."""
+    team.begin("--team", "three")
+    assert team.step("critic").code == 0
+    team.write("q.md", "Another question")
+    team.world.forget()
+    return team
+
+
+@pytest.mark.parametrize("state", ["new", "stored as the author", "a late line", "no file", "named as the author", "no id"])
+def test_the_critics_model_cannot_go_on_with_a_run(begun, state):
+    fable = Session(begun, "claude", OPUS if state == "a late line" else FABLE, sid="fable-session")
+    env, args = fable.env, []
+    if state == "stored as the author":
+        stored(begun, fable, OPUS)
+    elif state == "no file":
+        fable.file.unlink()
+    elif state == "named as the author":
+        args = ["--session-model", OPUS]
+    elif state == "no id":
+        env = {**env, "CLAUDE_CODE_SESSION_ID": None}
+    if state in ("no file", "no id"):
+        give_up_at_once(begun)
+    for role in ("critic", "test-plan"):
+        if state == "a late line":
+            begun.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+            fable.says(OPUS)
+            threading.Timer(0.5, fable.add, [answer(FABLE)]).start()
+        said = begun.step(role, *args, env=env)
+        assert said.code == 2 and "No such command" not in said.err
+        if state in ("no file", "no id"):
+            assert "--session-model" in said.err
+        else:
+            assert FABLE in said.err and "--role" not in said.err and (args or "new run" in said.err)
+    assert begun.record(asked=None) == [] and begun.steps() == ["01-critic"]
+
+
+def test_another_session_of_the_author_goes_on(begun):
+    said = begun.step("critic", env=Session(begun, "codex", ASTRA).env)
+    assert said.code == 2 and "Codex" in said.err and "new run" in said.err and begun.record(asked=None) == []
+    assert begun.step("critic", env=Session(begun, "claude", OPUS, sid="other-opus").env).code == 0
+    assert begun.steps() == ["01-critic", "02-critic"]
+
+
+# ── TST-JW ──────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_the_model_is_compared_at_each_step(team, tool):
+    team.own(tool)
+    author, critic = OWN[tool]
+    session = Session(team, tool, author)
+    team.begin(env=session.env)
+    table = (team.run / "team.json").read_bytes()
+    for n, model in enumerate((author, critic, "a-third-model", author)):
+        session.says(model)
+        said = team.step("critic", file=team.write("t.md", f"text {n}"), env=session.env)
+        assert (said.code == 0) == (model == author) and (said.code == 0 or model in said.err)
+    assert team.steps() == ["01-critic", "02-critic"] and (team.run / "team.json").read_bytes() == table
+    assert all(of_step(team, step)["model"] == author for step in team.steps())
+
+
+def test_a_named_model_is_named_at_each_step(team):
+    give_up_at_once(team)
+    team.opus.file.unlink()
+    team.begin("--session-model", OPUS)
+    said = team.step("critic")
+    assert said.code == 2 and "--session-model" in said.err and team.steps() == []

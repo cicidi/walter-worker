@@ -256,6 +256,8 @@ def test_a_killed_start_leaves_no_half_run(team):
         call = team.start("team", "start", f"r{n}")
         after(call, whole * n / 48, signal.SIGKILL)
         run = team.work / f"r{n}"
+        step = team.step("critic", run=f"r{n}")
+        assert step.code == 0 if (run / "team.json").exists() else step.code == 2 and "is no run" in step.err
         if (run / "team.json").exists():
             kept += 1
             assert team.table(f"r{n}")["roles"]["main"]

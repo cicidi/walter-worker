@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import asks, model_list, team_session, teams
 from .ask import Call, Say, save_answer
+from .ask_tool import reason
 from .settings import Refused
 
 TABLE, IGNORE = "team.json", ".gitignore"
@@ -19,6 +20,28 @@ MOST_MINUTES, MOST_TEXTS = 1440, 100
 
 class InSandbox(Refused):
     """The command has to run outside Codex's sandbox."""
+
+
+def read_table(run: Path) -> dict:
+    """The table of a run. Raises Refused when there is none, or one that `ww team start` would not have made."""
+    file = run / TABLE
+    if not os.path.lexists(file):
+        raise Refused(f"{run} is no run" + (f": it has no {TABLE}" if run.is_dir() else ", because it is no folder") + ". `ww team start` makes one")
+    try:
+        if file.is_symlink() or not file.is_file():
+            raise ValueError("it is no ordinary file")
+        table = json.loads(file.read_bytes())
+        teams.check_teams({table["team"]: {role: [seat["seat"] for seat in held] for role, held in table["roles"].items()}})
+        for name, most in (("minutes", MOST_MINUTES), ("texts", MOST_TEXTS)):
+            if type(table[name]) is not int or not 1 <= table[name] <= most:
+                raise ValueError(f"{name} is no number from 1 to {most}")
+        if not all(isinstance(seat[key], str) or key == "level" and seat[key] is None
+                   for held in table["roles"].values() for seat in held for key in ("tool", "provider", "model", "level")):
+            raise ValueError("a seat is not complete")
+        team_session.check_author(table["team"], table["roles"])
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError) as exc:
+        raise Refused(f"{file} cannot be used: {reason(str(exc) or type(exc).__name__)}") from exc
+    return table
 
 
 def as_json(data: dict) -> str:

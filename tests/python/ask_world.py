@@ -217,7 +217,7 @@ class World:
         changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL, **(patches or {})}
         surroundings = {**os.environ, "WW_ASK_TEST": json.dumps(changed), "PYTHONPATH": str(Path(ask_places.__file__).parents[1]), **(env or {})}
         return subprocess.Popen([sys.executable, str(STAND_IN.with_name("ask_main.py")), *args], cwd=cwd or self.work, env=surroundings,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **how)
+                                **{"stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True, **how})
 
     def ask(self, *seats: str, out: str = "out", **more) -> Said:
         return self.ww("ask", *seats, "--input", "q.md", "--out", out, **more)

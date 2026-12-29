@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from ask_world import World
+from ask_world import ASKED, World
 
 OPUS, FABLE, ASTRA, GLM = "claude-opus-5-6", "claude-fable-5-2", "gpt-6.3-astra", "glm-5.4"
 HERE = str(os.getpid())
@@ -110,6 +110,27 @@ class TeamWorld:
 
     def step(self, role: str, *args: str, run: str = "run", file: str = "q.md", **more):
         return self.world.ww("team", "ask", role, "--run", run, "--input", file, *args, **more)
+
+    def begin_step(self, role: str, *args: str, run: str = "run", file: str = "q.md", **more):
+        """A step as a program of its own."""
+        return self.start("team", "ask", role, "--run", run, "--input", file, *args, **more)
+
+    def write(self, name: str, text: str) -> str:
+        (self.world.work / name).write_text(text, encoding="utf-8")
+        return name
+
+    def steps(self, run: str = "run") -> list[str]:
+        return sorted(p.name for p in (self.world.work / run).iterdir() if p.is_dir())
+
+    def by_seat(self, step: str, run: str = "run") -> dict[str, dict]:
+        return {seat["seat"]: seat for seat in self.world.facts(f"{run}/{step}")["seats"]}
+
+    def answers(self, **by_seat: dict) -> None:
+        """What each seat replies. Two seats of OpenCode are told apart by their model."""
+        for seat, reply in by_seat.items():
+            tool, provider, model = {**ASKED, "fable": ("claude", "", FABLE)}[seat]
+            replies = {**self.world.plans[tool].get("replies", {}), f"{provider}/{model}" if tool == "opencode" else model: reply}
+            self.world.plan(tool, replies=replies)
 
     def table(self, run: str = "run") -> dict:
         return json.loads((self.world.work / run / "team.json").read_text())

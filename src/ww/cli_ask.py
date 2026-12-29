@@ -1,8 +1,8 @@
 """`ww ask`, `ww models` and `ww team show`: asking other models (walter-worker-swarm PRD-AL to PRD-AX)."""
 from __future__ import annotations
 
-import contextlib
 import json
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -24,9 +24,14 @@ def _json(data: object) -> None:
 
 def _say(line: str, err: bool = False) -> None:
     """Print a line of a running call. Neither a letter that cannot be printed nor a reader that is gone may end it."""
-    coding = (sys.stderr if err else sys.stdout).encoding or "utf-8"
-    with contextlib.suppress(OSError):
+    stream = sys.stderr if err else sys.stdout
+    coding = stream.encoding or "utf-8"
+    try:
         click.echo(line.encode(coding, "replace").decode(coding), err=err)
+    except BrokenPipeError:  # else Python tries the rest again at its end, and that changes the exit code
+        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+    except OSError:
+        pass
 
 
 def _say_aside(line: str) -> None:

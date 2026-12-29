@@ -162,8 +162,11 @@ class Record:
         except Exception as exc:  # noqa: BLE001 - the call goes on, whatever happens to its record
             self._trouble = str(exc)
 
-    def finish(self, say: Callable[[str], None]) -> None:
-        """Wait for the last writing, for a second at most, and say what went wrong. A signal ends only the waiting."""
+    def finish(self, say: Callable[[str], None]) -> bool:
+        """Wait for the last writing, for a second at most, and say what went wrong. A signal ends only the waiting.
+
+        Whether the call is recorded.
+        """
         try:
             if self._thread:
                 self._states.put(None)
@@ -174,6 +177,7 @@ class Record:
             self._trouble = "it was still being written at the end of the call"
         for line in [*self._cut, *([f"this call is not recorded: {_clean(self._trouble)}"] if self._trouble else [])]:
             say(line)
+        return not self._trouble
 
     def _start(self) -> None:
         thread = threading.Thread(target=self._work, daemon=True)
@@ -238,6 +242,11 @@ class Record:
 # ── reading the files (DSGN-AE) ─────────────────────────────────────────────
 
 
+def _is_old(began: str, at: datetime | None = None) -> bool:
+    """Whether a call began more than 48 hours ago, by the time in its name. Raises ValueError when that is no time."""
+    return ((at or datetime.now(timezone.utc)) - datetime.fromisoformat(began)).total_seconds() > KEPT
+
+
 def files(at: datetime | None = None) -> Iterator[tuple[Path, str, bool]]:
     """Each file of ours in the folder, its kind (record, lock or draft), and whether its call began more than 48 hours ago."""
     try:
@@ -248,10 +257,9 @@ def files(at: datetime | None = None) -> Iterator[tuple[Path, str, bool]]:
     for name in names:
         if found := _NAME.fullmatch(name):
             try:
-                began = datetime.fromisoformat(found[2])
+                old = _is_old(found[2], at)
             except ValueError:  # no such date: none of ours
                 continue
-            old = ((at or datetime.now(timezone.utc)) - began).total_seconds() > KEPT
             yield folder() / name, "draft" if found[1] else {"json": "record", "lock": "lock"}[found[3]], old
 
 
@@ -309,6 +317,19 @@ def _lives(file: Path) -> bool:
         return False
     except OSError:
         return True
+
+
+def lives(call: str) -> bool | None:
+    """Whether a call still runs; None when it has no record and began less than 48 hours ago, so that nobody can know."""
+    file = folder() / f"{call}.json"
+    if not (found := _NAME.fullmatch(file.name)) or found[1]:
+        return None
+    if file.exists():
+        return _lives(file)
+    try:
+        return False if _is_old(found[2]) else None
+    except ValueError:
+        return None
 
 
 def look_at(file: Path) -> dict | None:
