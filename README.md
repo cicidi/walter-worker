@@ -248,8 +248,10 @@ ww team show                                     # which model has which role, f
 ```
 
 `ww ask` uses the Claude Code, Codex and OpenCode that are installed, with their logins, so a
-question costs what it costs there. A model gets your text and no file, tool or setting of yours;
-one exception is named by `--check` when it holds: Codex sends its own `~/.codex/AGENTS.md` along.
+question costs what it costs there. A model gets your text and no file, tool or setting of yours.
+There are two exceptions, and `--check` names each when it holds: Codex sends its own
+`~/.codex/AGENTS.md` along, and the settings and hooks of your organization stay in force in
+Claude Code. A seat is refused when its tool has settings that a call cannot keep out.
 Keys and passwords of a known form are taken out first, and it says in which lines. That is no
 guarantee, so do not send what must stay on the machine.
 
