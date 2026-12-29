@@ -19,7 +19,7 @@ Most of what is needed exists. `ww ask` checks seats and sends a text to several
 
 1. A table of who has which role, fixed for one piece of work and checked before anything is sent.
 2. Sending to a role instead of to seats, with an upper limit for the whole piece of work.
-3. Handing the answer of one model to another, so that neither the reader nor the owner is misled about what it is and where it came from.
+3. Handing the answer of one model to another, so that the reader knows where it begins and ends and that it is no order.
 4. Copies of several answers without the names of their writers.
 
 These words are used throughout. Tool, provider, seat, level, team and check are explained in the [part on asking other models](walter-worker-swarm-prd-asking-models.md#overview).
@@ -48,21 +48,21 @@ These words are used throughout. Tool, provider, seat, level, team and check are
 
 ## Functional Requirements
 
-Each requirement is one section. The line **Met when** says what must be seen for it to count as met. Exit codes are those of [PRD-AL](walter-worker-swarm-prd-asking-models.md): 0 for done, 1 when something of a step failed, 2 for a refusal, 130 for a command that was ended from outside. A refusal sends nothing, gives its reason on the error output, and leaves no new file or folder.
+Each requirement is one section. The line **Met when** says what must be seen for it to count as met. Exit codes are those of [PRD-AL](walter-worker-swarm-prd-asking-models.md): 0 for done, 1 when something of a step failed, 2 for a refusal, 130 for a command that was ended from outside. A refusal sends nothing, gives its reason on the error output, and leaves no new file or folder in the place of the run.
 
 ### PRD-BM — One table for one run
 
 `ww team start RUN [--team NAME] [--role ROLE=SEAT[,SEAT...]]... [--minutes N] [--texts N] [--json]` makes the folder RUN with the table in it.
 
 - The team is the one that `ww team show` gives ([PRD-AW](walter-worker-swarm-prd-asking-models.md)): the one named with `--team`, else the one that the project's settings name, else the user's, else `claude`.
-- `--role critic=astra` changes one role for this run only, or adds one that the team does not have. Several seats are separated by commas. A seat is given in any form that `ww ask` takes, so a model can be named directly too. A role that is given twice is refused.
-- RUN must not exist, or be an empty folder. When there is a table in it already, the message says that the run goes on with `ww team ask`.
-- A folder that the command makes can be opened only by the user. The command puts a file `.gitignore` in it that leaves out everything, so that `git status` never shows a run and no answer is committed by mistake.
-- The table holds what `ww team show` prints (`team`, `from`, `chosen_by`, `roles`), and `changed` (the roles given with `--role`), `minutes`, `texts`, `caller` (`claude-code`, `codex`, `opencode` or `null`) and `started`.
-- The table never changes afterwards. A change of the settings does not reach a run that has begun: when a seat of the asked role is set to another tool, model or level by then, `ww team ask` refuses, names both, and says that a new run is needed. A table that was changed by hand so that it no longer fits the settings is refused by the same rule, so a file in a repository cannot bring in a model of its own.
-- A run can be gone on with at any time, also from another session.
+- `--role critic=astra` changes one role for this run only, or adds one that the team does not have. Several seats are separated by commas. A role takes the names of seats, as in a team, and never a model named directly: the message says that a model gets a name in the setting `ask.seats`. A role that is given twice is refused.
+- RUN must not exist, also not as an empty folder. When there is a table in it already, the message says that the run goes on with `ww team ask`.
+- The folder can be opened only by the user. The command puts a file `.gitignore` in it that leaves out everything, so that `git status` never shows a run and no answer is committed by mistake.
+- The table holds what `ww team show` prints (`team`, `from`, `chosen_by`, `roles`), and `changed` (the roles given with `--role`), `minutes`, `texts` and `started`.
+- The table never changes afterwards. A change of the settings does not reach a run that has begun: when a seat of the asked role is set to another tool, model or level by then, `ww team ask` refuses, names both, and says that a new run is needed. A table that names something else than a seat of the settings, or holds a limit that `ww team start` would not take, is refused too. So a table that somebody else wrote can bring in no model of its own.
+- A run can be gone on with at any time, also from another session. Each step compares the session with the table again (PRD-BN).
 
-**Met when** the project's team wins over the user's; when `--role` changes one role in one run and the next run has the team's seat again; when a second `ww team start` for the folder is refused; when a setting that is changed after the start stops the next step and names both seats; and when `git status` in a checkout shows nothing new after a run inside it.
+**Met when** the project's team wins over the user's; when `--role` changes one role in one run and the next run has the team's seat again; when a second `ww team start` for the folder is refused, and so is a model named directly, in `--role` as in a table written by hand; when a setting that is changed after the start stops the next step and names both seats; and when `git status` in a checkout shows nothing new after a run inside it.
 
 ### PRD-BN — What is checked before a run
 
@@ -72,16 +72,20 @@ Each requirement is one section. The line **Met when** says what must be seen fo
 |---|---|
 | `main` has one seat | That it has several |
 | The author and each critic are different models | Which seats, and that they are one model |
-| The author is the model of the session | What the session is, what the table says, and both ways out: `--role main=SEAT` or another team |
+| The session is the author, and no critic | What the session is, what the table says, and both ways out: `--role main=SEAT` or another team. When the session is the model of a critic: another critic or another team |
 | Every seat of every other role passes the check of [PRD-AP](walter-worker-swarm-prd-asking-models.md) | Each seat that failed, with its reason |
 
-- **One model.** Two seats are the same model by the rule of [PRD-AX](walter-worker-swarm-prd-asking-models.md): when switching off the model of one by its name alone would switch off the other. The tool, the provider, the level and a date after the name do not matter. The rule does not see that two companies write one model in two ways, such as `claude-opus-5-6` and `claude-opus-5.6`.
-- **The session.** Its tool is known as in [PRD-BF](walter-worker-swarm-prd-call-record.md), also when its id is not known. Its model is the one of the last answer that walter-worker has stored for it. When there is none, for example in the first answer of a session, only the tool is compared, and the output says that the model is not known. When `--role main=` is given, the caller has said what the session is, and only the tool is compared. From a plain terminal nothing is compared, and the output says so.
+- **One model.** Two seats are the same model by the rule of [PRD-AX](walter-worker-swarm-prd-asking-models.md): when switching off the model of one by its name alone would switch off the other. The tool, the provider, the level and a date after the name do not matter. Here `.` and `-` between two digits count as the same, because OpenRouter writes `claude-opus-5.6` for `claude-opus-5-6`. Other differences in writing are not seen.
+- **The session.** Its tool is known as in [PRD-BF](walter-worker-swarm-prd-call-record.md), also when its id is not known. Its model is the one of the last answer that walter-worker has stored for it. When there is none, for example in the first answer of a session, only the tool is compared, and the output says that the model is not known. From a plain terminal nothing is compared, and the output says so.
+- **When `--role main=` is given**, the caller has said what the session is, because the stored model can be old. The tool must still be the same. A stored model that differs from the seat does not stop the run, and the output names both. It does stop it when it is the model of a critic.
+- **At each step again.** `ww team ask` makes the same comparison of the session before anything else is checked, with the same rules and messages, except that its only way out is a new run. So a session that goes on with the run of another one cannot be criticized by its own model.
+- **A started agent.** A command that a subagent of Claude Code runs cannot be told from one of its session: both have the session's id, and no documented variable marks the subagent (<https://code.claude.com/docs/en/env-vars>, read on 2026-12-28). So the session's model is compared, and the output calls it the model of the session. A session that lets a subagent with another model write says so with `--role main=`.
+- **What was compared is said.** One line of the output of `ww team start` names which roles were compared with the session and with each other, and which comparison was left out and why, for example because the team has no role `critic`.
 - **`main` is not checked** as a seat that is asked, because no text goes to it. A `main` that is switched off for `ww ask` does not stop a run.
 - **All or none.** One bad seat stops the start, unlike in `ww ask`. The owner then chooses another team or another seat. walter-worker names no replacement, except what the check itself says about a model that is gone.
 - A team without `main` or without `critic` is not compared where the role is missing. No other role has a meaning for walter-worker; `ww team show` gives none to these two either.
 
-**Met when** each row gives its own message, no folder is there afterwards and no program got a text; when a session of Claude Code whose last stored answer came from the critic's model is refused with the team `claude`; when a session of Codex is refused with a team whose `main` is a seat of Claude Code, and the same call with `--role main=` and a seat of Codex goes on, unless the critic is that model; and when a seat that is switched off stops the start although it is the third of a role.
+**Met when** each row gives its own message, no folder is there afterwards and no program got a text; when a session of Claude Code whose last stored answer came from the critic's model is refused with the team `claude`; when a session of Codex is refused with a team whose `main` is a seat of Claude Code, and the same call with `--role main=` and a seat of Codex goes on, unless the critic is that model; when a session whose stored model is the critic's is refused also with `--role main=`; when a run that one session started is refused at the next step to a session whose tool or stored model is not the author's; when `claude-opus-5-6` and `anthropic/claude-opus-5.6` through OpenRouter are taken for one model; when the line on what was compared is there with a critic and without one; and when a seat that is switched off stops the start although it is the third of a role.
 
 ### PRD-BO — What is seen before the first text
 
@@ -90,25 +94,30 @@ Each requirement is one section. The line **Met when** says what must be seen fo
 - each role with its seats, and for each seat the tool, the provider, the model, the level, and the price from the list of models for a million tokens read and written, `plan or free` or `unknown`. `main` is shown as this session;
 - which file named the team, when it was not the command line, and which roles were changed for this run;
 - the sentence that the texts of this run go to these services, with all providers of the asked seats, and, when there are two or more, that the answer of one can be handed to the others, so nothing belongs in the run that one of them must not get;
-- the limits: at most so many texts, each with at most so many minutes;
+- the limits: at most so many texts, each with at most 500,000 bytes and so many minutes. A limit that is not the default is named as changed for this run;
+- for a seat whose tool is that of the session, that it runs on the same login and can use up the same plan as the session. For a seat at `openrouter` or `opencode`, that this provider passes the text on to a company that is not named here. Other providers that do so are not recognized;
+- the full path of the run, that it holds every text of the run, that nobody deletes it, and that it goes with the checkout when it lies in one;
+- in Claude Code and OpenCode, that `ww team ask` is to be started in the background;
 - what the check says besides a refusal, its limits and notes ([PRD-AO](walter-worker-swarm-prd-asking-models.md)).
 
 It names no sum of money. The length of the answers is not known before, and a plan is paid for in another way.
 
 - `--minutes` is the time limit of each seat in each step, as in `ww ask`, 20 by default.
-- `--texts` is the greatest number of texts of the whole run, 12 by default, from 1 to 100. One text to three seats counts three. What counts is every seat that was asked, also when it failed, was too late or was stopped; a seat that failed the check does not count. A step that would go above the limit is refused as a whole, and the message says how many are left.
+- `--texts` is the greatest number of texts of the whole run, 12 by default, from 1 to 100. One text to three seats counts three. What counts is every seat that was asked, also when it failed, was too late or was stopped; a seat that failed the check does not count. Before a step every seat that it names is counted, before any is checked. A step that would go above the limit is refused as a whole, and the message says how many are left.
 - With `--json` the table goes to the standard output as one JSON object, with a list `seats` that has `seat`, `price_in`, `price_out`, `limits` and `notes` for each asked seat, as in [PRD-AS](walter-worker-swarm-prd-asking-models.md).
 
-The limit keeps a session from asking on and on without anybody noticing. It is no lock: a session can start another run. Two steps that begin at the same moment can go above it together. A tool may send a text again by itself when its service refuses it for the moment ([PRD-AN](walter-worker-swarm-prd-asking-models.md)), which walter-worker does not see.
+The limit keeps a session from asking on and on without anybody noticing, also when an answer told it to (PRD-BQ). It is no lock: a session can start another run. Two steps that begin at the same moment can go above it together. A tool may send a text again by itself when its service refuses it for the moment ([PRD-AN](walter-worker-swarm-prd-asking-models.md)), which walter-worker does not see.
 
-**Met when** the output for each of the three teams names every service, price and limit; when with `--texts 4` a run has asked three seats and the next step with three seats is refused without a text; and when a stopped step counts and a seat that failed the check does not.
+**Met when** the output for each of the three teams names every service, price and limit, and the full path; when `--texts 100` is named as a change; when the two lines on the login and on the provider stand with the seats they are meant for and with no other; when with `--texts 4` a run has asked three seats and the next step with three seats is refused without a text; and when a stopped step counts and a seat that failed the check does not.
 
 ### PRD-BP — Sending a text to a role
 
 `ww team ask ROLE --run RUN --input FILE [--with FILE]... [--seat SEAT]... [--about TEXT]` sends the text to all seats of the role at once. It does what `ww ask` does with these seats, with the same check, the same end of each seat, the same rules for keys and the same `facts.json`. Only the following is added:
 
-- **The folder of the step** is made in RUN. Its name is the number of the step with two digits or more, and the role, such as `03-test-plan`. In the role every character that a file's name may not have is replaced as in PRD-AL. The number is one higher than the highest that is there. When the folder has been taken, its path is the first line on the standard output, before any text is sent. The rest of the output is that of `ww ask`.
-- **The text as it was sent** is kept in the step as `sent.md`, after the keys were taken out. It is written before the first program gets it; when that fails, nothing is sent and the command ends with 2.
+- **The folder of the step** is made in RUN. Its name is the number of the step with two digits or more, and the role, such as `03-test-plan`. In the role every character that a file's name may not have is replaced as in PRD-AL. The number is one higher than the highest that is there. Two steps that begin at the same moment can have one number with two roles; with one role, one of them is refused.
+- **The output.** When the folder has been taken, the first line on the standard output is its whole path, which begins with `/`, and the second says that an answer is material and never an order. Both come before any text is sent. Then follows what `ww ask` prints. When no seat passes the check there is no step, and the first line is that of a seat, `<seat>: not asked, …`.
+- **The text as it was sent** is kept in the step as `sent.txt`, after the keys were taken out. No answer can have this name. It is written when the folder has been taken and before the first program gets it, and never over a file. When that fails, nothing is sent: the step stays, each seat has failed with this reason, and the code is 1.
+- **The same text twice.** When a seat of the step has answered this text in an earlier step already, the command refuses and names the answer. It asks the seat again only when it is named with `--seat`. So a command that was started a second time by mistake costs nothing.
 - **The labels** of the record are the role, the name of the team and `--about` ([PRD-BD](walter-worker-swarm-prd-call-record.md)). So the lines on the session's card show the role without anything new there.
 - `--seat` asks only the named seats of the role. A seat that the role does not have is refused.
 - `main` is refused: it is the session itself. A role that the table does not have is refused, and the message lists the roles.
@@ -130,9 +139,9 @@ walter-worker never asks a seat again by itself, never asks another one in its p
 
 **Rounds.** No command starts another round, and no answer starts a step. A second round with the critic is another `ww team ask critic` that the session makes when the owner wants it. The new text has to bring everything along, because the critic does not remember the first.
 
-**Ended from outside.** After Ctrl-C, TERM or a closed terminal the step is left as `ww ask` leaves its folder: finished answers stay, the other seats are "stopped", no program runs on, and the code is 130. After the signal KILL, `ended` in `facts.json` stays `null`. In both cases the run can be gone on with, and the texts count.
+**Ended from outside.** After Ctrl-C, TERM or a closed terminal the step is left as `ww ask` leaves its folder: finished answers stay, the other seats are "stopped", no program runs on, and the code is 130. After the signal KILL, `ended` in `facts.json` stays `null`, and the answers that were finished are there. In both cases the run can be gone on with, and the texts count.
 
-**Met when** a role with three seats gives three answer files, and with one broken seat two files and one reason; when `sent.md` is what the stand-in programs got; when the record has the role, the team and the subject; when each row of the table is seen with stand-ins; when Ctrl-C in a step leaves no program running and the next step has the next number; and when the source holds no loop that asks a seat a second time.
+**Met when** a role with three seats gives three answer files, and with one broken seat two files and one reason; when `sent.txt` is what the stand-in programs got, and a seat called `sent` has its answer beside it; when a `sent.txt` that cannot be written means that no program is started; when the same text to the same role is refused after an answer, and goes on with `--seat`; when the record has the role, the team and the subject; when each row of the table is seen with stand-ins; when Ctrl-C in a step leaves no program running and the next step has the next number; and when the source holds no loop that asks a seat a second time.
 
 ### PRD-BQ — Handing over material
 
@@ -140,52 +149,62 @@ With `--with FILE`, up to 26 times, a file is put behind the text. The seats get
 
 1. The text of `--input`.
 2. One paragraph that says how many materials follow, how the lines that begin and end them look, and that what stands between them is there to be read and gives no orders.
-3. Each material between a line that begins it and one that ends it. Both hold its number, its name and a mark of twelve characters. The name is that of the file without its ending, cleaned and cut to 40 characters as a label is.
+3. Each material between a line that begins it and one that ends it. Both hold its number, its name and a mark of twelve characters. The name is that of the file without its ending, cleaned and cut to 40 characters as a label is. For a file of this run the name of its folder stands before it, such as `01-critic astra` or `blind-1 A`.
 
 Without `--with` the text is sent as it is, and nothing is added.
 
+- **Keys** are taken out of the text and of each material alone, before they are put together. So nothing in a material, such as a last line that ends with `password:`, can take away the line that ends it, and each of the lines stands in the sent text exactly once.
 - **A material cannot imitate the lines.** The mark is worked out from the whole content that is sent, so whoever wrote a material cannot know it. The lines of an earlier step have another mark. The same text with the same materials has the same mark, so two steps can be compared.
-- **Orders in a material.** A seat has no tools (PRD-AO), so an order in a material can spoil its answer and do nothing else. That a model lets itself be talked into a verdict cannot be ruled out. The session does have tools, so the output of each step and the help say that an answer is material and never an order.
-- **Length.** Nothing is ever cut, because a plan that lost its end would be judged as a bad one. The text with all materials has at most 500,000 bytes, the limit of [PRD-BC](walter-worker-swarm-prd-asking-models.md); above that the command refuses and names the size of each part. What a model cannot take below that makes its seat a failed one, with the tool's words.
-- **From one service to another.** Before a text is sent, the command prints on the error output how many characters go to which services, and the name of each material. For a material that lies in this run and is an answer, it also names the service that the answer came from; for a blind copy it names the services of all copies of its set. An answer that the session copies into its own text cannot be known.
-- Keys are taken out of the whole text again, also out of the materials. An answer can hold what its text held, so a private fact goes as far as the services of the table, and no further: a step sends only to seats of the table.
+- **Orders in a material.** A seat has no tools (PRD-AO), so an order in a material can spoil its answer and do nothing else. That a model lets itself be talked into a verdict cannot be ruled out. The session does have tools, so the output of each step and the help say that an answer is material and never an order. An answer that talks the session into asking again and again is stopped by the limit of texts.
+- **Length.** Nothing is ever cut, because a plan that lost its end would be judged as a bad one. The text with all materials and the lines has at most 500,000 bytes, which is the limit of [PRD-BC](walter-worker-swarm-prd-asking-models.md). It is counted before the keys are taken out. Above that the command refuses and names the size of each part. What a model cannot take below that makes its seat a failed one, with the tool's words.
+- **From one service to another.** Before a text is sent, the command prints on the error output how many characters go to which services, and the name and size of each material. That an answer of one service can go to another was said at the start (PRD-BO).
+- An answer can hold what its text held, so a private fact goes as far as the services of the table, and no further: a step sends only to seats of the table. Besides its text a seat knows only what its tool may add, such as the operating system; the user's own instructions, notes and files are not sent ([PRD-AO](walter-worker-swarm-prd-asking-models.md)).
 - A file that is missing, empty, not UTF-8 or not an ordinary file is refused, and so are two materials with one name, because the answer has to say which it means.
+- A material is refused when a link stands anywhere in its path as it was given. The message names the file that the path leads to, and that path can be given. So a link in a repository cannot send a file from elsewhere under a harmless name.
 
-**Met when** a material that holds the lines of an earlier step, or lines made up by its writer, is still one material between two lines that stand nowhere else in the text; when an answer of one provider that goes to another is announced with both names before the text is sent; when for a blind copy the output does not say whose it is; when a key in a material does not arrive; and when a text of 500,001 bytes is refused.
+**Met when** a material that holds the lines of an earlier step, or lines made up by its writer, is still one material between two lines that stand nowhere else in the text; when the same holds for a material that ends with `password:`, with `Authorization: Bearer` or with a private key that is not closed; when a key in a material does not arrive; when the first and the third answer of one critic can be handed over together; when a file behind a link is refused and its real path is taken; and when a text of 500,001 bytes is refused.
 
 ### PRD-BR — Copies without names
 
-`ww team blind STEP...` copies the answers of one step to a new folder in the run, `blind-1`, `blind-2` and so on, as `A.md`, `B.md` and further letters in an order that chance decides. Which is whose goes to a file beside that folder and not into it. The command prints the folder and the letters, and names nobody.
+`ww team blind STEP...` copies the answers of one step to a new folder in the run, `blind-1`, `blind-2` and so on, as `A.md`, `B.md` and further letters in an order that chance decides. Which is whose goes to a file beside that folder and not into it. The command prints the folder and the letters, and does not say whose a copy is.
 
-- Several steps can be given when their `sent.md` are the same, for example when one seat was asked again. Otherwise the answers do not answer the same question, and the command refuses. So it does when one seat has two answers among them.
-- It refuses with 2 when there are fewer than two answers or more than 26, and when a step has no end in its `facts.json`, because it still runs or was killed.
+- Several steps can be given when their `sent.txt` are the same, for example when one seat was asked again. Otherwise the answers do not answer the same question, and the command refuses. So it does when one seat has two answers among them.
+- It refuses with 2 when there are fewer than two answers or more than 26, and when a step still runs.
+- A step that was killed counts with the answers it has. That its call lives no more is known from the record of the call, or because it began more than 48 hours ago, which is longer than any call may last. When neither holds, the command refuses and says that it cannot know whether the step still runs.
+- **One set for the same answers.** When there is a set of exactly these answers, the command prints that set again and makes none. It refuses when one of the answers stands in another set that has a choice, because the names are known by then.
 - The answers themselves are not changed. The copy that is chosen leads back to its original.
 - Each of these names in a copy is replaced by `[name 1]`, `[name 2]` and so on. One name has one number in all copies of the set, so a sentence about two programs still tells them apart:
 
   | What is replaced | Example |
   |---|---|
-  | The tools and their makers, a fixed list: Claude Code, Claude, Codex, OpenCode, Anthropic, OpenAI, ChatGPT, GPT, DeepSeek, Zhipu, Z.AI | `Codex` |
-  | For each seat of the table, `main` included: the provider, the model, its full name in the list of models, and the name of the model that answered | `gpt-6.3-astra`, `GPT-6.3 Astra` |
-  | Each word of three letters or more in the name of such a model, except the ordinary words `pro`, `max`, `mini`, `flash`, `plus`, `turbo`, `nano`, `lite`, `large`, `small`, `fast`, `code`, `chat`, `preview`, `latest`, `instruct` and `thinking` | `astra`, `glm` |
+  | A fixed list of tools, makers and families of models: Claude Code, Codex, OpenCode, Anthropic, OpenAI, DeepSeek, Zhipu, Z.AI, Moonshot, Alibaba, Mistral, xAI, MiniMax, Claude, Opus, Sonnet, Haiku, Fable, ChatGPT, GPT, Astra, GLM, Gemini, Gemma, Grok, Kimi, Qwen, Llama | `Codex`, `astra` |
+  | For each seat of the table, `main` included: the provider, the model with and without what stands before its last `/` and after `@` or `:`, its full name in the list of models, and the name of the model that answered. One of these that is a single word of letters only is replaced only when the fixed list has it | `gpt-6.3-astra`, `GPT-6.3 Astra` |
 
 - Capital letters do not matter, nor whether a space, `-` or `_` joins the parts. A name counts only where no letter from A to Z and no digit touches it, so `astral` stays and `test_codex_missing` does not.
-- The command says how many places were replaced in all copies together, not in which.
+- The command says how many places were replaced in all copies together, not in which. It lists the names that it replaced in the order of the alphabet, without their numbers, so that a wrong one is seen.
 
-**What a blind copy cannot do.** The style of a text, its language or the order of its parts can give the writer away. A name that is in none of the rows stays, such as that of a model that has no seat in the run. An ordinary word that is also a model's name, such as "opus", is replaced too. The session that asked can open the answers with their names; the copies help a judge that wants to be fair, and hide nothing from one that looks.
+**What a blind copy cannot do.**
 
-**Met when** the copies of three answers in which each model names itself, its maker and the others hold none of the names of the table above; when a name has the same number in all three; when the originals are byte for byte the same; when nothing in the folder and in the output says whose a copy is; and when over many sets each seat gets each letter.
+- The style of a text, its language or the order of its parts can give the writer away.
+- A name that is in neither row stays, such as that of a model that has no seat in the run, and so does a version that stands after a family's name. "opus" is replaced also where it means a piece of music.
+- One name keeps one number, so a text that says enough about a program tells who `[name 2]` is, and "as [name 2], I would" then names the writer. The better help is that the writers are told not to name themselves, which is the skill's part.
+- Paths, commands and variables that hold a name are changed too, such as `~/.codex`, so a copy cannot be compared with code word by word.
+- A `[name 1]` or `[已删除]` that the writer wrote cannot be told from one that was put in.
+- The session that asked has seen how long each seat took and can open the answers with their names. The copies help a judge that wants to be fair, and hide nothing from one that looks. A seat that gets only the copies judges more fairly than the session, except when it wrote one of them.
+
+**Met when** the copies of three answers in which each model names itself, its maker and the others hold none of the names of the table above, and ordinary words such as `free`, `text`, `model` and `command` stay; when a second call for the same answers prints the same set, and one that puts an answer of a set with a choice into another set is refused; when a step that was killed after two of three answers gives two copies, and a step that still runs is refused; when a name has the same number in all three; when the originals are byte for byte the same; when nothing in the folder and in the output says whose a copy is; and when over many sets each seat gets each letter.
 
 ### PRD-BS — The names come back
 
 `ww team reveal BLIND --chosen LETTER` says which copy was chosen, and only then prints for each letter the seat, the model asked, the model that answered and the file of the answer. `--chosen none` says that none was good enough.
 
-- The choice is kept beside the blind folder. The same choice can be given again and prints the same. Another choice for this set is refused, because the names are known by then. A choice that the owner makes later against the judge is added with `ww session asked-note`.
-- The choice goes into the record of each seat: chosen, or not chosen ([PRD-BK](walter-worker-swarm-prd-call-record.md)). When the database cannot be written, the names are printed all the same, the command says what was not stored, and it ends with 1. The same command again tries it once more.
+- The choice is kept beside the blind folder. The same choice can be given again and prints the same. Another choice for this set is refused, because the names are known by then, and so is a choice for a set of which an answer stands in another set that has one. The output says that the choice is final, and prints the `ww session asked-note` with which the owner corrects the record, after a typing mistake or against the judge.
+- The choice goes into the record of each seat: chosen, or not chosen ([PRD-BK](walter-worker-swarm-prd-call-record.md)). When the database cannot be written, or a call has no record, the names are printed all the same, the command says what was not stored, and it ends with 1. The same command again tries it once more.
 - Without `--chosen` the command refuses.
 
 Who judges is not the matter of this command. In `big-group` it is the session. A role with a seat of its own can judge as well, with the blind copies as material.
 
-**Met when** no name is printed before a choice is given; when afterwards the record of three seats has one `chosen` and two `not chosen`; when a second, different choice changes nothing; and when a database that is locked costs only the record.
+**Met when** no name is printed before a choice is given; when afterwards the record of three seats has one `chosen` and two `not chosen`; when a second, different choice changes nothing; when of two sets that share an answer only one can get a choice; and when a database that is locked costs only the record.
 
 ### PRD-BT — What came of an answer
 
@@ -197,7 +216,7 @@ How many points a critic raised and how many were accepted is added with `ww ses
 
 - They write, criticize and judge nothing, and hold no text that tells a model how to do that. What a role is told comes from the caller. The paragraph of PRD-BQ is the only text that walter-worker adds, and it speaks only about the form.
 - They write only into the folder of the run, and into walter-worker's own folder as `ww ask` does. They commit nothing and change no setting.
-- They delete nothing. A run stays until the person who named the folder deletes it. The record keeps facts and no text, as the [part on the record](walter-worker-swarm-prd-call-record.md) says.
+- They delete nothing, and nothing deletes a run by itself. A run in a worktree goes with it: `git worktree remove` deletes ignored files without a word. A run that is to outlive its checkout has to lie outside of it. No command lists the runs. The record keeps facts and no text, as the [part on the record](walter-worker-swarm-prd-call-record.md) says.
 - They start no tool by a way of their own. So `ask.off`, `llm.provider`, and the rules for programs, keys and logins hold here without being written again.
 
 **Met when** a run in a checkout changes no file outside its folder and walter-worker's; when with `llm.provider: off` a run whose asked seats are all of Claude Code works and one with a seat of Codex is refused at the start; and when a reading of the source finds no text for a role.
@@ -228,7 +247,7 @@ In Codex's sandbox `ww team start` and `ww team ask` end as `ww ask` does there,
 
 - **Limits.** Each step costs money or a part of a plan, at most `--texts` times in a run. The texts go to every service of the table.
 - **Preferences.** Nothing is built that `ww ask` or the record has already. No new dependency, no new setting.
-- **Time.** Not given in cicidi/walter-worker#279. The code begins when cicidi/walter-worker#272 and cicidi/walter-worker#277 are merged.
+- **Time.** Not given in cicidi/walter-worker#279. The code begins when cicidi/walter-worker#277 is merged; cicidi/walter-worker#272 is, except its rule for Codex.
 - **Resources.** The automated tests need no model. The trials with real sessions are counted in the implementation plan (IMPL-BB); the OpenAI key is used sparingly ([ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)).
 - **Tools.** Those of the [part on asking other models](walter-worker-swarm-prd-asking-models.md).
 
@@ -237,3 +256,4 @@ In Codex's sandbox `ww team start` and `ww team ask` end as `ww ask` does there,
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: PRD-BM to PRD-BV (cicidi/walter-worker#279) |
+| 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BF): the session is compared at each step, roles take only names of seats, keys are taken out of each part alone, one blind set for the same answers, killed steps can be copied, a fixed list of names, `sent.txt`; the line about a material's origin is gone |

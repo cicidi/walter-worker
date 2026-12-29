@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
+<td>2026-12-28</td>
+<td>After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session&#x27;s rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of <a class="id-ref" href="#ARD-BE">ARD-BE</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
 <td>2026-12-28</td>
 <td>Decided for the lead session: ten details of a team of models, listed in the appendix (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>). It answers what <a class="id-ref" href="#ARD-BB">ARD-BB</a>, point 9, left to cicidi/walter-worker#279.</td>
@@ -322,6 +327,24 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-bf"></a>
+<a id="ard-bf--what-the-review-changed-in-a-team-of-models"></a><h4 id="ARD-BF"><a class="id-ref" href="#ARD-BF">ARD-BF</a> — What the review changed in a team of models</h4>
+<p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28, after the review by Fable, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AJ">QUES-AJ</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BE">ARD-BE</a>, <a class="id-ref" href="#ARD-BD">ARD-BD</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
+<ol>
+<li><strong>Each step compares the session with the author again.</strong> Reason: another session can go on with a run, and would be criticized by its own model. <strong>Rejected:</strong> the comparison at the start alone.</li>
+<li><strong><code>--role main=</code> does not switch off the comparison with the critics.</strong> Reason: otherwise a session of Fable that calls itself Opus gets Fable as its critic. <strong>Rejected:</strong> believing the caller in everything.</li>
+<li><strong>A subagent is not told apart from its session.</strong> Reason: no documented variable marks it; <code>CLAUDE_CODE_CHILD_SESSION</code> is set for every command of Claude Code (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AK">DSGN-AK</a>). <strong>Rejected:</strong> a rule on that variable, which would switch the comparison of models off for every session.</li>
+<li><strong>Keys are taken out of each part alone, before the parts are joined.</strong> Reason: a material that ends with <code>password:</code> took the line after it along (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AM">DSGN-AM</a>). <strong>Rejected:</strong> cleaning the whole and refusing when a line is gone, which refuses harmless documents.</li>
+<li><strong>A role takes only names of seats.</strong> Reason: a model named directly has no setting to be compared with, so a foreign table could name any. <strong>Rejected:</strong> trusting a table like a command line.</li>
+<li><strong>A material behind a link is refused, with its real path.</strong> Reason: a link in a repository can lead to any file under a harmless name. <strong>Rejected:</strong> following it and printing where it leads, at a moment when nobody can stop the sending.</li>
+<li><strong>The line about the service that a material came from is not built.</strong> Reason: the start has said it for the whole run. <strong>Rejected:</strong> following each material back to its step or set.</li>
+<li><strong>The same answers have one set of blind copies, and an answer in a set with a choice goes into no other.</strong> Reason: a second choice would be made with the names known. <strong>Rejected:</strong> a new set for each call.</li>
+<li><strong>A step that was killed can be copied with the answers it has</strong>, when the record or its age says that its call is over. Reason: they are complete and paid for. <strong>Rejected:</strong> asking three seats again; an option with which a person says it.</li>
+<li><strong>A text that a seat has answered is not sent to it again without <code>--seat</code>.</strong> Reason: a session whose tool ended the command repeats it. <strong>Rejected:</strong> a remark that comes when the text is already on its way.</li>
+<li><strong>Names in blind copies come from a fixed list and from the full names of the seats&#x27; models.</strong> Reason: 362 of 941 words in the names of models are ordinary words (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AN">DSGN-AN</a>). <strong>Rejected:</strong> a rule for each word, with or without an option that leaves one out.</li>
+<li><strong>A run must be a new folder, and the text that was sent is called <code>sent.txt</code>.</strong> Reason: an existing folder can be open to others, and an answer can be called <code>sent.md</code>. <strong>Rejected:</strong> changing the mode of a folder that the command did not make.</li>
+</ol>
 <a id="ard-be"></a>
 <a id="ard-be--ten-details-of-a-team-of-models"></a><h4 id="ARD-BE"><a class="id-ref" href="#ARD-BE">ARD-BE</a> — Ten details of a team of models</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
@@ -338,6 +361,7 @@
 <li><strong>The names come back only with a choice.</strong> Reason: a choice that is made afterwards is not blind. <strong>Rejected:</strong> a command that only prints the names.</li>
 <li><strong>The rule for Codex gets no form for <code>ww team</code>.</strong> Reason: the owner agreed to one narrow form of <code>ww ask</code>, and <code>ww team ask</code> writes into a folder that the caller names, which that form forbids (<a class="id-ref" href="#ARD-AX">ARD-AX</a>). <strong>Rejected:</strong> a second form now.</li>
 </ol>
+<p><strong>后来的修改。</strong> <a href="#ard-bf">ARD-BF</a> changes point 2 (compared at each step), 4 (no model named directly), 6 (the name of the file), 7 (keys are taken out before the parts are joined) and 8 (which names).</p>
 <a id="ard-bd"></a>
 <a id="ard-bd--four-commands-and-no-rounds-in-the-program"></a><h4 id="ARD-BD"><a class="id-ref" href="#ARD-BD">ARD-BD</a> — Four commands, and no rounds in the program</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents, under the lead&#x27;s rule that nothing is built twice. The owner has not seen it and can overturn it (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
@@ -891,6 +915,11 @@
 <td>0.26.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-BD">ARD-BD</a> and <a class="id-ref" href="#ARD-BE">ARD-BE</a>: a team of models (cicidi/walter-worker#279)</td>
+</tr>
+<tr>
+<td>0.27.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BF">ARD-BF</a>: what the review by Fable changed in a team of models; a line in <a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
 </tr>
 </tbody></table></div>
       </div>

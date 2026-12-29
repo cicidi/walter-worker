@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BF | 2026-12-28 | After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session's rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of ARD-BE. |
 | ARD-BE | 2026-12-28 | Decided for the lead session: ten details of a team of models, listed in the appendix (design QUES-AH to QUES-AL). It answers what ARD-BB, point 9, left to cicidi/walter-worker#279. |
 | ARD-BD | 2026-12-28 | Decided for the lead session: of `model-team` only four commands are built, `ww team start`, `ask`, `blind` and `reveal`. No program carries out rounds. |
 | ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
@@ -76,6 +77,27 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-bf"></a>
+
+### ARD-BF — What the review changed in a team of models
+
+**Status.** Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28, after the review by Fable, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AJ, QUES-AL).
+
+**Depends on:** ARD-BE, ARD-BD, ARD-BB
+
+1. **Each step compares the session with the author again.** Reason: another session can go on with a run, and would be criticized by its own model. **Rejected:** the comparison at the start alone.
+2. **`--role main=` does not switch off the comparison with the critics.** Reason: otherwise a session of Fable that calls itself Opus gets Fable as its critic. **Rejected:** believing the caller in everything.
+3. **A subagent is not told apart from its session.** Reason: no documented variable marks it; `CLAUDE_CODE_CHILD_SESSION` is set for every command of Claude Code (DSGN-AK). **Rejected:** a rule on that variable, which would switch the comparison of models off for every session.
+4. **Keys are taken out of each part alone, before the parts are joined.** Reason: a material that ends with `password:` took the line after it along (DSGN-AM). **Rejected:** cleaning the whole and refusing when a line is gone, which refuses harmless documents.
+5. **A role takes only names of seats.** Reason: a model named directly has no setting to be compared with, so a foreign table could name any. **Rejected:** trusting a table like a command line.
+6. **A material behind a link is refused, with its real path.** Reason: a link in a repository can lead to any file under a harmless name. **Rejected:** following it and printing where it leads, at a moment when nobody can stop the sending.
+7. **The line about the service that a material came from is not built.** Reason: the start has said it for the whole run. **Rejected:** following each material back to its step or set.
+8. **The same answers have one set of blind copies, and an answer in a set with a choice goes into no other.** Reason: a second choice would be made with the names known. **Rejected:** a new set for each call.
+9. **A step that was killed can be copied with the answers it has**, when the record or its age says that its call is over. Reason: they are complete and paid for. **Rejected:** asking three seats again; an option with which a person says it.
+10. **A text that a seat has answered is not sent to it again without `--seat`.** Reason: a session whose tool ended the command repeats it. **Rejected:** a remark that comes when the text is already on its way.
+11. **Names in blind copies come from a fixed list and from the full names of the seats' models.** Reason: 362 of 941 words in the names of models are ordinary words (DSGN-AN). **Rejected:** a rule for each word, with or without an option that leaves one out.
+12. **A run must be a new folder, and the text that was sent is called `sent.txt`.** Reason: an existing folder can be open to others, and an answer can be called `sent.md`. **Rejected:** changing the mode of a folder that the command did not make.
+
 <a id="ard-be"></a>
 
 ### ARD-BE — Ten details of a team of models
@@ -94,6 +116,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 8. **In blind copies each name becomes a number.** Reason: 28 of the 30 test plans in this repository name these programs (DSGN-AN), so one mark for all would make them unreadable. **Rejected:** one mark; leaving the names that the sent text has.
 9. **The names come back only with a choice.** Reason: a choice that is made afterwards is not blind. **Rejected:** a command that only prints the names.
 10. **The rule for Codex gets no form for `ww team`.** Reason: the owner agreed to one narrow form of `ww ask`, and `ww team ask` writes into a folder that the caller names, which that form forbids (ARD-AX). **Rejected:** a second form now.
+
+**后来的修改。** [ARD-BF](#ard-bf) changes point 2 (compared at each step), 4 (no model named directly), 6 (the name of the file), 7 (keys are taken out before the parts are joined) and 8 (which names).
 
 <a id="ard-bd"></a>
 
@@ -730,3 +754,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
 | 0.26.0 | 2026-12-28 | ARD-BD and ARD-BE: a team of models (cicidi/walter-worker#279) |
+| 0.27.0 | 2026-12-28 | ARD-BF: what the review by Fable changed in a team of models; a line in ARD-BE |
