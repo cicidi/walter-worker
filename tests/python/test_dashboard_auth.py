@@ -8,9 +8,11 @@ loopback without a password is refused outright.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import sys
+import time
 import types
 
 import pytest
@@ -96,7 +98,8 @@ def _password_in_file(monkeypatch, tmp_path, text):
 
 
 UNREADABLE = [
-    ({"command": "false"}, "exit code 1"), ({"command": "true"}, "printed nothing"),
+    ({"command": "false"}, "exit code 1"), ({"command": ""}, "could not be started"), ({"command": "  "}, "could not be started"),
+    ({"command": "true"}, "printed nothing"),
     ({"command": "no-such-program-SECRET"}, "could not be started"), ({"command": "echo 'SECRET"}, "could not be started"),
     ({"command": "sh -c 'sleep 5; echo SECRET'"}, "took longer"), ({"env": "BOARD_PW_NOT_SET"}, "BOARD_PW_NOT_SET is not set"),
     ('{"dashboard": {"password": "SECRET"}}', "never as text"), ('{"dashboard.password": {"env": "X"},}', "is not read")]
@@ -139,13 +142,57 @@ def test_without_a_password_the_loopback_use_stays(client, monkeypatch, tmp_path
     assert client.get("/", headers={"host": "localhost:8099"}).status_code == 200
 
 
-def test_without_a_password_the_network_gets_nothing_under_any_name(client):
+async def _status(address: str = "127.0.0.1", host: str = "localhost:8099") -> int:
+    """The answer to a request that came in on this address. Not every TestClient can take an IPv6 one."""
+    sent = []
+
+    async def receive():
+        await asyncio.Event().wait()  # nothing more comes, and nobody hangs up
+
+    async def send(message):
+        sent.append(message)
+
+    await app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "scheme": "http",
+               "path": "/", "raw_path": b"/", "query_string": b"", "root_path": "", "headers": [(b"host", host.encode())],
+               "client": ("192.0.2.9", 50000), "server": (address, 8099)}, receive, send)
+    return sent[0]["status"]
+
+
+def test_without_a_password_the_network_gets_nothing_under_any_name():
     """Host is written by the one who asks; the address the request came in on is not."""
-    for address in ("192.0.2.7", "[2001:db8::7]"):
+    for address in ("192.0.2.7", "2001:db8::7"):
         for host in ("localhost:8099", "127.0.0.1", "[::1]", "evil.example"):
-            assert TestClient(app, base_url=f"http://{address}:8099").get("/", headers={"host": host}).status_code == 403
-    for address in ("127.0.0.1", "127.0.1.1", "[::1]"):
-        assert TestClient(app, base_url=f"http://{address}:8099").get("/", headers={"host": "localhost"}).status_code == 200
+            assert asyncio.run(_status(address, host)) == 403
+    for address in ("127.0.0.1", "127.0.1.1", "::1"):
+        assert asyncio.run(_status(address)) == 200
+
+
+def test_the_password_is_read_once_for_all_who_wait_and_never_in_the_event_loop(monkeypatch):
+    """A slow command must not stop the server, nor may many requests without a login use up its threads."""
+    from ww import settings
+    running, most, reads = [], [], []
+
+    def slow(name):
+        with pytest.raises(RuntimeError):
+            asyncio.get_running_loop()  # there is one only in the thread of the event loop
+        running.append(1)
+        most.append(len(running))
+        reads.append(name)
+        time.sleep(0.5)
+        running.pop()
+        return "s3cret", ""
+
+    monkeypatch.setattr(settings, "secret_or_why", slow)
+
+    async def crowd():
+        first = asyncio.create_task(_status())
+        await asyncio.sleep(0.05)
+        first.cancel()  # the one who asked first goes away; the others still get their answer
+        return await asyncio.gather(*(_status() for _ in range(120)))
+
+    assert asyncio.run(crowd()) == [401] * 120
+    assert max(most) == 1 and len(reads) == 1
+    assert asyncio.run(_status()) == 401 and len(reads) == 2  # it is not kept
 
 
 @pytest.fixture

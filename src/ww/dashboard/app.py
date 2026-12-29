@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import binascii
 import html
@@ -102,6 +103,21 @@ def _on_loopback(scope) -> bool:
         return address in LOCAL_HOSTS
 
 
+_reading: asyncio.Task | None = None
+
+
+async def _read_password() -> tuple[str, str]:
+    """The password, or why it cannot be read. Requests that come during a read wait for that one.
+
+    It can come from a slow command. In the event loop that would stop every other request, and one read for each
+    request would let somebody without a login take all the threads of the server.
+    """
+    global _reading
+    if _reading is None or _reading.done() or _reading.get_loop() is not asyncio.get_running_loop():
+        _reading = asyncio.create_task(run_in_threadpool(settings.secret_or_why, "dashboard.password"))
+    return await asyncio.shield(_reading)  # one who goes away does not take the read from the others
+
+
 class BasicAuthMiddleware:
     """HTTP Basic Auth on every request.
 
@@ -127,8 +143,7 @@ class BasicAuthMiddleware:
             return await send({"type": "websocket.close", "code": 1008})
         if scope["type"] != "http":
             return await self.inner(scope, receive, send)
-        # In a thread: the password can come from a command, and a slow one must not stop every other request.
-        password, why = await run_in_threadpool(settings.secret_or_why, "dashboard.password")
+        password, why = await _read_password()
         if why:
             said = f"its password cannot be read: {why}" if _on_loopback(scope) else "run `ww check` on its machine to see why"
             await send({"type": "http.response.start", "status": 503,

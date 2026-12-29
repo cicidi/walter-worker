@@ -467,7 +467,7 @@ def secret_or_why(name: str) -> tuple[str, str]:
         done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=SECRET_SECONDS)
     except subprocess.TimeoutExpired:
         return "", f"its command took longer than {SECRET_SECONDS} seconds"
-    except (OSError, ValueError):
+    except (OSError, ValueError, IndexError):  # IndexError: the command is empty
         return "", "its command could not be started, or printed something that is no text"
     if done.returncode:
         return "", f"its command ended with exit code {done.returncode}"
