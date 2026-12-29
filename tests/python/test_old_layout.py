@@ -4,6 +4,7 @@ Every old file here is invented: nothing in the repository's history says which 
 """
 from __future__ import annotations
 
+import fcntl
 import multiprocessing
 import os
 import shutil
@@ -226,6 +227,14 @@ def test_what_the_old_file_does_not_say_is_no_difference(ours):
     assert _record(ours, "one")["status"] == "archived"
 
 
+def test_a_no_a_zero_and_an_empty_text_differ_too(ours):
+    _write(ours / "features/one.yaml", "{name: one, review: true, retries: 5, goal: new}\n")
+    old = _feature(ours, "one", "{review: false, retries: 0, goal: '', approach:}\n").read_text()
+    said = _ww("migrate")
+    assert "Stays as it is today: feature one" in said and "for: goal, reference_docs, review, retries" in said
+    assert next(_backups(ours)[0].rglob("feature.yaml")).read_text() == old
+
+
 def test_a_feature_of_today_is_never_overwritten(ours):
     today = _write(ours / "features/one.yaml", "name: one\ndescription: new\n")
     _feature(ours, "one", "description: old\ngoal: g\n")
@@ -400,29 +409,36 @@ def test_a_second_run_changes_nothing(ours):
     assert _files(ours) == before and said.count("Not converted") == 2
 
 
-@pytest.mark.parametrize("stop", range(1, 9))
-def test_a_run_that_was_stopped_is_finished_by_the_next(ours, monkeypatch, stop):
-    """Killed after the n-th change to a file, as far as there are so many."""
+def _killed_after(stop: int) -> None:
+    """`ww migrate` in a program that is gone after the n-th change to a file: nothing of it cleans up."""
+    calls = iter(range(1, 1000))
+    for module, name in ((os, "chmod"), (os, "replace"), (os, "link"), (os, "unlink"), (Path, "unlink")):
+        def after(*args, real=getattr(module, name), **kwargs):
+            result = real(*args, **kwargs)
+            if next(calls) == stop:
+                os._exit(9)
+            return result
+        setattr(module, name, after)
+    CliRunner().invoke(main, ["migrate"])
+    os._exit(0)
+
+
+@pytest.mark.parametrize("stop", range(1, 11))
+def test_a_run_that_was_killed_is_finished_by_the_next(ours, stop):
     _old(ours)
     _write(ours / "project.yaml", "projects:\n- {name: z, local_path: /z}\n")
     _feature(ours, "two")
-    calls = iter(range(1, 1000))
-    with monkeypatch.context() as patched:
-        for module, name in ((os, "replace"), (os, "link"), (os, "unlink"), (Path, "unlink")):
-            def after(*args, real=getattr(module, name), **kwargs):
-                result = real(*args, **kwargs)
-                if next(calls) == stop:
-                    raise KeyboardInterrupt
-                return result
-            patched.setattr(module, name, after)
-        assert CliRunner().invoke(main, ["migrate"]).exit_code == 1  # stopped
+    run = multiprocessing.get_context("fork").Process(target=_killed_after, args=(stop,))
+    run.start()
+    run.join(20)
+    assert run.exitcode == 9
     for old, new in ((ours / "project-registry.yaml", ours / "project.yaml"),
                      (ours / "features/two/feature.yaml", ours / "features/two.yaml")):
         assert old.exists() or "shop" in new.read_text() or "old" in new.read_text()
     _ww("migrate")
     assert [p["name"] for p in yaml.safe_load((ours / "project.yaml").read_text())["projects"]] == ["z", "shop", "pay"]
     assert _record(ours, "checkout")["llm_effort"] == "high" and _record(ours, "two")
-    assert old_layout.found() == []
+    assert old_layout.found() == [] and not list(ours.rglob("*.tmp"))
 
 
 def test_a_dry_run_says_the_same_and_writes_nothing(ours):
@@ -516,11 +532,54 @@ def test_a_file_that_cannot_be_written_is_not_called_added(ours, monkeypatch):
     def full(*args, **kwargs):
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(old_layout, "_write_atomic", full)
-    monkeypatch.setattr(old_layout, "_create", full)
+    monkeypatch.setattr(old_layout, "_put", full)
     said = _ww("migrate", code=1)
     assert "Added" not in said and said.count("could not be written: No space left on device") == 2
     assert registry.exists() and record.exists()
+
+
+@as_a_user
+@pytest.mark.parametrize("command", [["migrate"], ["project", "add", "b", "--path", "/b"]])
+def test_a_lock_that_cannot_be_opened_is_one_sentence(ours, command):
+    registry = _registry(ours, {"name": "a", "local_path": "/a"})
+    ours.chmod(0o555)
+    try:
+        said = _ww(*command, code=1)
+    finally:
+        ours.chmod(0o755)
+    assert said.startswith("Error: ") and "Permission denied" in said and "Nothing was changed" in said
+    assert registry.exists() and not (ours / "project.yaml").exists()
+
+
+@pytest.mark.parametrize("command", [["migrate"], ["project", "add", "b", "--path", "/b"]])
+def test_a_lock_that_stays_held_ends_the_wait(ours, monkeypatch, command):
+    _registry(ours, {"name": "a", "local_path": "/a"})
+    monkeypatch.setattr(config, "LOCK_PATIENCE", 0.3)
+    with open(ours / ".project.yaml.lock", "a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        said = _ww(*command, code=1)
+    assert "Waiting for another ww" in said and "Nothing was changed" in said and not (ours / "project.yaml").exists()
+
+
+def test_a_link_in_place_of_the_lock_loses_nothing(ours, tmp_path):
+    mine = _write(tmp_path / "mine.txt", "my text")
+    (ours / ".project.yaml.lock").symlink_to(mine)
+    _ww("project", "add", "b", "--path", "/b")
+    assert mine.read_text() == "my text"
+
+
+def test_the_new_files_have_the_mode_that_other_commands_give_them(ours):
+    """But one that only its owner may read stays so."""
+    for path in (_registry(ours, {"name": "a", "local_path": "/a"}), _feature(ours, "open")):
+        path.chmod(0o664)
+    _feature(ours, "closed").chmod(0o400)
+    before = os.umask(0o002)
+    try:
+        _ww("migrate")
+    finally:
+        os.umask(before)
+    modes = [(ours / name).stat().st_mode & 0o777 for name in ("project.yaml", "features/open.yaml", "features/closed.yaml")]
+    assert modes == [0o664, 0o664, 0o600]
 
 
 # ── the way back (TST-FX) ───────────────────────────────────────────────────
@@ -546,6 +605,14 @@ def test_each_run_has_a_backup_of_its_own(ours):
     _registry(ours, {"name": "b", "local_path": "/b"})
     _ww("migrate")
     assert len(_backups(ours)) == 2 and {p: p.read_bytes() for p in first} == first
+
+
+def test_the_backups_of_the_old_files_are_never_cleared_away(ours):
+    for number in range(25):
+        _write(ours / f"backups/20260101-0000{number:02}-old-layout/x", str(number))
+    _registry(ours, {"name": "a", "local_path": "/a"})
+    _ww("migrate")
+    assert len(_backups(ours)) == 26
 
 
 # ── ww check (TST-FY) ───────────────────────────────────────────────────────

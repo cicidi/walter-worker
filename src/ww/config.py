@@ -3,6 +3,7 @@ import fcntl
 import logging
 import re
 import sys
+import time
 from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -277,13 +278,38 @@ def load_project_catalog() -> ProjectCatalog:
     return catalog
 
 
+#: How long a command waits for another one that holds the catalog, in seconds.
+LOCK_PATIENCE = 30
+
+
 @contextmanager
 def catalog_alone():
     """Hold it from reading the catalog to writing it: otherwise the slower of two commands drops what the other wrote."""
-    places.mkdir(GLOBAL_DIR)
-    with open(GLOBAL_DIR / ".project.yaml.lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    path = GLOBAL_DIR / ".project.yaml.lock"
+    try:
+        places.mkdir(GLOBAL_DIR)
+        lock = open(path, "a")  # not "w": that would empty a file it is a link to
+    except OSError as error:
+        raise CatalogError(f"{path} cannot be opened: {error.strerror}. Nothing was changed.") from None
+    with lock:
+        _wait_for(lock, path)
         yield
+
+
+def _wait_for(lock, path: Path) -> None:
+    end, told = time.monotonic() + LOCK_PATIENCE, False
+    while True:
+        try:
+            return fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if time.monotonic() > end:
+                raise CatalogError(f"Another ww still holds {path}. Nothing was changed. Try again later.") from None
+        except OSError as error:
+            raise CatalogError(f"{path} cannot be locked: {error.strerror}. Nothing was changed.") from None
+        if not told:
+            print(f"Waiting for another ww that holds {path} ...", file=sys.stderr)
+            told = True
+        time.sleep(0.1)
 
 
 def save_project_catalog(catalog: ProjectCatalog) -> None:
