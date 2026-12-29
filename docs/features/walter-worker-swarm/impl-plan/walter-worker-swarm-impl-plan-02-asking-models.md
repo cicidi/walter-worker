@@ -206,6 +206,8 @@ Verify: the test that compares the list of features with the README and the pict
 
 Status: todo
 
+The allowed form also takes `--role`, `--team` and `--about` when IMPL-AP is built before this task (PRD-BD). Otherwise IMPL-AP adds them to it.
+
 A pull request of its own, after the one of the other tasks. It builds the allowed form `--from-codex` with its limits, the conditions and the record; the step of `ww setup` and of `ww setup --remove` with its question and the proof by Codex's own checker; and what `ww purge`, `ww self-install --editable` and `ww check` do while the file is there (DSGN-AB). The README then says how `ww setup` brings the rule, what a session can send with it, and that `ww setup --remove` comes before the plugin is removed. The message of PRD-AV and the text for Codex then name the allowed form where the rule is in place.
 
 This is a large task for what it saves: one question of Codex at each call, and `ww ask` in runs of Codex without a person. The owner's decision stands (ARD-AX), so it is built. The smallest alternative is to leave it out and let Codex ask; nothing else changes then, and the owner can choose that until the task begins.
@@ -230,3 +232,4 @@ Verify: PRD-BC is met in its three parts. The second part repeats all rows of th
 | 0.5.0 | 2026-12-28 | IMPL-AK: eight calls at most, as in the test plan |
 | 0.6.0 | 2026-12-28 | IMPL-AB to IMPL-AJ and IMPL-AL are done, IMPL-AK lacks the session of Codex; the files as they came to be |
 | 0.6.1 | 2026-12-28 | IMPL-AI blocks IMPL-AP, the first task of the record |
+| 0.6.2 | 2026-12-28 | IMPL-AN: the labels of the record in the allowed form |

@@ -435,10 +435,10 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | QUES-V | May `ww ask` run outside Codex's sandbox for good, by a rule in Codex's settings? | Answered by the owner, 2026-12-28: yes, without a question each time, against the recommendation (ARD-AX). `ww setup` writes the rule (PRD-BC, DSGN-AB). It is built last, and until then Codex asks (IMPL-AN) | Owner | no |
 | QUES-W | May a project's own file choose which seats its texts go to? | Answered by the owner, 2026-12-28: yes, for a project in the catalog and among the seats that are not switched off (ARD-AX) | Owner | no |
 | QUES-X | May a seat of Codex be used although Codex sends its own `AGENTS.md` along? | Answered by the owner, 2026-12-28: yes, and the check and the facts say so (ARD-AX). On that day the owner's machine had no such file | Owner | no |
-| QUES-AD | How long does a finished asked model stay on a folded card? | One hour, and 48 hours on the open card (PRD-BG). Recommended; the owner has not been asked | Owner | no |
-| QUES-AE | May the free label `--about` be kept, which can hold a private word? | Yes, at most 200 characters, without keys, never on the dashboard (PRD-BE). Recommended; not asked | Owner | no |
-| QUES-AF | Are calls from a plain terminal, without a session, recorded too? | Yes, on no card, only in the command's output (PRD-BF). Recommended; not asked | Owner | no |
-| QUES-AG | Does the owner overturn another detail of ARD-BA? | They stand until then | Owner | no |
+| QUES-AD | How long does a finished asked model stay on a folded card? | Decided by the lead session, 2026-12-28: one hour as a number, and 48 hours as a line on the open card (PRD-BG). The owner sees it on the sample pages (IMPL-AT) | Owner | no |
+| QUES-AE | May the free label `--about` be kept, which can hold a private word? | Decided by the lead session, 2026-12-28: yes, at most 200 characters, without keys, never on the dashboard (PRD-BE) | Owner | no |
+| QUES-AF | Are calls from a plain terminal, without a session, recorded too? | Decided by the lead session, 2026-12-28: yes, on no card, only in the command's output (PRD-BF) | Owner | no |
+| QUES-AG | Does the owner overturn a detail of ARD-BA or ARD-BB, or an answer to QUES-AD to QUES-AF? | They stand until then | Owner | no |
 
 QUES-A to QUES-I were talked through on 2026-12-25 in the feature's map in the tracker, cicidi/agent-job-tracker#102. Each question, and each further one that came up in the talk, had an issue of its own (#103 to #109, #113 to #118, #123, #124), and every one of those issues is closed. No question is marked blocking, so the gate of DSGN-H lets this feature's own plan be worked.
 
@@ -477,8 +477,8 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | `llm.provider: off` and Claude's seats, a lasting rule for Codex, a project's choice of seats, Codex's own `AGENTS.md`, and the other details of ARD-AR and ARD-AU | 人决定 | QUES-Q, QUES-V, QUES-W, QUES-X, QUES-R |
 | Which session does a command of Codex, of OpenCode or of an agent started by them belong to? | AI 查 | Tried: `../raw/research/2026-12-28-session-ids-trial.md` |
 | Does a Codex older than 0.180.0 set `CODEX_SESSION_ID`? | AI 查 | UNKNOWN: not tried. Without it, a call of a started agent stands on no card |
-| What are the processes of the tools called on macOS? | AI 查 | UNKNOWN: not tried. It matters only when one tool started another (DSGN-AD) |
-| How long finished lines stay, the label `--about`, calls without a session, and the details of ARD-BA | 人决定 | QUES-AD to QUES-AG |
+| Does a lock on a file tell on macOS that a killed call is gone? | AI 查 | UNKNOWN: not tried there; on Linux yes (DSGN-AE) |
+| How long finished lines stay, the label `--about`, calls without a session, and the details of ARD-BA and ARD-BB | 人决定 | QUES-AD to QUES-AG |
 | What a lead does when the plan itself is wrong | 人决定 | It asks the owner and the plan is changed first (DSGN-I, ARD-Q) |
 
 ## Glossary
@@ -571,3 +571,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 2.0.0 | 2026-12-28 | DSGN-H, DSGN-I: a missing spec is a hint; the gate and the hook without a design or a plan (ARD-AY) |
 | 2.0.1 | 2026-12-28 | QUES-T: a real session of OpenCode was tried |
 | 2.1.0 | 2026-12-28 | The part on the record of asked models, DSGN-AC to DSGN-AH; QUES-AD to QUES-AG (cicidi/walter-worker#277) |
+| 2.2.0 | 2026-12-28 | QUES-AD to QUES-AG after the review of the record (ARD-BB) |

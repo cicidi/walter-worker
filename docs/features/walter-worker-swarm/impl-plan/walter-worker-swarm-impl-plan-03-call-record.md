@@ -37,21 +37,23 @@ What each task waits for:
 
 ## Execution order
 
-IMPL-AP comes first. After it each call leaves a record, and nobody reads it yet. IMPL-AQ and IMPL-AR follow in any order; they share no file. IMPL-AR makes the records readable as data and takes care that the files do not pile up, so IMPL-AP and IMPL-AR belong in one pull request. IMPL-AS adds what came of an answer; from here on cicidi/walter-worker#279 has what it needs. These four do not touch the dashboard and need not wait for cicidi/walter-worker#275. IMPL-AT and then IMPL-AU bring the lines to the web page and to the terminal, in a second pull request. IMPL-AV tries all of it with real sessions.
+IMPL-AP comes first. After it each call leaves a record, and nobody reads it yet. IMPL-AR makes the records readable as data and takes care that the files do not pile up, so IMPL-AP and IMPL-AR belong in one pull request. IMPL-AQ shares no file with them and can be built beside them; only its last check needs IMPL-AP. IMPL-AS adds what came of an answer; from here on cicidi/walter-worker#279 has what it needs. These four do not touch the dashboard and need not wait for cicidi/walter-worker#275. IMPL-AT and then IMPL-AU bring the lines to the web page and to the terminal, in a second pull request. IMPL-AV tries all of it with real sessions.
 
 ## IMPL-AP — `ww ask` writes the record
 
 Status: todo
 
-The record file with its three moments of writing, the id, the three options, the caller, the words for a failure, and the rule that a failed writing changes nothing (DSGN-AC, DSGN-AD, DSGN-AE). `facts.json` gets the field `call`. The refusals and failures in the adapters and in the check say which word applies to them. The help text of `ww ask` names the three options and says that `--about` is kept. The allowed form of PRD-BC gets the three options, here or in IMPL-AN, whichever is built later.
+The thread that keeps everything of the record beside the call, the record file, the lock, the id, the three options, the caller, and the cleaning of the labels and of what comes from a service (DSGN-AC, DSGN-AD, DSGN-AE). `facts.json` gets the field `call`. Each place that refuses or fails a seat says which phrase of PRD-BH applies to it; the review counted 56 in six files. The help text of `ww ask` names the three options and says that `--about` is kept. When IMPL-AN is built before this task, its allowed form gets the three options here.
+
+Two faults are repaired in cicidi/walter-worker#272 and expected from there: a model's name with a character that cannot be written stops the other seats and leaves `facts.json` without its end, and the names of roles in `ask.teams` have no rule. When the first is missing, this task cannot meet PRD-BI.
 
 Depends on: IMPL-AI
 
 Blocks: IMPL-AQ, IMPL-AR
 
-Files: a new `src/ww/asks.py`, `src/ww/ask.py`, `src/ww/cli_ask.py`, `src/ww/ask_check.py`, `src/ww/ask_tool.py`, `src/ww/ask_claude.py`, `src/ww/ask_codex.py`, `src/ww/ask_opencode.py`, `scripts/try_ask_tools.py` (that Codex sets the two variables), and tests. Documents: the part on asking other models in the PRD (the fields of `facts.json`, the options) and in the design.
+Files: a new `src/ww/asks.py`, `src/ww/ask.py`, `src/ww/cli_ask.py`, `src/ww/ask_check.py`, `src/ww/ask_tool.py`, `src/ww/ask_claude.py`, `src/ww/ask_codex.py`, `src/ww/ask_opencode.py`, `scripts/try_ask_tools.py` (that Codex sets the two variables), and tests. Documents: the part on asking other models in the PRD (the fields of `facts.json`, the options, and PRD-AV, which calls this record one that a session cannot avoid; it can still delete the file) and in the design.
 
-Verify: PRD-BD, PRD-BE for the file, PRD-BF except OpenCode, PRD-BH except `broken off`, and PRD-BI are met with stand-ins.
+Verify: PRD-BD, PRD-BE for the file, PRD-BF except the id of OpenCode, PRD-BH except `broken off`, and PRD-BI are met with stand-ins. Among the tests are one in which each writing hangs and one in which it raises an error that is none of the operating system while another seat still runs. The test of the lock runs on Linux, and on a Mac when one is at hand; DSGN-AE then says so.
 
 ## IMPL-AQ — The session of OpenCode
 
@@ -65,21 +67,21 @@ Blocks: IMPL-AV
 
 Files: `.opencode/coworker-analytics/index.ts` and its tests. Documents: walter-worker design, DSGN-N.
 
-Verify: with the real OpenCode, a stand-in service and a home folder of its own, a command of the main session and one of an agent both get the main session's id. The hooks that the plugin has already work as before.
+Verify: with the real OpenCode, a stand-in service and a home folder of its own, a command of the main session and one of an agent both get the main session's id. The time that this adds to the first and to a later command of a session is measured and written into DSGN-AD. The hooks that the plugin has already work as before.
 
 ## IMPL-AR — The table, the import and `ww session asked`
 
 Status: todo
 
-The table `asks`, the function that takes in the files, removes old ones and closes a record that was broken off, its call in the three imports, and the command that prints (DSGN-AE, DSGN-AF, DSGN-AH).
+The table `asks`; the function that takes in the files, closes a record that was broken off and removes old files; its call in the three imports; and the command that prints (DSGN-AE, DSGN-AF, DSGN-AH). README and the list of features name both commands of this part.
 
 Depends on: IMPL-AP
 
 Blocks: IMPL-AS, IMPL-AT
 
-Files: `src/ww/asks.py`, `src/ww/analytics/db.py`, `src/ww/analytics/auto_import.py`, `src/ww/cli_analytics.py`, `src/ww/cli_session.py`, and tests. Documents: analytics-listener design, DSGN-C and DSGN-E.
+Files: `src/ww/asks.py`, `src/ww/analytics/db.py`, `src/ww/analytics/auto_import.py`, `src/ww/cli_analytics.py`, `src/ww/cli_session.py`, `README.md`, and tests. Documents: analytics-listener design, DSGN-C and DSGN-E; the [list of features](../../walter-worker/prd/walter-worker-prd-feature-list.md).
 
-Verify: PRD-BJ, PRD-BL, PRD-BE for the database, and `broken off` of PRD-BH are met. A database from before this task gets the table when it is opened.
+Verify: PRD-BJ, PRD-BL, PRD-BE for the database, and `broken off` of PRD-BH are met. A database from before this task gets the table when it is opened. The test that compares the list of features with the README passes.
 
 ## IMPL-AS — `ww session asked-note`
 
@@ -99,7 +101,7 @@ Verify: PRD-BK is met.
 
 Status: todo
 
-The list `asks` for each session, the lines in the page's script, and the two sample sessions (DSGN-AG). It waits for cicidi/walter-worker#275.
+The list `asks` for each session, the lines in the page's script, and the two sample sessions (DSGN-AG). A broken-off seat is only shown here; IMPL-AR has the import that writes it. It waits for cicidi/walter-worker#275.
 
 Depends on: IMPL-AR
 
@@ -107,7 +109,7 @@ Blocks: IMPL-AU
 
 Files: `src/ww/asks.py`, `src/ww/dashboard/live.py`, `src/ww/dashboard/static/app/pages-core.js`, its style sheet, `src/ww/dashboard/look_sample.py`, and tests in `tests/python/` and `tests/browser/`. Documents: web-dashboard design (the fields of a session, the order and the open card), ui design DSGN-G.
 
-Verify: PRD-BG is met on the web page, in a browser, with a clock that counts and a line that changes by itself. A session with a running model is not redrawn each second.
+Verify: PRD-BG is met on the web page, in a browser, with a clock that counts and a line that changes by itself. A session with a running model is not redrawn each second. The owner is shown the sample page before the pull request is opened (QUES-AD).
 
 ## IMPL-AU — The lines in the terminal
 
@@ -121,13 +123,13 @@ Blocks: IMPL-AV
 
 Files: `src/ww/tui/board.py`, and tests in `tests/tui/`. Documents: terminal-dashboard design, DSGN-EC.
 
-Verify: PRD-BG is met in the terminal. A folded card that waits, with four running models, shows its question and all its answers in a window of 24 lines when no other line of the card is longer than usual.
+Verify: PRD-BG is met in the terminal. A folded card that waits, with four running models, shows its question and all its answers in a window of 24 lines when no other line of the card is longer than usual. In the narrowest card that the terminal draws, a line with a long model and a role of 40 characters still shows its state.
 
 ## IMPL-AV — Tried with real sessions
 
 Status: todo
 
-One session of Claude Code and one of Codex each ask two seats, one of which is switched off, with short texts. A third call is ended with KILL. The card is looked at on the web page and in the terminal, and `ww session asked` is run afterwards. When the Live page shows sessions of OpenCode by then, one of them does the same; otherwise that is written into cicidi/walter-worker#273. The owner looks at both sample pages.
+First the installed program and the running dashboard are brought up to date. Then one session of Claude Code and one interactive session of Codex each ask two seats, one of which is switched off, with short texts. For Codex the id in the record is compared with the id of its card, because only `codex exec` was tried before. A third call is ended with KILL; it uses a stand-in or a seat of Claude Code, not the paid key, because the tool runs on and nobody reads its answer. The card is looked at on the web page and in the terminal, and `ww session asked` is run afterwards. When the Live page shows sessions of OpenCode by then, one of them does the same; otherwise that is written into cicidi/walter-worker#273.
 
 Depends on: IMPL-AQ, IMPL-AS and IMPL-AU
 
@@ -142,3 +144,4 @@ Verify: the acceptance list of cicidi/walter-worker#277 is met, point by point, 
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: IMPL-AP to IMPL-AV (cicidi/walter-worker#277) |
+| 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): the thread and the lock in IMPL-AP, what is expected from cicidi/walter-worker#272, the README in IMPL-AR, the interactive Codex and the KILL without the paid key in IMPL-AV |

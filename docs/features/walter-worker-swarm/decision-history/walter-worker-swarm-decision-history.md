@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
 | ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
 | ARD-AZ | 2026-12-28 | The models that a session asked are lines on its card and get no card of their own. Only facts about a call are kept; no page compares models yet. The owner. |
 | ARD-AY | 2026-12-28 | A spec that is missing or not complete does not stop a lead from starting. The start command names the missing documents and advises to talk the spec through first; the owner may go on. The owner. It changes one condition of ARD-AA. |
@@ -72,6 +73,27 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-bb"></a>
+
+### ARD-BB — What the review changed in the record
+
+**Status.** Decided by the lead session of cicidi/walter-worker#277 on 2026-12-28, after Fable had reviewed the documents. The owner has not seen the points and can overturn each (design QUES-AG).
+
+**Depends on:** ARD-AZ, ARD-BA, ARD-AX
+
+**Changes.** ARD-BA, point 6: a seat that is done no longer has a line on a folded card. Point 7: the 48 hours count from the beginning of the call.
+
+1. **Nothing of the record can end or delay a call, whatever the error is.** Reason: an error that is none of the operating system would have stopped the seats that still ran. **Rejected:** catching only errors of the operating system; refusing a call because of a wrong label.
+2. **A lock that the call holds while it lives tells whether it still runs.** Reason: the system frees it at the end of the process, also after KILL, and the started tools do not have it. **Rejected:** the number of the process, with or without its start: a corrected clock or a new process with the old number misleads the reader.
+3. **Only the import writes `broken off`; the page, the terminal and the command show it.** The time is given as the one at which it was found. **Rejected:** each reader writes, with that moment as the end.
+4. **The tool that called is found by a fixed order: Codex, OpenCode, Claude Code.** Reason: no requirement asks for a tool inside a tool, and the order fits the usual case. **Rejected:** the chain of parent processes, which needs `ps` and was not tried on macOS.
+5. **Names and token numbers from a service are cleaned and cut before they are kept.** Reason: a router can put any text there. **Rejected:** taking them as they come.
+6. **The record has the size of the text and no name of a file.** Reason: the size says how much was sent; a name can be private, and a session's history has the command. **Rejected:** the name of the input file.
+7. **On a folded card, seats that are done are a number in the last line.** The state is never cut. Reason: the owner looks for what runs and what failed. **Rejected:** a line for each for an hour.
+8. **A call is named by its whole id, and the command has no `--days`.** Reason: a program has the id from `facts.json`, and no requirement asks for either. **Rejected:** the last six characters.
+9. **The rule for Codex gets no second form now.** So a session of Codex adds and reads facts only after the user agrees. cicidi/walter-worker#279 decides it for `ww team note`. **Rejected:** a form for the two commands.
+10. **The phrase for each refusal and failure is written in the first task of this part, not in cicidi/walter-worker#272.** Reason: the lead did not want that pull request to grow. **Rejected:** writing them there, as the review advised.
+
 <a id="ard-ba"></a>
 
 ### ARD-BA — Eight details of the record
@@ -88,6 +110,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 6. **A finished line stays one hour on a folded card, in at most four lines; a card that waits shows one line.** Reason: the question and its answers must stay in sight. **Rejected:** until the owner's next message (the live record does not tell that from the end of a background job); all lines always (QUES-AD).
 7. **The file goes 48 hours after its last end, the row in the database stays.** Reason: the Live page looks back 48 hours. **Rejected:** 30 days, as for the folders of sessions.
 8. **What came of an answer is stored with the asked seat, in the database only.** Reason: it can come days later, when the file is gone. **Rejected:** a file for each remark.
+
+**后来的修改。** Points 6 and 7 are changed by [ARD-BB](#ard-bb), and point 1 is made stricter there.
 
 <a id="ard-az"></a>
 
@@ -648,3 +672,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.21.0 | 2026-12-28 | ARD-AX: the details of the rule for Codex after Fable's look: a form of its own, its limits, where there is no rule, fixed programs, built last |
 | 0.22.0 | 2026-12-28 | ARD-AY: a missing spec is a hint; a line in ARD-AA, ARD-AD and ARD-Q |
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
+| 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |

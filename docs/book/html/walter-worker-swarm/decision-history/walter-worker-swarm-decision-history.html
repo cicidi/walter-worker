@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-BB">ARD-BB</a></td>
+<td>2026-12-28</td>
+<td>After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of <a class="id-ref" href="#ARD-BA">ARD-BA</a> and adds to point 1.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-BA">ARD-BA</a></td>
 <td>2026-12-28</td>
 <td>Answered for the owner: eight details of the record of asked models, listed in the appendix (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AD">QUES-AD</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>).</td>
@@ -302,6 +307,23 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-bb"></a>
+<a id="ard-bb--what-the-review-changed-in-the-record"></a><h4 id="ARD-BB"><a class="id-ref" href="#ARD-BB">ARD-BB</a> — What the review changed in the record</h4>
+<p><strong>Status.</strong> Decided by the lead session of cicidi/walter-worker#277 on 2026-12-28, after Fable had reviewed the documents. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AZ">ARD-AZ</a>, <a class="id-ref" href="#ARD-BA">ARD-BA</a>, <a class="id-ref" href="#ARD-AX">ARD-AX</a></p>
+<p><strong>Changes.</strong> <a class="id-ref" href="#ARD-BA">ARD-BA</a>, point 6: a seat that is done no longer has a line on a folded card. Point 7: the 48 hours count from the beginning of the call.</p>
+<ol>
+<li><strong>Nothing of the record can end or delay a call, whatever the error is.</strong> Reason: an error that is none of the operating system would have stopped the seats that still ran. <strong>Rejected:</strong> catching only errors of the operating system; refusing a call because of a wrong label.</li>
+<li><strong>A lock that the call holds while it lives tells whether it still runs.</strong> Reason: the system frees it at the end of the process, also after KILL, and the started tools do not have it. <strong>Rejected:</strong> the number of the process, with or without its start: a corrected clock or a new process with the old number misleads the reader.</li>
+<li><strong>Only the import writes <code>broken off</code>; the page, the terminal and the command show it.</strong> The time is given as the one at which it was found. <strong>Rejected:</strong> each reader writes, with that moment as the end.</li>
+<li><strong>The tool that called is found by a fixed order: Codex, OpenCode, Claude Code.</strong> Reason: no requirement asks for a tool inside a tool, and the order fits the usual case. <strong>Rejected:</strong> the chain of parent processes, which needs <code>ps</code> and was not tried on macOS.</li>
+<li><strong>Names and token numbers from a service are cleaned and cut before they are kept.</strong> Reason: a router can put any text there. <strong>Rejected:</strong> taking them as they come.</li>
+<li><strong>The record has the size of the text and no name of a file.</strong> Reason: the size says how much was sent; a name can be private, and a session&#x27;s history has the command. <strong>Rejected:</strong> the name of the input file.</li>
+<li><strong>On a folded card, seats that are done are a number in the last line.</strong> The state is never cut. Reason: the owner looks for what runs and what failed. <strong>Rejected:</strong> a line for each for an hour.</li>
+<li><strong>A call is named by its whole id, and the command has no <code>--days</code>.</strong> Reason: a program has the id from <code>facts.json</code>, and no requirement asks for either. <strong>Rejected:</strong> the last six characters.</li>
+<li><strong>The rule for Codex gets no second form now.</strong> So a session of Codex adds and reads facts only after the user agrees. cicidi/walter-worker#279 decides it for <code>ww team note</code>. <strong>Rejected:</strong> a form for the two commands.</li>
+<li><strong>The phrase for each refusal and failure is written in the first task of this part, not in cicidi/walter-worker#272.</strong> Reason: the lead did not want that pull request to grow. <strong>Rejected:</strong> writing them there, as the review advised.</li>
+</ol>
 <a id="ard-ba"></a>
 <a id="ard-ba--eight-details-of-the-record"></a><h4 id="ARD-BA"><a class="id-ref" href="#ARD-BA">ARD-BA</a> — Eight details of the record</h4>
 <p><strong>Status.</strong> Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>).</p>
@@ -316,6 +338,7 @@
 <li><strong>The file goes 48 hours after its last end, the row in the database stays.</strong> Reason: the Live page looks back 48 hours. <strong>Rejected:</strong> 30 days, as for the folders of sessions.</li>
 <li><strong>What came of an answer is stored with the asked seat, in the database only.</strong> Reason: it can come days later, when the file is gone. <strong>Rejected:</strong> a file for each remark.</li>
 </ol>
+<p><strong>后来的修改。</strong> Points 6 and 7 are changed by <a href="#ard-bb">ARD-BB</a>, and point 1 is made stricter there.</p>
 <a id="ard-az"></a>
 <a id="ard-az--lines-on-the-card-and-only-facts"></a><h4 id="ARD-AZ"><a class="id-ref" href="#ARD-AZ">ARD-AZ</a> — Lines on the card, and only facts</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, as written in cicidi/walter-worker#277.</p>
@@ -799,6 +822,11 @@
 <td>0.23.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AZ">ARD-AZ</a> and <a class="id-ref" href="#ARD-BA">ARD-BA</a>: the record of asked models (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.24.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BB">ARD-BB</a>: what the review by Fable changed in the record; a line in <a class="id-ref" href="#ARD-BA">ARD-BA</a></td>
 </tr>
 </tbody></table></div>
       </div>

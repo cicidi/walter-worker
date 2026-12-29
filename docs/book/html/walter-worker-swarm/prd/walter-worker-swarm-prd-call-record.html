@@ -40,7 +40,7 @@
 <ul>
 <li>A <strong>call</strong> is one <code>ww ask</code> that sends, or would send, a text. It asks one or more seats.</li>
 <li>The <strong>caller</strong> is the session that ran the command. It is one of Claude Code, Codex or OpenCode, or there is none.</li>
-<li>The <strong>record</strong> is what walter-worker keeps about a call.</li>
+<li>The <strong>record</strong> is what walter-worker keeps about a call: first a file, later rows in the analytics database. The <strong>import</strong> is the step that brings the one into the other; hooks and commands start it.</li>
 <li>The <strong>labels</strong> of a call are three short texts from the caller: the role that the asked models have, the team, and what the text is about.</li>
 <li>The <strong>card</strong> is the box of one session on the Live page of the web dashboard and in <code>ww dashboard</code>, its terminal version. A folded card shows the short form, an open one everything.</li>
 </ul>
@@ -51,7 +51,7 @@
 </tr></thead><tbody>
 <tr>
 <td>The owner sees which models work for a session without opening anything</td>
-<td>While a call runs, its models stand on the folded card within 10 seconds, on the web page and in the terminal</td>
+<td>While a call runs, its models stand on the folded card within 10 seconds after the first text was sent, on the web page and in the terminal</td>
 </tr>
 <tr>
 <td>A failed model is noticed</td>
@@ -77,15 +77,18 @@
 <a id="prd-bd--every-call-leaves-a-record"></a><h4 id="PRD-BD"><a id="prd-bd"></a><a class="id-ref" href="#PRD-BD">PRD-BD</a> — Every call leaves a record</h4>
 <p><code>ww ask</code> writes the record itself, without being asked, for each call that reaches the end of the check. That includes a call of which no seat passed the check, so that &quot;switched off&quot; and &quot;not logged in&quot; are seen too. There is no option and no setting that leaves the record out. A session that may write into the user&#x27;s home folder could still delete its record afterwards.</p>
 <p>These leave no record, because nothing was asked: a refusal (exit code 2 in stage 1, or the second call for one folder), <code>ww ask --check</code>, a call that is ended during the check, and a call that Codex&#x27;s sandbox stopped. The last one is started again outside the sandbox, and that second call has its record.</p>
-<p>Three new options give the labels: <code>--role</code>, <code>--team</code> and <code>--about</code>. Each can be left out. They hold for all seats of the call; a caller that asks two seats in two roles makes two calls. <code>--role</code> and <code>--team</code> take at most 40 characters and <code>--about</code> at most 200. An empty or longer label, or one with a line end or another control character, is refused with code 2 before anything is checked. walter-worker does not compare a label with anything: a team that is in no setting is no error. With <code>--check</code> the labels change nothing. The form that Codex may run without a question, <code>ww ask --from-codex</code> (<a href="walter-worker-swarm-prd-asking-models.html">PRD-BC</a>), takes the labels too.</p>
+<p>Three new options give the labels: <code>--role</code>, <code>--team</code> and <code>--about</code>. Each can be left out. They hold for all seats of the call; a caller that asks two seats in two roles makes two calls. walter-worker does not compare a label with anything: a team that is in no setting is no error. With <code>--check</code> the labels change nothing. The form that Codex may run without a question, <code>ww ask --from-codex</code> (<a href="walter-worker-swarm-prd-asking-models.html">PRD-BC</a>), takes the labels too.</p>
+<p>A label never stops a call. An empty one counts as left out. In the others, keys are taken out first (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AQ</a>). Then each line end, each control character and each character that cannot be written as UTF-8 becomes a space, and what is longer than 40 characters (<code>--role</code>, <code>--team</code>) or 200 (<code>--about</code>) is cut. When something was cut, one line on the error output says so.</p>
 <p><code>facts.json</code> gets one more field, <code>call</code>, with the id of the call. The id begins with the time in UTC and ends with six random characters, for example <code>20261228T141502Z-3fa9c1</code>.</p>
-<p><strong>Met when</strong> a call with three seats, of which one fails the check and one fails later, has a record with three seats and the right end for each; when a call without a good seat has one too, although it makes no folder; and when each case that leaves no record leaves none.</p>
+<p><strong>Met when</strong> a call with three seats, of which one fails the check and one fails later, has a record with three seats and the right end for each; when a call without a good seat has one too, although it makes no folder; when each case that leaves no record leaves none; and when a call with an empty label, with one of 201 characters and with one that is not UTF-8 sends its text as without a label.</p>
 <a id="prd-be--what-is-kept-and-what-is-not"></a><h4 id="PRD-BE"><a id="prd-be"></a><a class="id-ref" href="#PRD-BE">PRD-BE</a> — What is kept and what is not</h4>
-<p>Kept for a call: its id, the caller&#x27;s tool and session id, the labels, and the time it began. Kept for each seat of it: the seat&#x27;s name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds, the tokens read and written, and for a failed seat the reason as one of the words of <a class="id-ref" href="#PRD-BH">PRD-BH</a>. A value that the tool does not give is empty, never a guess.</p>
-<p>Not kept: the text that was sent, the answer, any part of either, the words of a tool or a service about a failure, the names of the input file and the output folder, and the places that were replaced in the text. A key can stand only in what is not kept, or in a label; a label goes through the same rules for keys as the text (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AQ</a>). The text and the answers stay where the caller put them. Only the user of the machine can read the record files.</p>
+<p>Kept for a call: its id, the caller&#x27;s tool and session id, the labels, the time it began, and the size of the text in characters. Kept for each seat of it: the seat&#x27;s name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds, the tokens read and written, and for a failed seat the reason as one of the phrases of <a class="id-ref" href="#PRD-BH">PRD-BH</a>. A value that the tool does not give is empty, never a guess.</p>
+<p>Not kept: the text that was sent, the answer, any part of either, the words of a tool or a service about a failure, the names of the input file and the output folder, and the places that were replaced in the text. The text and the answers stay where the caller put them. A session&#x27;s own history, which its hooks write, has the command <code>ww ask</code> with these names like every other command; this part adds nothing to that and takes nothing away.</p>
 <p>The words of a failure are left out because a service can repeat a piece of the text in its message. They stand in <code>facts.json</code> as before.</p>
-<p>The label <code>--about</code> is the one free text. Whatever the caller writes there is kept, so it names the document and does not describe it.</p>
-<p><strong>Met when</strong> a word that stands in the text, in the answer, in the name of the output folder and in the error message of the service is found neither in the record nor in the database, and a key in <code>--about</code> is not found there either.</p>
+<p>Two values come from the service and are checked before they are kept. The name of the model that answered is cut at its first space and after 120 characters, without control characters and characters that cannot be written as UTF-8. The numbers of tokens are kept only when they are whole numbers of 0 or more.</p>
+<p>The three labels are free texts, and <code>--about</code> is the long one. Whatever the caller writes there is kept, except keys in the usual forms, so it names the document and does not describe it.</p>
+<p>Only the user of the machine can read the record files. The database is as private as it was before.</p>
+<p><strong>Met when</strong> a word that stands in the text, in the answer, in the name of the output folder and in the error message of the service is found neither in the record file nor in the rows of the asked seats in the database (the table <code>asks</code>); when a key of a usual form in <code>--about</code> is not found there either; when a service that calls its model <code>gpt-x and a whole sentence</code> leaves <code>gpt-x</code>; and when the size is that of the text as it was sent.</p>
 <a id="prd-bf--which-session-a-call-belongs-to"></a><h4 id="PRD-BF"><a id="prd-bf"></a><a class="id-ref" href="#PRD-BF">PRD-BF</a> — Which session a call belongs to</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Where the command runs</th>
@@ -116,53 +119,60 @@
 <td>That session; for an agent that it started, the main session</td>
 </tr>
 <tr>
-<td>A session of OpenCode without the plugin</td>
+<td>A session of OpenCode without the plugin, also when a session of Claude Code started it</td>
 <td>None</td>
 </tr>
 <tr>
-<td>A plain terminal, a script, a scheduled job</td>
+<td>A script that one of these sessions started, also one that runs on by itself</td>
+<td>That session</td>
+</tr>
+<tr>
+<td>A plain terminal or a scheduled job</td>
 <td>None</td>
 </tr>
 </tbody></table></div>
-<p>One tool can start another, and a command then finds the names of both. The caller is the one that is nearer to the command: when a session of Claude Code runs <code>codex exec</code> and that Codex runs <code>ww ask</code>, the caller is the session of Codex. When this cannot be found out, Codex counts before OpenCode, and OpenCode before Claude Code.</p>
-<p>A call without a caller is recorded like any other. It stands on no card, and the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> prints it.</p>
-<p>Several calls of one session at the same time are separate records and separate lines.</p>
-<p><strong>Met when</strong> each row of the table gives the caller named there, and a call from a shell that has the names of two tools gets the nearer one, tried in both orders.</p>
+<p>It is the session at the moment of the call. When a session gets a new id while the call runs, for example because it was cleared, the call stays with the old one.</p>
+<p>One tool can start another, and a command then finds the marks of both. The first of Codex, OpenCode and Claude Code that left a mark is the caller&#x27;s tool, in this order. So when a session of Claude Code runs <code>codex exec</code> and that Codex runs <code>ww ask</code>, the caller is the session of Codex. In the opposite case, a Claude Code that Codex started, the call belongs to the session of Codex too.</p>
+<p>A terminal can inherit the id of a session of Claude Code, for example from a tmux server that the session started. When the process of that session has ended, the id does not count and there is no caller. While it still runs, a call typed there belongs to it; this cannot be told apart.</p>
+<p>A call without a caller is recorded like any other. It stands on no card, and the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> prints it. Several calls of one session at the same time are separate records.</p>
+<p><strong>Met when</strong> each row of the table gives the caller named there; when a command with the marks of two tools gets the one that comes first in the order; and when the id of a session of Claude Code whose process has ended gives none.</p>
 <a id="prd-bg--the-lines-on-the-card"></a><h4 id="PRD-BG"><a id="prd-bg"></a><a class="id-ref" href="#PRD-BG">PRD-BG</a> — The lines on the card</h4>
-<p>Each asked seat is one line on the card of its caller: the tool, the model asked, the role when there is one, and how it stands.</p>
+<p>An asked seat stands on the card of its caller: the tool, the model asked, the role when there is one, and its state.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>State</th>
-<th>What the line says, for example</th>
+<th>What its line says, for example</th>
 </tr></thead><tbody>
 <tr>
 <td>Running</td>
 <td><code>codex gpt-6.3-astra · critic · 2m 10s</code>, and the time counts on each second</td>
 </tr>
 <tr>
-<td>Done</td>
-<td><code>codex gpt-6.3-astra · critic · done in 3m 05s</code></td>
-</tr>
-<tr>
 <td>Failed</td>
 <td><code>opencode glm-5.4 · critic · failed: not logged in</code></td>
 </tr>
+<tr>
+<td>Done</td>
+<td><code>codex gpt-6.3-astra · critic · done in 3m 05s</code></td>
+</tr>
 </tbody></table></div>
 <ul>
+<li><strong>A folded card</strong> has a line for each seat that runs or that failed within the last hour, at most three. What has no line of its own is counted in one last line: more running and failed seats, and those that were done within the last hour, for example <code>asked models: 1 more running, 5 done</code>. When there is nothing to count, that line is missing. So a card has at most four lines, and a seat that is done takes no line of its own.</li>
+<li><strong>A folded card that waits for the owner</strong> has only the last line, with all of them in numbers: <code>asked models: 2 running, 1 failed, 5 done</code>. So the question and its answers stay in sight.</li>
+<li><strong>An open card</strong> has a line for each seat of the calls that began within the last 48 hours, also for those that are done, at most twelve, and then the last line.</li>
 <li>Running seats come first, then the failed ones, then those that are done; within each group the newest call comes first.</li>
-<li>A folded card shows the seats that run and those that ended within the last hour, in at most four lines. When there are more, it shows three and a fourth line with the rest in numbers, such as <code>and 6 more: 1 running, 5 done</code>.</li>
-<li>A folded card that waits for the owner shows one line instead, such as <code>asked models: 2 running, 1 failed</code>, so that the question and its answers stay in sight.</li>
-<li>An open card shows the seats of the last 48 hours in at most twelve lines, the rest in numbers in the same way.</li>
+<li>The state is never cut. When a line is too short, first the model is cut, then the role, then the tool. When even the state does not fit, its reason is cut and <code>failed</code> stays.</li>
+<li>The hour of a seat that was broken off (<a class="id-ref" href="#PRD-BH">PRD-BH</a>) counts from the moment when that was found.</li>
 <li>The lines stand after what the session does now and before its status block. A card without such a seat looks as before.</li>
-<li>A line never shows the label <code>--about</code>, the level or the tokens.</li>
-<li>An asked model gets no card of its own, and it changes neither the state of its caller nor the number of waiting sessions.</li>
+<li>A line never shows the label <code>--about</code>, the level, the tokens or the seat&#x27;s short name. Two seats with the same tool and model give two equal lines. The role is shown without characters that could steer a terminal or a browser, like every other text on a card.</li>
+<li>An asked model gets no card of its own. The record adds nothing to the state of its caller or to the number of waiting sessions. A session whose reply has ended while its <code>ww ask</code> still runs in the background is shown as working, as it is for every such program.</li>
 <li>The same lines stand in <code>ww dashboard</code>. The colors are those of the states that the dashboard has already.</li>
 </ul>
-<p>A new line, and the change of a line, appears within 10 seconds. A session that has no card, for example because it was closed, gets none for this reason; its calls are still printed by the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a>.</p>
-<p><strong>Met when</strong>, on the web page and in <code>ww dashboard</code>, on a folded and on an open card, one call and four calls at once are shown as above and change to &quot;done&quot; or &quot;failed&quot; by themselves; when a waiting card with four running seats shows one line; and when this was seen by eye on both sample pages.</p>
+<p>A line appears within 10 seconds after the first text was sent, or after the check when no seat passed it, and changes within 10 seconds after a seat ended. A call that began more than 48 hours ago stands on no card. A session without a card gets none for this reason.</p>
+<p><strong>Met when</strong>, on the web page and in <code>ww dashboard</code>, one call and four calls at once are shown as above on a folded and on an open card and change by themselves; when four running and ten done seats take four lines on a folded card and one on a folded card that waits; when a line in a narrow terminal still says how the seat stands; and when both sample pages were seen by eye.</p>
 <a id="prd-bh--why-a-seat-failed"></a><h4 id="PRD-BH"><a id="prd-bh"></a><a class="id-ref" href="#PRD-BH">PRD-BH</a> — Why a seat failed</h4>
-<p>The reason is one of these. Nothing else is stored or shown on the card; the full sentence stays in <code>facts.json</code> and in the output of <code>ww ask</code>.</p>
+<p>The reason is one of these phrases. Nothing else is stored or shown on the card; the full sentence stays in <code>facts.json</code> and in the output of <code>ww ask</code>.</p>
 <div class="table-wrap"><table><thead><tr>
-<th>Words</th>
+<th>Phrase</th>
 <th>When</th>
 </tr></thead><tbody>
 <tr>
@@ -207,39 +217,43 @@
 </tr>
 <tr>
 <td><code>broken off</code></td>
-<td>The call ended without writing an end, for example by the signal KILL or because the machine stopped</td>
+<td>The call is gone and wrote no end for this seat, for example because of the signal KILL or because the machine stopped</td>
 </tr>
 </tbody></table></div>
-<p>A call that was broken off does not stay &quot;running&quot;. The first time that the Live page, <code>ww dashboard</code>, the import into the database or the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> reads its record and finds that the process of the call is gone, its open seats are failed with <code>broken off</code>, and that moment is taken as their end. A new process that got the same number is not taken for the call.</p>
-<p><strong>Met when</strong> each row is seen once with stand-ins, and a call that is ended with KILL while two seats run is shown as failed on the next reading, also when its number belongs to another process by then.</p>
+<p>A call that was broken off does not stay &quot;running&quot;. From the moment that its process is gone, the Live page, <code>ww dashboard</code> and the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> show its open seats as failed with <code>broken off</code>. They only show it. The next import writes it into the record, with the time at which it was found. That is not the time at which the seat ended, which nobody knows: its end and its seconds stay empty, and where a time is printed it reads <code>found on</code> and the time.</p>
+<p>Another process that got the same number later is never taken for the call.</p>
+<p>The tools that a killed call had started run on to their own end (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AN</a>). Their seats count as broken off all the same, because nobody reads their answers.</p>
+<p><strong>Met when</strong> each row is seen once with stand-ins; when a call that is ended with KILL while two seats run is shown as failed on the next reading, also while the started tools still run and also when its number belongs to another process by then; and when an import three days later gives the time of that import as <code>found</code>, no end and no seconds.</p>
 <a id="prd-bi--recording-never-disturbs-the-call"></a><h4 id="PRD-BI"><a id="prd-bi"></a><a class="id-ref" href="#PRD-BI">PRD-BI</a> — Recording never disturbs the call</h4>
 <ul>
-<li>When the record cannot be written, the call goes on. It says once on the error output that this call is not recorded, and why. The exit code, the answers, <code>facts.json</code> and the standard output are those of a call with a record.</li>
-<li>The call never waits for the database and never opens it.</li>
-<li>The record is written before the first text is sent, and again when a seat ends. Nobody sees half a record.</li>
+<li>Nothing that belongs to the record can end the call, whatever goes wrong there. The call says once on the error output that it is not recorded, and why. The exit code, the answers, <code>facts.json</code> and the standard output are those of a call with a record.</li>
+<li>The call does not wait for the record. It is written beside the call, for the first time when the check has ended and again when a seat ends. Only at the very end, when the answers and <code>facts.json</code> are saved, does the command wait for the last writing, for one second at most.</li>
+<li>The call never opens the database.</li>
+<li>Nobody sees half a record.</li>
 <li>When only a later writing fails, the record keeps its last state, and the call then looks broken off although it was not. <code>facts.json</code> has the truth.</li>
 </ul>
-<p><strong>Met when</strong> a call gives the same result in each of these cases: the place of the records is read-only, is a file instead of a folder, or the disk is full; the database is locked for as long as the call runs, or is broken; and when the time from the end of the check to the start of the first program grows by less than 0.1 seconds on the machine of the test.</p>
+<p><strong>Met when</strong> a call gives the same result in each of these cases: the place of the records is read-only, is a file instead of a folder, or the disk is full; each writing there hangs; the writing fails with an error that is none of the operating system, for example a label or a model&#x27;s name that cannot be written as UTF-8; the database is locked for as long as the call runs, or is broken. In the case that hangs, the answers and <code>facts.json</code> are there as fast as without a record, and the command ends at most 1.5 seconds later.</p>
 <a id="prd-bj--how-long-it-is-kept"></a><h4 id="PRD-BJ"><a id="prd-bj"></a><a class="id-ref" href="#PRD-BJ">PRD-BJ</a> — How long it is kept</h4>
-<p>A record goes into the analytics database when sessions are imported, after a reply of the caller at the latest when hooks are on. There it stays as long as the database (<a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>, <a class="id-ref" href="walter-worker-swarm-prd.html#PRD-H">PRD-H</a>). The file is removed at an import when its last seat ended more than 48 hours ago and its seats are in the database.</p>
-<p>An import that runs twice stores a seat once. <code>ww analytics repair</code> keeps what is stored. A seat is stored also when its session is not, or not yet, in the database. A record that cannot be read is left where it is and stops neither the import nor the page.</p>
+<p>A record goes into the analytics database when sessions are imported, after a reply of the caller at the latest when hooks are on. There it stays as long as the database (<a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>, <a class="id-ref" href="walter-worker-swarm-prd.html#PRD-H">PRD-H</a>). An import removes the file of a call that began more than 48 hours ago, when all its seats have ended or were broken off and are in the database. It also removes what is left in the folder of a writing that failed and a record that cannot be read, when they are older than 48 hours. Until then such a file stops neither the import nor the page.</p>
+<p>An import that runs twice stores a seat once. A seat that has ended never goes back to running, also when two imports run at the same time. A seat that is stored as running and whose file is gone becomes <code>broken off</code> at the next import. <code>ww analytics repair</code> keeps what is stored. A seat is stored also when its session is not, or not yet, in the database.</p>
 <p>Nothing leaves the machine.</p>
-<p><strong>Met when</strong> after the import each asked seat is one row; when a second import and a repair change nothing; and when a file whose last seat ended 49 hours ago is gone after the import and one of 47 hours is not.</p>
+<p><strong>Met when</strong> after the import each asked seat is one row; when a second import and a repair change nothing; when the file of a call that began 49 hours ago and has ended is gone after the import, one of 47 hours is not, and one of 49 hours that still runs is not; when an import that read a file before the seat ended does not undo a later one; and when a running seat whose file was deleted is <code>broken off</code> after the import.</p>
 <a id="prd-bk--what-came-of-an-answer"></a><h4 id="PRD-BK"><a id="prd-bk"></a><a class="id-ref" href="#PRD-BK">PRD-BK</a> — What came of an answer</h4>
 <p><code>ww session asked-note CALL SEAT [--points N] [--accepted N] [--chosen | --not-chosen]</code> adds to a seat what came of its answer: how many points it raised, how many of them were accepted, and whether its work, such as a test plan, was the one chosen.</p>
 <ul>
-<li><code>CALL</code> is the id of the call, or its last six characters when only one call has them. <code>SEAT</code> is the name that was asked.</li>
+<li><code>CALL</code> is the whole id of the call, as <code>facts.json</code> has it. <code>SEAT</code> is the name that was asked.</li>
 <li>At least one of the options is given. A value that is given replaces the one from before, and the others stay.</li>
-<li>Refused with code 2 and a reason, and nothing is stored: an unknown call or seat, a call of which the six characters fit several, a seat that still runs or that failed, a number that is negative, and more points accepted than raised. When only one of the two numbers is given, it is compared with the stored one.</li>
-<li>It can be used at any time after the answer, and from any session or terminal.</li>
+<li>Refused with code 2 and a reason, and nothing is stored: an unknown call or seat, a seat that still runs, a seat that failed for another reason than <code>broken off</code>, a number that is negative, and more points accepted than raised. When only one of the two numbers is given, it is compared with the stored one. A seat that was broken off takes a note, because it may have answered (<a class="id-ref" href="#PRD-BI">PRD-BI</a>).</li>
+<li>It can be used at any time after the answer, and by anyone, not only by the caller.</li>
 <li>When the database cannot be written, the command says so and ends with 1.</li>
 </ul>
-<p><strong>Met when</strong> the added values are printed by the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a>, stay after another import and after a repair, and each refusal leaves the stored values as they were.</p>
+<p>It has to write into walter-worker&#x27;s folder in the user&#x27;s home, and so has the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a>. A session of Claude Code or OpenCode can do this as long as it may write there. A session of Codex cannot do it inside its sandbox: Codex asks the user to let the command run outside, and in a run without a person it fails. The same holds for Claude Code when the user switched its sandbox on. The rule of <a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> allows only <code>ww ask</code>, and this part adds no second form to it; cicidi/walter-worker#279 decides that for its own commands.</p>
+<p><strong>Met when</strong> the added values are printed by the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a>, stay after another import and after a repair, and each refusal leaves the stored values as they were; and when a database that cannot be written gives code 1 and a reason.</p>
 <a id="prd-bl--reading-the-records"></a><h4 id="PRD-BL"><a id="prd-bl"></a><a class="id-ref" href="#PRD-BL">PRD-BL</a> — Reading the records</h4>
-<p><code>ww session asked [SESSION] [--days N] [--json]</code> prints one line for each asked seat, the newest call first. With <code>SESSION</code>, an id or its first 8 characters or more, it prints all that this session asked. Without it, it prints the calls of the last 30 days, or of <code>--days</code>, those without a caller included.</p>
-<p><code>--json</code> prints a list with one object for each seat. The fields are <code>call</code>, <code>session</code>, <code>agent</code> (<code>claude-code</code>, <code>codex</code> or <code>opencode</code>), <code>role</code>, <code>team</code>, <code>about</code>, <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model_asked</code>, <code>model_answered</code>, <code>level</code>, <code>started</code>, <code>ended</code>, <code>state</code> (<code>running</code>, <code>done</code> or <code>failed</code>), <code>reason</code>, <code>seconds</code>, <code>tokens_in</code>, <code>tokens_out</code>, <code>points</code>, <code>accepted</code> and <code>chosen</code>. What is not known or was not given is <code>null</code>. Times are in UTC. More fields may come, so a reader ignores those it does not know.</p>
-<p>The command first imports the records that are there, so a call that has just ended, or still runs, is printed too. When there is nothing to print, it says so and ends with 0; with <code>--json</code> it prints an empty list. An unknown session ends with 2.</p>
-<p><strong>Met when</strong> a call from each kind of caller that this machine has, and one from a plain terminal, is printed with its role, model, time, tokens and added values, as text and as data.</p>
+<p><code>ww session asked [SESSION] [--json]</code> prints one line for each asked seat, the newest call first. With <code>SESSION</code>, an id or its first 8 characters or more, it prints all that this session asked. Without it, it prints all calls, those without a caller included.</p>
+<p><code>--json</code> prints a list with one object for each seat. The fields are <code>call</code>, <code>session</code>, <code>agent</code> (<code>claude-code</code>, <code>codex</code> or <code>opencode</code>), <code>role</code>, <code>team</code>, <code>about</code>, <code>characters</code>, <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model_asked</code>, <code>model_answered</code>, <code>level</code>, <code>started</code>, <code>ended</code>, <code>found</code>, <code>state</code> (<code>running</code>, <code>done</code> or <code>failed</code>), <code>reason</code>, <code>seconds</code>, <code>tokens_in</code>, <code>tokens_out</code>, <code>points</code>, <code>accepted</code> and <code>chosen</code>. <code>found</code> is set only for a seat that was broken off. What is not known or was not given is <code>null</code>. Times are in UTC in the form <code>2026-12-28T14:15:02Z</code>. More fields may come, so a reader ignores those it does not know.</p>
+<p>The command first imports the records that are there, so a call that has just ended, or still runs, is printed too. When there is nothing to print, it says so and ends with 0; with <code>--json</code> it prints an empty list. A session is unknown when neither the stored sessions nor the stored calls have it; then the command ends with 2, also for a whole id. When the database cannot be read or written, it says so and ends with 1.</p>
+<p><strong>Met when</strong> a call from each kind of caller that this machine has, and one from a plain terminal, is printed with its role, model, time, tokens and added values, as text and as data; and when a session that is not stored yet but has a call is found.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
 <li>A page, a score or a table that compares models. Only the facts are kept (the owner, <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-az">ARD-AZ</a>).</li>
@@ -248,10 +262,11 @@
 <li>What walter-worker&#x27;s own background jobs ask, such as summaries. They do not go through <code>ww ask</code>.</li>
 <li>Calls that were made before this part is installed.</li>
 <li>Money. The tokens are kept, and the prices stand in the list of models.</li>
+<li>A second form in the rule for Codex, for the two commands of this part (<a class="id-ref" href="#PRD-BK">PRD-BK</a>).</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
-<li><strong>Limits.</strong> The Live page shows sessions of OpenCode only after cicidi/walter-worker#273, R4; until then their calls are recorded and printed, and stand on no card. A session of OpenCode is known only with walter-worker&#x27;s plugin.</li>
+<li><strong>Limits.</strong> The Live page shows sessions of OpenCode only after cicidi/walter-worker#273, R4; until then their calls are recorded and printed, and stand on no card. A session of OpenCode is known only with walter-worker&#x27;s plugin. A session of Codex cannot add or read facts inside its sandbox (<a class="id-ref" href="#PRD-BK">PRD-BK</a>).</li>
 <li><strong>Preferences.</strong> No new program, no new service and no new dependency.</li>
 <li><strong>Time.</strong> Not given. The code begins when cicidi/walter-worker#272 is merged, and the card waits for cicidi/walter-worker#275.</li>
 <li><strong>Resources.</strong> The tests need no model. A few short calls with real models show it once with Claude Code and once with Codex; those of Codex are paid with the OpenAI key (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-at">ARD-AT</a>).</li>
@@ -267,6 +282,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>First version: <a class="id-ref" href="#PRD-BD">PRD-BD</a> to <a class="id-ref" href="#PRD-BL">PRD-BL</a> (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>): labels never refuse a call; what comes from a service is cleaned; the size of the text; a fixed order of the tools; done seats as a number on a folded card; <code>broken off</code> is written by the import only, with the time it was found; no call is waited for; from where the commands work</td>
 </tr>
 </tbody></table></div>
       </div>
