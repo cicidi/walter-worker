@@ -1,6 +1,7 @@
 """The check of a seat (walter-worker-swarm PRD-AP; TST-BP to TST-BT)."""
 from __future__ import annotations
 
+import os
 import subprocess
 
 import pytest
@@ -166,7 +167,7 @@ PLACES = {
 def refused(world, entry, file, **more):
     world.patch.setenv("PATH", f"{entry}:{world.bin}:/usr/bin:/bin")
     said = reason(world, "astra", **more)
-    assert str(file) in said and "not started" in said, said
+    assert "not started" in said and str(file)[:100] in said, said  # a long path is cut at its end
     here = more.get("cwd", world.work)
     (here / "q.md").write_text("What?")
     assert world.ww("ask", "astra", "--input", "q.md", "--out", "out", **more).code == 2
@@ -286,3 +287,24 @@ def test_check_writes_nothing_and_gives_data(world, list_service, which, aside, 
 def test_a_name_that_is_none_is_a_refusal_also_with_json(world):
     said = world.ww("ask", "--check", "--json", "mistral")
     assert (said.code, said.out) == (2, "") and "mistral" in said.err
+
+
+@pytest.mark.parametrize("what", ["a pipe", "without an end", "very long"])
+def test_a_mark_of_a_checkout_that_is_no_ordinary_file(world, what):
+    """`ww ask --check` neither waits for a pipe nor reads without end."""
+    here = world.top / "own/deep"
+    here.mkdir(parents=True)
+    mark = world.top / "own/.git"
+    if what == "a pipe":
+        os.mkfifo(mark)
+    elif what == "without an end":
+        mark.symlink_to("/dev/zero")
+    else:
+        with open(mark, "w") as file:
+            file.truncate(1 << 40)
+    call = world.start("ask", "--check", "opus", cwd=here)
+    try:
+        out, err = call.communicate(timeout=20)
+    finally:
+        call.kill()
+    assert call.returncode == 0 and "Traceback" not in err, err

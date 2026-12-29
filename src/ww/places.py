@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 from contextlib import suppress
 from pathlib import Path
 from typing import Iterator, Mapping
@@ -136,6 +137,35 @@ def project_files(name: str, start: str | os.PathLike | None = None,
             if (at / sub / name).is_file():
                 yield at / sub / name
         at = at.parent
+
+
+def _line(file: Path) -> str:
+    """The text of a short file, or "" when it is none: a pipe would keep us waiting, and a device has no end."""
+    try:
+        if not stat.S_ISREG(file.stat().st_mode):
+            return ""
+        with open(file, "rb") as held:
+            return os.fsdecode(held.read(5000)).strip()
+    except OSError:
+        return ""
+
+
+def named_by_git_file(top: Path) -> Path | None:
+    """The folder that the file `.git` in `top` names, or None. Anybody can write such a file."""
+    said = _line(top / ".git")
+    if not said.startswith("gitdir:") or "\0" in said:
+        return None
+    return Path(top, said.removeprefix("gitdir:").strip()).resolve()
+
+
+def worktree_of(folder: Path) -> Path | None:
+    """The checkout whose worktree this folder is in, or None. The repository must name the worktree too."""
+    top = next((at for at in (folder, *folder.parents) if os.path.lexists(at / ".git")), folder)
+    entry = named_by_git_file(top)
+    if not entry or entry.parent.name != "worktrees" or entry.parent.parent.name != ".git":
+        return None
+    back = _line(entry / "gitdir")
+    return entry.parent.parent.parent if back and Path(entry, back).resolve() == (top / ".git").resolve() else None
 
 
 # ── the variables ───────────────────────────────────────────────────────────

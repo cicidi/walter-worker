@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from . import places
+
 #: Codex lets a session write here, whatever TMPDIR says.
 SYSTEM_TMP = Path("/tmp")
 SYSTEM_PATH = ("/usr/local/bin", "/usr/bin", "/bin")
@@ -41,13 +43,9 @@ def _checkout(folder: Path) -> tuple[Path, Path] | None:
         mark = at / ".git"
         if mark.is_dir():
             return at, at
-        try:
-            shared = Path(at, mark.read_text().removeprefix("gitdir:").strip()).resolve()
-        except (OSError, UnicodeDecodeError):
-            continue
-        if shared.parent.name == "worktrees":
-            return at, shared.parent.parent.parent
-        return at, at
+        # Here what the file says is enough: a false one only leads to one more refusal.
+        if shared := places.named_by_git_file(at):
+            return at, shared.parent.parent.parent if shared.parent.name == "worktrees" else at
     return None
 
 
@@ -88,9 +86,9 @@ def find(program: str, cwd: Path) -> tuple[Path | None, str]:
         if not path.is_file() or not os.access(path, os.X_OK):
             continue
         if not os.path.isabs(entry):
-            return None, f"the first `{program}` on the PATH is {path}, found through the entry {entry!r}, which is no full path; it is not started"
+            return None, f"it is not started, because the entry {entry!r} of the PATH is no full path: the first `{program}` is {path}"
         if top := session_can_write(path, cwd):
-            return None, f"the first `{program}` on the PATH is {path}, and it lies in {top}, where a session can write; it is not started"
+            return None, f"it is not started, because a session can write where it lies: the first `{program}` on the PATH is {path}, in {top}"
         return path, ""
     return None, f"there is no program `{program}` on the PATH"
 
@@ -98,4 +96,5 @@ def find(program: str, cwd: Path) -> tuple[Path | None, str]:
 def environment(program: Path, folder: Path, also: tuple[str, ...] = ()) -> dict[str, str]:
     """The variables a tool gets: a short list of the caller's, a PATH without the caller's other folders, and its own folder."""
     env = {name: value for name, value in os.environ.items() if name in _PASSED_ON + also or name.startswith("LC_")}
-    return {**env, "PATH": os.pathsep.join([str(program.parent), *SYSTEM_PATH]), "PWD": str(folder)}
+    return {**env, "PATH": os.pathsep.join([str(program.parent), *SYSTEM_PATH]), "PWD": str(folder),
+            "GIT_CEILING_DIRECTORIES": str(folder.parent)}  # a repository above the folder is none of the tool's

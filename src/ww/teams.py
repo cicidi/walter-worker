@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from . import settings
+from .ask_tool import words
 from .seats import Seat, configured
 from .settings import Refused
 
@@ -13,6 +14,9 @@ def _roles(name: str, team: object, seats: dict[str, Seat] | None = None) -> dic
     if not isinstance(team, dict) or not team:
         raise Refused(f"the team {name} is not an object with at least one role")
     roles = {}
+    for label in (name, *team):
+        if not 1 <= len(label) <= 40 or not label.isprintable() or label.isspace():
+            raise Refused(f"{words(label)[:40]!r} is no name for a team or a role: at most 40 characters, and none that cannot be seen")
     for role, held in team.items():
         names = [held] if isinstance(held, str) else held
         if not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names) or len(set(names)) < len(names):

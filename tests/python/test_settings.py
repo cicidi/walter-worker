@@ -137,6 +137,32 @@ def test_a_worktree_of_a_catalog_project_counts(home):
     assert settings.get("tracker.type", tree) == "github"
 
 
+@pytest.mark.parametrize("claim", ["the repository", "the entry of another worktree", "a folder with commondir", "an entry of its own"])
+def test_a_folder_that_only_says_it_is_a_worktree_does_not_count(home, claim):
+    """A worktree counts when the repository knows it too: anybody can write a file `.git` into a folder."""
+    repo = project(home)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "first"], check=True)
+    subprocess.run([*git, "worktree", "add", "-q", str(home / "fix")], check=True)
+    folder = home / "cloned"
+    write(folder / ".ww/walter-worker.json", {"tracker": {"type": "github"}})
+    if claim == "a folder with commondir":
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+        (folder / ".git/commondir").write_text(str(repo / ".git"))
+    elif claim == "an entry of its own":
+        entry = folder / "x/worktrees/fix"
+        entry.mkdir(parents=True)
+        (entry / "gitdir").write_text(f"{folder}/.git\n")
+        (entry / "commondir").write_text(str(repo / ".git"))
+        (entry / "HEAD").write_text("ref: refs/heads/x\n")
+        (folder / ".git").write_text(f"gitdir: {entry}\n")
+    else:
+        (folder / ".git").write_text(f"gitdir: {repo}/.git{'/worktrees/fix' * (claim != 'the repository')}\n")
+    assert settings.get("tracker.type", folder) == "local"
+    assert any("not a project of the catalog" in problem for problem in settings.explain(folder)[1])
+
+
 def test_a_project_outside_the_catalog_is_not_read(home):
     folder = project(home, "cloned", listed=False)
     file = write(folder / ".ww/walter-worker.json", {"tracker": {"type": "github"}})
