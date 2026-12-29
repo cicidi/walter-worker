@@ -210,7 +210,9 @@ A text that is cut to a length is also redacted before the cut, each message or 
 
 What waits when no model answers (PRD-AB) is designed in install-and-uninstall DSGN-D. A capture also waits there for the search model (DSGN-A).
 
-**Training.** When Haiku gives no answer for a session of `ww memory train` and no cloud model may stand in, the session goes into the same queue as a capture, and the run goes on with the next one. The job names no transcript, because that of a past session can be gone: capture then reads the text from the analytics database. The run says how many sessions wait. A session that waits already, also from its own end, is passed over, so its lessons are not stored twice. After three failed attempts the queue drops the session, and only another `ww memory train` tries it again. With `memory.capture: false` the queue drops captures unread, so training queues nothing and counts the session as an error.
+**Training.** When Haiku gives no answer for a session of `ww memory train` and no cloud model may stand in, the session goes into the same queue as a capture, and the run goes on with the next one. The job names no transcript, because that of a past session can be gone: capture then reads the text from the analytics database. It names the project that training would store the lessons under. The run says how many sessions wait. A session that waits already, also from its own end, is passed over, so its lessons are not stored twice. After three failed attempts the queue drops the session, and only another `ww memory train` tries it again. With `memory.capture: false` the queue drops captures unread, so training queues nothing and says for each of the first five sessions that it was not trained, and why. The same holds when a cloud model is allowed and none answers.
+
+After three sessions in a row without an answer (`AWAY_AFTER` in `src/ww/memory/train.py`) the run stops and says so. The sessions after them are neither tried nor queued; the next `ww memory train` takes them.
 
 ### DSGN-K to DSGN-O — The knowledge commands
 
@@ -355,3 +357,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.34.0 | 2026-12-27 | DSGN-A: a store in use is waited for and the capture queued; DSGN-B and DSGN-I: the dashboard names a damaged graph, `init --force` repairs it without Graphify; the language of drafts follows `output.language` (ARD-Y) |
 | 0.35.0 | 2026-12-28 | DSGN-C: Claude Code's own memory is searched too (PRD-AJ, ARD-Z) |
 | 0.36.0 | 2026-12-28 | DSGN-J: the setting `llm.timeout`, and training queues a session the model gave no answer for; DSGN-A: the limit of a run and the times follow the setting |
+| 0.37.0 | 2026-12-28 | DSGN-J: training stops when the model is away, the job names the project, and the run says why a session was not trained |
