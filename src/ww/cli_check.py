@@ -301,6 +301,46 @@ def check_tmux(home: Path) -> Result:
     return True, f"tmux {version}, its plugins and the block are in place"
 
 
+#: The plugin in OpenCode renews its mark once a minute at most; the rest is for a slow start.
+MAX_UNMARKED_SECONDS = 600
+#: A session of OpenCode can be this old and still run the plugin of its start, which may leave no mark yet.
+OLD_SESSION_SECONDS = 7 * 86400
+OPENCODE_SCRIPT = "setup/opencode-cursor.sh"
+
+
+def _changed_at(path: Path) -> float:
+    """When the file was last written; 0 when it is not there."""
+    return path.stat().st_mtime if path.is_file() else 0
+
+
+def check_opencode_plugin(home: Path) -> Result:
+    """walter-worker's plugin was loaded when OpenCode was last used on its screen.
+
+    Two times of files are compared: OpenCode's list of prompts, which is not read, and the plugin's mark (mark.ts).
+    """
+    from . import config
+    if not shutil.which("opencode") or not config.opencode_enabled():
+        return None
+    used = _changed_at(Path(os.environ.get("XDG_STATE_HOME") or home / ".local" / "state") / "opencode" / "prompt-history.jsonl")
+    mark = home / places.OLD_FOLDER / "status" / "opencode-plugin"  # the plugin knows our folder by this name
+    seen = _changed_at(mark)
+    if not used or max(used, seen) > time.time() + MAX_UNMARKED_SECONDS:  # never used, or the clock was ahead
+        return None
+    said = re.match(r"[\w.+-]{1,40}$", mark.read_text(encoding="utf-8", errors="replace")) if seen else None
+    version = f" in OpenCode {said[0]}" if said else ""
+    if used <= seen + MAX_UNMARKED_SECONDS:
+        return True, f"walter-worker's plugin was loaded{version} when OpenCode was last used"
+    clone = places.folder() / "src" / "walter-worker"
+    plugin = clone / ".opencode" / "coworker-analytics"
+    if plugin.is_dir() and not 0 < _changed_at(plugin / "mark.ts") < used - OLD_SESSION_SECONDS:
+        return None
+    last, at = (time.strftime("%Y-%m-%d %H:%M", time.localtime(t)) if t else "never" for t in (seen, used))
+    todo = f"sh {_shown(clone / OPENCODE_SCRIPT, home)} update" if plugin.is_dir() else \
+        f"curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/{OPENCODE_SCRIPT} | sh -s -- install"
+    return False, (f"OpenCode was used at {at} without walter-worker's plugin (last loaded: {last}{version}), so the edit gate "
+                   f"and the PR mode are off there; quit OpenCode and start it again, and if this line stays: {todo}")
+
+
 # ── the names from before (walter-worker DSGN-L) ─────────────────────────────
 
 #: The folder, a variable, the program or the Python package under its older name.
@@ -395,6 +435,7 @@ QUICK = {
     "session data": check_session_data,
     "claude state": check_claude_state,
     "tmux": check_tmux,
+    "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
 }
 

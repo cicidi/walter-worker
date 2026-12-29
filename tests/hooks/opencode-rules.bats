@@ -4,8 +4,8 @@
 #
 # Drives .opencode/coworker-analytics/index.ts under bun with calls as OpenCode 1.19.5 makes them, against the real
 # hook scripts. A step is [hook, input, output]; the driver prints what each one ended with. & before a hook does not
-# wait for it. ["sh", command] runs a command, ["wait", ms] lets time pass, and ["die"] kills the driver. FAST=10 lets
-# the plugin's time limits pass ten times as fast.
+# wait for it. ["sh", command] runs a command, ["wait", ms] lets time pass, ["clock", ms] sets the clock that far off, and
+# ["die"] kills the driver. FAST=10 lets the plugin's time limits pass ten times as fast.
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
@@ -49,12 +49,18 @@ const client = {
       return { data: { id, parentID: id === "ses_sub" ? "ses_1" : undefined } }
     },
   },
+  _client: { get: async ({ url }: any) => ({ data: url === "/global/health" ? { healthy: true, version: "1.19.5" } : undefined }) },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
 }
 const hooks: any = await (await import(plugin + "/index.ts")).default.server({ directory, client, $: null } as any)
 for (const [name, input, output] of JSON.parse(steps)) {
   if (name === "sh") {
     execSync(input, { stdio: "inherit" })
+    continue
+  }
+  if (name === "clock") {
+    const now = performance.timeOrigin
+    Date.now = () => Math.round(now + performance.now()) + input
     continue
   }
   if (name === "die") process.kill(process.pid, "SIGKILL")
@@ -267,4 +273,27 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   # 2.1 of these seconds are 21 of the plugin's: the gate gives up at 20.
   FAST=10 SLOW=2.1 _drive "[$(_tool write "{\"filePath\":\"$PROJ/a.py\",\"content\":\"x\"}"),$(_tool write "{\"filePath\":\"$HOME/project/demo-2/a.py\",\"content\":\"x\"}")]"
   [[ "${lines[0]}" == "went on"* && "${lines[1]}" == "stopped: "*"demo-2 has no feature"* ]]
+}
+
+@test "a mark says that the plugin is loaded, also while the support is off, and holds only OpenCode's version" {
+  printf 'opencode:\n  enabled: false\n' > "$WW/coworker.yaml"
+  MARK="$WW/status/opencode-plugin"
+  event='["event",{"event":{"type":"session.status","properties":{"sessionID":"ses_1","title":"SECRETWORD"}}}]'
+  old="[\"sh\",\"touch -t 202001010000 $MARK\"]"
+  new="[\"sh\",\"[ -n \\\"\$(find $MARK -newermt 2021-01-01)\\\" ] && echo new || echo old\"]"
+  _drive "[[\"wait\",50],$new,$old,$event,$new,[\"clock\",61000],$event,$new,$old,$event,$new,[\"clock\",-7200000],$event,$new]"
+  # Once a minute at most, and again at once when the clock was set back.
+  [ "$(grep -E '^(new|old)$' <<< "$output" | tr '\n' ' ')" = "new old new old new " ]
+  [ "$(cat "$MARK")" = 1.19.5 ]
+}
+
+@test "a mark that cannot be written stops nothing" {
+  _feature
+  touch "$WW/status"
+  _drive "[$(_tool write '{"filePath":"a.py","content":"x"}'),[\"event\",{\"event\":{\"type\":\"session.status\",\"properties\":{}}}]]"
+  [[ "$status" = 0 && "$(grep -c '^went on' <<< "$output")" = 2 ]]
+  # Without the program walter-worker is not here, and no folder is made.
+  rm -r "$WW/status" "$WW/bin"
+  _drive "[]"
+  [[ "$status" = 0 && ! -e "$WW/status" ]]
 }
