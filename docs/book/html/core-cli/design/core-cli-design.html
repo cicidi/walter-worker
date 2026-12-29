@@ -88,6 +88,7 @@
 <p><code>project sync</code> writes the catalog, knowledge pools, references, and documentation layout into the current project&#x27;s <code>CLAUDE.local.md</code> (<a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> before commit <code>80e4465</code>) between <code>&lt;!-- COWORKER:STATIC START --&gt;</code> and <code>&lt;!-- COWORKER:STATIC END --&gt;</code>, replacing an earlier block or appending one, with no backup (<a class="id-ref" href="#QUES-K">QUES-K</a>). When the file holds a START marker without its END marker, the command changes nothing, names the file and the missing marker, and ends with exit status 1. The block holds no owner, on-call name or deploy fact: these go only to a feature&#x27;s sessions (feature system <a class="id-ref" href="#DSGN-I">DSGN-I</a>). It does hold the Slack channels. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-G">PRD-G</a> and <a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="#QUES-T">QUES-T</a>.</p>
 <p>The path of a project is stored in full, also when the user types <code>.</code> or <code>~</code> (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AB">PRD-AB</a>).</p>
 <p><code>add</code>, <code>edit</code> and <code>remove</code> hold a lock (<code>~/.ww/.project.yaml.lock</code>) from reading the catalog to writing it, so that two commands at once do not drop each other&#x27;s change. A command that has to wait says so, and gives up after 30 seconds with exit status 1. So does one that cannot open the lock, at once.</p>
+<p>The catalog, <code>coworker.yaml</code> and a feature&#x27;s record are written beside the file and put in its place whole. When the disk is full, the old file stays. A link stays a link, and the permissions stay.</p>
 <p>Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged, after the others, when the catalog is saved. A command reports it once. An entry without a readable name is called by its number, such as <code>entry 2</code>. <code>add</code> refuses the name of a wrong entry too. An odd value under owners, on-call or deploy is still read as text when that loses nothing. An owner without a name, a mapping under on-call, or a deploy that is not a mapping counts as wrong, because the next save would delete it.</p>
 <p>A file that is not YAML, or that has no list under <code>projects:</code>, cannot be read at all. The command then ends with exit status 1 and a message with the path, and for bad YAML with the line, and changes nothing.</p>
 <p>Two readers behave differently. While an entry is wrong, <code>ww purge</code> names it and refuses to run. Otherwise it would leave its blocks in that project and delete the one file that says where the project is (<a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="#DSGN-G">DSGN-G</a>). The hooks do not load the package. <code>feature_gate.py</code>, which <code>on-correction.py</code> asks, reads each <code>local_path:</code> line by itself, so a wrong entry does not affect the other projects there either.</p>
@@ -671,6 +672,11 @@
 <td>0.35.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: how long a command waits for the lock. <a class="id-ref" href="#DSGN-H">DSGN-H</a>: the backups of <code>ww migrate</code> are never pruned (cicidi/walter-worker#300)</td>
+</tr>
+<tr>
+<td>0.36.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: the catalog, <code>coworker.yaml</code> and a feature&#x27;s record are written in one step</td>
 </tr>
 </tbody></table></div>
       </div>
