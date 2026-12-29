@@ -293,11 +293,20 @@ def test_otherwise_nothing_is_said_of_the_service(machine, monkeypatch, how):
     if how == "macOS":
         monkeypatch.setattr(sys, "platform", "darwin")
     if how == "hanging":
-        run = setup_steps.subprocess.run
-        monkeypatch.setattr(setup_steps.subprocess, "run", lambda command, **kw: run(command, **kw | (
-            {"timeout": 0.2} if command[0] == "systemctl" else {})))
+        run, expired = setup_steps.subprocess.run, setup_steps.subprocess.TimeoutExpired
+
+        def short(command, **kw):
+            """A short limit, and a longer one while the program has not come to its first line: macOS checks a new one."""
+            for limit in (0.2, 2, 20) if command[0] == "systemctl" else ():
+                try:
+                    return run(command, **kw | {"timeout": limit})
+                except expired:
+                    if machine.calls("systemctl") or limit == 20:
+                        raise
+            return run(command, **kw)
+        monkeypatch.setattr(setup_steps.subprocess, "run", short)
     if how != "missing":
-        machine.add("systemctl", {"failing": HEAD + "echo no bus >&2\nexit 1\n", "hanging": HEAD + "exec sleep 5\n"}
+        machine.add("systemctl", {"failing": HEAD + "echo no bus >&2\nexit 1\n", "hanging": HEAD + "exec sleep 60\n"}
                     .get(how, SYSTEMCTL))
     unit_file(machine)
     done = machine.run("--dry-run")
