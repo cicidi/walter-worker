@@ -40,6 +40,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-DZ">ARD-DZ</a></td>
+<td>2026-12-28</td>
+<td>The window of a Codex session is found by its title, which Codex sets to the session&#x27;s id. The owner adds the line for it to Codex&#x27;s settings; nothing writes it without a yes.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-DY">ARD-DY</a></td>
+<td>2026-12-28</td>
+<td>A waiting session of Codex is answered from its card like one of Claude Code, with the same checks. A screen that is not surely read takes no answer.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-DX">ARD-DX</a></td>
 <td>2026-12-28</td>
 <td>The line to type in on a card of the web page completes a text as the terminal dashboard does. The search line of the page does not.</td>
@@ -81,6 +91,23 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DZ"><a id="ard-dz"></a><a class="id-ref" href="#ARD-DZ">ARD-DZ</a></h4>
+<p>Until 0.154.0 each window of Codex was a process of its own, which the start hook wrote down. Since 0.180.0 one background server runs the sessions of all windows, so the process tells no window, and a window can change to another session. An answer has to reach the window of its session and no other.</p>
+<p>The owner chose the title of the window on 2026-12-28, in the lead&#x27;s session, among the ways found in the trials of cicidi/walter-worker#275. With <code>terminal_title = [&quot;thread-id&quot;]</code> Codex writes the id there itself, in 0.154.0 and in 0.180.0. The one rule serves both, so finding the window by the process was taken out.</p>
+<p>The owner asked for the session&#x27;s full id in the title. Codex shows 29 of its 36 characters and has no setting for more. The rest is a random end, so the exact 29 characters are taken, and two sessions that share them take no answer.</p>
+<p>Chosen by the agent: <code>ww setup</code> offers the line, asks for it alone, and leaves a title of the user&#x27;s own as it is.</p>
+<p>Rejected: Codex without its server (<code>daemon_auto_start</code> switched off, or <code>codex --no-daemon</code>), which takes the Command Center from the owner; the folder of a session or the text on its screen, because two sessions can have the same; no answers for 0.180.0. Evidence: <a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>, measured on 2026-12-28.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-DY">ARD-DY</a> (a waiting session of Codex is answered from its card).</p>
+<h4 id="ARD-DY"><a id="ard-dy"></a><a class="id-ref" href="#ARD-DY">ARD-DY</a></h4>
+<p>The card of a waiting Codex session showed its state and no way to answer. The owner&#x27;s rule is that every finished feature supports both agents (walter-worker <a href="../../../../walter-worker/decision-history/walter-worker-decision-history.html#ard-u">ARD-U</a>), so the owner opened an issue for this part (cicidi/walter-worker#275).</p>
+<p>The table of decisions in that issue names two more, each as the agent&#x27;s:</p>
+<ul>
+<li>The safety rules of Claude Code hold without an exception, and any screen that is not surely read is answered in the terminal.</li>
+<li>OpenCode is left to cicidi/walter-worker#273.</li>
+</ul>
+<p>Chosen while it was built, by the agent: a text that begins with <code>!</code> is refused, because Codex runs it as a shell command without asking (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>).</p>
+<p>Rejected: a guess at a screen that is only partly known, because a wrong key can allow a command. Evidence: the issue, which the owner wrote, read on 2026-12-28; the trials of that day named in <a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-DB">ARD-DB</a> (a waiting card is answered from the page), <a class="id-ref" href="#ARD-DD">ARD-DD</a> (only this machine), <a class="id-ref" href="#ARD-DM">ARD-DM</a> (the command of a permission prompt), walter-worker/<a class="id-ref" href="../../../../walter-worker/decision-history/walter-worker-decision-history.html#ARD-U">ARD-U</a> (a feature works in both agents).</p>
 <h4 id="ARD-DX"><a id="ard-dx"></a><a class="id-ref" href="#ARD-DX">ARD-DX</a></h4>
 <p>The terminal dashboard completed a typed text, and the web page offered only the one prompt Claude Code suggests. The owner wants the same completion in both (cicidi/walter-worker#271).</p>
 <p>The table of decisions in that issue names three more, each as the agent&#x27;s:</p>
@@ -165,6 +192,11 @@
 <td>0.8.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-DX">ARD-DX</a> (cicidi/walter-worker#271)</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-DY">ARD-DY</a> and <a class="id-ref" href="#ARD-DZ">ARD-DZ</a> (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

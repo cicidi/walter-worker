@@ -160,7 +160,7 @@ This implements PRD-U. Codex runs the hooks of `hooks/hooks.json`. Two moments i
 
 `common.sh` reads from each payload which agent sent it, by the rule of `in_codex` in `feature_gate.py`. The agent is written into `session.yaml`, `index.jsonl` and the state record, whose line `agent` the Live page reads.
 
-**Whether it still runs.** Codex has no list of its running sessions as Claude Code has. The start hook writes down the process of the session, and the session is open while that process runs. A session whose process was not written down becomes unknown after 30 minutes without an event. Its name in tmux is the one of its last event, and the Live page sends no answer to it, because the reading of dialogs knows only those of Claude Code.
+**Whether it still runs.** Codex has no list of its running sessions as Claude Code has. The start hook writes down the process of the session, and the session is open while that process runs. A session whose process was not written down becomes unknown after 30 minutes without an event. The Live page finds its window by the title and answers it as [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg) of the web dashboard says. In Codex 0.180.0 the hooks run in a background server that all windows share. The process is then that of the server, so such a session stays open as long as the server runs, also when its window is closed, unless its end is told.
 
 **How full it is.** The last `token_count` in the session's file gives the tokens and the size of the model's window.
 
@@ -284,3 +284,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.25.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.26.0 | 2026-12-28 | DSGN-G: sessions of Codex (cicidi/walter-worker#251) |
 | 0.27.0 | 2026-12-28 | DSGN-H: a running and an ended session of Codex (cicidi/walter-worker#251) |
+| 0.27.1 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |

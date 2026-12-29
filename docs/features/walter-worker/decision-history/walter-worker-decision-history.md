@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-U | 2026-12-28 | A feature is finished only when it works in Claude Code and in Codex, or when its specification names what Codex does not allow. The owner. |
 | ARD-S | 2026-12-28 | `AGENTS.md` holds the rules of a project for every agent, and `CLAUDE.md` only takes them in. The private context stays in `CLAUDE.local.md`. The owner. |
 | ARD-R | 2026-12-27 | The list of walter-worker's features stands in the specification, the README shows it, and a feature that is completed gets a picture. The owner. |
 | ARD-Q | 2026-12-26 | While the old name goes: a new machine has the link `~/.coworker` too; a project's `.ww/` is read before its `.coworker/` and nothing there is moved; the old names end only when nothing uses them, and the-super-lab is changed first. The owner. |
@@ -36,6 +37,16 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+<a id="ard-u"></a>
+
+### ARD-U
+
+**Depends on:** none
+
+The owner's rule, written in cicidi/walter-worker#275 on 2026-12-28. Answering a waiting session from the Live page had been built for Claude Code only, and nothing in the specifications said that this left the feature unfinished.
+
+Rejected: nothing else was weighed. OpenCode is not in the rule; the agent proposed this in the issue.
 
 <a id="ard-s"></a>
 
@@ -171,3 +182,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.12.0 | 2026-12-27 | ARD-R added |
 | 0.13.0 | 2026-12-28 | ARD-S added |
+| 0.14.0 | 2026-12-28 | ARD-U added |

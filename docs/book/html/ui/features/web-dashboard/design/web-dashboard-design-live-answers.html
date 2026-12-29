@@ -83,7 +83,7 @@
 <ul>
 <li>what the session waits for: the question, or &quot;permission: Bash — Create empty file&quot; with the command below it (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a>), and for a dialog of several questions each one in turn;</li>
 <li>the answers as buttons in their order, the recommended one in the accent color with a ★, each with the key it sends;</li>
-<li>a line of free text with a Send button. On a choice dialog it gives &quot;Type something else&quot;; on a permission prompt it gives &quot;No&quot; and then the text, which tells Claude what to do instead.</li>
+<li>a line of free text with a Send button. On a choice dialog it gives &quot;Type something else&quot;; on a permission prompt it gives &quot;No&quot; and then the text, which tells the agent what to do instead. The empty line names the agent, Claude or Codex.</li>
 </ul>
 <p>While the owner types in that line, whatever kind of question it belongs to, the likely rest of the text stands dim behind the cursor (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DX">ARD-DX</a>). Where it comes from is written in the terminal dashboard&#x27;s design, under <a href="../../terminal-dashboard/design/terminal-dashboard-design.html#the-rest-of-a-typed-text">The rest of a typed text</a>; <a href="../../../../../../../src/ww/dashboard/completion.py"><code>src/ww/dashboard/completion.py</code></a> holds these rules once, for both dashboards. <code>→</code> at the end of the text or Tab takes the rest, and Escape hides it. With no rest shown, these keys do what they always do, so Tab leads to the next control. Enter and Send send what stands in the line, never the dim rest. While an input method is composing a sign, for example a Chinese one, no rest is shown and no key is taken from it.</p>
 <p>The typed text has the color <code>ink</code>, 14.8 to 1 on the ground of the line, and the rest <code>ink-3</code>, 5.4 to 1. Between the two it is 2.7 to 1, so the rest can be read and is not taken for typed text. When a text fills the line, it moves to the left, so that the rest or its beginning is seen.</p>
@@ -101,6 +101,7 @@
 <li>presses the keys in the pane named by its tmux id (<code>%7</code>), so that no other pane gets them. For a click, that is the number of the answer clicked. A dialog of several questions shows one question at a time and then the page &quot;Submit answers / Cancel&quot;; the card shows each of them in turn, and each is answered by one click. For text, first the number of &quot;Type something else&quot; or of &quot;No&quot; when the dialog has one, then the text as one paste, then Enter. The text is pasted only when the pane surely shows the line it goes to. After &quot;Type something else&quot; that is the dialog with that line open, whose footer says &quot;enter to submit&quot;. After &quot;No&quot; it is the session&#x27;s empty prompt line, with no dialog, seen twice in a row. The pane is read once more before Enter. In every other case nothing more is pressed and the page says so, because Enter would take the highlighted answer of a dialog that came up.</li>
 </ol>
 <p>A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.</p>
+<p>For a session of Codex see <a class="id-ref" href="#DSGN-EG">DSGN-EG</a>.</p>
 <p>Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer, as measured on 2026-12-16. Neither the server nor its log keeps it; the log says only what kind of answer was sent to which session (<a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a>).</p>
 <a id="dsgn-di--only-from-this-machine"></a><h3 id="DSGN-DI"><a id="dsgn-di"></a><a class="id-ref" href="#DSGN-DI">DSGN-DI</a> — Only from this machine</h3>
 <p>The server listens beyond this machine only when a password is set, and then every request needs that password (<a href="web-dashboard-design.html">DSGN-A</a>). A server without a password answers only this machine. A request may send an answer only when all of these hold (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DD">ARD-DD</a>):</p>
@@ -122,6 +123,124 @@
 <p>The page drops an answer that belongs to an older text. When only Claude Code&#x27;s suggestion changes, the page changes the words of 💡 alone, so that the line keeps its cursor and its rest.</p>
 <a id="dsgn-dl--the-figure-of-a-state"></a><h3 id="DSGN-DL"><a id="dsgn-dl"></a><a class="id-ref" href="#DSGN-DL">DSGN-DL</a> — The figure of a state</h3>
 <p>In place of the dot before the state&#x27;s name, working shows 🧑‍💻, idle 🧑‍🌾, waiting 🙋, and ready 🙆 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DH">ARD-DH</a>). Each moves by a CSS animation: the typist rocks, the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Closed and unknown keep their dot. Under <code>prefers-reduced-motion</code> the figures stand still.</p>
+<a id="dsgn-eg"></a>
+<a id="dsgn-eg--a-session-of-codex"></a><h3 id="DSGN-EG"><a class="id-ref" href="#DSGN-EG">DSGN-EG</a> — A session of Codex</h3>
+<p>Codex draws its prompts in another way than Claude Code, so the reader has a part of its own for it (<code>read_codex</code> in <code>answers.py</code>). It gives the same result: a question, its answers, the line of free text, the mark and the flag. The page and the terminal dashboard draw and send that result as they do for Claude Code. This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GF">PRD-GF</a>.</p>
+<h4 id="the-window">The window</h4>
+<p>Codex has no list that tells which window shows a session. The window is found by its title (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DZ">ARD-DZ</a>). With <code>terminal_title = [&quot;thread-id&quot;]</code> under <code>[tui]</code> in its <code>config.toml</code>, Codex writes the session&#x27;s id into the title of its window. tmux keeps that title for each pane. A pane counts for a session only when all of this holds:</p>
+<ul>
+<li>Its title is the id and nothing else. Codex writes the first 29 of the 36 characters and three points; both forms are taken. An id that stands inside a longer title does not count.</li>
+<li>It is the only pane of the tmux server with that title, and no second session shown on the page has the same 29 characters.</li>
+<li>Codex runs in the foreground of that pane, as <code>ps</code> tells it. The background server and <code>codex exec</code> do not count.</li>
+</ul>
+<p>The title is read in the same call to tmux as the screen, each time the screen is read: before the key, before a text, before Enter and after it. A pane whose title has changed cannot be read, so nothing more is sent.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>What the card finds</th>
+<th>What it says after &quot;answer in the terminal&quot;</th>
+</tr></thead><tbody>
+<tr>
+<td>The setting is not in <code>config.toml</code></td>
+<td>Its window is not known, the line to add, the file and the table to add it in, and that <code>ww setup</code> can do it. An idle card says this too</td>
+</tr>
+<tr>
+<td>The setting is there and no pane has the title</td>
+<td>No tmux window shows it now; one that was open before the title was set has to be opened again</td>
+</tr>
+<tr>
+<td>Two panes have the title</td>
+<td>More than one tmux window shows it</td>
+</tr>
+</tbody></table></div>
+<p>The name of the tmux window on the card comes from the pane that was found. The name the hooks write down is not shown, because it can be that of another window.</p>
+<p><code>ww setup</code> offers to write the line, and asks for it alone (<a href="../../../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-v">install-and-uninstall DSGN-V</a>).</p>
+<h5 id="what-a-wrong-title-could-do">What a wrong title could do</h5>
+<p>A title is text, and every program in a pane can set it. If a pane had the title of a session it does not show, an answer meant for that session could go to it.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>How a title can be wrong</th>
+<th>What stops it</th>
+</tr></thead><tbody>
+<tr>
+<td>A program or a file&#x27;s text sets the id of a session as the title of its own pane</td>
+<td>The session&#x27;s real window has the title too, so there are two, and none is taken. Without a real window, Codex must run in the foreground of that pane, which holds for no other program</td>
+</tr>
+<tr>
+<td>Codex was killed or stopped, and its title stayed</td>
+<td>Codex no longer runs in the foreground there</td>
+</tr>
+<tr>
+<td>Codex in that pane runs a command that sets the title</td>
+<td>Codex runs its commands without the pane&#x27;s terminal. An allowed command that wrote a title to its output and to <code>/dev/tty</code> did not change that of the pane (tried with 0.180.0 on 2026-12-28)</td>
+</tr>
+<tr>
+<td><code>/new</code>, the Command Center or <code>codex resume</code> changes the session in a window</td>
+<td>Codex changes the title first and draws the new session about 4 ms later, as measured on 2026-12-28. The old id is then gone already</td>
+</tr>
+</tbody></table></div>
+<p>For the pane that is taken, the mark still has to fit. A key goes to an approval only when the same command stands there as on the card. What is left is the moment between the last reading and the key, as for Claude Code (<a class="id-ref" href="#DSGN-DH">DSGN-DH</a>). A program that runs as the same user and sets out to deceive could press keys through tmux itself, so the title gives it nothing new.</p>
+<h4 id="what-was-measured">What was measured</h4>
+<p>These facts were measured on 2026-12-28 with Codex 0.180.0 and 0.154.0 in tmux 3.4, with a stand-in for the model service. The prompts look the same in both versions.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What Codex draws</th>
+<th>What answers it</th>
+</tr></thead><tbody>
+<tr>
+<td>Approval of a command</td>
+<td>&quot;Would you like to run the following command?&quot; in bold, the environment, the reason, <code>$</code> and the command, the numbered answers, &quot;Press enter to confirm or esc to cancel&quot;</td>
+<td>The number, alone</td>
+</tr>
+<tr>
+<td>Approval of an edit</td>
+<td>The edits as a part of the conversation, then &quot;Would you like to make the following edits?&quot; with the files</td>
+<td>The number, alone</td>
+</tr>
+<tr>
+<td>&quot;No, and tell Codex what to do differently&quot;</td>
+<td>The turn ends, and the line to type on is empty</td>
+<td>Its number, then the text, then Enter</td>
+</tr>
+<tr>
+<td>Text question, or an empty line</td>
+<td>The line <code>›</code> with &quot;Ask Codex to do anything&quot; in dim letters; in 0.180.0 it stands between two rules</td>
+<td>The text as one paste, then Enter</td>
+</tr>
+<tr>
+<td>An approval that is too tall for the pane</td>
+<td>The title, and &quot;[… 66 lines] ctrl + a view all&quot; in place of the rest; in a very low pane not even the title or the last answers</td>
+<td>The terminal only</td>
+</tr>
+</tbody></table></div>
+<h4 id="when-a-prompt-is-certain">When a prompt is certain</h4>
+<p>Codex draws no border. It puts two spaces before every row of a command, a reason and a file&#x27;s text, so nothing in them can stand at the left edge. The reader goes up from the footer to the first row that begins at the left edge; what lies between is the prompt. It is read only when all of this holds, and flagged otherwise:</p>
+<ul>
+<li>It has exactly one title that is known here, in bold. A command that holds a title of its own gives two.</li>
+<li>There is a row at the left edge above it, so its beginning is not lost, and no row says that lines were left out. Only the last 3,000 rows of the pane are looked at.</li>
+<li>One answer is marked with <code>›</code> at the left edge. The answers are numbered from 1 without a gap, and the last one is &quot;No, and tell Codex what to do differently&quot;, so none is cut off.</li>
+<li>The rows above the command have the names known here: the environment, the reason, a permission rule.</li>
+<li>It holds no sign that a terminal does not show as it is.</li>
+</ul>
+<p>Every row between the title and the answers is shown, as the question or as the command. So a text that is made to look like a part of the prompt can shift the border between the two, and can hide nothing. Codex leaves out signs that steer a terminal or are not seen; its own prompt does not show them either.</p>
+<p>An edit has its text above the prompt, in the conversation. It is taken as the command only when it stands directly above the prompt, names the same files, and has as many added and removed lines as its head says.</p>
+<h4 id="the-state">The state</h4>
+<p>Codex tells when it asks for an approval, but nothing when the owner has answered in the terminal. While the approved command runs, the record still says waiting. When the screen then shows &quot;esc to interrupt&quot; above the line, the card says working and takes no answer. A question of Codex&#x27;s own tool <code>request_user_input</code> has no event either. The card says waiting when that was the last tool and the screen shows neither the line nor a running turn.</p>
+<h4 id="sending-and-what-is-not-sent">Sending, and what is not sent</h4>
+<p>It is as in <a class="id-ref" href="#DSGN-DH">DSGN-DH</a>, with three differences:</p>
+<ul>
+<li>An answer to a text question is pasted. An Enter that follows typed letters at once counts as a new line in Codex.</li>
+<li>A text that begins with <code>!</code> is refused, because Codex runs it as a shell command without asking, also when it is pasted.</li>
+<li>After Enter the line is looked at once more. When the text still stands in it, for example because a list of files opened for a word with <code>@</code>, the card says that it was not sent.</li>
+</ul>
+<p>The rest of a typed text is offered as for Claude Code, except for a text that begins with <code>/</code> or <code>!</code>. Codex runs those as commands of its own or of the shell, and what walter-worker knows after <code>/</code> are the commands and skills of Claude Code.</p>
+<h4 id="what-takes-no-answer-here">What takes no answer here</h4>
+<p>The card says &quot;answer in the terminal&quot; and why. This holds for a session whose window is not found, a prompt that is flagged, a dialog that is not known here (the grant of permissions, a question of <code>request_user_input</code>, a menu, the Command Center beside the session), and a line someone has begun to type on.</p>
+<h4 id="codex-01800">Codex 0.180.0</h4>
+<p>This version was installed on the owner&#x27;s machine on 2026-12-28. Three things are different from 0.154.0:</p>
+<ul>
+<li>Sessions run in a background server (<code>codex app-server</code>), which one window starts and all windows share. The hooks run there, so the process and the tmux name they write down tell no window. This is why the title is used, for both versions.</li>
+<li>The line to type on stands between two rules, and the row that says a turn runs stands above them. In shell mode a <code>!</code> stands in place of <code>›</code>, and the line takes no text from here.</li>
+<li>The Command Center shows the running sessions beside the current one and can switch to them. While it is open, no line is read.</li>
+</ul>
+<p>A session goes on in the server when its window is closed. When it waited, it still waits: the Command Center lists it as &quot;Needs input&quot;, and its card says waiting, with no window to answer in. <code>codex resume &lt;id&gt;</code> opens it again. An idle session stays on the Live page as well until the server stops.</p>
 <h3 id="子问题归属">子问题归属</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -162,6 +281,31 @@
 <td>What a later Claude Code version draws</td>
 <td>AI 查</td>
 <td>UNKNOWN; the card then offers no buttons, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-FE">TST-FE</a> is run again after an update</td>
+</tr>
+<tr>
+<td>Which keys answer each prompt of Codex</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-EG">DSGN-EG</a>, measured on Codex 0.180.0 and 0.154.0</td>
+</tr>
+<tr>
+<td>What another version of Codex draws</td>
+<td>AI 查</td>
+<td>UNKNOWN for every version but 0.154.0 and 0.180.0. A prompt that is not known is flagged, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HR">TST-HR</a> is run again after an update</td>
+</tr>
+<tr>
+<td>How Codex draws the edit or the removal of an existing file in an approval prompt</td>
+<td>AI 查</td>
+<td>As a new file, with the head &quot;Edited&quot; or &quot;Deleted&quot;; copied from Codex 0.180.0 on 2026-12-28</td>
+</tr>
+<tr>
+<td>How this behaves on macOS</td>
+<td>AI 查</td>
+<td>UNKNOWN: it was tried on Linux only</td>
+</tr>
+<tr>
+<td>How the window of a session is found</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DZ">ARD-DZ</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -239,6 +383,11 @@
 <td>0.11.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-DG">DSGN-DG</a>: the colors of the typed text and the rest, and a text that fills the line; <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GE">PRD-GE</a> and <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DX">ARD-DX</a> are named</td>
+</tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-EG">DSGN-EG</a>: a session of Codex, found by the title of its window; <a class="id-ref" href="#DSGN-DG">DSGN-DG</a> and <a class="id-ref" href="#DSGN-DH">DSGN-DH</a> point to it (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

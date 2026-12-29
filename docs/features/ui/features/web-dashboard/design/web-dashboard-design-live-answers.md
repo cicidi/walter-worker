@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-16
+last_verified: 2026-12-28
 ---
 
 # Web Dashboard — Design: answer a waiting session from the page
@@ -44,7 +44,7 @@ A waiting card shows, under the two sunken boxes of DSGN-DC, a box that is open 
 
 - what the session waits for: the question, or "permission: Bash — Create empty file" with the command below it (ARD-DM), and for a dialog of several questions each one in turn;
 - the answers as buttons in their order, the recommended one in the accent color with a ★, each with the key it sends;
-- a line of free text with a Send button. On a choice dialog it gives "Type something else"; on a permission prompt it gives "No" and then the text, which tells Claude what to do instead.
+- a line of free text with a Send button. On a choice dialog it gives "Type something else"; on a permission prompt it gives "No" and then the text, which tells the agent what to do instead. The empty line names the agent, Claude or Codex.
 
 While the owner types in that line, whatever kind of question it belongs to, the likely rest of the text stands dim behind the cursor (ARD-DX). Where it comes from is written in the terminal dashboard's design, under [The rest of a typed text](../../terminal-dashboard/design/terminal-dashboard-design.md#the-rest-of-a-typed-text); `src/ww/dashboard/completion.py` holds these rules once, for both dashboards. `→` at the end of the text or Tab takes the rest, and Escape hides it. With no rest shown, these keys do what they always do, so Tab leads to the next control. Enter and Send send what stands in the line, never the dim rest. While an input method is composing a sign, for example a Chinese one, no rest is shown and no key is taken from it.
 
@@ -69,6 +69,8 @@ The page posts to `/api/v2/sessions/{id}/answer` the mark of what it saw, and ei
 5. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them. For a click, that is the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter. The text is pasted only when the pane surely shows the line it goes to. After "Type something else" that is the dialog with that line open, whose footer says "enter to submit". After "No" it is the session's empty prompt line, with no dialog, seen twice in a row. The pane is read once more before Enter. In every other case nothing more is pressed and the page says so, because Enter would take the highlighted answer of a dialog that came up.
 
 A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.
+
+For a session of Codex see DSGN-EG.
 
 Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer, as measured on 2026-12-16. Neither the server nor its log keeps it; the log says only what kind of answer was sent to which session (PRD-DJ).
 
@@ -106,6 +108,99 @@ The page drops an answer that belongs to an older text. When only Claude Code's 
 
 In place of the dot before the state's name, working shows 🧑‍💻, idle 🧑‍🌾, waiting 🙋, and ready 🙆 (ARD-DF, ARD-DH). Each moves by a CSS animation: the typist rocks, the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Closed and unknown keep their dot. Under `prefers-reduced-motion` the figures stand still.
 
+<a id="dsgn-eg"></a>
+
+## DSGN-EG — A session of Codex
+
+Codex draws its prompts in another way than Claude Code, so the reader has a part of its own for it (`read_codex` in `answers.py`). It gives the same result: a question, its answers, the line of free text, the mark and the flag. The page and the terminal dashboard draw and send that result as they do for Claude Code. This covers PRD-GF.
+
+### The window
+
+Codex has no list that tells which window shows a session. The window is found by its title (ARD-DZ). With `terminal_title = ["thread-id"]` under `[tui]` in its `config.toml`, Codex writes the session's id into the title of its window. tmux keeps that title for each pane. A pane counts for a session only when all of this holds:
+
+- Its title is the id and nothing else. Codex writes the first 29 of the 36 characters and three points; both forms are taken. An id that stands inside a longer title does not count.
+- It is the only pane of the tmux server with that title, and no second session shown on the page has the same 29 characters.
+- Codex runs in the foreground of that pane, as `ps` tells it. The background server and `codex exec` do not count.
+
+The title is read in the same call to tmux as the screen, each time the screen is read: before the key, before a text, before Enter and after it. A pane whose title has changed cannot be read, so nothing more is sent.
+
+| What the card finds | What it says after "answer in the terminal" |
+|---|---|
+| The setting is not in `config.toml` | Its window is not known, the line to add, the file and the table to add it in, and that `ww setup` can do it. An idle card says this too |
+| The setting is there and no pane has the title | No tmux window shows it now; one that was open before the title was set has to be opened again |
+| Two panes have the title | More than one tmux window shows it |
+
+The name of the tmux window on the card comes from the pane that was found. The name the hooks write down is not shown, because it can be that of another window.
+
+`ww setup` offers to write the line, and asks for it alone ([install-and-uninstall DSGN-V](../../../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-v)).
+
+#### What a wrong title could do
+
+A title is text, and every program in a pane can set it. If a pane had the title of a session it does not show, an answer meant for that session could go to it.
+
+| How a title can be wrong | What stops it |
+|---|---|
+| A program or a file's text sets the id of a session as the title of its own pane | The session's real window has the title too, so there are two, and none is taken. Without a real window, Codex must run in the foreground of that pane, which holds for no other program |
+| Codex was killed or stopped, and its title stayed | Codex no longer runs in the foreground there |
+| Codex in that pane runs a command that sets the title | Codex runs its commands without the pane's terminal. An allowed command that wrote a title to its output and to `/dev/tty` did not change that of the pane (tried with 0.180.0 on 2026-12-28) |
+| `/new`, the Command Center or `codex resume` changes the session in a window | Codex changes the title first and draws the new session about 4 ms later, as measured on 2026-12-28. The old id is then gone already |
+
+For the pane that is taken, the mark still has to fit. A key goes to an approval only when the same command stands there as on the card. What is left is the moment between the last reading and the key, as for Claude Code (DSGN-DH). A program that runs as the same user and sets out to deceive could press keys through tmux itself, so the title gives it nothing new.
+
+### What was measured
+
+These facts were measured on 2026-12-28 with Codex 0.180.0 and 0.154.0 in tmux 3.4, with a stand-in for the model service. The prompts look the same in both versions.
+
+| Case | What Codex draws | What answers it |
+|---|---|---|
+| Approval of a command | "Would you like to run the following command?" in bold, the environment, the reason, `$` and the command, the numbered answers, "Press enter to confirm or esc to cancel" | The number, alone |
+| Approval of an edit | The edits as a part of the conversation, then "Would you like to make the following edits?" with the files | The number, alone |
+| "No, and tell Codex what to do differently" | The turn ends, and the line to type on is empty | Its number, then the text, then Enter |
+| Text question, or an empty line | The line `›` with "Ask Codex to do anything" in dim letters; in 0.180.0 it stands between two rules | The text as one paste, then Enter |
+| An approval that is too tall for the pane | The title, and "[… 66 lines] ctrl + a view all" in place of the rest; in a very low pane not even the title or the last answers | The terminal only |
+
+### When a prompt is certain
+
+Codex draws no border. It puts two spaces before every row of a command, a reason and a file's text, so nothing in them can stand at the left edge. The reader goes up from the footer to the first row that begins at the left edge; what lies between is the prompt. It is read only when all of this holds, and flagged otherwise:
+
+- It has exactly one title that is known here, in bold. A command that holds a title of its own gives two.
+- There is a row at the left edge above it, so its beginning is not lost, and no row says that lines were left out. Only the last 3,000 rows of the pane are looked at.
+- One answer is marked with `›` at the left edge. The answers are numbered from 1 without a gap, and the last one is "No, and tell Codex what to do differently", so none is cut off.
+- The rows above the command have the names known here: the environment, the reason, a permission rule.
+- It holds no sign that a terminal does not show as it is.
+
+Every row between the title and the answers is shown, as the question or as the command. So a text that is made to look like a part of the prompt can shift the border between the two, and can hide nothing. Codex leaves out signs that steer a terminal or are not seen; its own prompt does not show them either.
+
+An edit has its text above the prompt, in the conversation. It is taken as the command only when it stands directly above the prompt, names the same files, and has as many added and removed lines as its head says.
+
+### The state
+
+Codex tells when it asks for an approval, but nothing when the owner has answered in the terminal. While the approved command runs, the record still says waiting. When the screen then shows "esc to interrupt" above the line, the card says working and takes no answer. A question of Codex's own tool `request_user_input` has no event either. The card says waiting when that was the last tool and the screen shows neither the line nor a running turn.
+
+### Sending, and what is not sent
+
+It is as in DSGN-DH, with three differences:
+
+- An answer to a text question is pasted. An Enter that follows typed letters at once counts as a new line in Codex.
+- A text that begins with `!` is refused, because Codex runs it as a shell command without asking, also when it is pasted.
+- After Enter the line is looked at once more. When the text still stands in it, for example because a list of files opened for a word with `@`, the card says that it was not sent.
+
+The rest of a typed text is offered as for Claude Code, except for a text that begins with `/` or `!`. Codex runs those as commands of its own or of the shell, and what walter-worker knows after `/` are the commands and skills of Claude Code.
+
+### What takes no answer here
+
+The card says "answer in the terminal" and why. This holds for a session whose window is not found, a prompt that is flagged, a dialog that is not known here (the grant of permissions, a question of `request_user_input`, a menu, the Command Center beside the session), and a line someone has begun to type on.
+
+### Codex 0.180.0
+
+This version was installed on the owner's machine on 2026-12-28. Three things are different from 0.154.0:
+
+- Sessions run in a background server (`codex app-server`), which one window starts and all windows share. The hooks run there, so the process and the tmux name they write down tell no window. This is why the title is used, for both versions.
+- The line to type on stands between two rules, and the row that says a turn runs stands above them. In shell mode a `!` stands in place of `›`, and the line takes no text from here.
+- The Command Center shows the running sessions beside the current one and can switch to them. While it is open, no line is read.
+
+A session goes on in the server when its window is closed. When it waited, it still waits: the Command Center lists it as "Needs input", and its card says waiting, with no window to answer in. `codex resume <id>` opens it again. An idle session stays on the Live page as well until the server stops.
+
 ## 子问题归属
 
 | 子问题 | 归属 | 依据 |
@@ -117,6 +212,11 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | Reading the pane's screen rather than the hooks | AI 查完人决定 | DSGN-DF; accepted by the owner on 2026-12-26 (QUES-CM) |
 | Whether a new line inside pasted text reaches Claude as part of the answer | AI 查 | Yes with bracketed paste, measured 2026-12-16 on Claude Code 2.1.348 (session 6aa508bf); TST-FE checks it again |
 | What a later Claude Code version draws | AI 查 | UNKNOWN; the card then offers no buttons, and TST-FE is run again after an update |
+| Which keys answer each prompt of Codex | AI 查 | DSGN-EG, measured on Codex 0.180.0 and 0.154.0 |
+| What another version of Codex draws | AI 查 | UNKNOWN for every version but 0.154.0 and 0.180.0. A prompt that is not known is flagged, and TST-HR is run again after an update |
+| How Codex draws the edit or the removal of an existing file in an approval prompt | AI 查 | As a new file, with the head "Edited" or "Deleted"; copied from Codex 0.180.0 on 2026-12-28 |
+| How this behaves on macOS | AI 查 | UNKNOWN: it was tried on Linux only |
+| How the window of a session is found | 人决定 | ARD-DZ |
 
 ## Change Log
 
@@ -136,3 +236,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.10.2 | 2026-12-27 | DSGN-DI: when the server listens beyond this machine and when it asks for a password (DSGN-A) |
 | 0.11.0 | 2026-12-28 | DSGN-DG, DSGN-DI, DSGN-DK: a typed text is completed as in the terminal dashboard (cicidi/walter-worker#271) |
 | 0.11.1 | 2026-12-28 | DSGN-DG: the colors of the typed text and the rest, and a text that fills the line; PRD-GE and ARD-DX are named |
+| 0.12.0 | 2026-12-28 | DSGN-EG: a session of Codex, found by the title of its window; DSGN-DG and DSGN-DH point to it (cicidi/walter-worker#275) |

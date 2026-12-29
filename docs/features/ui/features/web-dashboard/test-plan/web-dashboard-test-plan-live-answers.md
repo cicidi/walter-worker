@@ -4,7 +4,7 @@ type: test-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-26
+last_verified: 2026-12-28
 ---
 
 # Web Dashboard — Test Plan: answer a waiting session from the page
@@ -29,10 +29,12 @@ This is a part of the [test plan](web-dashboard-test-plan-live-sessions.md). It 
 | **TST-FH** | PRD-DL | The idle card shows 🧑‍🌾 with its animation, the waiting card 🙋, the working card 🧑‍💻 typing | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
 | **TST-HO** | PRD-GE | One table of typed texts, in English and Chinese, with commands and texts without a match, gives the same results from the shared module, the terminal's line and the web request. A prompt or a command that is new is offered without a restart. A request from another machine, through a proxy or without the page's header is refused and gets no prompt text. Nothing typed is logged, and no session is reached | `tests/python/test_completion.py` | pass 2026-12-28 |
 | **TST-HP** | PRD-GE | In each kind of line the rest is shown; `→` and Tab take it, and without one Tab goes to the next control; Enter and Send leave it out; Escape hides it. No rest and no key while a sign is composed; an older answer is dropped; a new suggestion moves neither cursor nor rest. The rest stands right behind the text, short or long, at 1600 and 360 pixels, with a contrast of at least 4.5 to 1 | `tests/browser/test_pages.py` | pass 2026-12-28 |
+| **TST-HQ** | PRD-GF | Screens copied from Codex 0.154.0 and 0.180.0 give the question, the command and the answers; a forged, cut or unknown one gives the flag and no answers. The pane is the one with the exact title in which Codex runs in the foreground. No pane, two panes, a longer or cut title, another program there, two sessions with one title: no answer. A title that changes before the key, before the text or before Enter stops it. Without the setting the card names the line to add. An old mark, another machine and a text with `!` are refused; the command is kept nowhere; no command of Claude Code is offered. The page and the terminal dashboard show, name and send it | `tests/python/test_live_answers_codex.py`, `tests/python/test_completion.py`, `tests/tui/test_board_answers_codex.py`, `tests/browser/test_page_answers_codex.py` | pass 2026-12-28 |
+| **TST-HR** | PRD-GF | On a local port, one of two real windows of Codex 0.180.0 behind its server is answered from its card, on the page and in `ww dashboard`: allowed, refused, refused with a text, a text question, a new prompt; then the same for the other window on the page. The window that is not meant stays as it was each time. A session in two windows and one left with `/new` take nothing | By hand with Playwright and with mouse and keys in tmux, with a stand-in for the model service | pass 2026-12-28 |
 
 ## Test Execution Order
 
-The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FE runs last, on the branch's dashboard before the merge.
+The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FE and TST-HR run last, on the branch's dashboard before the merge.
 
 ## Expected Pass Threshold
 
@@ -52,6 +54,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DK | TST-FF, TST-FG |
 | PRD-DL | TST-FH |
 | PRD-GE | TST-HO, TST-HP |
+| PRD-GF | TST-HQ, TST-HR |
 | PRD-EW | TST-GZ; on the page `test_pages.py` `test_a_permission_prompt_shows_its_command_and_a_new_one_takes_no_click_at_once` |
 
 ## Change Log
@@ -69,3 +72,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.9 | 2026-12-26 | Traceability of PRD-EW |
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.0 | 2026-12-28 | TST-HO and TST-HP |
+| 0.11.0 | 2026-12-28 | TST-HQ and TST-HR |

@@ -73,8 +73,10 @@
 <li>It leaves out the warning about the <code>CLAUDE.local.md</code> of a parent folder, because Codex loaded none.</li>
 </ul>
 <p>Codex shortens what a hook says to about 2,500 tokens and drops the middle. The hook&#x27;s entry in <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> therefore sets <code>additionalContextLimit</code> to 12,000. Claude Code 2.1.349 accepts the entry and ignores that key.</p>
+<a id="dsgn-o--a-feature-works-in-both-agents"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — A feature works in both agents</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AD">PRD-AD</a>. The specification of a feature says what a session of Codex gets, in the clause that says it for Claude Code or in one beside it. What Codex does not allow stands there with the reason and the version it was seen in. The review of a feature asks for it. The first clause written this way is <a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a> of the web dashboard.</p>
 <h3 id="test-strategy">Test Strategy</h3>
-<p><a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AG">TST-AG</a> of the <a href="../test-plan/walter-worker-test-plan.html">test plan</a>. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.</p>
+<p><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AD">PRD-AD</a> is a rule for documents and is checked in the review of each feature. For <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AA">PRD-AA</a> there is <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-AG">TST-AG</a> of the <a href="../test-plan/walter-worker-test-plan.html">test plan</a>. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
@@ -99,6 +101,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-M">DSGN-M</a> (cicidi/walter-worker#251)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-O">DSGN-O</a> (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

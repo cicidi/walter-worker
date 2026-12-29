@@ -88,9 +88,19 @@ A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the fe
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
 of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
 
-What is not the same in Codex: only Claude Code leads a team; the Live page shows a waiting session of Codex but
-does not answer it; no cost is recorded, because Codex tells none; and its status bar has only the items Codex
-brings, which you choose with `/statusline`.
+What is not the same in Codex: only Claude Code leads a team; no cost is recorded, because Codex tells none; and its
+status bar has only the items Codex brings, which you choose with `/statusline`.
+
+To answer a session of Codex in tmux from the Live page or `ww dashboard`, its window must show its id as the title.
+`ww setup` offers to add the line for that. By hand, put it under `[tui]` in `~/.codex/config.toml` and open Codex again:
+
+```toml
+[tui]
+terminal_title = ["thread-id"]
+```
+
+This was tried with Codex 0.154.0 and 0.180.0. A text that begins with `!` is not sent, because Codex would run it as
+a command.
 
 ### Set up the terminal
 
@@ -104,6 +114,7 @@ there and everything it would do, and asks before it does it:
 | configuration | Puts a block of three lines at the top of `~/.tmux.conf`. What you write below it wins |
 | claude-tmux | Installs it when `cargo` is there. It is optional |
 | status bar | Switches on the status line of Claude Code |
+| Codex | Where Codex is used: asks whether to add the line that lets the Live page answer its sessions |
 
 It asks again before it uses `sudo` and before it changes something you made. `~/.tmux.conf` is backed
 up first. You can run it again at any time: what is in place is left alone.

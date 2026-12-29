@@ -4,7 +4,7 @@ type: impl-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-16
+last_verified: 2026-12-28
 ---
 
 # Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)
@@ -79,7 +79,7 @@ The live states read the pane of an idle or ready session too, and give `ask` of
 
 **依赖：** IMPL-DO
 
-**挡住：** IMPL-DR, IMPL-EJ
+**挡住：** IMPL-DR, IMPL-EJ, IMPL-EK
 
 **完成标准：** TST-FF, TST-FG and TST-FH pass, and the change is deployed on port 8099.
 
@@ -103,9 +103,21 @@ The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/compl
 
 **依赖：** IMPL-DP
 
-**挡住：** 无
+**挡住：** IMPL-EK
 
 **完成标准：** TST-HO and TST-HP pass, and `tests/tui/test_typing.py` passes unchanged.
+
+## IMPL-EK — Answer a session of Codex
+
+**状态：** 已完成 2026-12-28（commits `47824c19`, `7bffdf9f`, `a727a80f`, `a45c3486`）
+
+`answers.py` gets a reader for the screen of Codex, and `live.py` finds the pane by its title (DSGN-EG). `codex_title.py` holds the setting for it, which `ww setup` offers to write. `send` pastes the answer to a text question, refuses a text with `!` and looks at the line after Enter. The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.
+
+**依赖：** IMPL-DP, IMPL-EJ
+
+**挡住：** 无
+
+**完成标准：** TST-HQ and TST-HR pass, and `tests/python/test_live_answers.py` passes unchanged.
 
 ## Change Log
 
@@ -122,3 +134,4 @@ The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/compl
 | 0.9 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.0 | 2026-12-28 | IMPL-EJ, done |
+| 0.11.0 | 2026-12-28 | IMPL-EK, done |

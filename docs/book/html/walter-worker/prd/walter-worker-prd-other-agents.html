@@ -64,15 +64,15 @@
 <td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the shared rules of a project, and its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> only takes them in with the line <code>@AGENTS.md</code>. The user&#x27;s private rules and the feature stay in <code>CLAUDE.local.md</code>, and a session of Codex is given that file too (<a href="../decision-history/walter-worker-decision-history.html#ard-s">ARD-S</a>, design <a href="../design/walter-worker-design-other-agents.html">DSGN-M</a>).</td>
 </tr>
 <tr>
-<td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
-<td>A feature counts as finished only when it works in Claude Code and in Codex. Where Codex does not allow a part of it, the feature&#x27;s spec names that part and the reason, and where the user would look for it, the program says so too (cicidi/walter-worker#275).</td>
+<td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
+<td>A feature counts as finished only when it works in Claude Code and in Codex. Where Codex does not allow a part of it, the feature&#x27;s spec names that part and the reason, and where the user would look for it, the program says so too (<a href="../decision-history/walter-worker-decision-history.html#ard-u">ARD-U</a>, design <a href="../design/walter-worker-design-other-agents.html">DSGN-O</a>).</td>
 </tr>
 </tbody></table></div>
 <p>What else holds for a session of Codex stands in its area: its records and its place on the Live page in PRD-T and PRD-U of <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a>, and its tasks in PRD-AJ and PRD-AK of <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</p>
 <p>The two checks before a change, for a feature and for the pull request mode, hold in Codex by <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and PRD-AF of <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
-<li>OpenCode in the rule of <a class="id-ref" href="#PRD-AB">PRD-AB</a>: what it supports is said in each area (cicidi/walter-worker#273 has its sessions on the Live page).</li>
+<li>OpenCode in the rule of <a class="id-ref" href="#PRD-AD">PRD-AD</a>: what it supports is said in each area (cicidi/walter-worker#273 has its sessions on the Live page).</li>
 <li>A lead that runs in Codex: only Claude Code leads a team for now, and Codex takes tasks. The owner decided it in cicidi/walter-worker#251.</li>
 <li>Rules for all projects of a user, which Codex reads from the user&#x27;s own <code>~/.codex/AGENTS.md</code>.</li>
 </ul>
@@ -103,7 +103,12 @@
 <tr>
 <td>0.2.0</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#PRD-AB">PRD-AB</a>: a feature is finished when it works in both agents, the owner&#x27;s rule (cicidi/walter-worker#275)</td>
+<td><a class="id-ref" href="#PRD-AD">PRD-AD</a>: a feature is finished when it works in both agents, the owner&#x27;s rule (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AD">PRD-AD</a> names its decision and its clause</td>
 </tr>
 </tbody></table></div>
       </div>

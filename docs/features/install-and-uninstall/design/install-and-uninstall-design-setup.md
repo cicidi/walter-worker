@@ -26,6 +26,7 @@ The command goes through these steps. It first looks at all of them, prints one 
 | configuration | writes `~/.ww/tmux/` and the block in `~/.tmux.conf` (DSGN-T); sets the folder of the saves to mode 0700, and says where it is and that it holds the command line of every pane | says why |
 | `claude-tmux` | installs it with `cargo install claude-tmux --locked` when `cargo` is there and the program is not | says that it is optional and how to get it; this is not a failure |
 | status bar | switches walter-worker's on ([claude-status-bar DSGN-B](../../ui/features/claude-status-bar/design/claude-status-bar-design.md#dsgn-b)) | says why |
+| Codex | asks whether to put one line into its `config.toml` (DSGN-V); this step is there only when Codex has a folder | names the line and the table it belongs in |
 
 | Option | Meaning |
 |---|---|
@@ -71,6 +72,16 @@ When the server named `default` runs, setup lets it read all of the user's files
 
 **After an update.** The shipped configuration can change with a new version. The installer of DSGN-B does not touch `~/.ww/tmux/`; a fresh session start copies the two files again when setup ran before and they differ. A session that is compacted does not copy them, because it still runs the hook of the old version and would bring the old files back. They are walter-worker's own files, so no question is asked.
 
+<a id="dsgn-v"></a>
+
+### DSGN-V — The title of a Codex window
+
+The Live page finds the window of a Codex session by its title, which needs `terminal_title = ["thread-id"]` under `[tui]` in `config.toml` ([web dashboard DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)). That file is the user's, in `$CODEX_HOME` or `~/.codex`. So setup shows the line and asks for it with a question of its own; with `--yes` alone nothing is written (PRD-AP).
+
+After a yes, setup backs the file up under the label `setup` (PRD-AQ) and writes it in one step. The line goes below `[tui]`, or with that table to the end of the file. Setup reads the result before it writes it: everything but this one setting must be as it was. When it is not, when the user has a title of their own, or when the file cannot be read, setup changes nothing and names the line to add by hand.
+
+The line ends in a comment that names walter-worker. `--remove` takes out a line with that comment and leaves one the user wrote.
+
 
 ## Change Log
 
@@ -87,3 +98,4 @@ When the server named `default` runs, setup lets it read all of the user's files
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.8.1 | 2026-12-27 | A `setup.json` changed by hand is named instead of ending in a Python error |
 | 0.9.0 | 2026-12-27 | DSGN-T, DSGN-U: a `status-right` of the user's that stops the saving is named, and setup offers the missing call |
+| 0.10.0 | 2026-12-28 | DSGN-S, DSGN-V: setup offers the line for the title of a Codex window (cicidi/walter-worker#275) |

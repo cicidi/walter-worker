@@ -41,9 +41,13 @@ The hook `on-session-start.sh` knows Codex by `in_codex` in `feature_gate.py`: a
 
 Codex shortens what a hook says to about 2,500 tokens and drops the middle. The hook's entry in `hooks/hooks.json` therefore sets `additionalContextLimit` to 12,000. Claude Code 2.1.349 accepts the entry and ignores that key.
 
+### DSGN-O — A feature works in both agents
+
+This implements PRD-AD. The specification of a feature says what a session of Codex gets, in the clause that says it for Claude Code or in one beside it. What Codex does not allow stands there with the reason and the version it was seen in. The review of a feature asks for it. The first clause written this way is [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg) of the web dashboard.
+
 ## Test Strategy
 
-TST-AG of the [test plan](../test-plan/walter-worker-test-plan.md). Codex itself needs an account or a stand-in for the model, so the last part is done by hand.
+PRD-AD is a rule for documents and is checked in the review of each feature. For PRD-AA there is TST-AG of the [test plan](../test-plan/walter-worker-test-plan.md). Codex itself needs an account or a stand-in for the model, so the last part is done by hand.
 
 ## Risks and Mitigations
 
@@ -57,3 +61,4 @@ TST-AG of the [test plan](../test-plan/walter-worker-test-plan.md). Codex itself
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | DSGN-M (cicidi/walter-worker#251) |
+| 0.2.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |

@@ -66,6 +66,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability); PRD-K and PRD-P also TST-X |
 | PRD-X | TST-V, TST-Z, TST-AA to TST-AE |
 | PRD-AA | TST-AG |
+| PRD-AD | none: a rule for documents, checked in the review of each feature |
 
 ## Change Log
 
@@ -87,3 +88,4 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.14.0 | 2026-12-28 | TST-AG added |
 | 0.15.0 | 2026-12-28 | TST-Z: `--dry-run`; TST-AC: ran on a Mac |
+| 0.15.1 | 2026-12-28 | Traceability of PRD-AD |
