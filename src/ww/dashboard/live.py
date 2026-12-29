@@ -29,6 +29,7 @@ window that was forgotten, and it is no longer listed.
 
 from __future__ import annotations
 
+import fcntl
 import importlib.util
 import json
 import os
@@ -744,8 +745,11 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
         ask = _ask(sid, agent, entry, state, question) if not quick and state in ("waiting", "idle", "ready") else None
         if agent == "codex" and not quick and state == "waiting" and not ask:
             state = "working"  # the approval was given in the terminal or here, and the turn runs
-        elif agent == "codex" and state == "working" and record.get("tool") == "request_user_input" and entry.get("pane"):
-            ask = _ask(sid, agent, entry, "waiting", None)  # no event tells of this tool's question
+        elif agent == "codex" and state == "working" and entry.get("pane"):
+            # No event tells of the question of this tool, nor of the second approval that one reply needs.
+            asks = record.get("tool") == "request_user_input"
+            ask = _ask(sid, agent, entry, "waiting" if asks else state, None)
+            ask = ask if asks or ask and ask["kind"] == "permission" else None
             state = "waiting" if ask else state
         active = db.get("duration_min")
         counted = bool(db) or sid in files  # else no hook and no import has seen it, and nothing was counted
@@ -826,7 +830,8 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
     """Gives one answer to what a session waits on. Returns an HTTP status and what stopped it, if anything.
 
     Claude Code is asked again (for Codex, the titles of the panes) and the pane read again first, so that a key
-    goes only to the question the owner saw (`seen` is its mark).
+    goes only to the question the owner saw (`seen` is its mark). From that last reading until the question is gone
+    from the screen no other answer goes to the pane, from the page or from a terminal dashboard.
     """
     _list["at"] = 0.0  # ask again: a key must not go to a session that has moved on
     now = time.time()
@@ -842,8 +847,31 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
     if not ask:
         return 409, "The session no longer waits on a question it can be answered on from here."
     # The other sessions were read since: the pane is looked at once more, as the last thing before the key.
-    now_asked = ask["mark"] == seen and _ask(sid, agent, entry, session["state"], session["question"])
-    if not now_asked or now_asked["mark"] != seen:
-        return 409, "The session has moved on to another question."
-    stopped = answers.send(pane, ask, key, text)
+    def look() -> dict:
+        return _ask(sid, agent, entry, session["state"], session["question"]) or {}
+
+    file = places.folder() / "analytics" / "answers" / f"{pane}.lock"
+    try:
+        places.mkdir(file.parent)
+        with file.open("a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock.seek(0)
+            if float(lock.read() or 0) > now:  # when the last answer was given: after this one was asked for
+                return 409, "Another answer was just given to this session. Nothing was sent."
+            now_asked = ask["mark"] == seen and look()
+            if not now_asked or now_asked["mark"] != seen:
+                return 409, "The session has moved on to another question."
+            if now_asked.get("held"):
+                return 409, f"Nothing was sent: {now_asked['held']}."
+            stopped = answers.send(pane, ask, key, text)
+            for _ in range(40 if ask["kind"] in ("permission", "choice") and not stopped else 0):
+                if look().get("mark") != seen:  # the next answer must not meet the old screen
+                    break
+                time.sleep(0.05)
+            lock.truncate(0)
+            lock.write(str(time.time()))
+    except BlockingIOError:
+        return 409, "Another answer is just being given to this session. Nothing was sent."
+    except OSError as error:
+        return 409, f"Nothing was sent: {file} cannot be locked ({error})."
     return (409 if stopped else 200), stopped

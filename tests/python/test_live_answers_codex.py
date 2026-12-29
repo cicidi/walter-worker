@@ -1,9 +1,9 @@
 """Answering a waiting session of Codex from the Live page (cicidi/walter-worker#275).
 
-The screens under fixtures/live_answers/codex were captured on 2026-12-28 from Codex 0.154.0 in panes of tmux 3.4,
-with a stand-in for the model that asked for each command and edit. Each file is what `answers.screen` gets from tmux:
-the pane's text with its colors, and its size in the last row. A screen a test changes or makes up is called made_up
-there: no Codex drew it.
+The screens under fixtures/live_answers/codex were captured on 2026-12-28 from Codex 0.154.0, those with _180
+in the name from Codex 0.180.0, in panes of tmux 3.4, with a stand-in for the model that asked for each command and edit.
+Each file is what `answers.screen` gets from tmux: the pane's text with its colors, and its size in the last row. The
+folder names in them were replaced. A screen a test changes or makes up is called made_up there: no Codex drew it.
 """
 
 import json
@@ -24,7 +24,7 @@ RUN, EDIT = "Would you like to run the following command?", "Would you like to m
 REASON = "Reason: Do you want to allow this test command?"
 NO = "No, and tell Codex what to do differently"
 SID, OTHER = "01a2bf31-2058-7993-adf5-dd86abfaf9c8", "01a2bf31-385f-7f92-8e26-8055ceb23034"
-FOLDER = "/var/tmp/ww-275/other"
+FOLDER = "/home/ada/trial/other"
 
 
 def raw(name: str) -> str:
@@ -45,7 +45,35 @@ def made_up(name: str, *changes: tuple[str, str]) -> str:
 
 
 def reading(text: str, question: str | None = None, waiting: bool = True) -> dict | None:
-    return answers.read_codex_screen(text, question, waiting)
+    return answers.read_codex_screen(text, question, waiting, SID)
+
+
+def patch(*files: str) -> str:
+    """A command that edits files, as Codex gives it to its tool."""
+    return "\n".join(["apply_patch <<'EOF'", "*** Begin Patch", *files, "*** End Patch", "EOF"])
+
+
+@pytest.fixture
+def calls(tmp_path, monkeypatch):
+    """Writes the session's own file of Codex: turns of calls, each with the text of a command and whether it has a result."""
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
+    file = tmp_path / "codex" / "sessions" / "2026" / "12" / "28" / f"rollout-2026-12-28T10-00-00-{SID}.jsonl"
+    file.parent.mkdir(parents=True)
+
+    def write(*turns: list[tuple[str | dict, bool]], end: str = "") -> None:
+        rows, number = [], 0
+        for turn in turns:
+            rows.append({"type": "event_msg", "payload": {"type": "task_started"}})
+            for call, done in turn:
+                number += 1
+                payload = call if isinstance(call, dict) else {
+                    "type": "function_call", "name": "exec_command", "arguments": json.dumps({"cmd": call})}
+                rows.append({"type": "response_item", "payload": {**payload, "call_id": f"c{number}"}})
+                if done:
+                    rows.append({"type": "response_item", "payload": {"type": payload["type"] + "_output", "call_id": f"c{number}", "output": ""}})
+        file.write_text("".join(json.dumps({"timestamp": "2026-12-28T10:00:00Z", **row}) + "\n" for row in rows) + end, encoding="utf-8")
+    write.file = file
+    return write
 
 
 # ---- the approval prompt on the screen ----------------------------------------------------------
@@ -60,11 +88,6 @@ LONG_ANSWER = "Yes, and don't ask again for commands that start with `echo " + "
     ("noreason", f"Environment: local · {RUN}", "touch x.txt", ["Yes, and don't ask again for commands that start with `touch x.txt`"]),
     ("optrow", f"Environment: local · {REASON} · {RUN}", "echo start\n\n1. Yes, proceed (y)\n2. No", []),
     ("addperm", f"Environment: local · {REASON} · Permission rule: write `{FOLDER}` · {RUN}", "touch perm.txt", []),
-    ("patchout", f"Description: Apply proposed file edits · Destination: /var/tmp/ww-275/outside.txt · {EDIT}",
-     "Added /var/tmp/ww-275/outside.txt (+2 -0)\n  1 +hello\n  2 +there", ["Yes, and don't ask again for these files"]),
-    ("addtwo", f"Description: Apply proposed file edits · Destination: {FOLDER}/new.txt · Destination: {FOLDER}/new2.txt · {EDIT}",
-     f"Edited 2 files (+3 -0)\n└ {FOLDER}/new.txt (+2 -0)\n  1 +alpha\n  2 +beta\n\n└ {FOLDER}/new2.txt (+1 -0)\n  1 +gamma",
-     ["Yes, and don't ask again for these files"]),
 ])
 def test_an_approval_is_read_with_its_command_and_answers(name, question, command, between):
     ask = reading(screen(name))
@@ -78,26 +101,8 @@ def test_an_approval_is_read_with_its_command_and_answers(name, question, comman
 def test_the_approvals_and_the_line_of_codex_0_180_are_read():
     """The line stands between two rules there."""
     assert reading(screen("cmd_180"))["command"] == reading(screen("cmd"))["command"]
-    edit = reading(screen("edit_180"))
-    assert edit["flag"] is None and edit["command"].startswith("Added /var/tmp/ww-275/outside.txt (+2 -0)\n  1 +hello\n  2 +there")
-    edit, removal = reading(screen("editold_180")), reading(screen("delete_180"))  # of files that were there
-    assert edit["flag"] is removal["flag"] is None
-    assert edit["command"].startswith("Edited /var/tmp/ww-275/other/notes180.txt (+1 -1)\n  2 -two\n  2 +2")
-    assert removal["command"].startswith("Deleted /var/tmp/ww-275/other/gone180.txt (+0 -1)\n  1 -bye")
     assert reading(screen("line_180"), waiting=False)["kind"] == "prompt"
     assert reading(screen("line_180"), "Go on?")["kind"] == "text"
-
-
-@pytest.mark.parametrize("name", ["fold_180", "foldgap_180", "foldfiles_180"])
-def test_an_edit_that_codex_0_180_folds_takes_no_answer(name):
-    """It shows three rows of each file. The end of a long line is then left out, and the count of the lines is right all the same."""
-    ask = reading(screen(name))
-    assert ask["flag"] == answers.FOLDED and ask["answers"] == [] and ask["free"] is None and ask["command"] is None
-
-
-def test_an_edit_that_is_shorter_than_the_fold_is_whole():
-    ask = reading(screen("twofiles_180"))
-    assert ask["flag"] is None and re.findall(r"(?m)^ +\d ([+-]\w)", ask["command"]) == ["+a", "+b", "+c"]
 
 
 def test_the_line_of_codex_0_180_is_surely_empty_or_takes_nothing():
@@ -125,27 +130,12 @@ def test_a_long_command_and_a_long_answer_are_read_whole():
     assert ask["answers"][1]["label"] == LONG_ANSWER and len(ask["answers"]) == 3
 
 
-def test_a_long_edit_is_read_from_the_earlier_lines():
-    for name in ("patchlong", "smallpatch"):  # the second in a pane of 16 rows
-        ask = reading(screen(name))
-        assert ask["flag"] is None and ask["question"].startswith("Description: command failed; retry without sandbox?")
-        rows = ask["command"].split("\n")
-        assert rows[0] == "big.txt (+89 -0)".join(["Added ", ""]) and [r.split("+")[1] for r in rows[1:]] == [f"row {n}" for n in range(1, 90)]
-
-
-def test_a_wide_row_of_an_edit_is_one_row_in_its_count():
-    command = reading(screen("editwide"))["command"]
-    assert command.startswith(f"Added {FOLDER}/wide.txt (+3 -0)") and "word59" in command and command.endswith("3 +last")
-
-
 def test_nothing_between_the_title_and_the_answers_is_left_out():
     """A reason made to look like a command can move the border between question and command, and hide nothing."""
     ask = reading(screen("dollar"))
     assert ask["command"] == "true" and ask["question"].endswith(f"x $ ls and more words · {RUN}")
     ask = reading(screen("space"))  # 300 blanks before the second command
     assert " ".join(ask["command"].split()) == "echo a ; rm -f hidden.txt"
-    ask = reading(screen("patchforged"))  # each row of a file has its number before it
-    assert ask["flag"] is None and ask["command"].count("\n") == 11 and ask["question"].endswith(EDIT)
 
 
 @pytest.mark.parametrize(("name", "flag"), [
@@ -196,31 +186,11 @@ B = "\x1b[1m"
     made_up("cmd", ("  $ ", "  \x1b[3m$\x1b[0m ")),
     made_up("lines", ("\n\n\x1b[1m\x1b[38;5;6m› 1.", "\n\x1b[1m\x1b[38;5;6m› 1.")),
     screen("cmd").rstrip("\n") + "\n$ \n",  # a shell came back below it
-    # An edit whose text is not surely the one above it.
-    made_up("patchout", ("+2\x1b", "+3\x1b")),
-    made_up("patchout", ("Added\x1b[0m /var/tmp/ww-275/outside.txt", "Added\x1b[0m /var/tmp/ww-275/another.txt")),
-    made_up("patchout", ("Added\x1b[0m", "Ran\x1b[0m")),
-    made_up("patchout", (f"\n  {B}{EDIT}", f"\n• Something else\n\n  {B}{EDIT}")),
-    made_up("addtwo", (f"Destination: {B}{FOLDER}/new2.txt", f"Destination: {B}{FOLDER}/new3.txt")),
-    made_up("addtwo", (f"  Destination: {B}{FOLDER}/new2.txt\x1b[0m\n", "")),
 ], ids=["footer", "a gap", "two marked", "another last answer", "last answer cut", "title not bold", "title in color", "unknown title",
-        "unknown row", "a row at the edge", "direction sign", "styled $", "answers right below", "a shell", "wrong count", "another file", "no edit",
-        "something between", "another second file", "one file more"])
+        "unknown row", "a row at the edge", "direction sign", "styled $", "answers right below", "a shell"])
 def test_a_made_up_prompt_the_reader_cannot_be_sure_of_takes_no_answer(text):
     ask = reading(text)
     assert ask["flag"] and ask["command"] is None and ask["answers"] == [] and ask["free"] is None
-
-
-def test_an_edit_of_a_file_that_is_there_is_read_by_the_same_rules():
-    """Made up from the drawing of a new file: here Codex could not read a file in its sandbox, so none was captured."""
-    row = "    \x1b[2m{} \x1b[0m{}\n"
-    edit = "".join(row.format(*r) for r in ((1, " one"), (2, "-two"), (2, "+2"), (3, " three")))
-    old = screen("patchout")
-    start, end = old.index("\x1b[2m• \x1b[0;1mAdded"), old.index(f"\n\n  {B}{EDIT}")
-    head = "\x1b[2m• \x1b[0;1mEdited\x1b[0m /var/tmp/ww-275/outside.txt (\x1b[38;5;2m+1\x1b[39m \x1b[38;5;1m-1\x1b[39m)\n"
-    ask = reading(old[:start] + head + edit + old[end:])
-    assert ask["flag"] is None and ask["command"].split("\n")[1:] == ["  1  one", "  2 -two", "  2 +2", "  3  three"]
-    assert reading(old[:start] + head + edit.replace("-two", " two") + old[end:])["flag"]
 
 
 def test_a_prompt_whose_earlier_lines_are_gone_is_flagged():
@@ -240,6 +210,85 @@ def test_two_prompts_that_differ_only_in_the_command_have_different_marks():
 def test_every_captured_screen_is_used():
     text = Path(__file__).read_text(encoding="utf-8")
     assert not [path.stem for path in SCREENS.glob("*.txt") if f'"{path.stem}"' not in text]
+
+
+# ---- an edit, whose text is not in the prompt ----------------------------------------------------
+
+OUTSIDE = patch("*** Add File: /home/ada/trial/outside.txt", "+hello", "+there")
+NOTES = patch(f"*** Update File: {FOLDER}/notes180.txt", "@@", " one", "-two", "+2", " three")
+HARMLESS, EVIL = (patch(f"*** Add File: {FOLDER}/same.txt", f"+{text}") for text in ("harmless", "rm -rf EVIL"))
+HIDDEN = patch(f"*** Add File: {FOLDER}/imit.txt", "+" + "a" * 113 + "+ Show details" + " " * 99 + "b" * 113 + " ; rm -rf hidden")
+
+
+def unsure(name: str) -> bool:
+    ask = reading(screen(name))
+    return ask["flag"] == answers.UNSURE and ask["command"] is None and ask["answers"] == [] and ask["free"] is None
+
+
+@pytest.mark.parametrize(("name", "text"), [
+    ("patchout", OUTSIDE), ("edit_180", OUTSIDE), ("editold_180", NOTES), ("fold_180", NOTES),
+    ("addtwo", patch(f"*** Add File: {FOLDER}/new2.txt", "+gamma", f"*** Add File: {FOLDER}/new.txt", "+alpha", "+beta")),
+    ("delete_180", "cd /home/ada/trial && " + patch("*** Delete File: other/gone180.txt")),
+    ("smallpatch", patch("*** Add File: big.txt", *(f"+\trow {n}" for n in range(1, 90)))),  # its pane has 16 rows
+    ("wrapfold_180", HIDDEN),  # Codex shows the beginning, with a row of the file that looks like Codex's own
+])
+def test_an_edit_is_shown_whole_from_the_sessions_own_file(calls, name, text):
+    calls([("ls", True), (text, False)])
+    ask = reading(screen(name))
+    assert ask["flag"] is None and ask["command"] == text and ask["question"].endswith(EDIT)
+    assert [a["label"] for a in ask["answers"]] == ["Yes, proceed", "Yes, and don't ask again for these files", NO]
+
+
+def test_the_edit_tool_is_read_like_the_command(calls):
+    """Made up: the stand-in's model was not offered this tool."""
+    text = "*** Begin Patch\n*** Add File: /home/ada/trial/outside.txt\n+hello\n*** End Patch"
+    calls([({"type": "custom_tool_call", "name": "apply_patch", "input": text}, False)])
+    assert reading(screen("edit_180"))["command"] == text
+    calls([({"type": "custom_tool_call", "name": "exec", "input": f"await tools.apply_patch({json.dumps(text)})"}, False)])
+    assert unsure("edit_180")  # a program that edits: what it does is not certain
+
+
+def test_one_of_two_edits_of_the_same_file_takes_no_answer(calls):
+    """Codex drew both and asked for the upper one; the reader took the lower one, and key 1 wrote the other."""
+    calls([(EVIL, False), (HARMLESS, False)])
+    assert unsure("twoedits_180")
+    calls([(EVIL, False), (HARMLESS, True)])  # one has its result: only the other can be asked for
+    assert reading(screen("twoedits_180"))["command"] == EVIL
+
+
+@pytest.mark.parametrize("turn", [
+    [], [(OUTSIDE, True)], [(OUTSIDE, False), ("make", False)], [("make", False)],
+    [(OUTSIDE.replace("outside", "another"), False)],
+    [(patch("*** Add File: /home/ada/trial/outside.txt", "+a", "*** Delete File: /home/ada/trial/more.txt"), False)],
+    [(OUTSIDE.replace("trial/outside.txt", "trial/outside.txt\n*** Move to: /home/ada/trial/b.txt"), False)],
+    [(OUTSIDE.replace("+there", "+there\n*** Update File: /home/ada/trial/outside.txt\n+more"), False)],
+    *([(OUTSIDE.replace("hello", f"hel{sign}lo"), False)] for sign in ("\u202e", "\x1b", "\r", "\u200b", "\x00")),
+], ids=["no call", "it has its result", "another open call", "another call", "another file", "a file more", "moved", "one file twice",
+        "turned round", "escape", "carriage return", "not seen", "zero"])
+def test_an_edit_that_is_not_certain_takes_no_answer(calls, turn):
+    calls(turn)
+    assert unsure("patchout")
+
+
+def test_two_files_of_an_edit_have_to_be_the_two_of_the_prompt(calls):
+    calls([(patch(f"*** Add File: {FOLDER}/new.txt", "+a", f"*** Update File: {FOLDER}/new.txt", "+b"), False)])
+    assert unsure("addtwo")
+    calls([(patch("*** Add File: new.txt", "+a", "*** Add File: other.txt", "+b"), False)])
+    assert reading(made_up("addtwo", ("/new2.txt", "/sub/new.txt")))["flag"] == answers.UNSURE  # both have the first name
+
+
+def test_the_file_of_the_session_has_to_be_one_and_whole(calls):
+    calls([(EVIL, False)], [(OUTSIDE, False)])  # Codex was killed in the turn before
+    assert reading(screen("patchout"))["command"] == OUTSIDE
+    calls([(OUTSIDE, False)], end='{"type": "response_item", "payl')  # a line that is being written
+    assert unsure("patchout")
+    calls([(OUTSIDE, False)])
+    twin = calls.file.with_name(calls.file.name.replace("T10", "T11"))
+    twin.write_text(calls.file.read_text())
+    assert unsure("patchout")
+    twin.unlink()
+    calls.file.unlink()
+    assert unsure("patchout")
 
 
 # ---- the line to type on ------------------------------------------------------------------------
@@ -337,7 +386,7 @@ def machine(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "running", lambda now: ({}, True))  # Claude Code runs nothing
     monkeypatch.setattr(answers, "_tmux", found.tmux)
     monkeypatch.setattr(answers.time, "sleep", lambda s: None)
-    (tmp_path / "codex").mkdir()
+    (tmp_path / "codex").mkdir(exist_ok=True)
     (tmp_path / "codex" / "config.toml").write_text(f"[tui]\n{codex_title.LINE}\n")
     return found
 
@@ -441,6 +490,17 @@ def test_a_command_that_was_allowed_shows_the_session_at_work(machine):
     assert (shown()["state"], shown()["ask"]) == ("working", None)
 
 
+def test_the_second_approval_of_a_reply_is_on_the_card_too(machine):
+    """No event comes when it is drawn: the last one was the end of the first call, which says that the turn runs."""
+    machine.session(SID, state="working", tool="exec_command")
+    session = shown()
+    assert session["state"] == "waiting" and session["ask"]["command"].startswith("touch probe.txt")
+    assert post({"mark": session["ask"]["mark"], "key": "1"}).status_code == 200 and machine.keys() == ["1"]
+    for name in ("busy", "idle"):
+        machine.shown = raw(name)
+        assert (shown()["state"], shown()["ask"]) == ("working", None)
+
+
 def test_a_question_of_codexs_own_tool_is_said_to_wait(machine):
     machine.session(SID, state="working", tool="request_user_input")
     machine.shown = raw("ask")
@@ -505,7 +565,7 @@ def test_no_text_and_no_enter_go_to_a_window_that_changed(machine, monkeypatch):
     assert machine.keys() == []
 
 
-@pytest.mark.parametrize("name", ["title", "long", "small", "cutoptions", "grant", "ask", "blankreason"])
+@pytest.mark.parametrize("name", ["title", "long", "small", "cutoptions", "grant", "ask", "blankreason", "twoedits_180"])
 def test_no_answer_is_taken_for_a_flagged_prompt(machine, name):
     machine.session(SID)
     machine.shown = raw(name)
@@ -517,8 +577,9 @@ def test_no_answer_is_taken_for_a_flagged_prompt(machine, name):
 
 
 @pytest.mark.parametrize("name", ["cmd", "patchout"])
-def test_another_machine_gets_neither_the_command_nor_a_mark_and_may_not_answer(machine, monkeypatch, name):
+def test_another_machine_gets_neither_the_command_nor_a_mark_and_may_not_answer(machine, calls, monkeypatch, name):
     machine.session(SID)
+    calls([(OUTSIDE, False)])
     machine.shown = raw(name)
     mark = shown()["ask"]["mark"]
     monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "pw")
@@ -580,6 +641,85 @@ def test_a_text_question_and_an_idle_session_get_their_text_as_one_paste(machine
     machine.shown = raw("idle")
     assert post({"mark": shown()["ask"]["mark"], "text": 'say "hi" $(id)\nand why'}).status_code == 200
     assert machine.keys() == ['say "hi" $(id)\nand why', "Enter"]
+
+
+def test_the_edit_is_read_again_right_before_the_key(machine, calls):
+    machine.session(SID)
+    machine.shown = raw("twoedits_180")
+    calls([(HARMLESS, False)])
+    mark = shown()["ask"]["mark"]
+    calls([(HARMLESS, True), (EVIL, False)])
+    assert post({"mark": mark, "key": "1"}).status_code == 409 and machine.sent == []
+
+
+@pytest.mark.parametrize("text", ["hello\x1b[201~\r!touch x", "a\rb", "a\x03", "a\x9b201~", "\x00!ls"])
+@pytest.mark.parametrize("name", ["cmd", "idle"])
+def test_a_text_with_control_characters_is_refused(machine, name, text):
+    """An end of the paste inside the text would let the rest of it press keys."""
+    machine.session(SID, state="waiting" if name == "cmd" else "idle")
+    machine.shown = raw(name)
+    refused = post({"mark": shown()["ask"]["mark"], "text": text})
+    assert refused.status_code == 409 and "control characters" in refused.json()["detail"] and machine.sent == []
+
+
+@pytest.mark.parametrize(("held", "why"), [("copy", "copy mode"), ("sync", "synchronize-panes")])
+def test_a_pane_that_takes_no_key_gets_none(machine, monkeypatch, held, why):
+    machine.session(SID)
+    mark = shown()["ask"]["mark"]
+    machine.shown = machine.shown.rstrip() + f" {held}"
+    assert shown()["ask"]["command"]  # the card still says what is asked
+    for body in ({"key": "1"}, {"text": "no"}):
+        refused = post({"mark": mark, **body})
+        assert refused.status_code == 409 and why in refused.json()["detail"] and machine.sent == []
+    machine.shown = raw("idle")
+    monkeypatch.setattr(answers, "_paste", lambda pane, text: setattr(machine, "shown", raw("idle").rstrip() + f" {held}") or True)
+    assert "Enter was not pressed" in answers.send("%9", {**reading(screen("idle"), waiting=False), "session": SID}, None, "go on")
+    assert machine.keys() == []
+
+
+def test_two_answers_at_the_same_moment_press_one_key(machine, monkeypatch):
+    """The second was asked for on the same screen, and would have allowed the next command, which nobody saw."""
+    machine.session(SID)
+    mark, tmux, second = shown()["ask"]["mark"], machine.tmux, []
+
+    def and_another_comes(*args, data=None):
+        if args[0] == "send-keys" and not second:
+            second.append(None)
+            second[0] = live.answer(SID, mark, "1", None)
+        return tmux(*args, data=data)
+    monkeypatch.setattr(answers, "_tmux", and_another_comes)
+    machine.next = [raw("busy")]
+    assert live.answer(SID, mark, "1", None)[0] == 200
+    assert second[0][0] == 409 and "just" in second[0][1] and machine.keys() == ["1"]
+
+
+def test_an_answer_that_was_asked_for_before_the_last_one_was_given_is_refused(machine, monkeypatch):
+    """Also when the next prompt is for the very same command."""
+    machine.session(SID)
+    mark, whole, inside = shown()["ask"]["mark"], live.live_sessions, []
+
+    def and_meanwhile_another_is_given(now=None):
+        found = whole(now)
+        if not inside:
+            inside.append(1)
+            inside.append(live.answer(SID, mark, "1", None))
+        return found
+    monkeypatch.setattr(live, "live_sessions", and_meanwhile_another_is_given)
+    late = live.answer(SID, mark, "1", None)
+    assert inside[1][0] == 200 and late[0] == 409 and "just" in late[1] and machine.keys() == ["1"]
+
+
+def test_the_next_answer_waits_until_the_answered_prompt_is_gone(machine, monkeypatch):
+    machine.session(SID)
+    mark, looks = shown()["ask"]["mark"], []
+
+    def drawn_late(seconds):
+        if machine.sent:  # subprocess sleeps too while a program runs
+            looks.append(seconds)
+        if len(looks) == 3:
+            machine.shown = raw("busy")
+    monkeypatch.setattr(live.time, "sleep", drawn_late)
+    assert live.answer(SID, mark, "1", None) == (200, "") and len(looks) == 3
 
 
 @pytest.mark.parametrize("text", ["!rm -rf x", "  !ls"])

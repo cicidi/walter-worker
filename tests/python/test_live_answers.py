@@ -534,6 +534,33 @@ def test_the_pane_is_read_once_more_right_before_the_key(permission, monkeypatch
     assert late.status_code == 409 and "another question" in late.json()["detail"] and permission.sent == []
 
 
+@pytest.mark.parametrize(("held", "why"), [("copy", "copy mode"), ("sync", "synchronize-panes")])
+def test_a_pane_that_takes_no_key_gets_none(waiting, held, why):
+    waiting.size = f"310 50 0 {held}"
+    assert client().get("/api/v2/sessions/live").json()["sessions"][0]["ask"]["mark"] == mark_now()  # the card stays as it is
+    for body in ({"key": "1"}, {"text": "Redis"}):
+        refused = client().post("/api/v2/sessions/s1/answer", json={"mark": mark_now(), **body}, headers=HEADER)
+        assert refused.status_code == 409 and why in refused.json()["detail"] and waiting.sent == []
+
+
+def test_a_text_with_control_characters_is_refused(waiting):
+    refused = client().post("/api/v2/sessions/s1/answer", json={"mark": mark_now(), "text": "Redis\x1b[201~\r1"}, headers=HEADER)
+    assert refused.status_code == 409 and "control characters" in refused.json()["detail"] and waiting.sent == []
+
+
+def test_two_answers_at_the_same_moment_press_one_key(waiting, monkeypatch):
+    second = []
+
+    def and_another_comes(*args, data=None):
+        if args[0] == "send-keys" and not second:
+            second.append(None)
+            second[0] = live.answer("s1", mark_now(), "2", None)
+        return waiting(*args, data=data)
+    monkeypatch.setattr(answers, "_tmux", and_another_comes)
+    assert live.answer("s1", mark_now(), "1", None) == (200, "")
+    assert second[0][0] == 409 and "just" in second[0][1] and [args[-1] for args, _ in waiting.sent] == ["1"]
+
+
 # ---- TST-FB: keys reach a real pane ------------------------------------------------------------
 
 STAND_IN = r"""

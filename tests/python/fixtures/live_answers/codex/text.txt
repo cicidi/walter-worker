@@ -3,14 +3,14 @@
 [2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
 [2m│                                       │[0m
 [2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
-[2m│ directory: [0m/var/tmp/ww-275/proj[2m       │[0m
+[2m│ directory: [0m/home/ada/trial/proj[2m       │[0m
 [2m╰───────────────────────────────────────╯[0m
 
   [1mTip:[0m Use /status to see the current model, approvals, and token usage.
 
 [2m[38;5;3m⚠ 1 startup issue · ctrl + t for details[0m
 
-[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /var/tmp/ww-275/codexhome/hooks.json[39m
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /home/ada/trial/codexhome/hooks.json[39m
 
 
 [1;2m› [0mcase:text
@@ -28,7 +28,7 @@
 
 [1m›[0m [2mAsk Codex to do anything[0m
 
-  [38;2;246;226;183mgpt-5.4 default[2m[39m · [0m[38;2;171;223;167m/var/tmp/ww-275/proj[39m
+  [38;2;246;226;183mgpt-5.4 default[2m[39m · [0m[38;2;171;223;167m/home/ada/trial/proj[39m
 
 
 

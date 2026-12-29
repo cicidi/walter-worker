@@ -3,7 +3,7 @@
 [2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
 [2m│                                       │[0m
 [2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
-[2m│ directory: [0m/var/tmp/ww-275/proj[2m       │[0m
+[2m│ directory: [0m/home/ada/trial/proj[2m       │[0m
 [2m╰───────────────────────────────────────╯[0m
 
   [1mTip:[0m [3mNew[0m Build faster with Codex.
@@ -12,9 +12,9 @@
 
 [38;5;3m⚠ Under-development features enabled: default_mode_request_user_input, exec_permission_approvals,[39m
   [38;5;3mrequest_permissions_tool. Under-development features are incomplete and may behave unpredictably. To suppress this[39m
-  [38;5;3mwarning, set `suppress_unstable_features_warning = true` in /var/tmp/ww-275/codexhome/config.toml.[39m
+  [38;5;3mwarning, set `suppress_unstable_features_warning = true` in /home/ada/trial/codexhome/config.toml.[39m
 
-[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /var/tmp/ww-275/codexhome/hooks.json[39m
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /home/ada/trial/codexhome/hooks.json[39m
 
 
 [1;2m› [0mcase:addperm
@@ -29,7 +29,7 @@
 
   Reason: [3mDo you want to allow this test command?[0m
 
-  Permission rule: [38;5;6mwrite `/var/tmp/ww-275/other`[39m
+  Permission rule: [38;5;6mwrite `/home/ada/trial/other`[39m
 
   $ [38;2;137;180;250mtouch[38;2;205;214;244m perm.txt[39m
 

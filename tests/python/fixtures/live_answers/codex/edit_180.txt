@@ -1,6 +1,6 @@
 
   [38;5;75m>_ [1m[39mOpenAI Codex[0;2m (v0.180.0)[0m
-     [2m/var/tmp/ww-275/proj[0m
+     [2m/home/ada/trial/proj[0m
 
 [38;5;255m[48;5;238m
 [1;2m› [0m[38;5;255m[48;5;238mcase:cmd
@@ -15,7 +15,7 @@
 [1;2m› [0m[38;5;255m[48;5;238mcase:shpatch
 
 [39m[49m
-[2m• [0;1mAdded[0m /var/tmp/ww-275/outside.txt ([38;5;2m+2[39m [38;5;1m-0[39m)
+[2m• [0;1mAdded[0m /home/ada/trial/outside.txt ([38;5;2m+2[39m [38;5;1m-0[39m)
 [48;5;22m    [2m1 [0m[38;5;2m[48;5;22m+[38;5;189mhello[39m
     [2m2 [0m[38;5;2m[48;5;22m+[38;5;189mthere[39m
 [2m[49m    + Show details
@@ -30,7 +30,7 @@
   [1mWould you like to make the following edits?[0m
 
   Description: [3mApply proposed file edits[0m
-  Destination: [1m/var/tmp/ww-275/outside.txt[0m
+  Destination: [1m/home/ada/trial/outside.txt[0m
 
 
 [1;7m› 1. Yes, proceed (y)
