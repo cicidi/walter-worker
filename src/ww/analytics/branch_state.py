@@ -13,8 +13,8 @@ import re
 import signal
 import subprocess
 import sys
-import tempfile
 import time
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 from .. import places
@@ -22,12 +22,16 @@ from .. import places
 ASK_AGAIN = 60  # seconds between two questions for one branch
 OLD = 600  # seconds after which an answer is no longer shown as a fresh one
 ANSWER_SECONDS = 20  # for `gh`; less than ASK_AGAIN, so two questions for one branch never run side by side
+LIMIT = 30  # pull requests in one answer
+FORGET = 7 * 86400  # seconds after which the files of a branch that no session shows are removed
 
 #: The call of git that says where the branches are pushed to. `remotes` reads what it says.
 REMOTES = ("config", "-z", "--get-regexp",
            r"^(remote\..*\.(url|gh-resolved)|remote\.pushdefault|branch\..*\.(remote|merge|pushremote))$")
 ADDRESS = re.compile(r"(?:(?:https?|ssh|git)://)?(?:[^@/\s]+@)?(?:www\.|ssh\.)?github\.com(?::\d+/|[:/])/*"
                      r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/*", re.I)
+COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+WAITS = {"QUEUED", "IN_PROGRESS", "WAITING", "PENDING", "REQUESTED", "EXPECTED"}
 STATES, CHECKS = ("open", "draft", "merged", "closed"), ("passed", "running", "failed", "")
 
 Question = tuple[str, str, str]  # the repository asked, the owner of the branch when that is another one, the branch
@@ -70,7 +74,8 @@ def read(asked: Question) -> dict:
     try:
         kept = json.loads(_file(asked, ".json").read_text(encoding="utf-8"))
         times = [kept[key] for key in ("tried", "answered") if key in kept]
-        pull = "answered" not in kept or kept["number"] is None or type(kept["number"]) is int and kept["state"] in STATES and kept["checks"] in CHECKS
+        pull = "answered" not in kept or kept["number"] is None or type(kept["number"]) is int and kept["state"] in STATES \
+            and kept["checks"] in CHECKS and COMMIT.fullmatch(kept["commit"])
         return kept if pull and "tried" in kept and all(type(t) in (int, float) and abs(t) < 1e12 for t in times) else {}
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {}
@@ -103,27 +108,61 @@ def start(asked: Question) -> None:
 
 
 def checks(runs) -> str:
-    """One word for all checks of a pull request, "" when it has none."""
-    said = [(run.get("workflowName"), run.get("name") or run.get("context"),
-             str(run.get("state") or run.get("conclusion") or run.get("status")).upper()) for run in runs or ()]
-    # A workflow that starts twice for one commit cancels its first run, which GitHub goes on listing.
-    others = {(flow, name) for flow, name, word in said if word != "CANCELLED"}
-    left = {word for flow, name, word in said if word != "CANCELLED" or (flow, name) not in others}
-    waits = {"QUEUED", "IN_PROGRESS", "WAITING", "PENDING", "REQUESTED", "EXPECTED"}
-    if left - waits - {"SUCCESS", "NEUTRAL", "SKIPPED"}:
+    """One word for all checks of a pull request, "" when it has none.
+
+    Of the runs of one check the newest counts, as for `gh pr checks`. That also tells apart the runs of a push and of its
+    pull request, by an event it does not hand on: so a run is replaced only by one that began after its end.
+    """
+    said = []
+    for run in runs or ():
+        word = str(run.get("state") or run.get("conclusion") or run.get("status")).upper()
+        began = str(run.get("startedAt") or "")
+        ended = str(run.get("completedAt") or began)
+        if word in WAITS:  # GitHub writes the year 1 for a time that is still to come
+            began, ended = "9" if began.startswith("0001") else began, "9"
+        said.append(((run.get("workflowName"), run.get("name") or run.get("context")), word, began, ended))
+
+    def replaced(check, word, began, ended) -> bool:
+        # A workflow that starts twice for one commit cancels its first run, also when both began in the same second.
+        return any(name == check and (then > began and (word == "CANCELLED" or ended <= then)
+                                      or then == began and word == "CANCELLED" != other) for name, other, then, _ in said)
+    left = {run[1] for run in said if not replaced(*run)}
+    if left - WAITS - {"SUCCESS", "NEUTRAL", "SKIPPED"}:
         return "failed"
-    return "running" if left & waits else "passed" if left else ""
+    return "running" if left & WAITS else "passed" if left else ""
+
+
+@contextmanager
+def _ends_with_this(group: int):
+    """While this lasts, a second process waits for the end of this one. When it is killed, that one stops `gh`."""
+    ended, held = os.pipe()
+    watcher = os.fork()
+    if not watcher:
+        try:
+            os.close(held)
+            os.setsid()
+            if not os.read(ended, 1):
+                os.killpg(group, signal.SIGKILL)
+        finally:
+            os._exit(0)
+    os.close(ended)
+    try:
+        yield
+        os.write(held, b"x")
+    finally:
+        os.close(held)
+        os.waitpid(watcher, 0)
 
 
 def _gh(asked: Question) -> str | None:
     """What `gh` says of the pull requests of the branch; None when it fails or takes too long."""
     env = {name: value for name, value in os.environ.items() if name not in ("GH_FORCE_TTY", "CLICOLOR_FORCE", "GH_DEBUG")}
     env |= {"GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1", "NO_COLOR": "1"}
-    call = ["gh", "pr", "list", "-R", f"github.com/{asked[0]}", f"--head={asked[2]}", "--state", "all", "--limit", "30",
-            "--json", "number,state,isDraft,isCrossRepository,headRepositoryOwner,statusCheckRollup"]
+    call = ["gh", "pr", "list", "-R", f"github.com/{asked[0]}", f"--head={asked[2]}", "--state", "all", "--limit", str(LIMIT),
+            "--json", "number,state,isDraft,isCrossRepository,headRepositoryOwner,headRefOid,statusCheckRollup"]
     try:
         with subprocess.Popen(call, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              encoding="utf-8", errors="replace", start_new_session=True) as child:
+                              encoding="utf-8", errors="replace", start_new_session=True) as child, _ends_with_this(child.pid):
             try:
                 said = child.communicate(timeout=ANSWER_SECONDS)[0]
             except subprocess.TimeoutExpired:
@@ -137,15 +176,16 @@ def _gh(asked: Question) -> str | None:
 def _pull_request(asked: Question, said: str | None) -> dict | None:
     """The pull request that counts, an open one before the newest; None when the answer cannot be used."""
     try:
-        mine = [pull for pull in json.loads(said or "") if pull["isCrossRepository"] == bool(asked[1])
+        pulls = json.loads(said or "")
+        mine = [pull for pull in pulls if pull["isCrossRepository"] == bool(asked[1])
                 and (not asked[1] or pull["headRepositoryOwner"]["login"].lower() == asked[1])]
         if not mine:
-            return {"number": None}
+            return {"number": None, "full": len(pulls) >= LIMIT}  # strangers can have filled it
         pull = max(mine, key=lambda one: (one["state"] == "OPEN", one["number"]))
         state = "draft" if pull["isDraft"] and pull["state"] == "OPEN" else pull["state"].lower()
-        if type(pull["number"]) is not int or state not in STATES:
+        if type(pull["number"]) is not int or state not in STATES or not COMMIT.fullmatch(pull["headRefOid"]):
             return None
-        return {"number": pull["number"], "state": state, "checks": checks(pull["statusCheckRollup"])}
+        return {"number": pull["number"], "state": state, "commit": pull["headRefOid"], "checks": checks(pull["statusCheckRollup"])}
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
 
@@ -156,10 +196,13 @@ def ask(asked: Question) -> None:
     found = _pull_request(asked, _gh(asked))
     kept = {"answered": now, **found} if found else read(asked)
     path = _file(asked, ".json")
-    fd, part = tempfile.mkstemp(dir=path.parent, prefix=".answer.")  # which only the user can read
-    with open(fd, "w", encoding="utf-8") as out:
-        json.dump(kept | {"tried": now, "failed": found is None}, out)
-    os.replace(part, path)
+    from ..config import write_whole  # here, because the bar reads this module and does without it
+
+    write_whole(path, json.dumps(kept | {"tried": now, "failed": found is None}), new_mode=0o600)
+    for file in path.parent.iterdir():
+        with suppress(OSError):
+            if now - file.stat().st_mtime > FORGET:
+                file.unlink()
 
 
 if __name__ == "__main__":

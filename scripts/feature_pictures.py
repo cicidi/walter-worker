@@ -263,7 +263,7 @@ def status_bar(browser):
     subprocess.run(["git", "update-ref", f"refs/remotes/origin/{branch}", "HEAD"], cwd=WORK, check=True)
     subprocess.run(["git", "commit", "-qm", "feat: the search finds parts of a name", "--allow-empty"], cwd=WORK, check=True)
     branch_state.start = lambda asked: None  # nothing is asked; the answer is made up
-    branch_state._gh = lambda asked: json.dumps([{"number": 12, "state": "OPEN", "isDraft": False, "isCrossRepository": False,
+    branch_state._gh = lambda asked: json.dumps([{"number": 12, "state": "OPEN", "isDraft": False, "isCrossRepository": False, "headRefOid": "0" * 40,
                                                   "statusCheckRollup": [{"name": "test", "conclusion": "SUCCESS"}]}])
     places.mkdir(places.folder() / "analytics" / "github")
     branch_state.ask(("you/shop", "", branch))

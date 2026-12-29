@@ -193,54 +193,76 @@ def pull_requests(data, folder: str) -> str:
         if found else ""
 
 
-def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, str]) -> tuple[str, str]:
-    """How the branch stands to its copy on the remote, painted, and the remote that has one under the branch's own name."""
+def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, str]) -> tuple[str, str, str]:
+    """How the branch stands to its copy on the remote, painted; the remote that has one under the branch's own name; and
+    the commit that one is at, or the one checked out here when it is gone."""
+    names = [key[len("remote."):-len(".url")] for key in held if key.startswith("remote.") and key.endswith(".url")]
     follows, merges = held.get(f"branch.{branch}.remote", ""), held.get(f"branch.{branch}.merge", "")
     push = held.get(f"branch.{branch}.pushremote") or held.get("remote.pushdefault") or follows
     counts, upstream, name = state.get("branch.ab", ""), state.get("branch.upstream", ""), ""
     if state.get("branch.oid") == "(initial)":  # no commit yet
-        return paint("not pushed", "yellow"), ""
+        return paint("not pushed", "yellow"), "", ""
     if follows == ".":  # a branch of this machine
         merges = upstream = ""
-    if merges == f"refs/heads/{branch}":
-        remote = push
+    own = merges == f"refs/heads/{branch}"
+    if merges and not own and (follows not in names or not merges.startswith("refs/heads/")):  # from a stranger's pull request
+        return paint("-", "gray"), "", ""
+    said = git(folder, "for-each-ref", "--format=%(objectname) %(refname)", *(f"refs/remotes/{one}/{branch}" for one in names))
+    if said is None:
+        return paint("-", "gray"), "", ""
+    refs = {ref: commit for commit, _, ref in (line.partition(" ") for line in said.split("\n"))}
+    copies = {one: refs[ref] for one in names if (ref := f"refs/remotes/{one}/{branch}") in refs}
+    if own:
+        remote = push if push == follows or push in copies or push not in names else ""
+    elif copies:
+        remote = min(copies, key=lambda one: (one != push, one != "origin", one))
+        both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{copies[remote]}", "--")
+        upstream, counts = remote, "+{} -{}".format(*both.split()) if both else "?"
+    elif not merges:
+        return paint("not pushed", "yellow"), "", ""
     else:
-        copies = git(folder, "for-each-ref", "--format=%(refname)", f"refs/remotes/*/{branch}")
-        if copies is None:
-            return paint("-", "gray"), ""
-        found = [at[2] for ref in copies.splitlines() if (at := ref.split("/", 3))[3] == branch]
-        remote = min(found, key=lambda one: (one != push, one != "origin", one), default="")
-        if remote:
-            both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...refs/remotes/{remote}/{branch}", "--")
-            upstream, counts = remote, "+{} -{}".format(*both.split()) if both else "?"
-        elif not merges:
-            return paint("not pushed", "yellow"), ""
-        else:
-            name = upstream
+        remote, name = "", upstream
     if upstream and not counts:
-        return paint("gone", "silver"), remote
+        return paint("gone", "silver"), remote, state.get("branch.oid", "")
+    commit = copies.get(remote, "")
     if not (ahead_behind := re.fullmatch(r"\+(\d+) -(\d+)", counts)):
-        return paint("-", "gray"), remote
+        return paint("-", "gray"), remote, commit
     ahead, behind = map(int, ahead_behind.groups())
-    said = [paint(f"↑{ahead}", "yellow") if ahead else "", paint(f"↓{behind}", "sky") if behind else ""]
-    return " ".join(filter(None, [*said, "" if ahead or behind else paint("in sync", "green"),
-                                  paint(f"({name})", "gray") if name else ""])), remote
+    value = [paint(f"↑{ahead}", "yellow") if ahead else "", paint(f"↓{behind}", "sky") if behind else ""]
+    return " ".join(filter(None, [*value, "" if ahead or behind else paint("in sync", "green"),
+                                  paint(f"({name})", "gray") if name else ""])), remote, commit
 
 
-def github(asked: branch_state.Question | None) -> str:
-    """The pull request of the branch and its checks, as GitHub said last; all in gray when that is old."""
-    if not asked or not settings.get("statusline.github"):
+def asks_github() -> bool:
+    """The setting. In a file that cannot be read it may be off, so then nothing is sent."""
+    name = "statusline.github"
+    values, problems = settings.explain(only=name)
+    return values[0].value and not any(name.startswith(problem.key) for problem in problems)
+
+
+def github(asked: branch_state.Question | None, folder: str, commit: str) -> str:
+    """The pull request of the branch and its checks, as GitHub said last; all in gray when that is old.
+
+    `commit` is where the branch is now: the answer can be about an older one.
+    """
+    if not asked or not asks_github():
         return ""
     branch_state.start(asked)
     kept = branch_state.read(asked)
     if "answered" not in kept:
         age = length(max(0, time.time() - kept["tried"]) * 1000) if kept else ""
         return item("🐙 github", paint(f"no answer ({age} ago)" if age else "asking", "gray"), "blue")
-    parts = [("no PR", "silver")]
+    parts = [("-", "gray") if kept.get("full") else ("no PR", "silver")]
     if kept["number"] is not None:
         parts = [(f"#{kept['number']} {kept['state']}", PULL_REQUEST[kept["state"]])]
-        if kept["checks"] and kept["state"] in ("open", "draft"):
-            parts.append((f"checks {kept['checks']}", PULL_REQUEST[kept["checks"]]))
+        about, checks = kept["commit"], kept["checks"]
+        later = ""  # 1: the branch has commits that this one has not; 0: it has none; else git does not know this one
+        if commit and commit != about:
+            later = git(folder, "rev-list", "--count", "--max-count=1", f"{about}..{commit}", "--") or "unknown"
+        if kept["state"] == "merged" and later not in ("", "0"):
+            parts.append(("newer commits", "yellow") if later == "1" else ("at another commit", "silver"))
+        elif checks and kept["state"] in ("open", "draft"):
+            parts.append(("checks outdated", "gray") if later == "1" else (f"checks {checks}", PULL_REQUEST[checks]))
     if kept.get("failed") or not 0 <= time.time() - kept["answered"] <= branch_state.OLD:
         parts = [(f"{', '.join(text for text, _ in parts)} ({ago(kept['answered'])} ago)", "gray")]
     return item("🐙 github", ", ".join(paint(*part) for part in parts), "blue")
@@ -358,9 +380,9 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     state = dict(line[2:].partition(" ")[::2] for line in lines if line.startswith("# "))
     branch = state.get("branch.head") or git(folder, "rev-parse", "--abbrev-ref", "HEAD") or "-"
     remote = paint("-", "gray") if top is None else ""  # None: not in time
-    asked = None
+    asked, commit = None, ""
     if branch not in ("(detached)", "HEAD", "-") and any(key.endswith(".url") for key in held):
-        remote, at_remote = on_remote(folder, branch, state, held)
+        remote, at_remote, commit = on_remote(folder, branch, state, held)
         asked = branch_state.question(held, at_remote, branch)
     name = feature(folder, top)
     session = str(at(data, "session_id", default="?"))[:8]
@@ -385,7 +407,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
          item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count else "-", "blue")],
         [item("🌿 branch", paint(branch, "mint"), "green"),
          item("📡 remote", remote, "green") if remote else "",
-         github(asked),
+         github(asked, folder, commit),
          pull_requests(data, folder),
          item("✏️ claude_change", change(int(number(at(data, "cost", "total_lines_added"))), int(number(at(data, "cost", "total_lines_removed")))), "yellow"),
          item("📝 local_change", local_change(folder, [one for one in lines if one[0] != "#"] if status else None), "orange"),

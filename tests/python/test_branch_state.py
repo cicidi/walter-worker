@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import threading
@@ -145,6 +146,16 @@ def test_with_several_remotes_the_one_it_is_pushed_to_counts(shop, tmp_path):
     assert item(shop, "remote") == "in sync"
 
 
+def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
+    git(shop, "remote", "rename", "origin", "team/a")
+    git(shop, "switch", "-q", "-c", "fix/b", "--no-track")
+    git(shop, "push", "-q", "team/a", "fix/b")
+    commit(shop, "two")
+    assert item(shop, "remote") == "↑1"
+    git(shop, "switch", "-q", "cart")
+    assert item(shop, "remote") == "in sync"
+
+
 def test_a_worktree_and_a_folder_inside_show_their_branch(shop, tmp_path):
     git(shop, "worktree", "add", "-q", "-b", "side", "--no-track", str(tmp_path / "side"))
     assert (item(tmp_path / "side", "remote"), item(shop, "remote")) == ("not pushed", "in sync")
@@ -222,6 +233,8 @@ def github(tmp_path, shop, monkeypatch):
             (tools / "gh").chmod(0o755)
 
         def says(self, *pulls):
+            """An answer without a commit is about the one that is checked out."""
+            pulls = [{"headRefOid": git(shop, "rev-parse", "HEAD")} | one for one in pulls]
             (tmp_path / "answer").write_text(json.dumps(pulls))
             self.script(f'cat "{tmp_path}/answer"')
 
@@ -293,6 +306,84 @@ def test_the_pull_request_and_its_checks(shop, github, pulls, said):
 def test_before_the_first_answer_it_says_that_it_asks(shop, github, monkeypatch):
     monkeypatch.setattr(branch_state, "start", lambda asked: None)
     assert f"\033[38;5;{GRAY}masking\033[0m" in colored(shop)
+
+
+def test_a_merged_pull_request_does_not_speak_for_newer_commits(shop, github, tmp_path):
+    github.says(pull(7, "MERGED"))
+    assert answered(shop) == "#7 merged"
+    commit(shop, "after the merge")
+    assert (item(shop, "remote"), item(shop, "github")) == ("↑1", "#7 merged"), "what is not pushed, remote says"
+    git(shop, "push", "-q", str(tmp_path / "remote.git"), "HEAD:cart")
+    git(shop, "update-ref", "refs/remotes/origin/cart", "HEAD")
+    assert (item(shop, "remote"), item(shop, "github")) == ("in sync", "#7 merged, newer commits")
+    git(shop, "update-ref", "-d", "refs/remotes/origin/cart")
+    assert (item(shop, "remote"), item(shop, "github")) == ("gone", "#7 merged, newer commits"), "they are nowhere else"
+    git(shop, "reset", "-q", "--hard", "HEAD~1")
+    assert (item(shop, "remote"), item(shop, "github")) == ("gone", "#7 merged")
+
+
+def test_checks_of_an_older_commit_are_not_shown_for_the_new_one(shop, github):
+    github.says(pull(checks=[DONE]))
+    assert answered(shop) == "#12 open, checks passed"
+    commit(shop, "two")
+    assert item(shop, "github") == "#12 open, checks passed", "it is not pushed yet"
+    git(shop, "update-ref", "refs/remotes/origin/cart", "HEAD")
+    assert f"\033[38;5;{GRAY}mchecks outdated\033[0m" in colored(shop)
+    aged(61)
+    github.says(pull(checks=[RUNS]))
+    assert answered(shop) == "#12 open, checks running"
+    github.says(pull())
+    aged(61)
+    assert answered(shop) == "#12 open"
+    commit(shop, "three")
+    git(shop, "update-ref", "refs/remotes/origin/cart", "HEAD")
+    assert item(shop, "github") == "#12 open", "nothing was said of checks, so nothing is outdated"
+
+
+def test_a_commit_that_is_only_on_github(shop, github):
+    """Pushed from elsewhere and not fetched here: the checks are those of the pull request all the same."""
+    github.says(pull(checks=[DONE]) | {"headRefOid": "ab" * 20})
+    assert answered(shop) == "#12 open, checks passed"
+    aged(61)
+    github.says(pull(state="MERGED") | {"headRefOid": "ab" * 20})
+    assert answered(shop) == "#12 merged, at another commit"
+
+
+def test_the_newest_run_of_a_check_counts():
+    def run(conclusion, began, ended="", name="test", flow="CI"):
+        return {"__typename": "CheckRun", "name": name, "workflowName": flow, "conclusion": conclusion, "status": "COMPLETED" if conclusion else "QUEUED",
+                "startedAt": f"2026-12-28T{began}:00Z", "completedAt": f"2026-12-28T{ended}:00Z" if ended else "0001-01-01T00:00:00Z"}
+    failed, passed = run("FAILURE", "01:00", "01:10"), run("SUCCESS", "02:00", "02:10")
+    assert branch_state.checks([failed, passed]) == branch_state.checks([passed, failed]) == "passed"
+    assert branch_state.checks([run("SUCCESS", "01:00", "01:10"), run("FAILURE", "02:00", "02:10")]) == "failed"
+    assert branch_state.checks([failed, run("", "02:00")]) == "running"
+    assert branch_state.checks([failed, run("", "02:00") | {"startedAt": "0001-01-01T00:00:00Z"}]) == "running", "it has not begun"
+    assert branch_state.checks([failed, passed | {"workflowName": "Docs"}]) == branch_state.checks([failed, passed | {"name": "lint"}]) == "failed"
+    # A push and its pull request start the same workflow side by side. gh tells them apart by the event, which it does not hand on.
+    assert branch_state.checks([failed, run("SUCCESS", "01:01", "01:09")]) == "failed"
+    old, new = ({"__typename": "StatusContext", "context": "ci/x", "state": state, "startedAt": f"2026-12-28T{began}:00Z"}
+                for state, began in (("FAILURE", "01:00"), ("SUCCESS", "02:00")))
+    assert branch_state.checks([new, old]) == "passed"
+
+
+def test_an_answer_that_was_cut_off_does_not_say_there_is_none(shop, github):
+    strangers = [pull(n, owner="stranger", crossing=True) for n in range(branch_state.LIMIT)]
+    github.says(*strangers)
+    assert answered(shop) == "-"
+    assert f"--limit {branch_state.LIMIT} " in github.asked()[0]
+    aged(61)
+    github.says(*strangers[1:], pull(3))
+    assert answered(shop) == "#3 open"
+
+
+def test_a_strangers_branch_does_not_show_the_pull_request_of_ours(shop, github):
+    git(shop, "config", "branch.cart.merge", "refs/pull/3/head")
+    assert item(shop, "remote") == "-" and item(shop, "github") is None
+    git(shop, "config", "branch.cart.merge", "refs/heads/patch")
+    git(shop, "config", "branch.cart.remote", "https://github.com/stranger/shop.git")
+    assert item(shop, "remote") == "-" and item(shop, "github") is None
+    time.sleep(0.3)
+    assert not github.asked()
 
 
 def test_a_check_that_another_run_replaced_does_not_count():
@@ -391,13 +482,29 @@ def test_a_gh_that_hangs_is_stopped_with_all_it_started(shop, github, tmp_path, 
     assert time.monotonic() - began < 5
     kept = json.loads(files()[0].read_text())
     assert kept["failed"] and "answered" not in kept
-    child = int((tmp_path / "pid").read_text())
+    assert gone(int((tmp_path / "pid").read_text()))
+
+
+def gone(pid):
     for _ in range(100):
-        state = subprocess.run(["ps", "-o", "stat=", "-p", str(child)], capture_output=True, text=True).stdout.strip()
+        state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
         if not state or state.startswith("Z"):
-            break
+            return True
         time.sleep(0.05)
-    assert not state or state.startswith("Z")
+    return False
+
+
+@pytest.mark.parametrize("kill", [signal.SIGTERM, signal.SIGKILL])
+def test_gh_does_not_outlive_the_process_that_asks(shop, github, tmp_path, kill):
+    github.script(f'sleep 30 &\necho $PPID $$ $! > "{tmp_path}/pids.new"\nmv "{tmp_path}/pids.new" "{tmp_path}/pids"\nsleep 30')
+    colored(shop)
+    until = time.monotonic() + 20
+    while not (tmp_path / "pids").exists():
+        assert time.monotonic() < until, "nobody asked"
+        time.sleep(0.02)
+    asker, *others = map(int, (tmp_path / "pids").read_text().split())
+    os.kill(asker, kill)
+    assert [gone(pid) for pid in others] == [True, True]
 
 
 def test_an_old_answer_is_gray_and_says_its_age(shop, github):
@@ -457,7 +564,7 @@ def test_the_file_is_the_users_alone_and_holds_no_password(shop, github):
 
 
 @pytest.mark.parametrize("text", ["", "[]", "3", '{"answered": "x"}', '{"answered": 1e999, "tried": 1}', '{"answered": 1, "tried": 1, "number": "\\u001b[2J", "state": "open"}',
-                                  '{"answered": 1, "tried": 1}', '{"answered": 1, "tried": 1, "number": 3, "state": "\\u001b[2J"}', '{"answered": 1, "tried": 1, "number": 3, "state": ["open"]}'])
+                                  '{"answered": 1, "tried": 1}', '{"answered": 1, "tried": 1, "number": 3, "state": "merged", "checks": "", "commit": "--all"}', '{"answered": 1, "tried": 1, "number": 3, "state": "\\u001b[2J"}', '{"answered": 1, "tried": 1, "number": 3, "state": ["open"]}'])
 def test_a_damaged_file_does_no_harm(shop, github, text):
     answered(shop)
     files()[0].write_text(text)
@@ -481,6 +588,41 @@ def test_with_the_setting_off_gh_is_never_started(shop, github):
     assert item(shop, "github") is None and item(shop, "remote") == "in sync"
     time.sleep(0.5)
     assert not github.asked() and not files(".lock")
+
+
+@pytest.mark.parametrize("text", ['{"statusline": {"github": false}', '{"statusline": {"github": "flase"}}', '{"statusline": false}', "[]"])
+def test_a_setting_that_cannot_be_read_does_not_switch_it_on(shop, github, text):
+    places.mkdir(settings.user_file().parent)
+    settings.user_file().write_text(text)
+    assert item(shop, "github") is None
+    settings.user_file().write_text('{"something": {"else": 1}}')
+    assert item(shop, "github") is not None, "what is wrong with another setting changes nothing"
+
+
+def test_a_failed_write_leaves_nothing(shop, github, monkeypatch):
+    answered(shop)
+    before = sorted(files()[0].parent.iterdir())
+
+    def full(*_):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(os, "replace", full)
+    with pytest.raises(OSError):
+        branch_state.ask(("you/shop", "", "cart"))
+    assert sorted(files()[0].parent.iterdir()) == before
+
+
+def test_the_files_of_a_branch_nobody_shows_any_more_are_removed(shop, github):
+    answered(shop)
+    aged(61)
+    folder = files()[0].parent
+    left = [folder / name for name in ("a" * 32 + ".json", "a" * 32 + ".lock", ".answer.x")]
+    recent = folder / ("b" * 32 + ".json")
+    for file in (*left, recent):
+        file.touch()
+    for file, days in [(file, 8) for file in left] + [(recent, 6)]:
+        os.utime(file, (time.time() - days * 86400,) * 2)
+    answered(shop)
+    assert not any(file.exists() for file in left) and recent.exists() and len(list(folder.iterdir())) == 3
 
 
 # ── speed and safety (TST-L) ────────────────────────────────────────────────
