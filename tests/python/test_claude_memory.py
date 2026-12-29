@@ -184,6 +184,15 @@ def test_a_memory_moved_by_the_setting_is_searched(own, tmp_path):
     assert _names("coupons expire") == []
 
 
+def test_a_moved_memory_belongs_to_all_projects_also_when_asked_from_the_home_folder(own, tmp_path, monkeypatch):
+    home, add = own
+    add("", "moved-note", "Coupons expire at midnight", at=tmp_path / "elsewhere")
+    (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"autoMemoryDirectory": str(tmp_path / "elsewhere")}), encoding="utf-8")
+    monkeypatch.setattr(claude_memory, "claude_dir", lambda _: tmp_path / ".claude")
+    assert _label("coupons expire") == [""], "the dashboard's service runs there"
+
+
 def test_a_damaged_note_does_not_stop_the_search(own):
     folder = own[0] / "projects" / SHOP / "memory"
     (folder / "bad.md").write_bytes(b"---\nname: [\n---\nvoucher \xff rules")

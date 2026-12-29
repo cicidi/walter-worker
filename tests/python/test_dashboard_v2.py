@@ -9,8 +9,10 @@ as using it.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
@@ -21,6 +23,7 @@ from ww.dashboard import queries_memory_roi as roi
 from ww.dashboard import queries_v2 as v2
 from ww.dashboard.app import app
 from ww.dashboard.queries_v2 import Filters
+from ww.memory import claude_memory
 from fastapi.testclient import TestClient
 
 
@@ -574,6 +577,84 @@ class TestMemoryRoi:
         assert [r["id"] for r in roi.memories(project="beta", mem0_client=client)["rows"]] == ["m3"]
         assert roi.memories(q="LESSON 3", mem0_client=client)["rows"][0]["id"] == "m3"
         assert [r["id"] for r in roi.memories(mem0_client=client)["rows"]] == ["m3", "m2", "m1"]  # newest first
+
+
+class TestClaudesOwnNotes:
+    """web-dashboard DSGN-EM, TST-HS."""
+
+    @pytest.fixture
+    def notes(self, db, tmp_path, monkeypatch):
+        """Notes of two projects, written at 20:00 local time in a zone behind UTC; and the client that asks for them."""
+        monkeypatch.setattr(claude_memory, "claude_dir", lambda _: tmp_path / "claude")
+        monkeypatch.setenv("TZ", "XXX8")
+        time.tzset()
+        for day, folder, name, kind, says, session in (
+                (10, "-home-u-project-shop", "refund-window", "project", "Refunds are allowed for 30 days", "a"),
+                (12, "-home-u-project-shop", "release-memories", "feedback", "Release on Fridays", "b"),
+                (11, "-home-u-code-ledger", "invoice-numbers", "project", "<b>Invoices</b> count from 1", "c")):
+            path = tmp_path / "claude" / "projects" / folder / "memory" / f"{name}.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'---\nname: {name}\ndescription: "{says}"\nmetadata:\n  type: {kind}\n  originSessionId: {session}\n---\n\n'
+                            f"The whole text of {name}.\n", encoding="utf-8")
+            at = datetime(2026, 3, day, 20).timestamp()
+            os.utime(path, (at, at))
+        yield lambda **asked: TestClient(app).get("/api/v2/memory/own", params=asked)
+        monkeypatch.undo()
+        time.tzset()
+
+    def names(self, answer):
+        return [n["name"] for n in answer.json()["rows"]]
+
+    def test_every_note_with_its_project_type_file_and_local_date(self, notes, tmp_path):
+        d = notes().json()
+        assert [(n["name"], n["project"], n["type"], n["changed"]) for n in d["rows"]] == [
+            ("release-memories", "shop", "feedback", "2026-03-12"), ("invoice-numbers", "ledger", "project", "2026-03-11"),
+            ("refund-window", "shop", "project", "2026-03-10")]
+        assert d["rows"][2]["memory"] == "Refunds are allowed for 30 days" and d["rows"][2]["text"] == "The whole text of refund-window."
+        assert d["rows"][2]["file"] == str(tmp_path / "claude/projects/-home-u-project-shop/memory/refund-window.md")
+        assert (d["total"], d["unread"]) == (3, []) and d["by_project"] == [{"value": "shop", "count": 2}, {"value": "ledger", "count": 1}]
+        assert d["by_type"] == [{"value": "project", "count": 2}, {"value": "feedback", "count": 1}]
+
+    @pytest.mark.parametrize("question", ["memory", "refund window", "invoice", "apple pie", "release invoices"])
+    def test_a_question_finds_what_the_command_finds(self, notes, question):
+        assert self.names(notes(q=question)) == [n["name"] for n in claude_memory.find(question)[0]]
+
+    def test_the_choices_narrow_the_notes(self, notes):
+        assert self.names(notes(project="ledger")) == ["invoice-numbers"]
+        assert self.names(notes(type="feedback")) == ["release-memories"]
+        assert self.names(notes(q="refund", type="feedback")) == [] == self.names(notes(q="refund", project="ledger"))
+        d = notes(limit=1).json()
+        assert (len(d["rows"]), d["total"]) == (1, 3) and notes(limit=0).status_code == 422
+
+    def test_only_mine_leaves_out_what_a_script_s_session_wrote(self, notes, monkeypatch):
+        monkeypatch.setattr("ww.dashboard.app._ran", lambda mine: ("b",) if mine else ())
+        assert self.names(notes(mine=True)) == ["invoice-numbers", "refund-window"] and len(self.names(notes())) == 3
+
+    def test_a_file_that_cannot_be_read_is_named(self, notes, tmp_path):
+        gone = tmp_path / "claude/projects/-home-u-project-shop/memory/gone.md"
+        gone.symlink_to("nowhere.md")
+        assert notes().json()["unread"] == [str(gone)] and len(self.names(notes())) == 3
+
+    def test_who_may_read_the_lessons_may_read_the_notes_and_nobody_else(self, notes, monkeypatch):
+        monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
+        for path in ("/api/v2/memories", "/api/v2/memory/own"):
+            answer = TestClient(app, base_url="http://evil.example").get(path)
+            assert answer.status_code == 403 and "Refunds" not in answer.text
+        monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "s3cret")
+        for path in ("/api/v2/memories", "/api/v2/memory/own"):
+            answer = TestClient(app).get(path)
+            assert answer.status_code == 401 and "Refunds" not in answer.text
+        assert TestClient(app).get("/api/v2/memory/own", auth=("coworker", "s3cret")).json()["total"] == 3
+
+    def test_a_project_of_these_notes_is_no_name_without_notes(self, notes, memory_home):
+        conn = roi.get_db()
+        conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, tool_type, args, result, seq_before, ts, is_error) VALUES (?,?,?,?,?,?,?,?,?)",
+                         [("a", f"q{n}", "Bash", "builtin", json.dumps({"command": f"ww memory search tabs --project {name}"}),
+                           "No matching memories found.", 90 + n, _ago(2), 0) for n, name in enumerate(["ledger", "nobody"])])
+        conn.commit()
+        missed = TestMemoryRoi().run(memory_home)["recall"]["missed"]
+        no_notes = {name: m["no_notes"] for m in missed for name in m["searched_in"]}
+        assert no_notes["ledger"] == [] and no_notes["nobody"] == ["nobody"]
 
 
 # ── Routes and page files ────────────────────────────────────────────────────

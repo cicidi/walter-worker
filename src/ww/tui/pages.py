@@ -7,6 +7,7 @@ own pages are static/app/pages-*.js; a change there belongs here too.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from functools import partial
 from pathlib import Path
 
@@ -724,9 +725,15 @@ def _store(s: dict | None, error: str | None) -> Section:
 ANSWER = {"found": ("found", "green"), "nothing": ("nothing", "accent"), "unknown": ("not recorded", None)}
 
 
+def _about(n: dict) -> str:
+    return ", ".join(part for part in (n["project"] or "all projects", n["type"], n["changed"]) if part)
+
+
 def _missed(src: Source, x: dict) -> list:
-    found = src.ask("v2_graph_answer", x["args"])
-    return [Section("The closest the knowledge graph holds today, whether it fits or not" if found else "The knowledge graph holds nothing on it either", None,
+    own, found = src.ask("v2_own_notes", x["args"], limit=5)["rows"], src.ask("v2_graph_answer", x["args"])
+    return [Section("Claude Code's own memory holds on it today" if own else "Claude Code's own memory holds nothing on it", None,
+                    [Say(rich(f"{n['name']} ({_about(n)})", dim("  " + n["file"]))) for n in own]),
+            Section("The closest the knowledge graph holds today, whether it fits or not" if found else "The knowledge graph holds nothing on it" + ("" if own else " either"), None,
                     [Say(rich(g["label"], dim("  " + g["source_file"]) if g.get("source_file") else None)) for g in found]), *session(src, x)]
 
 
@@ -792,11 +799,34 @@ def lessons(src: Source, asked: dict) -> list:
     return [Note(f"The lesson store could not be read: {d['error']}" if d.get("error") else f"{fmt.n(d['total'])} lessons match{more}."),
             Table([Col("created_at", "Written", lambda m: fmt.day(m["created_at"])), Col("type", "Kind", lambda m: m["type"] or "unknown"), Col("project", "Project"),
                    Col("topic", "Topic"), Col("memory", "Lesson", lambda m: _one_line(m["memory"]), grow=1), _n("use_count", "Uses")], d["rows"],
-                  expand=partial(lesson, src), title=lambda m: m.get("topic") or "lesson", empty="No lesson matches.")]
+                  expand=partial(lesson, src), title=lambda m: m.get("topic") or "lesson", empty="No lesson matches."),
+            *_own_notes(src.ask("v2_own_notes", asked["q"], asked["project"], asked["type"], 300, src.filters["mine"]))]
+
+
+def own_note(n: dict) -> list:
+    return [Head(n["name"], _about(n)), Note(n["file"]), Raw(n["text"])]
+
+
+def _own_notes(d: dict) -> list:
+    more = f"; {len(d['rows'])} are listed" if d["total"] > len(d["rows"]) else ""
+    return [Sub("Claude Code's own memory"), Note("Notes Claude Code keeps by itself, read from its files. They are found by whole words and have no state."),
+            Note(f"{fmt.n(d['total'])} notes match{more}."),
+            *([Say(f"{fmt.n(len(d['unread']))} files could not be read: {', '.join(d['unread'][:3])}", "warn")] if d["unread"] else []),
+            Table([Col("changed", "Changed"), Col("type", "Kind", lambda n: n["type"] or "unknown"), Col("project", "Project", lambda n: n["project"] or "all projects"),
+                   Col("name", "Note"), Col("memory", "What it says", lambda n: _one_line(n["memory"]), grow=1)], d["rows"],
+                  expand=own_note, title=lambda n: n["name"], empty="No note matches.")]
+
+
+def both(lessons: list | None, own: list) -> list[tuple[str, int]]:
+    """The choices of a list, those of the lessons and of Claude's own notes together."""
+    count = Counter()
+    for i in [*(lessons or []), *own]:
+        count[i["value"]] += i["count"]
+    return [(value, n) for value, n in count.most_common() if value != "(none)"]
 
 
 def memory(src: Source, extra: dict) -> list:
-    m = src.ask("v2_memory_roi", mine=src.filters["mine"])
+    m, own = src.ask("v2_memory_roi", mine=src.filters["mine"]), src.ask("v2_own_notes", limit=1, mine=src.filters["mine"])
     s, r = m["summaries"], m["recall"]
     ratio = round(m["store"]["total"] / r["calls"]) if m["store"] and r["calls"] else None
     return [Head("Is the memory work paying off?", "Memory is a pipeline: sessions are captured into lessons, lessons are stored, and stored lessons should come back in "
@@ -809,7 +839,7 @@ def memory(src: Source, extra: dict) -> list:
                     "good" if s["count"] else "plain"),
                 *([Say(f"{fmt.many(s['notes'], 'session holds', 'sessions hold')} older notes from `ww knowledge summarize`, the newest from {fmt.day(s['notes_last'])}. "
                        "They are not shown on an opened session.")] if s["notes"] else [])]),
-            Section("Browse the lessons", "Reading here does not count as a use.", [Lessons(m["store"])])]
+            Section("Browse the lessons", "Reading here does not count as a use.", [Lessons(m["store"], own)])]
 
 
 # ── Evolution ────────────────────────────────────────────────────────────────

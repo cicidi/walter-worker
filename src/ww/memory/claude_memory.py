@@ -60,9 +60,10 @@ def _moved() -> list[tuple[Path, str]]:
     """The folders that Claude Code's setting autoMemoryDirectory names, each with its project ("" for all)."""
     here = Path.cwd()
     found = []
-    for settings, project in ((claude_dir(Path.home()) / "settings.json", ""),
-                              (here / ".claude" / "settings.json", project_from_cwd(str(here))),
-                              (here / ".claude" / "settings.local.json", project_from_cwd(str(here)))):
+    # The user's own last: in the home folder it is also the first of the three, and it counts for all projects.
+    for settings, project in ((here / ".claude" / "settings.json", project_from_cwd(str(here))),
+                              (here / ".claude" / "settings.local.json", project_from_cwd(str(here))),
+                              (claude_dir(Path.home()) / "settings.json", "")):
         try:
             named = json.loads(settings.read_text(encoding="utf-8")).get("autoMemoryDirectory")
         except (OSError, ValueError, AttributeError):
@@ -125,11 +126,11 @@ def _read(path: Path, project: str) -> dict | None:
     says = str(head.get("description") or body[:300])
     changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).astimezone()
     return {"name": name, "memory": says, "type": str(meta.get("type") or head.get("type") or ""), "project": project,
-            "changed": changed, "file": str(path), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
+            "changed": changed, "file": str(path), "_text": body, "_session": str(meta.get("originSessionId") or ""), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
 
 
-def find(question: str, project: str | None = None, days: int | None = None, limit: int = SHOWN) -> tuple[list[dict], list[str]]:
-    """The notes that fit, the best first, and the files that could not be read."""
+def _notes(project: str | None) -> tuple[list[dict], list[str]]:
+    """The notes, and the files that could not be read."""
     notes, unread = {}, []
     for folder, name in _folders(project):
         for path in sorted(folder.rglob("*.md")):
@@ -140,19 +141,40 @@ def find(question: str, project: str | None = None, days: int | None = None, lim
                 continue
             if note:
                 notes[path.resolve()] = note
-    holding = Counter(word for note in notes.values() for word in note["_all"])
+    return list(notes.values()), unread
+
+
+def _fitting(question: str, notes: list[dict]) -> list[dict]:
+    """Those that hold enough of the question, the best first, each with its score."""
+    holding = Counter(word for note in notes for word in note["_all"])
     weight = {word: math.log(1 + len(notes) / (holding[word] or 0.5)) for word in _words(question)}
     whole = sum(weight.values())
-    since = datetime.now(timezone.utc) - timedelta(days=days) if days else None
     found = []
-    for note in notes.values():
-        head, everything = note.pop("_head"), note.pop("_all")
-        held = sum(w * (1 if word in head else IN_BODY) for word, w in weight.items() if word in everything)
-        if whole and held / whole >= ENOUGH and (since is None or note["changed"] >= since):
-            found.append({**note, "changed": note["changed"].strftime("%Y-%m-%d"), "score": round(held / whole, 2),
-                          "source": "claude"})
-    found.sort(key=lambda note: -note["score"])
-    return found[:limit], unread
+    for note in notes:
+        held = sum(w * (1 if word in note["_head"] else IN_BODY) for word, w in weight.items() if word in note["_all"])
+        if whole and held / whole >= ENOUGH:
+            found.append({**note, "score": round(held / whole, 2)})
+    return sorted(found, key=lambda note: -note["score"])
+
+
+def _shown(note: dict, **more) -> dict:
+    return {**{k: v for k, v in note.items() if not k.startswith("_")}, "changed": note["changed"].strftime("%Y-%m-%d"), **more}
+
+
+def find(question: str, project: str | None = None, days: int | None = None, limit: int = SHOWN) -> tuple[list[dict], list[str]]:
+    """The notes that fit, the best first, and the files that could not be read."""
+    notes, unread = _notes(project)
+    since = datetime.now(timezone.utc) - timedelta(days=days) if days else None
+    found = [note for note in _fitting(question, notes) if since is None or note["changed"] >= since]
+    return [_shown(note, source="claude") for note in found[:limit]], unread
+
+
+def browse(question: str = "", project: str | None = None) -> tuple[list[dict], list[str]]:
+    """For the dashboard: what `find` finds, or without a question every note, the last changed first; each with its
+    whole text and the session that wrote it."""
+    notes, unread = _notes(project)
+    found = _fitting(question, notes) if question.strip() else sorted(notes, key=lambda note: note["changed"], reverse=True)
+    return [_shown(note, text=note["_text"], session=note["_session"]) for note in found], unread
 
 
 def said(notes: list[dict], unread: list[str]) -> str:

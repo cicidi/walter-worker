@@ -376,6 +376,27 @@ def test_the_lessons_narrow_while_typing(board):
     drive(steps, start="memory")
 
 
+def test_claudes_own_notes_stand_under_the_lessons(board):
+    folder = board.home / ".claude" / "projects" / "-home-u-project-ledger" / "memory"
+    folder.mkdir(parents=True)
+    (folder / "stop.md").write_text("---\nname: retries-stop\ndescription: Retries stop [after] three\nmetadata:\n  type: feedback\n---\nThe [whole] text\n")
+    board.lessons.broken = True
+
+    async def steps(app, pilot):
+        assert "1 notes match" in seen(app) and "Claude Code's own memory" in flat(app)
+        notes = grid(app, "Note")
+        assert [(n["name"], n["project"]) for n in notes.order] == [("retries-stop", "ledger")]
+        opened = " ".join(str(part) for part in pages.own_note(notes.order[0]))
+        assert "The [whole] text" in opened and str(folder / "stop.md") in opened
+        app.screen.query_one("#lesson-words", Input).value = "banana"
+        await pilot.pause(0.4)
+        await settle(app, pilot)
+        assert "0 notes match" in seen(app)
+        missed = " ".join(str(part) for part in pages._missed(app.source, {"args": "retries", "session_id": "beta-1"}))
+        assert "retries-stop" in missed and str(folder / "stop.md") in missed
+    drive(steps, start="memory")
+
+
 ASK = {"kind": "question", "question": "Which one?", "mark": "m-1", "free": "3", "suggestion": None,
        "answers": [{"key": "1", "label": "Red", "hint": "", "recommended": True}, {"key": "2", "label": "Blue", "hint": "", "recommended": False}]}
 

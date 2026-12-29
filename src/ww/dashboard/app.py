@@ -638,6 +638,11 @@ def api_v2_graph_answer(q: str):
     return _readable(queries_memory_roi.graph_answer, q)
 
 
+@app.get("/api/v2/memory/own")
+def api_v2_own_notes(q: str = "", project: str = "", type: str = "", limit: Limit = 200, mine: bool = False):
+    return queries_memory_roi.own_notes(q=q, project=project, type_=type, limit=limit, ran=_ran(mine))
+
+
 @app.get("/api/v2/memories")
 def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: Limit = 200, mine: bool = False):
     return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit, ran=_ran(mine))

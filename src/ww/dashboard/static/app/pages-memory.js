@@ -63,12 +63,18 @@ const LOOKUP_COLS = [
 const WHERE_COL = { key: "searched_in", label: "Searched in", render: (x) => x.no_notes?.length
   ? pill(`${x.no_notes.join(", ")}: no notes`, "accent") : x.searched_in.join(", ") || "all projects" };
 
-// A question without an answer: what the graph would say today, and the session that asked.
+const about = (n) => ` (${[n.project || "all projects", n.type, n.changed].filter(Boolean).join(", ")}) `;
+
+// A question without an answer: what Claude's own notes and the graph would say today, and the session that asked.
 async function missedDetail(x) {
-  const [found, session] = await Promise.all([api("v2/memory/graph-answer", { q: x.args }).catch((err) => err), sessionDetail({ id: x.session_id })]);
-  if (found instanceof Error) return h("div", null, h("p", null, found.message), session);
-  return h("div", null,
-    h("p", null, found.length ? "The closest the knowledge graph holds today, whether it fits or not:" : "The knowledge graph holds nothing on it either."),
+  const [own, found, session] = await Promise.all([api("v2/memory/own", { q: x.args, limit: 5 }).catch((err) => err),
+    api("v2/memory/graph-answer", { q: x.args }).catch((err) => err), sessionDetail({ id: x.session_id })]);
+  const notes = own instanceof Error ? h("p", null, own.message) : [
+    h("p", null, own.rows.length ? "Claude Code's own memory holds on it today:" : "Claude Code's own memory holds nothing on it."),
+    own.rows.length ? h("ul", null, own.rows.map((n) => h("li", null, n.name, about(n), h("span", { class: "note" }, n.file)))) : null];
+  if (found instanceof Error) return h("div", null, notes, h("p", null, found.message), session);
+  return h("div", null, notes,
+    h("p", null, found.length ? "The closest the knowledge graph holds today, whether it fits or not:" : `The knowledge graph holds nothing on it${own.rows?.length ? "" : " either"}.`),
     found.length ? h("ul", null, found.map((n) => h("li", null, n.label, n.source_file ? h("span", { class: "note" }, ` ${n.source_file}`) : null))) : null,
     session);
 }
@@ -132,12 +138,47 @@ function summariesSection(s, of) {
     s.notes ? finding("plain", `${fmt.n(s.notes)} ${s.notes === 1 ? "session holds" : "sessions hold"} notes for later sessions from \`ww knowledge summarize\`, the newest from ${fmt.day(s.notes_last)}. They are on the session's row, below the summary.`) : null);
 }
 
-function browser(store) {
+// Claude Code's own notes. The date is a day already, that of the machine with the files: fmt.day would move it.
+function ownNotes(d) {
+  return h("div", null,
+    note(`${fmt.n(d.total)} notes match${d.total > d.rows.length ? `; ${d.rows.length} are listed` : ""}.`),
+    d.unread.length ? finding("warn", `${fmt.n(d.unread.length)} files could not be read: ${d.unread.slice(0, 3).join(", ")}`) : null,
+    table({
+      limit: 25,
+      cols: [
+        { key: "changed", label: "Changed", width: "6.5rem" },
+        { key: "type", label: "Kind", render: (n) => pill(n.type || "unknown") },
+        { key: "project", label: "Project", render: (n) => n.project || "all projects" },
+        { key: "name", label: "Note" },
+        { key: "memory", label: "What it says", render: (n) => h("span", { class: "clip" }, n.memory) },
+      ],
+      rows: d.rows, emptyText: "No note matches.",
+      expand: (n) => h("div", { class: "detail-body" }, h("p", { class: "note" }, n.file), pre(n.text)),
+    }));
+}
+
+// The choices of a list, those of the lessons and of Claude's own notes together.
+function both(lessons, own) {
+  const count = new Map();
+  for (const i of [...(lessons || []), ...own]) if (i.value !== "(none)") count.set(i.value, (count.get(i.value) || 0) + i.count);
+  return [...count].map(([value, n]) => ({ value, count: n })).sort((a, b) => b.count - a.count);
+}
+
+function browser(store, own) {
   const state = { q: "", project: "", type: "", state: "" };
-  const out = h("div");
+  const out = h("div"), notes = h("div");
   let timer = 0, token = 0;
+  const loadNotes = async (mine) => {
+    try {
+      const d = await api("v2/memory/own", { q: state.q, project: state.project, type: state.type, limit: 300 }, { filtered: "mine" });
+      if (mine === token) notes.replaceChildren(ownNotes(d));
+    } catch (e) {
+      if (mine === token) notes.replaceChildren(empty("Could not load the notes.", e.message));
+    }
+  };
   const load = async () => {
     const mine = ++token;
+    loadNotes(mine);
     out.replaceChildren(note("Loading…"));
     try {
       const d = await api("v2/memories", { ...state, limit: 300 }, { filtered: "mine" });
@@ -167,13 +208,14 @@ function browser(store) {
   };
   const pick = (label, key, items) => h("label", { class: "filter" }, h("span", null, label),
     h("select", { onchange: (e) => { state[key] = e.target.value; load(); } },
-      h("option", { value: "" }, "All"), (items || []).filter((i) => i.value !== "(none)").map((i) => h("option", { value: i.value }, `${i.value} (${i.count})`))));
+      h("option", { value: "" }, "All"), items.map((i) => h("option", { value: i.value }, `${i.value} (${i.count})`))));
   const controls = h("div", { class: "filters inline" },
     h("label", { class: "filter grow" }, h("span", null, "Search"),
       h("input", { type: "search", placeholder: "Words in the lesson, topic or problem", oninput: (e) => { state.q = e.target.value; clearTimeout(timer); timer = setTimeout(load, 250); } })),
-    pick("Kind", "type", store?.by_type), pick("State", "state", store?.by_state), pick("Project", "project", store?.by_project));
+    pick("Kind", "type", both(store?.by_type, own.by_type)), pick("State", "state", both(store?.by_state, [])), pick("Project", "project", both(store?.by_project, own.by_project)));
   load();
-  return section("Browse the lessons", "Reading here does not count as a use.", controls, out);
+  return section("Browse the lessons", "Reading here does not count as a use.", controls, out,
+    h("h3", null, "Claude Code's own memory"), note("Notes Claude Code keeps by itself, read from its files. They are found by whole words and have no state."), notes);
 }
 
 // Under the graph, the sessions the chosen point comes from. Points stored before 2026-12-14 do not name theirs.
@@ -186,7 +228,7 @@ function graph() {
 }
 
 export async function memoryPage() {
-  const m = await api("v2/memory-roi", {}, { filtered: "mine" });
+  const [m, own] = await Promise.all([api("v2/memory-roi", {}, { filtered: "mine" }), api("v2/memory/own", { limit: 1 }, { filtered: "mine" })]);
   const ratio = m.store && m.recall.calls ? Math.round(m.store.total / m.recall.calls) : null;
   return h("div", null,
     pageHead("Is the memory work paying off?", "Memory is a pipeline: sessions are captured into lessons, lessons are stored, and stored lessons should come back in later sessions. Each stage is measured where it leaves a trace."),
@@ -195,7 +237,7 @@ export async function memoryPage() {
       ratio ? finding("plain", `About ${fmt.n(ratio)} lessons have been stored for every lookup.`) : null),
     h("section", { class: "sec hero" }, h("h2", null, "From session to reuse"), funnel(m.funnel)),
     captureSection(m.capture, m.llm_queue), storeSection(m.store, m.store_error), recallSection(m.recall),
-    injectSection(m.inject), summariesSection(m.summaries, m.recall.of), browser(m.store));
+    injectSection(m.inject), summariesSection(m.summaries, m.recall.of), browser(m.store, own));
 }
 
 // ── Evolution ────────────────────────────────────────────────────────────────
