@@ -2,7 +2,7 @@
 
 Claude Code hands the command a JSON document on standard input and shows what it prints. This
 is the owner's own shell script, written again with the standard library alone, so that it runs
-the same on Linux and on a Mac. It reads the document, git, CLAUDE.local.md and the transcript,
+the same on Linux and on a Mac. It reads the document, git, the private file of the project and the transcript,
 and sends nothing anywhere.
 """
 from __future__ import annotations
@@ -17,10 +17,10 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from .. import places
+from .. import places, project_files
 from ..templates.local_claude_md import active_feature
 from . import roster
-from .hooks import pr_mode
+from .hooks import pr_mode, private_context
 
 COLORS = {"green": 71, "red": 131, "orange": 172, "yellow": 220, "blue": 39, "soft": 108, "gray": 243, "silver": 250,
           "teal": 43, "gold": 214, "lavender": 183, "sky": 117, "peach": 216, "mint": 121, "coral": 209, "rose": 211}
@@ -166,13 +166,20 @@ def earlier_turns(data) -> tuple[int, str]:
 def feature(*folders: str) -> str:
     """The active feature of the session's own folder or its checkout, never of a folder above them."""
     for folder in filter(None, folders):
-        try:
-            name = active_feature((Path(folder) / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
-        except OSError:
-            continue
+        name = active_feature(project_files.feature_text(folder))
         if name:
             return name
     return ""
+
+
+def not_loaded(data, folder: str) -> str:
+    """Said when the private files under their new name were not handed over, also when no hook of ours runs."""
+    session = str(at(data, "session_id", default=""))
+    try:
+        files = session and private_context.not_handed_over(session, private_context.started_in(session) or folder)
+    except (OSError, ValueError):
+        return ""
+    return paint("⚠️ private context not loaded", "red", True) if files else ""
 
 
 def pull_requests(data, folder: str) -> str:
@@ -286,6 +293,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     rows = [
         [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
+         not_loaded(data, folder),
          agent_lead(data),
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),

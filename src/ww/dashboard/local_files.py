@@ -13,9 +13,9 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from .. import look
+from .. import look, project_files
 
-RULES = ("AGENTS.md", "CLAUDE.md", "CLAUDE.local.md")  # at the top of a checkout; below docs/ every Markdown file can be read
+RULES = (project_files.SHARED, project_files.OLD_SHARED, *project_files.PRIVATE_NAMES)  # at the top of a checkout; below docs/ every Markdown file can be read
 HEADERS = {"Cache-Control": "no-cache", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"}
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 # HTML inside a file is shown as text, never run.

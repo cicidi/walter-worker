@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import places, settings
+from . import places, project_files, settings
 from .analytics.normalize import without_container
 from .config import load_feature, load_project_catalog
 
@@ -76,11 +76,8 @@ def other_checkouts(feature: str, root: str) -> list[str]:
             found.append((path, line[7:].removeprefix("refs/heads/")))
     if len(found) > FEW:
         def on_it(path: str) -> bool:
-            try:
-                text = (Path(path) / "CLAUDE.local.md").read_text(encoding="utf-8")
-                return any(f"<!-- {word}:{feature} START" in text for word in ("WW-FEATURE", "FEATURE"))
-            except OSError:
-                return False
+            text = project_files.feature_text(path)
+            return any(f"<!-- {word}:{feature} START" in text for word in ("WW-FEATURE", "FEATURE"))
         found = [f for f in found if on_it(f[0])][:FEW]
     return [f"{path} [{branch}]" for path, branch in found]
 

@@ -267,3 +267,18 @@ def test_it_says_whether_the_session_is_a_lead(home, tmp_path):
     mark.parent.mkdir(parents=True)
     mark.touch()
     assert "Agent Lead: true" in draw(told(tmp_path, session_id="s9")), "it used a skill of a lead"
+
+
+def test_the_status_line_says_when_the_private_context_was_not_loaded(home, tmp_path):
+    """walter-worker TST-AV."""
+    folder = tmp_path / "shop"
+    folder.mkdir()
+    (folder / "CLAUDE.local.md").write_text("old\n")
+    assert "private context not loaded" not in draw(told(folder)), "Claude Code reads the old name itself"
+    (folder / "AGENTS.local.md").write_text("new\n")
+    assert "private context not loaded" in draw(told(folder))
+    sessions = home / ".ww/analytics/sessions/abc-123"
+    sessions.mkdir(parents=True, exist_ok=True)
+    for part in ("own", "above"):
+        (sessions / f"private-{part}").touch()
+    assert "private context not loaded" not in draw(told(folder))

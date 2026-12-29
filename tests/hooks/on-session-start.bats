@@ -424,7 +424,7 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
 @test "a folder with no CLAUDE.local.md is told which parent folder's file was loaded" {
   _run_hook "$PROJ"
   ctx="$(_context)"
-  [[ "$ctx" == *"$PROJ has no CLAUDE.local.md of its own"* ]]
+  [[ "$ctx" == *"$PROJ has no private file of its own"* ]]
   [[ "$ctx" == *"comes from a parent folder: $HOME/CLAUDE.local.md."* ]]
   [[ "$ctx" == *"Tell the user"* ]]
   [[ "$ctx" != *"parent-feature"* ]]
@@ -436,7 +436,7 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   git -C "$box/demo" init -q
   _run_hook "$box"
   ctx="$(_context)"
-  [[ "$ctx" == *"$box has no CLAUDE.local.md of its own"* ]]
+  [[ "$ctx" == *"$box has no private file of its own"* ]]
   [[ "$ctx" == *"comes from a parent folder: $HOME/CLAUDE.local.md."* ]]
 }
 
@@ -482,7 +482,7 @@ _built_ww() {
   ctx="$(_context)"
   [[ "$ctx" == *" ww search <word> <word> lists the sessions in which one message holds every word given"* ]]
   [[ "$ctx" == *"Words inside one pair of quotes are searched as one phrase."* ]]
-  [[ "$ctx" == *"when CLAUDE.local.md and the tracker do not say"* ]]
+  [[ "$ctx" == *"when the private file and the tracker do not say"* ]]
   [[ "$ctx" == *"The resume command is for the user to run, not for you."* ]]
   [[ "$ctx" != *"/bin/ww search"* ]]
   [[ "$ctx" != *"ww memory search"* ]]
@@ -839,4 +839,128 @@ _without_tmux() {  # a PATH of links to every program but tmux
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
   [[ "$(_context)" == *"Session sess1"* ]]
+}
+
+# ── the project's two files (walter-worker TST-AI, TST-AS, TST-AT, TST-BJ) ──
+
+_as_codex() {
+  run bash -c "printf '{\"session_id\":\"sess1\",\"cwd\":\"%s\",\"source\":\"startup\",\"transcript_path\":\"/x/rollout-1.jsonl\"}' '$1' | bash '$HOOK'"
+}
+
+@test "the feature is read from a private file of either name, and the new one counts" {
+  printf '<!-- FEATURE:new-one START -->\n<!-- FEATURE:new-one END -->\n' > "$PROJ/AGENTS.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"Feature: new-one (from $PROJ/AGENTS.local.md)"* ]]
+  printf '<!-- FEATURE:old-one START -->\n<!-- FEATURE:old-one END -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"Feature: new-one"* && "$(_context)" != *"Feature: old-one"* ]]
+  echo '# nothing here' > "$PROJ/AGENTS.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"Feature: old-one (from $PROJ/CLAUDE.local.md)"* ]]
+}
+
+@test "Codex gets an old private file as before" {
+  echo OLDWORD > "$PROJ/CLAUDE.local.md"
+  _as_codex "$PROJ"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == "What the user wrote for this project in $PROJ/CLAUDE.local.md."*OLDWORD*"$HOME/CLAUDE.local.md"*"Session sess1"* ]]
+  [ "$(grep -c OLDWORD <<< "$ctx")" = 1 ]
+  # Claude Code reads the file itself, and has its own entries for the new name.
+  mv "$PROJ/CLAUDE.local.md" "$PROJ/AGENTS.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *OLDWORD* ]]
+}
+
+@test "Codex gets the private files outside the catalog too, and nothing else" {
+  other="$HOME/theirs"
+  mkdir -p "$other" && git -C "$other" init -q
+  echo OWNWORD > "$other/AGENTS.local.md"
+  _as_codex "$other"
+  ctx="$(_context)"
+  [[ "$ctx" == *OWNWORD* && "$ctx" != *"Session sess1"* ]]
+}
+
+@test "in Codex the start message leaves the mark" {
+  _run_hook "$PROJ"
+  [ ! -e "$WW/analytics/sessions/sess1/private-own" ]
+  _as_codex "$PROJ"
+  [ -e "$WW/analytics/sessions/sess1/private-own" ]
+  [ -e "$WW/analytics/sessions/sess1/private-above" ]
+}
+
+@test "in Codex the whole message stays under its limit, and the checkout's file goes last" {
+  rm "$HOME/CLAUDE.local.md"
+  # Chinese characters take three bytes each.
+  python3 -c "print('字' * 14000)" > "$PROJ/AGENTS.local.md"
+  python3 -c "print('文' * 14000)" > "$HOME/AGENTS.local.md"
+  _as_codex "$PROJ"
+  echo "$output" | python3 -c "
+import sys, json
+said = json.load(sys.stdin)['hookSpecificOutput']['additionalContext']
+print(len(said.encode()), said.count('字'), said.count('文'))
+assert len(said.encode()) <= 48000 and said.count('字') > 11000 and 'Session sess1' in said
+assert said.count('characters are missing') >= 1"
+}
+
+@test "two private files with different texts are told with both paths" {
+  echo one > "$PROJ/AGENTS.local.md"
+  echo one > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"hold different texts"* ]]
+  echo two > "$PROJ/CLAUDE.local.md"
+  touch -t 203001010000 "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"$PROJ/AGENTS.local.md and $PROJ/CLAUDE.local.md hold different texts"*"The one changed last is CLAUDE.local.md."* ]]
+}
+
+@test "a hidden AGENTS.md is told to the user and to the model" {
+  rm "$HOME/CLAUDE.local.md"
+  echo '# Rules' > "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [[ "$output" != *"did not load"* && "$(_system)" != *"does not read"* ]]
+  echo '# Text of its own' > "$PROJ/CLAUDE.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"Claude Code does not read $PROJ/AGENTS.md here, because of $PROJ/CLAUDE.md."*"claude-md-and-agents-md"* ]]
+  [[ "$(_context)" == *"did not load $PROJ/AGENTS.md, the shared rules of this project, because of $PROJ/CLAUDE.md. Read that file before you change anything."* ]]
+  # Codex reads AGENTS.md whatever lies beside it.
+  rm -r "$WW/status/project-files"
+  _as_codex "$PROJ"
+  [[ "$output" != *"did not load"* && "$(_system)" != *"does not read"* ]]
+}
+
+@test "outside the catalog a hidden AGENTS.md is not told" {
+  other="$HOME/theirs"
+  mkdir -p "$other" && git -C "$other" init -q
+  echo rules > "$other/AGENTS.md"
+  echo text > "$other/CLAUDE.md"
+  _run_hook "$other"
+  [[ "$output" != *"did not load"* && "$output" != *"does not read"* ]]
+}
+
+@test "a CLAUDE.md that takes AGENTS.md in gives no notice" {
+  echo rules > "$PROJ/AGENTS.md"
+  printf '# Ours\n@AGENTS.md\n' > "$PROJ/CLAUDE.md"
+  echo mine > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$output" != *"did not load"* && "$output" != *"does not read"* ]]
+}
+
+@test "the user is told once for each change" {
+  echo rules > "$PROJ/AGENTS.md"
+  echo text > "$PROJ/CLAUDE.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"does not read"* ]]
+  echo other text > "$PROJ/CLAUDE.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" != *"does not read"* && "$(_context)" == *"did not load"* ]]
+  echo mine > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"does not read"*"$PROJ/CLAUDE.local.md"* ]]
+  # When the state is gone the record goes too: the next time is a first time.
+  mv "$PROJ/AGENTS.md" "$PROJ/away"
+  _run_hook "$PROJ"
+  mv "$PROJ/away" "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"does not read"* ]]
 }

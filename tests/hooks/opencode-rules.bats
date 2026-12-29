@@ -325,3 +325,19 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   _drive '[["wait",50]]'
   [[ "$status" = 0 && "$(ls -A "$WW/status")" = opencode-plugin && -z "$(ls -A "$MARK")" ]]
 }
+
+# walter-worker TST-AM, TST-BA.
+@test "OpenCode gets the private file under its new name" {
+  printf 'NEWNAME\n' > "$PROJ/AGENTS.local.md"
+  _drive "[$(_tool write '{"filePath":"AGENTS.local.md","content":"x"}'),$(_system ses_1)]"
+  [[ "${lines[0]}" == "went on"* ]]
+  [[ "${lines[1]}" == *NEWNAME*"has no feature"* ]]
+}
+
+@test "the start is asked again when AGENTS.local.md changed" {
+  printf 'FIRSTWORD\n' > "$PROJ/AGENTS.local.md"
+  printf '%s\n' 'printf "SECONDWORD\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n" > "$1/AGENTS.local.md"' > "$TEST_TMP/activate"
+  _drive "[$(_system ses_1),[\"sh\",\"sh $TEST_TMP/activate $PROJ\"],$(_system ses_1)]"
+  [[ "${lines[0]}" == *FIRSTWORD* ]]
+  [[ "${lines[1]}" == *SECONDWORD*"Feature: shop"* && "${lines[1]}" != *FIRSTWORD* ]]
+}

@@ -26,7 +26,7 @@ from .templates.local_claude_md import (
     generate_local_claude_md,
     update_project_info,
 )
-from . import backup, places
+from . import backup, places, project_files
 from .memory.cli_memory import register_memory_commands
 from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
@@ -342,7 +342,7 @@ def state_update(task, summary):
 
     When no task name is given, writes one state file per DAY.
     Exits silently unless the cwd (or an ancestor) has our folder, under either name, or
-    CLAUDE.local.md — prevents littering non-coworker repos. The home folder has our
+    a private file — prevents littering non-coworker repos. The home folder has our
     folder on every machine and is no project, so the search ends below it.
 
     The file goes to the managed project's root, not to the cwd. Writing it
@@ -359,7 +359,7 @@ def state_update(task, summary):
     for p in [cwd, *cwd.parents]:
         if p == Path.home().resolve():
             break
-        if any((p / name).is_dir() for name in places.FOLDERS) or (p / "CLAUDE.local.md").exists():
+        if any((p / name).is_dir() for name in places.FOLDERS) or project_files.private_files(p):
             root = p
             break
     if root is None:

@@ -37,11 +37,18 @@ import time
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
-# Where our files are: the module beside this file, by its path, because the package that runs can be an older
-# build without it. The other hooks take it from here.
-_spec = spec_from_file_location("places", Path(__file__).resolve().parents[2] / "places.py")
-places = module_from_spec(_spec)
-_spec.loader.exec_module(places)
+
+def _beside(name):
+    """A module of the package, by its path, because the package that runs can be an older build without it."""
+    spec = spec_from_file_location(name, Path(__file__).resolve().parents[2] / f"{name}.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# Where our files are, and the names of a project's two files. The other hooks take both from here.
+places = _beside("places")
+project_files = _beside("project_files")
 
 
 def our_path(*parts):
@@ -191,7 +198,7 @@ def left_alone(target, root):
 
 
 def exempt(path):
-    if os.path.basename(path) == "CLAUDE.local.md":
+    if os.path.basename(path) in project_files.PRIVATE_NAMES:
         return True
     if any(inside(path, os.path.join(HOME, d)) for d in (".claude", *places.FOLDERS)):
         return True
@@ -200,11 +207,7 @@ def exempt(path):
 
 
 def feature_of(root):
-    try:
-        with open(os.path.join(root, "CLAUDE.local.md"), encoding="utf-8", errors="replace") as f:
-            text = f.read()
-    except OSError:
-        return ""
+    text = project_files.feature_text(root)
     names = OWN_MARK.findall(text) or MARK.findall(text)
     return names[0] if len(names) == 1 else ""
 
@@ -231,8 +234,9 @@ def other_agent(payload):
 
 
 def patched(text, folder):
-    """The files a patch of Codex changes; CLAUDE.local.md needs no feature, also when it is a link."""
-    return [os.path.realpath(os.path.join(folder, path)) for path in PATCHED.findall(text) if os.path.basename(path) != "CLAUDE.local.md"]
+    """The files a patch of Codex changes; a private file needs no feature, also when it is a link."""
+    return [os.path.realpath(os.path.join(folder, path)) for path in PATCHED.findall(text)
+            if os.path.basename(path) not in project_files.PRIVATE_NAMES]
 
 
 def targets_of(payload):
@@ -242,7 +246,7 @@ def targets_of(payload):
     tool = payload.get("tool_name")
     if tool in EDITORS:
         path = args.get("file_path") or args.get("notebook_path") or ""
-        if not path or os.path.basename(path) == "CLAUDE.local.md":  # also when it is a link
+        if not path or os.path.basename(path) in project_files.PRIVATE_NAMES:  # also when it is a link
             return []
         return [os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))]
     command = args.get("command") or ""
@@ -303,13 +307,70 @@ def refusal(root, subagent):
            "(add --create for a new name). "
            "4. Collect the background with the research skill: the feature's spec, its latest handoff, earlier notes. "
            "5. Repeat this edit. No restart is needed.")
-    return (f"{root} has no feature: its CLAUDE.local.md must hold exactly one FEATURE block. "
+    return (f"{root} has no feature: {os.path.basename(project_files.named(root))} there must hold exactly one FEATURE block. "
             f"Files there cannot be changed until it does (SDD ARD-DB). {ask} "
             "Do not get around this with shell commands.")
 
 
+def made_by(payload):
+    """The files the call would make, each with its text, as far as it can be told."""
+    args, cwd, tool = payload.get("tool_input") or {}, payload.get("cwd") or os.getcwd(), payload.get("tool_name")
+    if tool in EDITORS:
+        edits = args.get("edits") if isinstance(args.get("edits"), list) else [args]
+        text = args.get("content") or "\n".join(str(e.get("new_string") or "") for e in edits if isinstance(e, dict))
+        found = [(os.path.join(cwd, os.path.expanduser(args.get("file_path") or "")), text)]
+    else:  # in a patch each file is followed by its lines; a shell command holds the patch as it stands
+        command = str(args.get("command") or "")
+        parts = PATCHED.split(command) if tool == PATCH or PATCH in command else [""]
+        found = [(os.path.join(cwd, path), re.sub(r"(?m)^\+", "", text)) for path, text in zip(parts[1::2], parts[2::2])]
+    return [(os.path.normpath(path), text) for path, text in found if not os.path.lexists(path)]
+
+
+def hides_rules(payload):
+    """Why the call may not make its file: a Claude file would hide the AGENTS.md of a catalog project. "" when it may."""
+    for path, text in made_by(payload):
+        folder = project_files.claude_folder(path)
+        if not folder or inside(path, os.path.join(HOME, ".claude")):
+            continue
+        real = os.path.realpath(path)
+        root = checkout_of(real) or registered(real)
+        if not root or not catalogued(real) or left_alone(real, root):
+            continue
+        shared = Path(root, project_files.SHARED)
+        if not shared.is_file() or any(Path(root, n).is_file() for n in project_files.HIDING) or project_files.claude_settings(root)[0]:
+            continue
+        if any(taken.samefile(shared) for taken in project_files.taken_in(Path(path), text)):
+            continue
+        private = os.path.basename(path) == project_files.OLD_PRIVATE
+        return (f"{path} would hide {shared}, the rules of this project, from Claude Code (walter-worker DSGN-W). "
+                f"Write the text into {folder / (project_files.PRIVATE if private else project_files.SHARED)} instead"
+                + (", which git must ignore." if private else "."))
+    return ""
+
+
+def not_read(payload):
+    """What the session was not given at its start and has to read before its first edit; "" when there is nothing, or it was told."""
+    import private_context  # here, because it imports this file
+    sid = payload.get("session_id") or ""
+    if not sid or other_agent(payload) == "OpenCode":  # OpenCode has no folder for a mark
+        return ""
+    folder = private_context.started_in(sid) or payload.get("cwd") or os.getcwd()
+    private = private_context.not_handed_over(sid, folder)
+    if private and not private_context.said_before(folder, "private-refused", private):
+        return ("The private files of the user were not handed over at the start of this session: "
+                f"{', '.join(private)}. Read them, follow them, and then repeat this edit. It is refused only once.")
+    hidden = private_context.hidden_at_start(sid)
+    if hidden and not private_context.said_before(folder, "hidden-refused", hidden):
+        return private_context.hidden_line(hidden) + " Then repeat this edit. It is refused only once."
+    return ""
+
+
 def main():
     payload = json.load(sys.stdin)
+    why = hides_rules(payload)
+    if why:
+        reply(permissionDecision="deny", permissionDecisionReason=why)
+        return
     sid = payload.get("session_id") or ""
     folder = our_path("analytics", "sessions", sid) if sid else ""
     log = os.path.join(folder, "edits.jsonl")
@@ -332,6 +393,10 @@ def main():
                   permissionDecisionReason=refusal(root, bool(payload.get("agent_id"))))
             return
         changes.append((target, root, repo, feature, filled))
+    why = not_read(payload) if changes else ""
+    if why:
+        reply(permissionDecision="deny", permissionDecisionReason=why)
+        return
 
     notes = []
     for target, root, repo, feature, filled in changes:

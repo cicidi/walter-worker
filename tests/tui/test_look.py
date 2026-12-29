@@ -97,7 +97,7 @@ def test_a_stage_and_the_kinds_of_its_documents(feature):
     assert painted(lines[0], spec["stage"]) == b.TONE[look.STAGE[spec["stage"]]]
     for kind in ("local", *(d["type"] for d in spec["documents"])):
         assert css(f'.tile[data-kind="{alias.get(kind, kind)}"]', "--hue") == look.KIND[kind], kind
-        name = "CLAUDE.local.md" if kind == "local" else kind
+        name = "AGENTS.local.md" if kind == "local" else kind
         assert painted(line_with(lines[1:], f" {name} "), name) == b.TONE[look.KIND[kind]], kind
 
 

@@ -192,8 +192,8 @@ def test_the_rule_file_is_that_of_the_checkout(tmp_path):
     spec = _spec(other, prd="# PRD\n")
     (other / "CLAUDE.local.md").write_text("a\nb\nc\n", encoding="utf-8")
     (here / "src").mkdir()
-    assert spec_progress.of_session(None, str(here / "src"))[1] == {"local": None}
-    assert spec_progress.of_session(str(spec), str(here))[1] == {"local": 3}
+    assert spec_progress.of_session(None, str(here / "src"))[1] == {"local": None, "name": "CLAUDE.local.md"}
+    assert spec_progress.of_session(str(spec), str(here))[1] == {"local": 3, "name": "CLAUDE.local.md"}
 
 
 def test_a_checkout_named_by_the_board_has_its_pages(tmp_path, monkeypatch):

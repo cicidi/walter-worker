@@ -2,7 +2,7 @@
 
 The order, first match wins:
 
-1. a `tracker:` line in the project's CLAUDE.local.md, then in ~/.claude/CLAUDE.md
+1. a `tracker:` line in the project's private file, then in ~/.claude/CLAUDE.md
    (the owner's existing machines name their tracker there);
 2. the `tracker_repo` option, when the repository is private and `gh` is logged in;
 3. otherwise the local folder ~/.ww/tracker/<feature>/ (map.md and
@@ -20,12 +20,12 @@ import re
 import subprocess
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
-from . import places, settings
+from . import places, project_files, settings
 from .config import FEATURE_NAME_RE
 from .machine import host_label
 from .options import read_options
@@ -62,15 +62,10 @@ def _gh(*args: str, timeout: float = GH_TIMEOUT, cwd: str | None = None) -> str:
 
 def _line(checkout: str) -> tuple[str, str] | None:
     """(source, value) of the first `tracker:` line, or None."""
-    for source, path in (("project", Path(checkout) / "CLAUDE.local.md"),
-                         ("global-claude-md", Path.home() / ".claude" / "CLAUDE.md")):
-        try:
-            found = LINE.search(NOT_MEANT.sub("", path.read_text(encoding="utf-8-sig", errors="replace")))
-        except OSError:
-            continue
-        if found:
-            return source, found[1]
-    return None
+    said = [("project", text) for _, text in project_files.private_texts(checkout)]
+    with suppress(OSError):
+        said.append(("global-claude-md", (Path.home() / ".claude" / "CLAUDE.md").read_text(encoding="utf-8-sig", errors="replace")))
+    return next(((source, found[1]) for source, text in said if (found := LINE.search(NOT_MEANT.sub("", text)))), None)
 
 
 def _own_repo(checkout: str) -> str:

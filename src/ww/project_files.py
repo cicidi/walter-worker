@@ -1,0 +1,195 @@
+"""The names of a project's two files, and who may read, hide and write them (walter-worker DSGN-S).
+
+AGENTS.md holds the shared rules and AGENTS.local.md the user's private context. The names from before, CLAUDE.md and
+CLAUDE.local.md, are read after them. No other code writes the old names; tests/python/test_project_files.py looks for it.
+
+Standard library only, and it runs on Python 3.9: the hooks load this file by its path, as they do places.py.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+SHARED = "AGENTS.md"
+OLD_SHARED = "CLAUDE.md"
+PRIVATE = "AGENTS.local.md"
+OLD_PRIVATE = "CLAUDE.local.md"
+#: In the order they count.
+PRIVATE_NAMES = (PRIVATE, OLD_PRIVATE)
+#: A file of one of these names keeps Claude Code from reading AGENTS.md, in its folder and in every one above and below.
+HIDING = (OLD_SHARED, os.path.join(".claude", OLD_SHARED), OLD_PRIVATE)
+
+#: The name a new private file gets.
+NEW = OLD_PRIVATE
+
+#: Claude Code's own plugin that reads AGENTS.md, and the value of its setting that reads it beside the Claude files.
+_READER = "cc-plugin-agents-md@builtin"
+BOTH = "claude-md-and-agents-md"
+#: What the user can do about a hidden AGENTS.md.
+WAY_OUT = (f"To have it read, set \"Project instructions\" to {BOTH} in /config, or move the shared rules into {SHARED} "
+           f"and your own notes into {PRIVATE}.")
+
+FEATURE = re.compile(r"<!--\s*(?:WW-FEATURE|FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
+#: A line that takes in another file, as Claude Code reads it: `@` and a path, not inside a word.
+_TAKES_IN = re.compile(r"(?m)(?:^|(?<=\s))@((?:~/|\.{0,2}/)?[\w.][\w./-]*)")
+
+
+# ── reading ─────────────────────────────────────────────────────────────────
+
+
+def private_files(folder) -> list[Path]:
+    """The private files that are in the folder, the new name first."""
+    return [Path(folder, name) for name in PRIVATE_NAMES if Path(folder, name).is_file()]
+
+
+def private_texts(folder) -> list[tuple[Path, str]]:
+    """The private files of the folder with their texts, the new one first. One that cannot be read is left out."""
+    found = []
+    for path in private_files(folder):
+        try:
+            found.append((path, path.read_text(encoding="utf-8-sig", errors="replace")))
+        except OSError:
+            continue
+    return found
+
+
+def feature_texts(folder) -> list[tuple[Path, str]]:
+    """The private files that name the feature of the folder, the one that counts first; [] when none names one.
+
+    The new file counts, and the old one for what the new one does not say. The old one is among them only when it names
+    the same feature: its tracker issue is of no other one.
+    """
+    texts = [(path, text) for path, text in private_texts(folder) if FEATURE.search(text)]
+    names = [set(FEATURE.findall(text)) for _, text in texts]
+    return texts[:1] + [texts[i] for i in range(1, len(texts)) if names[i] == names[0]]
+
+
+def feature_text(folder) -> str:
+    """The text of the private file that names the feature of the folder, or ""."""
+    return next((text for _, text in feature_texts(folder)), "")
+
+
+def named(folder) -> str:
+    """The path to name in a message: of the private file that is there, else of the one that would be made."""
+    return str(next(iter(private_files(folder)), Path(folder, NEW)))
+
+
+# ── what hides AGENTS.md from Claude Code ───────────────────────────────────
+
+
+def taken_in(path: Path, text: str) -> list[Path]:
+    """The files that lines such as `@AGENTS.md` take in, as far as they are there."""
+    found = (Path(os.path.normpath(os.path.expanduser(name) if name.startswith("~") else os.path.join(path.parent, name)))
+             for name in _TAKES_IN.findall(text))
+    return [file for file in dict.fromkeys(found) if file.is_file()]
+
+
+def claude_folder(path) -> Path | None:
+    """The folder whose AGENTS.md a file of this path would hide, or None: `x/.claude/CLAUDE.md` counts for x."""
+    path = Path(path)
+    if path.name not in (OLD_SHARED, OLD_PRIVATE):
+        return None
+    return path.parent.parent if path.parts[-2:] == Path(HIDING[1]).parts else path.parent
+
+
+def _takes_in_shared(folder: Path) -> bool:
+    """Whether a Claude file of the folder takes in its AGENTS.md, or is the same file."""
+    shared = folder / SHARED
+    for name in HIDING[:2]:
+        path = folder / name
+        try:
+            if path.is_file() and (path.samefile(shared) or any(file.samefile(shared) for file in
+                                   taken_in(path, path.read_text(encoding="utf-8", errors="replace")))):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def way_up(folder) -> list[Path]:
+    """The folder and each one above it, up to the home folder; outside that, up to the one below the root of the disk."""
+    at, home, found = Path(os.path.realpath(folder)), Path(os.path.realpath(Path.home())), []
+    while at != at.parent:
+        found.append(at)
+        if at == home:
+            break
+        at = at.parent
+    return found
+
+
+def claude_settings(folder) -> tuple[bool, str]:
+    """(whether Claude Code reads AGENTS.md beside its own files, the setting that keeps it from reading it or "")."""
+    chosen, plugin = "", None
+    user = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    top = next((at for at in way_up(folder) if (at / ".git").exists()), Path(folder))
+    for file in (user / "settings.json", top / ".claude" / "settings.json", top / ".claude" / "settings.local.json"):
+        try:
+            said = json.loads(file.read_text(encoding="utf-8-sig"))
+            on = said.get("enabledPlugins") or {}
+            plugin = on.get(_READER, plugin)
+            options = ((said.get("pluginConfigs") or {}).get(_READER) or {}).get("options") or {}
+            chosen = options.get("instructionFiles") or chosen
+        except (OSError, ValueError, AttributeError):
+            continue
+    if plugin is False:
+        return False, f"the plugin {_READER}, which is switched off"
+    if chosen in ("claude-md", "managed-only"):
+        return False, f"the value {chosen} of the setting \"Project instructions\""
+    return chosen == BOTH, ""
+
+
+def hidden_by(folder) -> tuple[Path | None, list[str]]:
+    """The nearest AGENTS.md that Claude Code does not read in a session in `folder`, and what hides it: files or a setting.
+
+    (None, []) when nothing is hidden. ~/.claude/CLAUDE.md hides nothing.
+    """
+    up = way_up(folder)
+    there = [at for at in up if (at / SHARED).is_file()]
+    if not there:
+        return None, []
+    beside, setting = claude_settings(folder)
+    if setting:
+        return there[0] / SHARED, [setting]
+    if beside:
+        return None, []
+    own = Path(os.path.realpath(Path.home()), HIDING[1])
+    files = [at / name for at in up for name in HIDING if (at / name).is_file() and at / name != own]
+    # A CLAUDE.md that takes AGENTS.md in brings it along, whatever lies beside the two.
+    hidden = [at for at in there if not _takes_in_shared(at)] if files else []
+    return (hidden[0] / SHARED, [str(file) for file in files]) if hidden else (None, [])
+
+
+# ── git ─────────────────────────────────────────────────────────────────────
+
+
+def _git(folder, *args) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, errors="surrogateescape", timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def in_git(folder) -> bool:
+    """Whether the folder is in a repository, also when git refuses to look at it."""
+    at = Path(os.path.realpath(folder))
+    return any(os.path.lexists(up / ".git") for up in (at, *at.parents))
+
+
+def is_tracked(path) -> bool:
+    """Whether git tracks the file. When git does not answer in a repository, it counts as tracked: nobody can say."""
+    if not in_git(Path(path).parent):
+        return False
+    said = _git(Path(path).parent, "ls-files", "--error-unmatch", "--", Path(path).name)
+    return said is None or said.returncode != 1
+
+
+def is_ours(path) -> bool:
+    """Whether it is the user's own file: it belongs to them, and git does not track it. Another may be somebody else's text."""
+    try:
+        return os.stat(path).st_uid == os.getuid() and not is_tracked(path)
+    except OSError:
+        return False

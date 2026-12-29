@@ -1,0 +1,229 @@
+"""The names of a project's two files: who reads which, and what hides AGENTS.md (walter-worker DSGN-S, DSGN-W).
+
+TST-AI, TST-AJ, TST-AN and TST-BI.
+"""
+import ast
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+
+from ww import facts, lead, project_files
+from ww.analytics import draw_status, import_data
+from ww.analytics.db import get_db
+from ww.analytics.hooks import feature_gate
+from ww.cli import main
+from ww.dashboard import spec_progress
+from ww.features.manager import FeatureManager
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = ROOT / "src/ww/project_files.py"
+NEW, OLD = "AGENTS.local.md", "CLAUDE.local.md"
+
+
+def block(feature, more=""):
+    return f"<!-- FEATURE:{feature} START -->\n## Active Feature: {feature}\n{more}<!-- FEATURE:{feature} END -->\n"
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    folder = tmp_path / "home"
+    (folder / ".claude").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(folder))
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    return folder
+
+
+def repository(path):
+    path.mkdir(parents=True, exist_ok=True)
+    git = ["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    return path
+
+
+@pytest.fixture
+def repo(home):
+    return repository(home / "project" / "app")
+
+
+# ── reading ─────────────────────────────────────────────────────────────────
+
+
+def _imported(repo):
+    folder = repo.parent / "recorded"
+    folder.mkdir(exist_ok=True)
+    (folder / "session.yaml").write_text(f'session_id: s1\ncwd: "{repo}"\nbranch: main\n')
+    conn = get_db(repo.parent / "a.db")
+    import_data.import_session(folder, conn)
+    return conn.execute("SELECT feature FROM sessions").fetchone()[0]
+
+
+def _seen_by_others(repo):
+    for n in range(facts.FEW + 1):
+        if not (repo.parent / f"tree{n}").exists():
+            subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(repo.parent / f"tree{n}")], check=True)
+    for name in (NEW, OLD):
+        if (repo / name).exists():
+            (repo.parent / "tree1" / name).write_text((repo / name).read_text())
+    return "pay" if [f.split()[0] for f in facts.other_checkouts("pay", str(repo))] == [str(repo.parent / "tree1")] else ""
+
+
+def _state_update(repo):
+    os.chdir(repo)
+    CliRunner().invoke(main, ["state-update"], catch_exceptions=False)
+    return "pay" if (repo / "docs/state").is_dir() else ""
+
+
+READERS = {
+    "the edit gate and the PR mode": lambda repo: feature_gate.feature_of(str(repo)),
+    "the lead and the task gate": lambda repo: lead.feature_of(repo)["feature"],
+    "the status line": lambda repo: draw_status.feature(str(repo)),
+    "ww feature": lambda repo: FeatureManager(project_dir=repo).active_name(),
+    "the dashboards": spec_progress._active,
+    "the import of a session": _imported,
+    "the facts of other checkouts": _seen_by_others,
+    "ww state-update": _state_update,
+}
+
+
+@pytest.mark.parametrize("names", [(NEW,), (OLD,), (NEW, OLD)], ids=["new", "old", "both"])
+@pytest.mark.parametrize("reader", READERS)
+def test_each_reader_finds_the_feature(repo, monkeypatch, reader, names):
+    monkeypatch.chdir(repo)
+    for name in names:
+        (repo / name).write_text(block("pay"))
+    assert READERS[reader](repo) == "pay"
+
+
+@pytest.mark.parametrize("reader", [r for r in READERS if r not in ("the facts of other checkouts", "ww state-update")])
+def test_the_new_file_counts_and_the_old_one_fills_in(repo, monkeypatch, reader):
+    monkeypatch.chdir(repo)
+    (repo / NEW).write_text(block("pay"))
+    (repo / OLD).write_text(block("search"))
+    assert READERS[reader](repo) == "pay"
+    (repo / NEW).write_text("# Notes that name no feature\n")
+    assert READERS[reader](repo) == "search"
+
+
+def test_a_tracker_issue_goes_with_its_feature(repo):
+    (repo / NEW).write_text(block("pay"))
+    (repo / OLD).write_text(block("search", "Tracker issue: me/app#7\n"))
+    assert lead.feature_of(repo) == {"feature": "pay", "tracker_issue": ""}
+    (repo / OLD).write_text(block("pay", "Tracker issue: me/app#7\n"))
+    assert lead.feature_of(repo) == {"feature": "pay", "tracker_issue": "me/app#7"}
+    (repo / NEW).write_text(block("pay", "Tracker issue: me/app#8\n"))
+    assert lead.feature_of(repo) == {"feature": "pay", "tracker_issue": "me/app#8"}
+
+
+def test_a_file_that_cannot_be_read_does_not_hide_the_other(repo):
+    (repo / NEW).mkdir()  # a folder of that name is no file
+    (repo / OLD).write_text(block("pay"))
+    assert project_files.feature_text(repo) and project_files.named(repo) == str(repo / OLD)
+
+
+# ── the guard ───────────────────────────────────────────────────────────────
+
+#: The files of the program that still say the old private name, and why. A new one is a mistake.
+STAYS = {
+    "src/ww/project_files.py": "the module",
+    ".opencode/coworker-analytics/index.ts": "looks for both names; it cannot load the module",
+    "src/ww/adapters/claude.py": "a comment about an old fault",
+    "src/ww/semantic_merge.py": "a comment about Claude Code's own files",
+    "src/ww/marker_migration.py": "ww upgrade, IMPL-Z",
+    **dict.fromkeys(["src/ww/cli.py", "src/ww/cli_analytics.py", "src/ww/cli_purge.py", "src/ww/memory/__init__.py",
+                     "src/ww/memory/inject.py", "src/ww/memory/validate.py", "src/ww/memory/wrong_history.py",
+                     "src/ww/memory/cli_memory.py", "src/ww/autoworker/engine.py", "src/ww/features/worktree.py",
+                     "src/ww/rules.py", "src/ww/settings.py", "src/ww/templates/global_claude_md.py",
+                     "src/ww/templates/local_claude_md.py", "src/ww/templates/project_claude_md.py", "src/ww/tui/pages.py",
+                     "src/ww/dashboard/static/app/pages-memory.js", "src/ww/dashboard/static/app/pages-rules.js",
+                     "skills/dashboard/SKILL.md", "skills/init/SKILL.md", "skills/project/SKILL.md",
+                     "skills/worktree-lead/SKILL.md"], "words, IMPL-AC"),
+}
+
+
+def test_only_the_listed_places_name_an_old_file():
+    said = subprocess.run(["git", "-C", str(ROOT), "grep", "-lF", "--untracked", OLD, "--", "src", "hooks", ".opencode", "skills"],
+                          capture_output=True, text=True).stdout.split()
+    assert set(said) == set(STAYS), "a file that names it must ask project_files, and one that does not any more leaves the list"
+
+
+def test_the_module_loads_alone(repo):
+    """As the hooks load it: by its path, with a python3 that has nothing of the package."""
+    tree = ast.parse(MODULE.read_text(encoding="utf-8"), feature_version=(3, 9))
+    names = {n.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for n in node.names} | {
+        node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+    assert names <= set(sys.stdlib_module_names)
+    (repo / NEW).write_text(block("pay"))
+    code = ("import importlib.util as u, sys; s = u.spec_from_file_location('p', sys.argv[1]); m = u.module_from_spec(s); "
+            "s.loader.exec_module(m); print(m.named(sys.argv[2]))")
+    said = subprocess.run([sys.executable, "-I", "-S", "-c", code, str(MODULE), str(repo)], capture_output=True, text=True)
+    assert (said.stdout.strip(), said.stderr) == (str(repo / NEW), "")
+
+
+# ── what hides AGENTS.md (TST-BI) ───────────────────────────────────────────
+
+
+def setting(home, value):
+    (home / ".claude/settings.json").write_text(json.dumps(
+        {"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": value}}}}))
+
+
+HIDES = {
+    "a CLAUDE.md": "project/app/CLAUDE.md",
+    "a .claude/CLAUDE.md": "project/app/.claude/CLAUDE.md",
+    "a private file beside it": "project/app/CLAUDE.local.md",
+    "a private file in the folder above": "project/CLAUDE.local.md",
+    "a private file in the home folder": "CLAUDE.local.md",
+    "a CLAUDE.md in the subfolder": "project/app/sub/CLAUDE.md",
+}
+
+
+@pytest.fixture
+def shared(repo):
+    (repo / "AGENTS.md").write_text("# Rules\n")
+    (repo / "sub").mkdir()
+    return repo / "AGENTS.md"
+
+
+@pytest.mark.parametrize("name", HIDES.values(), ids=HIDES)
+def test_hidden_by_names_each_file_that_hides(home, repo, shared, name):
+    file = home / name
+    file.parent.mkdir(exist_ok=True)
+    file.write_text("# Text of its own, me@AGENTS.md\n")
+    assert project_files.hidden_by(repo / "sub") == (shared, [str(file)])
+
+
+def test_a_claude_file_that_takes_agents_in_hides_nothing(repo, shared):
+    (repo / "CLAUDE.md").write_text("# Ours\n\n@AGENTS.md\n")
+    assert project_files.hidden_by(repo) == (None, [])
+    (repo / OLD).write_text("mine\n")
+    assert project_files.hidden_by(repo / "sub") == (None, [])
+    (repo / "CLAUDE.md").unlink()
+    (repo / "CLAUDE.md").symlink_to("AGENTS.md")
+    assert project_files.hidden_by(repo) == (None, [])
+
+
+def test_the_users_own_file_hides_nothing(home, repo, shared):
+    (home / ".claude/CLAUDE.md").write_text("# Mine\n")
+    assert project_files.hidden_by(repo) == (None, [])
+    assert project_files.hidden_by(home / "project") == (None, []), "no AGENTS.md there"
+
+
+@pytest.mark.parametrize("name", HIDES.values(), ids=HIDES)
+def test_with_the_setting_for_both_nothing_hides(home, repo, shared, name):
+    (home / name).parent.mkdir(exist_ok=True)
+    (home / name).write_text("text\n")
+    setting(home, "claude-md-and-agents-md")
+    assert project_files.hidden_by(repo / "sub") == (None, [])
+
+
+@pytest.mark.parametrize("value", ["claude-md", "managed-only"])
+def test_a_setting_hides_it_without_any_file(home, repo, shared, value):
+    setting(home, value)
+    hidden, causes = project_files.hidden_by(repo)
+    assert hidden == shared and len(causes) == 1 and value in causes[0]

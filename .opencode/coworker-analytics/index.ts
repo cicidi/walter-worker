@@ -82,12 +82,14 @@ export default {
       }
     }
 
-    // Changes when a CLAUDE.local.md of the session's folder or of one above it does.
+    // Changes when a private file, under its new or its old name, of the session's folder or of one above it does.
     function privateFiles(): string {
       const found = []
       for (let at = input.directory; ; at = dirname(at)) {
-        const file = statSync(join(at, "CLAUDE.local.md"), { throwIfNoEntry: false })
-        if (file) found.push(at, file.mtimeMs, file.size)
+        for (const name of ["AGENTS.local.md", "CLAUDE.local.md"]) {
+          const file = statSync(join(at, name), { throwIfNoEntry: false })
+          if (file) found.push(join(at, name), file.mtimeMs, file.size)
+        }
         if (dirname(at) === at) return found.join(" ")
       }
     }

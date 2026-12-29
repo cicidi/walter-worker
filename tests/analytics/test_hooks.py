@@ -3,6 +3,7 @@
 They are shell, they write the session record, and they run unattended — so a
 quoting mistake silently corrupts telemetry rather than failing loudly.
 """
+import hashlib
 import json
 import os
 import re
@@ -928,3 +929,32 @@ def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, m
     assert [record["state"] for record in seen] == ["working", "waiting", "working", "idle"]
     assert {record["agent"] for record in seen} == {"codex"}
     assert "secret" not in str(seen)
+
+
+def _entries():
+    """hooks.json: the entries of the hand-over, and the older ones, each by its event."""
+    new, old = {}, {}
+    for event, groups in json.loads((REPO / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].items():
+        for group in groups:
+            (new if "on-private-context.sh" in json.dumps(group) else old).setdefault(event, []).append(group)
+    return new, old
+
+
+def test_the_private_context_has_entries_of_its_own():
+    """walter-worker TST-AR. The script itself leaves out the helpers that run without the project's rules."""
+    new, _ = _entries()
+    assert set(new) == {"SessionStart", "SubagentStart"}
+    for groups in new.values():
+        hooks = [hook for group in groups for hook in group["hooks"]]
+        assert [hook["command"].rsplit(" ", 1)[1] for hook in hooks] == ["own", "above"] and len(groups) == 2
+        assert all(hook["additionalContextLimit"] == 12000 for hook in hooks)
+        assert not any("matcher" in group for group in groups), "every source of a start gets it"
+
+
+def test_the_older_entries_are_unchanged():
+    """walter-worker TST-AR. Codex skips an entry that changed until the user approves it with /hooks, the edit gate too.
+
+    When an entry has to change, write the new sum here and tell the users of Codex in the release.
+    """
+    _, old = _entries()
+    assert hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()[:16] == "ba3e96c20666fa7d"

@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from .. import project_files
 from ..templates.local_claude_md import active_feature
 
 SOFTWARE = ("prd", "design", "impl-plan", "test-plan", "decision-history")
@@ -85,11 +86,8 @@ def _standing(spec: Path, here: Path | None) -> Path | None:
 
 
 def _active(checkout: Path) -> str | None:
-    """The feature `ww feature activate` wrote into the checkout's CLAUDE.local.md."""
-    try:
-        return active_feature((checkout / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
-    except OSError:
-        return None
+    """The feature `ww feature activate` wrote into the checkout's private file."""
+    return active_feature(project_files.feature_text(checkout))
 
 
 def named(checkout: Path, feature: str) -> Path | None:
@@ -281,5 +279,6 @@ def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | No
     found = progress(spec) if spec else None
     if not found and name:
         found = {"feature": name, "stage": None}
-    rules = {"local": _lines(checkout / "CLAUDE.local.md")} if checkout else {}
+    private = Path(project_files.named(checkout)) if checkout else None
+    rules = {"local": _lines(private), "name": private.name} if private else {}
     return found, rules, checkout

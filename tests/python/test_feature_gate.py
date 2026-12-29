@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -399,3 +400,140 @@ def test_a_handoff_that_cannot_be_read_costs_only_the_handoff(box):
     assert box.log("s2")
     reply = box.call("Edit", file_path=box.repo / "a.py", session="s3", env={"CW": "/no/such/program"})
     assert "belongs to the feature pay" in reply["additionalContext"]
+
+
+# ── the project's two files (walter-worker TST-AL, TST-AU, TST-BK) ───────────
+
+
+@pytest.mark.parametrize("name", ["AGENTS.local.md", "CLAUDE.local.md"])
+def test_an_edit_of_either_private_file_needs_no_feature(box, name):
+    assert box.call("Write", file_path=box.repo / name) == {}
+    assert box.call("apply_patch", cwd=box.repo, turn_id="t1", command=PATCH.format(f"*** Add File: {name}\n+x")) == {}
+    (box.home / "notes.md").touch()
+    (box.repo / name).symlink_to(box.home / "notes.md")
+    assert box.call("Edit", file_path=box.repo / name) == {}
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+@pytest.fixture
+def private(box):
+    """A checkout with a feature in the private file under its new name, and the two marks of the hand-over."""
+    (box.repo / "AGENTS.local.md").write_text(BLOCK.format("pay"))
+
+    def mark(sid, *parts):
+        folder = box.home / ".ww/analytics/sessions" / sid
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "session.yaml").write_text(f'session_id: "{sid}"\ncwd: "{box.repo}"\n')
+        for part in parts:
+            (folder / f"private-{part}").touch()
+    box.mark = mark
+    return box
+
+
+def test_a_missing_hand_over_refuses_the_first_edit_once(private):
+    private.mark("s1")
+    reply = private.call("Edit", file_path=private.repo / "a.py")
+    assert denied(reply) and str(private.repo / "AGENTS.local.md") in reply["permissionDecisionReason"]
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py"))
+    private.mark("s2", "own", "above")
+    assert not denied(private.call("Edit", session="s2", file_path=private.repo / "a.py"))
+
+
+def test_only_the_part_that_is_missing_is_named(private):
+    (private.home / "project/AGENTS.local.md").write_text("above\n")
+    private.mark("s1", "own")
+    why = private.call("Edit", file_path=private.repo / "a.py")["permissionDecisionReason"]
+    assert str(private.home / "project/AGENTS.local.md") in why and str(private.repo / "AGENTS.local.md") not in why
+
+
+def test_a_session_with_nothing_to_read_is_not_refused(box):
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    assert not denied(box.call("Edit", file_path=box.repo / "a.py")), "Claude Code reads the old name itself"
+
+
+def test_the_same_state_is_refused_once_for_all_sessions(private):
+    private.mark("s1")
+    private.mark("s2")
+    assert denied(private.call("Edit", file_path=private.repo / "a.py"))
+    assert not denied(private.call("Edit", session="s2", file_path=private.repo / "a.py"))
+    (private.home / "AGENTS.local.md").write_text("one more\n")
+    assert denied(private.call("Edit", session="s2", file_path=private.repo / "a.py")), "another state"
+
+
+def test_two_edits_at_once_lock_nobody_out(private):
+    private.mark("s1")
+    with ThreadPoolExecutor(2) as pool:
+        first = list(pool.map(lambda n: private.call("Edit", file_path=private.repo / f"{n}.py"), range(2)))
+    assert any(map(denied, first))
+    assert not any(denied(private.call("Edit", file_path=private.repo / f"{n}.py")) for n in range(2))
+
+
+def test_opencode_is_never_refused_for_a_mark(private):
+    assert not denied(private.call("edit", agent="opencode", cwd=private.repo, file_path=private.repo / "a.py"))
+    assert not denied(private.call("Edit", agent="opencode", cwd=private.repo, file_path=private.repo / "a.py"))
+
+
+def test_the_private_file_can_always_be_edited(private):
+    private.mark("s1")
+    assert private.call("Edit", file_path=private.repo / "AGENTS.local.md") == {}
+
+
+def test_a_hidden_agents_file_refuses_the_first_edit_once(private):
+    private.mark("s1", "own", "above")
+    private.mark("s2", "own", "above")
+    shared = private.repo / "AGENTS.md"
+    for sid in ("s1", "s2"):
+        (private.home / ".ww/analytics/sessions" / sid / "agents-hidden").write_text(f"{shared}\n{private.repo}/CLAUDE.md")
+    reply = private.call("Edit", file_path=private.repo / "a.py")
+    assert denied(reply) and str(shared) in reply["permissionDecisionReason"]
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py"))
+    assert not denied(private.call("Edit", session="s2", file_path=private.repo / "a.py"))
+
+
+CLAUDE_FILES = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "sub/CLAUDE.md"]
+
+
+@pytest.fixture
+def with_agents(private):
+    private.mark("s1", "own", "above")
+    (private.repo / "AGENTS.md").write_text("# Rules\n")
+    return private
+
+
+@pytest.mark.parametrize("name", CLAUDE_FILES)
+def test_a_new_claude_file_is_refused_beside_agents(with_agents, name):
+    box = with_agents
+    right = {"CLAUDE.local.md": "AGENTS.local.md", "sub/CLAUDE.md": "sub/AGENTS.md"}.get(name, "AGENTS.md")
+    for reply in (box.call("Write", file_path=box.repo / name),
+                  box.call("apply_patch", cwd=box.repo, turn_id="t1", command=PATCH.format(f"*** Add File: {name}\n+x"))):
+        assert denied(reply) and f"into {box.repo / right} instead" in reply["permissionDecisionReason"]
+
+
+@pytest.mark.parametrize("name, line", [("CLAUDE.md", "@AGENTS.md"), (".claude/CLAUDE.md", "@../AGENTS.md"), ("sub/CLAUDE.md", "@../AGENTS.md")])
+def test_a_claude_file_that_takes_agents_in_may_be_made(with_agents, name, line):
+    box = with_agents
+    patch = PATCH.format(f"*** Add File: {name}\n+# Ours\n+{line}")
+    assert not denied(box.call("apply_patch", cwd=box.repo, turn_id="t1", command=patch))
+    payload = {"session_id": "s1", "cwd": str(box.repo), "tool_name": "Write",
+               "tool_input": {"file_path": str(box.repo / name), "content": f"# Ours\n{line}\n"}}
+    said = subprocess.run([sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True, text=True,
+                          env={"HOME": str(box.home), "PATH": os.environ["PATH"]})
+    assert '"deny"' not in said.stdout
+
+
+@pytest.mark.parametrize("name", CLAUDE_FILES)
+def test_without_agents_a_claude_file_may_be_made(with_agents, name):
+    box = with_agents
+    (box.home / ".claude").mkdir(exist_ok=True)
+    (box.home / ".claude/settings.json").write_text(json.dumps(
+        {"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "claude-md-and-agents-md"}}}}))
+    assert not denied(box.call("Write", file_path=box.repo / name)), "the setting for both"
+    (box.home / ".claude/settings.json").unlink()
+    (box.repo / "CLAUDE.md").write_text("ours\n")
+    assert not denied(box.call("Edit", file_path=box.repo / "CLAUDE.md")), "it is there already"
+    (box.repo / "CLAUDE.md").unlink()
+    (box.repo / "AGENTS.md").unlink()
+    assert not denied(box.call("Write", file_path=box.repo / name)), "no AGENTS.md"
+    (box.repo / "AGENTS.md").touch()
+    (box.home / ".ww/project.yaml").write_text("projects: []\n")
+    assert not denied(box.call("Write", file_path=box.repo / name)), "outside the catalog"

@@ -58,3 +58,13 @@ def test_no_other_file_is_shown(repo, path):
 
 def test_the_page_can_be_shown_without_parts(repo):
     assert "<nav>" not in local_files.page(repo / "CLAUDE.md")
+
+
+def test_the_page_lists_the_private_file_that_is_there(repo):
+    """walter-worker TST-AM."""
+    client = TestClient(dashboard.app)
+    assert client.get("/local/repo/AGENTS.local.md").status_code == 404
+    (repo / "CLAUDE.local.md").rename(repo / "AGENTS.local.md")
+    assert "Local" in client.get("/local/repo/AGENTS.local.md").text
+    assert client.get("/local/repo/CLAUDE.local.md").status_code == 404
+    assert live.spec_progress.of_session(None, str(repo))[1] == {"local": 1, "name": "AGENTS.local.md"}
