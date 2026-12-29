@@ -35,6 +35,7 @@ Three test files hold most automated cases: `tests/python/test_cli_check.py` (ca
 | TST-BH | PRD-AY | a `PATH` with the stand-in for `rm` | the services do not get it | `test_service.py` `test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path` | pass 2026-12-26 |
 | TST-FN | PRD-AB, PRD-AI, PRD-AJ, PRD-AK | each case of QUES-H to QUES-N in a temporary home folder | the sentence has the right time, both failures are named, a run in which nothing was checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is reported outside the catalog too | check: `test_a_skipped_check_is_named_and_nothing_checked_is_no_pass`, `test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run`, `test_the_checks_follow_claude_config_dir`, `test_test_run_says_what_happened_to_ruff`, `test_test_run_keeps_no_error_text_of_git_as_the_commit`, `test_a_tool_that_is_missing_is_no_python_error`; service: `test_the_services_look_in_the_claude_folder_of_the_shell_that_installed_them`; bats: the tests of TST-AU to TST-AW, "a failing harness check names the checks and says it is not about this project", "a run in which nothing was checked is not called passed", "a test run that stopped is named as such, with its own time" | pass 2026-12-26 |
 | TST-FP | PRD-AC, PRD-AD, PRD-AE, PRD-AG | the dashboard is down and a proxy answers; the plugin is turned off, or `disableAllHooks` is set; a reply is missing and OpenCode or a prompt stored something newer; a run that is given up had started another process | fail; fail; fail; no process is left | check: `test_a_proxy_does_not_answer_for_the_dashboard`, `test_hooks_that_claude_code_does_not_run_are_no_pass`, `test_session_data_is_not_judged_by_another_tool_or_a_prompt`, `test_a_run_that_is_given_up_leaves_no_process` | pass 2026-12-27 |
+| TST-FQ | PRD-BC | OpenCode was used with the plugin; after its mark; without any mark; with a damaged mark; started for the first time; with a session older than the update; with a clock that was ahead; not installed, or its support off | pass; fail; fail; the mark's time counts and its text does not; skipped in all other cases. The mark holds only the version, and nothing stops when it cannot be written | check: the tests whose name begins with `test_opencode_plugin_`; `opencode-rules.bats`: the two tests about a mark; by hand with OpenCode 1.19.5: loaded, a wrong path, a plugin that throws, `--pure`, support off | not run |
 
 Not covered: a write that is interrupted (PRD-AH, by reading only), and whether Claude Code displays the line for the user (QUES-G).
 
@@ -63,6 +64,7 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 | PRD-AL | TST-AQ |
 | PRD-AM | TST-AX, TST-U |
 | PRD-AY | TST-BH |
+| PRD-BC | TST-FQ |
 
 ## Change Log
 
@@ -74,3 +76,4 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 | 0.4 | 2026-12-26 | TST-AU, TST-AV, TST-AW and TST-FN pass (IMPL-AF) |
 | 0.5 | 2026-12-27 | TST-FP added (ARD-AL) |
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.6.0 | 2026-12-28 | TST-FQ added (cicidi/walter-worker#285) |

@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 The tasks that build the [design](../design/install-and-uninstall-design.md). Each task names the design clauses it implements, what it depends on, what it blocks, and how to tell it is done. The tests are in the [test-plan](../test-plan/install-and-uninstall-test-plan.md).
 
-IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-impl-plan-02-settings.md). IMPL-X to IMPL-AA and IMPL-AF are in the part [the health check](install-and-uninstall-impl-plan-03-health-check.md). IMPL-AB to IMPL-AE and IMPL-AG are in the part [setup of the terminal](install-and-uninstall-impl-plan-04-setup.md).
+IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-impl-plan-02-settings.md). IMPL-X to IMPL-AA, IMPL-AF and IMPL-AH are in the part [the health check](install-and-uninstall-impl-plan-03-health-check.md). IMPL-AB to IMPL-AE and IMPL-AG are in the part [setup of the terminal](install-and-uninstall-impl-plan-04-setup.md).
 
 ## Global Constraints
 
@@ -185,3 +185,4 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.2 | 2026-12-27 | The list of parts names IMPL-AF (part 03) and IMPL-AG (part 04) |
 | 0.8.0 | 2026-12-27 | Global Constraints: `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.8.1 | 2026-12-28 | The list of parts names IMPL-AH |

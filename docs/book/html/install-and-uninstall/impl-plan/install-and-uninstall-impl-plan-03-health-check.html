@@ -42,7 +42,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The tasks are done, and the automated cases of the <a href="../test-plan/install-and-uninstall-test-plan-health-check.html">test plan part</a> pass. None of the questions <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in the <a href="../design/install-and-uninstall-design.html#open-questions">design</a> blocks.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> each change what it built. <a class="id-ref" href="#IMPL-AF">IMPL-AF</a> came last and depends on nothing.</p>
+<p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> each change what it built. <a class="id-ref" href="#IMPL-AF">IMPL-AF</a> and <a class="id-ref" href="#IMPL-AH">IMPL-AH</a> came later and depend on nothing.</p>
 <a id="impl-x-the-command-its-results-and-the-session-start-report"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> The command, its results and the session-start report</h3>
 <p>Status: done 2026-12-05 (walter-worker PR #52, commit <code>8dc4afa</code>)</p>
 <p><code>src/coworker/cli_check.py</code> has the four quick checks, the test run and the two result files. The session-start hook reads the files and reports them (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-P">DSGN-P</a>).</p>
@@ -73,6 +73,12 @@
 <p>Files: <code>src/coworker/cli_check.py</code>, <code>src/coworker/analytics/hooks/on-session-start.sh</code>, <code>src/coworker/service.py</code>, <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FN">TST-FN</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-FO">TST-FO</a> pass.</p>
 <p>Status: done 2026-12-26 (PR #197)</p>
+<a id="impl-ah--the-check-of-the-plugin-in-opencode"></a><h3 id="IMPL-AH"><a id="impl-ah"></a><a class="id-ref" href="#IMPL-AH">IMPL-AH</a> — The check of the plugin in OpenCode</h3>
+<p>The plugin leaves a mark, and <code>ww check</code> compares it with OpenCode&#x27;s last use (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-BC">PRD-BC</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <code>.opencode/coworker-analytics/mark.ts</code> and <code>index.ts</code></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FQ">TST-FQ</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -103,6 +109,11 @@
 <td>0.3.2</td>
 <td>2026-12-27</td>
 <td>Execution order names <a class="id-ref" href="#IMPL-AF">IMPL-AF</a></td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AH">IMPL-AH</a> added (cicidi/walter-worker#285)</td>
 </tr>
 </tbody></table></div>
       </div>

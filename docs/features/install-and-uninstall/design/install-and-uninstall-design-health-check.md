@@ -21,7 +21,7 @@ The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py
 
 This implements PRD-AB, PRD-AG, PRD-AH and PRD-AL.
 
-`ww check` runs the five quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. The skipped checks are named together in one last line, `skipped: <names>`, and in the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, even when every check was skipped.
+`ww check` runs the quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. The skipped checks are named together in one last line, `skipped: <names>`, and in the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, even when every check was skipped.
 
 `ww check --tests` does the test run instead of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
 
@@ -40,7 +40,7 @@ The command never calls `systemctl`, and it starts ruff and pytest as modules of
 
 ### DSGN-O The quick checks
 
-This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of the home folder that answers pass, fail, or "does not apply here".
+This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF and PRD-BC. Each check is a function of the home folder that answers pass, fail, or "does not apply here".
 
 | Name in the result | Passes when | Skipped when |
 |---|---|---|
@@ -49,6 +49,7 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
+| `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most five seconds. The request never goes through a proxy named in the environment, because the proxy's own error page would count as a reply (ARD-AL). Any HTTP reply passes, including 401, which asks for a password. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
@@ -57,6 +58,16 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 **Session data.** The check looks for finished replies that are newer than the newest reply of Claude Code in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). Prompts, and messages of OpenCode in the same database, do not count (ARD-AL). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.ww/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
 
 **Claude state.** `~/.claude.json` is where Claude Code keeps its own state. When `CLAUDE_CONFIG_DIR` is set, the file is inside that folder. An earlier `ww sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
+
+**OpenCode plugin.** The check compares the times at which two files were last written. One is OpenCode's list of prompts, `prompt-history.jsonl` in `~/.local/state/opencode/` (or under `XDG_STATE_HOME`). OpenCode writes it at each prompt and, once it exists, at each start of its screen. The check asks for its time and does not open it. The other is the mark, `~/.ww/status/opencode-plugin`. The plugin writes it when it is loaded, and after that when OpenCode reports any event, at most once a minute. Its only content is OpenCode's version. The check fails when the list is more than ten minutes newer than the mark, or when there is no mark. Where the plugin is not in its place, the message gives the command that installs it. The plugin leaves the mark while the support is off too; otherwise what was done before somebody turned it on would look like work without the plugin.
+
+The check is skipped when it cannot be sure. That is so when one of the two times lies in the future, because the clock was ahead. It is also so when the installed plugin has no `mark.ts`, the file that writes the mark, or when OpenCode was last used less than seven days after that file came to the machine. An OpenCode that was already open then still runs the older plugin, which leaves no mark.
+
+Two other sources were rejected. `opencode.db` also holds conversations and logins, and its time changes with commands such as `opencode models` too (tried with 1.19.5). `analytics.db` gets the sessions of OpenCode only when somebody runs `ww analytics once`.
+
+Some cases stay unseen: a session without the screen, such as `opencode run`, does not write the list. `XDG_STATE_HOME` does not reach the services of DSGN-G, so with it only a check by hand finds the list. A second OpenCode that has the plugin hides one that lacks it. A plugin that is loaded but whose hooks OpenCode no longer calls leaves its mark.
+
+Two cases fail wrongly. One is a screen that has been open since before the first plugin with a mark, for more than seven days; a new start ends it. The other is `opencode attach` to an OpenCode on another machine, whose plugin leaves its mark there.
 
 **Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/ww/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
 
@@ -91,7 +102,8 @@ This implements PRD-AM. `ww service install` creates it (DSGN-G, ARD-S, ARD-Y). 
 |---|---|---|
 | Whether Claude Code displays `systemMessage` at session start | AI 查 | QUES-G |
 | Whether the user hears of a stopped check outside a catalog project | 人决定 | QUES-M: yes, decided 2026-12-26 |
-| Whether opencode and Cursor installations are checked | 人决定 | UNKNOWN: the research and PR #52 speak only of Claude Code |
+| Whether an OpenCode installation is checked | 人决定 | Its plugin is (cicidi/walter-worker#285) |
+| Whether a Cursor installation is checked | 人决定 | UNKNOWN: the research and PR #52 speak only of Claude Code |
 
 ## Further Notes
 
@@ -113,3 +125,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.2 | 2026-12-27 | DSGN-Q: says plainly which command was never run, and that a missing result is what keeps the session start silent |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.7.0 | 2026-12-28 | DSGN-N, DSGN-O, DSGN-R: the quick check `opencode plugin` (cicidi/walter-worker#285) |
