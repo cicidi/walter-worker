@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Implementation Plan, part 05 (the data of an older install) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-old-data.html">Install and Uninstall — PRD: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-old-data.html">Install and Uninstall — Design: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-05-old-data.html" aria-current="page">Install and Uninstall — Implementation Plan, part 05 (the data of an older install)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-old-data.html">Install and Uninstall — Test Plan: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>impl-plan</span> / <span>Install and Uninstall — Implementation Plan, part 05 (the data of an older install)</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-05-old-data">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Implementation Plan, part 05 (the data of an older install)</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-05-old-data.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--implementation-plan-part-05-the-data-of-an-older-install">Install and Uninstall — Implementation Plan, part 05 (the data of an older install)</h2>
+<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It builds <a href="../design/install-and-uninstall-design-old-data.html">DSGN-W to DSGN-Y</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>No test reads or writes the real home folder. The old files in the tests are invented.</li>
+<li>An old file is removed only after the backup holds it and the new file is written.</li>
+<li>The value of a field is never printed; the name of the field is enough.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<ul>
+<li><a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-old-data.html#TST-FT">TST-FT</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-old-data.html#TST-FY">TST-FY</a> of the <a href="../test-plan/install-and-uninstall-test-plan-old-data.html">test plan part</a> pass.</li>
+</ul>
+<a id="impl-aj--ww-migrate-converts-the-registry-and-the-feature-folders"></a><h3 id="IMPL-AJ"><a id="impl-aj"></a><a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a> — <code>ww migrate</code> converts the registry and the feature folders</h3>
+<p>Status: todo</p>
+<p>The conversion, the command, the lock of the catalog commands, and the check <code>old data</code>.</p>
+<p>Depends on: none</p>
+<p>Blocks: none</p>
+<p>Files: <code>src/ww/old_layout.py</code>, <a href="../../../../../src/ww/cli_migrate.py"><code>src/ww/cli_migrate.py</code></a>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../src/ww/config.py"><code>src/ww/config.py</code></a>, <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-old-data.html#TST-FT">TST-FT</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-old-data.html#TST-FY">TST-FY</a> pass.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a> (cicidi/walter-worker#300)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-impl-plan-04-setup.html"><span class="label">Previous</span>Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a><a class="next" href="../test-plan/install-and-uninstall-test-plan.html"><span class="label">Next</span>Install and Uninstall — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

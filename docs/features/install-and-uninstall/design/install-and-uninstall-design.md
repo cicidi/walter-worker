@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — Design
 
-How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). A code reference with a line number is to commit `44112ad` on `master`, when the package was still in `src/coworker`. This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/design/setup-deploy-design.md` at `07fe388`) (ARD-P). DSGN-N to DSGN-R, about `ww check`, are in the part [the health check](install-and-uninstall-design-health-check.md). DSGN-S to DSGN-U, about tmux and `ww setup`, are in the part [setup of the terminal](install-and-uninstall-design-setup.md).
+How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). A code reference with a line number is to commit `44112ad` on `master`, when the package was still in `src/coworker`. This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/design/setup-deploy-design.md` at `07fe388`) (ARD-P). DSGN-N to DSGN-R, about `ww check`, are in the part [the health check](install-and-uninstall-design-health-check.md). DSGN-S to DSGN-U, about tmux and `ww setup`, are in the part [setup of the terminal](install-and-uninstall-design-setup.md). DSGN-W to DSGN-Z, about `ww migrate`, are in the part [the data of an older install](install-and-uninstall-design-old-data.md).
 
 ## Problem Statement
 
@@ -280,6 +280,7 @@ From the [macOS research](../raw/research/macos-gaps.md), which was written befo
 | PRD-AV | DSGN-L |
 | PRD-AW, PRD-AX, PRD-AY, PRD-BA | DSGN-G |
 | PRD-AZ | DSGN-A |
+| PRD-BE, PRD-BF, PRD-BG, PRD-BH the data of an older install | DSGN-W, DSGN-X, DSGN-Y |
 
 ### DSGN-L Non-interference
 
@@ -369,6 +370,7 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | QUES-M | Outside a catalog project, a check that stopped and a result that cannot be read are reported to nobody, because only the text for the model names them, and that text is dropped there (DSGN-L, DSGN-P). Tell the user through `systemMessage`, as a failure is? | Reproduced on 2026-12-25 (TST-AW) **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
 | QUES-N | With `CLAUDE_CONFIG_DIR` set, `ww check` still reads `settings.json` and the transcripts under `~/.claude`; only the plugin is looked up in the other folder, and the services do not pass the variable on. Should the check follow it? | Read from `src/coworker/cli_check.py:112-168`, `src/coworker/migrate.py:163` and `src/coworker/service.py:41` at `07fe388`; not reproduced **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, one function names the folder for all. | cicidi | no |
 | QUES-O | The script writes opencode's `config.json` in place and makes no copy first, while `ww sync` does both. Do the same? | Read from `setup/opencode-cursor.sh`, 2026-12-26. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built (DSGN-L, TST-FO). | cicidi | no |
+| QUES-P | Which fields did `project-registry.yaml` and the `feature.yaml` of the older install have? | UNKNOWN (DSGN-W). A real file of each, without its private values, would answer it | cicidi | no |
 
 ## Reversibility
 
@@ -427,3 +429,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.43.0 | 2026-12-28 | DSGN-C, DSGN-G: installing for Codex, whose sessions leave the two options as they are (cicidi/walter-worker#251) |
 | 0.44.0 | 2026-12-28 | DSGN-G: `ww service install` and `remove` take `--dry-run` |
 | 0.45.0 | 2026-12-28 | DSGN-G: what the opencode plugin does; QUES-C answered for opencode (cicidi/walter-worker#273) |
+| 0.46.0 | 2026-12-28 | Part on the data of an older install added: DSGN-W to DSGN-Z; QUES-P (cicidi/walter-worker#300) |

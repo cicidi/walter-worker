@@ -50,6 +50,7 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF and PRD-BC. Each check is a funct
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
 | `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
+| `old data` | never: it fails while files of the older install wait for `ww migrate` ([DSGN-Y](install-and-uninstall-design-old-data.md)) | there are none |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most five seconds. The request never goes through a proxy named in the environment, because the proxy's own error page would count as a reply (ARD-AL). Any HTTP reply passes, including 401, which asks for a password. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
@@ -137,3 +138,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-28 | DSGN-N, DSGN-O, DSGN-R: the quick check `opencode plugin` (cicidi/walter-worker#285) |
 | 0.7.1 | 2026-12-28 | DSGN-O, DSGN-R after a review: how the mark is written, where the plugin is, the advice, what fails wrongly |
+| 0.8.0 | 2026-12-28 | DSGN-O: the quick check `old data` (cicidi/walter-worker#300) |
