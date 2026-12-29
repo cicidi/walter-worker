@@ -54,6 +54,9 @@ def test_the_facts_while_the_seats_are_asked_and_after_a_kill(world):  # TST-BZ
         go.touch()
         call.kill()
         call.communicate()
+        for start in world.record("codex"):  # nobody ends it after the kill, so it ends itself; its folder goes with the test
+            while os.path.exists(f"/proc/{start['pid']}"):
+                time.sleep(0.02)
     for facts in (*readings, after):
         assert facts["ended"] is None and facts["seats"][1]["ok"] is None and facts["seats"][1]["seconds"] is None
     assert after["pid"] == call.pid and not os.path.exists(f"/proc/{call.pid}")
