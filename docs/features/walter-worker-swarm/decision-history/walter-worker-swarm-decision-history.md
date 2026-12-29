@@ -17,6 +17,10 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
+| ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
+| ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
+| ARD-AZ | 2026-12-28 | The models that a session asked are lines on its card and get no card of their own. Only facts about a call are kept; no page compares models yet. The owner. |
 | ARD-AY | 2026-12-28 | A spec that is missing or not complete does not stop a lead from starting. The start command names the missing documents and advises to talk the spec through first; the owner may go on. The owner. It changes one condition of ARD-AA. |
 | ARD-AX | 2026-12-28 | `ww ask` runs outside Codex's sandbox for good, by a rule that `ww setup` writes. With `llm.provider: off` Claude may still be asked, a project's own file may choose the team, and Codex's own `AGENTS.md` does not stop a seat. The owner. |
 | ARD-AW | 2026-12-28 | A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of ARD-AH. |
@@ -69,6 +73,77 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-bc"></a>
+
+### ARD-BC — What the test plan had left open
+
+**Status.** Decided for the lead session of cicidi/walter-worker#277 on 2026-12-28, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design QUES-AG).
+
+**Depends on:** ARD-BA, ARD-BB
+
+1. **On a folded card a seat that failed more than an hour ago is not counted.** Reason: the same hour as for done seats. **Rejected:** counting it for 48 hours, which would keep the line on the card for two days.
+2. **In the last line `more` stands with a state that has lines of its own.** Times are written as elsewhere on a card. **Rejected:** a form of its own for these lines.
+3. **A lock that is given twice counts as no lock.** The call is then not recorded. Reason: otherwise a living call is stored as broken off for good. **Rejected:** accepting this for folders on a network.
+4. **Before a running row without a file is closed, the import asks for that file again.** Reason: a call can begin after the import made its list. **Rejected:** the list alone.
+5. **A signal in the last second ends only the waiting.** Reason: the answers are saved by then. **Rejected:** the exit code of a stopped call.
+6. **The marks of an OpenCode whose process has ended do not count.** For Codex this cannot be told, and it is accepted. **Rejected:** the order of the tools alone.
+7. **The size does not count the empty line that `ww ask` puts before a text with `/`.** Reason: it is not a part of the text.
+8. **A line on the error output follows only when a label was cut.** Reason: a space for a line end loses nothing.
+9. **Without an option `ww session asked-note` is refused; of `--chosen` and `--not-chosen` the last counts.** A session id that is too short or fits several sessions is refused with 2.
+10. **The name of the model that answered is taken as cicidi/walter-worker#272 cuts it for `facts.json`, at 100 characters.** Reason: one rule in place of two. **Rejected:** 120 characters, as version 0.2.0 of the PRD part said.
+
+<a id="ard-bb"></a>
+
+### ARD-BB — What the review changed in the record
+
+**Status.** Decided by the lead session of cicidi/walter-worker#277 on 2026-12-28, after Fable had reviewed the documents. The owner has not seen the points and can overturn each (design QUES-AG).
+
+**Depends on:** ARD-AZ, ARD-BA, ARD-AX
+
+**Changes.** ARD-BA, point 6: a seat that is done no longer has a line on a folded card. Point 7: the 48 hours count from the beginning of the call.
+
+1. **Nothing of the record can end or delay a call, whatever the error is.** Reason: an error that is none of the operating system would have stopped the seats that still ran. **Rejected:** catching only errors of the operating system; refusing a call because of a wrong label.
+2. **A lock that the call holds while it lives tells whether it still runs.** Reason: the system frees it at the end of the process, also after KILL, and the started tools do not have it. **Rejected:** the number of the process, with or without its start: a corrected clock or a new process with the old number misleads the reader.
+3. **Only the import writes `broken off`; the page, the terminal and the command show it.** The time is given as the one at which it was found. **Rejected:** each reader writes, with that moment as the end.
+4. **The tool that called is found by a fixed order: Codex, OpenCode, Claude Code.** Reason: no requirement asks for a tool inside a tool, and the order fits the usual case. **Rejected:** the chain of parent processes, which needs `ps` and was not tried on macOS.
+5. **Names and token numbers from a service are cleaned and cut before they are kept.** Reason: a router can put any text there. **Rejected:** taking them as they come.
+6. **The record has the size of the text and no name of a file.** Reason: the size says how much was sent; a name can be private, and a session's history has the command. **Rejected:** the name of the input file.
+7. **On a folded card, seats that are done are a number in the last line.** The state is never cut. Reason: the owner looks for what runs and what failed. **Rejected:** a line for each for an hour.
+8. **A call is named by its whole id, and the command has no `--days`.** Reason: a program has the id from `facts.json`, and no requirement asks for either. **Rejected:** the last six characters.
+9. **The rule for Codex gets no second form now.** So a session of Codex adds and reads facts only after the user agrees. cicidi/walter-worker#279 decides it for `ww team note`. **Rejected:** a form for the two commands.
+10. **The phrase for each refusal and failure is written in the first task of this part, not in cicidi/walter-worker#272.** Reason: the lead did not want that pull request to grow. **Rejected:** writing them there, as the review advised.
+
+<a id="ard-ba"></a>
+
+### ARD-BA — Eight details of the record
+
+**Status.** Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each (design QUES-AG).
+
+**Depends on:** ARD-AZ, ARD-AO, ARD-AR
+
+1. **`ww ask` writes the record itself, into a file and never into the database.** Reason: only it knows when a seat ends, and opening the database can wait for a lock. **Rejected:** the hooks (they see the command, not the seats); the folder of the session, as the issue proposed (OpenCode and a plain terminal have none).
+2. **The text of the question and of the answer is not kept.** Reason: it can be private, the caller has it, and no requirement reads it. **Rejected:** keeping it for a later comparison.
+3. **The reason of a failure is one of eleven fixed phrases.** Reason: a service can repeat the text in its message. **Rejected:** the full sentence, which stays in `facts.json`.
+4. **The label `--about` is kept, at most 200 characters.** Reason: without it nobody knows later what a critic was asked about. **Rejected:** only role and team (QUES-AE).
+5. **A call without a session is recorded too.** Reason: the comparison of models needs it as much as the others. **Rejected:** recording only what a card can show (QUES-AF).
+6. **A finished line stays one hour on a folded card, in at most four lines; a card that waits shows one line.** Reason: the question and its answers must stay in sight. **Rejected:** until the owner's next message (the live record does not tell that from the end of a background job); all lines always (QUES-AD).
+7. **The file goes 48 hours after its last end, the row in the database stays.** Reason: the Live page looks back 48 hours. **Rejected:** 30 days, as for the folders of sessions.
+8. **What came of an answer is stored with the asked seat, in the database only.** Reason: it can come days later, when the file is gone. **Rejected:** a file for each remark.
+
+**后来的修改。** Points 6 and 7 are changed by [ARD-BB](#ard-bb), and point 1 is made stricter there.
+
+<a id="ard-az"></a>
+
+### ARD-AZ — Lines on the card, and only facts
+
+**Status.** The owner, 2026-12-28, as written in cicidi/walter-worker#277.
+
+**Depends on:** ARD-AS, ARD-Y
+
+**Reason.** The issue gives none. As the agent understands it: the owner looks at the session that asked, and an asked model takes no input, so a card of its own would offer nothing.
+
+**Rejected.** A card for each asked model. A page or a score that compares models now; the facts are kept so that it can be built later.
 
 <a id="ard-ay"></a>
 
@@ -616,3 +691,6 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.20.0 | 2026-12-28 | ARD-AX: the owner's four answers, and how the rule for Codex looks; ARD-AR says which points are confirmed |
 | 0.21.0 | 2026-12-28 | ARD-AX: the details of the rule for Codex after Fable's look: a form of its own, its limits, where there is no rule, fixed programs, built last |
 | 0.22.0 | 2026-12-28 | ARD-AY: a missing spec is a hint; a line in ARD-AA, ARD-AD and ARD-Q |
+| 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
+| 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
+| 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |

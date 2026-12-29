@@ -59,9 +59,12 @@ def register_ask(main_group: click.Group) -> None:
     @click.option("--input", "file", metavar="FILE", help="The text, in UTF-8. - reads it from the standard input.")
     @click.option("--out", metavar="FOLDER", help="Where the answers and facts.json go. It is made when it is missing.")
     @click.option("--minutes", type=click.IntRange(1, 1440), default=20, show_default=True, help="The time limit for each seat, at most a day.")
+    @click.option("--role", default="", help="What the models are asked as, such as critic. Kept with the call, at most 40 characters.")
+    @click.option("--team", default="", help="The team they are asked for. Kept with the call, at most 40 characters.")
+    @click.option("--about", default="", help="What the text is about, such as the name of the document. Kept with the call, at most 200 characters.")
     @click.option("--check", is_flag=True, help="Only check the seats: write nothing and send nothing.")
     @click.option("--json", "as_json", is_flag=True, help="With --check: print JSON for a program to read.")
-    def ask_(seats: tuple[str, ...], file: str | None, out: str | None, minutes: int, check: bool, as_json: bool):
+    def ask_(seats: tuple[str, ...], file: str | None, out: str | None, minutes: int, role: str, team: str, about: str, check: bool, as_json: bool):
         """Send a text to one or more models; each answer becomes a file.
 
         A session (Claude Code, Codex, OpenCode) starts this in the background of
@@ -75,6 +78,9 @@ def register_ask(main_group: click.Group) -> None:
         SEAT is a short name such as opus, fable, astra, deepseek or glm (the
         setting ask.seats), or a model such as deepseek/deepseek-v4-pro@high. The
         models see the text and nothing else. `ww models` lists them.
+
+        Each call is recorded: who asked, which models, how long, how it ended, and
+        --role, --team and --about. The text and the answers are not kept.
 
         \b
         ww ask astra glm --input plan.md --out reviews
@@ -96,14 +102,16 @@ def register_ask(main_group: click.Group) -> None:
                     if as_json:
                         _json(rows)
                 else:
-                    code = call.ask(text, Path(out), minutes)
+                    code = call.ask(text, Path(out), minutes, role, team, about)
         except Ended:
             sys.exit(ask.ENDED)
         except Refused as exc:
             _refuse(exc)
         if call.sandboxed:
             again = [*seats, *(["--input", file] if file else []), *(["--out", out] if out else []),
-                     *(["--minutes", str(minutes)] if minutes != 20 else []), *(["--check"] if check else []), *(["--json"] if as_json else [])]
+                     *(["--minutes", str(minutes)] if minutes != 20 else []),
+                     *(part for name, value in (("--role", role), ("--team", team), ("--about", about)) if value for part in (name, value)),
+                     *(["--check"] if check else []), *(["--json"] if as_json else [])]
             _say_aside(ask.outside_the_sandbox(shlex.join([_own_program(), "ask", *again])))
         sys.exit(code)
 

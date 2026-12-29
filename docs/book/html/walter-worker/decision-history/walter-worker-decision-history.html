@@ -155,6 +155,7 @@
 <h4 id="ARD-AG"><a class="id-ref" href="#ARD-AG">ARD-AG</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-N">ARD-N</a></p>
 <p>cicidi/walter-worker#299 asks for the job on 2026-12-28. Three Python tests and one shell test file had failed on a Mac. They did not reckon with its login profile, with the time it takes to start a new program, with bash 3.2 or with a system without <code>timeout</code>, and a run on Linux does not show that (#292, #299). That the job runs only after a push was chosen by the AI, so that the reason of <a class="id-ref" href="#ARD-N">ARD-N</a> stays met. The owner has not confirmed that point.</p>
+<p>The job asks for <code>macos-15-intel</code>. Its first run asked for <code>macos-latest</code>, got no machine and was cancelled by GitHub after 15 minutes, before a step ran (run 52443248499). Between 2026-12-16 and 2026-12-26 this happened to 53 of 262 jobs of this repository on <code>macos-latest</code> and to 2 of 262 on <code>macos-15-intel</code>; half of the others waited more than 207 and more than 10 seconds. What is given up: nothing runs on Apple Silicon. GitHub ends the Intel machines in 2027, as Homebrew&#x27;s notice in run 52446644628 says; then the job has to change again.</p>
 <p>Rejected: the job on every pull request, because on 2026-12-26 pull requests waited for a free Mac (<a class="id-ref" href="#ARD-N">ARD-N</a>); the whole suite on a Mac, because it took 14 minutes there on 2026-12-28 (run 52367611818).</p>
 <a id="ard-u"></a>
 <h4 id="ARD-U"><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
@@ -314,6 +315,11 @@
 <td>0.16.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AG">ARD-AG</a> added</td>
+</tr>
+<tr>
+<td>0.16.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a>: the kind of Mac</td>
 </tr>
 </tbody></table></div>
       </div>

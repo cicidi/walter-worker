@@ -7,6 +7,7 @@ page is known beforehand and nothing of the developer's is read or written.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import socket
 import sqlite3
@@ -184,6 +185,59 @@ class Live:
         del self.alive[sid]
 
 
+class Asks:
+    """The records of the models that sessions asked with `ww ask`, as the command leaves them. A call with a running seat lives."""
+
+    HOUR = 3600
+    MODELS = {"codex": "gpt-6.3-astra", "claude": "claude-opus-5-6", "opencode": "glm-5.4"}
+
+    def __init__(self, folder: Path):
+        self.folder, self.held, self.count = folder, {}, 0
+        folder.mkdir(parents=True)
+
+    def put(self, session: str, ago: float, *seats: tuple, role: str | None = "critic", call: str | None = None, **more) -> str:
+        """`seats`: (tool, state, seconds it took, reason, found how long ago), the last three when they are known."""
+        now = datetime.now(timezone.utc)
+        stamp = lambda seconds: (now - timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+        self.count += 1
+        call = call or f"{now - timedelta(seconds=ago):%Y%m%dT%H%M%SZ}-{self.count:06x}"
+        record = {"call": call, "agent": "claude-code", "session": session, "role": role, "team": None, "about": None, "characters": 31, "started": stamp(ago), "seats": []}
+        for n, seat in enumerate(seats):
+            tool, state, seconds, reason, found = (*seat, None, None, None)[:5]
+            record["seats"].append({
+                "seat": f"seat-{n}", "tool": tool, "provider": "p", "model_asked": self.MODELS[tool], "model_answered": None, "level": "xhigh", "state": state, "reason": reason,
+                "ended": None if state == "running" or found is not None else stamp(ago - (seconds or 0)), "found": None if found is None else stamp(found),
+                "seconds": seconds, "tokens_in": 4711, "tokens_out": 4712, **more})
+        if any(seat[1] == "running" for seat in seats):
+            if call not in self.held:
+                self.held[call] = open(self.folder / f"{call}.lock", "wb")
+                fcntl.flock(self.held[call], fcntl.LOCK_EX)
+        draft = self.folder / f".{call}.json"
+        draft.write_text(json.dumps(record), encoding="utf-8")
+        draft.replace(self.folder / f"{call}.json")
+        if call in self.held and not any(seat[1] == "running" for seat in seats):
+            self.held.pop(call).close()
+        return call
+
+    def six(self, live: Live, state: str = "busy") -> None:
+        """The six sessions of TST-EK and TST-EN."""
+        for sid in "ABCDEF":
+            live.put(f"card-{sid}", state)
+        for ago in (100, 200, 300, 400):
+            self.put("card-A", ago, ("codex", "running"))
+        for n in range(10):
+            self.put("card-A", 1000 + n, ("claude", "done", 185))
+        self.put("card-B", 2 * self.HOUR, ("claude", "failed", 0, "not ready"), ("claude", "done", 1))
+        self.put("card-B", 1200, ("opencode", "failed", 0, "not logged in"))
+        self.put("card-B", 3000, ("codex", "running"))
+        self.put("card-C", 785, ("codex", "done", 185))
+        for n in range(12):
+            self.put("card-D", 5 * self.HOUR + n, ("claude", "done", 60 + n))
+        self.put("card-D", 30 * self.HOUR, ("codex", "failed", 9, "time was up"), ("opencode", "failed", 9, "no such model"))
+        self.put("card-D", 50, ("codex", "running"))
+        self.put("card-E", 3 * self.HOUR, ("codex", "failed", None, "broken off", 600))
+
+
 @pytest.fixture
 def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
@@ -230,7 +284,7 @@ def board(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "checkouts", {})
     monkeypatch.setattr(scripted, "TEMPORARY", {"/trials"})  # the test itself runs in a temporary folder
     with serve(dashboard.app) as url:
-        yield SimpleNamespace(url=url, database=database, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web")
+        yield SimpleNamespace(url=url, database=database, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web", asks=Asks(home / ".ww" / "analytics" / "asks"))
 
 
 class serve:

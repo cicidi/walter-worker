@@ -18,7 +18,8 @@ import click
 from . import config, flags, migrate, places, settings
 
 #: Settings that are on or off, in the order of the page. What each does is its help in settings.py.
-ON_OFF = ("hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify")
+ON_OFF = ("hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify",
+          "statusline.github")
 CLOUD, KEPT = "llm.fallback", "skills.auto_apply"
 KEEP = "keep:"
 CLAUDE_FILES = (".claude/settings.local.json", ".claude/settings.json")  # the first that names a value wins
