@@ -133,7 +133,7 @@ Files: `src/ww/memory/claude_memory.py`, `src/ww/dashboard/app.py`, `queries_mem
 
 Verify: TST-HS passes.
 
-Status: in progress
+Status: done 2026-12-28 (655adafa)
 
 ## Change Log
 
@@ -145,3 +145,4 @@ Status: in progress
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.0 | 2026-12-28 | IMPL-EO added (cicidi/walter-worker#291) |
+| 0.5.1 | 2026-12-28 | IMPL-EO is done |
