@@ -46,6 +46,14 @@ def test_a_seat_that_fails_the_check_stops_no_other(world):
     assert sorted(p.name for p in (world.work / "out").iterdir()) == ["astra.md", "facts.json", "opus.md"]
 
 
+def test_a_seat_that_fails_the_check_is_named_before_any_text_is_sent(world, monkeypatch):
+    lines = []
+    monkeypatch.setattr("ww.cli_ask._say", lambda line: lines.append((line.partition(":")[0], len(world.record()))))
+    world.plan("opencode", login=[])
+    assert world.ask(*TOOLS.values()).code == 1
+    assert lines[0] == ("deepseek", 0) and {name for name, _ in lines[1:]} == {"opus", "astra"} and len(world.record()) == 2
+
+
 def test_a_seat_that_fails_later_is_not_tried_again(world):
     world.plan("opencode", reply={"error": "Insufficient balance"})
     said = world.ask(*TOOLS.values())
