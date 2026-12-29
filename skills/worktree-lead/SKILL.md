@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.4.0
+version: 0.4.1
 description: Use when one session should lead one feature - know where it stands and which sessions work on it, and have its implementation plan worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `ww lead start`.
 triggers:
   - worktree lead
@@ -33,7 +33,8 @@ takes it to that feature's lead.
 
 ## When NOT to Use
 
-- One small task: do it yourself, without a team.
+- One small task of the plan: do it yourself, without a team. Work from a watched source is
+  always handed out (skill `lead-watch`).
 - Work on several features: each has a lead of its own, and no session leads them all.
 - Agent teams are off. Check first: `echo "$CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS"`
   prints `1` when they are on. There is no separate tool to create a team, so a

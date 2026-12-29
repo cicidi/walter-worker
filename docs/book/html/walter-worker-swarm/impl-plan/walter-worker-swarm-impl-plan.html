@@ -221,7 +221,7 @@
 <p>Status: done 2026-12-27 (6cc99c52). The field case <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AW">TST-AW</a> is run in part</p>
 <p>The command <code>ww lead watch</code>, the skill <code>lead-watch</code>, a sentence in the skill <code>worktree-lead</code> that leads to it, and the task check that lets <code>issue-&lt;number&gt;</code> through (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AH">ARD-AH</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-T">IMPL-T</a> and <a class="id-ref" href="#IMPL-V">IMPL-V</a></p>
-<p>Blocks: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="#IMPL-AM">IMPL-AM</a></p>
 <p>Files: <code>src/coworker/watch.py</code>, <code>src/coworker/cli_lead.py</code>, <code>src/coworker/analytics/hooks/task_gate.py</code>, <a href="../../../../../skills/lead-watch/SKILL.md"><code>skills/lead-watch/SKILL.md</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, and their tests.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AU">TST-AU</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AV">TST-AV</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AQ">TST-AQ</a> pass; <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AW">TST-AW</a> is run with a real lead.</p>
 <a id="impl-z--replies-on-pull-requests-and-closed-issues"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — Replies on pull requests and closed issues</h3>
@@ -238,6 +238,13 @@
 <p>Blocks: nothing</p>
 <p>Files: <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a>, <a href="../../../../../src/ww/cli_task.py"><code>src/ww/cli_task.py</code></a>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, and their tests.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AY">TST-AY</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AZ">TST-AZ</a> pass.</p>
+<a id="impl-am--the-lead-hands-out-every-issue"></a><h3 id="IMPL-AM"><a id="impl-am"></a><a class="id-ref" href="#IMPL-AM">IMPL-AM</a> — The lead hands out every issue</h3>
+<p>Status: done 2026-12-28 (branch <code>feat/lead-watch-hands-out</code>)</p>
+<p>The skill <code>lead-watch</code> has every piece done by a teammate and merges only in a command that tests every check; the skill <code>worktree-lead</code> no longer says the opposite (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
+<p>Blocks: nothing</p>
+<p>Files: <a href="../../../../../skills/lead-watch/SKILL.md"><code>skills/lead-watch/SKILL.md</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, <a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a>.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AV">TST-AV</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -348,6 +355,11 @@
 <td>1.8.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> added and done</td>
+</tr>
+<tr>
+<td>1.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AM">IMPL-AM</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>
