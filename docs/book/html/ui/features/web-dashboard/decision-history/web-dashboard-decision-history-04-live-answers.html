@@ -106,6 +106,7 @@
 <li>OpenCode is left to cicidi/walter-worker#273.</li>
 </ul>
 <p>Chosen while it was built, by the agent: a text that begins with <code>!</code> is refused, because Codex runs it as a shell command without asking (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>).</p>
+<p>Also chosen by the agent, after a review of 2026-12-28 showed that a card could show one edit and allow another: the text of an edit is read from the file Codex keeps of the session, and only while exactly one call is open there. Rejected: reading it from the screen with stricter rules, because 0.180.0 can scroll the other edit out of sight without a sign; keeping what the hook gets at the request, because the command of an approval is kept in no file of walter-worker; and answering no edit from the card, because the one open call is certain.</p>
 <p>Rejected: a guess at a screen that is only partly known, because a wrong key can allow a command. Evidence: the issue, which the owner wrote, read on 2026-12-28; the trials of that day named in <a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-DB">ARD-DB</a> (a waiting card is answered from the page), <a class="id-ref" href="#ARD-DD">ARD-DD</a> (only this machine), <a class="id-ref" href="#ARD-DM">ARD-DM</a> (the command of a permission prompt), walter-worker/<a class="id-ref" href="../../../../walter-worker/decision-history/walter-worker-decision-history.html#ARD-U">ARD-U</a> (a feature works in both agents).</p>
 <h4 id="ARD-DX"><a id="ard-dx"></a><a class="id-ref" href="#ARD-DX">ARD-DX</a></h4>
@@ -197,6 +198,11 @@
 <td>0.9.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-DY">ARD-DY</a> and <a class="id-ref" href="#ARD-DZ">ARD-DZ</a> (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-DY">ARD-DY</a>: where the text of an edit comes from, with what was rejected</td>
 </tr>
 </tbody></table></div>
       </div>

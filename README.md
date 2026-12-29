@@ -99,8 +99,10 @@ To answer a session of Codex in tmux from the Live page or `ww dashboard`, its w
 terminal_title = ["thread-id"]
 ```
 
-This was tried with Codex 0.154.0 and 0.180.0. Two things are left to the terminal: an edit of three lines or more in one
-file, because 0.180.0 shows only its beginning, and a text that begins with `!`, because Codex would run it as a command.
+This was tried with Codex 0.154.0 and 0.180.0. An edit can be allowed from there only when it is certain which one Codex
+asks for: when it is the only open call of the session. When one reply asks for several at once, answer them in the
+terminal. A text that begins with `!` is refused, because Codex would run it as a command. A text that begins with `/`
+is a command of Codex there too: `/quit` ends the session.
 
 ### Set up the terminal
 

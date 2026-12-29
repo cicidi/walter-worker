@@ -112,8 +112,8 @@
 <a id="dsgn-v"></a>
 <a id="dsgn-v--the-title-of-a-codex-window"></a><h4 id="DSGN-V"><a class="id-ref" href="#DSGN-V">DSGN-V</a> — The title of a Codex window</h4>
 <p>The Live page finds the window of a Codex session by its title, which needs <code>terminal_title = [&quot;thread-id&quot;]</code> under <code>[tui]</code> in <code>config.toml</code> (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-eg">web dashboard DSGN-EG</a>). That file is the user&#x27;s, in <code>$CODEX_HOME</code> or <code>~/.codex</code>. So setup shows the line and asks for it with a question of its own; with <code>--yes</code> alone nothing is written (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a>).</p>
-<p>After a yes, setup backs the file up under the label <code>setup</code> (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AQ">PRD-AQ</a>) and writes it in one step. The line goes below <code>[tui]</code>, or with that table to the end of the file. Setup reads the result before it writes it: everything but this one setting must be as it was. When it is not, when the user has a title of their own, or when the file cannot be read, setup changes nothing and names the line to add by hand.</p>
-<p>The line ends in a comment that names walter-worker. <code>--remove</code> takes out a line with that comment and leaves one the user wrote.</p>
+<p>After a yes, setup reads the file again, because it may have changed while the question stood there. It backs the file up under the label <code>setup</code> (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AQ">PRD-AQ</a>) and writes it in one step. The line goes below <code>[tui]</code>, or with that table to the end of the file. Setup reads the result before it writes it: everything but this one setting must be as it was. When it is not, when the user has a title of their own, or when the file cannot be read, setup changes nothing and names the line to add by hand.</p>
+<p>The line ends in a comment that names walter-worker, and so does a <code>[tui]</code> that setup had to add. <code>--remove</code> takes out the line, and that <code>[tui]</code> when nothing else was written below it, and leaves what the user wrote. The ends of the lines, LF or CRLF, stay as they are.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -179,6 +179,11 @@
 <td>0.10.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-S">DSGN-S</a>, <a class="id-ref" href="#DSGN-V">DSGN-V</a>: setup offers the line for the title of a Codex window (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.10.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-V">DSGN-V</a>: the file is read again after the yes, and <code>--remove</code> takes back all that setup wrote (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

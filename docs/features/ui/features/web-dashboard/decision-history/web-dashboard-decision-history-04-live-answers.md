@@ -53,6 +53,8 @@ The table of decisions in that issue names two more, each as the agent's:
 
 Chosen while it was built, by the agent: a text that begins with `!` is refused, because Codex runs it as a shell command without asking (DSGN-EG).
 
+Also chosen by the agent, after a review of 2026-12-28 showed that a card could show one edit and allow another: the text of an edit is read from the file Codex keeps of the session, and only while exactly one call is open there. Rejected: reading it from the screen with stricter rules, because 0.180.0 can scroll the other edit out of sight without a sign; keeping what the hook gets at the request, because the command of an approval is kept in no file of walter-worker; and answering no edit from the card, because the one open call is certain.
+
 Rejected: a guess at a screen that is only partly known, because a wrong key can allow a command. Evidence: the issue, which the owner wrote, read on 2026-12-28; the trials of that day named in DSGN-EG.
 
 **Depends on:** ARD-DB (a waiting card is answered from the page), ARD-DD (only this machine), ARD-DM (the command of a permission prompt), walter-worker/ARD-U (a feature works in both agents).
@@ -133,3 +135,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-28 | ARD-DX (cicidi/walter-worker#271) |
 | 0.9.0 | 2026-12-28 | ARD-DY and ARD-DZ (cicidi/walter-worker#275) |
+| 0.9.1 | 2026-12-28 | ARD-DY: where the text of an edit comes from, with what was rejected |

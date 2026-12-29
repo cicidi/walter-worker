@@ -142,14 +142,14 @@
 <tr>
 <td><strong id="TST-HQ"><a id="tst-hq"></a><a class="id-ref" href="#TST-HQ">TST-HQ</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GF">PRD-GF</a></td>
-<td>Screens copied from Codex 0.154.0 and 0.180.0 give the question, the command and the answers; a forged, cut, folded or unknown one gives the flag and no answers. The pane is the one with the exact title in which Codex runs in the foreground. No pane, two panes, a longer or cut title, another program there, two sessions with one title: no answer. A title that changes before the key, before the text or before Enter stops it. Without the setting the card names the line to add. An old mark, another machine and a text with <code>!</code> are refused; the command is kept nowhere; no command of Claude Code is offered. The page and the terminal dashboard show, name and send it</td>
-<td><a href="../../../../../../../tests/python/test_live_answers_codex.py"><code>tests/python/test_live_answers_codex.py</code></a>, <a href="../../../../../../../tests/python/test_completion.py"><code>tests/python/test_completion.py</code></a>, <a href="../../../../../../../tests/tui/test_board_answers_codex.py"><code>tests/tui/test_board_answers_codex.py</code></a>, <a href="../../../../../../../tests/browser/test_page_answers_codex.py"><code>tests/browser/test_page_answers_codex.py</code></a></td>
+<td>Screens copied from Codex 0.154.0 and 0.180.0 give the question, the command and the answers; a forged, cut or unknown one gives the flag and no answers. An edit is shown whole from the session&#x27;s own file. It gets the flag when no call or two calls are open, when the files differ, when it holds a sign that is not shown, or when the file is missing, double or cut. The pane is the one with the exact title in which Codex runs in the foreground. No pane, two panes, a longer or cut title, another program there, two sessions with one title: no answer. A title that changes before the key, before the text or before Enter stops it. Without the setting the card names the line to add. An old mark, another machine, a text with <code>!</code> or with a control character, a pane in copy mode or with synchronized panes, and a second answer at the same moment are refused, the last three for Claude Code too; the command is kept nowhere; no command of Claude Code is offered. The page and the terminal dashboard show, name and send it</td>
+<td><a href="../../../../../../../tests/python/test_live_answers_codex.py"><code>tests/python/test_live_answers_codex.py</code></a>, <a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, <a href="../../../../../../../tests/python/test_completion.py"><code>tests/python/test_completion.py</code></a>, <a href="../../../../../../../tests/tui/test_board_answers_codex.py"><code>tests/tui/test_board_answers_codex.py</code></a>, <a href="../../../../../../../tests/browser/test_page_answers_codex.py"><code>tests/browser/test_page_answers_codex.py</code></a></td>
 <td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-HR"><a id="tst-hr"></a><a class="id-ref" href="#TST-HR">TST-HR</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GF">PRD-GF</a></td>
-<td>On a local port, one of two real windows of Codex 0.180.0 behind its server is answered from its card, on the page and in <code>ww dashboard</code>: allowed, refused, refused with a text, a text question, a new prompt; then the same for the other window on the page. The window that is not meant stays as it was each time. A session in two windows and one left with <code>/new</code> take nothing</td>
+<td>On a local port, one of two real windows of Codex 0.180.0 behind its server is answered from its card, on the page and in <code>ww dashboard</code>: allowed, refused, refused with a text, a text question, a new prompt; then the same for the other window on the page. The window that is not meant stays as it was each time. A session in two windows and one left with <code>/new</code> take nothing. In 0.180.0 and 0.154.0: two edits of the same file in one reply, an edit with a line like Codex&#x27;s own, three answers at once, an answer from the page and one from another process, copy mode, synchronized panes, a text that ends its paste</td>
 <td>By hand with Playwright and with mouse and keys in tmux, with a stand-in for the model service</td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -277,6 +277,11 @@
 <td>0.11.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-HQ">TST-HQ</a> and <a class="id-ref" href="#TST-HR">TST-HR</a></td>
+</tr>
+<tr>
+<td>0.11.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-HQ">TST-HQ</a> and <a class="id-ref" href="#TST-HR">TST-HR</a>: edits, the lock, copy mode and control characters</td>
 </tr>
 </tbody></table></div>
       </div>

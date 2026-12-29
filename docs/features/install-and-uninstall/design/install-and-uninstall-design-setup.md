@@ -78,9 +78,9 @@ When the server named `default` runs, setup lets it read all of the user's files
 
 The Live page finds the window of a Codex session by its title, which needs `terminal_title = ["thread-id"]` under `[tui]` in `config.toml` ([web dashboard DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)). That file is the user's, in `$CODEX_HOME` or `~/.codex`. So setup shows the line and asks for it with a question of its own; with `--yes` alone nothing is written (PRD-AP).
 
-After a yes, setup backs the file up under the label `setup` (PRD-AQ) and writes it in one step. The line goes below `[tui]`, or with that table to the end of the file. Setup reads the result before it writes it: everything but this one setting must be as it was. When it is not, when the user has a title of their own, or when the file cannot be read, setup changes nothing and names the line to add by hand.
+After a yes, setup reads the file again, because it may have changed while the question stood there. It backs the file up under the label `setup` (PRD-AQ) and writes it in one step. The line goes below `[tui]`, or with that table to the end of the file. Setup reads the result before it writes it: everything but this one setting must be as it was. When it is not, when the user has a title of their own, or when the file cannot be read, setup changes nothing and names the line to add by hand.
 
-The line ends in a comment that names walter-worker. `--remove` takes out a line with that comment and leaves one the user wrote.
+The line ends in a comment that names walter-worker, and so does a `[tui]` that setup had to add. `--remove` takes out the line, and that `[tui]` when nothing else was written below it, and leaves what the user wrote. The ends of the lines, LF or CRLF, stay as they are.
 
 
 ## Change Log
@@ -99,3 +99,4 @@ The line ends in a comment that names walter-worker. `--remove` takes out a line
 | 0.8.1 | 2026-12-27 | A `setup.json` changed by hand is named instead of ending in a Python error |
 | 0.9.0 | 2026-12-27 | DSGN-T, DSGN-U: a `status-right` of the user's that stops the saving is named, and setup offers the missing call |
 | 0.10.0 | 2026-12-28 | DSGN-S, DSGN-V: setup offers the line for the title of a Codex window (cicidi/walter-worker#275) |
+| 0.10.1 | 2026-12-28 | DSGN-V: the file is read again after the yes, and `--remove` takes back all that setup wrote (cicidi/walter-worker#275) |

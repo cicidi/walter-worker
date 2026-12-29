@@ -109,15 +109,15 @@ The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/compl
 
 ## IMPL-EK — Answer a session of Codex
 
-**状态：** 已完成 2026-12-28（commits `47824c19`, `7bffdf9f`, `a727a80f`, `a45c3486`, `78c94339`）
+**状态：** 已完成 2026-12-28（commits `47824c19`, `7bffdf9f`, `a727a80f`, `a45c3486`, `78c94339`, `a36348e8`）
 
-`answers.py` gets a reader for the screen of Codex, and `live.py` finds the pane by its title (DSGN-EG). `codex_title.py` holds the setting for it, which `ww setup` offers to write. `send` pastes the answer to a text question, refuses a text with `!` and looks at the line after Enter. The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.
+`answers.py` gets a reader for the screen of Codex, and `live.py` finds the pane by its title (DSGN-EG). `codex_title.py` holds the setting for it, which `ww setup` offers to write. `send` pastes the answer to a text question, refuses a text with `!` and looks at the line after Enter. The text of an edit comes from `open_call` in `analytics/codex.py`. `answer` in `live.py` holds the lock of the pane (DSGN-DH). The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.
 
 **依赖：** IMPL-DP, IMPL-EJ
 
 **挡住：** 无
 
-**完成标准：** TST-HQ and TST-HR pass, and `tests/python/test_live_answers.py` passes unchanged.
+**完成标准：** TST-HQ and TST-HR pass, and the cases that `tests/python/test_live_answers.py` had before pass unchanged.
 
 ## Change Log
 
@@ -135,3 +135,4 @@ The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/compl
 | 0.9.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.0 | 2026-12-28 | IMPL-EJ, done |
 | 0.11.0 | 2026-12-28 | IMPL-EK, done |
+| 0.11.1 | 2026-12-28 | IMPL-EK: the source of an edit and the lock |
