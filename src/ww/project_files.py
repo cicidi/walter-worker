@@ -227,6 +227,8 @@ def private_file_for_writing(folder) -> Path:
             raise NotWritten(f"{new} was not written: git tracks a file of that name, or cannot say. Your private text would "
                              f"become part of the repository. To see it: git -C {folder} ls-files {PRIVATE}")
         _ignore(new)
+        with suppress(OSError):  # an older ww does not see the new file and makes one under the old name
+            ignore(folder, OLD_PRIVATE)
     return new
 
 

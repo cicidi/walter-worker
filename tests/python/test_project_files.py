@@ -272,9 +272,9 @@ def test_git_ignores_the_name_before_the_file_is_made(repo, monkeypatch):
 def test_the_list_of_git_is_added_to_once_and_at_its_end(repo):
     (repo / ".git/info/exclude").write_bytes(b"*.log")  # no new line at the end
     activate(repo)
-    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\n"
+    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\nCLAUDE.local.md\n"
     activate(repo, "search")
-    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\n" and status(repo) == ""
+    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\nCLAUDE.local.md\n" and status(repo) == ""
 
 
 def test_a_project_that_ignores_the_names_itself_needs_no_entry(repo):
@@ -334,6 +334,14 @@ def test_a_list_that_cannot_be_written_stops_the_write(repo):
 def test_a_folder_outside_git_is_written(home):
     activate(home / "project")
     assert "FEATURE:pay" in (home / "project" / NEW).read_text()
+
+
+def test_an_older_ww_cannot_show_private_text_to_git(repo):
+    """It does not know the new name and makes a file under the old one beside it."""
+    activate(repo)
+    (repo / OLD).write_text("private\n")
+    said = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
+    assert (repo / NEW).is_file() and OLD not in said
 
 
 @pytest.mark.parametrize("name", [NEW, OLD])
