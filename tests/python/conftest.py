@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
 import pytest
+from ask_world import list_service, world  # noqa: F401 (fixtures for every test that asks other models)
 
 
 @pytest.fixture(autouse=True)
