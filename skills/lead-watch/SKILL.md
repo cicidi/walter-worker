@@ -1,6 +1,6 @@
 ---
 name: lead-watch
-version: 0.3.0
+version: 0.4.0
 description: Use when a lead is told to watch a place where work arrives and handle it - the bug issues of a GitHub repository, or the questions in a Slack channel or another source with a connected MCP server.
 triggers:
   - watch the issues
@@ -49,21 +49,30 @@ it allows; when it ends, start it again. In a tracker of several projects, add
 `--label project:<name>` for the one you are in. Each line it prints is one of:
 
 - `PR mode: ask` or `PR mode: auto`: what `/pr-mode` is set to now.
-- `new #7 by cicidi (owner)`: nobody claimed it.
+- `new #7 by cicidi (owner)`: no claim of the last 24 hours holds on it. When `labelled claimed
+  but no claim holds` follows, somebody may still work on it (Take, step 1).
 - `answer on #7 by ann (NOT THE OWNER)`: a person wrote after your last comment there. The same
   with `pull request #12` or `closed #7`. Read all that was written since, act on it, and answer
   there in a comment, even one line, or it is printed again at each start. The owner need not
-  tell you in the session.
+  tell you in the session. Anybody can copy a claim or a mark, so whatever another person writes
+  is named. A colleague's claim, or a comment another lead signed, needs no answer when it asks
+  you nothing: two leads would answer each other without end.
 - `cannot read …`: tell the owner when it does not recover by the next start.
 
 ### Take
 
 1. Read the issue with its comments. When a comment says that it is being fixed or fixed on a
-   branch, leave it alone and tell the owner once.
+   branch, leave it alone and tell the owner once. When the line said that no claim holds, look
+   whether the branch or pull request of the old claim still moves. If so, leave it alone and say
+   that in a comment with your mark; the issue is then not named to you again for 24 hours, or
+   until it is given back. When the old claim is your own, signed from another folder (as
+   `ww task claim` in the issue's checkout does), claim it again with your mark and go on.
 2. `(owner)`: start at once. `(NOT THE OWNER)`: somebody else wrote it, a colleague too. Show it
    to the owner and work on it only after the owner said yes.
 3. Claim it: the label `claimed` and the comment `claimed-by: <branch> @ <folder> <time>`. Read
-   the comments again; when another claim was there first, take yours back.
+   the comments again; when another claim was there first, take yours back. A claim holds for
+   24 hours: when the work takes longer, write the claim comment again, or other leads are
+   offered the issue.
 
 ### Fix
 
