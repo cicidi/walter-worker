@@ -88,7 +88,7 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 | Of a session on the Live page | What Claude Code itself suggests there; after `/` at the start, the commands and skills on this machine; the user's earlier prompts in the same project; those in other projects; then the last word, from the same places except the commands |
 | Of the search | Earlier searches since the program started; for a word in Latin letters, the words the user's prompts use most; short prompts |
 
-Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. When several plugins share one folder of skills, each has only the ones its marketplace lists for it. The ones built into Claude Code and those in a project's own `.claude` folder are not among them.
+Chinese has no spaces, so a Chinese word ends where the next character is no longer the same in more than half of the earlier prompts, and after six characters at most. The commands are the user's own and those of the plugins that are switched on. When several plugins share one folder of skills, each has only the ones its marketplace lists for it. The ones built into Claude Code and those in a project's own `.claude` folder are not among them. In the line of a Codex session nothing is offered for a text that begins with `/` or `!`, because Codex would run it as a command of its own or of the shell.
 
 An empty line of a session shows Claude Code's whole suggestion, and `→` or Tab takes that too, as in Claude Code. Any other empty line says how the dim rest is taken, and a text that was kept from before is named there first. When an answer could not be sent, the line gets the keyboard back, so that the text can be corrected. The prompts used are the 3,000 newest ones that have one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
 
@@ -107,6 +107,8 @@ What was said last stands in two boxes, as on the web ([web-dashboard DSGN-DC](.
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../../web-dashboard/design/web-dashboard-design-live-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
 
 A permission prompt shows its whole command, as the web's card does. A prompt whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the previous question does not allow a command. The card of a session that runs in the project's folder of checkouts stands first in its project.
+
+A session of Codex is answered in the same way ([DSGN-EG](../../web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)); the empty line names the agent.
 
 A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.
 
@@ -199,3 +201,4 @@ Removing the folder `src/ww/tui`, `cli_tui.py`, its tests, and the package from 
 | 0.13.0 | 2026-12-27 | DSGN-EB: only the skills a plugin's marketplace lists |
 | 0.14.0 | 2026-12-28 | DSGN-EC: the two boxes of what was said last (ui ARD-E) |
 | 0.14.1 | 2026-12-28 | DSGN-EB: the rules stand in a module that the web page uses too (cicidi/walter-worker#271) |
+| 0.14.2 | 2026-12-28 | DSGN-EB and DSGN-EC: the line of a Codex session (cicidi/walter-worker#275) |

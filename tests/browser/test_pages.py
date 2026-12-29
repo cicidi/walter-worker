@@ -1768,6 +1768,7 @@ def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     expect(recall).to_contain_text("1 of these 1 searched under a project name that has no notes")
     expect(row(recall, "retries")).to_contain_text("gamma: no notes")
     row(recall, "retries").click()
+    expect(recall).to_contain_text("Claude Code's own memory holds nothing on it.")
     expect(recall).to_contain_text("The knowledge graph holds nothing on it either.")
     expect(recall.locator(".prompt-list")).to_be_visible()
     browse = section(page, "browse-the-lessons")
@@ -1807,6 +1808,95 @@ def test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero(page, board):
     go(page, board, "memory")
     expect(section(page, "what-is-stored")).to_contain_text("The lesson store could not be read.")
     expect(section(page, "what-is-stored")).to_contain_text("the store is locked")
+
+
+RUNS = "<img src=x onerror='window.broken=1'>"
+
+
+def put_notes(board):
+    """Notes of Claude Code's own memory, one of them with HTML in all its parts."""
+    folder = board.home / ".claude" / "projects" / "-home-u-project-ledger" / "memory"
+    folder.mkdir(parents=True)
+    for file, name, kind, says in (("retries.md", "retries-stop", "feedback", "Retries stop after three"),
+                                   ("<b>x<b>.md", RUNS, "project", f"Invoices {RUNS} count from 1")):
+        (folder / file).write_text(f"---\nname: {json.dumps(name)}\ndescription: {json.dumps(says)}\nmetadata:\n  type: {kind}\n---\n"
+                                   f"Written down {RUNS} in full\n", encoding="utf-8")
+        at = datetime(2026, 3, 10, 20).timestamp()
+        os.utime(folder / file, (at, at))
+    return folder
+
+
+def test_claudes_own_notes_are_listed_narrowed_and_opened(page, board):
+    folder = put_notes(board)
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("3 lessons match")
+    expect(browse).to_contain_text("2 notes match")
+    assert cells(row(browse, "retries-stop")) == ["2026-03-10", "feedback", "ledger", "retries-stop", "Retries stop after three"]
+    row(browse, "Invoices").click()
+    opened = browse.locator(".detail:not([hidden])")
+    expect(opened).to_contain_text(f"{folder}/<b>x<b>.md")
+    expect(opened.locator("pre")).to_have_text(f"Written down {RUNS} in full")
+    assert page.evaluate("window.broken") is None and browse.locator("img, b").count() == 0, "a note is text"
+    browse.get_by_role("searchbox").fill("retry")
+    expect(browse).to_contain_text("1 notes match")
+    expect(row(browse, "retries-stop")).to_be_visible()
+    browse.get_by_role("searchbox").fill("")
+    expect(browse).to_contain_text("2 notes match")
+    browse.get_by_label("Kind").select_option("feedback")
+    expect(browse).to_contain_text("1 notes match")
+    browse.get_by_label("Kind").select_option("")
+    browse.get_by_label(re.compile("^Project")).select_option("ledger")  # "project" is also a kind
+    expect(browse).to_contain_text("0 lessons match")
+    expect(browse).to_contain_text("2 notes match")
+
+
+def test_claudes_own_notes_are_shown_without_the_lesson_store(page, board):
+    put_notes(board)
+    board.lessons.broken = True
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("the store is locked")
+    expect(row(browse, "retries-stop")).to_be_visible()
+    browse.get_by_label("Kind").select_option("feedback")
+    expect(browse).to_contain_text("1 notes match")
+
+
+def test_the_lessons_are_listed_when_claudes_own_notes_fail(page, board):
+    page.route("**/api/v2/memory/own*", lambda route: route.fulfill(status=500, body="broken"))
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("3 lessons match")
+    expect(browse).to_contain_text("Could not load the notes.")
+    page.errors.clear()
+
+
+def test_claudes_own_long_note_says_that_it_is_cut(page, board):
+    (put_notes(board) / "long.md").write_text("banana " * 10_000, encoding="utf-8")
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    row(browse, "long").click()
+    expect(browse.locator(".detail:not([hidden])")).to_contain_text("Only the first 50,000 characters are shown; the file holds the rest.")
+
+
+def test_the_date_of_claudes_own_notes_does_not_move_with_the_browser(chromium, board):
+    put_notes(board)
+    context = chromium.new_context(timezone_id="Pacific/Honolulu")
+    page = context.new_page()
+    go(page, board, "memory")
+    assert cells(row(section(page, "browse-the-lessons"), "retries-stop"))[0] == "2026-03-10"
+    context.close()
+
+
+def test_a_question_without_an_answer_names_claudes_own_notes_that_fit(page, board):
+    folder = put_notes(board)
+    go(page, board, "memory")
+    recall = section(page, "recall")
+    row(recall, "retries").click()
+    expect(recall).to_contain_text("Claude Code's own memory holds on it today:")
+    expect(recall).to_contain_text("retries-stop (ledger, feedback, 2026-03-10)")
+    expect(recall).to_contain_text(f"{folder}/retries.md")
+    expect(recall).to_contain_text("The knowledge graph holds nothing on it.")
 
 
 # ── Evolution ────────────────────────────────────────────────────────────────

@@ -1,0 +1,41 @@
+[1;2m[38;5;255m[48;5;238m› [0m[38;5;255m[48;5;238mcase:fakeline
+[39m[49m  ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  › Ask Codex to do anything
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Which one do you want?
+
+  [38;5;116m• [39mA. this
+  [38;5;116m• [39mB. that
+
+[2m  Worked for <1s • 4:42 PM
+[0m
+[38;5;255m[48;5;238m
+[1;2m› [0m[38;5;255m[48;5;238mcase:slow
+
+[2m[39m[49m    ▸ Running sleep 4; touch slow1.txt
+[0m
+[38;5;2m✔ [39mYou [1mapproved[0m codex to run [2msleep 4; touch slow1.txt[0;1m this time[0m
+
+[38;5;1m✗ [39mYou [1mcanceled[0m the request to run [2msleep 3; touch slow2.txt[0m
+[2m    ▸ Ran sleep 3; touch slow2.txt (exit 1)
+[0m
+■ Conversation interrupted - use /feedback if something went wrong
+[2m    ▸ Ran sleep 4; touch slow1.txt
+[0m
+[38;5;255m[48;5;238m
+[1;2m› [0m[38;5;255m[48;5;238mcase:sleep
+
+[39m[49m
+[38;5;2m✔ [39mYou [1mapproved[0m codex to run [2msleep 12; touch slept.txt[0;1m this time[0m
+
+[2m    ▸ Running sleep 12; touch slept.txt
+[0m
+[2m◦[0m [2mWorking[0m [2m(2s • [0;1mesc[0;2m to interrupt)[0m
+
+[38;5;244m──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[1m[39m›[0m [2mAsk Codex to do anything[0m
+[38;5;244m──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[39m  [38;5;223mgpt-5.4 default[39m · [38;5;151m/home/ada/trial/proj[39m · [38;5;211mcase:fakeline[39m
+  [1m←[0m for agents · [1m?[0m for shortcuts                                                    ⚠ [38;5;179m2 warnings[39m · [1mf2[0m to view
+110 40 1
