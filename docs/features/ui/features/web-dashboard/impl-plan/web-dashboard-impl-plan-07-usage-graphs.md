@@ -123,6 +123,18 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7-day period of th
 
 **完成标准：** TST-FI passes, and the change is deployed on port 8099.
 
+## IMPL-EO — Claude Code's own memory on the Memory page
+
+The reader of the memory search gives all its notes or those that fit, the endpoint passes them on, and the web and the terminal page list them, also for a question without an answer (DSGN-EM, PRD-GM).
+
+Depends on: memory-platform IMPL-AB. Blocks: nothing.
+
+Files: `src/ww/memory/claude_memory.py`, `src/ww/dashboard/app.py`, `queries_memory_roi.py`, `static/app/pages-memory.js`, `src/ww/tui/pages.py`, `view.py`
+
+Verify: TST-HS passes.
+
+Status: in progress
+
 ## Change Log
 
 | Version | Date | Description |
@@ -132,3 +144,4 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7-day period of th
 | 0.3 | 2026-12-26 | Moved from part 08 of the analytics-dashboard implementation plan (ARD-DO); IMPL-CM, IMPL-CX to IMPL-DA and IMPL-DQ came from the parts on live sessions and live answers |
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-28 | IMPL-EO added (cicidi/walter-worker#291) |

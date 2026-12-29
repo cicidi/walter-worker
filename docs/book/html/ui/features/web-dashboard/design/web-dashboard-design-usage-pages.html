@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--design-tools-memory-evolution-and-knowledge">Web Dashboard — Design: tools, memory, evolution and knowledge</h2>
-<p>This document is a part of the <a href="web-dashboard-design.html">web dashboard design</a> and of the <a href="web-dashboard-design-usage-graphs.html">usage graphs design</a>. It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a> and <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a> in the <a href="../prd/web-dashboard-prd-usage-graphs.html">PRD</a>.</p>
+<p>This document is a part of the <a href="web-dashboard-design.html">web dashboard design</a> and of the <a href="web-dashboard-design-usage-graphs.html">usage graphs design</a>. It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a> and <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a> in the <a href="../prd/web-dashboard-prd-usage-graphs.html">PRD</a>.</p>
 <a id="dsgn-co--the-tools-and-skills-page"></a><h3 id="DSGN-CO"><a id="dsgn-co"></a><a class="id-ref" href="#DSGN-CO">DSGN-CO</a> — The Tools and skills page</h3>
 <p>The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.</p>
 <p>A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as <code>/spec-write</code>, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in <code>~/.claude/skills</code>, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as <code>/clear</code>, are left out.</p>
@@ -163,6 +163,30 @@
 <p>Sessions a script ran count too (<a class="id-ref" href="web-dashboard-design.html#DSGN-CS">DSGN-CS</a>). In a session, each prompt shows how long it was worked on, by the same rule. <code>GET /api/v2/memory-roi</code> gives this under <code>recall</code>, and <code>/api/sessions/{id}/timeline</code> gives <code>seconds</code> with each prompt.</p>
 <p>The importer stores one row for each reply in the table <code>replies</code>; added up, they give the totals in <code>session_stats</code> (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>, <a class="id-ref" href="web-dashboard-design.html#DSGN-C">DSGN-C</a>). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.</p>
 <p>Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a>.</p>
+<a id="dsgn-em"></a>
+<a id="dsgn-em--claude-codes-own-memory"></a><h3 id="DSGN-EM"><a class="id-ref" href="#DSGN-EM">DSGN-EM</a> — Claude Code&#x27;s own memory</h3>
+<p>Claude Code keeps notes of its own as files. The dashboard reads them through the code that <code>ww memory search</code> uses, <a href="../../../../../../../src/ww/memory/claude_memory.py"><code>src/ww/memory/claude_memory.py</code></a>, each time it is asked. What fits a question, the name of the project and the date are therefore those of <a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-C</a>. Nothing is stored and no file is changed.</p>
+<p><code>GET /api/v2/memory/own?q=&amp;project=&amp;type=&amp;limit=</code> gives the notes: with <code>q</code> those that fit it, the best first; without it all of them, the last changed first. Each has its name, description, type, project, date, file and whole text. The answer also counts the matches by type and by project and names the files that could not be read. With <code>mine=true</code> a note is left out when it names a session that a script ran. The vector store is not opened, so the notes are shown also when it is missing or in use.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Where</th>
+<th>What is shown</th>
+</tr></thead><tbody>
+<tr>
+<td>&quot;Browse the lessons&quot; on the Memory page</td>
+<td>A second list under the lessons, narrowed by the same search field, kind and project. A note has no state, so that choice leaves the list as it is. An opened row gives the file and the whole text</td>
+</tr>
+<tr>
+<td>A question without an answer (<a class="id-ref" href="#DSGN-CW">DSGN-CW</a>)</td>
+<td>Up to five notes that fit the question today, over the points of the knowledge graph</td>
+</tr>
+<tr>
+<td>&quot;No notes&quot; beside a project name (<a class="id-ref" href="#DSGN-CW">DSGN-CW</a>)</td>
+<td>Not said when Claude Code keeps notes of that project</td>
+</tr>
+</tbody></table></div>
+<p>The date is a day in the local time of the machine that has the files, and the page shows it as it comes. A browser in another time zone does not move it.</p>
+<p>The notes are private text. The endpoint is a read endpoint like that of the lessons, behind the same password and the same check of the machine&#x27;s name (<a href="web-dashboard-design.html">DSGN-A</a>). The page writes names, texts and paths as text and never as HTML (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). The terminal dashboard shows the same two lists, because it calls the same function (PRD-EC).</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -208,6 +232,11 @@
 <td>0.7.0</td>
 <td>2026-12-27</td>
 <td><code>~/.ww</code>, <code>WW_*</code> and <code>src/ww</code> are the names (walter-worker <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-EM">DSGN-EM</a> added: Claude Code&#x27;s own memory (cicidi/walter-worker#291)</td>
 </tr>
 </tbody></table></div>
       </div>

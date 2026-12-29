@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Web Dashboard — Design: tools, memory, evolution and knowledge
 
-This document is a part of the [web dashboard design](web-dashboard-design.md) and of the [usage graphs design](web-dashboard-design-usage-graphs.md). It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are PRD-CS, PRD-CW, PRD-CX and PRD-DM in the [PRD](../prd/web-dashboard-prd-usage-graphs.md).
+This document is a part of the [web dashboard design](web-dashboard-design.md) and of the [usage graphs design](web-dashboard-design-usage-graphs.md). It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are PRD-CS, PRD-CW, PRD-CX, PRD-DM and PRD-GM in the [PRD](../prd/web-dashboard-prd-usage-graphs.md).
 
 ## DSGN-CO — The Tools and skills page
 
@@ -108,6 +108,26 @@ The importer stores one row for each reply in the table `replies`; added up, the
 
 Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements PRD-CX.
 
+<a id="dsgn-em"></a>
+
+## DSGN-EM — Claude Code's own memory
+
+Claude Code keeps notes of its own as files. The dashboard reads them through the code that `ww memory search` uses, `src/ww/memory/claude_memory.py`, each time it is asked. What fits a question, the name of the project and the date are therefore those of [memory platform, DSGN-C](../../../../memory-platform/design/memory-platform-design.md). Nothing is stored and no file is changed.
+
+`GET /api/v2/memory/own?q=&project=&type=&limit=` gives the notes: with `q` those that fit it, the best first; without it all of them, the last changed first. Each has its name, description, type, project, date, file and whole text. The answer also counts the matches by type and by project and names the files that could not be read. With `mine=true` a note is left out when it names a session that a script ran. The vector store is not opened, so the notes are shown also when it is missing or in use.
+
+| Where | What is shown |
+|---|---|
+| "Browse the lessons" on the Memory page | A second list under the lessons, narrowed by the same search field, kind and project. A note has no state, so that choice leaves the list as it is. An opened row gives the file and the whole text |
+| A question without an answer (DSGN-CW) | Up to five notes that fit the question today, over the points of the knowledge graph |
+| "No notes" beside a project name (DSGN-CW) | Not said when Claude Code keeps notes of that project |
+
+The date is a day in the local time of the machine that has the files, and the page shows it as it comes. A browser in another time zone does not move it.
+
+The notes are private text. The endpoint is a read endpoint like that of the lessons, behind the same password and the same check of the machine's name ([DSGN-A](web-dashboard-design.md)). The page writes names, texts and paths as text and never as HTML (PRD-FV). The terminal dashboard shows the same two lists, because it calls the same function (PRD-EC).
+
+This clause covers PRD-GM.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -120,3 +140,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.6 | 2026-12-26 | The total of sessions: all, or with "Only mine" the user's own |
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.8.0 | 2026-12-28 | DSGN-EM added: Claude Code's own memory (cicidi/walter-worker#291) |

@@ -89,6 +89,12 @@
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FI">TST-FI</a> passes, and the change is deployed on port 8099.</p>
+<a id="impl-eo--claude-codes-own-memory-on-the-memory-page"></a><h3 id="IMPL-EO"><a id="impl-eo"></a><a class="id-ref" href="#IMPL-EO">IMPL-EO</a> — Claude Code&#x27;s own memory on the Memory page</h3>
+<p>The reader of the memory search gives all its notes or those that fit, the endpoint passes them on, and the web and the terminal page list them, also for a question without an answer (<a class="id-ref" href="../design/web-dashboard-design-usage-pages.html#DSGN-EM">DSGN-EM</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a>).</p>
+<p>Depends on: memory-platform IMPL-AB. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../../../src/ww/memory/claude_memory.py"><code>src/ww/memory/claude_memory.py</code></a>, <a href="../../../../../../../src/ww/dashboard/app.py"><code>src/ww/dashboard/app.py</code></a>, <code>queries_memory_roi.py</code>, <code>static/app/pages-memory.js</code>, <a href="../../../../../../../src/ww/tui/pages.py"><code>src/ww/tui/pages.py</code></a>, <code>view.py</code></p>
+<p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-HS">TST-HS</a> passes.</p>
+<p>Status: in progress</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -119,6 +125,11 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-EO">IMPL-EO</a> added (cicidi/walter-worker#291)</td>
 </tr>
 </tbody></table></div>
       </div>

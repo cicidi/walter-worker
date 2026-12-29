@@ -151,6 +151,10 @@
 <td><code>search_memory</code> of the MCP server</td>
 <td>After the stored notes, with <code>source: claude</code> and <code>file</code></td>
 </tr>
+<tr>
+<td>The Memory page of the dashboard</td>
+<td>In a list of their own, with the whole text (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html#dsgn-em">web dashboard, DSGN-EM</a>)</td>
+</tr>
 </tbody></table></div>
 <p>When the store does not open, <code>memory search</code> shows the matches among Claude&#x27;s own notes, says that only these were searched, and ends with exit status 0, as <code>memory query</code> does. A store that opens and whose search fails is still a failure of <code>memory search</code>, and the MCP server answers <code>isError</code> in both cases; Claude&#x27;s own notes are shown all the same. A file that cannot be read is named. The search goes by words, so a question in one language does not find a note in another (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-X">PRD-X</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a>.</p>
@@ -804,6 +808,11 @@
 <td>0.36.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the local date, the name of a project outside <code>~/project/</code>, and <code>--limit</code> and <code>top_k</code> count for Claude Code&#x27;s own memory (cicidi/walter-worker#295)</td>
+</tr>
+<tr>
+<td>0.37.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the dashboard shows Claude Code&#x27;s own memory too (cicidi/walter-worker#291)</td>
 </tr>
 </tbody></table></div>
       </div>

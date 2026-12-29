@@ -135,6 +135,7 @@ The name of the project comes from the note's folder, whose name is the project'
 | `memory search` | Before the stored notes, of any age unless `--days` is given; `--project` limits them to those shown under that name |
 | `memory query` | After the tables; not with `--mode graph` |
 | `search_memory` of the MCP server | After the stored notes, with `source: claude` and `file` |
+| The Memory page of the dashboard | In a list of their own, with the whole text ([web dashboard, DSGN-EM](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md#dsgn-em)) |
 
 When the store does not open, `memory search` shows the matches among Claude's own notes, says that only these were searched, and ends with exit status 0, as `memory query` does. A store that opens and whose search fails is still a failure of `memory search`, and the MCP server answers `isError` in both cases; Claude's own notes are shown all the same. A file that cannot be read is named. The search goes by words, so a question in one language does not find a note in another (ARD-Z).
 
@@ -361,3 +362,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.35.1 | 2026-12-28 | DSGN-C: a word matches its plural (cicidi/walter-worker#293) |
 | 0.35.2 | 2026-12-28 | DSGN-A, DSGN-C: `memory search` with a match in Claude's own notes ends with exit status 0 when the store does not open (cicidi/walter-worker#294) |
 | 0.36.0 | 2026-12-28 | DSGN-C: the local date, the name of a project outside `~/project/`, and `--limit` and `top_k` count for Claude Code's own memory (cicidi/walter-worker#295) |
+| 0.37.0 | 2026-12-28 | DSGN-C: the dashboard shows Claude Code's own memory too (cicidi/walter-worker#291) |

@@ -135,6 +135,11 @@
 <td>What the memory work stores and whether it is used; the stored lessons</td>
 </tr>
 <tr>
+<td><code>/api/v2/memory/own?q=&amp;project=&amp;type=&amp;limit=</code> (mine)</td>
+<td>Memory</td>
+<td>The notes of Claude Code&#x27;s own memory (<a href="web-dashboard-design-usage-pages.html#dsgn-em">DSGN-EM</a>)</td>
+</tr>
+<tr>
 <td><code>/api/v2/memory/graph-answer?q=</code></td>
 <td>Memory</td>
 <td>What the knowledge graph holds on a question the lessons had no answer to</td>
@@ -420,8 +425,8 @@
 </tr>
 <tr>
 <td><a href="web-dashboard-design-usage-graphs.html">usage and graphs</a>, with <a href="web-dashboard-design-usage-pages.html">pages</a> and <a href="web-dashboard-design-usage-periods.html">usage by period</a></td>
-<td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DV">PRD-DV</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FL">PRD-FL</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FO">PRD-FO</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FP">PRD-FP</a></td>
-<td><a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CT">DSGN-CT</a> to <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CW">DSGN-CW</a>, <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DV">PRD-DV</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FL">PRD-FL</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FO">PRD-FO</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FP">PRD-FP</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a></td>
+<td><a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CT">DSGN-CT</a> to <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-CW">DSGN-CW</a>, <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="web-dashboard-design-usage-periods.html#DSGN-DU">DSGN-DU</a>, <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-EM">DSGN-EM</a></td>
 <td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-CM">ARD-CM</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-CS">ARD-CS</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-DG">ARD-DG</a></td>
 </tr>
 <tr>
@@ -467,7 +472,7 @@
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for the loopback-only default; a password can be set, and has to be set when the server listens beyond loopback (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
-<p>The interface has 48 endpoints in two families: 33 under <code>/api/v2/</code> and 15 older ones beside them (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The page reads everything through the server, so nothing works when the server is stopped.</p>
+<p>The interface has 49 endpoints in two families: 34 under <code>/api/v2/</code> and 15 older ones beside them (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The page reads everything through the server, so nothing works when the server is stopped.</p>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
@@ -1150,6 +1155,11 @@
 <td>0.51.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the endpoint that completes a typed text; <a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GE">PRD-GE</a> and <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DX">ARD-DX</a></td>
+</tr>
+<tr>
+<td>0.52.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the endpoint of Claude Code&#x27;s own memory; <a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a> and <a class="id-ref" href="web-dashboard-design-usage-pages.html#DSGN-EM">DSGN-EM</a></td>
 </tr>
 </tbody></table></div>
       </div>
