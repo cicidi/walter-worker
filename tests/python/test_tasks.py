@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 
@@ -30,10 +31,10 @@ class GitHub:
             "author": {"login": login}, "viewerDidAuthor": login == "cicidi", "labels": {"nodes": [{"name": n} for n in labels]},
             "blockedBy": {"nodes": [{"number": n, "state": s} for n, s in blocked]}, "comments": {"nodes": []}}
 
-    def comment(self, number, body, hours_ago=0.0, login="cicidi"):
+    def comment(self, number, body, hours_ago=0.0, login="cicidi", role="NONE"):
         said = self.issues[number]["comments"]["nodes"]
         said.append({"id": f"c{len(said)}", "body": body, "createdAt": _stamp(hours_ago), "author": {"login": login},
-                     "viewerDidAuthor": login == "cicidi"})
+                     "viewerDidAuthor": login == "cicidi", "authorAssociation": "OWNER" if login == "cicidi" else role})
 
     def said(self, number):
         return [c["body"] for c in self.issues[number]["comments"]["nodes"]]
@@ -133,6 +134,46 @@ def test_a_comment_of_somebody_else_claims_and_gives_back_nothing(hub, shop):
     hub.add(2)
     hub.comment(2, "claimed-by: x @ y", login="stranger")
     assert _ww(shop, "claim", "2")[0] == 0
+
+
+CLAIM, BACK = "claimed-by: feat/x @ other x (codex 1)", "handed-off: feat/x @ other x"
+
+
+@pytest.mark.parametrize("comments, taken", [
+    ([(CLAIM, 1, "cicidi", "")], True),
+    ([(CLAIM, 25, "cicidi", "")], False),
+    ([], False),
+    ([(CLAIM, 1, "cicidi", ""), (BACK, 0, "cicidi", "")], False),
+    *(([(CLAIM, 1, "ann", role)], True) for role in ("OWNER", "MEMBER", "COLLABORATOR")),
+    *(([(CLAIM, 1, "ann", role)], False) for role in ("CONTRIBUTOR", "FIRST_TIMER", "NONE")),
+    *(([(CLAIM, 1, "cicidi", ""), (BACK, 0, "ann", role)], True) for role in ("COLLABORATOR", "NONE")),
+    ([(CLAIM, 1, "ann", "COLLABORATOR"), (BACK, 0, "ann", "COLLABORATOR")], False),
+])
+def test_the_watch_and_the_list_agree_on_what_is_taken(hub, shop, monkeypatch, comments, taken):
+    hub.add(1, labels=("claimed",))
+    for body, hours_ago, login, role in comments:
+        hub.comment(1, body, hours_ago, login, role)
+    monkeypatch.setattr(watch, "finished", lambda _repo: [])
+    monkeypatch.setattr(watch, "_pr_mode", lambda: "ask")
+    seen = CliRunner().invoke(main, ["lead", "watch", "o/r", "--once"])
+    assert seen.exit_code == 0 and ("new #1" not in seen.output) is taken
+    assert ("#1 claimed" in _ww(shop, "list")[1]) is taken
+
+
+def test_github_is_asked_who_wrote_a_claim_and_when():
+    for query in (watch.QUERY, tasks.OPEN, tasks.ONE):
+        assert re.search(r"comments\(last:50\)\{nodes\{[^}]*createdAt", query) and "authorAssociation" in query
+
+
+def test_a_colleague_with_the_same_folder_and_branch_is_somebody_else(hub, shop):
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "claimed-by: main @ shop x (claude)", login="ann", role="COLLABORATOR")
+    hub.comment(1, "claimed-by: main @ shop x (claude)")
+    assert [c["account"] for c in tasks.claims(hub.issues[1])] == ["ann", ""]
+    code, said = _ww(shop, "claim", "1")
+    assert code == 1 and "#1 is taken: claude of ann, main @ shop" in said
+    hub.issues[1]["comments"]["nodes"].pop()
+    assert "belongs to another checkout: claude of ann" in _ww(shop, "done", "1")[1]
 
 
 def test_codex_claims_a_task_and_claude_is_told_who_has_it(hub, shop):

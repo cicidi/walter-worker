@@ -18,12 +18,12 @@ import click
 
 EVERY_S = 60
 MARK = re.compile(r"<!-- (?:session|ww-lead):")
-WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):(.*)")
+WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
 QUERY = """query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){
 issues(first:50,after:$endCursor,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){pageInfo{hasNextPage endCursor}
 nodes{number title url author{__typename login} viewerDidAuthor labels(first:50){nodes{name}}
-comments(last:50){nodes{id body author{__typename login} viewerDidAuthor}}}}}}"""
+comments(last:50){nodes{id body createdAt author{__typename login} viewerDidAuthor authorAssociation}}}}}}"""
 SAID = "nodes{id body createdAt author{__typename login} viewerDidAuthor}"
 # A reply on a pull request, or on an issue after it was closed. Any reply moves its own to the top.
 FINISHED = f"""query($owner:String!,$name:String!){{repository(owner:$owner,name:$name){{
@@ -90,10 +90,8 @@ def _by_bot(written: dict) -> bool:
 
 
 def _by_session(written: dict) -> bool:
-    """Whether a session wrote it, not a person. From another account a session's first word counts only with
-    the branch @ folder or repo@commit after it."""
-    word = WORD.match(written["body"])
-    return bool(MARK.search(written["body"]) or word and (written["viewerDidAuthor"] or "@" in word[1]))
+    """Whether one of the owner's own sessions wrote it. Anybody can copy the mark and the words, so from another account neither counts."""
+    return written["viewerDidAuthor"] and bool(MARK.search(written["body"]) or WORD.match(written["body"]))
 
 
 def _pr_mode() -> str:
@@ -106,18 +104,21 @@ def _pr_mode() -> str:
 
 def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[str, str]:
     """What waits for the lead `name`: a key that changes with it, and its line. Open issues count when they carry all `labels`."""
+    from .tasks import claims  # the one rule for a claim; tasks imports this file
+
     lines, asked = {}, {label.casefold() for label in labels}  # GitHub takes Bug and bug for one label
     for issue in found:
         has, kind = {label["name"].casefold() for label in issue["labels"]["nodes"]}, issue.get("kind", "")
         if not kind and not has.issuperset(asked):
             continue
         comments = issue["comments"]["nodes"]
-        own = [n for n, c in enumerate(comments) if mark(name) in c["body"]]
+        own = [n for n, c in enumerate(comments) if c["viewerDidAuthor"] and mark(name) in c["body"]]
         after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and not _by_bot(c)] if own else []
         if after:
             key, what = after[-1]["id"], f"answer on {kind}#{issue['number']} by {_by(after[-1])}"
-        elif not kind and "claimed" not in has and (not own or GIVEN_BACK.match(comments[own[-1]]["body"])):
+        elif not kind and not claims(issue) and (not own or GIVEN_BACK.match(comments[own[-1]]["body"])):
             key, what = f"new {issue['number']}", f"new #{issue['number']} by {_by(issue)}"
+            what += ", labelled claimed but no claim holds" if "claimed" in has else ""
         else:
             continue
         title = "".join(c if c.isprintable() else " " for c in issue["title"])[:200]
@@ -139,7 +140,7 @@ def _repo(_ctx, _param, value: str) -> str:
 def watch_cmd(repo, labels, every, once):
     """Print a line for each issue of REPO (owner/name) that waits for this checkout's lead. Reads only.
 
-    An issue waits when nobody claimed it, or when a person commented after the lead's
+    An issue waits when no claim of the last 24 hours holds on it, or when a person commented after the lead's
     last comment, also after it was closed and on a pull request the lead signed. It runs until it is stopped; what still waits is printed again at the next start.
     The first line is the mode of /pr-mode, and so is one more when the mode changes.
     """

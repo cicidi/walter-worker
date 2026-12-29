@@ -21,9 +21,10 @@ from .lead import _checkout, _git, feature_of
 
 FRESH = timedelta(hours=24)  # an older claim is given up (skill spec-ticket)
 SHOWN = 6000  # characters of an agent's last message that go into the issue
+TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}  # what GitHub calls those who work on a repository; a CONTRIBUTOR once had a commit merged
 AGENTS = {"codex": ["codex", "exec"], "claude": ["claude", "-p"]}
 FIELDS = """number title url body state author{login} viewerDidAuthor labels(first:50){nodes{name}}
-blockedBy(first:20){nodes{number state}} comments(last:50){nodes{id body createdAt author{login} viewerDidAuthor}}"""
+blockedBy(first:20){nodes{number state}} comments(last:50){nodes{id body createdAt author{login} viewerDidAuthor authorAssociation}}"""
 OPEN = f"""query($owner:String!,$name:String!,$endCursor:String){{repository(owner:$owner,name:$name){{
 issues(first:50,after:$endCursor,states:OPEN,orderBy:{{field:CREATED_AT,direction:ASC}}){{pageInfo{{hasNextPage endCursor}}
 nodes{{{FIELDS}}}}}}}}}"""
@@ -71,17 +72,19 @@ def _labels(issue: dict) -> set[str]:
 def claims(issue: dict, now: datetime | None = None) -> list[dict]:
     """The claims that hold, the oldest first: made in the last 24 hours, and not given back since.
 
-    Only the user's own account counts: on a public repository anybody can write these words.
+    `ww task` and `ww lead watch` both ask here. The user's own account counts and those who work on the
+    repository, each for its own claims: on a public repository anybody can write these words.
     """
     now, held = now or datetime.now(timezone.utc), []
     for comment in issue["comments"]["nodes"]:
-        if not comment["viewerDidAuthor"]:
+        if not comment["viewerDidAuthor"] and comment["authorAssociation"] not in TRUSTED:
             continue
+        account = "" if comment["viewerDidAuthor"] else (comment["author"] or {}).get("login", "")
         said = CLAIM.match(comment["body"])
         if GIVEN_BACK.match(comment["body"]):
-            held = []
+            held = [c for c in held if c["account"] != account]
         elif said:
-            who = {"branch": said[2], "checkout": said[3], "agent": said[4] or "", "session": said[5] or ""}
+            who = {"account": account, "branch": said[2], "checkout": said[3], "agent": said[4] or "", "session": said[5] or ""}
             held = [c for c in held if {k: c[k] for k in who} != who]
             at = datetime.fromisoformat(comment["createdAt"].replace("Z", "+00:00"))
             if said[1] == "claimed-by" and now - at < FRESH:
@@ -94,7 +97,8 @@ def blockers(issue: dict) -> list[int]:
 
 
 def holder(claim: dict) -> str:
-    return f"{claim['agent'] or 'a session'}, {claim['branch']} @ {claim['checkout']} since {claim['at']}"
+    of = f" of {claim['account']}" if claim["account"] else ""
+    return f"{claim['agent'] or 'a session'}{of}, {claim['branch']} @ {claim['checkout']} since {claim['at']}"
 
 
 def row(issue: dict) -> dict:
@@ -151,7 +155,7 @@ def claim(repo: str, number: int, checkout: Path, who: tuple[str, str]) -> dict:
     if issue["state"] != "OPEN":
         raise Refused(f"#{number} is closed. Only its owner opens it again.")
     branch, folder = _place(checkout).split(" @ ")
-    mine = {"branch": branch, "checkout": folder, "agent": who[0], "session": who[1]}
+    mine = {"account": "", "branch": branch, "checkout": folder, "agent": who[0], "session": who[1]}
     if held := claims(issue):
         if {k: held[0][k] for k in mine} == mine:
             return issue
@@ -175,7 +179,7 @@ def claim(repo: str, number: int, checkout: Path, who: tuple[str, str]) -> dict:
 
 def _of_this_checkout(issue: dict, checkout: Path) -> None:
     held = claims(issue)
-    if held and all(c["checkout"] != checkout.name for c in held):
+    if held and all(c["account"] or c["checkout"] != checkout.name for c in held):
         raise Refused(f"#{issue['number']} belongs to another checkout: {holder(held[0])}.")
 
 

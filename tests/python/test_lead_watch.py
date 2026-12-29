@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from click.testing import CliRunner
@@ -14,7 +15,8 @@ ME = "app-lead-checkout"
 
 
 def _comment(body, id="c1", login="cicidi"):
-    return {"id": id, "body": body, "viewerDidAuthor": login == "cicidi", "author": {"login": login}}
+    return {"id": id, "body": body, "viewerDidAuthor": login == "cicidi", "author": {"login": login},
+            "authorAssociation": "OWNER" if login == "cicidi" else "NONE", "createdAt": "2026-12-27T00:00:00Z"}
 
 
 def _issue(number=7, labels=("bug",), comments=(), login="cicidi", title="It breaks"):
@@ -32,7 +34,7 @@ ASKED = _comment(f"Which browser?\n\n{watch.mark(ME)}", "q")
 
 def test_an_issue_nobody_claimed_waits():
     assert _lines(_issue()) == ["new #7 by cicidi (owner): It breaks https://github.com/o/r/issues/7"]
-    assert _lines(_issue(labels=("bug", "claimed"))) == []
+    assert _lines(_issue(labels=("bug", "claimed"), comments=[_claim(lead="another")])) == []
 
 
 def test_the_line_says_whether_the_owner_wrote_it():
@@ -46,7 +48,7 @@ def test_only_issues_with_all_labels():
 
 def test_a_label_is_the_same_in_capitals_as_on_github():
     assert _lines(_issue(labels=("Bug",)), labels=("bug",)) and _lines(_issue(labels=("bug",)), labels=("BUG",))
-    assert _lines(_issue(labels=("bug", "Claimed"))) == []
+    assert _lines(_issue(labels=("bug", "Claimed"), comments=[_claim(lead="another")])) == []
 
 
 def test_an_issue_the_lead_asked_on_waits_only_when_a_person_answered():
@@ -64,12 +66,18 @@ def test_what_a_session_wrote_is_no_answer(body):
     assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "x")])) == []
 
 
-@pytest.mark.parametrize("body, waits", [("done: it was the cache", True), ("released: 1.2 was fine", True),
-                                         ("claimed-by: fix/7 @ app 2026-12-27T00:00:00Z", False), ("done: r@1a2b3c4", False),
-                                         ("done: merged\n<!-- session:1 -->", False)])
-def test_somebody_else_may_begin_with_a_sessions_word(body, waits):
-    assert bool(_lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a", "ann")]))) is waits
+@pytest.mark.parametrize("body", ["done: it was the cache", "handed-off: anything @ x", "claimed-by: fix/7 @ app 2026-12-27T00:00:00Z",
+                                  "done: r@1a2b3c4", "## Handoff\n<!-- session:1 -->", "Mine\n<!-- ww-lead:another -->", f"Mine\n{watch.mark(ME)}"])
+def test_nobody_but_the_owner_can_hide_a_comment(body):
+    said = _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a", "ann")]))
+    assert said == ["answer on #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
     assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a")])) == [], "with the owner's account sessions write so"
+
+
+def test_the_leads_mark_from_another_account_is_not_the_leads():
+    copied = _comment(f"Not needed\n{watch.mark(ME)}", "a", "ann")
+    assert _lines(_issue(comments=[copied]))[0].startswith("new #7"), "the lead has not written here"
+    assert _lines({**_issue(12, (), [_comment(watch.mark(ME), "p12", "ann"), _comment("Merge it", "b", "ann")]), "kind": "pull request "}) == []
 
 
 def test_a_bots_comment_is_no_answer_and_hides_none():
@@ -86,16 +94,29 @@ def test_github_is_asked_whether_a_bot_wrote_it():
         assert query.count("author{__typename login}") == query.count("author{") > 0
 
 
-def test_an_issue_given_back_waits_again_once_the_label_is_off():
-    claim, back = (_comment(f"{word}: fix/7 @ app\n{watch.mark(ME)}", word) for word in ("claimed-by", "handed-off"))
-    assert _lines(_issue(comments=[claim, back]))[0].startswith("new #7")
-    assert _lines(_issue(labels=("claimed",), comments=[claim, back])) == []
-    assert _lines(_issue(labels=("claimed",), comments=[claim, _comment("Also in Safari", "a")]))[0].startswith("answer on #7")
+def _claim(hours_ago=0, lead=ME, id="k"):
+    at = datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+    return {**_comment(f"claimed-by: fix/7 @ app\n{watch.mark(lead)}", id), "createdAt": at.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+def test_an_issue_given_back_waits_again():
+    back = _comment(f"handed-off: fix/7 @ app\n{watch.mark(ME)}", "b")
+    assert _lines(_issue(comments=[_claim(), back])) == ["new #7 by cicidi (owner): It breaks https://github.com/o/r/issues/7"]
+    assert _lines(_issue(labels=("claimed",), comments=[_claim(), back]))[0].startswith("new #7")
+    assert _lines(_issue(labels=("claimed",), comments=[_claim(), _comment("Also in Safari", "a")]))[0].startswith("answer on #7")
+
+
+def test_an_old_claim_is_offered_to_other_leads_and_the_line_says_so():
+    for hours, said in ((23, []), (25, ["new #7 by cicidi (owner), labelled claimed but no claim holds: It breaks https://github.com/o/r/issues/7"])):
+        assert _lines(_issue(labels=("claimed",), comments=[_claim(hours, "another")])) == said
+        assert _lines(_issue(labels=("claimed",), comments=[_claim(hours)])) == [], "the lead that works on it is not offered it again"
+    left_alone = _comment(f"Its branch still moves.\n{watch.mark(ME)}", "l")
+    assert _lines(_issue(labels=("claimed",), comments=[_claim(25, "another"), left_alone])) == []
 
 
 def test_another_leads_question_is_not_this_leads():
     others = _comment("Which?\n<!-- ww-lead:another -->", "q")
-    assert _lines(_issue(labels=("claimed",), comments=[others, _comment("That one", "a")])) == []
+    assert _lines(_issue(labels=("claimed",), comments=[_claim(lead="another"), others, _comment("That one", "a")])) == []
 
 
 def test_a_title_stays_on_one_line():
@@ -171,7 +192,7 @@ def _run(monkeypatch, readings, *args, modes=("ask",)):
 
 
 def test_each_is_printed_once_and_again_when_it_comes_back(monkeypatch):
-    one, claimed = [_issue()], [_issue(labels=("claimed",))]
+    one, claimed = [_issue()], [_issue(labels=("claimed",), comments=[_claim(lead="another")])]
     done = _run(monkeypatch, [one, one, claimed, one])
     assert done.output.count("new #7") == 2 and isinstance(done.exception, _Stop)
 
