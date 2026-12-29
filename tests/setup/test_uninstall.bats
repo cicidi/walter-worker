@@ -65,6 +65,19 @@ teardown() {
   [ ! -f "$HOME/.coworker/install-manifest.json" ]
 }
 
+# walter-worker TST-BX
+@test "the uninstaller says where the private files are and renames none" {
+  mkdir -p "$HOME/project/app"
+  printf 'projects:\n- name: app\n  local_path: %s\n' "$HOME/project/app" > "$HOME/.coworker/project.yaml"
+  echo mine > "$HOME/project/app/AGENTS.local.md"
+  echo above > "$HOME/project/AGENTS.local.md"
+  run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no agent reads them by itself"*"$HOME/project/app/AGENTS.local.md"*"$HOME/project/AGENTS.local.md"* ]]
+  [[ "$output" == *"under the name CLAUDE.local.md, and a file of that name hides AGENTS.md"* ]]
+  [ "$(cat "$HOME/project/app/AGENTS.local.md")" = mine ] && [ ! -e "$HOME/project/app/CLAUDE.local.md" ]
+}
+
 @test "restore-pristine no longer copies the old snapshot over settings.json" {
   # Nothing takes the snapshot any more and it was never pristine: other tools'
   # hooks were already in it. Copying it back brought stale hooks in and discarded

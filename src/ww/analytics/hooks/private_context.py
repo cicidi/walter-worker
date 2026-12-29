@@ -17,9 +17,9 @@ import sys
 from pathlib import Path
 
 try:  # the status line loads it from the package, the hooks from this folder
-    from .feature_gate import checkout_of, other_agent, our_path, places, project_files
+    from .feature_gate import checkout_of, other_agent, our_path, places, project_files, project_folders, repo_of
 except ImportError:
-    from feature_gate import checkout_of, other_agent, our_path, places, project_files
+    from feature_gate import checkout_of, other_agent, our_path, places, project_files, project_folders, repo_of
 
 PARTS = ("own", "above")
 #: Claude Code takes at most 10,000 characters from one hook.
@@ -126,6 +126,35 @@ def differ(folder):
             f"The one changed last is {last.name}.")
 
 
+def known_tops():
+    """The top of every checkout of every catalog project. The worktrees are read from git's folder: a hook has no time to ask."""
+    found = []
+    for folder in project_folders():
+        root = repo_of(checkout_of(folder)) if checkout_of(folder) == folder else ""
+        trees = [Path(file.read_text(encoding="utf-8", errors="replace").strip()).parent
+                 for file in Path(root, ".git", "worktrees").glob("*/gitdir")] if root else []
+        found += [os.path.realpath(at) for at in (folder, root or folder, *trees) if os.path.isdir(at)]
+    return list(dict.fromkeys(found))
+
+
+def waiting():
+    """The private files under their old name that `ww upgrade` would move, but for those in subfolders."""
+    at = dict.fromkeys(up for top in known_tops() for up in project_files.way_up(top))
+    old = [up / project_files.OLD_PRIVATE for up in at]
+    return [file for file in old if file.is_file() and project_files.fate(file)[0] in ("move", "same")]
+
+
+def left_behind():
+    """What to know when walter-worker is removed: nothing hands these files over any more. A line each, or []."""
+    at = dict.fromkeys(up for top in known_tops() for up in project_files.way_up(top))
+    files = [up / project_files.PRIVATE for up in at if (up / project_files.PRIVATE).is_file()]
+    if not files:
+        return []
+    return ["Your private files stay where they are, and no agent reads them by itself:", *(f"  {file}" for file in files),
+            f"Claude Code reads such notes by itself under the name {project_files.OLD_PRIVATE}, and a file of that name hides "
+            f"{project_files.SHARED} from it. Nothing was renamed."]
+
+
 # ── what was handed over ────────────────────────────────────────────────────
 
 
@@ -214,6 +243,9 @@ def said_before(folder, what, state):
 
 
 def main():
+    if sys.argv[1] == "left":  # setup/uninstall.sh
+        print("\n".join(left_behind()))
+        return
     part, payload = sys.argv[1], json.load(sys.stdin)
     event, agent = payload.get("hook_event_name") or "SessionStart", other_agent(payload)
     folder = payload.get("cwd") or os.getcwd()

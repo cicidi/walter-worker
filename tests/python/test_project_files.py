@@ -138,7 +138,7 @@ STAYS = {
     ".opencode/coworker-analytics/index.ts": "looks for both names; it cannot load the module",
     "src/ww/semantic_merge.py": "a comment about Claude Code's own files",
     "src/ww/marker_migration.py": "ww upgrade, IMPL-Z",
-    **dict.fromkeys(["src/ww/cli.py", "src/ww/cli_analytics.py", "src/ww/cli_purge.py", "src/ww/memory/__init__.py",
+    **dict.fromkeys(["src/ww/cli_analytics.py", "src/ww/cli_purge.py", "src/ww/memory/__init__.py",
                      "src/ww/memory/inject.py", "src/ww/memory/validate.py", "src/ww/memory/wrong_history.py",
                      "src/ww/autoworker/engine.py", "src/ww/features/worktree.py",
                      "src/ww/rules.py", "src/ww/settings.py", "src/ww/templates/global_claude_md.py",

@@ -269,6 +269,15 @@ if opted and not agent and sid != "_unattributed":
                     shared, ", ".join(causes), project_files.WAY_OUT))
     except OSError:  # the session start never fails because of this
         pass
+# Only ww upgrade moves a file (DSGN-T), so the user is told at each start until it was run.
+if opted and payload.get("source") != "compact":
+    try:
+        old = len(private_context.waiting())
+        if old:
+            tell_user(f"walter-worker: {old} private file{chr(115) * (old != 1)} still named {project_files.OLD_PRIVATE}. ww upgrade "
+                      f"names them {project_files.PRIVATE}, which every agent gets; ww upgrade --dry-run shows what it would do.")
+    except OSError:  # the session start never fails because of this
+        pass
 rules, old_rules = (os.path.join(project, n) for n in (project_files.SHARED, project_files.OLD_SHARED))
 # OpenCode reads the old name when there is no AGENTS.md.
 if agent == "Codex" and not of_checkouts and os.path.isfile(old_rules) and not os.path.isfile(rules):

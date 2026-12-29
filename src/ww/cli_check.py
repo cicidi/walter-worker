@@ -526,22 +526,26 @@ def _old_claude(home: Path) -> str:
             f"update it to {'.'.join(map(str, READS_AGENTS))} or later")
 
 
-def _no_hand_over(home: Path) -> str:
+def hands_over(root: Path, part: str) -> bool:
+    """Whether the walter-worker in this folder has the hook that hands this part over (private_context.PARTS)."""
+    try:
+        return bool(re.search(rf'on-private-context\.sh[\\"\s]+{part}\b', (root / "hooks" / "hooks.json").read_text(encoding="utf-8")))
+    except OSError:
+        return False
+
+
+def no_hand_over(home: Path, part: str = "own") -> str:
     """Why Claude Code gets no private file under its new name, or ""."""
     from . import migrate
     try:
         doc = json.loads((claude_dir(home) / "settings.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         doc = {}
-    root = next(iter(migrate.installed_paths(home, "walter-worker")), None)
-    off = _hooks_off(doc if isinstance(doc, dict) else {}, root is not None)
-    if off or not root:
+    roots = migrate.installed_paths(home, "walter-worker")
+    off = _hooks_off(doc if isinstance(doc, dict) else {}, bool(roots))
+    if off or not roots:
         return off or "the walter-worker plugin is not installed"
-    try:
-        entries = (root / "hooks" / "hooks.json").read_text(encoding="utf-8")
-    except OSError:
-        entries = ""
-    return "" if "on-private-context.sh" in entries else "the installed walter-worker plugin is older than that: update it"
+    return "" if all(hands_over(root, part) for root in roots) else "the installed walter-worker plugin is older than that: update it"
 
 
 def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> list[str]:
@@ -592,7 +596,7 @@ def check_project_files(home: Path) -> Result:
     if any((folder / project_files.SHARED).is_file() for folder in folders) and (old := _old_claude(home)):
         said.append(old)
     new = [f for folder in folders for f in project_files.private_files(folder) if f.name == project_files.PRIVATE]
-    missed = _no_hand_over(home) if new else ""
+    missed = no_hand_over(home) if new else ""
     if missed:
         said.insert(0, f"Claude Code does not get {_shown(new[0], home)}" + (f" and {len(new) - 1} more" if len(new) > 1 else "") + f": {missed}")
     if not said:

@@ -761,23 +761,29 @@ def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
 
 
 @main.command()
-@click.option("--dry-run", is_flag=True, help="List the files to rewrite without writing")
+@click.option("--dry-run", is_flag=True, help="List what would happen, and change nothing")
 @click.option("--yes", "-y", "auto_confirm", is_flag=True, help="Skip confirmation prompts")
 def upgrade(dry_run, auto_confirm):
-    """Rewrite pre-rename INITIATIVE markers as FEATURE in CLAUDE.local.md files.
+    """Give the files of your projects the names that every agent reads.
 
-    walter-worker writes no CLAUDE.md (DSGN-F), so this no longer merges the
-    global rules template into ~/.claude/CLAUDE.md. The template stays in the
-    repository as a reference to copy by hand.
+    Your private file becomes AGENTS.local.md in every checkout of every catalog project and in the folders above.
+    There is a copy first, and what is not clearly yours to move is left alone and named. Before that, markers from
+    the time a feature was called an initiative are rewritten. Your own ~/.claude/CLAUDE.md is only read.
     """
+    from . import move_files
     from .templates import global_claude_md
 
     _migrate_legacy_markers(dry_run, auto_confirm)
+    report = move_files.run(dry_run)
+    for line in report.lines(dry_run):
+        click.echo(line)
     console.print(
         "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
         f"to copy from by hand is {Path(global_claude_md.__file__)}",
         soft_wrap=True,
     )
+    if report.errors:
+        raise click.exceptions.Exit(1)
 
 
 @main.group()

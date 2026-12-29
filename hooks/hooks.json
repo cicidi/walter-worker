@@ -30,6 +30,15 @@
             "additionalContextLimit": 12000
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-private-context.sh\" shared",
+            "additionalContextLimit": 12000
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -47,6 +56,15 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-private-context.sh\" above",
+            "additionalContextLimit": 12000
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-private-context.sh\" shared",
             "additionalContextLimit": 12000
           }
         ]

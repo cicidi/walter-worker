@@ -236,8 +236,9 @@ json.dump(body, open(sys.argv[1], 'w'))
 " "$WW/status/$1" "$2" "$3" "${AT:-2026-12-05 18:30}"
 }
 
+# Without the reminder of ww upgrade: the home folder of these tests has an old private file. Its own cases read $output.
 _system() {
-  echo "$output" | python3 -c "import sys,json; print(json.load(sys.stdin).get('systemMessage', ''))"
+  echo "$output" | python3 -c "import sys,json; print(json.load(sys.stdin).get('systemMessage', ''))" | sed '/ still named CLAUDE.local.md/d'
 }
 
 @test "says nothing about the harness check when it never ran" {
@@ -963,4 +964,26 @@ assert said.count('characters are missing') >= 1"
   mv "$PROJ/away" "$PROJ/AGENTS.md"
   _run_hook "$PROJ"
   [[ "$(_system)" == *"does not read"* ]]
+}
+
+# walter-worker TST-BV: only `ww upgrade` moves a file.
+@test "old private files are counted and ww upgrade is named" {
+  echo mine > "$PROJ/CLAUDE.local.md"
+  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
+  git -C "$PROJ" init -q
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+  git -C "$PROJ" worktree add -q "$HOME/project/demo-worktrees/one"
+  echo mine > "$HOME/project/demo-worktrees/one/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$output" == *"3 private files still named CLAUDE.local.md. ww upgrade names them AGENTS.local.md"* ]]
+  _run_hook "$PROJ"  # a reminder at each start
+  [[ "$output" == *"3 private files"* ]]
+  [ -f "$PROJ/CLAUDE.local.md" ] && [ ! -e "$PROJ/AGENTS.local.md" ]
+}
+
+@test "nothing is said when no old private file is left" {
+  rm "$HOME/CLAUDE.local.md"
+  echo mine > "$PROJ/AGENTS.local.md"
+  _run_hook "$PROJ"
+  [[ "$output" != *"ww upgrade"* ]]
 }

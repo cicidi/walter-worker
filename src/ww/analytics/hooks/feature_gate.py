@@ -109,14 +109,19 @@ def repo_of(checkout):
     return checkout
 
 
-def registered(path):
-    """The folder of a catalog project that holds `path` and is no git checkout, or ""."""
+def project_folders():
+    """The folders of the catalog projects."""
     try:
         with open(our_path("project.yaml"), encoding="utf-8") as f:
             paths = ["".join(found) for found in PROJECT.findall(f.read())]
     except OSError:
-        return ""
-    tops = [os.path.realpath(os.path.expanduser(p)) for p in paths]
+        return []
+    return [os.path.realpath(os.path.expanduser(p)) for p in paths]
+
+
+def registered(path):
+    """The folder of a catalog project that holds `path` and is no git checkout, or ""."""
+    tops = project_folders()
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
 
 

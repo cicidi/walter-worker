@@ -1,0 +1,248 @@
+"""`ww upgrade` gives a project's files their new names (walter-worker DSGN-T to DSGN-V).
+
+Here are the private files, what makes the whole machine wait, and the report. project_files.py decides about one file
+and moves it.
+"""
+from __future__ import annotations
+
+import filecmp
+import json
+import os
+import re
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import backup, cli_check, config, migrate, places, project_files
+from .analytics.hooks import private_context
+from .config import load_project_catalog
+from .dashboard import live
+from .features.worktree import _git, checkouts
+from .models import ProjectEntry
+
+PRIVATE, OLD_PRIVATE = project_files.PRIVATE, project_files.OLD_PRIVATE
+
+
+@dataclass
+class Report:
+    old: list[str] = field(default_factory=list)     # what is older, so nothing is moved
+    moved: list[str] = field(default_factory=list)
+    left: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    look: list[str] = field(default_factory=list)
+    todo: list[str] = field(default_factory=list)
+
+    def lines(self, dry_run: bool) -> list[str]:
+        out = []
+        if self.old:
+            out += ["Nothing was moved, because an older session or program does not know the new names. Then run ww upgrade again:",
+                    *(f"  {line}" for line in self.old)]
+        for title, lines in (("Would be moved" if dry_run else "Moved", self.moved), ("Left as it is", self.left), ("Errors", self.errors),
+                             ("To look at", self.look), ("Still to do", self.todo)):
+            if lines:
+                out += [f"{title}:", *(f"  {line}" for line in dict.fromkeys(lines))]
+        return out + (["Nothing was changed: this was a dry run."] if dry_run else [])
+
+
+def _is_terminal() -> bool:
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+# ── what is there ───────────────────────────────────────────────────────────
+
+
+def real_checkouts(project: ProjectEntry) -> list[Path]:
+    folder = Path(project.local_path).expanduser()
+    found = [Path(os.path.realpath(c)) for c in (folder, *checkouts(folder)) if c.is_dir()]
+    return list(dict.fromkeys(c for c in found if ".git" not in c.parts))  # for a submodule git names its folder in .git/modules
+
+
+def old_private(folders: list[Path]) -> list[Path]:
+    """The private files under their old name in these checkouts, their subfolders and the folders above them."""
+    found = []
+    for folder in folders:
+        if (folder / ".git").exists():
+            # Without --exclude-standard: also what git ignores. It does not look into another repository.
+            listed = _git(folder, "ls-files", "-z", "--cached", "--others", "--", OLD_PRIVATE, f"**/{OLD_PRIVATE}").stdout.split("\0")
+            found += [folder / name for name in listed if name]
+        elif folder != Path(os.path.realpath(Path.home())):
+            for at, inside, files in os.walk(folder):
+                inside[:] = [name for name in inside if not os.path.lexists(os.path.join(at, name, ".git"))]
+                found += [Path(at, OLD_PRIVATE)] if OLD_PRIVATE in files else []
+        found += [up / OLD_PRIVATE for up in project_files.way_up(folder)]
+    return [file for file in dict.fromkeys(found) if file.is_file() or file.is_symlink()]
+
+
+# ── who is older (DSGN-V) ───────────────────────────────────────────────────
+
+
+def _older_sessions(home: Path) -> list[str]:
+    folder = migrate.claude_dir(home) / "sessions"
+    unreadable = "the list of the running sessions of Claude Code cannot be read, so nobody can say whether one is older: {}"
+    out = []
+    if folder.is_dir() or live._claude():
+        try:
+            for file in os.scandir(folder) if folder.is_dir() else ():
+                if file.name.endswith(".json"):
+                    json.loads(Path(file.path).read_text(encoding="utf-8"))
+        except FileNotFoundError:  # that one ended just now
+            pass
+        except (OSError, ValueError) as error:
+            return [unreadable.format(error)]
+        running = live._quick() if live._processes() else None
+        if running is None:
+            return [unreadable.format(folder)]
+        out = [f"the session of Claude Code {sid} in {entry.get('cwd') or 'an unknown folder'}: end it, or end it and go on with claude --resume {sid}"
+               for sid, entry in running.items() if not private_context.handed_over(sid)]
+    now = time.time()
+    for path in live.live_dir().glob("*"):  # Codex has no list: the records of its hooks, as on the Live page
+        try:
+            record = live._read(path)
+        except OSError:
+            continue
+        kept = places.folder() / "analytics" / "sessions" / path.name
+        if record.get("agent") == "codex" and record.get("state") in live.OPEN and now - live._int(record.get("last")) <= live.RECENT_S \
+                and kept.is_dir() and live.process_runs(kept) is not False and not private_context.handed_over(path.name):
+            out.append(f"the session of Codex {path.name} in {record.get('cwd') or 'an unknown folder'}: end it, or end it and go on with "
+                       f"codex resume {path.name}")
+    return out
+
+
+def codex_plugin(home: Path) -> Path | None:
+    """The folder of walter-worker's plugin in Codex, when it is installed and on. Codex keeps one version of it."""
+    codex = Path(os.environ.get("CODEX_HOME") or home / ".codex")
+    try:
+        text = (codex / "config.toml").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    for market, said in re.findall(r'(?ms)^\[plugins\."walter-worker@([^"\n]+)"\](.*?)(?=^\[|\Z)', text):
+        folders = [f for f in (codex / "plugins" / "cache" / market / "walter-worker").glob("*") if f.is_dir()]
+        if folders and not re.search(r"(?m)^\s*enabled\s*=\s*false", said):
+            return max(folders, key=lambda f: f.stat().st_mtime)
+    return None
+
+
+def older(home: Path) -> list[str]:
+    """What on this machine does not know the new names, each with what the user does about it."""
+    out = _older_sessions(home)
+    if (migrate.claude_dir(home) / "sessions").is_dir() or live._claude():
+        if why := cli_check.no_hand_over(home, "shared"):
+            out.append(f"Claude Code would not get the files under their new names: {why}")
+    codex = codex_plugin(home)
+    if codex and not cli_check.hands_over(codex, "shared"):
+        out.append(f"the walter-worker plugin of Codex in {codex} is older: codex plugin marketplace upgrade walter-worker, "
+                   "and codex plugin add walter-worker@walter-worker")
+    try:
+        opencode = config.opencode_enabled()
+    except Exception:  # noqa: BLE001 - a damaged coworker.yaml does not say that the support is off
+        opencode = True
+    for plugin in cli_check._registered_plugins(home) if opencode else []:
+        if plugin.is_dir() and not cli_check.hands_over(plugin.parents[1], "shared"):
+            out.append(f"OpenCode loads an older walter-worker from {plugin.parents[1]}: update that checkout, and start OpenCode again")
+    return out
+
+
+# ── the move ────────────────────────────────────────────────────────────────
+
+
+def copy(files: list[Path], label: str) -> Path:
+    """Copies that only the user can read. OSError when one is not the same as its file."""
+    before = os.umask(0o077)
+    try:
+        folder = backup.snapshot(files, label)
+    finally:
+        os.umask(before)
+    for file in files:
+        if not filecmp.cmp(file, folder / backup._mirror(file), shallow=False):
+            raise OSError(f"the copy of {file} in {folder} is not the same")
+    return folder
+
+
+def move_private_files(folders: list[Path], report: Report, dry_run: bool) -> list[Path]:
+    """Move what is clearly a private file of the user. Returns the files that stay under the old name."""
+    stay, go = [], []
+    for old in old_private(folders):
+        what, why = project_files.fate(old)
+        new = old.with_name(PRIVATE)
+        if what in ("left", "error"):
+            (report.errors if what == "error" else report.left).append(f"{old}: {why}")
+            stay.append(old)
+            continue
+        if not dry_run:
+            try:
+                project_files.make_ignored(new)
+            except OSError as error:
+                report.left.append(f"{old}: {error}")
+                stay.append(old)
+                continue
+        go.append((old, new, f"{old} -> {new}" + (", which had the same text" if what == "same" else "")))
+    if dry_run:
+        report.moved += [line for *_, line in go]
+        return stay
+    if go:
+        try:
+            copy([old for old, *_ in go], "project-files")
+        except OSError as error:
+            report.errors.append(f"no private file was moved, because the copies could not be made: {error}")
+            return stay + [old for old, *_ in go]
+    for old, new, line in go:
+        try:
+            done = project_files.move_private(old)
+        except OSError as error:
+            done, why = False, error.strerror
+        else:
+            why = f"a {PRIVATE} with another text came in between"
+        if done:
+            report.moved.append(line)
+        else:
+            report.left.append(f"{old}: {why}")
+            stay.append(old)
+    return stay
+
+
+# ── what to look at ─────────────────────────────────────────────────────────
+
+
+def _lines(file: Path, wanted: re.Pattern) -> list[str]:
+    try:
+        text = file.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return []
+    return [f"{file}:{n}: {line.strip()[:160]}" for n, line in enumerate(text.splitlines(), 1) if wanted.search(line)]
+
+
+def look_at(folders: list[Path], report: Report) -> None:
+    home = Path(os.path.realpath(Path.home()))
+    old, either = re.compile(re.escape(OLD_PRIVATE)), re.compile(rf"\b({re.escape(OLD_PRIVATE)}|{re.escape(project_files.OLD_SHARED)})")
+    for line in report.moved:
+        paths = [Path(part) for part in line.partition(", which")[0].split(" -> ")]
+        file = next((path for path in reversed(paths) if path.is_file()), None)
+        report.look += [f"{said} (the text of that file is not taken in any more)" for said in _lines(file, project_files._TAKES_IN)] if file else []
+    for folder in folders:
+        for name in (project_files.SHARED, project_files.OLD_SHARED):
+            report.look += [f"{said} (the file has a new name)" for said in _lines(folder / name, old)]
+    codex = Path(os.environ.get("CODEX_HOME") or home / ".codex")
+    for file in (migrate.claude_dir(home) / project_files.OLD_SHARED, codex / project_files.SHARED):
+        report.look += [f"{said} (your own file; it was only read)" for said in _lines(file, either)]
+
+
+# ── all of it ───────────────────────────────────────────────────────────────
+
+
+def run(dry_run: bool) -> Report:
+    home, report = Path.home(), Report()
+    projects = load_project_catalog().projects
+    folders = {project.name: real_checkouts(project) for project in projects}
+    report.left += [f"{p.name}: {p.local_path} is not there" for p in projects if not folders[p.name]]
+    every = list(dict.fromkeys(folder for found in folders.values() for folder in found))
+    if every:
+        report.old = older(home)
+    if report.old and not dry_run:
+        return report
+    move_private_files(every, report, dry_run)
+    if every:
+        look_at(every, report)
+    if report.moved and codex_plugin(home):
+        report.todo.append("In Codex, approve the new hooks once: start codex and enter /hooks")
+    return report

@@ -125,6 +125,15 @@ def test_known_files_are_the_local_md_of_home_and_every_catalog_checkout(home, t
     }
 
 
+def test_the_markers_are_rewritten_under_both_names(home):
+    """TST-BY: before anything is moved."""
+    for name in ("CLAUDE.local.md", "AGENTS.local.md"):
+        (home / name).write_text(OLD, encoding="utf-8")
+    result = CliRunner().invoke(main, ["upgrade", "--yes"])
+    assert result.exit_code == 0 and "Rewrote 2 file(s)" in result.output
+    assert {(home / name).read_text(encoding="utf-8") for name in ("CLAUDE.local.md", "AGENTS.local.md")} == {NEW}
+
+
 def test_upgrade_runs_the_migration(home):
     old = home / "CLAUDE.local.md"
     old.write_text(OLD, encoding="utf-8")

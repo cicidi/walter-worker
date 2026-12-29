@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import subprocess
 from contextlib import suppress
 from pathlib import Path
@@ -226,10 +227,16 @@ def private_file_for_writing(folder) -> Path:
         if is_tracked(new):
             raise NotWritten(f"{new} was not written: git tracks a file of that name, or cannot say. Your private text would "
                              f"become part of the repository. To see it: git -C {folder} ls-files {PRIVATE}")
-        _ignore(new)
-        with suppress(OSError):  # an older ww does not see the new file and makes one under the old name
-            ignore(folder, OLD_PRIVATE)
+        make_ignored(new)
     return new
+
+
+def make_ignored(new: Path) -> None:
+    """Make git ignore the new private file, and the old name beside it: an older ww does not see the new file and makes
+    one under the old name. NotWritten when git does not do it."""
+    _ignore(new)
+    with suppress(OSError):
+        ignore(new.parent, OLD_PRIVATE)
 
 
 def _ignore(path: Path, needed: bool = True) -> None:
@@ -241,8 +248,12 @@ def _ignore(path: Path, needed: bool = True) -> None:
     except OSError as error:
         raise NotWritten(f"{path} was not written, because git would not ignore it: {error.filename or error}: {error.strerror}") from None
     if not done:
-        raise NotWritten(f"{path} was not written: git does not ignore it, because a rule of the project takes it out again. "
-                         f"To see the rule: git -C {path.parent} check-ignore -v --no-index {path.name}")
+        raise NotWritten(f"{path} was not written: {_taken_out(path)}")
+
+
+def _taken_out(path: Path) -> str:
+    return ("git does not ignore it, because a rule of the project takes it out again. "
+            f"To see the rule: git -C {path.parent} check-ignore -v --no-index {path.name}")
 
 
 def ignore(folder, *names) -> bool:
@@ -268,3 +279,69 @@ def ignore(folder, *names) -> bool:
         file.seek(max(0, file.seek(0, os.SEEK_END) - 1))
         file.write((b"" if file.read(1) in (b"", b"\n") else b"\n") + "".join(f"{line}\n" for line in lines).encode())
     return all(map(ignored, missing))
+
+
+def stays_visible(path: Path) -> str:
+    """Why git would go on showing the file, whatever its own list says; "" when it would not. Changes nothing.
+
+    A rule with `!` in a .gitignore counts before that list; one in the user's file for all repositories comes after it.
+    """
+    said = _git(path.parent, "check-ignore", "-v", "--no-index", "--", path.name) if in_git(path.parent) else None
+    where, _, rule = said.stdout.partition("\t")[0].partition(":") if said and said.returncode == 0 else ("", "", "")
+    return _taken_out(path) if rule.partition(":")[2].startswith("!") and os.path.basename(where) == ".gitignore" else ""
+
+
+# ── the move, which only `ww upgrade` makes (DSGN-T) ────────────────────────
+
+
+def fate(old) -> tuple[str, str]:
+    """What `ww upgrade` does with a private file under its old name, and why. Changes nothing.
+
+    "move", "same" (the text is under the new name too, so the old one goes), "left" or "error".
+    """
+    old = Path(old)
+    new = old.with_name(PRIVATE)
+    for path in (old, new):
+        if path.is_symlink():
+            return "left", f"{path.name} is a link to {os.path.realpath(path)}"
+    if os.path.lexists(new) and not new.is_file():
+        return "left", f"{new} is there and is no file"
+    try:
+        if old.stat().st_uid != os.getuid():
+            return "left", "it belongs to another user"
+        if is_tracked(old):
+            return "left", "git tracks it, or cannot say: then it is not private"
+        if is_tracked(new):
+            return "error", f"git tracks a file named {PRIVATE} there, or cannot say. Your private text would become part of the repository"
+        text = old.read_bytes()
+        if new.is_file() and new.read_bytes() != text:
+            return "left", f"{PRIVATE} beside it has another text, and both are read: diff {shlex.quote(str(old))} {shlex.quote(str(new))}"
+    except OSError as error:
+        return "left", f"it cannot be read: {error.strerror}"
+    if not os.access(old.parent, os.W_OK | os.X_OK):
+        return "left", "its folder cannot be written"
+    if visible := stays_visible(new):
+        return "left", visible
+    return ("same" if new.is_file() else "move"), ""
+
+
+def move_private(old) -> bool:
+    """Give a private file its new name; False when another file has that name by now. The caller has made a copy.
+
+    The new name is a second name for the same file, so it never holds half a text and never takes the place of another
+    file. The old name goes last: a run stopped before that leaves the same text twice, and the next one goes on.
+    """
+    old = Path(old)
+    new = old.with_name(PRIVATE)
+    try:
+        os.link(old, new)
+    except FileExistsError:
+        if new.is_symlink() or new.read_bytes() != old.read_bytes():
+            return False
+    except OSError:  # a disk without hard links
+        if os.path.lexists(new):
+            return False
+        os.rename(old, new)
+        return True
+    os.unlink(old)
+    return True

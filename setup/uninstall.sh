@@ -59,6 +59,12 @@ by_hand() {
     log "Check by hand:"
     echo "$steps"
   fi
+  local files
+  files=$(python3 "$ROOT/src/ww/analytics/hooks/private_context.py" left 2>/dev/null) || files=""
+  if [[ -n "$files" ]]; then
+    echo ""
+    echo "$files"
+  fi
 }
 
 # Before anything is removed: with a settings.json that cannot be read the hooks would
