@@ -140,11 +140,13 @@ jobs:
   # cancelled and has no steps; no limit written here changes that.
   #
   # Each step that can hang has a limit below that of the job, so it fails with
-  # its output instead of being cancelled with the job.
+  # its output instead of being cancelled with the job. This machine needs 3 to
+  # 5 times as long as the Linux one; the limits are at least twice the longest
+  # time that was measured or is expected.
   macos:
     if: github.event_name == 'push'
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -155,11 +157,30 @@ jobs:
         with:
           python-version: "3.11"
       - uses: oven-sh/setup-bun@v2
-      - run: brew install tmux bats-core
+      # Not from Homebrew: it has no ready packages for Intel any more, and
+      # builds tmux, OpenSSL and CMake for longer than all the rest takes. This
+      # is the build of the tmux project itself; it needs only macOS. The
+      # version and the checksum are fixed.
+      - name: Install tmux and bats
+        id: tools
         timeout-minutes: 3
+        env:
+          TMUX_URL: https://github.com/tmux/tmux-builds/releases/download/v3.8a/tmux-3.8a-macos-x86_64.tar.gz
+          TMUX_SHA256: d672f75b75151c27554ba0bd2ed18077db3d4117546381ec38ae5e669b2a2aba
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o tmux.tar.gz "$TMUX_URL"
+          echo "$TMUX_SHA256  tmux.tar.gz" | shasum -a 256 -c -
+          tar -xzf tmux.tar.gz tmux
+          sudo install -m 755 tmux /usr/local/bin/tmux
+          npm install -g bats@1.13.0
+          tmux -V
+          bats --version
       - run: pip install -e ".[test]"
+        timeout-minutes: 3
       # As in the job `test`: without tmux or the plugins the tmux tests fail here.
       - name: Fetch the tmux plugins
+        timeout-minutes: 2
         run: |
           python - <<'EOF'
           import os, sys
@@ -178,13 +199,13 @@ jobs:
       - run: >-
           python -m pytest tests/python/test_tmux_sessions.py tests/python/test_setup.py tests/python/test_new_name.py
           -v -rs --durations=10 -o faulthandler_timeout=60
-        timeout-minutes: 5
+        timeout-minutes: 8
         env:
           PYTHONUNBUFFERED: "1"
           WW_TMUX_TESTS: required
           WW_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.ww/tmux/plugins
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: bats --timing tests/hooks/opencode-rules.bats
-        timeout-minutes: 5
+        timeout-minutes: 8
         env:
-          BATS_TEST_TIMEOUT: 90
+          BATS_TEST_TIMEOUT: 120

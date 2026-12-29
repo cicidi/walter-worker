@@ -48,7 +48,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 cicidi/walter-worker#299 asks for the job on 2026-12-28. Three Python tests and one shell test file had failed on a Mac. They did not reckon with its login profile, with the time it takes to start a new program, with bash 3.2 or with a system without `timeout`, and a run on Linux does not show that (#292, #299). That the job runs only after a push was chosen by the AI, so that the reason of ARD-N stays met. The owner has not confirmed that point.
 
-The job asks for `macos-15-intel`. Its first run asked for `macos-latest`, got no machine and was cancelled by GitHub after 15 minutes, before a step ran (run 52443248499). Between 2026-12-16 and 2026-12-26 this happened to 53 of 262 jobs of this repository on `macos-latest` and to 2 of 262 on `macos-15-intel`; half of the others waited more than 207 and more than 10 seconds. What is given up: nothing runs on Apple Silicon.
+The job asks for `macos-15-intel`. Its first run asked for `macos-latest`, got no machine and was cancelled by GitHub after 15 minutes, before a step ran (run 52443248499). Between 2026-12-16 and 2026-12-26 this happened to 53 of 262 jobs of this repository on `macos-latest` and to 2 of 262 on `macos-15-intel`; half of the others waited more than 207 and more than 10 seconds. What is given up: nothing runs on Apple Silicon. GitHub ends the Intel machines in 2027, as Homebrew's notice in run 52446644628 says; then the job has to change again.
 
 Rejected: the job on every pull request, because on 2026-12-26 pull requests waited for a free Mac (ARD-N); the whole suite on a Mac, because it took 14 minutes there on 2026-12-28 (run 52367611818).
 
