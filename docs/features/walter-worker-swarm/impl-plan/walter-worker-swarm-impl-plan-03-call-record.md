@@ -49,7 +49,7 @@ Two faults are repaired in cicidi/walter-worker#272 and expected from there: a m
 
 Depends on: IMPL-AI
 
-Blocks: IMPL-AQ, IMPL-AR
+Blocks: IMPL-AQ, IMPL-AR, IMPL-AW
 
 Files: a new `src/ww/asks.py`, `src/ww/ask.py`, `src/ww/cli_ask.py`, `src/ww/ask_check.py`, `src/ww/ask_tool.py`, `src/ww/ask_claude.py`, `src/ww/ask_codex.py`, `src/ww/ask_opencode.py`, `scripts/try_ask_tools.py` (that Codex sets the two variables), and tests. Documents: the part on asking other models in the PRD (the fields of `facts.json`, the options, and PRD-AV, which calls this record one that a session cannot avoid; it can still delete the file) and in the design.
 
@@ -91,7 +91,7 @@ What came of an answer (DSGN-AH).
 
 Depends on: IMPL-AR
 
-Blocks: IMPL-AV
+Blocks: IMPL-AV, IMPL-AZ
 
 Files: `src/ww/asks.py`, `src/ww/cli_session.py`, and tests.
 
@@ -145,3 +145,4 @@ Verify: the acceptance list of cicidi/walter-worker#277 is met, point by point, 
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: IMPL-AP to IMPL-AV (cicidi/walter-worker#277) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): the thread and the lock in IMPL-AP, what is expected from cicidi/walter-worker#272, the README in IMPL-AR, the interactive Codex and the KILL without the paid key in IMPL-AV |
+| 0.2.1 | 2026-12-28 | IMPL-AP and IMPL-AS block the first and the fourth task of the [team of models](walter-worker-swarm-impl-plan-04-model-team.md) |

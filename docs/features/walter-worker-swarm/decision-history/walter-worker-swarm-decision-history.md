@@ -17,6 +17,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BE | 2026-12-28 | Decided for the lead session: ten details of a team of models, listed in the appendix (design QUES-AH to QUES-AL). It answers what ARD-BB, point 9, left to cicidi/walter-worker#279. |
+| ARD-BD | 2026-12-28 | Decided for the lead session: of `model-team` only four commands are built, `ww team start`, `ask`, `blind` and `reveal`. No program carries out rounds. |
 | ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
 | ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
 | ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
@@ -74,6 +76,37 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-be"></a>
+
+### ARD-BE — Ten details of a team of models
+
+**Status.** Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents. The owner has not seen the points and can overturn each (design QUES-AH to QUES-AL).
+
+**Depends on:** ARD-BD, ARD-AO, ARD-AR, ARD-AX, ARD-BB
+
+1. **A run has a limit of texts, twelve by default.** Reason: a session that asks on and on must come to an end, and the owner sees the number before the first text. **Rejected:** a limit in money (one of three tools has it, and the length of an answer is not known before); no limit.
+2. **The start is refused when the session's model is not the team's main one, not only when its tool differs.** Reason: with the team `claude`, a session opened with Fable would be criticized by Fable. **Rejected:** the tool alone, as cicidi/walter-worker#279 has it; a remark instead of a refusal, which nobody has to read.
+3. **One bad seat stops the start, but not a later step.** Reason: cicidi/the-super-lab#133, R8, stops a run before it starts, and cicidi/walter-worker#279 wants two answers of three seats. **Rejected:** one rule for both.
+4. **The table must fit the settings at each step.** Reason: a run keeps its seats, and a file in a repository brings in no model of its own (ARD-AR, point 7). **Rejected:** the table alone; the settings alone, which can change in the middle of a run.
+5. **A one-time change in the middle of a run is a new run.** Reason: the check of author and critic and the list of services hold for the whole run. **Rejected:** a seat of any kind at a step.
+6. **The text as it was sent is kept in the run.** Reason: only so can it be shown that the writer of a test plan got no design (cicidi/the-super-lab#133, R11). It stays in the caller's folder and never goes into the record (ARD-BA, point 2). **Rejected:** the names of the files alone.
+7. **An answer that is handed on stands between lines with a mark that its writer cannot know.** Reason: otherwise a text could end its own material and go on as the session. **Rejected:** fixed lines; a mark by chance, with which two equal steps would differ; cutting a long material.
+8. **In blind copies each name becomes a number.** Reason: 28 of the 30 test plans in this repository name these programs (DSGN-AN), so one mark for all would make them unreadable. **Rejected:** one mark; leaving the names that the sent text has.
+9. **The names come back only with a choice.** Reason: a choice that is made afterwards is not blind. **Rejected:** a command that only prints the names.
+10. **The rule for Codex gets no form for `ww team`.** Reason: the owner agreed to one narrow form of `ww ask`, and `ww team ask` writes into a folder that the caller names, which that form forbids (ARD-AX). **Rejected:** a second form now.
+
+<a id="ard-bd"></a>
+
+### ARD-BD — Four commands, and no rounds in the program
+
+**Status.** Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents, under the lead's rule that nothing is built twice. The owner has not seen it and can overturn it (design QUES-AL).
+
+**Depends on:** ARD-AS, ARD-AQ, ARD-AZ
+
+**Reason.** The draft in cicidi/walter-worker#279 names six commands. `ww team show` exists. `ww team check` would be `ww ask --check` with two comparisons, and belongs to the start of a run. `ww team note` would be `ww session asked-note`. So the start, the sending to a role, the copies without names and the way back remain. The rounds stay with the skill, because after each document the owner decides (cicidi/the-super-lab#133, R10), and because a program without a loop cannot spend money on its own.
+
+**Rejected.** The six commands as they were drafted. One command that carries out a whole run. Only the blind copies, with everything else put together by the skill: the smallest form, but it leaves the mistakes that cicidi/walter-worker#279 is about.
+
 <a id="ard-bc"></a>
 
 ### ARD-BC — What the test plan had left open
@@ -113,6 +146,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 8. **A call is named by its whole id, and the command has no `--days`.** Reason: a program has the id from `facts.json`, and no requirement asks for either. **Rejected:** the last six characters.
 9. **The rule for Codex gets no second form now.** So a session of Codex adds and reads facts only after the user agrees. cicidi/walter-worker#279 decides it for `ww team note`. **Rejected:** a form for the two commands.
 10. **The phrase for each refusal and failure is written in the first task of this part, not in cicidi/walter-worker#272.** Reason: the lead did not want that pull request to grow. **Rejected:** writing them there, as the review advised.
+
+**后来的修改。** What point 9 left to cicidi/walter-worker#279 is decided in [ARD-BE](#ard-be), point 10.
 
 <a id="ard-ba"></a>
 
@@ -694,3 +729,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
+| 0.26.0 | 2026-12-28 | ARD-BD and ARD-BE: a team of models (cicidi/walter-worker#279) |

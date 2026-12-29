@@ -138,6 +138,8 @@ PRD-AL to PRD-AX and PRD-BC are in the part [asking other models](walter-worker-
 
 PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swarm-prd-call-record.md): each call is recorded, and a session's card shows the models it asked (ARD-AZ).
 
+PRD-BM to PRD-BV are in the part [a team of models](walter-worker-swarm-prd-model-team.md): a text goes to a role instead of a seat, within limits that are shown before (ARD-BD).
+
 ### Trace
 
 | ID | Requirement |
@@ -190,3 +192,4 @@ PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swar
 | 0.18.0 | 2026-12-28 | PRD-BC limits what the rule for Codex allows, and is built last |
 | 0.19.0 | 2026-12-28 | PRD-R, PRD-Y, PRD-AE: a missing spec is a hint, and a lead may work without a plan (ARD-AY) |
 | 0.20.0 | 2026-12-28 | The part on the record of asked models, PRD-BD to PRD-BL (cicidi/walter-worker#277) |
+| 0.21.0 | 2026-12-28 | The part on a team of models, PRD-BM to PRD-BV (cicidi/walter-worker#279) |
