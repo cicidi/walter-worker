@@ -1,0 +1,23 @@
+{
+ "event": "permission.asked",
+ "tool": null,
+ "args": null,
+ "request": {
+  "id": "per_2bfe9f86a001hEUr0sxXUO3QbJ",
+  "sessionID": "ses_d401609d6ffepKLgoOwNGf0NKg",
+  "permission": "doom_loop",
+  "patterns": [
+   "bash"
+  ],
+  "metadata": {
+   "tool": "bash",
+   "input": {
+    "command": "ls",
+    "description": "what it is for"
+   }
+  },
+  "always": [
+   "bash"
+  ]
+ }
+}

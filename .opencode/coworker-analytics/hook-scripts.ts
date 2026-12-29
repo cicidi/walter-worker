@@ -30,7 +30,7 @@ const WATCHED = '(read -r _ <&3; kill -9 0) >/dev/null 2>&1 & exec 3<&-; bash "$
 
 // What a script answers to `payload`. {} when it says nothing, fails or takes too long: OpenCode goes on in every case.
 // {} too when `stop` comes; what follows then is for the caller to say.
-export async function hook(script: string, payload: object, stop?: AbortSignal): Promise<any> {
+export async function hook(script: string, payload: object, stop?: AbortSignal, limit = LIMIT): Promise<any> {
   if (stop?.aborted) return {}
   try {
     const said = await new Promise<string>((done) => {
@@ -39,7 +39,7 @@ export async function hook(script: string, payload: object, stop?: AbortSignal):
         stdio: ["pipe", "pipe", "ignore", "pipe"],
       })
       const giveUp = () => end("")
-      const timer = setTimeout(giveUp, LIMIT * 1000)
+      const timer = setTimeout(giveUp, limit * 1000)
       stop?.addEventListener("abort", giveUp)
       const end = (text: string) => {
         clearTimeout(timer)

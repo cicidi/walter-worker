@@ -67,6 +67,16 @@ export default {
       return top
     }
 
+    // The card of a session on the Live page (live.ts). It is loaded beside this and never waited for, and what goes
+    // wrong in it ends here: OpenCode leaves out a plugin that throws at load, and with it the rules below.
+    let live: any
+    import("./live").then((part) => (live = part.start(input, topOf))).catch(() => {})
+    function tell(what: "said" | "before" | "after" | "event" | "stop", ...about: any[]) {
+      try {
+        Promise.resolve(live?.[what](...about)).catch(() => {})
+      } catch {}
+    }
+
     // What on-pre-tool.sh says to a call. An error of ours lets it go on, so only a refusal stops a call.
     async function judged(tool: string, id: string, args: any, stop: AbortSignal): Promise<any> {
       try {
@@ -104,7 +114,7 @@ export default {
     }
 
     return {
-      async "tool.execute.before"({ tool, sessionID }, { args }) {
+      async "tool.execute.before"({ tool, sessionID, callID }, { args }) {
         if (!stops.has(sessionID)) stops.set(sessionID, new AbortController())
         const stop = stops.get(sessionID)!.signal
         const said = await judged(tool, sessionID, args, stop)
@@ -112,13 +122,19 @@ export default {
         if (stop.aborted) throw new Error("The user stopped this call.")
         if (said.permissionDecision === "deny") throw new Error(said.permissionDecisionReason)
         if (said.additionalContext) notes.set(sessionID, [...(notes.get(sessionID) ?? []), said.additionalContext])
+        tell("before", tool, sessionID, callID, args)
       },
 
-      async "tool.execute.after"({ sessionID }, output) {
+      async "tool.execute.after"({ sessionID, callID }, output) {
+        tell("after", sessionID, callID)
         const said = notes.get(sessionID)
         if (!said || typeof output?.output !== "string") return
         output.output += `\n\n${said.join("\n\n")}`
         notes.delete(sessionID)
+      },
+
+      async "chat.message"({ sessionID, agent }, { parts }) {
+        tell("said", sessionID, agent, parts)
       },
 
       // Only this switches the PR mode. No tool of the model runs a command except its shell, which nothing holds back
@@ -148,6 +164,7 @@ export default {
 
       async event({ event }) {
         stillHere()
+        tell("event", event)
         try {
           if (event.type === "session.created" && event.properties.info.parentID) {
             subagents.add(event.properties.info.id)
@@ -165,6 +182,7 @@ export default {
       },
 
       async dispose() {
+        tell("stop")
         for (const id of toSummarise) {
           try {
             summarise(id, input.directory)

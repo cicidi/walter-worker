@@ -34,6 +34,7 @@ NEW_PROMPT_S = 1.5  # how long a permission prompt that follows another question
 LINGER_S = 600  # a closed session stays in its group this long
 LABEL = {"working": "● working", "waiting": "▲ waiting for you", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
 READY_FOR = {"merge": " to merge", "pr": " for a PR", "commit": " to commit", "review": " for review"}
+AGENTS = {"codex": "Codex", "opencode": "OpenCode"}  # the mark on a card; Claude Code has none
 COLUMNS = ["idle", "working", "waiting", "ready"]
 EFFORT = {"low": "low", "medium": "mid", "high": "full", "max": "max"}  # the level of an effort; another is high
 SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"]
@@ -224,11 +225,11 @@ class Face(b.Drawn):
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
-        elif s.get("agent") == "codex":
-            marks.append(b.chip("Codex", pages.AGENT["codex"]))
+        elif s.get("agent") in AGENTS:
+            marks.append(b.chip(AGENTS[s["agent"]], pages.AGENT[s["agent"]]))
         out += b.flowed(marks, width)
         you = (("you", "you", s["prompt"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("claude", "codex" if s.get("agent") == "codex" else "claude", plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        claude = (("claude", AGENTS.get(s.get("agent"), "Claude").lower(), plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for n, side in enumerate((*claude, *you) if s["state"] == "working" else (*you, *claude)):  # who spoke last stands last
             if n:
                 out.append(Text("─" * width, style=b.LINE))

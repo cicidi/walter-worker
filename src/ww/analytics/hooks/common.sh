@@ -57,7 +57,8 @@ ensure_session() {
   TOOL=""
   # shellcheck disable=SC2034  # on-pre-tool.sh reads TOOL
   { IFS= read -r sid; IFS= read -r AGENT; IFS= read -r TOOL; } < <(_parse_session "$input") || true
-  # Nothing is recorded for OpenCode: its sessions come from its own database (analytics-listener QUES-S).
+  # Nothing is recorded for OpenCode: its sessions come from its own database (analytics-listener QUES-S). The state
+  # for the Live page is written by on-opencode.sh.
   if [[ "$AGENT" == opencode ]]; then SESSION_ID="$sid"; return 0; fi
   make_ours
 
@@ -102,20 +103,21 @@ escape_yaml() {
 # `detail` are the last tool called in the turn and what the call was for.
 # Events of one session can run at the same time (parallel tool calls) and the
 # last writer wins, so a count can run low until the next Stop puts it right.
-# $1 is the event: start, prompt, wake, tool-start, tool-end, notify, stop or end.
+# $1 is the event: start, prompt, wake, tool-start, tool-end, ask, notify, stop or end.
 # wake is a turn Claude Code started itself, with a message of its own.
 # With prompt, $2 is the prompt on one line; it is kept until the next one.
 # With tool-start, $2 is the tool's name and $3 what the call is for. $4 is the
 # spec folder the call writes to; it is kept until a call writes to another.
 # With tool-end, $2 is what the user answered in a choice dialog. The dialog's
 # question is then what Claude said last, and the answer what the user said last.
+# With ask, which only OpenCode has, $2 is the tool that asks the user and $3 what for.
 # With stop, $2 is the question the reply ends with, if it ends with one; it
 # goes at the next prompt. $3 is how the reply ends, and is kept until the next.
 # $4 is what the work is ready for when the reply says it is finished; the next
 # turn clears it.
 # Like every hook it never fails and never prints.
 record_state() {
-  [[ "$SESSION_ID" == "_unattributed" || "${AGENT:-}" == opencode ]] && return 0
+  [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""
@@ -151,6 +153,7 @@ record_state() {
     tool-end)
       state=working
       if [[ -n "${2:-}" ]]; then reply="$detail"; said="$2"; fi ;;
+    ask) state=waiting; tool="${2:-}"; detail="${3:-}"; question="" ;;
     notify)
       # While Claude works, a notification means it needs the user. At the
       # prompt it is only a reminder, and the state stays as it was.

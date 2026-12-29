@@ -18,6 +18,8 @@ Codex has no such list. A session of it is open while the process runs that its 
 wrote down, and its state is the one the events led to. Its pane is the one with its id as the title,
 and what its screen shows puts a waiting state right, because Codex tells nothing of an answer.
 
+OpenCode has none either. Its plugin writes down the process and every change of the state, an answer too (DSGN-EH).
+
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
 that put a choice before the user, and both give the question. A session whose
@@ -49,7 +51,7 @@ from ..analytics.scripted import by_script
 from ..handoff import _running as process_runs
 from ..lead import CONTAINER, led_project
 from ..migrate import claude_dir
-from . import answers, queries_v2, spec_progress, tabs
+from . import answers, opencode_asks, queries_v2, spec_progress, tabs
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -349,6 +351,8 @@ def _ask(sid: str, agent: str | None, entry: dict, state: str, question: str | N
     """What a session waits on as its screen shows it, with the answers to send."""
     pane, waiting = entry.get("pane"), state == "waiting"
     question = question if waiting else None
+    if agent == "opencode":
+        return opencode_asks.read(question) if waiting else None
     if agent != "codex":
         return answers.read(pane, question) if pane else None
     if pane:
@@ -706,7 +710,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
         since = _int(record.get("since")) or last or None
         entry = (alive or {}).get(sid) or codex_panes.get(sid, {})
         background, agent = bool(entry.get("background")), record.get("agent") or "claude-code"
-        if agent == "codex":  # None: its process is not known
+        if agent in ("codex", "opencode"):  # None: its process is not known
             runs = process_runs(places.folder() / "analytics" / "sessions" / sid) if state in OPEN else None
             gone = runs is False
         else:
@@ -738,7 +742,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             state, ready = "ready", record["ready"]
         elif state == "idle" and question:
             state = "waiting"  # the reply ended with a question; since is when it was asked
-        elif record.get("tool") == "AskUserQuestion":
+        elif record.get("tool") == ("question" if agent == "opencode" else "AskUserQuestion"):
             question = record.get("detail") or None  # a choice the session has put before the user
         if state == "idle" and background:
             state = "working"  # it asks nothing, and its program works on

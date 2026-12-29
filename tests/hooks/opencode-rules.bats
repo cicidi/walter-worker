@@ -3,9 +3,7 @@
 # The rules of a session in OpenCode: the edit gate, the PR mode and the start text (walter-worker DSGN-N).
 #
 # Drives .opencode/coworker-analytics/index.ts under bun with calls as OpenCode 1.19.5 makes them, against the real
-# hook scripts. A step is [hook, input, output]; the driver prints what each one ended with. & before a hook does not
-# wait for it. ["sh", command] runs a command, ["wait", ms] lets time pass, ["clock", ms] sets the clock that far off, and
-# ["die"] kills the driver. FAST=10 lets the plugin's time limits pass ten times as fast.
+# hook scripts (opencode-drive.ts says how).
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
@@ -33,59 +31,11 @@ WWBIN
   printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
   printf 'opencode:\n  enabled: true\n' > "$WW/coworker.yaml"
   PLUGIN="$ROOT/.opencode/coworker-analytics"
-  cat > "$TEST_TMP/drive.ts" <<'DRIVE'
-import { execSync } from "child_process"
-const [plugin, directory, steps] = process.argv.slice(2)
-const wait = setTimeout
-if (process.env.FAST) (globalThis as any).setTimeout = (what: any, ms: number) => wait(what, ms / Number(process.env.FAST))
-let asked = 0
-const client = {
-  session: {
-    // ses_sub was started by ses_1. Nothing is known of ses_lost, of ses_mute no answer comes, and ses_late is known from
-    // the second question on.
-    get: async ({ path: { id } }: any) => {
-      if (id === "ses_lost" || (id === "ses_late" && !asked++)) return { error: { name: "NotFoundError" } }
-      if (id === "ses_mute") await new Promise(() => {})
-      return { data: { id, parentID: id === "ses_sub" ? "ses_1" : undefined } }
-    },
-  },
-  _client: { get: async ({ url }: any) => ({ data: url === "/global/health" ? { healthy: true, version: "1.19.5" } : undefined }) },
-  tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
-}
-const hooks: any = await (await import(plugin + "/index.ts")).default.server({ directory, client, $: null } as any)
-for (const [name, input, output] of JSON.parse(steps)) {
-  if (name === "sh") {
-    execSync(input, { stdio: "inherit" })
-    continue
-  }
-  if (name === "clock") {
-    const now = performance.timeOrigin
-    Date.now = () => Math.round(now + performance.now()) + input
-    continue
-  }
-  if (name === "die") process.kill(process.pid, "SIGKILL")
-  if (name === "wait") {
-    await new Promise((done) => wait(done, input))
-    continue
-  }
-  if (name[0] === "&") {
-    const ended = (how: string) => () => console.log(how + JSON.stringify(output))
-    hooks[name.slice(1)](input, output).then(ended("went on late: "), ended("stopped late: "))
-    continue
-  }
-  try {
-    await hooks[name]?.(input, output)
-    console.log("went on: " + JSON.stringify(output))
-  } catch (error: any) {
-    console.log("stopped: " + error.message)
-  }
-}
-DRIVE
 }
 
 teardown() { rm -rf "$TEST_TMP"; }
 
-_drive() { run timeout 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$TEST_TMP/drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "$output"; [ "$status" != 124 ]; }
+_drive() { run timeout 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$BATS_TEST_DIRNAME/opencode-drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "$output"; [ "$status" != 124 ]; }
 
 # The plugin beside scripts of its own, in $TEST_TMP/copy.
 _copy() {
@@ -305,7 +255,7 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
     echo mine > "$TEST_TMP/mine"
     rm -f "$MARK"
     eval "$made"
-    run timeout 10 bun "$TEST_TMP/drive.ts" "$PLUGIN" "$PROJ" '[["wait",50]]'
+    run timeout 10 bun "$BATS_TEST_DIRNAME/opencode-drive.ts" "$PLUGIN" "$PROJ" '[["wait",50]]'
     echo "$made: $status $output"
     [ "$status" = 0 ]
     [[ -f "$MARK" && ! -L "$MARK" && "$(cat "$MARK")" = 1.19.5 ]]
@@ -316,4 +266,28 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   mkdir "$MARK"
   _drive '[["wait",50]]'
   [[ "$status" = 0 && "$(ls -A "$WW/status")" = opencode-plugin && -z "$(ls -A "$MARK")" ]]
+}
+
+@test "the edit gate and the PR mode hold whatever the part for the Live page does" {
+  mkdir -p "$TEST_TMP/copy/.opencode"
+  cp -r "$ROOT/.opencode/coworker-analytics" "$TEST_TMP/copy/.opencode/"
+  ln -s "$ROOT/src" "$TEST_TMP/copy/src"
+  PLUGIN="$TEST_TMP/copy/.opencode/coworker-analytics"
+  _asks
+  edit="$(_tool write '{"filePath":"a.py","content":"x"}')"
+  steps="[[\"wait\",100],$(_system ses_1),$edit,$(_tool bash '{"command":"gh pr create --fill"}'),[\"event\",{\"event\":{\"type\":\"session.idle\",\"properties\":{\"sessionID\":\"ses_1\"}}}],$edit]"
+  part='export function start() { return { said: fail, before: fail, after: fail, event: fail, stop: fail } }'
+  for live in 'throw new Error("at load")' 'export function start( {' '' 'await new Promise(() => {})' \
+    "const fail = () => { throw new Error('in a hook') }; $part" \
+    "const fail = async () => { throw new Error('in a hook') }; $part" \
+    "const fail = () => {}; setTimeout(() => { throw new Error('in a timer') }, 20); $part"; do
+    if [ -n "$live" ]; then echo "$live" > "$PLUGIN/live.ts"; else rm "$PLUGIN/live.ts"; fi
+    echo "=== $live"
+    START=window _drive "$steps"
+    [ "$status" = 0 ]
+    [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 2 ]
+    [ "$(grep -c '^stopped: .*PR mode' <<< "$output")" = 1 ]
+    [[ "$output" == *'{"system":["You are opencode.","'* ]]
+    [[ "$live" != *"in a timer"* || "$output" == *"not caught: in a timer"* ]]
+  done
 }

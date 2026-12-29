@@ -68,7 +68,7 @@ ensure_session "$raw"
 # A session compacted in the middle of a turn starts again while it is still
 # working; every other start leaves it at the prompt.
 compact='"source"[[:space:]]*:[[:space:]]*"compact"'
-[[ "$raw" =~ $compact ]] || record_state start
+[[ "$raw" =~ $compact || "$AGENT" == opencode ]] || record_state start
 
 # Keeps the process id and start time of Claude: the first process above this
 # hook that is not a shell. When it is gone and the session has left no

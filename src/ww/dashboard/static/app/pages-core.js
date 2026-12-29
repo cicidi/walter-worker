@@ -596,6 +596,7 @@ function suggest(button, text) {
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
+const AGENT_CHIP = { codex: "Codex", opencode: "OpenCode" }; // the mark on a card; Claude Code has none
 const NEW_PROMPT_MS = 1500; // how long a permission prompt that follows another question takes no click
 function askParts(s, canSend, follows) {
   const { ask } = s;
@@ -851,7 +852,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
       el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
-        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : s.agent === "codex" ? "Codex" : "");
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : AGENT_CHIP[s.agent] || "");
       el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
@@ -922,7 +923,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? (s.agent === "codex" ? "codex: " : "claude: ") + plain(s.reply) : "";
+      el.textContent = s.reply ? (AGENT_CHIP[s.agent] || "Claude").toLowerCase() + ": " + plain(s.reply) : "";
       el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);
