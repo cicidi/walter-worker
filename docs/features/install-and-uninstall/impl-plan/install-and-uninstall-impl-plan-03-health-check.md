@@ -23,7 +23,7 @@ The tasks are done, and the automated cases of the [test plan part](../test-plan
 
 ## Execution order
 
-IMPL-X came first. IMPL-Y, IMPL-Z and IMPL-AA each change what it built. IMPL-AF and IMPL-AH came later and depend on nothing.
+IMPL-X came first. IMPL-Y, IMPL-Z and IMPL-AA each change what it built. IMPL-AF and IMPL-AH came later and depend on nothing. IMPL-AI extends IMPL-AH.
 
 ## IMPL-X The command, its results and the session-start report
 
@@ -89,13 +89,25 @@ Status: done 2026-12-26 (PR #197)
 
 The plugin leaves a mark, and `ww check` compares it with OpenCode's last use (DSGN-O, PRD-BC).
 
-Depends on: nothing. Blocks: nothing.
+Depends on: nothing. Blocks: IMPL-AI.
 
 Files: `src/ww/cli_check.py`, `.opencode/coworker-analytics/mark.ts` and `index.ts`
 
 Verify: TST-FQ passes.
 
 Status: done 2026-12-28 (commit `6e647a9a`)
+
+## IMPL-AI — The check of the version in OpenCode
+
+The check compares the clone with `ww`, and the README shows commands that work with both folder names (DSGN-O, DSGN-G, PRD-BD).
+
+Depends on: IMPL-AH. Blocks: nothing.
+
+Files: `src/ww/cli_check.py`, `README.md`
+
+Verify: TST-FR and TST-FS pass.
+
+Status: todo
 
 ## Change Log
 
@@ -108,3 +120,4 @@ Status: done 2026-12-28 (commit `6e647a9a`)
 | 0.3.2 | 2026-12-27 | Execution order names IMPL-AF |
 | 0.4.0 | 2026-12-28 | IMPL-AH added (cicidi/walter-worker#285) |
 | 0.4.1 | 2026-12-28 | IMPL-AH done |
+| 0.5.0 | 2026-12-28 | IMPL-AI added (cicidi/walter-worker#297) |
