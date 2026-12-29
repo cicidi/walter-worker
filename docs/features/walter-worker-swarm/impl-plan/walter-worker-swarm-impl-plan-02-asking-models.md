@@ -15,25 +15,25 @@ Whether the design works at all was tried before this plan was carried out: two 
 
 ## Global Constraints
 
-- No task starts before the owner has answered the questions that block (QUES-Q, QUES-W and QUES-X of the [design](../design/walter-worker-swarm-design.md#open-questions)), the review of each document is answered and the test plan stands ([ARD-AP](../decision-history/walter-worker-swarm-decision-history.md#ard-ap), [ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)). The tasks below name the requirements they meet; the names of the cases are added to `Verify` when the test plan is there.
+- No task starts before the review of each document is answered and the test plan stands ([ARD-AP](../decision-history/walter-worker-swarm-decision-history.md#ard-ap), [ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)). The owner answered the questions that blocked on 2026-12-28 ([ARD-AX](../decision-history/walter-worker-swarm-decision-history.md#ard-ax)). The tasks below name the requirements they meet; the names of the cases are added to `Verify` when the test plan is there.
 - A call that is paid with the OpenAI key is made only to test the feature with the real program: few calls, short texts (ARD-AT).
 - In each task the tests of its requirements are written first and seen to fail for the right reason.
 - The automated tests start stand-ins for `claude`, `codex` and `opencode` and fetch the list from a prepared file. They need no network, no login and none of the three programs.
-- Nothing changes a setting of the user's tools, and nothing logs in, asks for a key or keeps one.
+- Nothing changes a setting of the user's tools, except the one file of PRD-BC that `ww setup` writes after its question. No test and no trial writes it into the user's own settings folder. Nothing logs in, asks for a key or keeps one.
 - `ww task run` behaves as before.
 - Files of the dashboard, `src/ww/dashboard/` and `src/ww/tui/`, are not changed.
 - New code goes under `src/ww/` with tests under `tests/python/`, and passes `ruff` and `pytest` before it is committed.
 
 ## Acceptance Criteria
 
-- Every requirement from PRD-AL to PRD-AX is met as its line **Met when** says. Where PRD-AV names something that a stand-in is enough for, the stand-in counts.
+- Every requirement from PRD-AL to PRD-AX, and PRD-BC, is met as its line **Met when** says. Where PRD-AV names something that a stand-in is enough for, the stand-in counts.
 - The trials with the real programs (IMPL-AK) are done. The design part names, for each tool, the version they were made with, the day and the number of calls; so the proof is in the repository and not only in the folder `raw/`, which git ignores.
 - QUES-T of the design is answered.
 - `ruff check` and the full `pytest` run pass.
 
 ## Execution order
 
-IMPL-AB comes first, because everything reads the settings. IMPL-AC, IMPL-AD and IMPL-AE follow in any order; they share no file. IMPL-AE needs nothing of IMPL-AB and can begin with it. IMPL-AI and IMPL-AJ add their commands to the two files that IMPL-AC began, one after the other. The three adapters, IMPL-AF, IMPL-AG and IMPL-AH, need IMPL-AD and IMPL-AE and can be done side by side. IMPL-AI puts them together to the command, and IMPL-AJ lists the models with what the adapters know. IMPL-AK tries all of it with the real programs. IMPL-AL comes last and tells the user.
+IMPL-AB comes first, because everything reads the settings. IMPL-AC, IMPL-AD and IMPL-AE follow in any order; they share no file. IMPL-AE needs nothing of IMPL-AB and can begin with it. IMPL-AI and IMPL-AJ add their commands to the two files that IMPL-AC began, one after the other. The three adapters, IMPL-AF, IMPL-AG and IMPL-AH, need IMPL-AD and IMPL-AE and can be done side by side. IMPL-AI puts them together to the command, and IMPL-AJ lists the models with what the adapters know. IMPL-AN lets `ww ask` out of Codex's sandbox. IMPL-AK tries all of it with the real programs. IMPL-AL comes last and tells the user.
 
 ## IMPL-AB — Seats, teams and switches in the settings
 
@@ -139,11 +139,11 @@ Verify: PRD-AP and PRD-AR are met for this tool against stand-ins, and the same 
 
 Status: todo
 
-The command with its steps in DSGN-R: the check of all seats, the answers, `facts.json`, the exit codes, `llm.provider: off`, the sandbox of Codex, and the help text with the way to run a long call (DSGN-Y, DSGN-Z).
+The command with its steps in DSGN-R: the check of all seats, the answers, `facts.json`, the exit codes, `llm.provider: off`, the two signs of Codex's sandbox, `--new-folder`, and the help text with the way to run a long call (DSGN-Y, DSGN-Z).
 
 Depends on: IMPL-AC, IMPL-AF, IMPL-AG and IMPL-AH
 
-Blocks: IMPL-AJ, IMPL-AK
+Blocks: IMPL-AJ, IMPL-AK, IMPL-AN
 
 Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, and tests.
 
@@ -163,6 +163,20 @@ Files: `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, `src/ww/model_list.py`,
 
 Verify: PRD-AS is met, also with a tool that is missing, one without a login and one that does not answer; and with `llm.provider: off` neither Codex nor OpenCode is started.
 
+## IMPL-AN — The rule for Codex
+
+Status: todo
+
+The step of `ww setup` and of `ww setup --remove`, with its question and the proof by Codex's own checker, and the refusal of `ww purge` while the file is there (DSGN-AB).
+
+Depends on: IMPL-AI
+
+Blocks: IMPL-AK, IMPL-AL
+
+Files: `src/ww/setup_steps.py`, a new `src/ww/codex_rule.py`, `src/ww/purge.py`, tests, and the [install-and-uninstall documents](../../install-and-uninstall/design/install-and-uninstall-design-setup.md) that list the steps of setup.
+
+Verify: PRD-BC is met with a stand-in for `codex` and a settings folder made by the test. By hand and without cost: the installed Codex, with a settings folder of its own and the test service, runs the one form and none of the others in the table of DSGN-AB. The tests of `ww setup` and `ww purge` pass unchanged.
+
 ## IMPL-AK — Trials with the real programs
 
 Status: todo
@@ -174,26 +188,26 @@ With invented, harmless texts and through `ww ask` itself. These are all the pai
 | One call with a seat of each tool, asking for a file with an invented word outside the folder, at the level `low` | 1 | 1 | 1 |
 | From inside a real session of Claude Code in the background, with an answer that takes longer than two minutes | | | 1 |
 | From inside a real session of OpenCode, the seat `deepseek` | | | 1, and the session's own 1 |
-| From inside a real session of Codex, after the user allowed it, the seat `deepseek` | | the session's own 1, one short order | 1 |
+| From inside a real session of Codex, by the rule of PRD-BC, the seat `deepseek` | | the session's own 1, one short order | 1 |
 | Kept for one that has to be repeated | | 1 | |
 
-So OpenAI's key is used for two texts to the seat and one short session at most. When one of them fails for a reason that a repeat does not mend, it is reported and not tried again. The owner's settings are not changed. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in DSGN-Z.
+So OpenAI's key is used for two texts to the seat and one short session at most. When one of them fails for a reason that a repeat does not mend, it is reported and not tried again. The owner's settings are not changed; the one exception is the rule of PRD-BC, which the owner puts in place with `ww setup` before the trial from Codex. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in DSGN-Z.
 
-Depends on: IMPL-AI and IMPL-AJ
+Depends on: IMPL-AI, IMPL-AJ and IMPL-AN
 
 Blocks: IMPL-AL
 
 Files: the design part, with version, day, number of calls and what was seen, and wherever a fact was UNKNOWN. The full record goes under `docs/features/walter-worker-swarm/raw/research/`, which stays on the machine.
 
-Verify: the parts of PRD-AL, PRD-AO and PRD-AV that ask for the real programs are met, or are reported as open with the reason, and the owner says whether that counts as done; QUES-T has its answer.
+Verify: the parts of PRD-AL, PRD-AO, PRD-AV and PRD-BC that ask for the real programs are met, or are reported as open with the reason, and the owner says whether that counts as done; QUES-T has its answer.
 
 ## IMPL-AL — Telling the user
 
 Status: todo
 
-The commands and settings in the README; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect. The script `scripts/try_ask_tools.py` is named where the project says what is run before a release.
+The commands and settings in the README; there also, for Codex, that `ww setup` brings the rule, what a session can then send, and that `ww setup --remove` comes before the plugin is removed; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect. The script `scripts/try_ask_tools.py` is named where the project says what is run before a release.
 
-Depends on: IMPL-AC and IMPL-AK
+Depends on: IMPL-AC, IMPL-AN and IMPL-AK
 
 Blocks: none
 
@@ -208,3 +222,4 @@ Verify: the test that compares the list of features with the README and the pict
 | 0.1.0 | 2026-12-28 | IMPL-AB to IMPL-AL (cicidi/walter-worker#272) |
 | 0.1.1 | 2026-12-28 | `ww team show`; the order of ARD-AT; no lasting rule for Codex |
 | 0.2.0 | 2026-12-28 | After the review by Fable: the first real calls are done before the building, the script for the trials, all lines of PRD-AO in each adapter's task, two missing dependencies, and the number of paid calls |
+| 0.3.0 | 2026-12-28 | The owner's answers (ARD-AX): IMPL-AN, the rule for Codex |
