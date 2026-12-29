@@ -39,6 +39,7 @@ These cases belong to no area:
 | **TST-AD** | PRD-X | A new installation has `~/.ww`, with `~/.coworker` as a link to it; the purge removes both; the uninstall leaves both | `tests/python/test_new_name.py`, `tests/setup/` | pass 2026-12-27 on Linux, on a clean clone of `cd6b4a0a` |
 | **TST-AE** | PRD-X | `python -m coworker.<module>` of an older hook runs the module of the package `ww`, and both names give the same module object; a new hook works with a build that has no `ww` | `tests/python/test_new_name.py` | pass 2026-12-27, Linux |
 | **TST-AG** | PRD-AA | `CLAUDE.md` holds one line; Codex gets the private file first, a long one cut, and Claude Code does not; `ww init` prints the command | `test_hooks.py`, `test_repo_hygiene.py`, `test_init_command.py`; a real Codex by hand | pass 2026-12-28, Codex 0.154.0 |
+| **TST-AH** | PRD-AB, PRD-AC | OpenCode gets the private file, the feature, the handoff and the open tasks in its first request, and the new ones after a feature was activated; a subagent and a session of unknown kind do not; with the program missing, a script that fails or hangs, or the support off, an edit goes on and nothing is added; an edit that the user stops while the script runs is not made, and the next one is | `test_hooks.py`, `opencode-rules.bats`; a real OpenCode by hand | pass 2026-12-28, OpenCode 1.19.5 |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -66,6 +67,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability); PRD-K and PRD-P also TST-X |
 | PRD-X | TST-V, TST-Z, TST-AA to TST-AE |
 | PRD-AA | TST-AG |
+| PRD-AB, PRD-AC | TST-AH |
 
 ## Change Log
 
@@ -87,3 +89,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.14.0 | 2026-12-28 | TST-AG added |
 | 0.15.0 | 2026-12-28 | TST-Z: `--dry-run`; TST-AC: ran on a Mac |
+| 0.16.0 | 2026-12-28 | TST-AH added |
+| 0.16.1 | 2026-12-28 | TST-AH passes |
+| 0.16.2 | 2026-12-28 | TST-AH: a feature activated later, a session of unknown kind; run again, passes |
+| 0.16.3 | 2026-12-28 | TST-AH: a call that the user stops; passes |

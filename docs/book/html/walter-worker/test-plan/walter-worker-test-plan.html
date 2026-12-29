@@ -173,6 +173,13 @@
 <td><code>test_hooks.py</code>, <code>test_repo_hygiene.py</code>, <code>test_init_command.py</code>; a real Codex by hand</td>
 <td>pass 2026-12-28, Codex 0.154.0</td>
 </tr>
+<tr>
+<td><strong id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AC">PRD-AC</a></td>
+<td>OpenCode gets the private file, the feature, the handoff and the open tasks in its first request, and the new ones after a feature was activated; a subagent and a session of unknown kind do not; with the program missing, a script that fails or hangs, or the support off, an edit goes on and nothing is added; an edit that the user stops while the script runs is not made, and the next one is</td>
+<td><code>test_hooks.py</code>, <code>opencode-rules.bats</code>; a real OpenCode by hand</td>
+<td>pass 2026-12-28, OpenCode 1.19.5</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> to <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-U">TST-U</a>, about the repository&#x27;s own checks, tests and scripts, are in the part <a href="walter-worker-test-plan-dev-tooling.html">developer tooling</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -231,6 +238,10 @@
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AA">PRD-AA</a></td>
 <td><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AC">PRD-AC</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -318,6 +329,26 @@
 <td>0.15.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-Z">TST-Z</a>: <code>--dry-run</code>; <a class="id-ref" href="#TST-AC">TST-AC</a>: ran on a Mac</td>
+</tr>
+<tr>
+<td>0.16.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a> added</td>
+</tr>
+<tr>
+<td>0.16.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a> passes</td>
+</tr>
+<tr>
+<td>0.16.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a>: a feature activated later, a session of unknown kind; run again, passes</td>
+</tr>
+<tr>
+<td>0.16.3</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a>: a call that the user stops; passes</td>
 </tr>
 </tbody></table></div>
       </div>

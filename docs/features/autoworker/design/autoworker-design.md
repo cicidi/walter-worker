@@ -49,13 +49,13 @@ The loop checks the time budget at the top of each round, so a round can overrun
 
 ### DSGN-C — State file and result
 
-A successful round appends `## Round N Agent Output` with the first 5,000 characters of the agent's result; a failed one appends `## Round N failed` with the reason. Both go to `docs/features/self-evolving-agent/state/auto-worker-<YYYY-MM-DD>-state.md` in the current folder, whatever `--project` says. A round is successful when `claude` exits 0 and its result is not marked `is_error`. The reason for a failure is the result text, because `claude` writes it there and leaves the error stream empty; when there is no result text, the reason is the error stream. If the output is not JSON, the raw output is recorded as the result. A round counts as a fix when its output contains "fixed" in any letter case or "DONE_RIGHT", at most one per round. Each run writes a header of its own with the start time and the status `in_progress`; a second run on the same day goes below the first, and both keep their rounds. At the end the supervisor appends the rounds, fixes, failures, asked count (always 0), and elapsed time, sets the status in its own header to `completed`, and prints a one-line summary with the number of failed rounds. When every round failed, the command names the last reason and exits 1 (PRD-D). The state folder is not ignored by git (QUES-D).
+A successful round appends `## Round N Agent Output` with the first 5,000 characters of the agent's result; a failed one appends `## Round N failed` with the reason. Both go to `~/.ww/autoworker/<folder>/auto-worker-<YYYY-MM-DD>-state.md`, where `<folder>` is the whole path of the current folder with a hyphen for each separator, whatever `--project` says (ARD-F). Nothing is written into the project itself. The agent runs in the project, so the folder is given to it with `--add-dir`; without that it could not read the file. A round is successful when `claude` exits 0 and its result is not marked `is_error`. The reason for a failure is the result text, because `claude` writes it there and leaves the error stream empty; when there is no result text, the reason is the error stream. If the output is not JSON, the raw output is recorded as the result. A round counts as a fix when its output contains "fixed" in any letter case or "DONE_RIGHT", at most one per round. Each run writes a header of its own with the start time and the status `in_progress`; a second run on the same day goes below the first, and both keep their rounds. At the end the supervisor appends the rounds, fixes, failures, asked count (always 0), and elapsed time, sets the status in its own header to `completed`, and prints a one-line summary with the number of failed rounds. When every round failed, the command names the last reason and exits 1 (PRD-D).
 
-The date in the file name is the UTC date on which the run started, so a run that goes past midnight stays in one file.
+The date in the file name is the date of this machine when the run started, so a run that goes past midnight stays in one file. The start and end times inside the file are in UTC and marked with `Z`. Files that earlier versions wrote into a project stay there; nothing reads them.
 
 ### DSGN-D — `ww find-issues run`
 
-`find-issues run [--project walter-worker] [--phases all] [--output PATH]` writes its report to `--output`, or by default to `docs/features/self-evolving-agent/state/issues-found-<YYYY-MM-DD>-auto.md`, overwriting it. An unknown phase name is an error with exit status 1.
+`find-issues run [--project walter-worker] [--phases all] [--output PATH]` writes its report to `--output`, or by default to `issues-found-<YYYY-MM-DD>-auto.md` in the folder of DSGN-C, overwriting it. An unknown phase name is an error with exit status 1.
 
 | Phase | What it does |
 |---|---|
@@ -74,7 +74,7 @@ The `prd` and `spec` phases follow conventions older than the current spec stand
 |---|---|---|
 | What the agent may change in the repository | 人决定 | UNKNOWN; set by the user's Claude Code permissions, which this repository does not control |
 | Whether the unused rule classes should be wired in or removed | 人决定 | QUES-F |
-| Which project's state folder the loop should write to | AI 查完人决定 | QUES-D |
+| Which project's state folder the loop should write to | AI 查完人决定 | QUES-D, answered by ARD-F |
 
 ## Testing Decisions
 
@@ -112,7 +112,7 @@ Because the audit lives in a prompt, its quality cannot be tested, and the super
 | **QUES-A** | Failed rounds are not recorded or printed, and the run exits 0 even when every round failed, for example when `claude` is not installed. Record failures and exit non-zero, as PRD-D requires? | Fixed 2026-12-26 in the bug loop: both, as PRD-D requires (DSGN-C). | cicidi | no |
 | **QUES-B** | A test run longer than 600 seconds ends `find-issues` with an uncaught error and no report. Catch it and report a timeout? | Fixed 2026-12-26 in the bug loop: the report says that the tests did not finish, and the command exits 1 (DSGN-D). | cicidi | no |
 | **QUES-C** | The supervisor loads no specification; the agent is only told to read them. Rounds 2 and later also get no mission and no report labels. Load the project's specifications as context in every round, as PRD-C asks, or relax PRD-C? | Found in the code at `a0f4ce0`. The later-round part was added by the 2026-11-24 review. | cicidi | no |
-| **QUES-D** | State always goes to the self-evolving-agent folder in the current directory, whatever `--project` says, and that folder is not ignored by git. Write per project, and ignore it? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-D** | State always goes to the self-evolving-agent folder in the current directory, whatever `--project` says, and that folder is not ignored by git. Write per project, and ignore it? | Found in the code at `a0f4ce0`. **Answer (2026-12-28, the owner):** the files are kept in the home folder, in one folder for each project folder (ARD-F). | cicidi | no |
 | **QUES-E** | The `prd` phase of `find-issues` counts lines starting `- R` or containing `R1` or `R2`, and the `spec` phase looks for `## §` headings. The current spec standard uses none of these, so both phases find nothing in documents written to it. Update both phases? | Found in the code at `a0f4ce0`. The `prd` part was added by the 2026-11-24 review. | cicidi | no |
 | **QUES-F** | The rule classes and state helpers are tested but never called. Wire them in, or remove them? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-G** | `run --loop` imports the `openai` package before its reduced-mode error handling, so an install without the `memory` extra stops with `ModuleNotFoundError` before any round. Move the imports inside the error handling, or declare the extra required? | No longer so: since a later change the package is optional when the module loads. Seen 2026-12-26 in `src/ww/memory/llm.py`. | cicidi | no |
@@ -122,7 +122,7 @@ Because the audit lives in a prompt, its quality cannot be tested, and the super
 
 ## Reversibility
 
-Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status `in_progress` and has no summary. The state and report files can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to `~/CLAUDE.local.md` must be removed by hand. Setup may also create `~/.ww/memory/vector` and the analytics database outside the repository (DSGN-A). The memory and analytics commands share them, so deleting them affects those commands too.
+Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status `in_progress` and has no summary. The state and report files in `~/.ww/autoworker/` can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to `~/CLAUDE.local.md` must be removed by hand. Setup may also create `~/.ww/memory/vector` and the analytics database outside the repository (DSGN-A). The memory and analytics commands share them, so deleting them affects those commands too.
 
 ## Terms
 
@@ -145,3 +145,4 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-27 | DSGN-D: the `spec` phase reads `design/`, then `spec/`; the report has the date of this machine and its full path is printed |
 | 0.8.0 | 2026-12-27 | DSGN-B: the wrong-history entries are read from the home folder (memory-platform ARD-X) |
+| 0.9.0 | 2026-12-28 | DSGN-C, DSGN-D: the state file and the report are kept in `~/.ww/autoworker/`, with the date of this machine; the agent gets the folder with `--add-dir`; QUES-D answered (ARD-F) |

@@ -8,9 +8,13 @@ ensure_session "$raw"
 # see its docstring for the two ways the old field-by-field version broke.
 # It prints the tool's name, what the call is for, and the spec folder it writes to,
 # one a line, which the state record keeps.
-doing=$(echo "$raw" | "$PY" "${0%/*}/record.py" before "$SEQ_FILE" "$SESSIONS/$SESSION_ID/tools.jsonl" 2>/dev/null) || true
 tool="" detail="" spec=""
-{ IFS= read -r tool; IFS= read -r detail; IFS= read -r spec; } <<< "$doing" || true
+if [[ "$AGENT" == opencode ]]; then  # nothing is recorded (common.sh)
+  tool=$TOOL
+else
+  doing=$(echo "$raw" | "$PY" "${0%/*}/record.py" before "$SEQ_FILE" "$SESSIONS/$SESSION_ID/tools.jsonl" 2>/dev/null) || true
+  { IFS= read -r tool; IFS= read -r detail; IFS= read -r spec; } <<< "$doing" || true
+fi
 record_state tool-start "$tool" "$detail" "$spec"
 # A session that uses a skill of a lead is one: the status bar and the Live page say so (roster.py). A subagent is not.
 if [[ "$tool" == Skill && "$detail" =~ ^$LEAD_SKILL$ && "$raw" != *'"agent_id"'* ]]; then : > "$SESSIONS/$SESSION_ID/lead"; fi
@@ -39,8 +43,8 @@ fi
 if [[ -n "$looks" && "$said" != *'"deny"'* ]]; then
   asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate "$said" 2>/dev/null) ||
     asks='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "The PR mode could not be checked, so this call needs the user'"'"'s yes. If nobody can answer here, stop and report it."}}'
-  # Codex names the turn. It cannot ask and would let the call go on.
-  if [[ "$raw" == *'"turn_id"'* ]]; then asks=${asks/'"ask"'/'"deny"'}; fi
+  # Codex names the turn. It cannot ask and would let the call go on. Nor can OpenCode.
+  if [[ "$raw" == *'"turn_id"'* || "$AGENT" == opencode ]]; then asks=${asks/'"ask"'/'"deny"'}; fi
   [[ -n "$asks" ]] && said=$asks
 fi
 [[ -n "$said" ]] && printf '%s\n' "$said"

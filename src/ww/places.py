@@ -10,6 +10,7 @@ Standard library only, and it runs on Python 3.9: a script outside the package l
 from __future__ import annotations
 
 import os
+import re
 from contextlib import suppress
 from pathlib import Path
 from typing import Iterator, Mapping
@@ -93,6 +94,14 @@ def model_calls() -> Path:
     """The folder `claude -p` is started in to ask the model (memory/llm.py). dashboard/live.py knows these calls by it,
     and does not take them for sessions."""
     return folder() / "model-calls"
+
+
+def autoworker() -> Path:
+    """The folder for what `ww run --loop` and `ww find-issues run` write in the current folder (autoworker DSGN-C).
+
+    Its name is the whole path of the current folder, so two projects called `api` do not share it.
+    """
+    return folder() / "autoworker" / re.sub(r"[^\w.]+", "-", str(Path.cwd())).strip("-")
 
 
 def leads_into(link: Path, sub: str) -> bool:

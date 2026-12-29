@@ -29,6 +29,7 @@
 #
 # Codex reads AGENTS.md and no CLAUDE.md or CLAUDE.local.md. A session there gets the
 # text of the project's CLAUDE.local.md from this hook, first of all (walter-worker DSGN-M).
+# So does one of OpenCode, whose plugin starts this script (DSGN-N) and records nothing.
 #
 # When notes were picked for the feature (ww memory feature-notes
 # --write), it gives up to five of them to the session.
@@ -86,7 +87,7 @@ record_process() {
     esac
   done
 }
-[[ "$SESSION_ID" == "_unattributed" ]] || record_process
+[[ "$SESSION_ID" == "_unattributed" || "$AGENT" == opencode ]] || record_process
 
 if [[ -n "$CW" ]]; then
   mkdir -p "$OURS/logs"
@@ -232,16 +233,16 @@ else:
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
     )
-codex = False
+agent = ""
 try:
     sys.path.insert(0, os.environ["HOOKS"])
-    from feature_gate import catalogued, in_codex, own_settings
-    codex = in_codex(payload)
+    from feature_gate import catalogued, other_agent, own_settings
+    agent = other_agent(payload)
     opted = catalogued(project) or any(catalogued(h) for h in held)
     own_file = own_settings(project) if in_repo else ""
 except Exception:  # an error tells the model nothing, as outside the catalog
     opted, own_file = False, ""
-# Claude Code loads the CLAUDE.local.md of every folder above the session; Codex loads none. A
+# Claude Code loads the CLAUDE.local.md of every folder above the session; the others load none. A
 # folder with none of its own still gets one that way, and it reads as this
 # folder file. The file is named; the feature in it is not.
 above, folder = [], project.rstrip("/")
@@ -249,17 +250,18 @@ while not os.path.isfile(local_md) and os.path.dirname(folder) != folder:
     folder = os.path.dirname(folder)
     if os.path.isfile(os.path.join(folder, "CLAUDE.local.md")):
         above.append(os.path.join(folder, "CLAUDE.local.md"))
-if above and not codex:
+if above and not agent:
     msg += (" {} has no CLAUDE.local.md of its own. The CLAUDE.local.md that Claude Code loaded "
             "comes from a parent folder: {}. It belongs to that folder, not to this one. "
             "Tell the user so in one line and name the file.").format(project, ", ".join(above))
-if codex:
-    if not of_checkouts and os.path.isfile(os.path.join(project, "CLAUDE.md")) and not os.path.isfile(os.path.join(project, "AGENTS.md")):
+if agent:
+    # OpenCode reads CLAUDE.md when there is no AGENTS.md.
+    if agent == "Codex" and not of_checkouts and os.path.isfile(os.path.join(project, "CLAUDE.md")) and not os.path.isfile(os.path.join(project, "AGENTS.md")):
         msg += f" Codex does not load {project}/CLAUDE.md, the rules of this project: read that file before you change anything."
     if local_text.strip():
         limit = 12000
         rest = f"\n[cut at {limit} characters; read the rest in the file]" if len(local_text) > limit else ""
-        msg = (f"What the user wrote for this project in {local_md}, which Codex does not load by itself. "
+        msg = (f"What the user wrote for this project in {local_md}, which {agent} does not load by itself. "
                f"Follow it as you follow AGENTS.md:\n{local_text[:limit].strip()}{rest}\n[end of {local_md}]\n\n{msg}")
 # One value of walter-worker.json (ww/settings.py), None when it is not there.
 user_file = os.environ["SETTINGS"]
@@ -281,6 +283,8 @@ if name and opted:
         tell_user(json.loads(where.stdout or "{}").get("message"))
     except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
         pass
+    if agent == "OpenCode":  # the folder keeps that the handoff was shown, so the edit gate does not give it again
+        os.makedirs(os.path.join(ours, "analytics", "sessions", sid), exist_ok=True)
     for command, limit in ((["feature", "facts", name, "-p", project, "--session", sid], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
         again = "ww " + " ".join(command)
@@ -300,7 +304,7 @@ if name and opted:
             f"-p {project}`, its text on stdin, instead of a comment of your own: it goes to the diary and the tracker. "
             "Its first line is `## Handoff — <date> — <branch> @ <checkout>`, with ` — IMPL-<x>` added when it is about "
             f"one task. End it with <!-- session:{sid} -->"
-            + ("." if str(setting(user_file, "hooks", "auto_handoff")).lower() in ("0", "false", "off", "no") else
+            + ("." if agent == "OpenCode" or str(setting(user_file, "hooks", "auto_handoff")).lower() in ("0", "false", "off", "no") else
                "; a session that changed files and wrote none gets an automatic one when it closes."))
 
 # Where the last session stopped. Three records, each optional: the wayfinder
