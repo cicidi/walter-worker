@@ -122,7 +122,7 @@
 <tr>
 <td><strong id="TST-HS"><a id="tst-hs"></a><a class="id-ref" href="#TST-HS">TST-HS</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a></td>
-<td>With notes in a made-up home folder: the endpoint gives each with project, type, file, text and the local date, 20:00 behind UTC too; a question gives the notes that <code>ww memory search</code> gives; kind, project and &quot;Only mine&quot; narrow them. A foreign name and a missing password are refused. In a real browser the page lists, narrows and opens them, also without the vector store; a note with HTML in its name, text and file name is shown as text; the date does not move with the browser&#x27;s time zone; a question without an answer names the notes that fit. The terminal page lists them too</td>
+<td>With notes in a made-up home folder: the endpoint gives each with project, type, file, text and the local date, 20:00 behind UTC too; a question gives the notes that <code>ww memory search</code> gives; kind, project and &quot;Only mine&quot; narrow them. A foreign name and a missing password are refused. In a real browser the page lists, narrows and opens them, also without the vector store; a note with HTML in its name, text and file name is shown as text; the date does not move with the browser&#x27;s time zone; the lessons are listed when the notes fail; a long note is cut, a link out of the memory folders is not followed, a damaged note costs only itself, and a request reads each note once; a question without an answer names the notes that fit. The terminal page lists them too</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestClaudesOwnNotes</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> and <a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a>, the tests with <code>claudes_own_notes</code> in their name</td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -270,6 +270,11 @@
 <td>0.7.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-HS">TST-HS</a> passes</td>
+</tr>
+<tr>
+<td>0.7.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-HS">TST-HS</a>: damaged and long notes, links, a request that fails, each note read once</td>
 </tr>
 </tbody></table></div>
       </div>

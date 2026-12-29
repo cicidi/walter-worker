@@ -166,7 +166,7 @@
 <a id="dsgn-em"></a>
 <a id="dsgn-em--claude-codes-own-memory"></a><h3 id="DSGN-EM"><a class="id-ref" href="#DSGN-EM">DSGN-EM</a> — Claude Code&#x27;s own memory</h3>
 <p>Claude Code keeps notes of its own as files. The dashboard reads them through the code that <code>ww memory search</code> uses, <a href="../../../../../../../src/ww/memory/claude_memory.py"><code>src/ww/memory/claude_memory.py</code></a>, each time it is asked. What fits a question, the name of the project and the date are therefore those of <a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-C</a>. Nothing is stored and no file is changed.</p>
-<p><code>GET /api/v2/memory/own?q=&amp;project=&amp;type=&amp;limit=</code> gives the notes: with <code>q</code> those that fit it, the best first; without it all of them, the last changed first. Each has its name, description, type, project, date, file and whole text. The answer also counts the matches by type and by project and names the files that could not be read. With <code>mine=true</code> a note is left out when it names a session that a script ran. The vector store is not opened, so the notes are shown also when it is missing or in use.</p>
+<p><code>GET /api/v2/memory/own?q=&amp;project=&amp;type=&amp;limit=</code> gives the notes: with <code>q</code> those that fit it, the best first; without it all of them, the last changed first. Each has its name, description, type, project, date, file and text, of which at most the first 50,000 characters are read and sent; <code>cut</code> says that there is more. The answer also counts the matches by type and by project and names the files that were not read. One request reads each note once, also the one behind the Memory page, which asks for many project names whether they have notes. With <code>mine=true</code> a note is left out when it names a session that a script ran. The vector store is not opened, so the notes are shown also when it is missing or in use.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Where</th>
 <th>What is shown</th>
@@ -185,7 +185,7 @@
 </tr>
 </tbody></table></div>
 <p>The date is a day in the local time of the machine that has the files, and the page shows it as it comes. A browser in another time zone does not move it.</p>
-<p>The notes are private text. The endpoint is a read endpoint like that of the lessons, behind the same password and the same check of the machine&#x27;s name (<a href="web-dashboard-design.html">DSGN-A</a>). The page writes names, texts and paths as text and never as HTML (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). The terminal dashboard shows the same two lists, because it calls the same function (PRD-EC).</p>
+<p>The notes are private text. The endpoint is a read endpoint like that of the lessons, behind the same password and the same check of the machine&#x27;s name (<a href="web-dashboard-design.html">DSGN-A</a>). The page writes names, texts and paths as text and never as HTML (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). A link that leads out of the memory folders is not followed but named among the files that were not read: the page can be open on another device, and a link must not decide which files of this machine it shows. When the request for the notes fails, the lessons are still listed, and the page says that the notes are missing. The terminal dashboard shows the same two lists, because it calls the same function (PRD-EC).</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-GM">PRD-GM</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -237,6 +237,11 @@
 <td>0.8.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-EM">DSGN-EM</a> added: Claude Code&#x27;s own memory (cicidi/walter-worker#291)</td>
+</tr>
+<tr>
+<td>0.8.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-EM">DSGN-EM</a>: each note read once per request, long notes, links, and a request that fails (cicidi/walter-worker#291)</td>
 </tr>
 </tbody></table></div>
       </div>

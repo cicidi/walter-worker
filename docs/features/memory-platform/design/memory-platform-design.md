@@ -139,7 +139,9 @@ The disk is looked at only for the notes that are shown and for the folders that
 | `search_memory` of the MCP server | After the stored notes, with `source: claude` and `file` |
 | The Memory page of the dashboard | In a list of their own, with the whole text ([web dashboard, DSGN-EM](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md#dsgn-em)) |
 
-When the store does not open, `memory search` shows the matches among Claude's own notes, says that only these were searched, and ends with exit status 0, as `memory query` does. A store that opens and whose search fails is still a failure of `memory search`, and the MCP server answers `isError` in both cases; Claude's own notes are shown all the same. A file that cannot be read is named, and the search goes on without it. When the part with the name and the description is damaged, the note is searched as plain text under the name of its file. The search goes by words, so a question in one language does not find a note in another (ARD-Z).
+When the store does not open, `memory search` shows the matches among Claude's own notes, says that only these were searched, and ends with exit status 0, as `memory query` does. A store that opens and whose search fails is still a failure of `memory search`, and the MCP server answers `isError` in both cases; Claude's own notes are shown all the same. A file that cannot be read is named, and the search goes on without it. When the part with the name and the description is damaged, the note is searched as plain text under the name of its file. Of each file the first 50,000 characters are read. The search goes by words, so a question in one language does not find a note in another (ARD-Z).
+
+A note can be a link to a file elsewhere, for example in a folder the user keeps under version control. The commands and the MCP server follow it: they run with the rights of the user, who can open the file anyway. The dashboard does not (web dashboard, [DSGN-EM](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md#dsgn-em)).
 
 This clause covers PRD-W, PRD-X, PRD-Y, PRD-AI, PRD-AJ.
 
@@ -368,3 +370,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.37.1 | 2026-12-28 | DSGN-C: which forms of a word match and which do not (cicidi/walter-worker#293) |
 | 0.37.2 | 2026-12-28 | DSGN-C: a damaged note costs only itself (cicidi/walter-worker#294) |
 | 0.37.3 | 2026-12-28 | DSGN-C: two folders with the same dashes, a home folder, how often the disk is listed, the most days (cicidi/walter-worker#295) |
+| 0.37.4 | 2026-12-28 | DSGN-C: how much of a note is read, and links (cicidi/walter-worker#291) |

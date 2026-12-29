@@ -114,7 +114,7 @@ Whether the points of the graph answer the question is left to the reader: the s
 
 Claude Code keeps notes of its own as files. The dashboard reads them through the code that `ww memory search` uses, `src/ww/memory/claude_memory.py`, each time it is asked. What fits a question, the name of the project and the date are therefore those of [memory platform, DSGN-C](../../../../memory-platform/design/memory-platform-design.md). Nothing is stored and no file is changed.
 
-`GET /api/v2/memory/own?q=&project=&type=&limit=` gives the notes: with `q` those that fit it, the best first; without it all of them, the last changed first. Each has its name, description, type, project, date, file and whole text. The answer also counts the matches by type and by project and names the files that could not be read. With `mine=true` a note is left out when it names a session that a script ran. The vector store is not opened, so the notes are shown also when it is missing or in use.
+`GET /api/v2/memory/own?q=&project=&type=&limit=` gives the notes: with `q` those that fit it, the best first; without it all of them, the last changed first. Each has its name, description, type, project, date, file and text, of which at most the first 50,000 characters are read and sent; `cut` says that there is more. The answer also counts the matches by type and by project and names the files that were not read. One request reads each note once, also the one behind the Memory page, which asks for many project names whether they have notes. With `mine=true` a note is left out when it names a session that a script ran. The vector store is not opened, so the notes are shown also when it is missing or in use.
 
 | Where | What is shown |
 |---|---|
@@ -124,7 +124,7 @@ Claude Code keeps notes of its own as files. The dashboard reads them through th
 
 The date is a day in the local time of the machine that has the files, and the page shows it as it comes. A browser in another time zone does not move it.
 
-The notes are private text. The endpoint is a read endpoint like that of the lessons, behind the same password and the same check of the machine's name ([DSGN-A](web-dashboard-design.md)). The page writes names, texts and paths as text and never as HTML (PRD-FV). The terminal dashboard shows the same two lists, because it calls the same function (PRD-EC).
+The notes are private text. The endpoint is a read endpoint like that of the lessons, behind the same password and the same check of the machine's name ([DSGN-A](web-dashboard-design.md)). The page writes names, texts and paths as text and never as HTML (PRD-FV). A link that leads out of the memory folders is not followed but named among the files that were not read: the page can be open on another device, and a link must not decide which files of this machine it shows. When the request for the notes fails, the lessons are still listed, and the page says that the notes are missing. The terminal dashboard shows the same two lists, because it calls the same function (PRD-EC).
 
 This clause covers PRD-GM.
 
@@ -141,3 +141,4 @@ This clause covers PRD-GM.
 | 0.6.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.8.0 | 2026-12-28 | DSGN-EM added: Claude Code's own memory (cicidi/walter-worker#291) |
+| 0.8.1 | 2026-12-28 | DSGN-EM: each note read once per request, long notes, links, and a request that fails (cicidi/walter-worker#291) |
