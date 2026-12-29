@@ -117,7 +117,7 @@
 <p>Status: done 2026-12-25 (PR #155)</p>
 <p><code>ww lead start</code> checks its folder before it starts Claude Code: in a folder that only holds checkouts it lists them and asks which one, and it refuses a folder that is no checkout or a checkout without a feature, its feature context or its spec. The skill <code>worktree-lead</code> runs the same check first and hands out nothing when it fails (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
-<p>Blocks: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AO">IMPL-AO</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-V">TST-V</a> passes.</p>
 <a id="impl-k--one-tech-lead-per-project"></a><h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> — One tech lead per project</h3>
 <p>Status: done 2026-12-25 (8284084, ec6c12a, 25b3c6e)</p>
@@ -137,7 +137,7 @@
 <p>Status: done 2026-12-25 (e005d009, 08c1f125)</p>
 <p><code>ww lead start</code>, with and without <code>--print</code>, reads the Open Questions table of the feature&#x27;s design and stops with the id and the text of every question marked blocking; it stops as well when the table cannot be found or read. It also stops when the Live records show a lead that runs now in the same checkout, unless <code>--replace</code> is given (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-L">IMPL-L</a></p>
-<p>Blocks: <a class="id-ref" href="#IMPL-T">IMPL-T</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-T">IMPL-T</a>, <a class="id-ref" href="#IMPL-AO">IMPL-AO</a></p>
 <p>Files: <code>src/coworker/lead.py</code>, <code>src/coworker/cli_lead.py</code>, <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AA">TST-AA</a> passes.</p>
 <a id="impl-n--the-worktree-leads-rules"></a><h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> — The worktree lead&#x27;s rules</h3>
@@ -186,7 +186,7 @@
 <p>Status: done 2026-12-26 (99e2f222)</p>
 <p>A script that Claude Code runs when a task is being created. It finds the checkout, the feature, its implementation plan in all its part files and its design from the folder it is given. It lets a task through when its title begins with the id of an open task of the plan (<code>impl-k</code>, <code>impl-k-2</code>, <code>impl-k: a step</code>; capitals ignored; open means not done and not dropped, in either spelling, or no status line) and the gate of <a class="id-ref" href="#IMPL-M">IMPL-M</a> is open, or when its title begins with <code>lead:</code>. Otherwise it refuses with a message that names the rule and what to do, and it refuses as well when the plan cannot be read or the script itself fails. It is built the way <a class="id-ref" href="#IMPL-U">IMPL-U</a> found the hook to work: the settings give it <code>&quot;onFailure&quot;: &quot;block&quot;</code>, because without that a hook that crashes, runs out of time or cannot be started lets the task through (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-N">QUES-N</a>). The start command gives a lead the hook in the settings it passes, with and without <code>--print</code>; <code>--no-task-hook</code> leaves it out (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-M">IMPL-M</a> and <a class="id-ref" href="#IMPL-U">IMPL-U</a></p>
-<p>Blocks: <a class="id-ref" href="#IMPL-O">IMPL-O</a>, <a class="id-ref" href="#IMPL-P">IMPL-P</a> and <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-O">IMPL-O</a>, <a class="id-ref" href="#IMPL-P">IMPL-P</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> and <a class="id-ref" href="#IMPL-AO">IMPL-AO</a></p>
 <p>Files: <code>src/coworker/lead.py</code>, <code>src/coworker/cli_lead.py</code>, a new script under <code>src/coworker/analytics/hooks/</code>, <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a>, and a new test file for the hook. The function of <a class="id-ref" href="#IMPL-M">IMPL-M</a> that reads the Open Questions table is called and not copied.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AQ">TST-AQ</a> passes; <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a> is run with the script of <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <a id="impl-u--two-trials-with-a-real-session"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — Two trials with a real session</h3>
@@ -245,6 +245,13 @@
 <p>Blocks: nothing</p>
 <p>Files: <a href="../../../../../skills/lead-watch/SKILL.md"><code>skills/lead-watch/SKILL.md</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, <a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AV">TST-AV</a> passes.</p>
+<a id="impl-ao--a-missing-spec-is-a-hint"></a><h3 id="IMPL-AO"><a id="impl-ao"></a><a class="id-ref" href="#IMPL-AO">IMPL-AO</a> — A missing spec is a hint</h3>
+<p>Status: done 2026-12-28 (branch <code>fix/lead-start-spec-hint</code>)</p>
+<p><code>ww lead start</code> names the documents the spec lacks and starts all the same; the gate and the hook let a feature without a design or a plan through; the skill <code>worktree-lead</code> says how a lead works without a plan (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>). It changes what <a class="id-ref" href="#IMPL-J">IMPL-J</a> built.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-J">IMPL-J</a>, <a class="id-ref" href="#IMPL-M">IMPL-M</a>, <a class="id-ref" href="#IMPL-T">IMPL-T</a></p>
+<p>Blocks: nothing</p>
+<p>Files: <a href="../../../../../src/ww/lead.py"><code>src/ww/lead.py</code></a>, <a href="../../../../../src/ww/cli_lead.py"><code>src/ww/cli_lead.py</code></a>, <a href="../../../../../src/ww/analytics/hooks/task_gate.py"><code>src/ww/analytics/hooks/task_gate.py</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a>, <a href="../../../../../tests/python/test_task_gate.py"><code>tests/python/test_task_gate.py</code></a>.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-V">TST-V</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AQ">TST-AQ</a> pass.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -360,6 +367,11 @@
 <td>1.10.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-AM">IMPL-AM</a> added and done</td>
+</tr>
+<tr>
+<td>1.11.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AO">IMPL-AO</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

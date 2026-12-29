@@ -504,7 +504,6 @@ def held(folder: str | Path) -> list[Path]:
 def missing(checkout: str | Path) -> list[str]:
     """What a folder lacks before a lead may hand out work in it; nothing when it is ready (DSGN-H)."""
     from .config import load_feature
-    from .dashboard.spec_progress import named
 
     folder = Path(checkout)
     top = _git(folder, "rev-parse", "--show-toplevel").strip()
@@ -521,11 +520,15 @@ def missing(checkout: str | Path) -> list[str]:
         known = False
     if not known:
         lacks.append(f"no feature: {name} has no record (ww feature list)")
-    spec = named(folder, name)
-    absent = [kind for kind in NEEDED if not (spec and any((spec / kind).glob("*.md")))]
-    if absent:
-        lacks.append(f"no spec: docs/features/{name}/ lacks {', '.join(absent)}")
     return lacks
+
+
+def unwritten(checkout: str | Path, feature: str) -> list[str]:
+    """The documents of NEEDED that the feature does not have. The owner is told and may go on without them (ARD-AY)."""
+    from .dashboard.spec_progress import named
+
+    spec = named(Path(checkout), feature)
+    return [kind for kind in NEEDED if not (spec and any((spec / kind).glob("*.md")))]
 
 
 def _blocking(path: Path) -> list[str]:
@@ -567,10 +570,13 @@ def gate(checkout: str | Path, feature: str) -> str:
     """Why no task of the feature may be handed out now; "" when none of its open questions blocks (DSGN-H).
 
     Reads the one table in the feature's main design file. Prints nothing and raises nothing for a file it cannot read.
+    A feature without any design file has no question that blocks (ARD-AY).
     """
     from .dashboard.spec_progress import named
 
     path = (named(Path(checkout), feature) or Path(checkout) / "docs" / "features" / feature) / "design" / f"{feature}-design.md"
+    if not any(path.parent.glob("*.md")):
+        return ""
     try:
         blocking = _blocking(path)
     except (OSError, ValueError) as why:

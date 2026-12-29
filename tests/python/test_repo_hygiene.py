@@ -197,9 +197,7 @@ def test_the_self_evolving_docs_path_is_defined_once():
     """Five modules named docs/features/self-evolving-agent by hand.
 
     When the initiatives→features move landed, all five broke at once and
-    silently — the wrong-history directory, the auto-worker's state dir and
-    find-issues' default output all pointed at a directory that no longer
-    existed. constants.SELF_EVOLVING_DOCS is the one definition now.
+    silently: they pointed at a directory that no longer existed. constants.SELF_EVOLVING_DOCS is the one definition now.
 
     Asserted by derivation rather than by grepping for the literal, so a module
     that reaches for a *different* path fails here too.

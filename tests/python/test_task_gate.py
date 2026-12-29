@@ -135,12 +135,28 @@ def test_what_cannot_be_read_refuses(spec):
 
     plan.write_text("# Plan\n\nNothing yet.\n")
     assert "cannot be read" in _hook("impl-k", at)
-    plan.unlink()
-    assert "cannot be read" in _hook("impl-k", at)
     assert _hook("lead: tell the owner", at) == ""
 
     (at / "CLAUDE.local.md").unlink()
     assert "does not name one feature" in _hook("impl-k", at)
+
+
+def test_without_a_plan_any_title_passes_while_no_question_blocks(spec):
+    at, design = spec.parents[2], spec / "design" / "search-design.md"
+    (spec / "impl-plan" / "search-impl-plan.md").unlink()
+    assert _hook("fix-login: write the tests", at) == ""
+    design.write_text(GATE.replace("| no |", "| yes |"))
+    assert "QUES-A: Which name?" in _hook("fix-login", at)
+    assert _hook("lead: wait for the owner", at) == ""
+
+    shutil.rmtree(spec)  # no spec at all
+    assert _hook("fix-login", at) == ""
+
+
+def test_a_plan_without_a_design_is_still_checked(spec):
+    shutil.rmtree(spec / "design")
+    assert _hook("impl-k", spec.parents[2]) == ""
+    assert "begins with the id" in _hook("fix-login", spec.parents[2])
 
 
 def test_the_folder_may_be_inside_the_checkout_and_outside_one_it_refuses(spec, tmp_path):

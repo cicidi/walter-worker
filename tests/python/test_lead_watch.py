@@ -72,6 +72,20 @@ def test_somebody_else_may_begin_with_a_sessions_word(body, waits):
     assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a")])) == [], "with the owner's account sessions write so"
 
 
+def test_a_bots_comment_is_no_answer_and_hides_none():
+    bot = _comment("Coverage is 91%", "b", "github-actions")
+    bot["author"]["__typename"] = "Bot"
+    assert _lines(_issue(comments=[ASKED, bot])) == []
+    pull = {**_issue(12, (), [ASKED, bot]), "kind": "pull request "}
+    assert _lines(pull) == []
+    assert "by ann" in _lines(_issue(comments=[ASKED, _comment("Firefox", "a", "ann"), bot]))[0]
+
+
+def test_github_is_asked_whether_a_bot_wrote_it():
+    for query in (watch.QUERY, watch.FINISHED):
+        assert query.count("author{__typename login}") == query.count("author{") > 0
+
+
 def test_an_issue_given_back_waits_again_once_the_label_is_off():
     claim, back = (_comment(f"{word}: fix/7 @ app\n{watch.mark(ME)}", word) for word in ("claimed-by", "handed-off"))
     assert _lines(_issue(comments=[claim, back]))[0].startswith("new #7")
