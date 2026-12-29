@@ -52,6 +52,7 @@ The specifications are ordered by area, and an area holds many requirements, so 
 | **Memory across sessions** | Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used. | [memory-platform](../../memory-platform/prd/memory-platform-prd.md) | [memory](../../../../pic/features/memory.png) |
 | **A lead and its team** | One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository. | [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md) | [lead](../../../../pic/features/lead.png) |
 | **Claude Code and Codex side by side** | Codex gets the same rules, edit gate, records, Live page and memory. The tasks on the tracker say which agent has each, and a lead can give one of them to the other agent. | [agents beside Claude Code](walter-worker-prd-other-agents.md) | [tasks](../../../../pic/features/tasks.png) |
+| **Ask another model** | One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. | [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.md) | [ask](../../../../pic/features/ask.png) |
 | **Unattended review** | A look through a project's requirements, design and tests that writes down what it found, once or in a loop. | [autoworker](../../autoworker/prd/autoworker-prd.md) | [review-loop](../../../../pic/features/review-loop.png) |
 
 ## Out of Scope
@@ -74,3 +75,4 @@ The specifications are ordered by area, and an area holds many requirements, so 
 | 0.1.0 | 2026-12-27 | PRD-Y, PRD-Z and the list (cicidi/walter-worker#253) |
 | 0.1.1 | 2026-12-28 | Claude status bar: whether the session is a lead (cicidi/walter-worker#262) |
 | 0.2.0 | 2026-12-28 | Claude Code and Codex side by side (cicidi/walter-worker#251, cicidi/walter-worker#252) |
+| 0.3.0 | 2026-12-28 | Ask another model (cicidi/walter-worker#272) |
