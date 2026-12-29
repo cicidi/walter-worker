@@ -283,3 +283,5 @@ def test_the_status_line_says_when_the_private_context_was_not_loaded(home, tmp_
     for part in ("own", "above"):
         (sessions / f"private-{part}").touch()
     assert "private context not loaded" not in draw(told(folder))
+    (sessions / "private-own").write_text(f"?{folder}/AGENTS.local.md\n")  # git gave no answer
+    assert "private context not loaded" in draw(told(folder))

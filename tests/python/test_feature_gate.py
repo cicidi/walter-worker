@@ -490,6 +490,52 @@ def test_a_hidden_agents_file_refuses_the_first_edit_once(private):
     assert not denied(private.call("Edit", session="s2", file_path=private.repo / "a.py"))
 
 
+def _transcript(box, *files):
+    path = box.tmp / "t.jsonl"
+    rows = [{"type": "user", "text": '"attachment":{"type":"instructions"'},
+            {"type": "attachment", "attachment": {"type": "instructions", "files": [{"path": str(f), "type": "Project", "content": "x"} for f in files]}}]
+    path.write_text("".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
+    return str(path)
+
+
+@pytest.mark.parametrize("guessed", [True, False])
+@pytest.mark.parametrize("loaded", [True, False])
+def test_what_the_transcript_says_was_loaded_counts(private, guessed, loaded):
+    """walter-worker TST-DE: at the start nobody can know it, so the first edit looks it up."""
+    private.mark("s1", "own", "above")
+    shared, claude = private.repo / "AGENTS.md", private.repo / "CLAUDE.md"
+    shared.write_text("# Rules\n")
+    claude.write_text("x\n")
+    folder = private.home / ".ww/analytics/sessions/s1"
+    (folder / "agents-there").write_text(str(shared))
+    if guessed:
+        (folder / "agents-hidden").write_text(f"{shared}\n{claude}")
+    said = _transcript(private, claude, *([shared] if loaded else []))
+    reply = private.call("Edit", file_path=private.repo / "a.py", transcript_path=said)
+    assert denied(reply) is not loaded
+    assert loaded or f"did not load {shared}" in reply["permissionDecisionReason"] and str(claude) in reply["permissionDecisionReason"]
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py", transcript_path=said))
+
+
+def test_a_transcript_that_says_nothing_leaves_the_guess(private):
+    private.mark("s1", "own", "above")
+    (private.repo / "AGENTS.md").write_text("# Rules\n")
+    folder = private.home / ".ww/analytics/sessions/s1"
+    (folder / "agents-there").write_text(f"{private.repo}/AGENTS.md")
+    (private.tmp / "t.jsonl").write_text('{"type":"user"}\n')
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py", transcript_path=str(private.tmp / "t.jsonl")))
+    assert (folder / "agents-there").exists()
+
+
+def test_a_file_git_says_nothing_about_refuses_the_first_edit_once(private):
+    """walter-worker TST-DC."""
+    private.mark("s1", "own", "above")
+    (private.home / ".ww/analytics/sessions/s1/private-own").write_text(f"?{private.repo}/AGENTS.local.md\n")
+    reply = private.call("Edit", file_path=private.repo / "a.py")
+    assert denied(reply) and "git does not say whether" in reply["permissionDecisionReason"]
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py"))
+
+
 CLAUDE_FILES = ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "sub/CLAUDE.md"]
 
 
@@ -500,10 +546,21 @@ def with_agents(private):
     return private
 
 
-@pytest.mark.parametrize("name", CLAUDE_FILES)
+def test_a_private_file_under_the_old_name_may_be_made(with_agents):
+    """As long as new private files get that name (project_files.for_new)."""
+    edit = dict(file_path=with_agents.repo / "CLAUDE.local.md")
+    assert not denied(with_agents.call("Write", **edit))
+    write_mark = with_agents.home / ".ww/status/new-names"
+    write_mark.parent.mkdir(exist_ok=True)
+    write_mark.touch()
+    reply = with_agents.call("Write", **edit)
+    assert denied(reply) and f"into {with_agents.repo}/AGENTS.local.md instead" in reply["permissionDecisionReason"]
+
+
+@pytest.mark.parametrize("name", [n for n in CLAUDE_FILES if n != "CLAUDE.local.md"])
 def test_a_new_claude_file_is_refused_beside_agents(with_agents, name):
     box = with_agents
-    right = {"CLAUDE.local.md": "AGENTS.local.md", "sub/CLAUDE.md": "sub/AGENTS.md"}.get(name, "AGENTS.md")
+    right = {"sub/CLAUDE.md": "sub/AGENTS.md"}.get(name, "AGENTS.md")
     for reply in (box.call("Write", file_path=box.repo / name),
                   box.call("apply_patch", cwd=box.repo, turn_id="t1", command=PATCH.format(f"*** Add File: {name}\n+x"))):
         assert denied(reply) and f"into {box.repo / right} instead" in reply["permissionDecisionReason"]

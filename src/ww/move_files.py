@@ -14,6 +14,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import click
+
 from . import backup, cli_check, config, migrate, places, project_files
 from .analytics.hooks import private_context
 from .config import load_project_catalog
@@ -27,6 +29,7 @@ PRIVATE, OLD_PRIVATE = project_files.PRIVATE, project_files.OLD_PRIVATE
 @dataclass
 class Report:
     old: list[str] = field(default_factory=list)     # what is older, so nothing is moved
+    again: list[str] = field(default_factory=list)   # the sessions that have to be started again
     moved: list[str] = field(default_factory=list)
     left: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
@@ -36,10 +39,11 @@ class Report:
     def lines(self, dry_run: bool) -> list[str]:
         out = []
         if self.old:
-            out += ["Nothing was moved, because an older session or program does not know the new names. Then run ww upgrade again:",
+            out += ["Nothing was moved, because an older session or program does not know the new names. Then run ww upgrade again; in a "
+                    "terminal it asks whether to move the files although older sessions run:",
                     *(f"  {line}" for line in self.old)]
         for title, lines in (("Would be moved" if dry_run else "Moved", self.moved), ("Left as it is", self.left), ("Errors", self.errors),
-                             ("To look at", self.look), ("Still to do", self.todo)):
+                             ("To look at", self.look), ("To start again, each edit is refused in them until then", self.again), ("Still to do", self.todo)):
             if lines:
                 out += [f"{title}:", *(f"  {line}" for line in dict.fromkeys(lines))]
         return out + (["Nothing was changed: this was a dry run."] if dry_run else [])
@@ -77,7 +81,8 @@ def old_private(folders: list[Path]) -> list[Path]:
 # ── who is older (DSGN-V) ───────────────────────────────────────────────────
 
 
-def _older_sessions(home: Path) -> list[str]:
+def _older_sessions(home: Path) -> tuple[list[str], str]:
+    """The sessions that run with hooks from before the new names, wherever they are, and why nobody can say it, or ""."""
     folder = migrate.claude_dir(home) / "sessions"
     unreadable = "the list of the running sessions of Claude Code cannot be read, so nobody can say whether one is older: {}"
     out = []
@@ -89,10 +94,10 @@ def _older_sessions(home: Path) -> list[str]:
         except FileNotFoundError:  # that one ended just now
             pass
         except (OSError, ValueError) as error:
-            return [unreadable.format(error)]
+            return [], unreadable.format(error)
         running = live._quick() if live._processes() else None
         if running is None:
-            return [unreadable.format(folder)]
+            return [], unreadable.format(folder)
         out = [f"the session of Claude Code {sid} in {entry.get('cwd') or 'an unknown folder'}: end it, or end it and go on with claude --resume {sid}"
                for sid, entry in running.items() if not private_context.handed_over(sid)]
     now = time.time()
@@ -106,7 +111,7 @@ def _older_sessions(home: Path) -> list[str]:
                 and kept.is_dir() and live.process_runs(kept) is not False and not private_context.handed_over(path.name):
             out.append(f"the session of Codex {path.name} in {record.get('cwd') or 'an unknown folder'}: end it, or end it and go on with "
                        f"codex resume {path.name}")
-    return out
+    return out, ""
 
 
 def codex_plugin(home: Path) -> Path | None:
@@ -123,9 +128,9 @@ def codex_plugin(home: Path) -> Path | None:
     return None
 
 
-def older(home: Path) -> list[str]:
-    """What on this machine does not know the new names, each with what the user does about it."""
-    out = _older_sessions(home)
+def older_programs(home: Path) -> list[str]:
+    """What on this machine does not know the new names and would start older sessions, each with what the user does about it."""
+    out = []
     if (migrate.claude_dir(home) / "sessions").is_dir() or live._claude():
         if why := cli_check.no_hand_over(home, "shared"):
             out.append(f"Claude Code would not get the files under their new names: {why}")
@@ -186,6 +191,8 @@ def move_private_files(folders: list[Path], report: Report, dry_run: bool) -> li
         except OSError as error:
             report.errors.append(f"no private file was moved, because the copies could not be made: {error}")
             return stay + [old for old, *_ in go]
+    if folders:  # before the first file: a run that is stopped goes on
+        _switch()
     for old, new, line in go:
         try:
             done = project_files.move_private(old)
@@ -230,15 +237,37 @@ def look_at(folders: list[Path], report: Report) -> None:
 # ── all of it ───────────────────────────────────────────────────────────────
 
 
+def _switch() -> None:
+    """From now on new private files have the new name too."""
+    mark = project_files.switched()
+    places.mkdir(mark.parent)
+    mark.touch()
+
+
+def _may_move(home: Path, report: Report, dry_run: bool) -> bool:
+    """Whether every program knows the new names, and the user agrees to start the older sessions again."""
+    report.old = older_programs(home)
+    sessions, unknown = _older_sessions(home)
+    report.old += [unknown] if unknown else []
+    if sessions and not report.old and not dry_run and _is_terminal():
+        click.echo("These sessions were started before walter-worker knew the new names. Once the files are moved, every edit is refused "
+                   "in them until they are started again:")
+        for line in sessions:
+            click.echo(f"  {line}")
+        if click.confirm("Move the files now?", default=False):
+            report.again = sessions
+            return True
+    report.old += sessions
+    return not report.old
+
+
 def run(dry_run: bool) -> Report:
     home, report = Path.home(), Report()
     projects = load_project_catalog().projects
     folders = {project.name: real_checkouts(project) for project in projects}
     report.left += [f"{p.name}: {p.local_path} is not there" for p in projects if not folders[p.name]]
     every = list(dict.fromkeys(folder for found in folders.values() for folder in found))
-    if every:
-        report.old = older(home)
-    if report.old and not dry_run:
+    if every and not _may_move(home, report, dry_run) and not dry_run:
         return report
     move_private_files(every, report, dry_run)
     if every:

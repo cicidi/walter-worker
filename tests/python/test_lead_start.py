@@ -140,7 +140,7 @@ def test_a_checkout_is_refused_with_each_thing_it_lacks(monkeypatch, tmp_path):
     (at / "CLAUDE.local.md").unlink()
     out, ran = _run(monkeypatch, at, "--print")
     assert out.exit_code != 0 and not ran
-    assert "no feature context" in out.output and "AGENTS.local.md" in out.output
+    assert "no feature context" in out.output and "CLAUDE.local.md" in out.output
 
 
 def test_a_spec_that_is_not_complete_is_a_hint_and_the_lead_starts(monkeypatch, tmp_path):

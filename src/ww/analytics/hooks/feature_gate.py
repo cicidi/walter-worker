@@ -347,6 +347,8 @@ def hides_rules(payload):
         if any(taken.samefile(shared) for taken in project_files.taken_in(Path(path), text)):
             continue
         private = os.path.basename(path) == project_files.OLD_PRIVATE
+        if private and project_files.for_new() == project_files.OLD_PRIVATE:
+            continue
         return (f"{path} would hide {shared}, the rules of this project, from Claude Code (walter-worker DSGN-W). "
                 f"Write the text into {folder / (project_files.PRIVATE if private else project_files.SHARED)} instead"
                 + (", which git must ignore." if private else "."))
@@ -364,7 +366,10 @@ def not_read(payload):
     if private and not private_context.said_before(folder, "private-refused", private):
         return ("The private files of the user were not handed over at the start of this session: "
                 f"{', '.join(private)}. Read them, follow them, and then repeat this edit. It is refused only once.")
-    hidden = private_context.hidden_at_start(sid)
+    unanswered = private_context.unanswered(sid)
+    if unanswered and not private_context.said_before(folder, "private-unanswered", unanswered):
+        return private_context.no_answer(unanswered) + ". Then repeat this edit. It is refused only once."
+    hidden = private_context.hidden_from(sid, payload.get("transcript_path") or "")
     if hidden and not private_context.said_before(folder, "hidden-refused", hidden):
         return private_context.hidden_line(hidden) + " Then repeat this edit. It is refused only once."
     return ""

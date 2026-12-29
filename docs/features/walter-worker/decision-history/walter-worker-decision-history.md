@@ -214,3 +214,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.17.1 | 2026-12-28 | Part 02 goes to ARD-AF (cicidi/walter-worker#286) |
 | 0.17.2 | 2026-12-28 | Part 02 goes to ARD-AI (cicidi/walter-worker#286) |
 | 0.17.3 | 2026-12-28 | Part 02 goes to ARD-AJ (cicidi/walter-worker#286) |
+| 0.17.4 | 2026-12-28 | Part 02 goes to ARD-AK (cicidi/walter-worker#286) |

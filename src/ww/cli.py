@@ -20,7 +20,7 @@ from .models import (
     KnowledgePoolEntry, SlackRef,
 )
 from .adapters import ADAPTERS
-from .adapters.claude import _resolve_local_md
+from .adapters.claude import _resolve_local_md, private_texts_to_change
 from .constants import STATE_DIR
 from .features.manager import FeatureManager
 from .templates.local_claude_md import (
@@ -266,6 +266,7 @@ def init(is_global, is_project):
             return
 
         project_config = project_config_here(Path.cwd())
+        local_md_path = _resolve_local_md(Path.cwd())  # first: what cannot be written leaves the folder as it is
         places.mkdir(project_config.parent)
         # The template holds nothing the scan found. In the home folder this is the global file.
         existing_config = project_config.exists()
@@ -289,7 +290,6 @@ def init(is_global, is_project):
         docs_dir.mkdir(parents=True, exist_ok=True)
         console.print("[green]Created docs/ directory[/green]")
 
-        local_md_path = _resolve_local_md(Path.cwd())
         existing_local = local_md_path.exists()
 
         # Refresh in place. This used to regenerate from the pristine template
@@ -1502,7 +1502,7 @@ def feature_remove(name, proj_dir, force):
     for other, shown in places.items():
         if not other.exists() or other == pd.resolve():
             continue
-        texts = {file: file.read_text(encoding="utf-8") for file in project_files.private_files(other)}
+        texts = private_texts_to_change(other)
         updated = {file: new for file, text in texts.items() if (new := remove_feature_from_local_md(text, name)) != text}
         if updated:
             backup.snapshot(updated, "feature-remove")

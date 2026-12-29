@@ -167,6 +167,66 @@ _long() { python3 -c "import sys; n=int(sys.argv[1]); print(''.join(f'{sys.argv[
   [ "$(grep -c OWNWORD <<< "$(_text)")" = 1 ]
 }
 
+# TST-DA: Claude Code would have the text twice.
+@test "a text that Claude Code loads by itself is not handed over again" {
+  echo OWNWORD | tee "$PROJ/CLAUDE.local.md" > "$PROJ/AGENTS.local.md"  # the same text under both names
+  _hand own "$PROJ"
+  [ -z "$output" ]
+  rm "$PROJ/CLAUDE.local.md" && ln -s AGENTS.local.md "$PROJ/CLAUDE.local.md"  # one leads to the other
+  _hand own "$PROJ"
+  [ -z "$output" ]
+  rm "$PROJ/CLAUDE.local.md" && printf 'more\n@AGENTS.local.md\n' > "$PROJ/CLAUDE.local.md"
+  _hand own "$PROJ"
+  [ -z "$output" ]
+  _hand own "$PROJ/src"  # from a subfolder the import is not followed
+  [[ "$(_text)" == *OWNWORD* ]]
+  rm "$PROJ/CLAUDE.local.md"
+  printf '# Rules\n@AGENTS.local.md\n' > "$PROJ/AGENTS.md"
+  _hand own "$PROJ"
+  [ -z "$output" ]
+}
+
+@test "a private file that takes in the old one does not send the agent to read it again" {
+  echo OLDWORD > "$PROJ/CLAUDE.local.md"
+  printf 'OWNWORD\n@CLAUDE.local.md\n' > "$PROJ/AGENTS.local.md"
+  _hand own "$PROJ"
+  [[ "$(_text)" == *OWNWORD* && "$(_text)" != *"read it there"* ]]
+}
+
+@test "one file under two folders' names is told once" {
+  echo OWNWORD > "$BOX/AGENTS.local.md"
+  ln -s ../AGENTS.local.md "$PROJ/AGENTS.local.md"
+  _hand own "$PROJ"
+  [[ "$(_text)" == *OWNWORD* ]]
+  _hand above "$PROJ"
+  [ -z "$output" ]
+}
+
+# TST-DB: Claude Code counts two for an emoji.
+@test "the limit holds with emoji and with files in many folders" {
+  _size() { python3 -c "import sys,json; print(len(json.load(sys.stdin)['hookSpecificOutput']['additionalContext'].encode('utf-16-le')) // 2)" <<< "$output"; }
+  python3 -c "print('😀😀😀 a line\n' * 850)" > "$PROJ/AGENTS.local.md"
+  _hand own "$PROJ"
+  [ "$(_size)" -le 9500 ] && [ "$(_size)" -gt 9000 ]
+  [[ "$(_text)" == *"characters are missing; read the rest in the file"* ]]
+  at="$PROJ"
+  for n in $(seq 25); do at="$at/folder-with-a-longer-name-$n"; mkdir "$at"; _long 3000 "level$n" > "$at/AGENTS.local.md"; done
+  _hand above "$at"
+  [ "$(_size)" -le 9500 ]
+  [[ "$(_text)" == *"level25 line 0"*"There was no room for the private files $PROJ/"*"and more in the folders above"* ]]
+}
+
+# TST-DC: a repository of another user, which git refuses to look into.
+@test "when git gives no answer the file is written down as not handed over" {
+  echo OWNWORD > "$PROJ/AGENTS.local.md"
+  mkdir "$TEST_TMP/bin"
+  printf '#!/bin/sh\necho "fatal: detected dubious ownership in repository" >&2; exit 128\n' > "$TEST_TMP/bin/git"
+  chmod +x "$TEST_TMP/bin/git"
+  PATH="$TEST_TMP/bin:$PATH" _hand own "$PROJ"
+  [ -z "$output" ]
+  [ "$(cat "$WW/analytics/sessions/s1/private-own")" = "?$PROJ/AGENTS.local.md" ]
+}
+
 @test "the mark is left also when there is nothing to hand over" {
   _hand above "$PROJ"
   [ -z "$output" ]

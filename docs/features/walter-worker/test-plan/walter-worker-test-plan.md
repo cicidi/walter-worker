@@ -35,7 +35,7 @@ These cases belong to no area:
 | **TST-Y** | PRD-J | After the whole suite an empty home folder is still empty; the hook names the skill whose text changed without a new version, reads the staged file, and lets a deleted skill pass | TST-N and TST-Q of the [part on developer tooling](walter-worker-test-plan-dev-tooling.md) | pass 2026-12-26 |
 | **TST-AA** | PRD-X | The new folder and variable count before the old ones, in Python and in the shell, and both give the same folder; a `~/.ww` that is not ours does not count; a project's `.ww/` counts before its `.coworker/` in each folder on the way up; only the files on the guard's list name an old one | `tests/python/test_places.py` | pass 2026-12-27, Linux, with the short list |
 | **TST-AB** | PRD-X | With only the old folder, only the new one, or the new one and its link, every area reads and writes the same data; the tmux file finds its scripts and plugins in all three | `tests/python/test_places.py` and the tests of each area | pass 2026-12-27 on Linux, on a clean clone of `cd6b4a0a` |
-| **TST-AC** | PRD-X | The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder `~/.ww` that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it | `tests/python/test_new_name.py` | pass 2026-12-27 on Linux, on a clean clone of `f8ac2af0`; pass 2026-12-28 on a Mac of GitHub, the swap call included ([run](https://github.com/cicidi/walter-worker/actions/runs/52367611818)) |
+| **TST-AC** | PRD-X | The move keeps every file and leaves the link; a database that is open during the move goes on, in both journal modes; without the swap call a file written in between is kept, and it replaces none that came into the new folder meanwhile; a second run changes nothing, and it finishes a stopped one; after the move the installer, the purge, the status line and the uninstall for OpenCode still know what is ours; a folder `~/.ww` that is not ours, or a failed rename, leaves all as it was and says why; no plugin update moves it | `tests/python/test_new_name.py` | pass 2026-12-27 on Linux, on a clean clone of `f8ac2af0`; pass 2026-12-28 on a Mac of GitHub, the swap call included ([run](https://github.com/cicidi/walter-worker/actions/runs/52367611818)) |
 | **TST-AD** | PRD-X | A new installation has `~/.ww`, with `~/.coworker` as a link to it; the purge removes both; the uninstall leaves both | `tests/python/test_new_name.py`, `tests/setup/` | pass 2026-12-27 on Linux, on a clean clone of `cd6b4a0a` |
 | **TST-AE** | PRD-X | `python -m coworker.<module>` of an older hook runs the module of the package `ww`, and both names give the same module object; a new hook works with a build that has no `ww` | `tests/python/test_new_name.py` | pass 2026-12-27, Linux |
 | **TST-AG** | PRD-AA | `CLAUDE.md` holds one line; Codex gets the private file first, a long one cut, and Claude Code does not; `ww init` prints the command | `test_hooks.py`, `test_repo_hygiene.py`, `test_init_command.py`; a real Codex by hand | pass 2026-12-28, Codex 0.154.0 |
@@ -43,7 +43,7 @@ These cases belong to no area:
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
-TST-AI to TST-CN, about `AGENTS.md` and `AGENTS.local.md`, are in the part [the project's two files](walter-worker-test-plan-project-files.md).
+TST-AI to TST-CN and TST-DA to TST-DF, about `AGENTS.md` and `AGENTS.local.md`, are in the part [the project's two files](walter-worker-test-plan-project-files.md).
 
 ## Test Execution Order
 
@@ -71,7 +71,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-AA | TST-AG |
 | PRD-AB, PRD-AC | TST-AH |
 | PRD-AD | none: a rule for documents, checked in the review of each feature |
-| PRD-AE to PRD-AS | TST-AI to TST-CN, in the [part](walter-worker-test-plan-project-files.md#traceability) |
+| PRD-AE to PRD-AS | TST-AI to TST-CN and TST-DA to TST-DF, in the [part](walter-worker-test-plan-project-files.md#traceability) |
 
 ## Change Log
 
@@ -98,6 +98,8 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | 0.16.2 | 2026-12-28 | TST-AH: a feature activated later, a session of unknown kind; run again, passes |
 | 0.16.3 | 2026-12-28 | TST-AH: a call that the user stops; passes |
 | 0.16.4 | 2026-12-28 | Traceability of PRD-AD |
+| 0.16.5 | 2026-12-28 | TST-AC: a file that comes into `~/.ww` during the move is not replaced |
 | 0.17.0 | 2026-12-28 | Part added: the project's two files, TST-AI to TST-CJ, none run |
 | 0.17.1 | 2026-12-28 | The part on the project's two files goes to TST-CK |
 | 0.17.2 | 2026-12-28 | The part on the project's two files goes to TST-CN |
+| 0.17.3 | 2026-12-28 | The part on the project's two files goes to TST-DF |

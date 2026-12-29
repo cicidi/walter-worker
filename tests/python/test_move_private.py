@@ -269,7 +269,7 @@ def waits(machine, says):
     write(app / OLD, "mine")
     said = machine.upgrade()
     assert says in said and "Nothing was moved" in said and (app / OLD).read_text() == "mine" and not (app / NEW).exists(), said
-    assert not machine.backups()
+    assert not machine.backups() and project_files.for_new() == OLD
     return app, said
 
 
@@ -278,6 +278,46 @@ def test_one_older_session_stops_the_whole_run(machine):
     machine.session("old-1")
     _, said = waits(machine, "claude --resume old-1")
     assert "new-1" not in said
+
+
+def ask(machine, monkeypatch, answer):
+    from ww import move_files
+    monkeypatch.setattr(move_files, "_is_terminal", lambda: True)
+    return machine.upgrade(input=answer)
+
+
+@pytest.mark.parametrize("answer", ["y\n", "n\n", "\n"])
+def test_at_a_terminal_the_user_may_move_with_older_sessions(machine, monkeypatch, answer):
+    """Each is named before the question, wherever it runs, and the name for new files is switched with the move."""
+    machine.session("old-1")
+    machine.session("cx-1", "other", agent="codex")
+    app = machine.project()
+    write(app / OLD, "mine")
+    said = ask(machine, monkeypatch, answer)
+    before, _, after = said.partition("Move the files now?")
+    assert "claude --resume old-1" in before and "codex resume cx-1" in before and " in /x" in before
+    yes = answer.startswith("y")
+    assert (app / NEW).exists() is yes and (app / OLD).exists() is not yes and project_files.for_new() == (NEW if yes else OLD)
+    assert ("To start again" in after) is yes and "claude --resume old-1" in after
+
+
+def test_an_older_program_is_no_question(machine, monkeypatch):
+    older_hooks(machine.plugin)
+    machine.session("old-1")
+    app = machine.project()
+    write(app / OLD, "mine")
+    said = ask(machine, monkeypatch, "y\n")
+    assert "Move the files now?" not in said and (app / OLD).exists() and "update it" in said and "old-1" in said
+
+
+def test_new_files_get_the_new_name_after_the_move(machine):
+    machine.upgrade()
+    assert project_files.for_new() == OLD, "no project: nobody looked for older sessions"
+    machine.project()
+    machine.upgrade("--dry-run")
+    assert project_files.for_new() == OLD
+    machine.upgrade()
+    assert project_files.for_new() == NEW, "also when there was nothing to move"
 
 
 def test_one_older_codex_session_stops_the_whole_run(machine):

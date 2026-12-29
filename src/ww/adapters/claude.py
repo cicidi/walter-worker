@@ -35,31 +35,20 @@ FEATURE_MARKER_RE = re.compile(
 
 
 def _resolve_local_md(project_dir: Path | None) -> Path:
-    """The private file to write to. When it will be a new one, the sessions that cannot see it are named."""
     try:
-        target = project_files.private_file_for_writing(project_dir or Path.cwd())
+        return project_files.private_file_for_writing(project_dir or Path.cwd())
     except project_files.NotWritten as error:
         raise click.ClickException(str(error)) from None
-    if target.name == project_files.PRIVATE and not target.exists():
-        for line in _blind_sessions(target):
-            click.echo(line, err=True)
-    return target
 
 
-def _blind_sessions(target: Path) -> list[str]:
-    """One line for each session of Claude Code in this checkout that was started before walter-worker knew the new name."""
-    from ..analytics.hooks.private_context import handed_over, top_of
-    from ..dashboard import live
-
+def private_texts_to_change(folder: Path) -> dict[Path, str]:
+    """The private files of the folder with their texts, for a command that changes them."""
     try:
-        sessions = live.live_sessions(quick=True)["sessions"]
-    except Exception:  # noqa: BLE001 - it is only a hint, and the file matters more
-        return []
-    top = top_of(target.parent)
-    return [f"The session {s.get('name') or s['id'][:8]} was started before this file could be seen: it does not get {target} "
-            f"until it is resumed (claude --resume {s['id']})"
-            for s in sessions if s.get("agent", "claude-code") == "claude-code" and s.get("cwd") and s["state"] != "ended"
-            and top_of(s["cwd"]) == top and not handed_over(s["id"])]
+        for file in (files := project_files.private_files(folder)):
+            project_files.may_be_written(file)
+    except project_files.NotWritten as error:
+        raise click.ClickException(str(error)) from None
+    return {file: file.read_text(encoding="utf-8") for file in files}
 
 
 class OpenBlock(click.ClickException):
@@ -637,20 +626,19 @@ def remove_feature(project_dir: Path | None = None) -> list[str]:
     """Take the active feature out of the private file; when both names are there, out of both, or the old one would count."""
     from ..templates.local_claude_md import remove_feature_from_local_md
 
-    targets = project_files.private_files(project_dir or Path.cwd())
-    if not targets:
+    texts = private_texts_to_change(project_dir or Path.cwd())
+    if not texts:
         return ["no private file found, nothing to remove"]
-    texts = [(target, target.read_text(encoding="utf-8")) for target in targets]
-    for target, content in texts:
+    for target, content in texts.items():
         _refuse_open_feature(content, target)
     actions = []
-    for target, content in texts:
+    for target, content in texts.items():
         name = active_feature(content)
         updated = remove_feature_from_local_md(content, name) if name else content
         if updated != content:
             write_whole(target, updated)
             actions.append(f"removed feature '{name}' from {target.name}")
-    return actions or [f"no feature in {targets[0].name}"]
+    return actions or [f"no feature in {next(iter(texts)).name}"]
 
 
 def _remove_all_feature_blocks(content: str) -> str:

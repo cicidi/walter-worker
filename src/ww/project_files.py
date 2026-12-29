@@ -1,7 +1,7 @@
 """The names of a project's two files, and who may read, hide and write them (walter-worker DSGN-S).
 
 AGENTS.md holds the shared rules and AGENTS.local.md the user's private context. The names from before, CLAUDE.md and
-CLAUDE.local.md, are read after them. No other code writes the old names; tests/python/test_project_files.py looks for it.
+CLAUDE.local.md, are read after them. No other code names the old ones; tests/python/test_project_files.py looks for it.
 
 Standard library only, and it runs on Python 3.9: the hooks load this file by its path, as they do places.py.
 """
@@ -14,7 +14,15 @@ import re
 import shlex
 import subprocess
 from contextlib import suppress
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+
+try:
+    from . import places
+except ImportError:  # loaded by its path
+    _spec = spec_from_file_location("places", Path(__file__).resolve().with_name("places.py"))
+    places = module_from_spec(_spec)
+    _spec.loader.exec_module(places)
 
 SHARED = "AGENTS.md"
 OLD_SHARED = "CLAUDE.md"
@@ -31,15 +39,31 @@ _MANAGED = (Path("/etc/claude-code/managed-settings.json"), Path("/Library/Appli
 #: The value of its setting that reads it beside the Claude files.
 BOTH = "claude-md-and-agents-md"
 #: What the user can do about a hidden AGENTS.md.
-WAY_OUT = (f"To have it read, set \"Project instructions\" to {BOTH} in /config, or move the shared rules into {SHARED} "
-           f"and your own notes into {PRIVATE}.")
+WAY_OUT = (f"To have it read beside the Claude files, set \"Project instructions\" to {BOTH} in /config. ww upgrade gives your "
+           f"private files the name {PRIVATE}, which hides nothing.")
 
 FEATURE = re.compile(r"<!--\s*(?:WW-FEATURE|FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
-#: A line that takes in another file, as Claude Code reads it: `@` and a path, not inside a word.
-_TAKES_IN = re.compile(r"(?m)(?:^|(?<=\s))@((?:~/|\.{0,2}/)?[\w.][\w./-]*)")
+#: `@` and a path, not inside a word.
+_TAKES_IN = re.compile(r"(?m)(?:^|(?<=[\s*_>]))@((?:[^\s\\]|\\ )+)")
+_COMMENT = re.compile(r"(?s)<!--.*?(?:-->|\Z)")
+_FENCE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})")
+_HTML = re.compile(r"(?i) {0,3}</?(?:div|p|pre|table|details|summary|section|center|blockquote|ul|ol|li|dl|h[1-6]|script|style)\b")
 
 
 # ── reading ─────────────────────────────────────────────────────────────────
+
+
+def for_new() -> str:
+    """What a new private file is called: the old name until `ww upgrade` has moved the files of this machine.
+
+    Before that sessions may be open whose hooks do not know the new one: they would find no feature in it and refuse every edit.
+    """
+    return PRIVATE if switched().is_file() else OLD_PRIVATE
+
+
+def switched() -> Path:
+    """The file that says that this machine uses the new names."""
+    return Path(places.folder(), "status", "new-names")
 
 
 def private_files(folder) -> list[Path]:
@@ -76,17 +100,47 @@ def feature_text(folder) -> str:
 
 def named(folder) -> str:
     """The path to name in a message: of the private file that is there, else of the one that would be made."""
-    return str(next(iter(private_files(folder)), Path(folder, PRIVATE)))
+    return str(next(iter(private_files(folder)), Path(folder, for_new())))
 
 
 # ── what hides AGENTS.md from Claude Code ───────────────────────────────────
 
 
+def _prose(text: str) -> str:
+    """The text without the places where Claude Code 2.1.349 leaves an `@` alone: code, comments, HTML and the head of the file."""
+    out, fence, code, html, blank = [], "", False, False, True
+    for line in re.sub(r"\A\ufeff?---\n.*?\n---(?:\n|\Z)", "", text, flags=re.S).splitlines():
+        mark = _FENCE.match(line)
+        if fence:
+            fence = "" if mark and mark[1].startswith(fence) else fence
+            continue
+        empty = not line.strip()
+        code = line.startswith(("    ", "\t")) and (blank or code) or code and empty
+        html = not empty and (html or bool(_HTML.match(line)))
+        blank = empty
+        if mark and not code:
+            fence = mark[1]
+        elif not code and not html:
+            out.append(line)
+    return _COMMENT.sub("", re.sub(r"(?s)(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)", "", "\n".join(out)))
+
+
 def taken_in(path: Path, text: str) -> list[Path]:
-    """The files that lines such as `@AGENTS.md` take in, as far as they are there."""
-    found = (Path(os.path.normpath(os.path.expanduser(name) if name.startswith("~") else os.path.join(path.parent, name)))
-             for name in _TAKES_IN.findall(text))
-    return [file for file in dict.fromkeys(found) if file.is_file()]
+    """The files that lines such as `@AGENTS.md` take in, as far as they are there. A link counts from where it leads."""
+    found = []
+    for name in _TAKES_IN.findall(_prose(text)):
+        name = name.split("#")[0].replace("\\ ", " ").rstrip("*_").rstrip(".,:;!?)]}").rstrip("*_")
+        file = Path(os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(path)), os.path.expanduser(name))))
+        if name and file not in found and file.is_file():
+            found.append(file)
+    return found
+
+
+def _says_something(path: Path) -> bool:
+    try:
+        return bool(_COMMENT.sub("", path.read_text(encoding="utf-8-sig", errors="replace")).strip())
+    except OSError:
+        return True
 
 
 def claude_folder(path) -> Path | None:
@@ -95,20 +149,6 @@ def claude_folder(path) -> Path | None:
     if path.name not in (OLD_SHARED, OLD_PRIVATE):
         return None
     return path.parent.parent if path.parts[-2:] == Path(HIDING[1]).parts else path.parent
-
-
-def _takes_in_shared(folder: Path) -> bool:
-    """Whether a Claude file of the folder takes in its AGENTS.md, or is the same file."""
-    shared = folder / SHARED
-    for name in HIDING[:2]:
-        path = folder / name
-        try:
-            if path.is_file() and (path.samefile(shared) or any(file.samefile(shared) for file in
-                                   taken_in(path, path.read_text(encoding="utf-8", errors="replace")))):
-                return True
-        except OSError:
-            continue
-    return False
 
 
 def way_up(folder) -> list[Path]:
@@ -122,16 +162,19 @@ def way_up(folder) -> list[Path]:
     return found
 
 
+def _user_folder() -> Path:
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path(os.path.realpath(Path.home()), ".claude"))
+
+
 def claude_settings(folder) -> tuple[bool, str]:
     """(whether Claude Code reads AGENTS.md beside its own files, the setting that keeps it from reading it or "").
 
     Claude Code takes the value from the user's and the company's settings only, and the plugin's state from the project's too.
     """
     chosen, on = "", True
-    user = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
     top = next((at for at in way_up(folder) if (at / ".git").exists()), Path(folder))
     project = [top / ".claude" / name for name in ("settings.json", "settings.local.json")]
-    for file in (user / "settings.json", *project, *_MANAGED):  # the last one counts
+    for file in (_user_folder() / "settings.json", *project, *_MANAGED):  # the last one counts
         try:
             said = json.loads(file.read_text(encoding="utf-8-sig"))
             for name in _READERS:
@@ -147,25 +190,72 @@ def claude_settings(folder) -> tuple[bool, str]:
     return chosen == BOTH, ""
 
 
+def _taken_from_outside(folder) -> bool:
+    """Whether the user said yes to Claude Code's question about files outside the folder. Print mode asks nothing."""
+    user = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home()) / ".claude.json"
+    said = _git(folder, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    top = Path(said.stdout.strip()).parent if said and not said.returncode else Path(os.path.realpath(folder))
+    try:
+        return json.loads(user.read_text(encoding="utf-8-sig"))["projects"][str(top)]["hasClaudeMdExternalIncludesApproved"] is True
+    except (OSError, ValueError, LookupError, TypeError):
+        return False
+
+
+def with_imports(roots, folder) -> list[Path]:
+    """The files and what they take in, as Claude Code follows it in a session in `folder`: four files deep, and out of
+    the folder only from the user's own CLAUDE.md or with their yes."""
+    inside, own, asked = os.path.realpath(folder) + os.sep, os.path.realpath(_user_folder() / OLD_SHARED), None
+    found, level = list(roots), [(path, os.path.realpath(path) == own) for path in roots]
+    for _ in range(4):
+        after = []
+        for path, free in level:
+            try:
+                names = taken_in(path, path.read_text(encoding="utf-8-sig", errors="replace"))
+            except OSError:
+                continue
+            for name in names:
+                if not free and not os.path.realpath(name).startswith(inside):
+                    asked = _taken_from_outside(folder) if asked is None else asked
+                    if not asked:
+                        continue
+                if name not in found:
+                    found.append(name)
+                    after.append((name, free))
+        level = after
+    return found
+
+
+def at_start(folder) -> tuple[list[Path], list[str]]:
+    """(the files Claude Code loads by itself at the start of a session in `folder`, what keeps it from reading AGENTS.md).
+
+    That is how the names and the settings make it; what a session did load stands in its transcript (private_context.py).
+    ~/.claude/CLAUDE.md hides nothing, and neither does a file without text.
+    """
+    up, own = way_up(folder), _user_folder() / OLD_SHARED
+    beside, setting = claude_settings(folder)
+    files = [at / name for at in up for name in HIDING if (at / name).is_file() and not same_file(at / name, own) and _says_something(at / name)]
+    shared = [] if setting or files and not beside else [at / SHARED for at in up if (at / SHARED).is_file()]
+    return with_imports([*files, *shared, *([own] if own.is_file() else [])], folder), [setting] if setting else [] if beside else list(map(str, files))
+
+
+def same_file(one, other) -> bool:
+    try:
+        return os.path.samefile(one, other)
+    except OSError:
+        return False
+
+
 def hidden_by(folder) -> tuple[Path | None, list[str]]:
     """The nearest AGENTS.md that Claude Code does not read in a session in `folder`, and what hides it: files or a setting.
 
-    (None, []) when nothing is hidden. ~/.claude/CLAUDE.md hides nothing.
+    (None, []) when nothing is hidden. An AGENTS.md that a Claude file takes in is read.
     """
-    up = way_up(folder)
-    there = [at for at in up if (at / SHARED).is_file()]
+    there = [at / SHARED for at in way_up(folder) if (at / SHARED).is_file()]
     if not there:
         return None, []
-    beside, setting = claude_settings(folder)
-    if setting:
-        return there[0] / SHARED, [setting]
-    if beside:
-        return None, []
-    own = Path(os.path.realpath(Path.home()), HIDING[1])
-    files = [at / name for at in up for name in HIDING if (at / name).is_file() and at / name != own]
-    # A CLAUDE.md that takes AGENTS.md in brings it along, whatever lies beside the two.
-    hidden = [at for at in there if not _takes_in_shared(at)] if files else []
-    return (hidden[0] / SHARED, [str(file) for file in files]) if hidden else (None, [])
+    loaded, causes = at_start(folder)
+    hidden = [file for file in there if not any(same_file(file, other) for other in loaded)] if causes else []
+    return (hidden[0], causes) if hidden else (None, [])
 
 
 # ── git ─────────────────────────────────────────────────────────────────────
@@ -184,55 +274,88 @@ def in_git(folder) -> bool:
     return any(os.path.lexists(up / ".git") for up in (at, *at.parents))
 
 
-def is_tracked(path) -> bool:
-    """Whether git tracks the file. When git does not answer in a repository, it counts as tracked: nobody can say."""
-    if not in_git(Path(path).parent):
-        return False
-    said = _git(Path(path).parent, "ls-files", "--error-unmatch", "--", Path(path).name)
-    return said is None or said.returncode != 1
+def tracked(path) -> bool | None:
+    """Whether git tracks the file, or the one a link leads to. None: git does not answer, as in a repository of another user."""
+    for at in dict.fromkeys((Path(path), Path(os.path.realpath(path)))):
+        if in_git(at.parent):
+            said = _git(at.parent, "ls-files", "--error-unmatch", "--", at.name)
+            if said is None or said.returncode != 1:
+                return True if said and not said.returncode else None
+    return False
 
 
-def is_ours(path) -> bool:
-    """Whether it is the user's own file: it belongs to them, and git does not track it. Another may be somebody else's text."""
+def is_ours(path) -> bool | None:
+    """Whether it is the user's own file: it belongs to them, and git does not track it. Another may be somebody else's text.
+
+    None when it belongs to them and git does not answer.
+    """
     try:
-        return os.stat(path).st_uid == os.getuid() and not is_tracked(path)
+        if os.stat(path).st_uid != os.getuid():
+            return False
     except OSError:
         return False
+    said = tracked(path)
+    return None if said is None else not said
 
 
 # ── writing ─────────────────────────────────────────────────────────────────
 
 
 class NotWritten(OSError):
-    """The private file was not written, because git could take it; the message says why."""
+    """The private file was not written; the message says why."""
 
     def __str__(self):
         return str(self.args[0])
 
 
 def private_file_for_writing(folder) -> Path:
-    """Where to write the user's private text: the new file when it is there, else the old one, else the new one.
+    """Where to write the user's private text: the file under the new name when it is there, else the one under the old name,
+    else a new one (for_new).
 
-    Nothing is moved, and no file is made here. Before the new one is made git is told to ignore it. NotWritten when git
-    tracks the new name or cannot be made to ignore it.
+    Nothing is moved, and no file is made here. Before a new one is made git is told to ignore it. NotWritten when git
+    could take the text, or the file cannot be written.
     """
     new, old = Path(folder, PRIVATE), Path(folder, OLD_PRIVATE)
     # A link counts as there, also one whose target is missing: the text goes to where it leads.
     there = next((path for path in (new, old) if path.is_file() or path.is_symlink()), None)
-    if there == old:
-        with suppress(OSError):  # it was written before without this
-            _ignore(old, needed=not is_tracked(old))
+    target = there or Path(folder, for_new())
+    may_be_written(target)
+    known = tracked(target)
+    if there == old and not old.is_symlink():  # it was written before without a look at git
+        with suppress(OSError):
+            _ignore(old, needed=known is False)
         return old
-    if in_git(folder):
-        if is_tracked(new):
-            raise NotWritten(f"{new} was not written: git tracks a file of that name, or cannot say. Your private text would "
-                             f"become part of the repository. To see it: git -C {folder} ls-files {PRIVATE}")
-        make_ignored(new)
-    return new
+    if known is not False:
+        real = Path(os.path.realpath(target))
+        raise NotWritten(f"{target} was not written: git tracks {'a file of that name' if real == target else real}, or cannot say. Your "
+                         f"private text would become part of the repository. To see it: git -C {real.parent} ls-files {real.name}")
+    if there == old:
+        with suppress(OSError):
+            _ignore(old)
+        return old
+    make_ignored(target)
+    return target
+
+
+def may_be_written(path) -> None:
+    """NotWritten when the file is there and is no text in UTF-8, or when it or its folder cannot be written."""
+    path = Path(os.path.realpath(path))
+    if path.is_dir():
+        raise NotWritten(f"{path} was not written: it is a folder")
+    try:
+        if path.exists():
+            path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise NotWritten(f"{path} was not changed: it is not text in UTF-8. Save it as UTF-8 and try again.") from None
+    except OSError as error:
+        raise NotWritten(f"{path} cannot be read: {error.strerror}") from None
+    for at in (path, path.parent):
+        if at.exists() and not os.access(at, os.W_OK):
+            raise NotWritten(f"{path} was not written: {'the file' if at == path else at} is read-only for you")
 
 
 def make_ignored(new: Path) -> None:
-    """Make git ignore the new private file, and the old name beside it: an older ww does not see the new file and makes
+    """Make git ignore a new private file, and the old name beside it: an older ww does not see the new file and makes
     one under the old name. NotWritten when git does not do it."""
     _ignore(new)
     with suppress(OSError):
@@ -309,9 +432,9 @@ def fate(old) -> tuple[str, str]:
     try:
         if old.stat().st_uid != os.getuid():
             return "left", "it belongs to another user"
-        if is_tracked(old):
+        if tracked(old) is not False:
             return "left", "git tracks it, or cannot say: then it is not private"
-        if is_tracked(new):
+        if tracked(new) is not False:
             return "error", f"git tracks a file named {PRIVATE} there, or cannot say. Your private text would become part of the repository"
         text = old.read_bytes()
         if new.is_file() and new.read_bytes() != text:
