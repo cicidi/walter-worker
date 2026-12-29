@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # Core CLI — PRD: one settings file and its page
 
-This is a part of the [core CLI PRD](core-cli-prd.md). It holds what the owner asked for in cicidi/walter-worker#302 on 2026-12-28. It goes on from the [PRD part on the settings file](core-cli-prd-settings.md), which describes what is built today. How it is met stands in the [design part on the file and the page](../design/core-cli-design-settings-page.md) and the [design part on secrets](../design/core-cli-design-secrets.md). Nothing of it is built yet.
+This is a part of the [core CLI PRD](core-cli-prd.md). It holds what the owner asked for in cicidi/walter-worker#302 on 2026-12-28. It goes on from the [PRD part on the settings file](core-cli-prd-settings.md), which describes what is built today. How it is met stands in the [design part on the file and the page](../design/core-cli-design-settings-page.md) and the [design part on secrets](../design/core-cli-design-secrets.md). Built so far: a page that shows every setting and changes none, and changes of the file that do not get lost (core-cli IMPL-V and IMPL-W).
 
 Identifiers go on from the entry file, which ends at PRD-AK.
 

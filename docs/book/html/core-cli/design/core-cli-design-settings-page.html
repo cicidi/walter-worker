@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="core-cli--design-one-settings-file-and-its-page">Core CLI — Design: one settings file and its page</h2>
-<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings-page.html">PRD part on one settings file and its page</a>, except for the secrets, which have a <a href="core-cli-design-secrets.html">part of their own</a>. Nothing of it is built. Until the tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan</a> are done, <a href="core-cli-design-settings.html">DSGN-K</a> and <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard DSGN-EE</a> say what holds.</p>
+<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings-page.html">PRD part on one settings file and its page</a>, except for the secrets, which have a <a href="core-cli-design-secrets.html">part of their own</a>. Built are the page that shows every setting (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>; it changes nothing yet, and the Flags page still stands beside it) and the safe change of the file (<a class="id-ref" href="#DSGN-V">DSGN-V</a> without what a damaged file means for the hooks, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>). For the rest, until the tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan</a> are done, <a href="core-cli-design-settings.html">DSGN-K</a> and <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard DSGN-EE</a> say what holds.</p>
 <p>Clauses go on from the part on shipped skills, which ends at <a class="id-ref" href="core-cli-design-skills.html#DSGN-P">DSGN-P</a>. DSGN-Q to DSGN-S are left out, because these documents cite clauses of other features by those letters.</p>
 <p>What is said about today&#x27;s code was read at commit <code>9a14b2d1</code> and compared with <code>master</code> at <code>931e1dc2</code>. <strong>Tried</strong> means tried on 2026-12-28 in a home folder made for it, with invented values; the record is <code>../raw/research/2026-12-28-settings-secrets-trial.md</code>. A review of the first draft is in <code>../raw/review/2026-12-28-opus-302/</code>, with an answer to each point.</p>
 <p>The first version is smaller than the first draft. What was left out stands in <a href="#dsgn-ac">DSGN-AC</a>.</p>
@@ -114,7 +114,7 @@
 <tr>
 <td><code>~/.ww/pr-mode.json</code> and a file for each session</td>
 <td>whether a pull request asks first</td>
-<td><code>ask</code></td>
+<td><code>auto</code></td>
 <td><code>pr_mode.py</code></td>
 <td>only the user&#x27;s typed <code>/pr-mode</code></td>
 </tr>
@@ -373,7 +373,7 @@
 <td>A model can then see the values of your keys by accident.</td>
 </tr>
 </tbody></table></div>
-<p><strong>The settings, by group.</strong> Column *Who* is explained in <a class="id-ref" href="#DSGN-X">DSGN-X</a>: M a browser on this machine or the terminal, T only the terminal. Column *Counts from* says when a change takes effect; an empty cell means at the next use, because <code>settings.py</code> reads the file each time. The rows marked with a restart were found by reading the code; the task that builds the page checks each by a test.</p>
+<p><strong>The settings, by group.</strong> Column *Who* is explained in <a class="id-ref" href="#DSGN-X">DSGN-X</a>: M a browser on this machine or the terminal, T only the terminal. Column *Counts from* says when a change takes effect; an empty cell means at the next use, because <code>settings.py</code> reads the file each time. A test compares each row that a running program reads with such a program (<a class="id-ref" href="../test-plan/core-cli-test-plan-settings-page.html#TST-BF">TST-BF</a>). It took the restart away from <code>memory.qdrant_url</code> and <code>session.storage.path</code>, which are read at each use, and found it for <code>memory.telemetry</code> and <code>dashboard.web_dir</code> only. OpenCode&#x27;s plugin reads <code>opencode.enabled</code> at each call (read in <code>hook-scripts.ts</code>, not tried).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Group</th>
 <th>Title</th>
@@ -508,7 +508,7 @@
 <td><code>hooks.sdd_scope</code></td>
 <td>the catalog&#x27;s projects</td>
 <td>M</td>
-<td>next session</td>
+<td>next session; the rule about edits at once</td>
 </tr>
 <tr>
 <td>Sessions</td>
@@ -540,7 +540,7 @@
 <td><code>opencode.enabled</code></td>
 <td>off</td>
 <td>M</td>
-<td>next session of OpenCode</td>
+<td></td>
 </tr>
 <tr>
 <td>Sessions</td>
@@ -588,7 +588,7 @@
 <td><code>memory.qdrant_url</code></td>
 <td>none, a folder</td>
 <td>T</td>
-<td>restart</td>
+<td></td>
 </tr>
 <tr>
 <td>Skills</td>
@@ -708,7 +708,15 @@
 <td><code>session.storage.path</code>, <code>hooks.rules_file</code></td>
 <td>in <code>~/.ww</code></td>
 <td>T</td>
-<td>restart for the first</td>
+<td></td>
+</tr>
+<tr>
+<td>Files</td>
+<td>File of the behaviors and skills that are on or off, until <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-Y">IMPL-Y</a></td>
+<td><code>skills.flags_file</code></td>
+<td>in <code>~/.ww</code></td>
+<td>T</td>
+<td></td>
 </tr>
 <tr>
 <td>Files</td>
@@ -762,7 +770,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>GET /api/v2/settings</code></td>
-<td><code>file</code>, <code>problems</code>, <code>can_change</code> (false on another machine), <code>groups</code>, <code>settings</code> and <code>pr_mode</code>. A setting has <code>name</code>, <code>title</code>, <code>what</code>, <code>kind</code>, <code>choices</code>, <code>value</code>, <code>default</code>, <code>off</code>, <code>source</code>, <code>locked</code> (a sentence, or empty), <code>who</code>, <code>counts_from</code>, <code>asks</code> and <code>overrides</code>. A secret has <code>kept</code> (<code>none</code>, <code>variable</code>, <code>path</code>, <code>command</code>, <code>hash</code>, <code>text</code>) and <code>there</code> (whether it leads to a value) in place of <code>value</code>.</td>
+<td><code>file</code>, <code>problems</code>, <code>can_change</code> (false on another machine), <code>groups</code>, <code>settings</code> and <code>pr_mode</code>. A setting has <code>name</code>, <code>title</code>, <code>what</code>, <code>group</code>, <code>kind</code>, <code>choices</code>, <code>value</code>, <code>default</code>, <code>off</code>, <code>differs</code>, <code>source</code>, <code>locked</code> (a sentence, or empty), <code>who</code> (<code>machine</code>, <code>terminal</code> or <code>shown</code>), <code>counts_from</code>, <code>asks</code>, <code>overrides</code> and <code>command</code>, and in <code>says</code> and <code>default_says</code> the words for the value and the default, so that both pages use the same. <code>ask.seats</code> and <code>ask.teams</code> have <code>names</code>, each with whether it is the user&#x27;s own. A secret has <code>kept</code> (<code>none</code>, <code>variable</code>, <code>path</code>, <code>command</code>, <code>hash</code>, <code>text</code>) and <code>there</code> (whether it leads to a value) in place of <code>value</code>. Neither the name of a variable that somebody wrote into the file nor the command is in the answer, because a key can stand there by mistake. An address is given without a name, a password and what follows a question mark.</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/settings/{name}</code> with <code>value</code>, <code>was</code>, <code>confirmed</code></td>
@@ -978,6 +986,11 @@
 <td>0.2.1</td>
 <td>2026-12-28</td>
 <td>Three corrections before the build: <code>llm.auth</code> is level T like every secret, and seats and teams are written by the user&#x27;s own names only (<a class="id-ref" href="#DSGN-W">DSGN-W</a>); a file from another machine that has moved brings its list along (<a class="id-ref" href="#DSGN-U">DSGN-U</a>)</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-W">DSGN-W</a> and <a class="id-ref" href="#DSGN-X">DSGN-X</a> as built by <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>: when a change counts was tried and three rows corrected, what the answer holds, and what of a secret&#x27;s reference is not told; the PR mode is <code>auto</code> by default</td>
 </tr>
 </tbody></table></div>
       </div>

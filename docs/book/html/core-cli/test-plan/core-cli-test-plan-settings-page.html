@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="core-cli--test-plan-the-settings-page">Core CLI — Test Plan: the settings page</h2>
-<p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests three tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan for the settings page</a> (cicidi/walter-worker#302): core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, the page that shows every setting and changes nothing; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>, changes that do not get lost; and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>, the page that changes settings on the machine itself. The requirements are in the <a href="../prd/core-cli-prd-settings-page.html">PRD part</a>, the behavior in the <a href="../design/core-cli-design-settings-page.html">design part</a>. Nothing is built yet, so no case has been run.</p>
+<p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests three tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan for the settings page</a> (cicidi/walter-worker#302): core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, the page that shows every setting and changes nothing; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>, changes that do not get lost; and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>, the page that changes settings on the machine itself. The requirements are in the <a href="../prd/core-cli-prd-settings-page.html">PRD part</a>, the behavior in the <a href="../design/core-cli-design-settings-page.html">design part</a>. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> are built and their cases have run; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a> is not built. Two test files of one name cannot be run together, so those of the browser and the terminal are called <code>test_settings_in_browser.py</code> and <code>test_settings_in_terminal.py</code>.</p>
 <p>The later tasks have no cases here. What they owe stands in the <a href="#traceability">traceability table</a>. Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a> in the <a href="../design/core-cli-design.html#open-questions">table of open questions</a>.</p>
 <p>These words come back in the cases:</p>
 <ul>
@@ -58,8 +58,8 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a></td>
 <td>an empty home with two skills; then a setting declared without a title, without a group, without a level</td>
 <td>every name of <code>ww config show --json</code> is in <code>GET /api/v2/settings</code>, on the web page and on the terminal page; so are the three behaviors, each skill, OpenCode and the status line; the PR mode is shown and has no control; each incomplete declaration fails the check of the declarations</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a></td>
@@ -67,31 +67,31 @@
 <td>one value each from the default, the file, a variable, the same variable under its old name, <code>env</code> in Claude Code&#x27;s <code>settings.json</code>, an older place, and a catalog project&#x27;s file; and a setting in a project&#x27;s file that a project may not set</td>
 <td>the interface and both pages name where each value comes from; the project&#x27;s value stands beside the machine&#x27;s and does not replace it; the one that is not allowed changes nothing</td>
 <td>the same three files</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a></td>
 <td>settings that are off, that differ from the default, and one that is written in the file with its default value</td>
 <td>a word from the title, from the name and from the sentence each find the row; &quot;what is off&quot; and &quot;what differs&quot; show exactly those rows, without the one that equals its default; a search that finds nothing says so</td>
-<td><code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AO">PRD-AO</a></td>
 <td>every row of the table in <a href="../design/core-cli-design-settings-page.html#dsgn-w">DSGN-W</a>, with the value changed while the program that reads it runs</td>
 <td>a row marked &quot;restart&quot; keeps the old value until the restart, and an unmarked one has the new value at the next use; where the table is wrong, the table and the page are corrected</td>
-<td><code>tests/python/test_settings_page.py</code> for what a process reads. By hand for the rows &quot;next session&quot;, &quot;next update&quot; and <code>ww service install</code>: change the value, look, then start the new session, update or install, and look again</td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a> for what a process reads. By hand for the rows &quot;next session&quot;, &quot;next update&quot; and <code>ww service install</code>: change the value, look, then start the new session, update or install, and look again</td>
+<td>pass 2026-12-28 for what a process reads, and by hand for <code>hooks.sdd_scope</code> and <code>skills.auto_apply</code>; three rows of the table were wrong and are corrected. Not run: <code>profile</code>, <code>memory.feature_notes</code>, <code>check.tests_checkout</code>, the status line, and OpenCode itself</td>
 </tr>
 <tr>
 <td id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
 <td>both secrets, each as a variable, as a command that prints the marked word, as a command that fails, and as bare text in the file</td>
 <td>the page says how the secret is kept and whether it leads to a value; the marked word and the text are in no answer of the interface, not on either page, and not in an error or the log of the dashboard</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BH"><a id="tst-bh"></a><a class="id-ref" href="#TST-BH">TST-BH</a></td>
@@ -99,15 +99,15 @@
 <td>a name that nobody knows; a value that its setting cannot take; a file with a comma too many</td>
 <td>both pages open and name the file and the setting, or the line of the damage, above the groups; the file is the same byte for byte</td>
 <td>the same three files</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AP">PRD-AP</a></td>
 <td>the page opened from another address with the password, then without it; the whole home folder compared before and after the page was opened</td>
 <td>with the password every setting is shown, <code>can_change</code> is false, and one sentence says that settings are changed on the machine itself; without it the answer is 401; opening the page writes no setting, no copy and no link</td>
-<td><code>tests/python/test_settings_page.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a></td>
@@ -132,56 +132,56 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a></td>
 <td>two processes with 300 changes each to different settings, ten times; the same with one process that names the file through a link</td>
 <td>after each run both last values are in the file, and it is valid JSON</td>
-<td><code>tests/python/test_settings_write.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a></td>
 <td>the caller saw a value, and before the write that setting, or another one, was changed by hand</td>
 <td>in the first case the change is refused as <code>changed</code> and the file stays byte for byte; in the second it is written and the other change is kept</td>
-<td><code>tests/python/test_settings_write.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BM"><a id="tst-bm"></a><a class="id-ref" href="#TST-BM">TST-BM</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a></td>
 <td>another process holds the lock, and lets go in time or not at all</td>
 <td>a command says that it waits, then writes, or ends with exit status 1 and &quot;nothing was changed&quot;; the page is refused as <code>busy</code>; the limits are 30 and 2 seconds, and the test passes shorter ones; the catalog still waits as before</td>
-<td><code>tests/python/test_settings_write.py</code>; for the catalog the tests of <a class="id-ref" href="core-cli-test-plan.html#TST-BB">TST-BB</a> in the <a href="core-cli-test-plan.html">test plan</a></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a>; for the catalog the tests of <a class="id-ref" href="core-cli-test-plan.html#TST-BB">TST-BB</a> in the <a href="core-cli-test-plan.html">test plan</a></td>
+<td>pass 2026-12-28, with 0.3 seconds in place of 30 and 2; that the page gets the error <code>busy</code> comes with <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a></td>
 </tr>
 <tr>
 <td id="TST-BN"><a id="tst-bn"></a><a class="id-ref" href="#TST-BN">TST-BN</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a></td>
 <td>a file that is no JSON, that holds a list, in which <code>llm</code> is a text, and that may not be written</td>
 <td>each change is refused and names the file; the file stays byte for byte; no copy and no half-written file is left</td>
-<td><code>tests/python/test_settings_write.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AS">PRD-AS</a></td>
 <td>one change; 25 changes; a refused change; the very first change on a machine; <code>ww restore config</code> while another process holds the lock</td>
 <td><code>ww restore config</code> brings back the bytes from before the last change; at most 20 copies stay; a refused change and the very first one make none; the restore waits for the lock</td>
-<td><code>tests/python/test_settings_write.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BP"><a id="tst-bp"></a><a class="id-ref" href="#TST-BP">TST-BP</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a></td>
 <td>a file with a name that nobody knows; a file of mode 640; a link into another folder; no file</td>
 <td>the unknown name is kept and named; the mode stays; the link stays and its target is changed, with the lock beside the target; a new file has mode 600</td>
-<td><code>tests/python/test_settings_write.py</code></td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BQ"><a id="tst-bq"></a><a class="id-ref" href="#TST-BQ">TST-BQ</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AT">PRD-AT</a></td>
 <td>a setting put back to its default that stands in its section, and one under its dotted name; then <code>llm.fallback</code>, <code>hooks.sdd_scope</code>, <code>hooks.notify</code> and <code>memory.feature_notes</code> while their older place says something else; then <code>tracker.project</code> while the option of the plugin is set</td>
 <td>the first two are gone from the file and have the default; the four stand in the file with their default, which counts also for the version before this one; for the tracker the option counts again, and the page shows that value and where it comes from</td>
-<td><code>tests/python/test_settings_write.py</code>. By hand for the version before: <code>git archive</code> of <code>origin/master</code> into a folder made with <code>mktemp -d</code>, and <code>ww config get</code> of the four with the same home</td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_settings_write.py"><code>tests/python/test_settings_write.py</code></a>. By hand for the version before: <code>git archive</code> of <code>origin/master</code> into a folder made with <code>mktemp -d</code>, and <code>ww config get</code> of the four with the same home</td>
+<td>pass 2026-12-28; by hand with the version of <code>8bd6bcaa</code>: both versions read the same four values before and after</td>
 </tr>
 <tr>
 <td id="TST-BR"><a id="tst-br"></a><a class="id-ref" href="#TST-BR">TST-BR</a></td>
@@ -189,7 +189,7 @@
 <td><code>memory.skill_threshold</code> as 1, 1000, 0, -5, 1001 and a word, by <code>ww config set</code>, in the file and in its variable</td>
 <td>1 and 1000 are taken; the others are refused, and in the file or the variable they give a remark and the next place counts</td>
 <td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a> (exists)</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
 <a id="impl-x-the-page-changes-settings"></a><h4 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>: the page changes settings</h4>
@@ -206,7 +206,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a></td>
 <td>one setting of each kind: a switch, a choice, a number, a text, a list, and the seats of <code>ww ask</code></td>
 <td>a change on the web page stands in the file, in <code>ww config show</code> and on the terminal page, and the other way round; after a seat was added the file holds only the user&#x27;s own seat, so that the shipped ones can still change with an update (<a href="../design/core-cli-design-settings.html">DSGN-K</a>)</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -222,7 +222,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a></td>
 <td>every error in the table of <a href="../design/core-cli-design-settings-page.html#dsgn-x">DSGN-X</a> once, except <code>undone</code>, which comes with <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-Y">IMPL-Y</a></td>
 <td>each has its name and code; the page does what the table says and keeps what was typed where it says so; no file is changed</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/browser/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -230,7 +230,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AP">PRD-AP</a></td>
 <td>a change of each setting from another address with the password; with a header of a proxy; under a foreign host name; with a foreign <code>Origin</code>; without the header <code>X-Coworker-Dashboard</code>; then from this machine with <code>Origin</code> as <code>localhost</code>, as <code>127.0.0.1</code> and without one</td>
 <td>the first five are refused with 403, and nothing is written; the last three are taken</td>
-<td><code>tests/python/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -238,7 +238,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AP">PRD-AP</a></td>
 <td>every setting of level T, asked for by a browser on this machine; <code>llm.auth</code> and <code>dashboard.password</code> as a variable, a path and a command that would write a file</td>
 <td>each is refused as <code>level</code> with the command for the terminal, and the command of the secret was not run; the terminal page and <code>ww config set</code> take every T setting that is no secret; the test holds the list of level T written out, so that a changed level is noticed</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -246,7 +246,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AO">PRD-AO</a></td>
 <td>every row of the table of questions in <a class="id-ref" href="../design/core-cli-design-settings-page.html#DSGN-W">DSGN-W</a> whose setting exists; the same change reached by &quot;back to the default&quot;, such as <code>memory.capture</code> from off or an emptied <code>ask.off</code>; <code>llm.timeout</code> at 10 before and after <code>llm.fallback</code> is switched on</td>
 <td>each asks first, with the sentence and the names of the companies; without the answer it is refused as <code>confirm</code> and nothing is written; &quot;Leave it&quot; leaves it; with the answer it is written; a change the other way asks nothing, unless the table says &quot;either way&quot;</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -254,7 +254,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AO">PRD-AO</a></td>
 <td><code>ww config set</code> of such a change at a terminal, answered with yes and with no; without a terminal; with <code>--yes</code></td>
 <td>yes and <code>--yes</code> write; no writes nothing; without a terminal the command ends with exit status 1, writes nothing and names <code>--yes</code></td>
-<td><code>tests/python/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -262,7 +262,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AN">PRD-AN</a></td>
 <td>a setting decided by a variable, by its old name, by <code>env</code> in Claude Code&#x27;s <code>settings.json</code>, and a status line of the user&#x27;s own; then one that a project sets</td>
 <td>the control of the first four is off, a sentence says who decides and where that is changed, and a request is refused as <code>locked</code>; the project&#x27;s value locks nothing</td>
-<td><code>tests/python/test_settings_page.py</code>; <code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a>; <a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -270,7 +270,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a></td>
 <td>both pages with every group open, in a wide and a narrow window</td>
 <td>every control is reached by the mouse and by the keyboard, and the keyboard stays on the control after a change; the browser&#x27;s console has no error; a second page of the dashboard still works</td>
-<td><code>tests/browser/test_settings_page.py</code>; <code>tests/tui/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/browser/test_settings_in_browser.py"><code>tests/browser/test_settings_in_browser.py</code></a>; <a href="../../../../../tests/tui/test_settings_in_terminal.py"><code>tests/tui/test_settings_in_terminal.py</code></a></td>
 <td>not run</td>
 </tr>
 <tr>
@@ -286,7 +286,7 @@
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
 <td><code>ww config set llm.auth</code> and a request for it, each with the marked word as bare text; then a change of another setting while both secrets are set</td>
 <td>the marked word is in no answer, output, error, log of the dashboard, or copy that the change makes</td>
-<td><code>tests/python/test_settings_page.py</code></td>
+<td><a href="../../../../../tests/python/test_settings_page.py"><code>tests/python/test_settings_page.py</code></a></td>
 <td>not run</td>
 </tr>
 </tbody></table></div>
@@ -373,6 +373,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-BC">TST-BC</a> to <a class="id-ref" href="#TST-CC">TST-CC</a>: the tasks <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a> (cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BC">TST-BC</a> to <a class="id-ref" href="#TST-BI">TST-BI</a> and <a class="id-ref" href="#TST-BK">TST-BK</a> to <a class="id-ref" href="#TST-BR">TST-BR</a> have run; the names of two test files</td>
 </tr>
 </tbody></table></div>
       </div>

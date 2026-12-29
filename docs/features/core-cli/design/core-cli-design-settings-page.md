@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # Core CLI — Design: one settings file and its page
 
-This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md), except for the secrets, which have a [part of their own](core-cli-design-secrets.md). Nothing of it is built. Until the tasks of the [plan](../impl-plan/core-cli-impl-plan-04-settings-page.md) are done, [DSGN-K](core-cli-design-settings.md) and [web-dashboard DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md) say what holds.
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md), except for the secrets, which have a [part of their own](core-cli-design-secrets.md). Built are the page that shows every setting (IMPL-V; it changes nothing yet, and the Flags page still stands beside it) and the safe change of the file (DSGN-V without what a damaged file means for the hooks, IMPL-W). For the rest, until the tasks of the [plan](../impl-plan/core-cli-impl-plan-04-settings-page.md) are done, [DSGN-K](core-cli-design-settings.md) and [web-dashboard DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md) say what holds.
 
 Clauses go on from the part on shipped skills, which ends at DSGN-P. DSGN-Q to DSGN-S are left out, because these documents cite clauses of other features by those letters.
 
@@ -38,7 +38,7 @@ Eleven kinds of place hold something that switches walter-worker. The table name
 | Two empty files, `~/.ww/notify-off` and `~/.ww/memory/feature-notes/off` | that something is off | not there | `settings.py`, `on-notification.sh`, `on-session-start.sh` | a person |
 | A line `tracker:` in a project's `CLAUDE.local.md` or in `~/.claude/CLAUDE.md` | the tracker | none | `tracker.py` | a person |
 | `statusLine` in Claude Code's `settings.json` | walter-worker's status line | off until `ww setup` | Claude Code | `ww statusline`, `ww setup`, the Flags page |
-| `~/.ww/pr-mode.json` and a file for each session | whether a pull request asks first | `ask` | `pr_mode.py` | only the user's typed `/pr-mode` |
+| `~/.ww/pr-mode.json` and a file for each session | whether a pull request asks first | `auto` | `pr_mode.py` | only the user's typed `/pr-mode` |
 | `--host` and `--port` of `ww analytics dashboard`, and the service file with fixed values | where the dashboard listens | `127.0.0.1`, 8099 | the dashboard | whoever starts it; `ww service install` |
 
 The seats and teams of `ww ask` (#272) are no place of their own. The user's stand under `ask` in the user's file and a project's teams in the project's file.
@@ -188,7 +188,7 @@ At the top stand a line for searching, and three filters: all, what is off, what
 | `llm.keep_claude_env`, either way | Claude is then reached the way your shell says, also through another company; or no longer through your company's own address. |
 | `secrets.clean_output` off | A model can then see the values of your keys by accident. |
 
-**The settings, by group.** Column *Who* is explained in DSGN-X: M a browser on this machine or the terminal, T only the terminal. Column *Counts from* says when a change takes effect; an empty cell means at the next use, because `settings.py` reads the file each time. The rows marked with a restart were found by reading the code; the task that builds the page checks each by a test.
+**The settings, by group.** Column *Who* is explained in DSGN-X: M a browser on this machine or the terminal, T only the terminal. Column *Counts from* says when a change takes effect; an empty cell means at the next use, because `settings.py` reads the file each time. A test compares each row that a running program reads with such a program (TST-BF). It took the restart away from `memory.qdrant_url` and `session.storage.path`, which are read at each use, and found it for `memory.telemetry` and `dashboard.web_dir` only. OpenCode's plugin reads `opencode.enabled` at each call (read in `hook-scripts.ts`, not tried).
 
 | Group | Title | Name | Default | Who | Counts from |
 |---|---|---|---|---|---|
@@ -207,17 +207,17 @@ At the top stand a line for searching, and three filters: all, what is off, what
 | Asking other models | Never ask these | `ask.off` | none | M | |
 | Sessions | An edit needs an active feature | `hooks.feature_gate` | on | M | |
 | Sessions | Folders without that rule | `hooks.feature_gate_skip` | none | M | |
-| Sessions | Where walter-worker steers sessions | `hooks.sdd_scope` | the catalog's projects | M | next session |
+| Sessions | Where walter-worker steers sessions | `hooks.sdd_scope` | the catalog's projects | M | next session; the rule about edits at once |
 | Sessions | Write a handoff at the end | `hooks.auto_handoff` | on | M | |
 | Sessions | Tell a session about the others in its folder | `hooks.peers` | on | M | |
 | Sessions | Desktop notice when a session waits | `hooks.notify` | on | M | |
-| Sessions | walter-worker in OpenCode | `opencode.enabled` | off | M | next session of OpenCode |
+| Sessions | walter-worker in OpenCode | `opencode.enabled` | off | M | |
 | Sessions | Status line in Claude Code | `statusline` (Claude Code's file) | off | M | next session |
 | Memory | Take notes when a session ends | `memory.capture` | on | M | |
 | Memory | Show old notes of a feature | `memory.feature_notes` | on | M | next session |
 | Memory | Steps before a task becomes a skill | `memory.skill_threshold` | 10 | M | |
 | Memory | Report use to mem0 | `memory.telemetry` | off | M | restart |
-| Memory | Memory server | `memory.qdrant_url` | none, a folder | T | restart |
+| Memory | Memory server | `memory.qdrant_url` | none, a folder | T | |
 | Skills | Skills that are on or off, one row each | `skills.off` | all on | M | |
 | Skills | Skills put before the model each time | `skills.auto_apply` | none | M | next session |
 | Skills | Which skill needs which | `skills.rules_file` | none | T | |
@@ -232,7 +232,8 @@ At the top stand a line for searching, and three filters: all, what is off, what
 | General | Work or personal machine | `profile` | `work` | M | next update |
 | General | Values of keys taken out of what a model sees | `secrets.clean_output` | on | T | |
 | General | Behaviors, one row each | `flags` | as today | M | |
-| Files | Database, standing rules | `session.storage.path`, `hooks.rules_file` | in `~/.ww` | T | restart for the first |
+| Files | Database, standing rules | `session.storage.path`, `hooks.rules_file` | in `~/.ww` | T | |
+| Files | File of the behaviors and skills that are on or off, until IMPL-Y | `skills.flags_file` | in `~/.ww` | T | |
 | Files | Kind of storage | `session.storage.type` | `sqlite`, the only one | shown | |
 | Files | Checkout that is tested twice a day | `check.tests_checkout` | none | T | `ww service install` |
 
@@ -263,7 +264,7 @@ The terminal dashboard sends no request and opens no port, so it counts as the t
 
 | Request | Answer |
 |---|---|
-| `GET /api/v2/settings` | `file`, `problems`, `can_change` (false on another machine), `groups`, `settings` and `pr_mode`. A setting has `name`, `title`, `what`, `kind`, `choices`, `value`, `default`, `off`, `source`, `locked` (a sentence, or empty), `who`, `counts_from`, `asks` and `overrides`. A secret has `kept` (`none`, `variable`, `path`, `command`, `hash`, `text`) and `there` (whether it leads to a value) in place of `value`. |
+| `GET /api/v2/settings` | `file`, `problems`, `can_change` (false on another machine), `groups`, `settings` and `pr_mode`. A setting has `name`, `title`, `what`, `group`, `kind`, `choices`, `value`, `default`, `off`, `differs`, `source`, `locked` (a sentence, or empty), `who` (`machine`, `terminal` or `shown`), `counts_from`, `asks`, `overrides` and `command`, and in `says` and `default_says` the words for the value and the default, so that both pages use the same. `ask.seats` and `ask.teams` have `names`, each with whether it is the user's own. A secret has `kept` (`none`, `variable`, `path`, `command`, `hash`, `text`) and `there` (whether it leads to a value) in place of `value`. Neither the name of a variable that somebody wrote into the file nor the command is in the answer, because a key can stand there by mistake. An address is given without a name, a password and what follows a question mark. |
 | `POST /api/v2/settings/{name}` with `value`, `was`, `confirmed` | The same as `GET`, as it stands after the change, and `said`, a sentence for the user. `value` left out goes back to the default. |
 
 | Error | Code | When | What the page does |
@@ -334,3 +335,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 | 0.1.0 | 2026-12-28 | First draft: DSGN-T to DSGN-Y (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review with 22 points: `taken_over`, what counts is gathered, `ww config undo-move`, the default for older programs (DSGN-U); a file that cannot be read asks no model (DSGN-V); no changes from other machines, more questions (DSGN-W, DSGN-X); DSGN-AC added |
 | 0.2.1 | 2026-12-28 | Three corrections before the build: `llm.auth` is level T like every secret, and seats and teams are written by the user's own names only (DSGN-W); a file from another machine that has moved brings its list along (DSGN-U) |
+| 0.3.0 | 2026-12-28 | DSGN-W and DSGN-X as built by IMPL-V: when a change counts was tried and three rows corrected, what the answer holds, and what of a secret's reference is not told; the PR mode is `auto` by default |

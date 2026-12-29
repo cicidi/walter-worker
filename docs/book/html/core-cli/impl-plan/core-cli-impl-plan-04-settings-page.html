@@ -111,7 +111,7 @@
 <tr>
 <td><code>fix/own-calls-read-no-files</code></td>
 <td><a class="id-ref" href="#IMPL-AF">IMPL-AF</a></td>
-<td>It stops a session&#x27;s text from naming a file that is then sent (<a href="../design/core-cli-design-settings-page.html#dsgn-x">DSGN-X</a>). No key goes into <code>~/.ww/secrets</code> before it is merged</td>
+<td>It stops a session&#x27;s text from naming a file that is then sent (<a href="../design/core-cli-design-settings-page.html#dsgn-x">DSGN-X</a>). No key goes into <code>~/.ww/secrets</code> before it is merged. Merged on 2026-12-28 (PR #323)</td>
 </tr>
 <tr>
 <td>the-super-lab</td>
@@ -126,12 +126,12 @@
 <p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
 <p>Verify: the case TST-HT of the web-dashboard test plan.</p>
 <a id="impl-v-the-page-that-shows-everything"></a><h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> The page that shows everything</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28</p>
 <p>Every setting gets its title, group, level, time of effect and question in <code>settings.py</code> (<a href="../design/core-cli-design-settings-page.html#dsgn-w">DSGN-W</a>). <code>GET /api/v2/settings</code>, <code>pages-settings.js</code> and the terminal page show all of them with value, default and source, the line for searching and the filters. Nothing can be changed there yet; the row says the command. The Flags page stays, and the new page links to it.</p>
 <p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a></p>
 <p>Verify: a test compares the names on both pages with <code>ww config show</code>; a setting without a title fails a test; in the browser and in the terminal, a value from a variable, from a project and from the default each say so; each &quot;restart&quot; in the table of <a class="id-ref" href="../design/core-cli-design-settings-page.html#DSGN-W">DSGN-W</a> is confirmed or corrected; no value of a secret is in the answer.</p>
 <a id="impl-w-changing-the-file-safely"></a><h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> Changing the file safely</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28</p>
 <p><code>set_user</code> takes the lock beside the target of all links, reads again, compares with the value that the caller saw, copies the file and writes with <code>config.write_whole</code> (<a href="../design/core-cli-design-settings-page.html#dsgn-v">DSGN-V</a>). The waiting for a lock becomes one function for the catalog and the settings, with the time as an argument. A setting can be taken out of the file. <code>memory.skill_threshold</code> gets its limits.</p>
 <p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
 <p>Verify: two processes with 300 changes each lose none in ten runs, also when one goes through a link; a changed value is refused; a held lock is told after 2 seconds to the page and after 30 to a command; a damaged file stays byte for byte; <code>ww restore config</code> brings back the state before.</p>
@@ -219,6 +219,11 @@
 <td>0.2.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a>: a file that comes from another machine with its list</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-V">IMPL-V</a> and <a class="id-ref" href="#IMPL-W">IMPL-W</a> are done</td>
 </tr>
 </tbody></table></div>
       </div>

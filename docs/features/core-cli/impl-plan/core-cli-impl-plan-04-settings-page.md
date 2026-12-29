@@ -45,7 +45,7 @@ IMPL-U, IMPL-V and IMPL-W are each useful alone.
 |---|---|---|
 | #286, `feat/286-agents-files` | IMPL-AG, IMPL-Y, IMPL-AC and IMPL-AB begin after it is merged | It changes `feature_gate.py`, `on-session-start.sh`, `hooks.json`, `cli_check.py`, `config.py`, `tracker.py` and the OpenCode plugin (`git diff --stat origin/master...feat/286-agents-files`, at `16a8b1f3`), and these tasks change the same files |
 | the same | IMPL-V, IMPL-W, IMPL-X and IMPL-AD need not wait | They change `settings.py`, `backup.py`, `switches.py`, `dashboard/app.py`, the two pages and `memory/llm.py`, which #286 does not touch. Two places meet: the lock function in `config.py`, which IMPL-W only takes out of `catalog_alone`, and the menu in `pages-core.js`. Whoever comes second merges a few lines there |
-| `fix/own-calls-read-no-files` | IMPL-AF | It stops a session's text from naming a file that is then sent ([DSGN-X](../design/core-cli-design-settings-page.md#dsgn-x)). No key goes into `~/.ww/secrets` before it is merged |
+| `fix/own-calls-read-no-files` | IMPL-AF | It stops a session's text from naming a file that is then sent ([DSGN-X](../design/core-cli-design-settings-page.md#dsgn-x)). No key goes into `~/.ww/secrets` before it is merged. Merged on 2026-12-28 (PR #323) |
 | the-super-lab | IMPL-AE | Two of its tools read `flags.json`; they must read the new file first, with a ticket there |
 
 #286 moves a project's text files, with `ww upgrade`. This plan moves the user's settings, with the first change. No file is moved by both.
@@ -63,7 +63,7 @@ Verify: the case TST-HT of the web-dashboard test plan.
 
 ## IMPL-V The page that shows everything
 
-Status: todo
+Status: done 2026-12-28
 
 Every setting gets its title, group, level, time of effect and question in `settings.py` ([DSGN-W](../design/core-cli-design-settings-page.md#dsgn-w)). `GET /api/v2/settings`, `pages-settings.js` and the terminal page show all of them with value, default and source, the line for searching and the filters. Nothing can be changed there yet; the row says the command. The Flags page stays, and the new page links to it.
 
@@ -209,3 +209,4 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 | 0.2.0 | 2026-12-28 | After a review: IMPL-Z is part of IMPL-Y; IMPL-AF and IMPL-AG added; the rule (IMPL-AC) before the cleaning (IMPL-AB), and also for the agents that `ww` starts; what waits for #286; #272 and #301 are merged (ARD-Z, ARD-AA, ARD-AB) |
 | 0.2.1 | 2026-12-28 | The test plan of IMPL-V, IMPL-W and IMPL-X is written |
 | 0.2.2 | 2026-12-28 | IMPL-Y: a file that comes from another machine with its list |
+| 0.3.0 | 2026-12-28 | IMPL-V and IMPL-W are done |
