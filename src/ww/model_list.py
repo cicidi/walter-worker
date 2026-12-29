@@ -178,7 +178,7 @@ def keep(fetched: tuple[Rows, dict[str, list[str]]], when: float, seats: Iterabl
     The row of a seat's model that is no longer there is carried over as gone, so that its family stays known. With
     `seats` as None nobody knows which models have a seat, so every row that is missing is carried over until next time.
     """
-    from .options import _write_atomic
+    from .config import write_whole
 
     old, (rows, login) = load(), fetched
     was = {f"{p}/{m}" for p, held in old.rows.items() for m, row in held.items() if not row["gone"]}
@@ -190,9 +190,10 @@ def keep(fetched: tuple[Rows, dict[str, list[str]]], when: float, seats: Iterabl
             if full not in is_there and (wanted is None or full in wanted):
                 rows.setdefault(provider, {})[name] = {**row, "gone": True}
     first = old.fetched is None
-    _write_atomic(_file(), json.dumps({
+    places.mkdir(_file().parent)
+    write_whole(_file(), json.dumps({
         "fetched": when, "compared": None if first else when, "new": [] if first else sorted(is_there - was),
-        "gone": [] if first else sorted(was - is_there), "login": login, "rows": rows}))
+        "gone": [] if first else sorted(was - is_there), "login": login, "rows": rows}), new_mode=0o600)
 
 
 def get(seats: Iterable[Seat] | None, now_please: bool = False, without: str = "") -> Models:

@@ -11,10 +11,7 @@ with `read_options()`.
 
 from __future__ import annotations
 
-import os
 import re
-import shutil
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -109,20 +106,6 @@ def _with_options(text: str, section: dict, key: str = "options") -> str:
     return "".join(lines[:start]) + block + "".join(lines[end:])
 
 
-def _write_atomic(path: Path, text: str) -> None:
-    places.mkdir(path.parent)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-        if path.exists():
-            shutil.copymode(path, tmp)
-        os.replace(tmp, path)
-    except BaseException:
-        os.unlink(tmp)
-        raise
-
-
 def mirror_plugin_options(env: Mapping[str, str], config_path: Path | None = None) -> bool:
     """Copy the CLAUDE_PLUGIN_OPTION_* values in `env` into the `options:` section.
 
@@ -168,7 +151,8 @@ def _update_section(path: Path, key: str, given: dict) -> bool:
         same = False
     if not same:
         new = yaml.safe_dump(want, default_flow_style=False, sort_keys=False, allow_unicode=True)
-    _write_atomic(path, new)
+    places.mkdir(path.parent)
+    config.write_whole(path, new, new_mode=0o600)
     return True
 
 

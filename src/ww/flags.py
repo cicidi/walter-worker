@@ -113,7 +113,7 @@ def set_flag(name: str, on: bool) -> bool:
 
     Raises KeyError for a name nobody reads, and settings.Refused when the file cannot be read or written.
     """
-    from .options import _write_atomic
+    from .config import write_whole
 
     path = flags_path().resolve()  # it may be a link into the user's own dotfiles
     try:
@@ -124,7 +124,7 @@ def set_flag(name: str, on: bool) -> bool:
             state = _read()
             if not known(name):
                 raise KeyError(name)
-            _write_atomic(path, json.dumps(state | {name: on}, indent=2, sort_keys=True) + "\n")
+            write_whole(path, json.dumps(state | {name: on}, indent=2, sort_keys=True) + "\n", new_mode=0o600)
     except OSError as exc:
         raise settings.Refused(f"{path} is not changed: {exc}") from exc
     return on
