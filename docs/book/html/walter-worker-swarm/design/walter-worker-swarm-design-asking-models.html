@@ -45,7 +45,7 @@
 <ol>
 <li><strong>The call is read.</strong> Read the settings and look at the form of every name (<a class="id-ref" href="#DSGN-S">DSGN-S</a>). Read the text. Look whether the output folder, or the nearest folder above it that exists, can be written, and whether the names are free.</li>
 <li><strong>The seats are checked.</strong> Look whether this is a sandbox without network (<a class="id-ref" href="#DSGN-Z">DSGN-Z</a>). Refresh the list of models if it is too old (<a class="id-ref" href="#DSGN-X">DSGN-X</a>), and settle with it what stands after an <code>@</code>. Check all seats, each in a thread of its own (<a class="id-ref" href="#DSGN-T">DSGN-T</a>). Print the reason of each that failed. End here when none is left.</li>
-<li><strong>The seats are asked.</strong> Take the keys out of the text and print the places (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>). Make the folder and <code>facts.json</code>, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write <code>facts.json</code> again at the end.</li>
+<li><strong>The seats are asked.</strong> Take the keys out of the text and print the places (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>). Make the folder, for <code>--new-folder</code> a fresh one with the mode 0700 whose path is printed first, and <code>facts.json</code>, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write <code>facts.json</code> again at the end.</li>
 </ol>
 <p>Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. On a file system without links the answer is written straight to its name with the same option as <code>facts.json</code>, so that a paid answer is not lost. <code>facts.json</code> is replaced in one step. So a reader never sees half of a file.</p>
 <p>An adapter offers these two operations. They are all that the command knows of a tool:</p>
@@ -352,7 +352,7 @@
 <p>The text goes to standard input. No argument holds any part of it.</p>
 <p><strong>Stopping.</strong> <code>_wait</code> in <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a> does this already for one program: at the time limit and at Ctrl-C it ends the whole group. It reads the standard output only. <code>ww ask</code> needs the error output too, because the reasons stand there, so <code>_wait</code> gets an option for it and stays as it is for <code>ww task run</code>. The programs of the check are started and ended the same way. With several programs in threads, Ctrl-C, TERM and HUP, the signal of a closed terminal, reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that leaves its group on purpose is not reached. When <code>ww ask</code> is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.</p>
 <p><strong>Keys.</strong> <a href="../../../../../src/ww/redact.py"><code>src/ww/redact.py</code></a> gets a second function beside <code>redact</code>, with the same patterns and the three gentler rules of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>. It gives the text back together with the line and the kind of each place. <code>redact</code> itself does not change. The new function was tried in a draft: it takes out all 43 secrets of <a href="../../../../../tests/python/test_redact.py"><code>tests/python/test_redact.py</code></a>, leaves its 18 ordinary texts, and changes one place in the 93 documents under <code>docs/features</code>, where <code>redact</code> changes seven. It runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.</p>
-<p><strong><code>llm.provider</code>.</strong> It is read before any tool is asked. With <code>off</code> the adapters of Codex and OpenCode are not called, not even for the check. When the user&#x27;s settings file cannot be read, <code>ww models</code> calls no adapter at all. <a class="id-ref" href="walter-worker-swarm-design.html#QUES-Q">QUES-Q</a> asks whether that is what the owner wants.</p>
+<p><strong><code>llm.provider</code>.</strong> It is read before any tool is asked. With <code>off</code> the adapters of Codex and OpenCode are not called, not even for the check. When the user&#x27;s settings file cannot be read, <code>ww models</code> calls no adapter at all. The owner confirmed it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>).</p>
 <a id="dsgn-z--called-from-each-of-the-three-tools"></a><h4 id="DSGN-Z"><a id="dsgn-z"></a><a class="id-ref" href="#DSGN-Z">DSGN-Z</a> — Called from each of the three tools</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. A calling session leaves variables behind for the commands it runs, such as <code>CLAUDECODE</code>, <code>CLAUDE_EFFORT</code> or <code>CODEX_THREAD_ID</code>. None of them is on the list of <a class="id-ref" href="#DSGN-Y">DSGN-Y</a>, so none reaches a tool.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -381,9 +381,9 @@
 <td>See below</td>
 </tr>
 </tbody></table></div>
-<p><strong>In the sandbox of Codex</strong> the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>. A comment in Codex&#x27;s source says that it is set for a command without network (<a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/exec.rs"><code>codex-rs/core/src/exec.rs</code></a>). It was not seen, because the sandbox does not start on the machine of the trial. <code>ww ask</code> looks for it first and ends with the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>.</p>
-<p>Codex can also be told by a rule in <code>~/.codex/rules/default.rules</code> to run a command outside the sandbox without a question (<a href="https://learn.chatgpt.com/docs/agent-configuration/rules">its documentation</a>). <code>ww</code> does not print such a rule: <code>prefix_rule(pattern=[&quot;ww&quot;, &quot;ask&quot;], decision=&quot;allow&quot;)</code> would let every later session of Codex send any text it can read to the user&#x27;s seats. A run of Codex without a person, which cannot ask, therefore cannot use <code>ww ask</code>. Whether the owner wants the rule all the same is <a class="id-ref" href="walter-worker-swarm-design.html#QUES-V">QUES-V</a>.</p>
-<p>On a Linux that does not let programs open a sandbox, every command inside Codex fails before <code>ww</code> starts, so no message of ours can appear there. A command that the user allows outside the sandbox should run there too; that is an inference and was not tried.</p>
+<p><strong>In the sandbox of Codex</strong> the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>. It is no sign by itself: a command that a rule allowed ran outside the sandbox and had the variable all the same, with a way to the network and the right to write anywhere (tried). So <code>ww ask</code> also asks the system for a way out: it connects a UDP socket to an address outside the machine, which sends no packet and fails when there is no way. Only when the variable is set and this fails does it end with the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. Outside the sandbox the call succeeded (tried). That it fails inside is an inference from Codex&#x27;s sandbox having no network; it was not seen, because the sandbox does not start on the machine of the trial.</p>
+<p>A rule lets <code>ww ask</code> out of the sandbox for good (<a class="id-ref" href="#DSGN-AB">DSGN-AB</a>). Without it, Codex asks the user at each call, and a run of Codex without a person cannot use <code>ww ask</code>.</p>
+<p>On a Linux that does not let programs open a sandbox, every command inside Codex fails before <code>ww</code> starts, so no message of ours can appear there. A command that a rule allows runs there all the same (tried).</p>
 <a id="dsgn-aa--room-for-model-team-and-for-the-record-of-a-call"></a><h4 id="DSGN-AA"><a id="dsgn-aa"></a><a class="id-ref" href="#DSGN-AA">DSGN-AA</a> — Room for <code>model-team</code> and for the record of a call</h4>
 <p><code>model-team</code> will be a part of walter-worker (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AS">ARD-AS</a>, cicidi/walter-worker#279) and is not designed here. <code>ww team</code> is a group of commands from the start, with <code>show</code> as its only one, so that the others can be added. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in <code>src/ww/</code> that gives its result back as data and prints nothing; the commands only print what these functions return. So <code>model-team</code> calls them in the same program and need not start <code>ww ask</code> and read its files.</p>
 <p>cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. It is not part of this design. What it needs from here is kept possible:</p>
@@ -394,6 +394,50 @@
 <li><code>pid</code> in <code>facts.json</code>, the number of the command&#x27;s own process, tells a call that runs from one that was killed.</li>
 <li><code>facts.json</code> can get further fields. A reader must ignore those it does not know.</li>
 </ul>
+<a id="dsgn-ab--the-rule-for-codex"></a><h4 id="DSGN-AB"><a id="dsgn-ab"></a><a class="id-ref" href="#DSGN-AB">DSGN-AB</a> — The rule for Codex</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>. The file is <code>$CODEX_HOME/rules/walter-worker.rules</code>, or <code>~/.codex/rules/walter-worker.rules</code> without that variable:</p>
+<pre><code># Written by &quot;ww setup&quot; of walter-worker. &quot;ww setup --remove&quot; takes it out.
+# It lets a session of Codex send any text it names to the models you have a login for, without asking you.
+prefix_rule(
+    pattern = [&quot;/home/me/.ww/bin/ww&quot;, &quot;ask&quot;, &quot;--new-folder&quot;],
+    decision = &quot;allow&quot;,
+    justification = &quot;walter-worker: ask other models&quot;,
+)</code></pre>
+<p>The path is <code>bin/ww</code> in walter-worker&#x27;s folder. It is a link that stays when walter-worker is updated, and it leads to a copy of the program under <code>~/.ww/tools/</code> and never to a checkout. The examples that Codex can hold in a rule (<code>match</code>, <code>not_match</code>) are left out: a wrong one stops Codex from starting, and setup checks the same before.</p>
+<p>What Codex 0.180.0 did with this rule, in a settings folder of its own, with a service that asked for these commands and a program in place of <code>ww</code> that wrote down each start:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Command</th>
+<th>Seen</th>
+</tr></thead><tbody>
+<tr>
+<td><code>&lt;path&gt; ask --new-folder glm --input a.md</code>; with quotes around single words; from another working folder; twice, joined by <code>&amp;&amp;</code></td>
+<td>Ran, outside the sandbox, without a question</td>
+</tr>
+<tr>
+<td><code>&lt;path&gt; purge</code>; <code>&lt;path&gt; ask glm --out x</code>; <code>ww ask --new-folder glm</code>, with another <code>ww</code> first on the PATH; a link to <code>&lt;path&gt;</code></td>
+<td>Did not run outside the sandbox. Neither <code>ww</code> was started</td>
+</tr>
+<tr>
+<td>The allowed form with <code>&amp;&amp; touch x</code>, <code>; &lt;path&gt; purge</code>, a second line, <code>&amp;</code>, a pipe, <code>&gt;</code>, <code>&lt;&lt;</code>, <code>$(...)</code>, <code>~/x</code>, <code>*.md</code>, <code>X=1</code> before it, <code>exec</code> before it, after <code>unset</code> or <code>export</code></td>
+<td>The whole line stayed in the sandbox. Nothing in it ran outside</td>
+</tr>
+<tr>
+<td>The allowed form with a shell of the session&#x27;s own named for it</td>
+<td>The own shell was not used</td>
+</tr>
+<tr>
+<td>The allowed form without the rule file</td>
+<td>Stayed in the sandbox</td>
+</tr>
+<tr>
+<td>A rule file with an unknown word, an unknown function or a wrong example</td>
+<td>Codex did not start, and named the file</td>
+</tr>
+</tbody></table></div>
+<p>These were runs of <code>codex exec</code>. That the window of Codex treats a rule the same way is documented (<a href="https://learn.chatgpt.com/docs/agent-configuration/rules">rules</a>) and not tried. The page calls rules experimental. When an update of Codex can no longer read the file, Codex names it, and <code>ww setup --remove</code> takes it out.</p>
+<p><strong>The step of <code>ww setup</code></strong> stands beside the others in <a href="../../../../../src/ww/setup_steps.py"><code>src/ww/setup_steps.py</code></a> (<a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-s">install-and-uninstall DSGN-S</a>). It is a question about something of the user&#x27;s, like the lines of <code>~/.tmux.conf</code>, and those are what <code>--yes</code> answers with no. Whether Codex support is on is read from <code>codex plugin list --json</code>: an entry with the <code>pluginId</code> <code>walter-worker@walter-worker</code> and <code>enabled</code> true (tried for on and off). The file is first written to a temporary folder and given to <code>codex execpolicy check --rules</code>, which gives <code>allow</code> for the one form and no decision for the others (tried). Then it is moved into place in one step. Setup keeps no copy: the text to compare with is made anew.</p>
+<p><strong>Purge.</strong> <code>blockers</code> in <a href="../../../../../src/ww/purge.py"><code>src/ww/purge.py</code></a> names <code>ww setup --remove</code> while the file is there, as it does for the block in the tmux configuration.</p>
+<p><strong>What stays open.</strong> The rule cannot look at what follows <code>--new-folder</code>, so which file is sent is limited only by what the user may read. <code>ww ask</code> does not take a tool&#x27;s program from the calling folder (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>); a session that calls from another folder than its own gets round this when a folder of its checkout stands on the user&#x27;s PATH. cicidi/walter-worker#277 will keep a record of every call.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>See the <a href="../prd/walter-worker-swarm-prd-asking-models.html#out-of-scope">PRD part</a>.</p>
 <h3 id="change-log">Change Log</h3>
@@ -426,6 +470,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td>After the review by Fable and the first real calls: Codex 0.180.0; a short list of variables in place of names to take out; <code>--setting-sources &quot;&quot;</code>; the check proves Codex&#x27;s settings without a text; <code>error</code> of Codex is no end; the way to a test service; gentler rules for keys; long calls</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-AB">DSGN-AB</a>: the rule for Codex, tried with 0.180.0 (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>); <a class="id-ref" href="#DSGN-Z">DSGN-Z</a>: Codex sets its variable outside the sandbox too, so a second sign is needed</td>
 </tr>
 </tbody></table></div>
       </div>
