@@ -1862,6 +1862,23 @@ def test_claudes_own_notes_are_shown_without_the_lesson_store(page, board):
     expect(browse).to_contain_text("1 notes match")
 
 
+def test_the_lessons_are_listed_when_claudes_own_notes_fail(page, board):
+    page.route("**/api/v2/memory/own*", lambda route: route.fulfill(status=500, body="broken"))
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("3 lessons match")
+    expect(browse).to_contain_text("Could not load the notes.")
+    page.errors.clear()
+
+
+def test_claudes_own_long_note_says_that_it_is_cut(page, board):
+    (put_notes(board) / "long.md").write_text("banana " * 10_000, encoding="utf-8")
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    row(browse, "long").click()
+    expect(browse.locator(".detail:not([hidden])")).to_contain_text("Only the first 50,000 characters are shown; the file holds the rest.")
+
+
 def test_the_date_of_claudes_own_notes_does_not_move_with_the_browser(chromium, board):
     put_notes(board)
     context = chromium.new_context(timezone_id="Pacific/Honolulu")

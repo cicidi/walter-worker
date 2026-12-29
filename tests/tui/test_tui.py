@@ -387,7 +387,8 @@ def test_claudes_own_notes_stand_under_the_lessons(board):
         notes = grid(app, "Note")
         assert [(n["name"], n["project"]) for n in notes.order] == [("retries-stop", "ledger")]
         opened = " ".join(str(part) for part in pages.own_note(notes.order[0]))
-        assert "The [whole] text" in opened and str(folder / "stop.md") in opened
+        assert "The [whole] text" in opened and str(folder / "stop.md") in opened and "Only the first" not in opened
+        assert "Only the first 50,000 characters" in " ".join(str(part) for part in pages.own_note({**notes.order[0], "cut": True}))
         app.screen.query_one("#lesson-words", Input).value = "banana"
         await pilot.pause(0.4)
         await settle(app, pilot)

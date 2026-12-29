@@ -8,6 +8,7 @@ by meaning: it needs no model, and it can tell that nothing fits (ARD-Z).
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import math
 import os
@@ -24,6 +25,7 @@ from ..migrate import claude_dir
 INDEX = "MEMORY.md"
 SHOWN = 5
 ENOUGH = 0.25  # the share of the question's words, rare ones counting more, that a note must hold
+MOST = 50_000  # characters of a file that are read; one file must not fill the memory or an answer
 IN_BODY = 0.7  # a word in the text counts this much of one in the note's name or description
 
 _WORD = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]+")
@@ -38,6 +40,7 @@ _SHORT = re.compile(r"[^aeiou]*((?<=[gqs])u)?[aeiouy][^aeiouwxy]")  # such a wor
 _DOUBLED = re.compile(r"(?<=.[aeiouy])([bdgkmnprtv])\1$")  # stopp(ed); call, pass and add double it themselves
 
 
+@functools.lru_cache(maxsize=50_000)
 def _stem(word: str) -> str:
     """What a word has in common with its plural and with its forms in -ed and -ing; not always a word itself."""
     if len(word) < 3 or not word.isalpha() or word in _ODD:
@@ -116,15 +119,19 @@ def _name(slug: str, asked: str | None, listed: dict) -> str:
     return " or ".join(sorted(set(there))) or slug.rsplit("-", 1)[-1] or "unknown"
 
 
+def _belongs(slug: str, project: str, listed: dict) -> bool:
+    ends = tuple("-" + _dashes(name) for name in project.split(" or ")) + ("-",)  # only these can have that name
+    if not f"-{slug}".endswith(ends) and project != "home" and "-project-" not in slug:
+        return False
+    return _name(slug, project, listed) in (project, _dashes(project))
+
+
 def _folders(project: str | None, listed: dict) -> list[tuple[Path, str | None]]:
-    """The memory folders, each with the name of its project; with `project`, only those of it. Without it the name
-    is still to be looked up (None), which is worth it only for a note that is shown."""
+    """The memory folders; with `project`, only those of it. The name of the project is still to be looked up (None),
+    which is worth it only for a note that is shown; that of a folder moved by a setting is known."""
     found = [(path, None) for path in sorted(claude_dir(Path.home()).glob("projects/*/memory"))]
     if project:
-        ends = tuple("-" + _dashes(name) for name in project.split(" or ")) + ("-",)  # only these can have that name
-        named = [(path, _name(path.parent.name, project, listed)) for path, _ in found
-                 if path.parent.name.endswith(ends) or project == "home" or project_from_slug(path.parent.name) in (project, _dashes(project))]
-        found = [(path, name) for path, name in named if name in (project, _dashes(project))]
+        found = [(path, name) for path, name in found if _belongs(path.parent.name, project, listed)]
     return found + [(path, name) for path, name in _moved() if not project or name in ("", project)]
 
 
@@ -134,7 +141,9 @@ def _plain(value) -> str:
 
 
 def _read(path: Path, project: str | None) -> dict | None:
-    text = path.read_text(encoding="utf-8", errors="replace")
+    with path.open(encoding="utf-8", errors="replace") as file:
+        text = file.read(MOST + 1)
+    cut, text = len(text) > MOST, text[:MOST]
     if path.name == INDEX:  # one line for each note, which is read itself; what else is there is a note too
         text = "\n".join(line for line in text.splitlines() if not _LINK.search(line) and not line.startswith("#")).strip()
         if not text:
@@ -151,33 +160,42 @@ def _read(path: Path, project: str | None) -> dict | None:
     says = _plain(head.get("description")) or body[:300]
     changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).astimezone()
     return {"name": name, "memory": says, "type": _plain(meta.get("type")) or _plain(head.get("type")), "project": project,
-            "changed": changed, "file": _plain(str(path)), "_text": body, "_session": _plain(meta.get("originSessionId")),
-            "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
+            "changed": changed, "file": _plain(str(path)), "_body": body, "_cut": cut, "_text": text,
+            "_session": _plain(meta.get("originSessionId"))}
 
 
-def _notes(project: str | None, listed: dict) -> tuple[list[dict], list[str]]:
-    """The notes, and the files that could not be read."""
-    notes, unread = {}, []
+def _notes(project: str | None, listed: dict, links: bool = True) -> tuple[list[dict], list[str]]:
+    """The notes, and the files that were not read: those that cannot be, and without `links` those that are a link to
+    a file outside the memory folders."""
+    notes, unread, inside = {}, [], None
     for folder, name in _folders(project, listed):
         for path in sorted(folder.rglob("*.md")):
+            real = os.path.realpath(path)
+            if not links and path.is_symlink():
+                inside = inside or tuple(os.path.realpath(f) + os.sep for f, _ in _folders(None, listed))
+                if not real.startswith(inside):
+                    unread.append(_plain(str(path)))
+                    continue
             try:
                 note = _read(path, name)
             except OSError:
                 unread.append(_plain(str(path)))
                 continue
             if note:
-                notes[path.resolve()] = {**note, "_slug": folder.parent.name}
+                notes[real] = {**note, "_slug": folder.parent.name}
     return list(notes.values()), unread
 
 
 def _fitting(question: str, notes: list[dict]) -> list[dict]:
     """Those that hold enough of the question, the best first, each with its score."""
-    holding = Counter(word for note in notes for word in note["_all"])
+    heads = [_words(f"{note['name']} {note['memory']}") for note in notes]
+    alls = [_words(f"{note['name']} {note['_text']}") for note in notes]
+    holding = Counter(word for words in alls for word in words)
     weight = {word: math.log(1 + len(notes) / (holding[word] or 0.5)) for word in _words(question)}
     whole = sum(weight.values())
     found = []
-    for note in notes:
-        held = sum(w * (1 if word in note["_head"] else IN_BODY) for word, w in weight.items() if word in note["_all"])
+    for note, head, everything in zip(notes, heads, alls):
+        held = sum(w * (1 if word in head else IN_BODY) for word, w in weight.items() if word in everything)
         if whole and held / whole >= ENOUGH:
             found.append({**note, "score": round(held / whole, 2)})
     return sorted(found, key=lambda note: -note["score"])
@@ -200,11 +218,19 @@ def find(question: str, project: str | None = None, days: int | None = None, lim
 
 def browse(question: str = "", project: str | None = None) -> tuple[list[dict], list[str]]:
     """For the dashboard: what `find` finds, or without a question every note, the last changed first; each with its
-    whole text and the session that wrote it."""
+    text and the session that wrote it. The page can be open on another device, so a link does not decide what it shows."""
     listed: dict = {}
-    notes, unread = _notes(project, listed)
+    notes, unread = _notes(project, listed, links=False)
     found = _fitting(question, notes) if question.strip() else sorted(notes, key=lambda note: note["changed"], reverse=True)
-    return [_shown(note, project, listed, text=note["_text"], session=note["_session"]) for note in found], unread
+    return [_shown(note, project, listed, text=note["_body"], cut=note["_cut"], session=note["_session"]) for note in found], unread
+
+
+def without_notes(projects: set[str]) -> set[str]:
+    """Those of the projects of which `browse` has no note; the notes are read once, however many projects it is."""
+    listed: dict = {}
+    kept = {(note["_slug"], note["project"]) for note in _notes(None, listed, links=False)[0]}
+    return {project for project in projects
+            if not any(name in ("", project) if name is not None else _belongs(slug, project, listed) for slug, name in kept)}
 
 
 def said(notes: list[dict], unread: list[str]) -> str:

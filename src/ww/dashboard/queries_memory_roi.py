@@ -330,8 +330,10 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
         entries = mem0_client.list_entries(top_k=100_000)
         store = _store(_own(entries, ran), counted)
         named = {(e.get("metadata") or {}).get("project") for e in entries}
+        unnamed = {name for r in recall["missed"] for name in r["searched_in"]} - named
+        nothing = claude_memory.without_notes(unnamed) if unnamed else set()
         for r in recall["missed"]:  # the question was never really asked: there is nothing under that name
-            r["no_notes"] = [name for name in r["searched_in"] if name not in named and not claude_memory.browse(project=name)[0]]
+            r["no_notes"] = [name for name in r["searched_in"] if name in nothing]
     except Exception as exc:  # mem0 missing, no API key, or the store is locked
         store_error = str(exc)[:200]
 

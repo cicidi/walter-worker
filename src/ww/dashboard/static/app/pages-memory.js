@@ -142,7 +142,7 @@ function summariesSection(s, of) {
 function ownNotes(d) {
   return h("div", null,
     note(`${fmt.n(d.total)} notes match${d.total > d.rows.length ? `; ${d.rows.length} are listed` : ""}.`),
-    d.unread.length ? finding("warn", `${fmt.n(d.unread.length)} files could not be read: ${d.unread.slice(0, 3).join(", ")}`) : null,
+    d.unread.length ? finding("warn", `${fmt.n(d.unread.length)} files were not read: ${d.unread.slice(0, 3).join(", ")}`) : null,
     table({
       limit: 25,
       cols: [
@@ -153,7 +153,8 @@ function ownNotes(d) {
         { key: "memory", label: "What it says", render: (n) => h("span", { class: "clip" }, n.memory) },
       ],
       rows: d.rows, emptyText: "No note matches.",
-      expand: (n) => h("div", { class: "detail-body" }, h("p", { class: "note" }, n.file), pre(n.text)),
+      expand: (n) => h("div", { class: "detail-body" }, h("p", { class: "note" }, n.file), pre(n.text),
+        n.cut ? note("Only the first 50,000 characters are shown; the file holds the rest.") : null),
     }));
 }
 
@@ -228,7 +229,8 @@ function graph() {
 }
 
 export async function memoryPage() {
-  const [m, own] = await Promise.all([api("v2/memory-roi", {}, { filtered: "mine" }), api("v2/memory/own", { limit: 1 }, { filtered: "mine" })]);
+  const [m, own] = await Promise.all([api("v2/memory-roi", {}, { filtered: "mine" }),
+    api("v2/memory/own", { limit: 1 }, { filtered: "mine" }).catch(() => ({ by_type: [], by_project: [] }))]);  // the list says why
   const ratio = m.store && m.recall.calls ? Math.round(m.store.total / m.recall.calls) : null;
   return h("div", null,
     pageHead("Is the memory work paying off?", "Memory is a pipeline: sessions are captured into lessons, lessons are stored, and stored lessons should come back in later sessions. Each stage is measured where it leaves a trace."),

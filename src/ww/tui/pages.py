@@ -804,14 +804,15 @@ def lessons(src: Source, asked: dict) -> list:
 
 
 def own_note(n: dict) -> list:
-    return [Head(n["name"], _about(n)), Note(n["file"]), Raw(n["text"])]
+    return [Head(n["name"], _about(n)), Note(n["file"]), Raw(n["text"]),
+            *([Note("Only the first 50,000 characters are shown; the file holds the rest.")] if n["cut"] else [])]
 
 
 def _own_notes(d: dict) -> list:
     more = f"; {len(d['rows'])} are listed" if d["total"] > len(d["rows"]) else ""
     return [Sub("Claude Code's own memory"), Note("Notes Claude Code keeps by itself, read from its files. They are found by whole words and have no state."),
             Note(f"{fmt.n(d['total'])} notes match{more}."),
-            *([Say(f"{fmt.n(len(d['unread']))} files could not be read: {', '.join(d['unread'][:3])}", "warn")] if d["unread"] else []),
+            *([Say(f"{fmt.n(len(d['unread']))} files were not read: {', '.join(d['unread'][:3])}", "warn")] if d["unread"] else []),
             Table([Col("changed", "Changed"), Col("type", "Kind", lambda n: n["type"] or "unknown"), Col("project", "Project", lambda n: n["project"] or "all projects"),
                    Col("name", "Note"), Col("memory", "What it says", lambda n: _one_line(n["memory"]), grow=1)], d["rows"],
                   expand=own_note, title=lambda n: n["name"], empty="No note matches.")]

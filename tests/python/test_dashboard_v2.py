@@ -13,6 +13,7 @@ import os
 import re
 import sqlite3
 import time
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
@@ -634,6 +635,50 @@ class TestClaudesOwnNotes:
         gone = tmp_path / "claude/projects/-home-u-project-shop/memory/gone.md"
         gone.symlink_to("nowhere.md")
         assert notes().json()["unread"] == [str(gone)] and len(self.names(notes())) == 3
+
+    def test_a_note_with_a_strange_head_costs_only_itself(self, notes, tmp_path):
+        for n, head in enumerate(["created: 2026-02-30", "tags: " + "[" * 5000, 'name: "\\ud800"', 'metadata: {type: "\\ud800"}']):
+            (tmp_path / f"claude/projects/-home-u-project-shop/memory/bad{n}.md").write_text(f"---\n{head}\n---\nvoucher\n", encoding="utf-8")
+        assert notes().status_code == 200 and len(self.names(notes())) == 7
+
+    def test_a_long_note_is_cut_and_says_so(self, notes, tmp_path):
+        (tmp_path / "claude/projects/-home-u-project-shop/memory/long.md").write_text("voucher " * 1_000_000, encoding="utf-8")
+        answer = notes()
+        row = next(n for n in answer.json()["rows"] if n["name"] == "long")
+        assert len(answer.content) < 100_000 and row["cut"] and row["text"].startswith("voucher voucher")
+        assert not any(n["cut"] for n in answer.json()["rows"] if n["name"] != "long")
+
+    def test_a_link_out_of_the_memory_folders_is_not_followed(self, notes, tmp_path):
+        folder = tmp_path / "claude/projects/-home-u-project-shop/memory"
+        (tmp_path / "private.md").write_text("voucher secret", encoding="utf-8")
+        (folder / "link.md").symlink_to(tmp_path / "private.md")
+        (folder / "again.md").symlink_to(tmp_path / "claude/projects/-home-u-code-ledger/memory/invoice-numbers.md")
+        d = notes()
+        assert "secret" not in d.text and d.json()["unread"] == [str(folder / "link.md")] and len(self.names(d)) == 3
+        assert [n["name"] for n in claude_memory.find("voucher")[0]] == ["link"], "the command follows it: the user can open the file"
+
+    def test_a_memory_folder_that_is_a_link_is_read(self, notes, tmp_path):
+        (tmp_path / "kept").mkdir()
+        (tmp_path / "kept" / "voucher.md").write_text("voucher rules", encoding="utf-8")
+        (tmp_path / "claude/projects/-home-u-project-kept").mkdir()
+        (tmp_path / "claude/projects/-home-u-project-kept/memory").symlink_to(tmp_path / "kept")
+        assert "voucher" in self.names(notes()) and notes().json()["unread"] == []
+
+    def test_a_request_reads_each_note_once_however_many_names_were_asked_for(self, notes, memory_home, monkeypatch):
+        conn = roi.get_db()
+        conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, tool_type, args, result, seq_before, ts, is_error) VALUES (?,?,?,?,?,?,?,?,?)",
+                         [("a", f"q{n}", "Bash", "builtin", json.dumps({"command": f"ww memory search tabs --project {name}"}),
+                           "No matching memories found.", 90 + n, _ago(2), 0) for n, name in enumerate(["ledger", "shop", "nobody", "somebody", "home"])])
+        conn.commit()
+        read, real = Counter(), claude_memory._read
+        monkeypatch.setattr(claude_memory, "_read", lambda path, *rest: read.update([path.name]) or real(path, *rest))
+        missed = TestMemoryRoi().run(memory_home)["recall"]["missed"]
+        nothing = {m["searched_in"][0]: bool(m["no_notes"]) for m in missed if m["searched_in"]}
+        assert nothing["ledger"] is False and nothing["nobody"] is nothing["home"] is True
+        assert len(read) == 3 and max(read.values()) == 1
+        read.clear()
+        notes(q="refund", limit=1)
+        assert len(read) == 3 and max(read.values()) == 1
 
     def test_who_may_read_the_lessons_may_read_the_notes_and_nobody_else(self, notes, monkeypatch):
         monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
