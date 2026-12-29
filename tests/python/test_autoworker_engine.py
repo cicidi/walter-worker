@@ -29,9 +29,10 @@ class TestSpawnAgentInvocation:
             return _R()
 
         monkeypatch.setattr("ww.autoworker.engine.subprocess.run", fake_run)
-        engine._spawn_agent("do the thing", work_dir="/tmp/x", timeout_sec=42)
+        engine._spawn_agent("do the thing", work_dir="/tmp/x", timeout_sec=42, add_dir="/tmp/state")
 
         argv = seen["argv"]
+        assert argv[argv.index("--add-dir") + 1] == "/tmp/state"
         assert argv[0] == "claude"
         assert "-p" in argv or "--print" in argv
         # `agent` is not a subcommand and neither of these is a flag: the old
@@ -115,6 +116,7 @@ class TestLoop:
             left = list(answers)
 
             def spawn(prompt, **kw):
+                go.calls.append((prompt, kw))
                 ok, output = left.pop(0)
                 if not left:
                     clock[0] += 13 * 3600
@@ -122,10 +124,49 @@ class TestLoop:
 
             monkeypatch.setattr(engine, "_spawn_agent", spawn)
             result = CliRunner().invoke(main, ["run", *args])
-            files = sorted(tmp_path.glob("docs/features/self-evolving-agent/state/*.md"))
+            files = sorted((tmp_path / "home/.ww/autoworker").glob("*/auto-worker-*-state.md"))
             return result, [f.read_text() for f in files]
 
+        go.calls = []
         return go
+
+    def test_nothing_is_written_into_the_project(self, loop, monkeypatch, tmp_path):
+        project = tmp_path / "work" / "api"
+        project.mkdir(parents=True)
+        monkeypatch.chdir(project)
+        _, [state] = loop((True, "all fine"))
+        assert "all fine" in state
+        assert list(project.iterdir()) == []
+
+    def test_two_projects_with_one_folder_name_have_a_file_each(self, loop, monkeypatch, tmp_path):
+        for owner in ("a", "b"):
+            (tmp_path / owner / "api").mkdir(parents=True)
+            monkeypatch.chdir(tmp_path / owner / "api")
+            _, files = loop((True, f"report of {owner}"))
+        assert len(files) == 2
+        assert "report of b" not in files[0] and "report of a" not in files[1]
+
+    def test_the_agent_is_told_where_the_file_is_and_may_read_it(self, loop, tmp_path):
+        loop((True, "one"), (True, "two"))
+        [path] = (tmp_path / "home/.ww/autoworker").glob("*/*.md")
+        assert str(path.parent) in loop.calls[0][0] and str(path) in loop.calls[1][0]
+        assert [kw["add_dir"] for _, kw in loop.calls] == [path.parent] * 2
+
+    def test_the_file_has_the_date_of_this_machine(self, loop, monkeypatch, tmp_path):
+        from datetime import datetime
+
+        class Evening(datetime):
+            """Still the 1st here, the 2nd in UTC."""
+
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 1, 2 if tz else 1, 3 if tz else 19, tzinfo=tz)
+
+        monkeypatch.setattr(engine, "datetime", Evening)
+        loop((True, "ok"))
+        [path] = (tmp_path / "home/.ww/autoworker").glob("*/*.md")
+        assert path.name == "auto-worker-2026-01-01-state.md"
+        assert "Date: 2026-01-01" in loop.calls[0][0]
 
     def test_without_loop_nothing_happens(self, loop):
         result, files = loop(args=())

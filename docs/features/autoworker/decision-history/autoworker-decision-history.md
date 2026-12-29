@@ -15,6 +15,7 @@ Decisions about the auto-worker. Newest first. Each decision has an entry in the
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-F** | 2026-12-28 | The state file of `ww run --loop` and the default report of `ww find-issues run` are written to `~/.ww/autoworker/`, in one folder for each project folder, not into the project. |
 | **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
 | **ARD-A** | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
@@ -22,6 +23,10 @@ Decisions about the auto-worker. Newest first. Each decision has an entry in the
 | **ARD-B** | 2026-09-25 | Each round runs the agent as `claude -p <prompt> --output-format json`, with a per-round time limit. |
 
 ## Evidence Appendix
+
+### ARD-F
+
+A user reported on 2026-12-23 that commands made a `docs/features/self-evolving-agent/` folder inside whatever project they ran in. Git does not ignore that folder, so a report could be committed by accident. The owner agreed on 2026-12-28 to the home folder, as for the wrong-history entries (memory-platform ARD-X). The folder is named after the whole path, because two projects can have the same folder name and `find-issues` overwrites its report. Rejected: ignoring the folder in git, because each project would need the line. Rejected: naming the folder after `--project`, because its default is `walter-worker` in every project. Evidence: the owner's instruction of 2026-12-28 to fix both commands as proposed.
 
 ### ARD-E
 
@@ -49,3 +54,4 @@ A headless session gives the agent the same tools as an interactive one and retu
 |---|---|---|
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Review fixes: ARD-E added for the size of the review-fix edits |
+| 0.3.0 | 2026-12-28 | ARD-F added: the files of both commands are kept in the home folder |

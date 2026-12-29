@@ -23,6 +23,7 @@ Each case names the requirement from the [PRD](../prd/autoworker-prd.md) it cove
 | **TST-F** | PRD-F | Critical wrong-history entries reach the agent before the first round | No test yet |
 | **TST-G** | PRD-C | Every run keeps its reports: a second run on the same day, a run past midnight, and a report that contains the word `in_progress` | `tests/python/test_autoworker_engine.py` `test_a_second_run_on_the_same_day_keeps_its_reports`, `test_a_run_over_midnight_stays_in_one_file`, `test_what_the_agent_wrote_is_not_changed` |
 | **TST-H** | PRD-E | An empty `--phases` is an error; tests that do not end are reported | `tests/python/test_cli.py` `test_no_phase_at_all_is_an_error`, `test_tests_that_do_not_end_are_reported` |
+| **TST-I** | PRD-C, PRD-E | Neither command writes into the project; two projects with one folder name have a file each; the agent is told the full path and may read it; the file has the date of this machine | `tests/python/test_autoworker_engine.py` `test_nothing_is_written_into_the_project`, `test_two_projects_with_one_folder_name_have_a_file_each`, `test_the_agent_is_told_where_the_file_is_and_may_read_it`, `test_the_file_has_the_date_of_this_machine`; `tests/python/test_cli.py` `test_without_output_the_report_is_in_the_home_folder` |
 
 TST-C is partial. It checks only the command line, the working folder, and the time limit. It does not test that the specifications and the prior state reach the agent as context; that clause of PRD-C is met only partly (QUES-C).
 
@@ -42,9 +43,9 @@ Every case with a test must pass; the threshold is 100%. TST-F has no test and T
 |---|---|
 | PRD-A | TST-A |
 | PRD-B | TST-B |
-| PRD-C | TST-C (partial); TST-G |
+| PRD-C | TST-C (partial); TST-G; TST-I |
 | PRD-D | TST-D |
-| PRD-E | TST-E; TST-H |
+| PRD-E | TST-E; TST-H; TST-I |
 | PRD-F | TST-F (no test yet) |
 
 ## Change Log
@@ -56,3 +57,4 @@ Every case with a test must pass; the threshold is 100%. TST-F has no test and T
 | 0.3 | 2026-11-24 | Review fixes: TST-C and TST-D marked partial with their untested clauses named; PRD-C and PRD-D listed as not verified by automation; Traceability shows coverage status (ARD-E) |
 | 0.4 | 2026-12-26 | TST-A, TST-B and TST-D have tests; TST-G and TST-H added |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.5.0 | 2026-12-28 | TST-I added: where the files of both commands are (ARD-F) |
