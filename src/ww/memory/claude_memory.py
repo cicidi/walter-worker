@@ -86,6 +86,11 @@ def _folders(project: str | None) -> list[tuple[Path, str]]:
     return found + [(path, name) for path, name in _moved() if not project or name in ("", project)]
 
 
+def _plain(value) -> str:
+    """Text that can be sent: half a character (\\ud800, a file name that is not UTF-8) breaks what prints it. No text: ""."""
+    return value.encode("utf-16", "surrogatepass").decode("utf-16", "replace") if isinstance(value, str) else ""
+
+
 def _read(path: Path, project: str) -> dict | None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.name == INDEX:  # one line for each note, which is read itself; what else is there is a note too
@@ -94,17 +99,17 @@ def _read(path: Path, project: str) -> dict | None:
             return None
     front = _FRONT.match(text)
     try:
-        head = yaml.safe_load(front[1]) if front else {}
-    except yaml.YAMLError:
+        head = yaml.load(front[1], yaml.BaseLoader) if front else {}  # all of it as text: a date need not exist
+    except (yaml.YAMLError, RecursionError):
         head = {}
     head = head if isinstance(head, dict) else {}
     meta = head.get("metadata") if isinstance(head.get("metadata"), dict) else {}
     body = text[front.end():].strip() if front else text.strip()
-    name = str(head.get("name") or path.stem)
-    says = str(head.get("description") or body[:300])
+    name = _plain(head.get("name")) or _plain(path.stem)
+    says = _plain(head.get("description")) or body[:300]
     changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
-    return {"name": name, "memory": says, "type": str(meta.get("type") or head.get("type") or ""), "project": project,
-            "changed": changed, "file": str(path), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
+    return {"name": name, "memory": says, "type": _plain(meta.get("type")) or _plain(head.get("type")), "project": project,
+            "changed": changed, "file": _plain(str(path)), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
 
 
 def find(question: str, project: str | None = None, days: int | None = None, limit: int = SHOWN) -> tuple[list[dict], list[str]]:
@@ -115,7 +120,7 @@ def find(question: str, project: str | None = None, days: int | None = None, lim
             try:
                 note = _read(path, name)
             except OSError:
-                unread.append(str(path))
+                unread.append(_plain(str(path)))
                 continue
             if note:
                 notes[path.resolve()] = note

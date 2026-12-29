@@ -140,6 +140,24 @@ def test_a_damaged_note_does_not_stop_the_search(own):
     assert "could not be read" in claude_memory.said([], unread)
 
 
+@pytest.mark.parametrize("line, name", [("created: 2026-02-30", "voucher"), ("tags: " + "[" * 5000, "bad"), ("name: \"\\ud800x\"", "\ufffdx"),
+                                        ("name: \"\\ud83d\\ude00\"", "\U0001f600"), ("name: [a, b]", "bad")])
+def test_a_note_with_a_strange_head_costs_only_itself(own, ask, line, name):
+    folder = own[0] / "projects" / SHOP / "memory"
+    head = line if line.startswith("name") else f"name: voucher\n{line}"
+    (folder / "bad.md").write_text(f"---\n{head}\n---\nvoucher rules\n", encoding="utf-8")
+    assert _names("voucher rules") == [name]
+    json.dumps(claude_memory.find("voucher rules")[0], ensure_ascii=False).encode("utf-8")
+    assert ask[1]("search", "voucher rules").exit_code == 0 and _names("refund window") == ["refund-window"]
+
+
+def test_a_file_name_that_is_no_text_costs_only_itself(own):
+    folder = own[0] / "projects" / SHOP / "memory"
+    (folder / os.fsdecode(b"caf\xe9.md")).write_text("voucher rules", encoding="utf-8")
+    (folder / os.fsdecode(b"gone\xe9.md")).symlink_to(folder / "nowhere.md")
+    json.dumps(claude_memory.find("voucher rules"), ensure_ascii=False).encode("utf-8")
+
+
 def test_no_folder_of_claude_is_no_error(monkeypatch, tmp_path):
     monkeypatch.setattr(claude_memory, "claude_dir", lambda _: tmp_path / "none")
     assert claude_memory.find("anything") == ([], [])
