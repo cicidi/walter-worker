@@ -122,11 +122,19 @@ The commands tell a result apart from a failure. When the search of the notes fa
 
 `memory stats` prints the size of the graph and the health of its edges, and `memory metrics` prints the evolution score that the dashboard shows, and nothing else: a figure that nothing measures is not printed (QUES-AC). Both change nothing.
 
-Claude Code keeps notes of its own, one markdown file per note, in `projects/<project>/memory/` of its folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`), or in the folder its setting `autoMemoryDirectory` names ([its documentation](https://code.claude.com/docs/en/memory)). `src/ww/memory/claude_memory.py` reads them at each search and writes nothing. A note is found when it holds at least a quarter of the words of the question; a word that few notes hold counts more, and a word in the text counts 0.7 of one in the name or the description. A word also matches its regular plural and its forms in -ed and -ing, also where these double a letter: `memory` and `memories`, `use` and `used`, `stop` and `stopped`. Rules of spelling decide this, with a short list of exceptions, not a dictionary. So these stay apart: irregular forms (`index` and `indices`, `run` and `ran`), words that double an l, s or z (`control` and `controlled`), and a few others such as `suit` and `suited`. `setting` does not match `set`. A few words that differ only by an e at the end match without being related, such as `human` and `humane`. Chinese is compared in pairs of characters. At most five notes are shown, each with its project, type, date, description and full path. `MEMORY.md` lists the other files, so only lines in it that are not such a link are searched.
+Claude Code keeps notes of its own, one markdown file per note, in `projects/<project>/memory/` of its folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`), or in the folder its setting `autoMemoryDirectory` names ([its documentation](https://code.claude.com/docs/en/memory)). `src/ww/memory/claude_memory.py` reads them at each search and writes nothing. A note is found when it holds at least a quarter of the words of the question; a word that few notes hold counts more, and a word in the text counts 0.7 of one in the name or the description. A word also matches its regular plural and its forms in -ed and -ing, also where these double a letter: `memory` and `memories`, `use` and `used`, `stop` and `stopped`. Rules of spelling decide this, with a short list of exceptions, not a dictionary. So these stay apart: irregular forms (`index` and `indices`, `run` and `ran`), words that double an l, s or z (`control` and `controlled`), and a few others such as `suit` and `suited`. `setting` does not match `set`. A few words that differ only by an e at the end match without being related, such as `human` and `humane`. Chinese is compared in pairs of characters. Each is shown with its project, type, date, description and full path. The date is that of the file's last change, in local time; `--days N` goes back N times 24 hours from now, which is the same in every time zone, and N is at most 36,500. `memory search` shows at most `--limit` notes, the MCP server at most `top_k`, and `memory query` at most five. `MEMORY.md` lists the other files, so only lines in it that are not such a link are searched.
+
+The name of the project comes from the note's folder, whose name is the project's path with a dash for every character that is no letter or digit. Below `~/project/` it is the name of the repository (PRD-X). Elsewhere it is the last part of the path, and a home folder itself, also that of another user, is `home`. A dash in the folder's name does not tell whether the path had a slash there, so `old-site` and `old/site` look the same:
+
+- The folder is still on this machine: its real name is shown. When both are there, both names are shown, `old-site or site`, and `--project` finds the notes by either.
+- It is gone, and `--project` named it: that name is shown.
+- It is gone otherwise: only what follows the last dash is shown, `site` for `old-site`. When nothing follows, it is `unknown`.
+
+The disk is looked at only for the notes that are shown and for the folders that `--project` can mean, and no folder is listed twice in one search: Claude Code keeps a folder for every place it ever ran in, often many hundreds.
 
 | Where | How Claude's own notes appear |
 |---|---|
-| `memory search` | Before the stored notes, of any age unless `--days` is given; `--project` limits them by the name of their folder |
+| `memory search` | Before the stored notes, of any age unless `--days` is given; `--project` limits them to those shown under that name |
 | `memory query` | After the tables; not with `--mode graph` |
 | `search_memory` of the MCP server | After the stored notes, with `source: claude` and `file` |
 
@@ -354,5 +362,7 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.35.0 | 2026-12-28 | DSGN-C: Claude Code's own memory is searched too (PRD-AJ, ARD-Z) |
 | 0.35.1 | 2026-12-28 | DSGN-C: a word matches its plural (cicidi/walter-worker#293) |
 | 0.35.2 | 2026-12-28 | DSGN-A, DSGN-C: `memory search` with a match in Claude's own notes ends with exit status 0 when the store does not open (cicidi/walter-worker#294) |
-| 0.35.3 | 2026-12-28 | DSGN-C: which forms of a word match and which do not (cicidi/walter-worker#293) |
-| 0.35.4 | 2026-12-28 | DSGN-C: a damaged note costs only itself (cicidi/walter-worker#294) |
+| 0.36.0 | 2026-12-28 | DSGN-C: the local date, the name of a project outside `~/project/`, and `--limit` and `top_k` count for Claude Code's own memory (cicidi/walter-worker#295) |
+| 0.36.1 | 2026-12-28 | DSGN-C: which forms of a word match and which do not (cicidi/walter-worker#293) |
+| 0.36.2 | 2026-12-28 | DSGN-C: a damaged note costs only itself (cicidi/walter-worker#294) |
+| 0.36.3 | 2026-12-28 | DSGN-C: two folders with the same dashes, a home folder, how often the disk is listed, the most days (cicidi/walter-worker#295) |

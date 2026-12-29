@@ -7,8 +7,10 @@ by meaning: it needs no model, and it can tell that nothing fits (ARD-Z).
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import math
+import os
 import re
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -25,6 +27,7 @@ ENOUGH = 0.25  # the share of the question's words, rare ones counting more, tha
 IN_BODY = 0.7  # a word in the text counts this much of one in the note's name or description
 
 _WORD = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]+")
+_HOME = re.compile(r"(-home|-Users|[A-Za-z]--Users|-mnt-[a-z]-Users)-[^-]+|-root")  # of whichever user
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 _LINK = re.compile(r"\]\([^)]+\.md\)")
 _ODD = {word: word for word in ("news its his ios gas bus lens bias alias atlas canvas focus "  # an s of their own
@@ -75,14 +78,52 @@ def _moved() -> list[tuple[Path, str]]:
     return found
 
 
-def _folders(project: str | None) -> list[tuple[Path, str]]:
-    """The memory folders, each with the name of its project; with `project`, only those that can be about it."""
-    found = [(path, project_from_slug(path.parent.name)) for path in sorted(claude_dir(Path.home()).glob("projects/*/memory"))]
+def _dashes(text: str) -> str:
+    """Claude Code writes every other character of a path as "-", so its folder names do not tell / from - or a dot."""
+    return re.sub(r"[^A-Za-z0-9]", "-", text)
+
+
+def _on_disk(slug: str, listed: dict, folder: str = "/") -> list[str]:
+    """The names of the folders whose path Claude Code can have written as `slug`: old-site and old/site give the same.
+    `listed` keeps what each folder holds, so that none is listed twice."""
+    if folder not in listed:
+        listed[folder] = {}
+        with contextlib.suppress(OSError):
+            for name in sorted(os.listdir(folder)):
+                listed[folder].setdefault(_dashes(name), []).append(name)
+    found = []
+    for end in [dash.start() for dash in re.finditer("-|$", slug)][1:] if slug.startswith("-") else ():
+        for name in listed[folder].get(slug[1:end], ()):
+            path = os.path.join(folder, name)
+            if os.path.isdir(path):
+                last = "home" if folder in ("/home", "/Users") else name
+                found += _on_disk(slug[end:], listed, path) if slug[end:] else [last]
+    return found
+
+
+def _name(slug: str, asked: str | None, listed: dict) -> str:
+    """The project of a memory folder: the last part of its path. Where only the slug is left, what follows its last
+    dash, or the name `asked` for when the slug ends in it."""
+    name = project_from_slug(slug)
+    if name != slug.lstrip("-"):  # below ~/project/, or the home folder
+        return name
+    if _HOME.fullmatch(slug):
+        return "home"
+    there = _on_disk(slug, listed)
+    if asked and (asked in there or not there and slug.endswith("-" + _dashes(asked))):
+        return asked
+    return " or ".join(sorted(set(there))) or slug.rsplit("-", 1)[-1] or "unknown"
+
+
+def _folders(project: str | None, listed: dict) -> list[tuple[Path, str | None]]:
+    """The memory folders, each with the name of its project; with `project`, only those of it. Without it the name
+    is still to be looked up (None), which is worth it only for a note that is shown."""
+    found = [(path, None) for path in sorted(claude_dir(Path.home()).glob("projects/*/memory"))]
     if project:
-        # Claude Code writes every other character of a path as "-". Outside ~/project/ only the end tells the project.
-        end = "-" + re.sub(r"[^A-Za-z0-9]", "-", project)
-        found = [(path, name) for path, name in found
-                 if name == project or ("-project-" not in path.parent.name and path.parent.name.endswith(end))]
+        ends = tuple("-" + _dashes(name) for name in project.split(" or ")) + ("-",)  # only these can have that name
+        named = [(path, _name(path.parent.name, project, listed)) for path, _ in found
+                 if path.parent.name.endswith(ends) or project == "home" or project_from_slug(path.parent.name) in (project, _dashes(project))]
+        found = [(path, name) for path, name in named if name in (project, _dashes(project))]
     return found + [(path, name) for path, name in _moved() if not project or name in ("", project)]
 
 
@@ -91,7 +132,7 @@ def _plain(value) -> str:
     return value.encode("utf-16", "surrogatepass").decode("utf-16", "replace") if isinstance(value, str) else ""
 
 
-def _read(path: Path, project: str) -> dict | None:
+def _read(path: Path, project: str | None) -> dict | None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.name == INDEX:  # one line for each note, which is read itself; what else is there is a note too
         text = "\n".join(line for line in text.splitlines() if not _LINK.search(line) and not line.startswith("#")).strip()
@@ -107,15 +148,15 @@ def _read(path: Path, project: str) -> dict | None:
     body = text[front.end():].strip() if front else text.strip()
     name = _plain(head.get("name")) or _plain(path.stem)
     says = _plain(head.get("description")) or body[:300]
-    changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+    changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).astimezone()
     return {"name": name, "memory": says, "type": _plain(meta.get("type")) or _plain(head.get("type")), "project": project,
             "changed": changed, "file": _plain(str(path)), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
 
 
 def find(question: str, project: str | None = None, days: int | None = None, limit: int = SHOWN) -> tuple[list[dict], list[str]]:
     """The notes that fit, the best first, and the files that could not be read."""
-    notes, unread = {}, []
-    for folder, name in _folders(project):
+    notes, unread, listed = {}, [], {}
+    for folder, name in _folders(project, listed):
         for path in sorted(folder.rglob("*.md")):
             try:
                 note = _read(path, name)
@@ -123,7 +164,7 @@ def find(question: str, project: str | None = None, days: int | None = None, lim
                 unread.append(_plain(str(path)))
                 continue
             if note:
-                notes[path.resolve()] = note
+                notes[path.resolve()] = {**note, "_slug": folder.parent.name}
     holding = Counter(word for note in notes.values() for word in note["_all"])
     weight = {word: math.log(1 + len(notes) / (holding[word] or 0.5)) for word in _words(question)}
     whole = sum(weight.values())
@@ -136,6 +177,10 @@ def find(question: str, project: str | None = None, days: int | None = None, lim
             found.append({**note, "changed": note["changed"].strftime("%Y-%m-%d"), "score": round(held / whole, 2),
                           "source": "claude"})
     found.sort(key=lambda note: -note["score"])
+    for note in found[:limit]:
+        slug = note.pop("_slug")
+        if note["project"] is None:
+            note["project"] = _name(slug, project, listed)
     return found[:limit], unread
 
 
