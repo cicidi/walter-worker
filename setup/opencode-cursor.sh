@@ -360,13 +360,17 @@ own_work() (
   # Without a .git of its own, git would answer for a repository around it.
   if [ -e "$dir/.git" ] \
     && files=$(git -C "$dir" status --porcelain --untracked-files=normal --ignored 2>/dev/null) \
-    && commits=$(git -C "$dir" log --format='%h %s' HEAD --branches --not --remotes 2>/dev/null) \
+    && commits=$(git -C "$dir" log --format='%h %s' HEAD --branches --reflog --not --remotes 2>/dev/null) \
+    && unwatched=$(git -C "$dir" ls-files -v 2>/dev/null) \
     && stashes=$(git -C "$dir" stash list 2>/dev/null) \
     && trees=$(git -C "$dir" worktree list --porcelain 2>/dev/null); then
     listed "files that are changed or not in git" "$(printf '%s\n' "$files" | grep -vE \
       '^!! build/$|^(!!|[?][?]) (.*/)?(__pycache__/|node_modules/|[^/]*\.egg-info/|[^/]*\.pyc|\.DS_Store)$')"
+    # A small letter: assume-unchanged. S: skip-worktree. Git says nothing about a change in them.
+    listed "files that git was told not to watch" "$(printf '%s\n' "$unwatched" | LC_ALL=C sed -n 's/^[a-zS] //p')"
     listed "commits that are not pushed" "$commits"
     listed "stashes" "$stashes"
+    listed "hooks" "$(find "$dir/.git/hooks" -type f ! -name '*.sample' 2>/dev/null)"
     listed "other worktrees that use it" "$(printf '%s\n' "$trees" | awk '
       /^worktree / { n++; tree[n] = substr($0, 10) }
       /^prunable/ { delete tree[n] }

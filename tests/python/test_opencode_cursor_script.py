@@ -311,12 +311,29 @@ def _own(clone: Path, what: str, tmp: Path) -> str:
     if what == "worktree":
         git("worktree", "add", "-q", "--detach", str(tmp / "second tree"), cwd=clone)
         return "second tree"
+    if what == "commit in the reflog":
+        git("commit", "-q", "--allow-empty", "-m", "my lost commit", cwd=clone)
+        git("reset", "-q", "--hard", "HEAD~1", cwd=clone)
+        return "my lost commit"
+    if what == "commit of a missing worktree":
+        git("worktree", "add", "-q", "--detach", str(tmp / "missing"), cwd=clone)
+        git("commit", "-q", "--allow-empty", "-m", "my tree commit", cwd=tmp / "missing")
+        shutil.rmtree(tmp / "missing")
+        return "my tree commit"
+    if what in ("skip-worktree", "assume-unchanged"):
+        git("update-index", f"--{what}", "pyproject.toml", cwd=clone)
+        write(clone / "pyproject.toml", "mine")
+        return "pyproject.toml"
+    if what == "hook":
+        write(clone / ".git" / "hooks" / "pre-push", "mine")
+        return "hooks/pre-push"
     (clone / ".git" / "HEAD").write_text("broken")
     return "git cannot read it"
 
 
 OWN = ["changed", "new", "ignored", "hidden by the settings", "commit", "commit on a branch", "commit without a branch",
-       "stash", "worktree", "unreadable"]
+       "stash", "worktree", "commit in the reflog", "commit of a missing worktree", "skip-worktree", "assume-unchanged",
+       "hook", "unreadable"]
 
 
 @pytest.mark.parametrize("env", ["moved"], indirect=True)
@@ -342,6 +359,11 @@ def test_uninstall_keeps_a_clone_with_own_work(env, name):
 def test_uninstall_removes_a_clone_with_only_what_its_use_leaves(env):
     assert run(env, "install", "--cloud-llm", "off").returncode == 0
     clone = env.src / "walter-worker"
+    git("checkout", "-q", "--detach", cwd=env.ww)
+    git("commit", "-q", "--allow-empty", "-m", "a release on no branch", cwd=env.ww)
+    git("tag", "v1", cwd=env.ww)
+    git("push", "-q", "origin", "v1", cwd=env.ww)
+    git("fetch", "-q", "--tags", cwd=clone)
     shutil.copy(REPO / ".gitignore", clone / ".git" / "info" / "exclude")
     for left in ("build/lib/a.py", "src/walter_worker.egg-info/PKG-INFO", "src/ww/__pycache__/a.pyc",
                  ".opencode/coworker-analytics/node_modules/a/index.js"):
