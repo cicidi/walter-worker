@@ -251,6 +251,14 @@
 <td><a href="../../../../../tests/python/test_opencode_cursor_script.py"><code>tests/python/test_opencode_cursor_script.py</code></a> <code>test_opencode_config_is_copied_first_and_replaced_in_one_step</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td id="TST-FZ"><a id="tst-fz"></a><a class="id-ref" href="#TST-FZ">TST-FZ</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-F">PRD-F</a></td>
+<td>a clone with a changed file, a new one, an ignored one, a commit that is not pushed, on another branch too, a stash, a second worktree; one that git cannot read; something else in <code>src/</code>; a folder that is a link; and a clone with only what Python and Node.js leave</td>
+<td><code>uninstall</code> keeps the clone, names what is in it and the command that deletes it; the other clone, the links and the plugin entry go; what a link leads to stays; the last clone goes</td>
+<td><a href="../../../../../tests/python/test_opencode_cursor_script.py"><code>tests/python/test_opencode_cursor_script.py</code></a> <code>test_uninstall_*</code></td>
+<td>pass 2026-12-28</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <ol>
@@ -288,7 +296,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-F">PRD-F</a></td>
-<td><a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-P">TST-P</a></td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-FZ">TST-FZ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a></td>
@@ -481,6 +489,11 @@
 <td>0.22.0</td>
 <td>2026-12-28</td>
 <td>Part on the data of an older install added: <a class="id-ref" href="install-and-uninstall-test-plan-old-data.html#TST-FT">TST-FT</a> to <a class="id-ref" href="install-and-uninstall-test-plan-old-data.html#TST-FY">TST-FY</a></td>
+</tr>
+<tr>
+<td>0.23.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-FZ">TST-FZ</a> added</td>
 </tr>
 </tbody></table></div>
       </div>
