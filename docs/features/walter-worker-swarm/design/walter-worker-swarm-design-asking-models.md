@@ -307,15 +307,41 @@ This implements PRD-BC, where the rule itself stands. The file `walter-worker.ru
 
 The path in the rule is a link that stays when walter-worker is updated. It leads to a copy of the program under `~/.ww/tools/`, or, after `ww self-install --editable`, to a program that runs the files of a checkout; so there is no rule with such a build. `~/.ww/build.json` says in `editable` which one it is. The examples that Codex can hold in a rule (`match`, `not_match`) are left out: a wrong one stops Codex from starting, and setup checks the same before.
 
-**The record.** When the user agrees, setup writes `codex-rule.json` into walter-worker's folder, with the full paths of the rule file, the folder for temporary files, the settings file, walter-worker's folder and Codex's settings folder, the program of each tool, and the version of Codex that proved the file. The allowed form finds the record from the place of its own running code and not from a variable. Without a record it refuses. `ww setup --remove`, `ww purge` and `ww self-install --editable` find the rule file through the record too, so a changed `CODEX_HOME` does not hide it.
+**The record.** When the user agrees, setup writes `codex-rule.json` into walter-worker's folder, with the full paths of the rule file, the folder for temporary files, the settings file, walter-worker's folder and Codex's settings folder, the program of each tool, the variables that a call works with, and the version of Codex that proved the file. The allowed form finds the record from the place of its own running code and not from a variable. Without a record it refuses. `ww setup --remove`, `ww purge` and `ww self-install --editable` find the rule file through the record too, so a changed `CODEX_HOME` does not hide it.
 
 **One function for the conditions** gives back the first one that is not met. Setup, the allowed form and `ww check` all use it. It compares paths with the same function as DSGN-Y. That function looks at every link on the way to a file, also at one in the place of a folder. Before, it looked only at the file's own links, so a folder that is reached over a link in a project was not seen.
+
+**The environment.** `ww` begins in `src/ww/start.py`. When the command line is that of the allowed form, it throws away every variable of the caller before anything else is loaded, and puts those of the record in their place, with a PATH of `/usr/local/bin`, `/usr/bin` and `/bin`. It keeps seven names of the caller's: `TMPDIR`, `CODEX_HOME` and `WW_CONFIG`, which are compared with the record, and four of Codex, which say who calls and whether it is in the sandbox. The older name of `WW_CONFIG` stays too.
+
+The reason is a trial of 2026-12-28 with a real `codex exec` in a project that was not marked as trusted, and with the first build. Codex gave the allowed form the variables of the shell that it was started in, and this ran outside the sandbox:
+
+| Variable | What ran, or what reached a tool |
+|---|---|
+| `PATH` that begins with the project's `.venv/bin`, as an activated venv has it | The project's own `ps`, which `ww ask` started by its name |
+| `PYTHONPATH=/opt/x:`, where the empty end is the current folder | `sitecustomize.py` of the project |
+| `_WW_COMPLETE=bash_source`, which the library of our command line reads | The project's own `bash` |
+| `HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS`, `CLAUDE_CONFIG_DIR`, `SHELL`, `DBUS_SESSION_BUS_ADDRESS` | They were passed on to the tools. A proxy together with a certificate could read the login of the user; this follows from what the variables are for and was not carried out |
+
+After the change none of these had an effect in the same trial. A trace of all programs that a call started showed the stand-in of the tool and the system's `ps`, and nothing else.
+
+A list of the variables to take away was left out, because it can never be whole. The record holds the values, because the shell of setup is the user's own. The file is for the user only, as a proxy's address can hold a password. Values that differ at the next `ww setup` are named, and the question comes again.
+
+`PYTHONPATH` and its like are read before the first line of `ww`. So the installer writes `-I` into the first line of the program `ww` (`_isolate` in `src/ww/installer.py`), in both forms that uv has for it, at each start of a session, so that a build by an older installer gets it too. Hooks run `bin/python`, which stays as it was. The conditions ask for the `-I`.
+
+Two things come before Python itself, and nothing in `ww` can shut them out.
+
+- The system reads `LD_PRELOAD`, `LD_LIBRARY_PATH`, `LD_AUDIT`, `GCONV_PATH`, `LOCPATH` and five variables of macOS.
+- Codex runs the form in the user's shell, and the shell reads its start files. In the trial a `.zshenv` in the folder that `ZDOTDIR` names, and the file that `BASH_ENV` names, were read outside the sandbox. A line in the user's own `~/.zshenv` that started a program by its name ran the project's program, when the project's `.venv/bin` stood first on the PATH.
+
+Setup and `ww check` say no when one of these variables leads to where a session can write. A PATH with a folder of a project is not refused there, because the shell of setup is not the one that starts Codex later; the question warns of it. What stays open stands in PRD-BC.
 
 **The input** is opened first, without waiting for a pipe. Then the opened file is looked at: its kind, its size, the number of its names, and its path with all links followed, which Linux gives under `/proc/self/fd` and macOS through `F_GETPATH`. The text is read from this open file, so a file that is exchanged in between changes nothing. After reading, the call waits 50 milliseconds and only then looks at the names of the file, and at whether it changed since it was opened. Without the wait a file outside the project could be sent: while the system takes a second name away, it says for a moment that there is one name and still finds the file under the other. A test that exchanged the file all the time read the outside file 358 times in 25 seconds without the wait, and never in 40 seconds with it. The limit of 500,000 bytes is about five times the largest document under `docs` in this repository on 2026-12-28 (99,537 bytes); five seats are as many as come with walter-worker.
 
 **What lies where a session can write.** Codex lets a session write in the folder for temporary files. The first build kept there what the tools need during a call, as `ww ask` does for a person. OpenCode keeps a git repository in its home folder and starts `git` on it (seen with 1.19.5), and git runs commands that its settings name. So a session that changed that file during a call could have run a command outside the sandbox. This follows from what was seen; the attack itself was not carried out. With `--from-codex` this folder is now made in walter-worker's folder, and the variable `TMPDIR` of the tools leads into it. With the three real tools led to a service of the trial, every point of `scripts/try_ask_tools.py` held that way too, and none of them wrote into `/tmp`.
 
 The folder of the answers has to lie there, because the session reads it. `ww ask` makes it, opens it, makes it the current folder and writes under names without a path. When the session then moves it and puts a link in its place, the answers still go to the folder itself.
+
+Each file is first written under the name of a draft. That name was the number of the process, which `facts.json` tells before the text is sent, and the draft was opened through a link. A stand-in tool that laid such a link got the answer of the model written into a file of the home folder. Now the name is drawn by lot, the file must be new, and a link is not followed. The draft then gets its last name in a way that does not follow a link either: otherwise a session that exchanged the draft could have given a file of the home folder a second name inside the folder, and changed it there. The records of the calls are written the same way.
 
 **The closed list of options.** A table in the code names each option of `ww ask` as allowed or refused with `--from-codex`. A test compares it with the options that the command has.
 
@@ -335,7 +361,7 @@ The folder of the answers has to lie there, because the session reads it. `ww as
 | The same in a project that is not marked as trusted | Ran outside the sandbox without them |
 | Without a rule of ours, `touch x` in a trusted project whose own `.codex/rules/` allows it | Ran outside the sandbox. In a project that is not trusted it stayed inside |
 
-So a variable reaches the allowed form only from a project that the user trusts, and such a project can already allow itself every command. That is why nothing is built against `PYTHONPATH`. Codex keeps the folder `.codex` of a project from being written by a session when it exists ([its documentation](https://learn.chatgpt.com/docs/agent-approvals-security)).
+So the settings of a project set variables only when the user trusts the project, and such a project can already allow itself every command. The variables of the shell that starts Codex reach the allowed form in every project. An earlier version of this page overlooked that; what is built against it stands above under "The environment". Codex keeps the folder `.codex` of a project from being written by a session when it exists ([its documentation](https://learn.chatgpt.com/docs/agent-approvals-security)).
 
 **With the final rule and the built `ww`**, on 2026-12-28 with Codex 0.180.0, sent by a service of the trial to a real `codex exec`:
 
@@ -347,7 +373,7 @@ So a variable reaches the allowed form only from a project that the user trusts,
 | The form with `--out` in both ways of writing, an option that does not exist, `--input -`, `/proc/self/environ`, a file of the home folder, a link and a hard link in the project that lead to one, a model named directly, and a calling folder outside the catalog | Ran outside the sandbox and refused with code 2. No program was started |
 | The form in a Codex that was itself started with another `WW_CONFIG` or `TMPDIR`, as `direnv` would do it | Refused. `TMP` changes nothing |
 | The form from a session that was started in the home folder | Refused, because the home folder is in no project |
-| The form in a trusted project whose own settings set `WW_CONFIG` and `PYTHONPATH` | `ww` refused, but Python had loaded the project's file first. That is the case of a trusted project in PRD-BC |
+| The form in a trusted project whose own settings set `WW_CONFIG` and `PYTHONPATH` | `ww` refused, but Python had loaded the project's file first. Since the program begins with `-I`, it does not |
 
 In the sandbox itself nothing could be tried: it does not start on the machine of the trial. "Stayed in the sandbox" means that Codex tried to open it and the command did not start. So it was not seen how the message of PRD-AV looks in a session, or a session that changes files while the form runs. The second was tried with programs outside a sandbox instead.
 
@@ -381,3 +407,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.7.1 | 2026-12-28 | DSGN-AA: a link to the design part on the record |
 | 0.8.0 | 2026-12-28 | DSGN-AA: the record of cicidi/walter-worker#277 is built: the phrases, the caller, the labels, the lock |
 | 0.9.0 | 2026-12-28 | DSGN-AB as it was built: what a call keeps lies in walter-worker's folder, the folder of the answers is held open, the wait before the look at a file's names, every link counts; the trials with the final rule |
+| 0.10.0 | 2026-12-28 | DSGN-AB after the safety review: the environment of a call, `-I`, the drafts, and the sentence about trusted projects |

@@ -227,7 +227,7 @@
 <li><strong>Check.</strong> The call is not refused because of the labels, and its record has them.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_from_codex.py"><code>tests/python/test_ask_from_codex.py</code></a>: <code>test_the_allowed_form_takes_the_labels</code>. It runs with whichever of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> and <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> is built later.</li>
 <li><strong>Before the code:</strong> fails: neither the form nor the options exist.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="impl-aq--the-session-of-opencode"></a><h4 id="IMPL-AQ"><a id="impl-aq"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AQ">IMPL-AQ</a> — The session of OpenCode</h4>
 <a id="tst-du--a-command-of-opencode-knows-its-main-session"></a><h5 id="TST-DU"><a id="tst-du"></a><a class="id-ref" href="#TST-DU">TST-DU</a> — A command of OpenCode knows its main session</h5>
@@ -376,7 +376,7 @@
 <li><strong>Check.</strong> Both commands end with code 1 and say that they cannot write there. The file of rules names <code>ww ask</code> and no command of this part.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_both_commands_need_to_write</code>; <a href="../../../../../tests/python/test_ask_from_codex.py"><code>tests/python/test_ask_from_codex.py</code></a>: <code>test_the_rule_names_no_command_of_the_record</code></li>
 <li><strong>Before the code:</strong> fails: there are no commands. The second test waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a>.</li>
-<li><strong>Result:</strong> pass 2026-12-28 for the two commands; the rule for Codex waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="impl-at--the-lines-on-the-web-page"></a><h4 id="IMPL-AT"><a id="impl-at"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a> — The lines on the web page</h4>
 <a id="tst-ei--which-calls-reach-which-card-and-what-reaches-none"></a><h5 id="TST-EI"><a id="tst-ei"></a><a class="id-ref" href="#TST-EI">TST-EI</a> — Which calls reach which card, and what reaches none</h5>
@@ -607,6 +607,11 @@
 <td>0.5.0</td>
 <td>2026-12-28</td>
 <td>After the review of the code: <a class="id-ref" href="#TST-EX">TST-EX</a> is new; <a class="id-ref" href="#TST-EI">TST-EI</a>: a card gets only what it shows; <a class="id-ref" href="#TST-EG">TST-EG</a>: a number that is too large; the samples of <a class="id-ref" href="#TST-EM">TST-EM</a> and <a class="id-ref" href="#TST-EP">TST-EP</a> do not depend on how long the run takes</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-DT">TST-DT</a> and the second part of <a class="id-ref" href="#TST-EH">TST-EH</a>: run and passed, because the rule for Codex is built</td>
 </tr>
 </tbody></table></div>
       </div>

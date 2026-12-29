@@ -61,7 +61,7 @@ Each plugin is taken from the branch `master` of its repository (PRD-AZ).
 | Path | Holds |
 |---|---|
 | `~/.ww/tools/<build>/` | one built environment of `ww`, named by its build key |
-| `~/.ww/bin/ww`, `~/.ww/bin/coworker` (the older name), `~/.ww/bin/python` | links to the program and the Python of the current build; the Python link points to a two-line wrapper in the build that runs the build's Python, because a link straight to a virtual environment's Python starts it outside that environment |
+| `~/.ww/bin/ww`, `~/.ww/bin/coworker` (the older name), `~/.ww/bin/python` | links to the program and the Python of the current build; the Python link points to a two-line wrapper in the build that runs the build's Python, because a link straight to a virtual environment's Python starts it outside that environment. The program `ww` itself begins with `-I`, so Python follows neither `PYTHONPATH` nor the current folder ([walter-worker-swarm DSGN-AB](../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md#dsgn-ab)) |
 | `~/.ww/python/`, `~/.ww/cache/uv/` | the Python that uv downloads and uv's download cache (`UV_PYTHON_INSTALL_DIR`, `UV_CACHE_DIR`) |
 | `~/.ww/build.json` | the current build key, the source it was built from, and the walter-worker commit when known |
 | `~/.local/bin/ww`, `~/.local/bin/coworker` | links to the same names in `~/.ww/bin/`, so terminals, cron and opencode find it (ARD-R); `ww` is the short name of the same program (analytics-dashboard ARD-DK) |
@@ -440,3 +440,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.50.0 | 2026-12-28 | DSGN-G: `uninstall` keeps a clone with the user's own work |
 | 0.50.1 | 2026-12-28 | DSGN-G after a review: what else keeps a clone, and what is deleted without a word |
 | 0.50.2 | 2026-12-28 | The table of the hooks: where the model is asked, and that it opens no file |
+| 0.50.3 | 2026-12-28 | DSGN-B: `ww` begins with `-I` |

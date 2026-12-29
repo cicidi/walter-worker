@@ -436,7 +436,7 @@ prefix_rule(
 
 The first word is the full path of `bin/ww` in walter-worker's folder, which is `~/.ww`, or `~/.coworker` on a machine that still uses that one. Every other command stays under Codex's usual rules, so it runs in the sandbox or is asked about: other commands of `ww`, `ww ask` without `--from-codex`, the short name `ww`, and the form above in one line with a second command that is not allowed itself, a pipe, a redirection, a variable or a pattern such as `*.md`.
 
-**The allowed form.** `ww ask --from-codex SEAT... --input FILE [--minutes N] [--check [--json]]` does what `ww ask` does, within these limits. A call outside them is a refusal with code 2 (PRD-AL): it starts no program and writes nothing.
+**The allowed form.** `ww ask --from-codex SEAT... --input FILE [--minutes N] [--role R] [--team T] [--about A] [--check [--json]]` does what `ww ask` does, within these limits. A call outside them is a refusal with code 2 (PRD-AL): it starts no program and writes nothing.
 
 | Limit | What is refused |
 |---|---|
@@ -449,30 +449,34 @@ The first word is the full path of `bin/ww` in walter-worker's folder, which is 
 
 - The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it. When a session puts a link in the place of this folder, nothing is written where the link leads.
 - What `ww ask` and the tools keep for the time of the call lies in walter-worker's folder and not in the folder for temporary files. A session can write in that one, and could otherwise change the settings of a program that runs outside the sandbox.
-- A tool's program is started only from the full path that `ww setup` wrote down when the user agreed. A tool that was not there then fails the check until `ww setup` has run again.
+- A tool's program is started only from the full path that `ww setup` wrote down when the user agreed. A tool that was not there then fails the check until `ww setup` has run again. Every other program that `ww ask` or a tool starts by its name is looked for in the folders of the system only. The one exception is `node` or `bun` beside a tool's program, which run a tool that is a script.
+- The variables of the caller count for nothing. Codex passes on those of the shell that it was started in, and many of them change what a program does. The call works with the variables that `ww setup` found when the user agreed: those that a tool gets, and the two that name a folder with a login. Setup shows their names. A login that is itself in a variable is not used in this form.
 - A worktree counts only when it and the checkout it belongs to name each other. No program, `git` included, is started to find that out.
 
 **When there can be a rule.** All of these must be true when the user is asked, and again at each call of the allowed form:
 
 - walter-worker runs from a copy of its code, and not from a checkout (`ww self-install --editable`), where a session could change the program itself.
+- The program `ww` of this copy begins with an instruction to Python to follow none of its variables, such as `PYTHONPATH`. The installer writes it; a program of an older build does not have it until the next session of Claude Code starts.
 - The folder for temporary files is neither the home folder nor above it, and lies in no hidden folder of the home folder and in no project of the catalog.
-- The user's settings file, the catalog of the projects, walter-worker's folder and Codex's settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed, and no link on the way to them lies there. In such a place a session could change `ask.off`, the seats, the projects or the rule.
+- The user's settings file, the catalog of the projects, walter-worker's folder and Codex's settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed, and no link on the way to them lies there. In such a place a session could change `ask.off`, the seats, the projects or the rule. The same holds for the files with the logins of the three tools, for the records of the calls, and for a certificate or a shell that a variable names.
 - At a call, these three and the folder for temporary files are the same as when the user agreed. So a variable such as `WW_CONFIG`, `HOME` or `TMPDIR` cannot bring in others, and a session cannot widen what can be sent by naming a folder of its choice as the one for temporary files.
+
+One more is looked at in `ww setup` and in `ww check` only, because at a call it would be too late: no variable that the system or the shell reads before a program begins, such as `LD_PRELOAD`, `LD_LIBRARY_PATH`, `ZDOTDIR` or `BASH_ENV`, may name a folder in which a session can write, or have an empty part, which means the current folder.
 
 **The question.** `ww setup` has a step for the rule. It shows the path of the file, the rule, the full paths of the programs that will be started, and these facts, and then asks:
 
 > Let Codex sessions ask other models without a question?
 >
-> - They can send any file in your catalog's projects and in the temporary folder, even one that Codex itself keeps from them. Common forms of keys are taken out first.
+> - Anything the session can read can be sent to these models: it can copy a file into your project or into the temporary folder and have it sent. Common forms of keys are taken out first.
 > - The text goes to the companies behind your seats: opus, fable, astra, deepseek, glm.
 > - Each call costs money or counts against your plan. Nothing limits how many calls they make.
 > - This holds for every later session of Codex, whichever folder it starts in, and for runs without a person.
-> - Never start Codex in your home folder: a session there can change walter-worker itself, and then run anything.
+> - Never start Codex in your home folder, or from a shell whose PATH names a folder of a project, such as an active venv: a session could then run anything, through walter-worker itself or through your shell's start files.
 > - `ww setup --remove` takes this back.
 >
 > Allow it? [y/N]
 
-The second fact names the seats that are not switched off at that moment; those above are an example. Enter means no. `--yes` answers no, and without a terminal nothing is written.
+The first fact says what the limits on the input do not do. They keep a session from sending a file that it cannot read itself. A file that it can read it can copy. The second fact names the seats that are not switched off at that moment; those above are an example. Enter means no. `--yes` answers no, and without a terminal nothing is written.
 
 **How the rule comes and goes:**
 
@@ -489,8 +493,10 @@ The second fact names the seats that are not switched off at that moment; those 
 
 - A session that was started in the home folder can write to walter-worker's folder. `ww ask` cannot see where a session was started, so only the question warns of it.
 - The same is true for a folder outside the catalog that the user lets Codex write in, when walter-worker's settings or a tool's program lie there. The paths that the question shows are what the user can judge it by.
-- The files of all projects in the catalog can be sent, not only those of the project that the session works in, because the session chooses the folder it calls from.
-- In a project that the user has marked as trusted in Codex, the project's own files can set variables for commands and allow any command outside the sandbox (tried, DSGN-AB). The rule adds nothing to that, and its limits do not hold against it.
+- Anything that a session can read can be sent, because it can copy it. The files of all projects in the catalog can be sent too, because the session chooses the folder it calls from.
+- Codex runs the allowed form in the user's shell, and that shell reads its start files outside the sandbox first. Seen with zsh for `~/.zshenv`. When such a file starts a program by its name, and the PATH that Codex was started with names a folder of a project before the one that holds it, the project's program of that name runs outside the sandbox. An active venv makes such a PATH. `ww` begins only after that, so it can do nothing against it, and no rule of Codex can. Codex reads these files once at its own start too, also without any rule; the rule lets a session choose the moment.
+- `LD_PRELOAD`, `LD_LIBRARY_PATH` and the like are read by the system before `ww` begins, and `ZDOTDIR` and `BASH_ENV` by the shell, so `ww` cannot shut them out. Setup looks at them once. When the shell that starts Codex gets one of them later, and it names a folder in which a session can write, a session can run its own code outside the sandbox through the allowed form.
+- In a project that the user has marked as trusted in Codex, the project's own files can set such a variable too, and can allow any command outside the sandbox (tried, DSGN-AB). For such a project the rule is one more way out beside that one.
 - An "always allow" that a person gave Codex for a command of `ww` earlier stands in Codex's own rule file. walter-worker neither reads nor changes that file. When a rule there forbids the command, that counts.
 - When walter-worker's folder is deleted by hand, the rule stays. What setup wrote down is gone too, so a walter-worker that is installed there later refuses the allowed form until setup has run.
 
@@ -542,3 +548,4 @@ The second fact names the seats that are not switched off at that moment; those 
 | 0.7.1 | 2026-12-28 | A link to the part on the record |
 | 0.8.0 | 2026-12-28 | The record of each call (cicidi/walter-worker#277): the three labels, `call` in `facts.json`, and what the record can and cannot do about a session |
 | 0.9.0 | 2026-12-28 | PRD-BC as it was built: what a call keeps lies out of a session's reach, the catalog and every link count among the places, a new version of Codex proves the rule again |
+| 0.10.0 | 2026-12-28 | PRD-BC after the safety review: the variables of the caller count for nothing, programs come from fixed places, more places among the conditions, the question says that anything a session can read can be sent, and what stays open names the variables of the loader. The labels are allowed |

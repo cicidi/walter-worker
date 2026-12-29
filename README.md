@@ -316,10 +316,14 @@ form outside the sandbox, by this full path only:
 ```
 
 It takes seats and no models, at most five, sends one file of a project of your catalog or of the folder
-for temporary files, and puts the answers into a new folder that it prints. So a session can send any file
-of all these projects to your seats without asking you, and each call costs what it costs there. Do not
-start Codex in your home folder then: such a session could change walter-worker itself. The rule is
-refused where a session could change what stands behind it, as with `ww self-install --editable`.
+for temporary files, and puts the answers into a new folder that it prints. That is no limit on what can
+be sent: a session can copy a file there first, so anything the session can read can be sent to these
+models without asking you, and each call costs what it costs there. Do not start Codex in your home folder
+then, and not from a shell whose PATH names a folder of a project, such as an active venv: such a session
+could run anything outside the sandbox. The rule is refused where a session could change
+what stands behind it, as with `ww self-install --editable`. Such a call uses the proxy and the other
+variables of the shell that `ww setup` ran in, and no login that is kept in a variable. `LD_PRELOAD` and
+`LD_LIBRARY_PATH` it cannot shut out: never let them name a folder in which a session of Codex can write.
 `ww setup --remove` takes it out; run it before you uninstall.
 
 `ww search --help` lists the options. The program was called `coworker` before; that name still works and will be taken out.

@@ -234,3 +234,4 @@ Verify: PRD-BC is met in its three parts. The second part repeats all rows of th
 | 0.7.0 | 2026-12-28 | After Fable's review of the code: IMPL-AB, IMPL-AC and IMPL-AE to IMPL-AI were repaired in `517df405`, `0de5802b` and `b980afc4`; their states stay |
 | 0.7.1 | 2026-12-28 | IMPL-AI blocks IMPL-AP, the first task of the record; IMPL-AN: the labels of the record in the allowed form |
 | 0.8.0 | 2026-12-28 | IMPL-AN is built, except the real session of its third part |
+| 0.9.0 | 2026-12-28 | IMPL-AN: the repairs after the safety review; it now also changes the installer and adds `src/ww/start.py` |
