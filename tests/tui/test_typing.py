@@ -221,6 +221,7 @@ def test_left_leaves_a_search_and_an_opened_row(board):
 
 @pytest.mark.parametrize("ask, says", [
     ({}, "Type an answer  (→ or Tab takes the dim rest)"),
+    ({"kind": "permission"}, "No, and tell Claude what to do instead  (→ or Tab takes the dim rest)"),
     ({**PROMPT, "suggestion": None}, "Send a prompt  (→ or Tab takes the dim rest)"),
     ({**PROMPT, "suggestion": "Run the tests"}, "Run the tests  (→ or Tab takes it)"),
 ])

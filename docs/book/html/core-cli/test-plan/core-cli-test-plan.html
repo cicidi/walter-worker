@@ -269,6 +269,13 @@
 <td><code>test_adapter_sync_safety.py</code>, the six tests that use <code>sync_home</code></td>
 <td>pass 2026-12-27</td>
 </tr>
+<tr>
+<td><strong id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-G">PRD-G</a></td>
+<td>A write that stops half way leaves the file as it was; links, permissions and group stay; two writers do not meet; what a killed run left is private and is removed</td>
+<td><a href="../../../../../tests/python/test_written_whole.py"><code>tests/python/test_written_whole.py</code></a>, all tests</td>
+<td>pass 2026-12-28</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a> are in the part <a href="core-cli-test-plan-settings.html">the settings file</a>.</p>
 <p><a class="id-ref" href="core-cli-test-plan-skills.html#TST-AB">TST-AB</a> to <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AM">TST-AM</a> are in the part <a href="core-cli-test-plan-skills.html">the shipped skills</a>.</p>
@@ -308,7 +315,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-G">PRD-G</a></td>
-<td><a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-R">TST-R</a></td>
+<td><a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-R">TST-R</a>, <a class="id-ref" href="#TST-BB">TST-BB</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a></td>
@@ -523,6 +530,11 @@
 <td>0.25.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-N">TST-N</a> has tests now (<a class="id-ref" href="../design/core-cli-design.html#QUES-H">QUES-H</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-L">QUES-L</a>)</td>
+</tr>
+<tr>
+<td>0.26.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BB">TST-BB</a> added: files written whole</td>
 </tr>
 </tbody></table></div>
       </div>

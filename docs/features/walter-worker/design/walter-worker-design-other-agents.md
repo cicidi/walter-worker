@@ -63,9 +63,15 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 
 **Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds. After that it is stopped with everything it started, and the work goes on as if it had said nothing. The edit gate waits up to 33 seconds for a checkout that is new, so a patch into two new worktrees can take longer than 60 and then goes on unchecked. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
 
+**The mark.** `mark.ts` leaves a mark when the plugin is loaded, and `ww check` compares it with the last use of OpenCode ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design-health-check.md) DSGN-O).
+
+### DSGN-O — A feature works in both agents
+
+This implements PRD-AD. The specification of a feature says what a session of Codex gets, in the clause that says it for Claude Code or in one beside it. What Codex does not allow stands there with the reason and the version it was seen in. The review of a feature asks for it. The first clause written this way is [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg) of the web dashboard.
+
 ## Test Strategy
 
-TST-AH covers OpenCode. TST-AG of the [test plan](../test-plan/walter-worker-test-plan.md). Codex itself needs an account or a stand-in for the model, so the last part is done by hand.
+PRD-AD is a rule for documents and is checked in the review of each feature. TST-AH of the [test plan](../test-plan/walter-worker-test-plan.md) covers OpenCode, and TST-AG covers Codex. Codex itself needs an account or a stand-in for the model, so the last part is done by hand.
 
 ## Risks and Mitigations
 
@@ -73,7 +79,7 @@ TST-AH covers OpenCode. TST-AG of the [test plan](../test-plan/walter-worker-tes
 |---|---|
 | A line `@file` inside `CLAUDE.local.md` is not taken in by Codex | None; the model sees the line and can read the file |
 | Codex renames its session files, and the hook takes it for Claude Code | The calls are still recognized by their turn; the start then lacks the private file |
-| OpenCode changes its plugin interface; its documentation already describes another one | Only `index.ts` knows the interface. A plugin that OpenCode cannot use checks nothing, and nothing says so yet |
+| OpenCode changes its plugin interface; its documentation already describes another one | Only `index.ts` knows the interface. A plugin that OpenCode does not load checks nothing, and `ww check` says so |
 
 ## Change Log
 
@@ -83,3 +89,5 @@ TST-AH covers OpenCode. TST-AG of the [test plan](../test-plan/walter-worker-tes
 | 0.2.0 | 2026-12-28 | DSGN-N: OpenCode (cicidi/walter-worker#273) |
 | 0.2.1 | 2026-12-28 | DSGN-N: only the command switches the PR mode; the text follows a changed `CLAUDE.local.md`; unknown sessions; 60 seconds |
 | 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
+| 0.2.3 | 2026-12-28 | DSGN-N: the mark for `ww check` (cicidi/walter-worker#285) |
+| 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |

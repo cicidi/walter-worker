@@ -99,11 +99,40 @@ def test_a_prompt_and_a_command_that_are_new_are_offered_without_a_restart(typin
     assert offered("migrate") == "migrate the old table" and offered("/new") == "/newest"
 
 
+def test_what_claude_code_wrote_itself_is_never_offered(typing):
+    wrote("here", "[Request interrupted by user]", "2026-12-03T00:00:00.000Z")
+    wrote("here", "[Request interrupted by user for tool use]", "2026-12-03T00:00:01.000Z")
+    assert offered("[R") is None and offered("[Request interrupted by user f") is None
+    wrote("here", "[Release] tag it", "2026-12-01T00:00:00.000Z")
+    assert offered("[R") == "[Release] tag it"
+
+
 def test_the_suggestion_is_the_one_the_card_shows(typing):
     assert offered("run") == SUGGESTED
     typing["suggestion"] = "Run it again"
     client().get("/api/v2/sessions/live")
     assert offered("run") == "Run it again"
+
+
+@pytest.mark.parametrize("typed, whole", [("/re", None), ("/compact n", None), ("  /re", None), ("!git", None), ("deploy", "deploy it now"), ("the dash", "the dashboard and the dashes")])
+def test_codex_gets_no_command_of_claude_code(typing, monkeypatch, typed, whole):
+    """Codex runs what begins with / as a command of its own and what begins with ! as a shell command. An earlier prompt
+    that begins so was written to Claude Code, so it is not offered either."""
+    from ww.tui.hints import PromptHints
+
+    wrote("here", "/compact now", "2026-12-02T00:00:00.000Z")
+    wrote("here", "!git status", "2026-12-02T00:00:01.000Z")
+    known = completion.Known()
+    known.load()
+    assert completion.complete(known, "here", None, typed, "codex") == whole
+    assert asyncio.run(PromptHints(known, "here", lambda: None, "codex").get_suggestion(typed)) == whole
+    monkeypatch.setattr(live, "_lines", {"s1": ("here", None, "codex")})
+    assert offered(typed) == whole
+
+
+def test_the_list_of_sessions_says_whose_line_it_is(typing, monkeypatch):
+    client().get("/api/v2/sessions/live")
+    assert live.line("s1") == ("here", SUGGESTED, "claude-code")
 
 
 def test_a_session_nobody_runs_gets_nothing(typing):

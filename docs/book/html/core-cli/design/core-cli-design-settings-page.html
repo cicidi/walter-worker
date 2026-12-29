@@ -34,7 +34,8 @@
         <h2 id="core-cli--design-one-settings-file-and-its-page">Core CLI — Design: one settings file and its page</h2>
 <p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings-page.html">PRD part on one settings file and its page</a>, except for the secrets, which have a <a href="core-cli-design-secrets.html">part of their own</a>. Nothing of it is built. Until the tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan</a> are done, <a href="core-cli-design-settings.html">DSGN-K</a> and <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard DSGN-EE</a> say what holds.</p>
 <p>Clauses go on from the part on shipped skills, which ends at <a class="id-ref" href="core-cli-design-skills.html#DSGN-P">DSGN-P</a>. DSGN-Q to DSGN-S are left out, because these documents cite clauses of other features by those letters.</p>
-<p>What is said about today&#x27;s code was read at commit <code>9a14b2d1</code>. <strong>Tried</strong> means tried on 2026-12-28 in a home folder made for it, with invented values; the record is <code>../raw/research/2026-12-28-settings-secrets-trial.md</code>.</p>
+<p>What is said about today&#x27;s code was read at commit <code>9a14b2d1</code> and compared with <code>master</code> at <code>931e1dc2</code>. <strong>Tried</strong> means tried on 2026-12-28 in a home folder made for it, with invented values; the record is <code>../raw/research/2026-12-28-settings-secrets-trial.md</code>. A review of the first draft is in <code>../raw/review/2026-12-28-opus-302/</code>, with an answer to each point.</p>
+<p>The first version is smaller than the first draft. What was left out stands in <a href="#dsgn-ac">DSGN-AC</a>.</p>
 <p>Some words come back in every clause. The *file* is <code>ww-config.json</code> of the user. An *older place* is where a setting lived before. An *old copy* is what the new program still writes into an older place for programs that have not been updated. A *layer* is one of the places that are asked for a value one after the other.</p>
 <h3 id="design">Design</h3>
 <h4 id="where-the-switches-are-today">Where the switches are today</h4>
@@ -49,7 +50,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>~/.ww/walter-worker.json</code></td>
-<td>37 settings in 10 sections and <code>profile</code> (<code>settings.py</code>, <code>KEYS</code>); <code>llm.timeout</code> comes with #301</td>
+<td>37 settings in 10 sections and <code>profile</code> (<code>settings.py</code>, <code>KEYS</code>), and <code>llm.timeout</code> since #301</td>
 <td>stands with each setting; no file is needed</td>
 <td><code>settings.py</code>; the hooks <code>feature_gate.py</code>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code> by themselves</td>
 <td><code>ww config set</code>, the Flags page for eight of them, <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> (<code>profile</code>), a person</td>
@@ -150,14 +151,14 @@
 <td><code>coworker.yaml</code></td>
 </tr>
 <tr>
-<td><code>dashboard.host</code>, <code>dashboard.port</code></td>
-<td>where the dashboard listens</td>
-<td>the options of the command, which still win for one run</td>
-</tr>
-<tr>
-<td><code>llm.fallback_model</code>, <code>llm.agent_model</code>, <code>llm.jobs</code></td>
+<td><code>llm.fallback_model</code>, <code>llm.agent_model</code></td>
 <td>models that are fixed in the code today (<a href="#dsgn-y">DSGN-Y</a>)</td>
 <td>new</td>
+</tr>
+<tr>
+<td><code>taken_over</code></td>
+<td>a list of the older places that were taken over (<a href="#dsgn-u">DSGN-U</a>). It is no setting, and the page does not show it as one</td>
+<td>written by the move</td>
 </tr>
 <tr>
 <td><code>secrets.clean_output</code></td>
@@ -184,6 +185,10 @@
 <td>Claude Code reads it only in its own file. The page switches it through <code>ww statusline</code>, as the Flags page does.</td>
 </tr>
 <tr>
+<td><code>--host</code> and <code>--port</code> of the dashboard</td>
+<td>Left out for now (<a href="#dsgn-ac">DSGN-AC</a>). The service file and <code>ww check</code> take them from the command line.</td>
+</tr>
+<tr>
 <td>The PR mode</td>
 <td>Only the user&#x27;s typed <code>/pr-mode</code> may change it (<a href="../../feature-system/design/feature-system-design-pr-mode.html">feature-system DSGN-R</a>); a page can be used by a program. The page shows it.</td>
 </tr>
@@ -192,21 +197,23 @@
 <td>They say where the file itself is, serve the installer and the memory library, or serve the tests.</td>
 </tr>
 </tbody></table></div>
-<p><strong>The layers</strong> stay those of <a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a>, with one change. For a setting that has been taken over, the older place is no longer asked, so no forgotten place can decide. The machine&#x27;s <code>tracker:</code> line in <code>~/.claude/CLAUDE.md</code> is the exception. It stands in a text of the user&#x27;s that <code>ww</code> does not edit, so it stays a layer, and the page names it.</p>
-<p><strong>A project&#x27;s file</strong> is called <code>&lt;project&gt;/.ww/ww-config.json</code>. The old name is read too, because the file lies in a repository that people with an older <code>ww</code> share. <code>ww</code> never renames it by itself; <code>ww check</code> says that it can be renamed. When both are there, the new one counts and a remark names the other. A project may set the eight settings that it may set today: <code>ask.teams</code>, <code>ask.team</code>, <code>tracker.type</code>, <code>tracker.project</code>, <code>memory.skill_threshold</code>, <code>memory.feature_notes</code>, <code>skills.auto_apply</code> and <code>hooks.feature_gate</code>. None of the new keys joins them. A project&#x27;s <code>tracker:</code> line stands in the private file whose name #286 changes, and moves with that file.</p>
-<p><strong>The options of the plugin.</strong> Claude Code keeps them in its own <code>settings.json</code> under <code>pluginConfigs</code> (<a href="https://code.claude.com/docs/en/plugins-reference">its documentation</a>). <code>ww</code> cannot make the two places one, so it gives one up. The values are taken over once (<a href="#dsgn-u">DSGN-U</a>), and from then on the start hook copies nothing. The plugin&#x27;s manifest loses the two options one release later (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-T">ARD-T</a>). Until then the page says beside both settings that the option in Claude Code no longer counts. An option that is gone from the manifest and still stands in Claude Code&#x27;s file still reached the hook (tried), so the hook must not trust the manifest to end this.</p>
+<p><strong>The layers</strong> stay those of <a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a>, with one change: an older place that <code>taken_over</code> names is no longer asked. A place that it does not name counts as before. The machine&#x27;s <code>tracker:</code> line in <code>~/.claude/CLAUDE.md</code> is never taken over, because it stands in a text of the user&#x27;s that <code>ww</code> does not edit. It keeps its rank after the user&#x27;s file and before the option of the plugin, and the page names it.</p>
+<p><strong>A project&#x27;s file</strong> keeps its name, <code>&lt;project&gt;/.ww/walter-worker.json</code>, and the eight settings that it may set today: <code>ask.teams</code>, <code>ask.team</code>, <code>tracker.type</code>, <code>tracker.project</code>, <code>memory.skill_threshold</code>, <code>memory.feature_notes</code>, <code>skills.auto_apply</code> and <code>hooks.feature_gate</code>. None of the new keys joins them. The owner&#x27;s name is for the user&#x27;s file. A second name in a repository would give the people of one team different settings, depending on their version of <code>ww</code>.</p>
+<p><strong>The options of the plugin.</strong> Claude Code keeps them in its own <code>settings.json</code> under <code>pluginConfigs</code> (<a href="https://code.claude.com/docs/en/plugins-reference">its documentation</a>). <code>ww</code> cannot make the two places one, so it gives one up. The move takes the values over once, and from then on the new program does not ask them. The options leave the plugin&#x27;s manifest last of all (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-T">ARD-T</a>, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AE">IMPL-AE</a>). Until then the page says beside <code>llm.fallback</code> and the tracker that the option in Claude Code no longer counts. An option that is gone from the manifest and still stands in Claude Code&#x27;s file still reached the hook (tried), so the hook must not trust the manifest to end this.</p>
 <h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a></h4>
 <p><strong>Taking over, and the programs that are not updated.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AS">PRD-AS</a> and <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AT">PRD-AT</a>.</p>
-<p>*When.* Reading changes nothing: while there is no <code>ww-config.json</code>, the older places count as they do today. The first write moves everything at once. That is a change on the page, <code>ww config set</code>, <code>ww flag</code>, or <code>ww setup</code>, which moves without any other change. The session start does not move anything, because it runs in many sessions at once and nobody reads what it says.</p>
+<p>*The sign.* <code>taken_over</code> in <code>ww-config.json</code> lists the older places by name: <code>walter-worker.json</code>, <code>flags.json</code>, <code>coworker.yaml</code>, <code>plugin options</code>, <code>notify-off</code>, <code>feature-notes/off</code>. An older place counts until its name is there. That the file exists says nothing: the user may have written it by hand or brought it from another machine. In such a file the list is missing, so everything older still counts below it, <code>walter-worker.json</code> included, and the next change takes it over. A later version that takes over one more place adds its name.</p>
+<p>*When.* Reading changes nothing. The first change moves everything at once: a change on the page, <code>ww config set</code>, <code>ww flag</code>, or <code>ww config move</code>, which does only that. The start of a session does not move anything, because it runs in many sessions at once and nobody reads what it says. With <code>WW_CONFIG</code> nothing is moved; the file that it names is written as it is.</p>
 <p>*How.* Under the lock of <a href="#dsgn-v">DSGN-V</a>, in this order:</p>
 <ol>
-<li>Every older file that is there is copied (label <code>config-move</code>).</li>
-<li>The values are gathered: first <code>walter-worker.json</code> as it is, unknown names included; then, for each setting that it does not name, the value from its older place. A value that cannot be used is left where it is and named.</li>
-<li><code>ww-config.json</code> is written in one step.</li>
-<li><code>walter-worker.json</code> is replaced in one step by a link to <code>ww-config.json</code>.</li>
-<li>The empty files are removed, and <code>flags.json</code> and the switches in <code>coworker.yaml</code> become old copies.</li>
+<li>The older files that are there are copied under the label <code>config-move</code>. The copy is made only when <code>taken_over</code> is missing, so a move that is finished later makes no second one, and copies of this label are never pruned (<code>backup.py</code>, <code>KEEP_ALL</code>).</li>
+<li>What *counts* is gathered, and not what stands in a place. <code>walter-worker.json</code> is taken as it is, unknown names included. A setting that it does not name is taken from the older place that decides it today. An option of the plugin that does not decide, because a <code>tracker:</code> line stands before it, is not taken. Otherwise the tracker would change: with a line and an option that differ, the line counted before and the option after (tried). A value that cannot be used is named and not taken.</li>
+<li><code>llm.fallback</code>, <code>hooks.sdd_scope</code>, <code>hooks.notify</code> and <code>memory.feature_notes</code> are written also when they have their default. An older program asks their older places when the file does not name them.</li>
+<li><code>ww-config.json</code> is written in one step, with <code>taken_over</code> and mode 600.</li>
+<li><code>walter-worker.json</code> is replaced in one step by a link to it. <code>config.write_whole</code> follows links, so this step makes the link beside it under another name and renames it.</li>
 </ol>
-<p>A later version that takes over one more place does so in the same way, with its first change. A move that stops after step 3 is finished by the next write. If <code>walter-worker.json</code> was changed in between, it is not replaced; the page and <code>ww check</code> name the settings that differ, and the user says which value counts. When <code>walter-worker.json</code> was itself a link into the user&#x27;s own dotfiles, <code>ww-config.json</code> becomes a link to the same file, and the old link stays.</p>
+<p>The move deletes nothing else. The older files stay until <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AE">IMPL-AE</a>. A machine that starts without any settings gets the link too, for older programs and as the sign of <a class="id-ref" href="#DSGN-V">DSGN-V</a> that a file was there.</p>
+<p>A move that stops after step 4 is finished by the next change. If <code>walter-worker.json</code> was changed in between, it is not replaced: the page and <code>ww check</code> name the settings that differ, and the user says which value counts. When <code>walter-worker.json</code> was itself a link into the user&#x27;s own dotfiles, <code>ww-config.json</code> becomes a link to the same file, the old link stays, and the mode of the file is not changed.</p>
 <p>*Who still reads the old places:*</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Program</th>
@@ -217,8 +224,12 @@
 <td>Reads and writes <code>walter-worker.json</code>, which is now the same file. Tried with today&#x27;s code: it read and wrote through the link, the link and the mode stayed, and names it did not know were kept and listed as &quot;not a setting&quot;.</td>
 </tr>
 <tr>
+<td>The start hook of an older plugin</td>
+<td>Writes the option of Claude Code back into <code>coworker.yaml</code> (tried). It decides nothing as long as the file names the setting, which step 3 sees to.</td>
+</tr>
+<tr>
 <td>An older <code>skill_gate.py</code>, the two tools of the-super-lab</td>
-<td>Read <code>flags.json</code>. Without it a skill that the user switched off would run again, so an old copy is written with every change.</td>
+<td>Read <code>flags.json</code>. An old copy is written with every change, or a skill that the user switched off would run again.</td>
 </tr>
 <tr>
 <td>An older OpenCode plugin</td>
@@ -226,20 +237,34 @@
 </tr>
 <tr>
 <td>An older <code>ww flag off</code>, an older Flags page</td>
-<td>Writes <code>flags.json</code>, which the new program no longer reads. <code>ww check</code> and the page compare the old copy with the file, name what differs, and offer to take it over. It is not taken over by itself, because nobody could tell which side is newer.</td>
+<td>Writes <code>flags.json</code>, which the new program no longer reads. <code>ww check</code> has a line for an old copy that differs.</td>
+</tr>
+<tr>
+<td>An older program and a secret in a new form</td>
+<td>It takes the form for a mistake. So a new form is written only one release after the version that reads it (<a href="core-cli-design-secrets.html#dsgn-z">DSGN-Z</a>).</td>
 </tr>
 </tbody></table></div>
-<p>An old copy is written by one function and read by no part of the new program. The copies end in a task of their own, when the-super-lab reads the new file and one release has passed.</p>
-<p>*The way back.* <code>ww restore config-move</code> puts back the files as they were, and the older program goes on with them. What was changed since the move is then only in <code>ww-config.json</code>, which stays under another name, <code>ww-config.json.after-restore</code>, so that the new program does not take it for the file.</p>
+<p>An old copy is written by one function and read by no part of the new program.</p>
+<p>*Back to the default.* For the four settings of step 3 the button writes the default into the file, so it holds for older programs too: with <code>llm.fallback</code> taken out of the file and the option on <code>deepseek</code>, today&#x27;s code answered <code>deepseek</code> (tried). For the tracker no value means &quot;not set&quot;, so the page says there: &quot;An older session still uses the option in Claude Code.&quot; Every other setting is taken out of the file.</p>
+<p>*The way back.* <code>ww config undo-move</code> does it, and <code>ww restore config-move</code> refuses and names it. <code>ww restore</code> would not go back: it copies *through* the link, so the link stays, <code>ww-config.json</code> holds the old text, and the new program goes on with it (tried). The command first takes the link away. Then it puts back <code>walter-worker.json</code> and <code>flags.json</code> from the copy, and in <code>coworker.yaml</code> the one line <code>opencode.enabled</code>, not the file, because servers and permissions may have changed since. The new file is kept as <code>ww-config.json.undone</code>, and the command prints which settings were changed since the move. While that file is there, the new program reads the older places as before the move, and a change is refused with the sentence that <code>ww config move</code> moves again. Otherwise the next change would undo the way back.</p>
+<p>A copy that <code>ww</code> made before the move, of a <code>walter-worker.json</code> that is a link by now, is not restored either: it would write old settings through the link.</p>
 <h4 id="DSGN-V"><a id="dsgn-v"></a><a class="id-ref" href="#DSGN-V">DSGN-V</a></h4>
-<p><strong>Changing the file safely.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a> and <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AS">PRD-AS</a>.</p>
+<p><strong>Changing and reading the file safely.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a> and <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AS">PRD-AS</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Case</th>
 <th>What happens</th>
 </tr></thead><tbody>
 <tr>
 <td>Two writers at once</td>
-<td>Every writer takes a lock on a file beside it, <code>.ww-config.json.lock</code>, reads the file, changes its one setting and writes in one step. Today <code>set_user</code> has no lock: in one of three trials with two processes the last change of one was lost. An older <code>ww</code> takes no lock, so a change that it makes in the same instant can still get lost.</td>
+<td>Every writer takes a lock, reads the file, changes its one setting and writes with <code>config.write_whole</code>. The lock is a file beside the *target* of all links, <code>.&lt;name&gt;.lock</code>, so two names of one file have one lock. Today <code>set_user</code> has none: in one of three trials with two processes the last change of one was lost.</td>
+</tr>
+<tr>
+<td>The lock is held</td>
+<td>A command waits up to 30 seconds and says so, as for the project catalog (<code>config.catalog_alone</code>; both use one function). A request of the page waits 2 seconds and is then refused (<code>busy</code>).</td>
+</tr>
+<tr>
+<td>An older <code>ww</code> writes at the same moment</td>
+<td>It takes no lock and writes back everything that it had read, so it can drop a section that the move has just gathered, and <code>taken_over</code> with it. Then the older places count again, because none was deleted. <code>ww check</code> says that the link is there and the list is missing.</td>
 </tr>
 <tr>
 <td>The file was edited by hand while the page was open</td>
@@ -250,36 +275,45 @@
 <td>It overwrites what the page wrote in between. <code>ww</code> cannot prevent that. The copy from before the page&#x27;s change does not hold it either; the page shows the value that counts.</td>
 </tr>
 <tr>
-<td>The file is damaged (no JSON, no object)</td>
-<td>It is never replaced. The page, <code>ww config show</code> and <code>ww check</code> name the line. Reading goes on with the defaults, except for the settings marked *careful* below.</td>
-</tr>
-<tr>
 <td>A value that the setting cannot take</td>
-<td>The next layer counts, with a remark, as today; for a *careful* setting its careful value counts.</td>
+<td>The next layer counts, with a remark, as today. For a *careful* setting see below. <code>memory.skill_threshold</code> takes any number today, also -5 (tried); it gets the limits 1 to 1000.</td>
 </tr>
 <tr>
 <td>A name that nobody knows, such as one of a newer version</td>
 <td>It is kept in the file, and named by <code>ww config show</code>, <code>ww check</code> and the page. There is no version number in the file: names are only added, and a setting that changes its meaning gets a new name.</td>
 </tr>
 <tr>
+<td>The rights of the file</td>
+<td><code>write_whole</code> keeps the mode of a file that is there. A new file and the move give 600; a file that others can read is named by <code>ww check</code>.</td>
+</tr>
+<tr>
 <td>The copy before a change</td>
-<td>One copy under the label <code>config</code>, at most 20 of them, as for every label (<code>backup.py</code>, <code>KEEP_PER_LABEL</code>). <code>ww restore config</code> brings the last one back; the page names the command. The secrets are not in the file, so they are not in the copies either (<a href="core-cli-design-secrets.html#dsgn-z">DSGN-Z</a>).</td>
+<td>One copy under the label <code>config</code>, at most 20 of them, as for every label (<code>backup.py</code>, <code>KEEP_PER_LABEL</code>). <code>ww restore config</code> brings the last one back, under the same lock; the page names the command.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Careful settings.</strong> Today a damaged file gives every setting its default, and the default of some settings sends text to a model. A user who had switched <code>memory.capture</code> off would have it back because of a missing comma. So these settings have a value for the case that the file is there and cannot be read, or that their own value cannot be used: <code>llm.provider</code> and <code>llm.fallback</code> become <code>off</code>, and <code>memory.capture</code>, <code>memory.telemetry</code> and <code>hooks.auto_handoff</code> become off. <code>ww ask</code> refuses already in this case (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html">walter-worker-swarm DSGN-S</a>). The hooks go on as today, and any error lets the call through: a gate that stops all work because of a comma would be switched off soon. So a skill that is switched off runs while the file is damaged, unless the old copy of <code>flags.json</code> is still there; the page says so.</p>
+<p><strong>A file that cannot be read.</strong> Today a damaged file gives every setting its default, and the defaults let walter-worker ask a model. A user who had switched <code>memory.capture</code> off would have it back because of a missing comma, and one who reaches Claude only through the company&#x27;s own address (<code>llm.keep_claude_env</code>) would have texts sent past it (both tried). A link that leads nowhere has the same effect and is not even mentioned (tried). So there is one rule. While the file is there and cannot be read, or its name leads nowhere (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-AA">ARD-AA</a>):</p>
+<ul>
+<li>walter-worker asks no model. Summaries, notes and handoffs wait in the queue that exists (<code>~/.ww/llm-queue/</code>), and <code>ww ask</code>, <code>ww run</code> and <code>ww task run</code> refuse. <code>ww ask</code> does so already (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html">walter-worker-swarm DSGN-S</a>).</li>
+<li>It sends nothing to a tracker, because the tracker itself is a setting. A handoff is kept in the local folder.</li>
+<li>No protection is off. An edit needs an active feature, also in the folders of <code>hooks.feature_gate_skip</code>. The hook of the skills cannot know which skill was switched off, so it asks the user before each skill (<code>ask</code>, as the PR mode does). Where nobody can answer, the skill does not run.</li>
+<li>The dashboard stays closed or answers only on the machine itself, as <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-U">IMPL-U</a> builds it.</li>
+<li>It is said: at the start of a session, on the page, by <code>ww check</code> and by every command that refuses, with the file, the line and &quot;nothing was changed in it&quot;.</li>
+</ul>
+<p>&quot;Leads nowhere&quot; means that <code>ww-config.json</code> or <code>walter-worker.json</code> is a link whose target is missing. After the move the old name is always such a link, so a deleted file is noticed. A user who wants to start anew deletes both. A file named by <code>WW_CONFIG</code> that does not exist counts as no file, as today.</p>
+<p>A *careful* setting is one whose wrong value could send something: those of the groups Models and Asking other models, <code>memory.capture</code>, <code>hooks.auto_handoff</code> and the tracker. When its value in the user&#x27;s file or in its variable cannot be used, the first two points hold as well.</p>
 <h4 id="DSGN-W"><a id="dsgn-w"></a><a class="id-ref" href="#DSGN-W">DSGN-W</a></h4>
 <p><strong>The page.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AN">PRD-AN</a> and <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AO">PRD-AO</a>.</p>
 <p>The page is called Settings. It takes in the Flags page: its address <code>#/flags</code> and the page name <code>flags</code> of <code>ww dashboard</code> lead to Settings, and nothing that was on Flags is missing (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-R">ARD-R</a>). The web page is <code>pages-settings.js</code>, the terminal page a function in <code>tui/pages.py</code>. Both ask the same function for what they show and change through the same function, as they do today, so they cannot differ.</p>
 <p>At the top stand a line for searching, and three filters: all, what is off, what differs from the default. Below it stand what is wrong in the files, then the groups. Every row shows:</p>
 <ul>
 <li>the title in plain words, then the name in the file in small letters, then one sentence that says what it does;</li>
-<li>the value, as a switch, a choice, a number, a line of text, a list, or for <code>ask.seats</code>, <code>ask.teams</code> and <code>llm.jobs</code> one line for each name;</li>
-<li>the default beside it, and a button that goes back to it by taking the setting out of the file;</li>
+<li>the value, as a switch, a choice, a number, a line of text, a list, or for <code>ask.seats</code> and <code>ask.teams</code> one line for each name;</li>
+<li>the default beside it, and a button that goes back to it (<a href="#dsgn-u">DSGN-U</a>, &quot;Back to the default&quot;);</li>
 <li>where the value comes from, when it is not the file;</li>
 <li>when a change takes effect, if not at once;</li>
 <li>the projects in which something else holds, as on the Flags page.</li>
 </ul>
-<p><strong>When the page cannot change it.</strong> The control is off and a sentence says who decides: &quot;The variable WW_NOTIFY decides this. Take it out of your shell to change it here.&quot; The same holds for a variable under <code>env</code> in Claude Code&#x27;s <code>settings.json</code> and for the level of <a href="#dsgn-x">DSGN-X</a>: &quot;Only in the terminal: <code>ww config set dashboard.port 8099</code>&quot;. A project&#x27;s value does not lock the machine&#x27;s; it is named beside it.</p>
+<p><strong>When the page cannot change it.</strong> The control is off and a sentence says who decides: &quot;The variable WW_NOTIFY decides this. Take it out of your shell to change it here.&quot; The same holds for a variable under <code>env</code> in Claude Code&#x27;s <code>settings.json</code> and for the level of <a href="#dsgn-x">DSGN-X</a>: &quot;Only in the terminal: <code>ww config set dashboard.projects_root &lt;folder&gt;</code>&quot;. On another machine every control is off, with one sentence at the top: &quot;Settings are changed on the machine itself.&quot;. A project&#x27;s value does not lock the machine&#x27;s; it is named beside it.</p>
 <p><strong>Before a dangerous change</strong> the page says in one sentence what follows and offers two buttons, the change by its name (&quot;Send content to DeepSeek&quot;) and &quot;Leave it&quot;. The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error <code>confirm</code>), so no page can forget it. <code>ww config set</code> asks at a terminal, and without one it needs <code>--yes</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Change</th>
@@ -290,8 +324,28 @@
 <td>Sessions may then edit without an active feature.</td>
 </tr>
 <tr>
-<td><code>llm.fallback</code> on</td>
+<td><code>llm.fallback</code> on, or from one company to another</td>
 <td>What your sessions say is sent to this company when Claude does not answer.</td>
+</tr>
+<tr>
+<td><code>llm.provider</code> from <code>off</code> to <code>claude</code></td>
+<td>The stand-in in the cloud may be asked again, if one is set.</td>
+</tr>
+<tr>
+<td><code>llm.timeout</code> below 30 while <code>llm.fallback</code> is on</td>
+<td>Claude is given up early, and the text goes to the stand-in. At 1 second this was the case in a trial of the review.</td>
+</tr>
+<tr>
+<td><code>memory.capture</code>, <code>hooks.auto_handoff</code> on</td>
+<td>What a session said is sent to the model when it ends, and a handoff goes to your tracker.</td>
+</tr>
+<tr>
+<td><code>tracker.type</code>, <code>tracker.project</code></td>
+<td>Handoffs and tickets go to this repository. <code>ww</code> checks that it is private, not whose it is.</td>
+</tr>
+<tr>
+<td><code>ask.team</code>, <code>ask.teams</code>, <code>ask.seats</code>, a name taken out of <code>ask.off</code></td>
+<td><code>ww ask</code> sends texts to these companies: the names follow. The team <code>big-group</code>, for example, asks three more than <code>claude</code>.</td>
 </tr>
 <tr>
 <td><code>memory.telemetry</code> on</td>
@@ -302,23 +356,15 @@
 <td>Content is sent to this address, and for the first the key too.</td>
 </tr>
 <tr>
-<td><code>llm.keep_claude_env</code> on</td>
-<td>Claude is then reached the way your shell says, also through another company.</td>
-</tr>
-<tr>
-<td>A name taken out of <code>ask.off</code></td>
-<td><code>ww ask</code> may send texts there again.</td>
+<td><code>llm.keep_claude_env</code>, either way</td>
+<td>Claude is then reached the way your shell says, also through another company; or no longer through your company&#x27;s own address.</td>
 </tr>
 <tr>
 <td><code>secrets.clean_output</code> off</td>
 <td>A model can then see the values of your keys by accident.</td>
 </tr>
-<tr>
-<td><code>dashboard.host</code> other than this machine</td>
-<td>Everybody in the network reaches the login page; the password goes over the network unprotected.</td>
-</tr>
 </tbody></table></div>
-<p><strong>The settings, by group.</strong> Column *Who* is explained in <a class="id-ref" href="#DSGN-X">DSGN-X</a>: N any machine with the password, M only this machine, T only outside the browser. Column *Counts from* says when a change takes effect; an empty cell means at the next use, because <code>settings.py</code> reads the file each time. The rows marked with a restart were found by reading the code; the task that builds the page checks each by a test.</p>
+<p><strong>The settings, by group.</strong> Column *Who* is explained in <a class="id-ref" href="#DSGN-X">DSGN-X</a>: M a browser on this machine or the terminal, T only the terminal. Column *Counts from* says when a change takes effect; an empty cell means at the next use, because <code>settings.py</code> reads the file each time. The rows marked with a restart were found by reading the code; the task that builds the page checks each by a test.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Group</th>
 <th>Title</th>
@@ -337,14 +383,6 @@
 </tr>
 <tr>
 <td>Models</td>
-<td>Another model for one kind of work</td>
-<td><code>llm.jobs</code></td>
-<td>none</td>
-<td>M</td>
-<td></td>
-</tr>
-<tr>
-<td>Models</td>
 <td>Model of the agents that walter-worker starts</td>
 <td><code>llm.agent_model</code></td>
 <td>Claude Code&#x27;s own</td>
@@ -356,7 +394,7 @@
 <td>How long a model may take (#301)</td>
 <td><code>llm.timeout</code></td>
 <td>120 seconds</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -428,7 +466,7 @@
 <td>The team that is used</td>
 <td><code>ask.team</code></td>
 <td><code>claude</code></td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -476,7 +514,7 @@
 <td>Tell a session about the others in its folder</td>
 <td><code>hooks.peers</code></td>
 <td>on</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -484,7 +522,7 @@
 <td>Desktop notice when a session waits</td>
 <td><code>hooks.notify</code></td>
 <td>on</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -516,7 +554,7 @@
 <td>Show old notes of a feature</td>
 <td><code>memory.feature_notes</code></td>
 <td>on</td>
-<td>N</td>
+<td>M</td>
 <td>next session</td>
 </tr>
 <tr>
@@ -524,7 +562,7 @@
 <td>Steps before a task becomes a skill</td>
 <td><code>memory.skill_threshold</code></td>
 <td>10</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -548,7 +586,7 @@
 <td>Skills that are on or off, one row each</td>
 <td><code>skills.off</code></td>
 <td>all on</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -609,14 +647,6 @@
 </tr>
 <tr>
 <td>Dashboard</td>
-<td>Address, port</td>
-<td><code>dashboard.host</code>, <code>dashboard.port</code></td>
-<td><code>127.0.0.1</code>, 8099</td>
-<td>T</td>
-<td>restart; the service after <code>ww service install</code></td>
-</tr>
-<tr>
-<td>Dashboard</td>
 <td>Folder of the specs&#x27; website</td>
 <td><code>dashboard.web_dir</code></td>
 <td>in <code>~/.ww</code> or the checkout</td>
@@ -636,7 +666,7 @@
 <td>Language of what a model writes</td>
 <td><code>output.language</code></td>
 <td>that of your messages</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -660,7 +690,7 @@
 <td>Behaviors, one row each</td>
 <td><code>flags</code></td>
 <td>as today</td>
-<td>N</td>
+<td>M</td>
 <td></td>
 </tr>
 <tr>
@@ -691,30 +721,31 @@
 <h4 id="DSGN-X"><a id="dsgn-x"></a><a class="id-ref" href="#DSGN-X">DSGN-X</a></h4>
 <p><strong>Who may change what.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AP">PRD-AP</a>.</p>
 <p>The dashboard has two protections today. A request that changes something needs the header <code>X-Coworker-Dashboard</code>, which a page of another site cannot send. Without a password the server answers only to local names, and beyond the machine a password is required (<a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html">web-dashboard ARD-N</a>). Both held in the trial: a request without the header got 403, one under a foreign name 403, and the question that a browser asks before it sends the header 405. A request with the header and a foreign <code>Origin</code> was accepted, because a browser cannot get that far. The change checks <code>Origin</code> as well: when it is there, it must name the server itself.</p>
-<p>Every setting has one of three levels (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-U">ARD-U</a>):</p>
+<p>From another machine the page shows the settings and changes nothing, also with the password. On the machine itself every setting has one of two levels (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-U">ARD-U</a>):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Level</th>
 <th>From where</th>
 <th>Which settings</th>
 </tr></thead><tbody>
 <tr>
-<td>N, *network*</td>
-<td>any browser that has the password</td>
-<td>Harmless whichever way they stand: they send nothing out, cost nothing to speak of, and open nothing.</td>
-</tr>
-<tr>
 <td>M, *machine*</td>
 <td>a browser on the machine the sessions run on, the terminal, the command</td>
-<td>They cost money, send content out, or steer sessions. Typing a new key belongs here. The check is <code>from_this_machine</code>, which answers to a session use already (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.html">web-dashboard DSGN-DI</a>).</td>
+<td>All that are not level T. The check is <code>from_this_machine</code>, which answers to a session use already (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.html">web-dashboard DSGN-DI</a>).</td>
 </tr>
 <tr>
 <td>T, *terminal*</td>
 <td>the terminal dashboard, <code>ww config set</code>, the file</td>
-<td>They decide who gets in (name, password, address, port), where content or a key is sent, which file is read, or whose code is run (<code>check.tests_checkout</code>). A mistake in the web server must not be enough for these.</td>
+<td>They decide who gets in (name and password), where content or a key is sent, which file is read, or whose code is run (<code>check.tests_checkout</code>). Every form of a secret belongs here, because the server would open the file or run the command that a browser named.</td>
 </tr>
 </tbody></table></div>
-<p>The terminal dashboard sends no request and opens no port, so it counts as the terminal. A secret given as a path or a command is level T too, because the server would open the file or run the command that a browser named.</p>
-<p><strong>Whom this does not stop.</strong> It is a protection against a page of another site and against somebody else in the network. A program that runs as the user can call the dashboard with the header (tried: 200), and it can also edit the file. A session of a model with a command tool is such a program. A model that steers the user&#x27;s browser is a browser on this machine. The models that <code>ww ask</code> and walter-worker&#x27;s own work ask have no tools and see no files (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html">walter-worker-swarm DSGN-U to DSGN-W</a>), so they can change nothing. For the others, a change can at least be seen: the copies of <a class="id-ref" href="#DSGN-V">DSGN-V</a>, and the filter for what differs from the default.</p>
+<p>The first draft let harmless settings be changed from other machines. The review found nearly none: <code>ask.team</code> decides which companies get a text, a low <code>llm.timeout</code> sends every text to the stand-in, and <code>output.language</code> stands word for word in the prompts of the summaries (tried; the second by the review).</p>
+<p>The terminal dashboard sends no request and opens no port, so it counts as the terminal.</p>
+<p><strong>What this does not stop.</strong></p>
+<ul>
+<li>It protects against a page of another site and against somebody else in the network. A program that runs as the user can call the dashboard with the header (tried: 200), and it can also edit the file, or answer a question with <code>--yes</code>. A session of a model with a command tool is such a program, and a model that steers the user&#x27;s browser is a browser on this machine. A change can at least be seen, by the copies of <a class="id-ref" href="#DSGN-V">DSGN-V</a> and the filter for what differs from the default.</li>
+<li>Level T stops a slip and a mistake in the page&#x27;s own route. It does not stop somebody who controls a browser on this machine: the Live page types an answer into a waiting session (<code>POST /api/v2/sessions/{id}/answer</code>), and that answer can be the order to run <code>ww config set</code>. Any browser with the password can also approve the draft of a skill and switch a standing rule (<code>/api/evolution/approve</code>, <code>/api/v2/rules</code>), which steers sessions as well. These routes are not changed here.</li>
+<li>The models that <code>ww ask</code> asks have no tools and see no files (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html">walter-worker-swarm DSGN-U to DSGN-W</a>). For the model of walter-worker&#x27;s own work this was not true at <code>931e1dc2</code>: <code>claude -p</code> puts a file into the request when the text names it as <code>@path</code>, and the text is what a session said. The invented key got into the request in all three spellings that were tried, and in none with <code>CLAUDE_CODE_DISABLE_ATTACHMENTS=1</code>, which <code>ww ask</code> sets already. This is repaired on <code>master</code> by itself and not in this plan. No secret goes into <code>~/.ww/secrets</code> before that.</li>
+</ul>
 <p><strong>The interface.</strong> The three routes of the Flags page go when Settings is there; the page is delivered by the same server, so no older page calls them.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Request</th>
@@ -722,11 +753,11 @@
 </tr></thead><tbody>
 <tr>
 <td><code>GET /api/v2/settings</code></td>
-<td><code>file</code>, <code>problems</code>, <code>groups</code>, <code>settings</code> and <code>pr_mode</code>. A setting has <code>name</code>, <code>title</code>, <code>what</code>, <code>kind</code>, <code>choices</code>, <code>value</code>, <code>default</code>, <code>off</code>, <code>source</code>, <code>locked</code> (a sentence, or empty), <code>who</code>, <code>counts_from</code>, <code>asks</code> and <code>overrides</code>. A secret has <code>kept</code> (<code>none</code>, <code>variable</code>, <code>path</code>, <code>command</code>, <code>hash</code>) and <code>there</code> (whether it leads to a value) in place of <code>value</code>.</td>
+<td><code>file</code>, <code>problems</code>, <code>can_change</code> (false on another machine), <code>groups</code>, <code>settings</code> and <code>pr_mode</code>. A setting has <code>name</code>, <code>title</code>, <code>what</code>, <code>kind</code>, <code>choices</code>, <code>value</code>, <code>default</code>, <code>off</code>, <code>source</code>, <code>locked</code> (a sentence, or empty), <code>who</code>, <code>counts_from</code>, <code>asks</code> and <code>overrides</code>. A secret has <code>kept</code> (<code>none</code>, <code>variable</code>, <code>path</code>, <code>command</code>, <code>hash</code>, <code>text</code>) and <code>there</code> (whether it leads to a value) in place of <code>value</code>.</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/settings/{name}</code> with <code>value</code>, <code>was</code>, <code>confirmed</code></td>
-<td>The same as <code>GET</code>, as it stands after the change, and <code>said</code>, a sentence for the user. <code>value</code> left out takes the setting out of the file.</td>
+<td>The same as <code>GET</code>, as it stands after the change, and <code>said</code>, a sentence for the user. <code>value</code> left out goes back to the default.</td>
 </tr>
 </tbody></table></div>
 <div class="table-wrap"><table><thead><tr>
@@ -746,6 +777,12 @@
 <td>403</td>
 <td>the setting may not be changed from here</td>
 <td>shows where it can be</td>
+</tr>
+<tr>
+<td><code>busy</code></td>
+<td>409</td>
+<td>another program held the lock for 2 seconds</td>
+<td>says so and offers to try again</td>
 </tr>
 <tr>
 <td><code>changed</code></td>
@@ -774,11 +811,17 @@
 <tr>
 <td><code>damaged</code></td>
 <td>409</td>
-<td>the file cannot be read or written</td>
-<td>shows the line</td>
+<td>the file cannot be read or written, or its link leads nowhere</td>
+<td>shows the file and the line</td>
+</tr>
+<tr>
+<td><code>undone</code></td>
+<td>409</td>
+<td>the move was undone (<a class="id-ref" href="#DSGN-U">DSGN-U</a>)</td>
+<td>names <code>ww config move</code></td>
 </tr>
 </tbody></table></div>
-<p>What the page needs to know about a setting stands in its declaration in <code>settings.py</code>, beside the default: <code>title</code>, <code>group</code>, <code>who</code>, <code>counts_from</code>, <code>asks</code> and <code>careful</code>. A new setting without a title or a level fails a test, so no setting can be missing on the page. #272 and #301 add settings; they get these fields in the task that makes the page.</p>
+<p>What the page needs to know about a setting stands in its declaration in <code>settings.py</code>, beside the default: <code>title</code>, <code>group</code>, <code>who</code>, <code>counts_from</code>, <code>asks</code> and <code>careful</code>. A new setting without a title or a level fails a test, so no setting can be missing on the page.</p>
 <h4 id="DSGN-Y"><a id="dsgn-y"></a><a class="id-ref" href="#DSGN-Y">DSGN-Y</a></h4>
 <p><strong>Every model can be chosen.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AQ">PRD-AQ</a>.</p>
 <p>These are the places in which walter-worker asks a model, read at <code>9a14b2d1</code>:</p>
@@ -789,8 +832,8 @@
 </tr></thead><tbody>
 <tr>
 <td>Summary of a session, notes for later sessions, lessons, handoff, drafts of skills</td>
-<td><code>haiku</code>, or <code>llm.model</code> for all of them</td>
-<td><code>llm.model</code> for all; <code>llm.jobs</code> for one: an object with any of <code>summary</code>, <code>notes</code>, <code>lessons</code>, <code>handoff</code> and <code>skills</code>, each with a model&#x27;s name</td>
+<td><code>haiku</code>, or <code>llm.model</code></td>
+<td><code>llm.model</code>, one for all of them (<a href="#dsgn-ac">DSGN-AC</a>)</td>
 </tr>
 <tr>
 <td>The stand-in in the cloud</td>
@@ -805,7 +848,7 @@
 <tr>
 <td><code>ww ask</code></td>
 <td>seats and teams</td>
-<td><code>ask.seats</code>, <code>ask.teams</code>, <code>ask.team</code> (#272)</td>
+<td><code>ask.seats</code>, <code>ask.teams</code>, <code>ask.team</code></td>
 </tr>
 <tr>
 <td>The model that turns notes into numbers for searching</td>
@@ -814,6 +857,44 @@
 </tr>
 </tbody></table></div>
 <p>For a model&#x27;s name the page offers those that the list of <code>ww models</code> knows for the service, and takes any other name too: the list can be older than the model. <code>llm.model</code> goes to the <code>claude</code> command and <code>llm.fallback_model</code> to the stand-in, so neither can bring a second service in by its name. The judge of the-super-lab chooses its model in its own repository.</p>
+<h4 id="DSGN-AC"><a id="dsgn-ac"></a><a class="id-ref" href="#DSGN-AC">DSGN-AC</a></h4>
+<p><strong>What the first version leaves out.</strong> The lead decided this on 2026-12-28 after the review (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>); the owner can ask for any of it. Nothing in the design has to be undone to add one.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Left out</th>
+<th>What holds instead</th>
+<th>What it would need</th>
+</tr></thead><tbody>
+<tr>
+<td>Changing settings from another machine</td>
+<td>They can be looked at there</td>
+<td>A third level, with a check of each value. By the review only <code>hooks.peers</code> and <code>hooks.notify</code> do no harm whichever way they stand</td>
+</tr>
+<tr>
+<td>Taking values of secrets out of what the database already holds</td>
+<td>New imports are cleaned (<a href="core-cli-design-secrets.html#dsgn-ab">DSGN-AB</a>)</td>
+<td>A count first, then a command with a copy</td>
+</tr>
+<tr>
+<td><code>dashboard.host</code> and <code>dashboard.port</code> in the file</td>
+<td><code>--host</code> and <code>--port</code>, the service file</td>
+<td><code>service.py</code> and <code>cli_check.py</code> read them</td>
+</tr>
+<tr>
+<td><code>llm.jobs</code>, a model for one kind of work</td>
+<td><code>llm.model</code> for all</td>
+<td>One object in the settings, and a name for each caller</td>
+</tr>
+<tr>
+<td>A new name for a project&#x27;s file</td>
+<td><code>&lt;project&gt;/.ww/walter-worker.json</code></td>
+<td>An order by setting among the names</td>
+</tr>
+<tr>
+<td>Typing a key in the browser</td>
+<td><code>ww config secret</code> in the terminal</td>
+<td>A field that is never sent back</td>
+</tr>
+</tbody></table></div>
 <h3 id="子问题归属">子问题归属</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -829,6 +910,11 @@
 <td>What moves into the file and what stays outside</td>
 <td>AI 查完人决定</td>
 <td><a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-S">ARD-S</a>, <a class="id-ref" href="core-cli-design.html#QUES-AO">QUES-AO</a></td>
+</tr>
+<tr>
+<td>How small the first version is</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>, <a href="#dsgn-ac">DSGN-AC</a></td>
 </tr>
 <tr>
 <td>How older programs go on</td>
@@ -851,9 +937,9 @@
 <td><a href="#dsgn-x">DSGN-X</a>: it cannot be stopped, only seen</td>
 </tr>
 <tr>
-<td>A damaged file that switches sending on again (not asked by the owner)</td>
-<td>AI 查</td>
-<td><a href="#dsgn-v">DSGN-V</a></td>
+<td>A damaged or missing file that switches sending on again (not asked by the owner)</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-AA">ARD-AA</a>, <a href="#dsgn-v">DSGN-V</a></td>
 </tr>
 <tr>
 <td>How secrets are kept</td>
@@ -873,6 +959,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>First draft: <a class="id-ref" href="#DSGN-T">DSGN-T</a> to <a class="id-ref" href="#DSGN-Y">DSGN-Y</a> (cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review with 22 points: <code>taken_over</code>, what counts is gathered, <code>ww config undo-move</code>, the default for older programs (<a class="id-ref" href="#DSGN-U">DSGN-U</a>); a file that cannot be read asks no model (<a class="id-ref" href="#DSGN-V">DSGN-V</a>); no changes from other machines, more questions (<a class="id-ref" href="#DSGN-W">DSGN-W</a>, <a class="id-ref" href="#DSGN-X">DSGN-X</a>); <a class="id-ref" href="#DSGN-AC">DSGN-AC</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

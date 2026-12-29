@@ -63,6 +63,14 @@ def test_a_turn_is_counted_once_for_each_prompt(home, tmp_path):
         assert f"turns: {count}" in draw(told(tmp_path, prompt_id=prompt, transcript_path=str(transcript)))
 
 
+def test_a_stopped_turn_is_not_counted_as_one_more(home, tmp_path):
+    transcript = tmp_path / "t.jsonl"
+    said = ["fix it", "[Request interrupted by user]", "[Request interrupted by user for tool use]", 'why "[Request interrupted by user]"?']
+    transcript.write_text("".join(json.dumps({"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": t}]}},
+                                             separators=(",", ":")) + "\n" for t in said))
+    assert "turns: 2" in draw(told(tmp_path, transcript_path=str(transcript)))
+
+
 def test_another_model_behind_the_router_is_priced_at_its_own_rate(tmp_path):
     transcript = tmp_path / "t.jsonl"
     use = {"input_tokens": 1_000_000, "output_tokens": 1_000_000}

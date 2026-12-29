@@ -4,12 +4,16 @@
 #
 # Drives .opencode/coworker-analytics/index.ts under bun with calls as OpenCode 1.19.5 makes them, against the real
 # hook scripts. A step is [hook, input, output]; the driver prints what each one ended with. & before a hook does not
-# wait for it. ["sh", command] runs a command, ["wait", ms] lets time pass, and ["die"] kills the driver. FAST=10 lets
-# the plugin's time limits pass ten times as fast.
+# wait for it. ["sh", command] runs a command, ["wait", ms] lets time pass, ["clock", ms] sets the clock that far off, and
+# ["die"] kills the driver. FAST=10 lets the plugin's time limits pass ten times as fast.
+#
+# This runs with bash 3.2 and the tools of macOS too. That bash splits {"a":"b","c":1} at the comma when it stands with \" in
+# "$( )", so the JSON of a step is written in single quotes: '{"a":"'"$b"'","c":1}'.
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
-  TEST_TMP="$(mktemp -d)"
+  # The real path: the hooks name it, and on macOS the folder of mktemp is behind a link.
+  TEST_TMP="$(cd "$(mktemp -d)" && pwd -P)"
   export HOME="$TEST_TMP/home"
   PROJ="$HOME/project/demo"
   mkdir -p "$PROJ" "$HOME/project/other"
@@ -49,12 +53,18 @@ const client = {
       return { data: { id, parentID: id === "ses_sub" ? "ses_1" : undefined } }
     },
   },
+  _client: { get: async ({ url }: any) => ({ data: url === "/global/health" ? { healthy: true, version: "1.19.5" } : undefined }) },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
 }
 const hooks: any = await (await import(plugin + "/index.ts")).default.server({ directory, client, $: null } as any)
 for (const [name, input, output] of JSON.parse(steps)) {
   if (name === "sh") {
     execSync(input, { stdio: "inherit" })
+    continue
+  }
+  if (name === "clock") {
+    const now = performance.timeOrigin
+    Date.now = () => Math.round(now + performance.now()) + input
     continue
   }
   if (name === "die") process.kill(process.pid, "SIGKILL")
@@ -79,7 +89,10 @@ DRIVE
 
 teardown() { rm -rf "$TEST_TMP"; }
 
-_drive() { run timeout 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$TEST_TMP/drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "$output"; [ "$status" != 124 ]; }
+# Runs a command for at most so many seconds; then a signal ends it, with status 142. macOS has no `timeout`.
+_limit() { perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or exit 127' "$@"; }
+
+_drive() { run _limit 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$TEST_TMP/drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "status $status: $output"; [ "$status" != 142 ]; }
 
 # The plugin beside scripts of its own, in $TEST_TMP/copy.
 _copy() {
@@ -101,7 +114,7 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
 
 @test "without a feature an edit is refused in every way OpenCode has" {
   patch='{"patchText":"*** Begin Patch\n*** Add File: a.py\n+x\n*** End Patch"}'
-  DIR="$HOME/project/other" _drive "[$(_tool write "{\"filePath\":\"$PROJ/a.py\",\"content\":\"x\"}"),$(_tool edit "{\"filePath\":\"../demo/a.py\",\"oldString\":\"x\",\"newString\":\"y\"}"),$(_tool bash "{\"command\":\"git commit -m x\",\"workdir\":\"../demo\"}"),$(_tool bash "{\"command\":\"cd ../demo && git commit -m x\"}")]"
+  DIR="$HOME/project/other" _drive "[$(_tool write '{"filePath":"'"$PROJ"'/a.py","content":"x"}'),$(_tool edit '{"filePath":"../demo/a.py","oldString":"x","newString":"y"}'),$(_tool bash '{"command":"git commit -m x","workdir":"../demo"}'),$(_tool bash '{"command":"cd ../demo && git commit -m x"}')]"
   [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 4 ]
   _drive "[$(_tool write '{"filePath":"a.py","content":"x"}'),$(_tool apply_patch "$patch"),$(_tool bash '{"command":"git commit -m x"}')]"
   [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 3 ]
@@ -131,12 +144,13 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   git -C "$PROJ/it's" init -q
   _drive "[$(_tool write '{"filePath":"~/../src/x.py","content":"x"}'),$(_tool apply_patch '{"patchText":"*** Begin Patch\n*** Add File:\t'"$PROJ"'/a.py\n+x\n*** End Patch"}')]"
   [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 2 ]
-  DIR="$HOME/project/other" _drive "[$(_tool bash "{\"command\":\"git commit -m x\",\"workdir\":\"$PROJ/it's\"}"),$(_tool bash "{\"command\":\"git commit -m x\",\"workdir\":\"~/../../demo\"}")]"
+  quote="{\"command\":\"git commit -m x\",\"workdir\":\"$PROJ/it's\"}"
+  DIR="$HOME/project/other" _drive "[$(_tool bash "$quote"),$(_tool bash '{"command":"git commit -m x","workdir":"~/../../demo"}')]"
   [[ "${lines[0]}" == "stopped: $PROJ/it's has no feature"* && "${lines[1]}" == "stopped: $PROJ has no feature"* ]]
 }
 
 @test "the exceptions hold: the private file, a folder outside the catalog, the gate switched off" {
-  _drive "[$(_tool write '{"filePath":"CLAUDE.local.md","content":"x"}'),$(_tool write "{\"filePath\":\"$HOME/project/other/a.py\",\"content\":\"x\"}"),$(_tool bash '{"command":"git status"}'),$(_tool read '{"filePath":"a.py"}')]"
+  _drive "[$(_tool write '{"filePath":"CLAUDE.local.md","content":"x"}'),$(_tool write '{"filePath":"'"$HOME"'/project/other/a.py","content":"x"}'),$(_tool bash '{"command":"git status"}'),$(_tool read '{"filePath":"a.py"}')]"
   [ "$(grep -c '^went on' <<< "$output")" = 4 ]
   WW_FEATURE_GATE=off _drive "[$(_tool write '{"filePath":"a.py","content":"x"}')]"
   [[ "$output" == "went on"* ]]
@@ -150,7 +164,7 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
 @test "in ask a pull request is refused, until the user types /pr-mode auto" {
   _feature; _asks
   pr="$(_tool bash '{"command":"git push && gh pr create --fill"}')"
-  _drive "[$pr,$(_tool bash "{\"command\":\"gh pr merge 5\",\"workdir\":\"/tmp\"}"),$(_tool github_create_pull_request '{"owner":"a","repo":"b"}'),$(_tool bash '{"command":"gh pr create"}' ses_sub)]"
+  _drive "[$pr,$(_tool bash '{"command":"gh pr merge 5","workdir":"/tmp"}'),$(_tool github_create_pull_request '{"owner":"a","repo":"b"}'),$(_tool bash '{"command":"gh pr create"}' ses_sub)]"
   [ "$(grep -c '^stopped: .*they type /pr-mode auto' <<< "$output")" = 4 ]
   _drive "[$(_command pr-mode ses_1 auto),$pr,$(_tool bash '{"command":"gh pr create"}' ses_sub),$(_command pr-mode ses_1 ask),$pr]"
   [[ "${lines[0]}" == "toast: PR mode: auto (session)"* && "${lines[1]}" == "stopped: PR mode: auto (session)"* ]]
@@ -265,6 +279,49 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   git -C "$PROJ" worktree add -q "$HOME/project/demo-2"
   _feature
   # 2.1 of these seconds are 21 of the plugin's: the gate gives up at 20.
-  FAST=10 SLOW=2.1 _drive "[$(_tool write "{\"filePath\":\"$PROJ/a.py\",\"content\":\"x\"}"),$(_tool write "{\"filePath\":\"$HOME/project/demo-2/a.py\",\"content\":\"x\"}")]"
+  FAST=10 SLOW=2.1 _drive "[$(_tool write '{"filePath":"'"$PROJ"'/a.py","content":"x"}'),$(_tool write '{"filePath":"'"$HOME"'/project/demo-2/a.py","content":"x"}')]"
   [[ "${lines[0]}" == "went on"* && "${lines[1]}" == "stopped: "*"demo-2 has no feature"* ]]
+}
+
+@test "a mark says that the plugin is loaded, also while the support is off, and holds only OpenCode's version" {
+  printf 'opencode:\n  enabled: false\n' > "$WW/coworker.yaml"
+  MARK="$WW/status/opencode-plugin"
+  event='["event",{"event":{"type":"session.status","properties":{"sessionID":"ses_1","title":"SECRETWORD"}}}]'
+  old="[\"sh\",\"touch -t 202001010000 $MARK\"]"
+  new="[\"sh\",\"[ -n \\\"\$(find $MARK -newermt 2021-01-01)\\\" ] && echo new || echo old\"]"
+  _drive "[[\"wait\",50],$new,$old,$event,$new,[\"clock\",61000],$event,$new,$old,$event,$new,[\"clock\",-7200000],$event,$new]"
+  # Once a minute at most, and again at once when the clock was set back.
+  [ "$(grep -E '^(new|old)$' <<< "$output" | tr '\n' ' ')" = "new old new old new " ]
+  [ "$(cat "$MARK")" = 1.19.5 ]
+}
+
+@test "a mark that cannot be written stops nothing" {
+  _feature
+  touch "$WW/status"
+  _drive "[$(_tool write '{"filePath":"a.py","content":"x"}'),[\"event\",{\"event\":{\"type\":\"session.status\",\"properties\":{}}}]]"
+  [[ "$status" = 0 && "$(grep -c '^went on' <<< "$output")" = 2 ]]
+  # Without the program walter-worker is not here, and no folder is made.
+  rm -r "$WW/status" "$WW/bin"
+  _drive "[]"
+  [[ "$status" = 0 && ! -e "$WW/status" ]]
+}
+
+@test "what stands where the mark belongs is replaced and never written into" {
+  MARK="$WW/status/opencode-plugin"
+  mkdir "$WW/status"
+  for made in 'echo old > "$MARK"; chmod 400 "$MARK"' 'ln -s "$TEST_TMP/mine" "$MARK"' 'ln "$TEST_TMP/mine" "$MARK"' 'ln -s "$TEST_TMP/none" "$MARK"' 'mkfifo "$MARK"'; do
+    echo mine > "$TEST_TMP/mine"
+    rm -f "$MARK"
+    eval "$made"
+    run _limit 10 bun "$TEST_TMP/drive.ts" "$PLUGIN" "$PROJ" '[["wait",50]]'
+    echo "$made: $status $output"
+    [ "$status" = 0 ]
+    [[ -f "$MARK" && ! -L "$MARK" && "$(cat "$MARK")" = 1.19.5 ]]
+    [[ "$(cat "$TEST_TMP/mine")" = mine && ! -e "$TEST_TMP/none" ]]
+  done
+  # A folder cannot be replaced; nothing is left beside it.
+  rm "$MARK"
+  mkdir "$MARK"
+  _drive '[["wait",50]]'
+  [[ "$status" = 0 && "$(ls -A "$WW/status")" = opencode-plugin && -z "$(ls -A "$MARK")" ]]
 }

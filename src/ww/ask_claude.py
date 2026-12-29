@@ -2,16 +2,19 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 from . import places, settings
 from .ask_run import Done
-from .ask_tool import INSTRUCTION, Answer, Failed, Tool, events, on_this_machine
+from .ask_tool import INSTRUCTION, Answer, Failed, Tool, count, events, on_this_machine
 from .seats import Seat
 from .settings import Refused
 
+#: The text goes to Anthropic itself. Without this, the profile of Anthropic's own command line could name another address.
+SERVICE = "https://api.anthropic.com"
 #: Where an organization puts settings that nobody can switch off.
 MANAGED = Path("/Library/Application Support/ClaudeCode" if sys.platform == "darwin" else "/etc/claude-code")
 
@@ -26,7 +29,25 @@ class Claude(Tool):
         places.mkdir(folder)
         return folder
 
+    def _refuse_other_settings(self) -> None:
+        """Raises Refused when Claude Code sets variables for itself: they stand above ours, and no option leaves them out."""
+        named = os.environ.get("CLAUDE_CONFIG_DIR")
+        for file in ([Path(named, ".claude.json"), Path(named, ".config.json")] if named else
+                     [Path.home() / ".claude.json", Path.home() / ".claude/.config.json"]):
+            try:
+                held = json.loads(file.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError) as exc:
+                raise Refused(f"whether Claude Code sets variables for itself cannot be read from {file}: {exc}") from exc
+            if isinstance(held, dict) and held.get("env"):
+                raise Refused(f"Claude Code sets the variables under `env` in {file} above ours, and they could lead the text to another service")
+
+    def environment(self, seat: Seat | None = None) -> dict[str, str]:
+        return {**super().environment(seat), "DISABLE_AUTOUPDATER": "1"}  # what is left running is ended, and an update must not be cut
+
     def login(self, provider: str) -> None:
+        self._refuse_other_settings()
         if settings.get("llm.keep_claude_env"):
             raise Refused("llm.keep_claude_env says that Claude is reached only through another company's service, "
                           "and `ww ask` sends a text only to the provider itself")
@@ -51,7 +72,8 @@ class Claude(Tool):
         return [f"The settings and hooks of your organization ({there[0]}) stay in force in Claude Code"] if there else []
 
     def command(self, seat: Seat, service: str = "") -> tuple[list[str], dict[str, str]]:
-        env = {**self.environment(seat), "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1", "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1"}
+        env = {**self.environment(seat), "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1", "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1",
+               "ANTHROPIC_BASE_URL": SERVICE}
         if service:
             env |= {"ANTHROPIC_BASE_URL": on_this_machine(service), "ANTHROPIC_API_KEY": "invented"}
         argv = [str(self.program), "-p", "--safe-mode", "--setting-sources", "", "--tools", "", "--disable-slash-commands",
@@ -61,11 +83,11 @@ class Claude(Tool):
         return argv, env
 
     def answer(self, done: Done) -> Answer:
-        pieces, model, last = [], "", {}
+        pieces, models, last = [], [], {}
         for event in events(done):
             if event.get("type") == "assistant":
                 message = event.get("message") or {}
-                model = message.get("model") or model
+                models += [message["model"]] if message.get("model") not in (None, *models) else []
                 pieces += [part.get("text", "") for part in message.get("content") or [] if part.get("type") == "text"]
             elif event.get("type") == "result":
                 last = event
@@ -77,6 +99,8 @@ class Claude(Tool):
             raise Failed(f"the answer is not complete: Claude Code stopped for the reason {why}")
         if "Unknown --effort value" in done.err:  # it says so and goes on with the level it has by default
             raise Failed(f"Claude Code did not use the level: {done.err}")
+        if len(models) > 1:
+            raise Failed(f"more than one model answered: {', '.join(map(str, models))}")
         used = last.get("usage") or {}
-        read = [used.get(k) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")]
-        return Answer("".join(pieces), model, sum(n or 0 for n in read) if used else None, used.get("output_tokens"))
+        read = count(*map(used.get, ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")))
+        return Answer("".join(pieces), models[0] if models else "", read, used.get("output_tokens"))

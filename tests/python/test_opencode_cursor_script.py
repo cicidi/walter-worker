@@ -19,7 +19,7 @@ from test_installer import FAKE_UV
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "setup" / "opencode-cursor.sh"
-WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/ww/installer.py",
+WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "setup/opencode-cursor.sh", "src/ww/installer.py",
             "src/ww/places.py", "src/ww/analytics/hooks/places.sh", "src/ww/__init__.py", "skills", ".opencode")
 
 
@@ -249,6 +249,31 @@ def test_install_update_uninstall_tst_p(env):
     assert cfg["options"]["tracker_repo"] == "me/tracker"
     assert cfg["opencode"] == {"enabled": False}
     assert "Kept the rest of" in r.stdout
+
+
+def test_the_commands_of_the_readme_work_with_both_folder_names(env):
+    """TST-FS: each line of the README as a user pastes it; only `curl` is a stand-in, which gives the script of this checkout."""
+    lines = [line for line in (REPO / "README.md").read_text().splitlines() if "/setup/opencode-cursor.sh" in line]
+    assert [line.split()[-1] for line in lines] == ["install", "update", "uninstall"]
+    curl = env.fakebin / "curl"
+    curl.write_text(f"#!/bin/sh\nexec cat '{SCRIPT}'\n")
+    curl.chmod(0o755)
+
+    def paste(line):
+        r = subprocess.run(["sh", "-c", line], env=env.env, capture_output=True, text=True, start_new_session=True, timeout=120)
+        assert r.returncode == 0, line + r.stdout + r.stderr
+
+    paste(lines[0])
+    write(env.ww / "skills" / "brand-new" / "SKILL.md", "---\nname: brand-new\n---\n")
+    write(env.ww / "src" / "ww" / "__init__.py", "VERSION = 'v2'\n")
+    commit_and_push(env.ww, "a new skill")
+    paste(lines[1])
+    clone = env.src / "walter-worker"
+    head = subprocess.run(["git", "-C", str(clone), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    assert json.loads((env.cw / "build.json").read_text())["commit"] == head
+    assert links(env.oc_skills)["brand-new"] == str(clone / "skills" / "brand-new")
+    paste(lines[2])
+    assert not env.src.exists()
 
 
 def test_the_uninstall_works_with_a_build_that_has_no_package_ww(env):

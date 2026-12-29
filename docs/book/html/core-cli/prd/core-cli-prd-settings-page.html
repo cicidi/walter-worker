@@ -45,7 +45,7 @@
 <li>a secret is a path or a value in that file, and no model may read the values.</li>
 </ol>
 <p>Today a setting can stand in eleven kinds of place (<a href="../design/core-cli-design-settings-page.html#ref-vdn">REF-VDN</a>). The Flags page shows eight of the 37 settings that <a href="../../../../../src/ww/settings.py"><code>src/ww/settings.py</code></a> declares at commit <code>9a14b2d1</code>; the others can only be changed with <code>ww config set</code> or by editing the file.</p>
-<p>The fourth part cannot be promised as it was said. Claude Code, Codex and OpenCode run as the same user as walter-worker, so whatever the program can read, a model with a command tool can read too. What helps, and how far, was tried (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>). Whether that is enough is for the owner to say (<a href="../design/core-cli-design.html#open-questions">QUES-AK and QUES-AL</a>).</p>
+<p>The fourth part cannot be promised as it was said. Claude Code, Codex and OpenCode run as the same user as walter-worker, so whatever the program can read, a model with a command tool can read too. What helps, and how far, was tried (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>). The issue also asks for two things that exclude each other: a key as text in the file, and no model that can read it. Whether that is enough is for the owner to say (<a href="../design/core-cli-design.html#open-questions">QUES-AK and QUES-AL</a>).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -83,7 +83,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></strong></td>
-<td>Every setting of walter-worker on a machine stands in one file, <code>ww-config.json</code>, in walter-worker&#x27;s folder. What stands in an older place is taken over without being lost.</td>
+<td>Every setting of walter-worker on a machine stands in one file, <code>ww-config.json</code>, in walter-worker&#x27;s folder. What counts in an older place is taken over, and the file says which places were.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></strong></td>
@@ -95,19 +95,19 @@
 </tr>
 <tr>
 <td><strong id="PRD-AO"><a id="prd-ao"></a><a class="id-ref" href="#PRD-AO">PRD-AO</a></strong></td>
-<td>The page says when a change takes effect. Before a change that switches a protection off or sends content to another service, it says what follows and asks.</td>
+<td>The page says when a change takes effect. Before a change that switches a protection off, or that sends content to a model, a service or a repository, it says what follows and asks.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AP"><a id="prd-ap"></a><a class="id-ref" href="#PRD-AP">PRD-AP</a></strong></td>
-<td>Who may change a setting depends on the harm it can do: some from any machine with the dashboard&#x27;s password, some only on the machine itself, some only outside the browser.</td>
+<td>Settings are changed only on the machine itself, and those that decide who gets in, where content goes or whose code runs only outside the browser. From another machine they can be looked at (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>, the lead&#x27;s decision; <a class="id-ref" href="../design/core-cli-design.html#QUES-AM">QUES-AM</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AQ"><a id="prd-aq"></a><a class="id-ref" href="#PRD-AQ">PRD-AQ</a></strong></td>
-<td>Every language model that walter-worker asks can be chosen in the settings: for each kind of work, for the stand-in in the cloud, for the agents it starts, and for <code>ww ask</code>.</td>
+<td>Every language model that walter-worker asks can be chosen in the settings: for its own work, for the stand-in in the cloud, for the agents it starts, and for <code>ww ask</code>.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AR"><a id="prd-ar"></a><a class="id-ref" href="#PRD-AR">PRD-AR</a></strong></td>
-<td>Two changes at the same moment lose nothing. A damaged file is never replaced, and while it is damaged walter-worker sends nothing that the user may have forbidden in it. A name that nobody knows is kept and named.</td>
+<td>Two changes at the same moment lose nothing. A damaged file is never replaced. While the file is damaged or gone, walter-worker asks no model, sends nothing out, leaves every protection on, and says so (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-AA">ARD-AA</a>, the lead&#x27;s decision). A name that nobody knows is kept and named.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a></strong></td>
@@ -115,7 +115,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AT"><a id="prd-at"></a><a class="id-ref" href="#PRD-AT">PRD-AT</a></strong></td>
-<td>An older <code>ww</code>, a session that is already running, its hooks and the plugin in OpenCode keep the values they had. The user can go back to the version before.</td>
+<td>An older <code>ww</code>, a session that is already running, its hooks and the plugin in OpenCode keep the values they had. The user can go back to the version before with one command. No change opens a dashboard that is still running.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AU"><a id="prd-au"></a><a class="id-ref" href="#PRD-AU">PRD-AU</a></strong></td>
@@ -137,12 +137,13 @@
 <li>Things that are lists of the user&#x27;s own content and have a page or a command of their own: the standing rules, the project catalog, the features, and the servers, skills and permissions that <code>ww sync</code> writes into each tool (<a href="../decision-history/core-cli-decision-history-02-settings-page.html#ard-s">ARD-S</a>).</li>
 <li>Fixed numbers in the code that nobody has asked to change, such as the ten wrong passwords after which the dashboard waits.</li>
 <li>Carrying the settings from one machine to another.</li>
+<li>For the first version, by the lead&#x27;s decision (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>): what <a href="../design/core-cli-design-settings-page.html#dsgn-ac">DSGN-AC</a> lists, such as changes from other machines and a model for each kind of work.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
 <li><strong>Limits:</strong> The hooks cannot import the <code>ww</code> package. They read the file with Python&#x27;s standard library (<a href="../design/core-cli-design-settings.html">DSGN-K</a>). The OpenCode plugin is TypeScript and reads its switch from a YAML file today.</li>
 <li><strong>Preferences:</strong> The owner wants no second place beside others. The file&#x27;s name is the owner&#x27;s. Privacy first, as in <a class="id-ref" href="core-cli-prd-settings.html#PRD-O">PRD-O</a>.</li>
-<li><strong>Time:</strong> not given. No deadline stands in the issue. The code begins when #272 and #301 are merged (comment in #302 of 2026-12-28).</li>
+<li><strong>Time:</strong> not given. No deadline stands in the issue. The code was to begin when #272 and #301 are merged (comment in #302 of 2026-12-28), and they are.</li>
 <li><strong>Resources:</strong> A sandbox that holds needs an administrator on the owner&#x27;s Linux machine (<a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a>).</li>
 <li><strong>Tools:</strong> <code>pytest</code>, <code>bats</code>, Playwright for the page, and the stand-in service of <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> for the trials with the three tools.</li>
 </ul>
@@ -156,6 +157,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>First draft: <a class="id-ref" href="#PRD-AL">PRD-AL</a> to <a class="id-ref" href="#PRD-AW">PRD-AW</a> (cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review: <a class="id-ref" href="#PRD-AL">PRD-AL</a>, <a class="id-ref" href="#PRD-AO">PRD-AO</a> to <a class="id-ref" href="#PRD-AR">PRD-AR</a> and <a class="id-ref" href="#PRD-AT">PRD-AT</a> changed; the first version is smaller (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -103,6 +103,8 @@ class Key:
     help: str
     env: str = ""
     choices: tuple[str, ...] = ()
+    #: The smallest and the largest number the setting takes.
+    between: tuple[int, int] | None = None
     secret: bool = False
     #: The project's file may not set it: it decides where data goes, or is this machine's alone.
     user_only: bool = False
@@ -150,6 +152,8 @@ KEYS: tuple[Key, ...] = (
     Key("llm.keep_claude_env", False, "Whether the `claude` that walter-worker starts gets ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, "
         "ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN of the shell. On where Claude is reached only through a company gateway.",
         user_only=True),
+    Key("llm.timeout", 120, "Seconds a model may take for one answer, 1 to 3600. Raise it on a slow network or behind a proxy.",
+        between=(1, 3600), user_only=True),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
         "session content to that service.", choices=("off", "deepseek", "gemini"), user_only=True,
         old=_old_cloud_llm),
@@ -264,7 +268,9 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
     elif kind is int:
         if isinstance(raw, (int, str)) and not isinstance(raw, bool):
             try:
-                return int(raw)
+                number = int(raw)
+                if key.between is None or key.between[0] <= number <= key.between[1]:
+                    return number
             except ValueError:
                 pass
     elif kind is dict:
@@ -283,6 +289,8 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
         if text.lower() in key.choices:
             return text.lower()
         raise Refused(f"{text!r} is not one of {', '.join(key.choices)}")
+    if key.between:
+        raise Refused(f"{raw!r} is not a whole number from {key.between[0]} to {key.between[1]}")
     raise Refused(f"{raw!r} is not {'a list of names' if kind is list else 'a ' + kind.__name__}")
 
 
@@ -332,13 +340,8 @@ def _in_catalog(folder: Path) -> bool:
     from . import config
 
     spots = [folder.resolve()]
-    try:  # a worktree's shared .git folder is in its original checkout
-        shared = subprocess.run(["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                                capture_output=True, text=True, timeout=5).stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        shared = ""
-    if shared.endswith("/.git"):
-        spots.append(Path(shared).parent.resolve())
+    if original := places.worktree_of(spots[0]):
+        spots.append(original)
     try:
         tops = [Path(os.path.expanduser(p.local_path)).resolve() for p in config.load_project_catalog().projects]
     except Exception:  # noqa: BLE001 - a catalog that cannot be read lists nothing
@@ -488,11 +491,13 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    places.mkdir(file.parent)
-    from .options import _write_atomic
+    from .config import write_whole
 
-    # The file may be a link into the user's own dotfiles: write what it points at.
-    _write_atomic(file.resolve(), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    try:
+        places.mkdir(file.parent)
+        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+    except OSError as exc:
+        raise Refused(f"{file} is not changed: {exc}") from exc
     return value
 
 

@@ -50,8 +50,6 @@ class Look:
         with tempfile.TemporaryDirectory(prefix="ww-ask-", ignore_cleanup_errors=True) as scratch:
             self.checker = Checker(self.off, self.provider, models, self.programs, Path(scratch))
             self.remarks += self.checker.no_model
-            if self.start:
-                self.checker.let_opencode_refresh()
             with ThreadPoolExecutor(len(self.names)) as pool:
                 found = self.programs.results(pool, [pool.submit(self._of_tool, name) for name in PROVIDERS if name in self.names])
         rows = [row for of_tool in found for row in of_tool]

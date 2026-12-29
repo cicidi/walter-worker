@@ -32,7 +32,8 @@
       
       <div class="doc-body">
         <h2 id="core-cli--decision-history-part-02-one-settings-file-and-its-page">Core CLI — Decision History, part 02 (one settings file and its page)</h2>
-<p>This is a part of the <a href="core-cli-decision-history.html">decision history</a>. It holds the decisions on cicidi/walter-worker#302. Newest first. <a class="id-ref" href="#ARD-Q">ARD-Q</a> is the owner&#x27;s. The others are the author&#x27;s choices for the design; the owner has not confirmed them, and each names the open question under which the owner can say otherwise.</p>
+<p>This is a part of the <a href="core-cli-decision-history.html">decision history</a>. It holds the decisions on cicidi/walter-worker#302. Newest first. <a class="id-ref" href="#ARD-Q">ARD-Q</a> is the owner&#x27;s. <a class="id-ref" href="#ARD-Z">ARD-Z</a>, <a class="id-ref" href="#ARD-AA">ARD-AA</a> and <a class="id-ref" href="#ARD-AB">ARD-AB</a> are the lead&#x27;s, made after a review of the first draft; the owner can widen them. The others are the author&#x27;s choices. The owner has confirmed none of these yet; the open questions <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> to <a class="id-ref" href="../design/core-cli-design.html#QUES-AO">QUES-AO</a> are the place to say otherwise.</p>
+<p>The entries <a class="id-ref" href="#ARD-T">ARD-T</a> to <a class="id-ref" href="#ARD-W">ARD-W</a> were rewritten in place on 2026-12-28 after the review, since they were never published. ARD-X and ARD-Y are left out, because these documents cite ARD-X of another feature.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -40,19 +41,34 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AB">ARD-AB</a></td>
+<td>2026-12-28</td>
+<td>The rule that forbids the folder of the secrets comes before the cleaning of results. A new form of a secret is written only one release after the version that reads it. The plugin&#x27;s options go last. The lead.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AA">ARD-AA</a></td>
+<td>2026-12-28</td>
+<td>While the settings file cannot be read or is gone, no model is asked, nothing is sent out and no protection is off, and it is said. The lead.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
+<td>2026-12-28</td>
+<td>The first version is smaller: no changes from other machines, no cleaning of the database, no address and port in the file, no model for each kind of work, no new name for a project&#x27;s file; and the move is one task. The lead.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
 <td>2026-12-28</td>
-<td>A secret is kept as a path, and the dashboard&#x27;s password as a hash. walter-worker takes the values out of what a model sees, and says plainly that a session that tries can still read a key.</td>
+<td>By default a key is kept as a path to a file of its own, and the dashboard&#x27;s password as a hash. Whether a key may be text in the file is one line, which waits for the owner. walter-worker takes the values out of what a model sees, and says plainly that a session that tries can still read a key.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-V">ARD-V</a></td>
 <td>2026-12-28</td>
-<td><code>walter-worker.json</code> becomes <code>ww-config.json</code> and leaves a link under the old name. Older places that older programs still read get a copy for one release.</td>
+<td><code>walter-worker.json</code> becomes <code>ww-config.json</code> and leaves a link under the old name. The file lists the places that were taken over. Older places that older programs still read get a copy for one release, and a command of its own goes back.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
 <td>2026-12-28</td>
-<td>A setting has one of three levels: any browser with the password, only a browser on this machine, only outside the browser.</td>
+<td>On the machine a setting has one of two levels: also in the browser, or only outside it.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
@@ -76,18 +92,28 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AB"><a id="ard-ab"></a><a class="id-ref" href="#ARD-AB">ARD-AB</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a>, <a class="id-ref" href="#ARD-T">ARD-T</a></p>
+<p>The lead on 2026-12-28, after the review. The rule costs nothing at run time and stops the plain attempt; the cleaning runs at every tool call and has cases that nobody has tried yet. In a trial the code in use today let a caller in the network into a dashboard whose password had a new form, so programs that run for weeks need a release in between. The options of the plugin can go only when an older plugin that writes them back does no more harm. Rejected: both protections in one task (the slower one would hold up the cheap one); asking a running dashboard for its version (whether it asks for the password is what counts, and that can be tested without one).</p>
+<h4 id="ARD-AA"><a id="ard-aa"></a><a class="id-ref" href="#ARD-AA">ARD-AA</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>The lead on 2026-12-28. The first draft gave five settings a careful value. The review found that this is the wrong cut: with a damaged file Claude was still asked, and past the company&#x27;s own address, and a file that is gone was not noticed at all. One rule is shorter and keeps the promise of <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AR">PRD-AR</a>. Rejected: the defaults, as today; the last values that could be read (they would have to be kept somewhere, which is a second place); stopping every tool call (a comma would stop all work, and the user would switch walter-worker off). The author added that nothing goes to a tracker either, since the tracker is a setting, and that the hook asks before each skill, since it cannot know which one was off.</p>
+<h4 id="ARD-Z"><a id="ard-z"></a><a class="id-ref" href="#ARD-Z">ARD-Z</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>The lead on 2026-12-28, for the owner to widen (<a class="id-ref" href="../design/core-cli-design.html#QUES-AM">QUES-AM</a> for the changes from other machines). The review found that the first level, &quot;harmless from any machine&quot;, was not harmless: one such setting chooses the companies that <code>ww ask</code> sends to. The other parts were not asked for by the owner, or have a simpler answer that holds. What each would need stands in <a href="../design/core-cli-design-settings-page.html#dsgn-ac">DSGN-AC</a>. A move in two tasks was dropped, because between them nobody could tell which places had been taken over.</p>
 <h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
-<p>The owner asked for a path or a value in the file, and that no model can read the values. The trials show that both cannot be had for a key that <code>ww</code> sends (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>). The owner decides under <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a>. A path was chosen because the settings file is read by hooks and by sessions, so no rule can forbid it; the file of a key can be forbidden by name. A password is only compared, so a hash is enough, and it is the one secret that no session can read back. Rejected: a value in <code>ww-config.json</code> (it would stand in every copy of the file, and in every session that opens the settings); the key store as the only way (a second program got the value without a question, and the services run when nobody is logged in to open the store, which is an inference); encrypting the file with a key that lies beside it (whoever reads one reads the other); saying that the rule in the tool is enough (8 of 16 commands got past it).</p>
+<p>The owner asked for a path or a value in the file, and that no model can read the values. The trials show that the second cannot be had for a key that <code>ww</code> sends (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>). The owner decides under <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a>. The design describes the text form too, so a yes changes one line in the code and one row in the table of <a href="../design/core-cli-design-secrets.html#dsgn-z">DSGN-Z</a>. A path was chosen because the settings file is read by hooks and by sessions, so no rule can forbid it; the file of a key can be forbidden by name. A password is only compared, so a hash is enough, and it is the one secret that no session can read back. Not the default: a value in <code>ww-config.json</code>, because every session that opens the settings would see it, and so would everybody who gets the file. Rejected: the key store as the only way (a second program got the value without a question, and the services run when nobody is logged in to open the store, which is an inference); encrypting the file with a key that lies beside it (whoever reads one reads the other); saying that the rule in the tool is enough (10 of 21 commands got past it).</p>
 <h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
-<p>Sessions run for days with the hooks they started with, and a machine updates its tools at different times. With a link both names are one file, and today&#x27;s code read and wrote through it in the trial. A second file with a copy was rejected for the settings themselves, because two files that both are written soon differ. For <code>flags.json</code> and the switch in <code>coworker.yaml</code> a link is not possible, since their form is another; there a copy is written that the new program never reads. Rejected: moving at the start of a session (many start at once, and nobody reads the message); keeping the name <code>walter-worker.json</code> (the owner named the file).</p>
+<p>Sessions run for days with the hooks they started with, and a machine updates its tools at different times. With a link both names are one file, and today&#x27;s code read and wrote through it in the trial. A second file with a copy was rejected for the settings themselves, because two files that both are written soon differ. For <code>flags.json</code> and the switch in <code>coworker.yaml</code> a link is not possible, since their form is another; there a copy is written that the new program never reads. The list <code>taken_over</code> is needed because the file can exist before anything was taken over: written by hand, or brought from another machine.</p>
+<p>#286 moves a project&#x27;s text files only when no older session is left, and this move does not wait for that. A settings file is read by walter-worker alone and can have two names. The text files are committed, and three programs of other makers look for each name by itself. <code>ww restore</code> cannot be the way back, because it writes through the link (tried). Rejected: moving at the start of a session (many start at once, and nobody reads the message); keeping the name <code>walter-worker.json</code> (the owner named the file).</p>
 <h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
-<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html">web-dashboard ARD-N</a></p>
-<p>The dashboard can be opened in the network with a password that goes over it unprotected. Whoever has it could, on a page without levels, switch on a model in the cloud, or name a command that the server runs. Rejected: everything from everywhere (the reason above); nothing from the web (the owner asked for the web page); a second password for the page (it goes over the same line, and is one more secret). <a class="id-ref" href="../design/core-cli-design.html#QUES-AM">QUES-AM</a> lets the owner close the first level or widen it.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-Z">ARD-Z</a>, <a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html">web-dashboard ARD-N</a></p>
+<p>A browser can be made to do something by a page or by a mistake in the server. For most settings that is a nuisance that can be seen and taken back. The password, the addresses and the paths can open the machine or give a key away, so they stay in the terminal. This does not stop somebody who controls the browser on the machine; <a href="../design/core-cli-design-settings-page.html#dsgn-x">DSGN-X</a> says what else is open to them. Rejected: everything in the browser (the reason above); nothing in the browser (the owner asked for the web page); a second password for the page (one more secret, on the same line).</p>
 <h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
-<p>It changes <a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-E</a> and ARD-X there, which keep the option of the plugin as one way to set a cloud model and the tracker. Claude Code holds the options in its own file and <code>ww</code> in another, so one value would stand in two places, and the page would change only one. Rejected: <code>ww</code> writes the options in Claude Code&#x27;s file as well (two writers for one value, and no option in Codex and OpenCode); the option wins over the file (then the page cannot change the two settings that need it most). The price: <code>/plugin configure</code> no longer shows them. The message at the first session, which names the options today, names the page then. <a class="id-ref" href="../design/core-cli-design.html#QUES-AN">QUES-AN</a>.</p>
+<p>It changes <a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-E</a> and ARD-X there, which keep the option of the plugin as one way to set a cloud model and the tracker. It is carried out last (<a class="id-ref" href="#ARD-AB">ARD-AB</a>). Claude Code holds the options in its own file and <code>ww</code> in another, so one value would stand in two places, and the page would change only one. Rejected: <code>ww</code> writes the options in Claude Code&#x27;s file as well (two writers for one value, and no option in Codex and OpenCode); the option wins over the file (then the page cannot change the two settings that need it most). The price: <code>/plugin configure</code> no longer shows them. The message at the first session, which names the options today, names the page then. <a class="id-ref" href="../design/core-cli-design.html#QUES-AN">QUES-AN</a>.</p>
 <h4 id="ARD-S"><a id="ard-s"></a><a class="id-ref" href="#ARD-S">ARD-S</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
 <p>&quot;Everything if configurable&quot; is read as: every switch and every value that changes how walter-worker behaves. A list of projects or a rule in three sentences is content, and its own page and command check it. <code>ww sync</code> reads a description of what goes into other programs&#x27; files; mixing it in would put the servers&#x27; own keys into the file that every session opens. The PR mode is a permission that the user gives by typing. A page can be used by a program, so the page only shows it. <a class="id-ref" href="../design/core-cli-design.html#QUES-AO">QUES-AO</a> asks whether the parts of <code>coworker.yaml</code> should move after all.</p>
@@ -107,6 +133,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-Q">ARD-Q</a> to <a class="id-ref" href="#ARD-W">ARD-W</a> recorded (cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review: <a class="id-ref" href="#ARD-Z">ARD-Z</a>, <a class="id-ref" href="#ARD-AA">ARD-AA</a> and <a class="id-ref" href="#ARD-AB">ARD-AB</a> added (the lead&#x27;s); <a class="id-ref" href="#ARD-T">ARD-T</a> to <a class="id-ref" href="#ARD-W">ARD-W</a> rewritten, never published</td>
 </tr>
 </tbody></table></div>
       </div>

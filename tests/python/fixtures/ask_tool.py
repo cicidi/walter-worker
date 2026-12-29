@@ -16,7 +16,8 @@ plan = json.loads((me.parent / f"{tool}.json").read_text())
 
 
 def say(event):
-    print(json.dumps(event, ensure_ascii=False), flush=True)
+    # Half a pair of characters can only be said with its number.
+    print(json.dumps(event, ensure_ascii="\\ud8" in json.dumps(event)), flush=True)
 
 
 def note(text=b"", **more):
@@ -36,6 +37,8 @@ def end(words="", code=0, where=sys.stdout):
 asking = {"claude": "-p", "codex": "exec", "opencode": "run"}[tool] in args[:1]
 text = sys.stdin.buffer.read() if asking else b""
 note(text, asking=bool(text))
+if not text:
+    exec(plan.get("check_do", ""))
 if plan.get("hang") and not text and plan["hang"] in " ".join(args):
     exec(plan.get("hang_do", ""))
     time.sleep(600)
@@ -56,7 +59,7 @@ if args[:2] == ["debug", "models"]:
                                for name, levels in plan["models"].items()]}))
 if args[:1] == ["models"]:
     if "--refresh" in args:
-        end("Models cache refreshed")
+        print("Models cache refreshed", file=sys.stderr)  # and then the list, as OpenCode 1.19.5 does
     wanted = [a for a in args[1:] if not a.startswith("-")]
     have = [m for m in plan["models"] if m.split("/")[0] in plan["login"] and (not wanted or m.split("/")[0] == wanted[0])]
     if wanted and not have:
@@ -88,7 +91,8 @@ if tool == "claude":
         say({"type": "system", "subtype": "api_retry", "attempt": 1, "error": broken})
     for n, piece in enumerate(pieces):
         content = [{"type": "thinking", "thinking": f"THINKING{n}"}, {"type": "text", "text": piece}]
-        say({"type": "assistant", "message": {"role": "assistant", "model": named, "content": content, "stop_reason": None}})
+        by = reply["models"][n] if "models" in reply else named
+        say({"type": "assistant", "message": {"role": "assistant", "model": by, "content": content, "stop_reason": None}})
         say({"type": "system", "subtype": "status", "status": f"NOTE{n}"})
         exec(reply.get("between", ""))
     usage = {"input_tokens": read, "cache_creation_input_tokens": 0, "cache_read_input_tokens": cached,

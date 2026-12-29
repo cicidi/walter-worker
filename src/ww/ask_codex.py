@@ -1,6 +1,7 @@
 """Codex as a tool of `ww ask` (walter-worker-swarm DSGN-W)."""
 from __future__ import annotations
 
+import getpass
 import json
 import os
 import re
@@ -13,7 +14,8 @@ from .settings import Refused
 
 #: Everything of Codex that would give the model a tool.
 FEATURES = ("shell_tool", "unified_exec", "code_mode_host", "multi_agent", "sleep_tool", "apps", "plugins", "image_generation",
-            "view_image", "goals", "hooks", "skill_search", "tool_suggest", "browser_use", "computer_use", "in_app_browser")
+            "view_image", "goals", "hooks", "skill_search", "tool_suggest", "browser_use", "computer_use", "in_app_browser",
+            "shell_snapshot")  # the last one runs the start files of the user's shell
 #: Everything that Codex would add to the text.
 ADDED = ("include_environment_context", "include_permissions_instructions", "include_collaboration_mode_instructions",
          "include_apps_instructions", "skills.include_instructions", "skills.bundled.enabled")
@@ -25,6 +27,9 @@ NO_TOOLS = {"shell_type": "disabled", "apply_patch_tool_type": None, "tool_mode"
 NO_LEVELS = {"ultra": "works with several agents, which a seat does not have",
              "persistent": "is for long tasks of a session; a single text is answered without thinking there, and with a tool"}
 SYSTEM_SKILLS = Path("/etc/codex/skills")
+#: Where an organization puts settings. Some of them stand above what a call says, and none is left out with the user's.
+MANAGED = (Path("/etc/codex"), Path("/Library/Managed Preferences"))
+_PLIST = "com.openai.codex.plist"
 
 
 class Codex(Tool):
@@ -36,7 +41,23 @@ class Codex(Tool):
     def home(self) -> Path:
         return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 
+    def _refuse_other_settings(self) -> None:
+        """Raises Refused when settings are in force that no option of the call keeps out."""
+        if there := self.first_of(MANAGED, ("config.toml", "managed_config.toml", "requirements.toml", _PLIST, f"{getpass.getuser()}/{_PLIST}")):
+            raise Refused(f"Codex takes settings of your organization from {there}, and they could give the model tools or lead the text to another service")
+        try:
+            own = self.home / ".env"
+            if own.is_file() and any(line.strip() and not line.lstrip().startswith("#") for line in own.read_text(errors="replace").splitlines()):
+                raise Refused(f"Codex sets the variables of {own} above ours, and they could lead the text to another service")
+            for file in [self.home / "cloud-config-bundle-cache.json", *sorted(self.home.glob("managed-config-*.json"))]:
+                if file.exists() and any(part["enterprise_managed"] for part in json.loads(file.read_text())["signed_payload"]["bundle"].values()):
+                    raise Refused(f"Codex has settings of your organization from its login ({file}), and they could give the model tools "
+                                  "or lead the text to another service")
+        except (OSError, ValueError, LookupError, TypeError, AttributeError) as exc:
+            raise Refused(f"whether Codex has settings of your organization cannot be read from {self.home}/cloud-config-bundle-cache.json: {exc}") from exc
+
     def login(self, provider: str) -> None:
+        self._refuse_other_settings()
         done = self.question("login", "status")
         if done.code:
             if "not logged in" in (done.out + done.err).lower():
@@ -67,6 +88,7 @@ class Codex(Tool):
         if "No prompt provided" not in done.err + done.out:
             raise Refused(f"Codex {self.version} does not accept the settings that keep tools and files from the model: "
                           f"{done.err or done.out}")
+        self._refuse_other_settings()  # once more: Codex has just fetched those that come with the login
 
     def limits(self) -> list[str]:
         there = [self.home / name for name in ("AGENTS.override.md", "AGENTS.md") if (self.home / name).is_file()]
@@ -90,7 +112,8 @@ class Codex(Tool):
             argv += ["--disable", feature]
         for setting in ADDED:
             argv += ["-c", f"{setting}=false"]
-        argv += ["-c", self._skills(), "-c", f"model_catalog_json={json.dumps(str(catalog))}", "-c", "project_doc_max_bytes=0"]
+        argv += ["-c", self._skills(), "-c", f"model_catalog_json={json.dumps(str(catalog))}", "-c", "project_doc_max_bytes=0",
+                 "-c", 'model_provider="openai"']
         env = self.environment(seat)
         if service:
             env["WW_TRIAL_KEY"] = "invented"

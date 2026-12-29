@@ -139,13 +139,23 @@ def test_facts_that_cannot_be_saved_at_the_end(world, monkeypatch):
 # ── TST-BD ──────────────────────────────────────────────────────────────────
 
 
+#: The question for the login is answered when both calls have asked it: neither has the folder then, and both have looked at it.
+BOTH_ARE_HERE = """
+if args[-1:] == ["status"]:
+    logs = [me.with_name("claude.log"), me.with_name("codex.log")]
+    until = time.time() + 20
+    while sum(log.read_text().count('status"]') for log in logs if log.exists()) < 2 and time.time() < until:
+        time.sleep(0.02)
+"""
+
+
 @pytest.mark.parametrize("first, second, rounds", [(["astra"], ["astra"], 20), (["astra"], ["opus"], 3), (["astra", "glm"], ["astra", "glm"], 3)])
 def test_of_two_calls_with_one_folder_at_once_one_is_carried_out(world, first, second, rounds):
     world.plan("opencode", login=["deepseek"])  # glm fails the check
     for n in range(rounds):
         go, out = world.top / f"go{n}", world.work / f"out{n}"
         for tool in ("claude", "codex"):
-            world.plan(tool, reply={"do": f"while not os.path.exists({str(go)!r}): time.sleep(0.02)"})
+            world.plan(tool, reply={"do": f"while not os.path.exists({str(go)!r}): time.sleep(0.02)"}, check_do=BOTH_ARE_HERE)
         world.forget()
         calls = [world.start("ask", *seats, "--input", "q.md", "--out", str(out)) for seats in (first, second)]
         while all(call.poll() is None for call in calls):

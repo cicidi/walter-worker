@@ -83,6 +83,12 @@ A `--deploy` value without a name is refused and nothing is saved. A deploy fact
 
 The path of a project is stored in full, also when the user types `.` or `~` (PRD-AB).
 
+`add`, `edit` and `remove` hold a lock (`~/.ww/.project.yaml.lock`) from reading the catalog to writing it, so that two commands at once do not drop each other's change. A command that has to wait says so, and gives up after 30 seconds with exit status 1. So does one that cannot open the lock, at once.
+
+The catalog, a feature's record, `coworker.yaml`, the settings and the flags are written beside the file and put in its place whole.
+When the disk is full, the old file stays. A link stays a link; permissions and group stay.
+What a killed run left beside the file is as private as the file, and the first write a minute later removes it.
+
 Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged, after the others, when the catalog is saved. A command reports it once. An entry without a readable name is called by its number, such as `entry 2`. `add` refuses the name of a wrong entry too. An odd value under owners, on-call or deploy is still read as text when that loses nothing. An owner without a name, a mapping under on-call, or a deploy that is not a mapping counts as wrong, because the next save would delete it.
 
 A file that is not YAML, or that has no list under `projects:`, cannot be read at all. The command then ends with exit status 1 and a message with the path, and for bad YAML with the line, and changes nothing.
@@ -128,7 +134,7 @@ Until commit `80e4465` (2026-12-16) the command also merged the template into `~
 
 ### DSGN-H — `restore`
 
-Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.ww/backups/`, each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under `~/.ww/backups/` takes precedence over a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back. The files it overwrites are copied first, under the label `pre-restore`; it does not delete files absent from the backup. Backups with the same label share a folder when one program makes them within 5 seconds of each other, or when they fall in the same second. The files of one run therefore come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. A folder whose name is not `<YYYYMMDD-HHMMSS>-<label>`, such as `pristine`, is refused (PRD-AK). So is a path to a folder that is not directly in `~/.ww/backups/` (QUES-V). Of `~/.claude.json` only the key `mcpServers` is put back (PRD-AH). This implements PRD-J.
+Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.ww/backups/`, each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned, and neither are the folders labelled `old-layout`, which `ww migrate` makes. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under `~/.ww/backups/` takes precedence over a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back. The files it overwrites are copied first, under the label `pre-restore`; it does not delete files absent from the backup. Backups with the same label share a folder when one program makes them within 5 seconds of each other, or when they fall in the same second. The files of one run therefore come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. A folder whose name is not `<YYYYMMDD-HHMMSS>-<label>`, such as `pristine`, is refused (PRD-AK). So is a path to a folder that is not directly in `~/.ww/backups/` (QUES-V). Of `~/.claude.json` only the key `mcpServers` is put back (PRD-AH). This implements PRD-J.
 
 This clause covers PRD-AC, PRD-AD.
 
@@ -146,9 +152,9 @@ Moved on 2026-12-26 to [claude-status-bar DSGN-A](../../ui/features/claude-statu
 
 In the part [the settings file](core-cli-design-settings.md): the order in which the places of a setting are asked, the sections of the file, secrets, and `ww config`.
 
-### DSGN-T to DSGN-Y — One settings file and its page
+### DSGN-T to DSGN-Y and DSGN-AC — One settings file and its page
 
-In the part [the settings page](core-cli-design-settings-page.md): the file `ww-config.json`, the page, and who may change what. Not built.
+In the part [the settings page](core-cli-design-settings-page.md): the file `ww-config.json`, the page, who may change what, and what the first version leaves out. Not built.
 
 ### DSGN-Z to DSGN-AB — Secrets in the settings
 
@@ -234,11 +240,11 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** drop the option. Built by IMPL-S. | cicidi | no |
 | QUES-AI | `usage.json` says `state: pending` right after the user approved the skill. Write `active`? | The Evolution page counts only `active` skills, so an approved one is not counted until its state is changed there (`src/ww/dashboard/queries_evolution.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built by IMPL-S. | cicidi | no |
 | QUES-AJ | In a checkout, `sync` replaces a copy in `~/.ww/skills/` that has the name of a shipped skill, also one the user edited. Take a backup first? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built (DSGN-C). | cicidi | no |
-| QUES-AK | May the value of a key stand in `ww-config.json` itself (#302: "path here, or config in the json")? | Proposed: no. The page writes it into a file of its own and the settings hold the path; the password stands there as a hash (DSGN-Z, ARD-W). | cicidi | no |
-| QUES-AL | No model can be kept from reading a key that `ww` uses. Is protection against accidents enough, and may `ww setup` add a rule to the tools' settings? | Proposed: yes to both, and the owner tries the sandbox once by hand (DSGN-AA). IMPL-AC waits for the answer. | cicidi | no |
-| QUES-AM | May settings be changed from another machine with the dashboard's password? | Proposed: only the harmless ones, level N in DSGN-W (ARD-U). | cicidi | no |
+| QUES-AK | The issue allows the value of a key as text in `ww-config.json` ("path here, or config in the json") and wants that no model can read it. Both cannot be had. May a key stand there as text? | Asked of the owner now. Until then the default is a path to a file of its own. A yes changes one line (DSGN-Z), and every session that opens the settings then sees the key. | cicidi | no |
+| QUES-AL | No model can be kept from reading a key that `ww` uses. Is protection against accidents enough, and may `ww setup` add a rule to the settings of Claude Code and OpenCode that forbids the folder of the secrets? | Proposed: yes to both, and the owner tries the sandbox once by hand (DSGN-AA). The second half of IMPL-AC waits for the answer. | cicidi | no |
+| QUES-AM | May settings be changed from another machine with the dashboard's password? | Not in the first version: they can be looked at (ARD-Z, the lead). The review found hardly any that is harmless. | cicidi | no |
 | QUES-AN | May the two options of the plugin in Claude Code go away, so that the page is the only place? | Proposed: yes, as the last step (ARD-T, IMPL-AE). | cicidi | no |
-| QUES-AO | Should the servers, skills and permissions in `coworker.yaml` move into `ww-config.json` too? | Proposed: no, they describe other programs' files (ARD-S). | cicidi | no |
+| QUES-AO | Should the servers, skills and permissions in `coworker.yaml` move into `ww-config.json` too? | No for now (the lead, 2026-12-28): they describe other programs' files (ARD-S). "One file" then means one file for the switches of walter-worker. | cicidi | no |
 
 ## Reversibility
 
@@ -292,4 +298,7 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.31.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.32.0 | 2026-12-27 | DSGN-I: the home folder is no project, the first summary is written, a slash in the task; QUES-H and QUES-L answered |
 | 0.33.0 | 2026-12-27 | DSGN-B and `status`: the global file no longer counts as the file of a project; `project add <folder>`; `skill import` of a `skill.md`; the setting `llm.keep_claude_env` |
-| 0.34.0 | 2026-12-28 | Two parts added: DSGN-T to DSGN-Y, DSGN-Z to DSGN-AB; QUES-AK to QUES-AO (cicidi/walter-worker#302) |
+| 0.34.0 | 2026-12-28 | DSGN-E: the lock of the catalog (cicidi/walter-worker#300) |
+| 0.35.0 | 2026-12-28 | DSGN-E: how long a command waits for the lock. DSGN-H: the backups of `ww migrate` are never pruned (cicidi/walter-worker#300) |
+| 0.36.0 | 2026-12-28 | DSGN-E: the files of the user are written in one step |
+| 0.37.0 | 2026-12-28 | Two parts added: DSGN-T to DSGN-Y and DSGN-AC, DSGN-Z to DSGN-AB; QUES-AK to QUES-AO (cicidi/walter-worker#302) |

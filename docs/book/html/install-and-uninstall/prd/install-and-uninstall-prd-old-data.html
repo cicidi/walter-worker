@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — PRD: the data of an older install · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-old-data.html" aria-current="page">Install and Uninstall — PRD: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-old-data.html">Install and Uninstall — Design: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-05-old-data.html">Install and Uninstall — Implementation Plan, part 05 (the data of an older install)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-old-data.html">Install and Uninstall — Test Plan: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>prd</span> / <span>Install and Uninstall — PRD: the data of an older install</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/prd/install-and-uninstall-prd-old-data">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — PRD: the data of an older install</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/prd/install-and-uninstall-prd-old-data.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--prd-the-data-of-an-older-install">Install and Uninstall — PRD: the data of an older install</h2>
+<p>This is a part of the <a href="install-and-uninstall-prd.html">install and uninstall PRD</a>. It holds the requirements for <code>ww migrate</code>, which brings the projects and features of an older install into today&#x27;s form. The behavior is in the <a href="../design/install-and-uninstall-design-old-data.html">design part</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>walter-worker keeps its list of projects (the catalog) in <code>~/.ww/project.yaml</code> and each feature in <code>~/.ww/features/&lt;name&gt;.yaml</code>. On a machine with an older install, the projects stand in <code>project-registry.yaml</code>, and each feature has a folder <code>features/&lt;name&gt;/</code> with <code>feature.yaml</code>, <code>context.md</code> and <code>sources.json</code>. Today&#x27;s program reads neither, so <code>ww project list</code> and <code>ww feature list</code> are empty there, although the data is on the disk (<a href="https://github.com/cicidi/walter-worker/issues/300">cicidi/walter-worker#300</a>).</p>
+<p>A person typed this data. The requirements therefore say more about what must not get lost than about the conversion itself.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>No work by hand after the update</td>
+<td>After <code>ww migrate</code>, <code>ww project list</code> and <code>ww feature list</code> show every entry that could be read</td>
+</tr>
+<tr>
+<td>Nothing is lost in silence</td>
+<td>Whatever does not reach the new files is named in the output and is in the backup or in its old place</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As a user of the older install, I run one command and see my projects and features again.</li>
+<li>As a careful user, I first see what the command would do, and I can go back afterwards.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td id="PRD-BE"><a id="prd-be"></a><a class="id-ref" href="#PRD-BE">PRD-BE</a></td>
+<td><code>ww check</code> names each of the two old layouts it finds and the command that converts them. On a machine without them it says nothing about them.</td>
+</tr>
+<tr>
+<td id="PRD-BF"><a id="prd-bf"></a><a class="id-ref" href="#PRD-BF">PRD-BF</a></td>
+<td><code>ww migrate</code> converts every project of the registry and every feature folder. An entry that cannot be converted stays where it is and is named with the reason, and the others are converted all the same. What today&#x27;s files already say is never overwritten.</td>
+</tr>
+<tr>
+<td id="PRD-BG"><a id="prd-bg"></a><a class="id-ref" href="#PRD-BG">PRD-BG</a></td>
+<td><code>context.md</code> and <code>sources.json</code> of a converted feature are among its reference documents. A path in the old files that leads nowhere is carried over and named.</td>
+</tr>
+<tr>
+<td id="PRD-BH"><a id="prd-bh"></a><a class="id-ref" href="#PRD-BH">PRD-BH</a></td>
+<td>The old files are in a backup before anything is changed, and <code>ww restore</code> puts them back. A second run changes nothing, an interrupted run is finished by the next one, and <code>--dry-run</code> writes nothing.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>Layouts older than these two, such as <code>initiatives/</code>, which <a href="../../../../../scripts/migrate_features.py"><code>scripts/migrate_features.py</code></a> moves.</li>
+<li>Reading what is in <code>context.md</code> and <code>sources.json</code>.</li>
+<li>Running the conversion without being asked.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> no sample of the old files is at hand, and the repository&#x27;s history does not hold the program that wrote them (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-P">QUES-P</a> in the <a href="../design/install-and-uninstall-design.html#open-questions">open questions</a>).</li>
+<li><strong>Preferences:</strong> built like the migrations that exist: a backup, safe to run twice, <code>--dry-run</code> (issue #300).</li>
+<li><strong>Time:</strong> not given; the issue names no deadline.</li>
+<li><strong>Resources:</strong> not apply.</li>
+<li><strong>Tools:</strong> <code>pytest</code>.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#PRD-BE">PRD-BE</a> to <a class="id-ref" href="#PRD-BH">PRD-BH</a> (cicidi/walter-worker#300)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-prd-health-check.html"><span class="label">Previous</span>Install and Uninstall — PRD: the health check</a><a class="next" href="install-and-uninstall-prd-settings.html"><span class="label">Next</span>Install and Uninstall — PRD: settings and switches</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
