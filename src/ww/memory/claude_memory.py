@@ -72,14 +72,38 @@ def _moved() -> list[tuple[Path, str]]:
     return found
 
 
+def _dashes(text: str) -> str:
+    """Claude Code writes every other character of a path as "-", so its folder names do not tell / from - or a dot."""
+    return re.sub(r"[^A-Za-z0-9]", "-", text)
+
+
+def _on_disk(slug: str, folder: Path = Path("/")) -> str:
+    """The name of the folder whose path Claude Code wrote as `slug`; empty when it is not there any more."""
+    try:
+        names = sorted(p.name for p in folder.iterdir() if (slug + "-").startswith(f"-{_dashes(p.name)}-") and p.is_dir())
+    except OSError:
+        return ""
+    for name in names:
+        rest = slug[len(name) + 1:]
+        if found := _on_disk(rest, folder / name) if rest else name:
+            return found
+    return ""
+
+
+def _name(slug: str, asked: str | None) -> str:
+    """The project of a memory folder: the last part of its path. Where only the slug is left, what follows its last
+    dash, or the name `asked` for when the slug ends in it."""
+    name = project_from_slug(slug)
+    if name != slug.lstrip("-"):  # below ~/project/, or the home folder
+        return name
+    return _on_disk(slug) or (asked if asked and slug.endswith("-" + _dashes(asked)) else slug.rsplit("-", 1)[-1]) or "unknown"
+
+
 def _folders(project: str | None) -> list[tuple[Path, str]]:
-    """The memory folders, each with the name of its project; with `project`, only those that can be about it."""
-    found = [(path, project_from_slug(path.parent.name)) for path in sorted(claude_dir(Path.home()).glob("projects/*/memory"))]
+    """The memory folders, each with the name of its project; with `project`, only those of it."""
+    found = [(path, _name(path.parent.name, project)) for path in sorted(claude_dir(Path.home()).glob("projects/*/memory"))]
     if project:
-        # Claude Code writes every other character of a path as "-". Outside ~/project/ only the end tells the project.
-        end = "-" + re.sub(r"[^A-Za-z0-9]", "-", project)
-        found = [(path, name) for path, name in found
-                 if name == project or ("-project-" not in path.parent.name and path.parent.name.endswith(end))]
+        found = [(path, name) for path, name in found if name in (project, _dashes(project))]
     return found + [(path, name) for path, name in _moved() if not project or name in ("", project)]
 
 
@@ -99,7 +123,7 @@ def _read(path: Path, project: str) -> dict | None:
     body = text[front.end():].strip() if front else text.strip()
     name = str(head.get("name") or path.stem)
     says = str(head.get("description") or body[:300])
-    changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+    changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).astimezone()
     return {"name": name, "memory": says, "type": str(meta.get("type") or head.get("type") or ""), "project": project,
             "changed": changed, "file": str(path), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
 

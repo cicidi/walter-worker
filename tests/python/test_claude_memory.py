@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
+from datetime import datetime
 
 import pytest
 from click.testing import CliRunner
@@ -113,6 +115,61 @@ def test_days_look_at_the_last_change(own):
     assert _names("refund window", days=30) == [] and _names("refund window", days=60) == ["refund-window"]
 
 
+@pytest.fixture
+def zone(monkeypatch):
+    """Sets the time zone of this machine; UTC+n is `XXX-n`."""
+    def to(name):
+        monkeypatch.setenv("TZ", name)
+        time.tzset()
+    yield to
+    monkeypatch.undo()
+    time.tzset()
+
+
+def _changed(own, at):
+    os.utime(own[0] / "projects" / SHOP / "memory" / "refund-window.md", (at, at))
+    return claude_memory.find("refund window")[0][0]["changed"]
+
+
+def test_the_date_is_the_local_one(own, zone):
+    zone("XXX8")
+    evening = datetime(2026, 3, 10, 20).timestamp()
+    assert _changed(own, evening) == "2026-03-10"
+    zone("XXX-9")
+    assert _changed(own, evening) == "2026-03-11"
+
+
+@pytest.mark.parametrize("name", ["XXX8", "XXX-9", "UTC0"])
+def test_a_day_is_the_last_24_hours_in_every_zone(own, zone, name):
+    zone(name)
+    _changed(own, time.time() - 23 * 3600)
+    assert _names("refund window", days=1) == ["refund-window"]
+    _changed(own, time.time() - 25 * 3600)
+    assert _names("refund window", days=1) == []
+
+
+def _label(question, project=None):
+    return [note["project"] for note in claude_memory.find(question, project)[0]]
+
+
+def test_a_project_elsewhere_has_the_last_part_of_its_path_as_its_name(own):
+    own[1]("-Users-u-code-other", "note", "Zebra stripes")
+    own[1]("C--Users-u-code-ledger", "note", "Giraffe spots")
+    own[1]("-home-u---", "note", "Lion mane")  # a folder named in Chinese, which is gone
+    assert _label("zebra stripes") == ["other"] and _label("giraffe spots") == ["ledger"] and _label("lion mane") == ["unknown"]
+
+
+def test_a_dash_in_the_name_of_a_project_is_kept_where_it_is_known(own, tmp_path):
+    assert _label("deploy site by hand") == ["site"], "the slug alone does not tell old-site from old/site"
+    assert _label("deploy site by hand", "old-site") == ["old-site"]
+    there = tmp_path / "co.de" / "old-site"
+    there.mkdir(parents=True)
+    (tmp_path / "co").mkdir()
+    own[1](re.sub("[^A-Za-z0-9]", "-", str(there)), "note", "Zebra stripes")
+    assert _label("zebra stripes") == ["old-site"] == _label("zebra stripes", "old-site"), "the folder is there"
+    assert _label("zebra stripes", "site") == [], "that is another project"
+
+
 def test_an_index_that_holds_notes_itself_is_searched(own):
     (own[0] / "projects" / SHOP / "memory" / "MEMORY.md").write_text("# Memory\n\nInvoices are printed on Fridays\n", encoding="utf-8")
     assert _names("invoices printed") == ["MEMORY"]
@@ -151,6 +208,17 @@ def test_both_commands_show_it_and_nothing_is_written(own, ask):
     assert "Claude's own" not in ask[1]("query", "refund window", "--mode", "graph").output
     assert "No matching memories" in ask[1]("search", "apple pie").output
     assert {p: p.read_bytes() for p in own[0].rglob("*") if p.is_file()} == before
+
+
+def test_as_many_notes_are_shown_as_were_asked_for(own, ask):
+    from ww.memory.mcp_server import search_mem0
+
+    for n in range(8):
+        own[1](SHOP, f"zebra-{n}", "Zebra stripes")
+    for args, shown in ((("search", "zebra", "--limit", "20"), 8), (("search", "zebra", "--limit", "3"), 3), (("query", "zebra"), 5)):
+        assert f"Claude's own memory ({shown})" in ask[1](*args).output, args
+    assert (len(search_mem0("zebra", top_k=20)), len(search_mem0("zebra"))) == (8, 5)
+    assert "at most 5" in " ".join(ask[1]("query", "--help").output.split())
 
 
 def test_a_failed_store_still_shows_it_and_is_still_a_failure(ask):
