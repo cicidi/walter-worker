@@ -204,7 +204,7 @@ Verify: the test that compares the list of features with the README and the pict
 
 ## IMPL-AN — The rule for Codex
 
-Status: in progress: built in `a78dbca3`. Its third part, the real session of TST-DD, needs the owner, who first says yes in `ww setup`
+Status: in progress: built in `a78dbca3`, repaired in `2f64e365` after the safety review. Its third part, the real session of TST-DD, needs the owner, who first says yes in `ww setup`
 
 The allowed form also takes `--role`, `--team` and `--about` when IMPL-AP is built before this task (PRD-BD). Otherwise IMPL-AP adds them to it.
 

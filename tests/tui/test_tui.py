@@ -334,13 +334,15 @@ def test_a_switch_writes_the_rule(board):
 
 def test_the_flags_page_has_every_switch(board):
     """web-dashboard TST-HK, in the terminal: the settings, the cloud model, and no switch for the PR mode."""
-    from ww import settings
+    from ww import flags, settings, switches
 
     async def steps(app, pilot):
-        assert "Switched on 8 of 11" in flat(app)
+        every = [*flags.listing(), *switches.listing()["switches"]]
+        on, total = sum(switch["on"] for switch in every), len(every)
+        assert f"Switched on {on} of {total}" in flat(app) and all(switch["name"] in flat(app) for switch in every)
         next(s for s in app.screen.query(Switch) if s.value).toggle()  # the first of them, hooks.feature_gate
         await settle(app, pilot)
-        assert settings.get("hooks.feature_gate") is False and "Switched on 7 of 11" in flat(app)
+        assert settings.get("hooks.feature_gate") is False and f"Switched on {on - 1} of {total}" in flat(app)
         press(app, "Choose deepseek")
         await until(pilot, lambda: "Now: deepseek" in flat(app))
         assert settings.get("llm.fallback") == "deepseek"
@@ -1287,6 +1289,34 @@ async def until_true(ready):
             return
         await asyncio.sleep(0.02)
     raise AssertionError("it did not happen in time")
+
+
+@pytest.mark.parametrize("closed", ["the widgets", "the screens too"])
+def test_a_program_that_is_left_while_it_asks_for_the_choices_ends_quietly(board, monkeypatch, closed):
+    """The answer comes when the filters are taken away already."""
+    held, let_go, ask, close = threading.Event(), threading.Event(), source.Source.ask, Dashboard._close_all
+
+    def slow(self, name, *args, **kw):
+        if held.is_set() and name == "v2_filters":
+            let_go.wait(5)
+        return ask(self, name, *args, **kw)
+
+    async def closing(self):
+        if closed == "the widgets":
+            await self.screen_stack[0].query_one("#shell").remove()
+        else:
+            await close(self)
+        let_go.set()
+        await until_true(lambda: not any(w.is_running for w in self.workers))
+        await close(self)
+    monkeypatch.setattr(source.Source, "ask", slow)
+    monkeypatch.setattr(Dashboard, "_close_all", closing)
+
+    async def steps(app, pilot):
+        held.set()
+        app.options()
+        await pilot.pause()
+    drive(steps)
 
 
 def test_only_what_fails_on_a_widget_that_is_gone_is_let_pass():
