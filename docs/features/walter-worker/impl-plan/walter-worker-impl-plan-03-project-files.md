@@ -43,7 +43,7 @@ IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whethe
 
 ## IMPL-W — Everything reads both names
 
-Status: todo
+Status: done 2026-12-28 (16a8b1f3)
 
 The module `src/ww/project_files.py` with `private_texts` and `hidden_by`, and all readers by it (DSGN-S, "Reading"): the edit gate, the start of a session, the status line, the tracker, the lead, the dashboards, the import, the purge, and the plugin in OpenCode. The edit gate lets an edit of either private file through. Nothing is written under the new name yet.
 
@@ -56,7 +56,7 @@ Verify: for each reader one case with only the new file, one with only the old o
 
 ## IMPL-X — The private files are handed over, and a failure is seen
 
-Status: todo
+Status: done 2026-12-28 (16a8b1f3)
 
 The script with its two texts, the entries for the start of a session and of a helper, the mark, which `on-session-start.sh` leaves in Codex, the line in the status line, and the one refusal of the edit gate with its record of what was told (DSGN-R, DSGN-W). The mark comes with this task and not with IMPL-W: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened.
 
@@ -86,9 +86,11 @@ Verify: TST-BC and TST-BD pass, and both numbers of TST-BD stand in its result.
 
 ## IMPL-Y — New private files get the new name
 
-Status: todo
+Status: done 2026-12-28 (8ce9380b)
 
 `private_file_for_writing` with the ignoring (DSGN-S "Writing", DSGN-T "Ignoring"). The writers use it: `ww init`, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes. When a new file is made while an older session runs, the command says that this session has to be resumed to see it.
+
+It is written before IMPL-AF was done, because that needs a login. So it is a commit of its own, and it goes to `master` only after IMPL-AF.
 
 **Depends on:** IMPL-W, IMPL-X, IMPL-AF
 **Blocks:** IMPL-Z
@@ -112,7 +114,7 @@ Verify: on a prepared catalog with two worktrees, a file in the folder above, on
 
 ## IMPL-AA — Nothing is hidden in silence
 
-Status: todo
+Status: done 2026-12-28 (16a8b1f3)
 
 The notice at the start of a session, the two refusals of the edit gate, the record of what was told, and the check `project files` (DSGN-W). It uses the same record as IMPL-X.
 
@@ -203,3 +205,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.2.0 | 2026-12-28 | After a review: one mover (IMPL-Y, IMPL-Z), notices before moves (IMPL-X, IMPL-AA), the kind of a project (IMPL-AB), this repository last (IMPL-AE); cicidi/walter-worker#285 is merged |
 | 0.3.0 | 2026-12-28 | IMPL-AF: a real model is asked before a version with the new name; the test plan is there; IMPL-X, IMPL-Z, IMPL-AA and IMPL-AB follow design 0.3.0 |
 | 0.4.0 | 2026-12-28 | IMPL-AG; nothing waits for the owner's answers any more (QUES-N, QUES-O); IMPL-AB without the start message |
+| 0.5.0 | 2026-12-28 | IMPL-W, IMPL-X, IMPL-AA and IMPL-Y are built; IMPL-Y waits for IMPL-AF |

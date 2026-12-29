@@ -9,72 +9,45 @@ last_verified: 2026-12-28
 
 # walter-worker — Design: every place that names the project files
 
-This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its line numbers are those of commit `02bca9b0`. It was made with `git grep -nE "CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md"`; when a task begins, the same command gives the lines of that day. "Private file" means `CLAUDE.local.md` and "shared file" means `CLAUDE.md`. It finds what is written in this repository. What it cannot find: the user's own `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, older skills in the user's folder that write a `CLAUDE.md`, and Claude Code's `/init` and `/import` (DSGN-T and DSGN-W deal with them). The pages under `docs/book/html` are built from the documents. The last column names the task of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) that changes the place.
+This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its line numbers are those of commit `02bca9b0`, except those of the program. It was made with `git grep -nE "CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md"`; when a task begins, the same command gives the lines of that day. "Private file" means `CLAUDE.local.md` and "shared file" means `CLAUDE.md`. It finds what is written in this repository. What it cannot find: the user's own `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, older skills in the user's folder that write a `CLAUDE.md`, and Claude Code's `/init` and `/import` (DSGN-T and DSGN-W deal with them). The pages under `docs/book/html` are built from the documents. The last column names the task of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) that changes the place.
 
 ## The program, `src/ww/`
 
+IMPL-W, IMPL-X, IMPL-AA and IMPL-Y are built, so every reader and writer goes through `project_files.py`. This table holds what is left, with the lines of commit `8ce9380b`. `test_only_the_listed_places_name_an_old_file` in `tests/python/test_project_files.py` keeps the list of files.
+
 | Place | What it does with the name | Task |
 |---|---|---|
-| `adapters/claude.py:39,40` | names the private file for the writers of the catalog block, the feature block and the rules, and for the removal of a feature | IMPL-Y |
-| `adapters/claude.py:595` | reads and writes the rules in the private file of every checkout | IMPL-Y |
-| `adapters/claude.py:499,501,503,582,584,620` | message and comments | IMPL-Y |
-| `adapters/claude.py:79` | comment about an old fault; stays | none |
-| `analytics/draw_status.py:169` | reads the feature for the status line; comment in line 5 | IMPL-W |
-| `analytics/hooks/feature_gate.py:204` | reads the feature for the edit gate, the PR mode and the task gate | IMPL-W |
-| `analytics/hooks/feature_gate.py:194,235,245` | lets an edit of the private file through; comment in line 234 | IMPL-W |
-| `analytics/hooks/feature_gate.py:306` | the text of a refusal | IMPL-W |
-| `analytics/hooks/on-session-start.sh:172` | reads the private file: feature, tracker issue, and the text for Codex and OpenCode | IMPL-W |
-| `analytics/hooks/on-session-start.sh:251,252` | looks for private files in the folders above | IMPL-W |
-| `analytics/hooks/on-session-start.sh:259,260` | tells Codex to read a shared file that has no `AGENTS.md` beside it | IMPL-W |
-| `analytics/hooks/on-session-start.sh:204,205,211,217,223,230,254,255,265,374` | texts for the model; comments in 6, 8, 15, 28, 30, 31, 245, 258, 363, 468 | IMPL-W |
-| `analytics/hooks/on-user-prompt.sh:38` | reads the feature before it names the other sessions | IMPL-W |
-| `analytics/hooks/task_gate.py:58` | the text of a refusal | IMPL-W |
-| `analytics/import_data.py:58` | reads the feature of an imported session; comment in 54 | IMPL-W |
-| `autoworker/engine.py:127` | writes the block of past mistakes into the private file of the home folder; texts in 120, 130, 251 | IMPL-Y |
-| `cli.py:290` | `ww init` reads and writes the private file; messages and comments in 296, 307, 310, 314 | IMPL-Y |
-| `cli.py:316,328` | `ww init` puts it into `.gitignore`; from then on into the repository's `info/exclude` | IMPL-Y |
-| `cli.py:330,331,332` | `ww init` prints the command that makes the two shared files | IMPL-AC |
-| `cli.py:361` | takes a folder with a private file for a project (`ww state-update`); comment in 344 | IMPL-W |
-| `cli.py:1507` | removes a feature from the private file, by way of `adapters/claude.py`; comment in 1485 | IMPL-Y |
-| `cli.py:777,779,780,787` | help and message of `ww upgrade` | IMPL-Z |
+| `adapters/claude.py:101,523,525`, `tracker.py:5,67`, `backup.py:224`, `memory/llm.py:337`, `semantic_merge.py:1,208,250` | Claude Code's own files, or an old fault; stay | none |
+| `autoworker/engine.py:250` | the text of a task handed to an agent | IMPL-AC |
+| `cli.py:320,321,322` | `ww init` prints the command that makes the two shared files | IMPL-AC |
+| `cli.py:767,769,770,777` | help and message of `ww upgrade` | IMPL-Z |
 | `cli_analytics.py:154`, `cli_purge.py:41` | comment; help | IMPL-AC |
-| `dashboard/local_files.py:18` | the files at the top of a checkout that the page may show | IMPL-W |
-| `dashboard/queries_memory_roi.py:242` | reads the memory block in the home folder; comment in 11 | IMPL-W |
-| `dashboard/spec_progress.py:90,284` | reads the feature and counts the lines; comment in 88 | IMPL-W |
-| `dashboard/static/app/pages-core.js:362,452` | name and link of the tile | IMPL-W |
-| `dashboard/static/app/pages-memory.js:124`, `pages-rules.js:67` | texts | IMPL-AC |
-| `facts.py:80` | reads the feature of the other checkouts | IMPL-W |
-| `features/manager.py:20` | reads the active feature; comments in 108, 130 | IMPL-W |
-| `features/worktree.py:181` | copies the private file into a new worktree; comments in 18, 152, 173 | IMPL-Y |
-| `lead.py:94,514` | reads the feature and the tracker issue; the text of a refusal; text in 221, comment in 92 | IMPL-W |
-| `marker_migration.py:61` | `ww upgrade` rewrites old markers; comments in 3, 10, 11, 46 | IMPL-Z |
-| `memory/cli_memory.py:600` | writes the memory block into the private file of the home folder; help in 593 | IMPL-Y |
-| `memory/inject.py:1,4,28,72,75,84,123,279`, `memory/wrong_history.py:4,128`, `memory/__init__.py:9` | comments and one log line; the path comes from the caller | IMPL-AC |
-| `memory/llm.py:337`, `backup.py:222`, `semantic_merge.py:1,208,250` | comments about Claude Code's own files; stay | none |
+| `dashboard/static/app/pages-memory.js:130`, `pages-rules.js:67` | texts | IMPL-AC |
+| `features/worktree.py:18` | comment | IMPL-AC |
+| `marker_migration.py:3,10,11,46,61` | `ww upgrade` rewrites old markers | IMPL-Z |
+| `memory/__init__.py:9`, `memory/inject.py:1,4,29,73,76,85,124,280`, `memory/wrong_history.py:4,129` | comments and one log line; the path comes from the caller | IMPL-AC |
 | `memory/validate.py:125` | tells a model not to read the private file | IMPL-AC |
-| `purge.py:173` | takes our blocks out of every private file; comments in 11, 44, 161. What the uninstaller says (PRD-AR) is IMPL-Z | IMPL-W |
-| `rules.py:4,164`, `settings.py:174` | comments; the help of a setting | IMPL-AC |
+| `purge.py` | what the uninstaller says (PRD-AR) | IMPL-Z |
+| `rules.py:4,149`, `settings.py:210` | comments; the help of a setting | IMPL-AC |
 | `tasks.py:249` | the text of a task handed to an agent | IMPL-AC |
 | `templates/global_claude_md.py:156,160,169` | the template for the user's own file names a project's files; line 175 names `~/.claude/CLAUDE.md` and stays | IMPL-AC |
 | `templates/local_claude_md.py:44,83` | comments | IMPL-AC |
 | `templates/project_claude_md.py:7,32,39,57,67` | the template of a project's shared rules | IMPL-AC |
-| `tracker.py:65` | reads the `tracker:` line; line 66 reads `~/.claude/CLAUDE.md` and stays; comment in 5 | IMPL-W |
-| `tui/board.py:166,558` | the file in the terminal dashboard | IMPL-W |
-| `tui/pages.py:630,778` | texts | IMPL-AC |
+| `tui/pages.py:631,785` | texts | IMPL-AC |
 
 ## Plugins and setup
 
 | Place | What it does with the name | Task |
 |---|---|---|
-| `.opencode/coworker-analytics/index.ts:89` | asks the start script again when a private file changed; comment in 85 | IMPL-W |
-| `hooks/hooks.json` | names no file, and gets the two new entries of DSGN-R. The plugin for Codex uses the same `hooks.json` | IMPL-X |
+| `.opencode/coworker-analytics/index.ts:89` | asks the start script again when a private file changed; looks for both names, because it cannot load the module | stays |
+| `hooks/hooks.json` | names no file, and has the entries of DSGN-R. The plugin for Codex uses the same `hooks.json` | done |
 | `setup/opencode-cursor.sh` | names none of the files; Cursor gets only skills from it | none |
 | `setup/uninstall.sh:41` | comment about the old installer; stays | none |
 | `scripts/seed_dashboard.py:49` | invented data for pictures | IMPL-AC |
 
 ## Not there yet
 
-These places name none of the files today and change all the same: `models.py:93-106`, `cli.py:1012-1063` and `cli_check.py` get the kind of a project and the check (IMPL-AA, IMPL-AB). `features/worktree.py:133-140` and `hooks/hooks.json` get what a company project needs, and so does `.opencode/coworker-analytics/index.ts` (IMPL-AG).
+These places name none of the files today and change all the same: `models.py:93-106`, `cli.py:1012-1063` and `cli_check.py` get the kind of a project (IMPL-AB). `features/worktree.py:133-140` and `hooks/hooks.json` get what a company project needs, and so does `.opencode/coworker-analytics/index.ts` (IMPL-AG).
 
 ## Skills and documents
 
@@ -166,3 +139,4 @@ Specifications that state the current state, without decision histories, change 
 | 0.2.0 | 2026-12-28 | Lines of `02bca9b0`; what a search cannot find; the tasks of the changed plan |
 | 0.2.1 | 2026-12-28 | Lines of `02bca9b0`; `ww init` leaves `.gitignore` alone |
 | 0.2.2 | 2026-12-28 | The places of IMPL-AG |
+| 0.3.0 | 2026-12-28 | What is left in the program after IMPL-Y, with the lines of `8ce9380b` |

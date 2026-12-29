@@ -32,120 +32,31 @@
       
       <div class="doc-body">
         <h2 id="walter-worker--design-every-place-that-names-the-project-files">walter-worker — Design: every place that names the project files</h2>
-<p>This list belongs to <a href="walter-worker-design-project-files.html#dsgn-s">DSGN-S</a>. Its line numbers are those of commit <code>02bca9b0</code>. It was made with <code>git grep -nE &quot;CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md&quot;</code>; when a task begins, the same command gives the lines of that day. &quot;Private file&quot; means <code>CLAUDE.local.md</code> and &quot;shared file&quot; means <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It finds what is written in this repository. What it cannot find: the user&#x27;s own <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code>, older skills in the user&#x27;s folder that write a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and Claude Code&#x27;s <code>/init</code> and <code>/import</code> (<a class="id-ref" href="walter-worker-design-project-files.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-W">DSGN-W</a> deal with them). The pages under <code>docs/book/html</code> are built from the documents. The last column names the task of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> that changes the place.</p>
+<p>This list belongs to <a href="walter-worker-design-project-files.html#dsgn-s">DSGN-S</a>. Its line numbers are those of commit <code>02bca9b0</code>, except those of the program. It was made with <code>git grep -nE &quot;CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md&quot;</code>; when a task begins, the same command gives the lines of that day. &quot;Private file&quot; means <code>CLAUDE.local.md</code> and &quot;shared file&quot; means <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It finds what is written in this repository. What it cannot find: the user&#x27;s own <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code>, older skills in the user&#x27;s folder that write a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and Claude Code&#x27;s <code>/init</code> and <code>/import</code> (<a class="id-ref" href="walter-worker-design-project-files.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-W">DSGN-W</a> deal with them). The pages under <code>docs/book/html</code> are built from the documents. The last column names the task of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> that changes the place.</p>
 <h3 id="the-program-srcww">The program, <code>src/ww/</code></h3>
+<p><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AA">IMPL-AA</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a> are built, so every reader and writer goes through <code>project_files.py</code>. This table holds what is left, with the lines of commit <code>8ce9380b</code>. <code>test_only_the_listed_places_name_an_old_file</code> in <a href="../../../../../tests/python/test_project_files.py"><code>tests/python/test_project_files.py</code></a> keeps the list of files.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Place</th>
 <th>What it does with the name</th>
 <th>Task</th>
 </tr></thead><tbody>
 <tr>
-<td><code>adapters/claude.py:39,40</code></td>
-<td>names the private file for the writers of the catalog block, the feature block and the rules, and for the removal of a feature</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>adapters/claude.py:595</code></td>
-<td>reads and writes the rules in the private file of every checkout</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>adapters/claude.py:499,501,503,582,584,620</code></td>
-<td>message and comments</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>adapters/claude.py:79</code></td>
-<td>comment about an old fault; stays</td>
+<td><code>adapters/claude.py:101,523,525</code>, <code>tracker.py:5,67</code>, <code>backup.py:224</code>, <code>memory/llm.py:337</code>, <code>semantic_merge.py:1,208,250</code></td>
+<td>Claude Code&#x27;s own files, or an old fault; stay</td>
 <td>none</td>
 </tr>
 <tr>
-<td><code>analytics/draw_status.py:169</code></td>
-<td>reads the feature for the status line; comment in line 5</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
+<td><code>autoworker/engine.py:250</code></td>
+<td>the text of a task handed to an agent</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>analytics/hooks/feature_gate.py:204</code></td>
-<td>reads the feature for the edit gate, the PR mode and the task gate</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/feature_gate.py:194,235,245</code></td>
-<td>lets an edit of the private file through; comment in line 234</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/feature_gate.py:306</code></td>
-<td>the text of a refusal</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/on-session-start.sh:172</code></td>
-<td>reads the private file: feature, tracker issue, and the text for Codex and OpenCode</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/on-session-start.sh:251,252</code></td>
-<td>looks for private files in the folders above</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/on-session-start.sh:259,260</code></td>
-<td>tells Codex to read a shared file that has no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside it</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/on-session-start.sh:204,205,211,217,223,230,254,255,265,374</code></td>
-<td>texts for the model; comments in 6, 8, 15, 28, 30, 31, 245, 258, 363, 468</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/on-user-prompt.sh:38</code></td>
-<td>reads the feature before it names the other sessions</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/hooks/task_gate.py:58</code></td>
-<td>the text of a refusal</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>analytics/import_data.py:58</code></td>
-<td>reads the feature of an imported session; comment in 54</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>autoworker/engine.py:127</code></td>
-<td>writes the block of past mistakes into the private file of the home folder; texts in 120, 130, 251</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>cli.py:290</code></td>
-<td><code>ww init</code> reads and writes the private file; messages and comments in 296, 307, 310, 314</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>cli.py:316,328</code></td>
-<td><code>ww init</code> puts it into <code>.gitignore</code>; from then on into the repository&#x27;s <code>info/exclude</code></td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>cli.py:330,331,332</code></td>
+<td><code>cli.py:320,321,322</code></td>
 <td><code>ww init</code> prints the command that makes the two shared files</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>cli.py:361</code></td>
-<td>takes a folder with a private file for a project (<code>ww state-update</code>); comment in 344</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>cli.py:1507</code></td>
-<td>removes a feature from the private file, by way of <code>adapters/claude.py</code>; comment in 1485</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>cli.py:777,779,780,787</code></td>
+<td><code>cli.py:767,769,770,777</code></td>
 <td>help and message of <code>ww upgrade</code></td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
 </tr>
@@ -155,69 +66,24 @@
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>dashboard/local_files.py:18</code></td>
-<td>the files at the top of a checkout that the page may show</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>dashboard/queries_memory_roi.py:242</code></td>
-<td>reads the memory block in the home folder; comment in 11</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>dashboard/spec_progress.py:90,284</code></td>
-<td>reads the feature and counts the lines; comment in 88</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>dashboard/static/app/pages-core.js:362,452</code></td>
-<td>name and link of the tile</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>dashboard/static/app/pages-memory.js:124</code>, <code>pages-rules.js:67</code></td>
+<td><code>dashboard/static/app/pages-memory.js:130</code>, <code>pages-rules.js:67</code></td>
 <td>texts</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>facts.py:80</code></td>
-<td>reads the feature of the other checkouts</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>features/manager.py:20</code></td>
-<td>reads the active feature; comments in 108, 130</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>features/worktree.py:181</code></td>
-<td>copies the private file into a new worktree; comments in 18, 152, 173</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>lead.py:94,514</code></td>
-<td>reads the feature and the tracker issue; the text of a refusal; text in 221, comment in 92</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>marker_migration.py:61</code></td>
-<td><code>ww upgrade</code> rewrites old markers; comments in 3, 10, 11, 46</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
-</tr>
-<tr>
-<td><code>memory/cli_memory.py:600</code></td>
-<td>writes the memory block into the private file of the home folder; help in 593</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a></td>
-</tr>
-<tr>
-<td><code>memory/inject.py:1,4,28,72,75,84,123,279</code>, <code>memory/wrong_history.py:4,128</code>, <code>memory/__init__.py:9</code></td>
-<td>comments and one log line; the path comes from the caller</td>
+<td><code>features/worktree.py:18</code></td>
+<td>comment</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>memory/llm.py:337</code>, <code>backup.py:222</code>, <code>semantic_merge.py:1,208,250</code></td>
-<td>comments about Claude Code&#x27;s own files; stay</td>
-<td>none</td>
+<td><code>marker_migration.py:3,10,11,46,61</code></td>
+<td><code>ww upgrade</code> rewrites old markers</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
+</tr>
+<tr>
+<td><code>memory/__init__.py:9</code>, <code>memory/inject.py:1,4,29,73,76,85,124,280</code>, <code>memory/wrong_history.py:4,129</code></td>
+<td>comments and one log line; the path comes from the caller</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
 <td><code>memory/validate.py:125</code></td>
@@ -225,12 +91,12 @@
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>purge.py:173</code></td>
-<td>takes our blocks out of every private file; comments in 11, 44, 161. What the uninstaller says (<a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a>) is <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
+<td><code>purge.py</code></td>
+<td>what the uninstaller says (<a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a>)</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
 </tr>
 <tr>
-<td><code>rules.py:4,164</code>, <code>settings.py:174</code></td>
+<td><code>rules.py:4,149</code>, <code>settings.py:210</code></td>
 <td>comments; the help of a setting</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
@@ -255,17 +121,7 @@
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 <tr>
-<td><code>tracker.py:65</code></td>
-<td>reads the <code>tracker:</code> line; line 66 reads <code>~/.claude/CLAUDE.md</code> and stays; comment in 5</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>tui/board.py:166,558</code></td>
-<td>the file in the terminal dashboard</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
-</tr>
-<tr>
-<td><code>tui/pages.py:630,778</code></td>
+<td><code>tui/pages.py:631,785</code></td>
 <td>texts</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
@@ -278,13 +134,13 @@
 </tr></thead><tbody>
 <tr>
 <td><code>.opencode/coworker-analytics/index.ts:89</code></td>
-<td>asks the start script again when a private file changed; comment in 85</td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
+<td>asks the start script again when a private file changed; looks for both names, because it cannot load the module</td>
+<td>stays</td>
 </tr>
 <tr>
 <td><a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a></td>
-<td>names no file, and gets the two new entries of <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>. The plugin for Codex uses the same <code>hooks.json</code></td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a></td>
+<td>names no file, and has the entries of <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>. The plugin for Codex uses the same <code>hooks.json</code></td>
+<td>done</td>
 </tr>
 <tr>
 <td><a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></td>
@@ -303,7 +159,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="not-there-yet">Not there yet</h3>
-<p>These places name none of the files today and change all the same: <code>models.py:93-106</code>, <code>cli.py:1012-1063</code> and <code>cli_check.py</code> get the kind of a project and the check (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AA">IMPL-AA</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a>). <code>features/worktree.py:133-140</code> and <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> get what a company project needs, and so does <code>.opencode/coworker-analytics/index.ts</code> (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a>).</p>
+<p>These places name none of the files today and change all the same: <code>models.py:93-106</code>, <code>cli.py:1012-1063</code> and <code>cli_check.py</code> get the kind of a project (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a>). <code>features/worktree.py:133-140</code> and <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> get what a company project needs, and so does <code>.opencode/coworker-analytics/index.ts</code> (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a>).</p>
 <h3 id="skills-and-documents">Skills and documents</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Place</th>
@@ -464,6 +320,11 @@
 <td>0.2.2</td>
 <td>2026-12-28</td>
 <td>The places of <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a></td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>What is left in the program after <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a>, with the lines of <code>8ce9380b</code></td>
 </tr>
 </tbody></table></div>
       </div>

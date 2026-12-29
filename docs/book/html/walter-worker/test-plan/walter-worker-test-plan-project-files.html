@@ -33,13 +33,13 @@
       <div class="doc-body">
         <h2 id="walter-worker--test-plan-the-projects-two-files">walter-worker — Test Plan: the project&#x27;s two files</h2>
 <p>This is a part of the <a href="walter-worker-test-plan.html">test plan</a>. It tests the <a href="../prd/walter-worker-prd-project-files.html">PRD part on the project&#x27;s two files</a> and the <a href="../design/walter-worker-design-project-files.html">design part</a>, in the order of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> (cicidi/walter-worker#286). Identifiers continue from the parent; the last one used was <a class="id-ref" href="walter-worker-test-plan.html#TST-AH">TST-AH</a>.</p>
-<p>No case has been run, because no code is written yet. The cases follow version 0.4.0 of the design part, with the owner&#x27;s answers to <a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a> of the <a href="../design/walter-worker-design.html#open-questions">parent design</a>.</p>
+<p><a class="id-ref" href="#TST-AI">TST-AI</a> to <a class="id-ref" href="#TST-BM">TST-BM</a> have been run, except where the last column says so; the code of the later ones is not written. The tests were written after the code they test, and were then run against the program of before (<code>fb74b257</code>): each new one failed there, as the column &quot;Before the code&quot; says. The cases follow version 0.5.0 of the design part, with the owner&#x27;s answers to <a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a> of the <a href="../design/walter-worker-design.html#open-questions">parent design</a>.</p>
 <h3 id="words-and-test-files">Words and test files</h3>
 <p>*Private file*, *shared file*, *hand-over*, *hidden* and *kind* mean what they mean in the design part. Four more words are used here:</p>
 <ul>
 <li>The *mark* is the file that the hand-over leaves in a session&#x27;s own folder under <code>~/.ww/analytics/sessions/</code> (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>).</li>
 <li>A *prepared machine* is a temporary home folder with a catalog, and repositories that the test makes with the real <code>git</code>. No test touches the files of a real project.</li>
-<li>The *bench* is a script that is still to be written with <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a>, <code>tests/field/project_files.py</code>. It starts a real Claude Code or Codex with a home folder of its own, an invented project and the plugin&#x27;s hooks. A small server on the same machine stands in for the model and keeps every request, so no login is needed. A file has *arrived* when a word that stands only in that file is in a kept request, as many times as the case says. pytest does not collect the bench. It is run as <code>python tests/field/project_files.py &lt;case&gt;</code>, and it says so and stops when the agent is not installed.</li>
+<li>The *bench* is a script, <a href="../../../../../tests/field/project_files.py"><code>tests/field/project_files.py</code></a>. It starts a real Claude Code or Codex with a home folder of its own, an invented project and the plugin&#x27;s hooks. A small server on the same machine stands in for the model and keeps every request, so no login is needed. A file has *arrived* when a word that stands only in that file is in a kept request, as many times as the case says. pytest does not collect the bench. It is run as <code>python tests/field/project_files.py &lt;case&gt;</code>, and it says so and stops when the agent is not installed.</li>
 <li>*By hand* means a person does the steps that the case names.</li>
 </ul>
 <p>The automated tests go into these files. The first three are new.</p>
@@ -49,11 +49,11 @@
 </tr></thead><tbody>
 <tr>
 <td>files</td>
-<td><code>tests/python/test_project_files.py</code></td>
+<td><a href="../../../../../tests/python/test_project_files.py"><code>tests/python/test_project_files.py</code></a></td>
 </tr>
 <tr>
 <td>context</td>
-<td><code>tests/hooks/on-private-context.bats</code></td>
+<td><a href="../../../../../tests/hooks/on-private-context.bats"><code>tests/hooks/on-private-context.bats</code></a></td>
 </tr>
 <tr>
 <td>shared</td>
@@ -95,7 +95,7 @@
 <td>every reader gives the same feature in all three: the edit gate, the PR mode and the task gate, the start message, the message before a prompt, the status line, <code>ww feature</code>, the lead, the facts of other checkouts, the web and the terminal dashboard, the import of a session, <code>ww state-update</code>. With the old name alone each reader&#x27;s existing tests pass unchanged</td>
 <td>files: <code>test_each_reader_finds_the_feature</code>, once for each reader and each of the three states; the existing tests of each reader</td>
 <td>the old name: passes; the other two: fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
@@ -104,7 +104,7 @@
 <td>the feature is A. The <code>tracker:</code> line of the old file counts, because the new one has none. The tracker issue of the old file does not count while it names B, and counts when it names A</td>
 <td>files: <code>test_the_new_file_counts_and_the_old_one_fills_in</code>, <code>test_a_tracker_issue_goes_with_its_feature</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
@@ -113,7 +113,7 @@
 <td><code>ww tracker resolve --project</code> gives that tracker and not the one for all projects</td>
 <td><a href="../../../../../tests/python/test_tracker.py"><code>tests/python/test_tracker.py</code></a>: <code>test_the_tracker_line_is_read_from_the_new_file</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></td>
@@ -122,7 +122,7 @@
 <td>every one of them goes through</td>
 <td>gate: <code>test_an_edit_of_either_private_file_needs_no_feature</code></td>
 <td>the old name: passes; the new one: fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></td>
@@ -131,7 +131,7 @@
 <td>the purge takes the blocks out of both and leaves the user&#x27;s text; the page lists the file that is there; the start script is asked again</td>
 <td><a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a>: <code>test_the_blocks_go_from_both_names</code>; <a href="../../../../../tests/python/test_local_files.py"><code>tests/python/test_local_files.py</code></a>: <code>test_the_page_lists_the_private_file_that_is_there</code>; <a href="../../../../../tests/hooks/opencode-rules.bats"><code>tests/hooks/opencode-rules.bats</code></a>: &quot;the start is asked again when AGENTS.local.md changed&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></td>
@@ -140,7 +140,7 @@
 <td>an old name stands only in the places on the guard&#x27;s list; the module loads with the standard library alone</td>
 <td>files: <code>test_only_the_listed_places_name_an_old_file</code>, <code>test_the_module_loads_alone</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28. Python 3.9 was not on the machine: the test parses the module with the grammar of 3.9 and loads it alone with 3.12</td>
 </tr>
 </tbody></table></div>
 <a id="impl-x--the-private-files-are-handed-over-and-a-failure-is-seen"></a><h4 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a> — the private files are handed over, and a failure is seen</h4>
@@ -160,7 +160,7 @@
 <td>both sessions get the file at the top of the checkout. The text begins with one sentence: whose rules these are, that the user expects them to be followed, the path, and that this file counts where another private file says something else. A last line marks the end. Without a file nothing is printed. The tracked file and the other user&#x27;s file are left out</td>
 <td>context: &quot;the first text is the checkout&#x27;s file, also from a subfolder&quot;, &quot;the first text says whose rules these are and where it ends&quot;, &quot;a tracked file and another user&#x27;s file are not handed over&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></td>
@@ -169,7 +169,7 @@
 <td>the text holds each of them with its path, the nearest first, and not the checkout&#x27;s own. It says that a feature named there belongs to other work. The memory notes of the home folder&#x27;s file are in it. With none above nothing is printed</td>
 <td>context: &quot;the second text holds every other private file up to the home folder&quot;, &quot;the second text says that a feature above belongs to other work&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
@@ -178,16 +178,16 @@
 <td>each text stops after 9,500 characters, and the whole output of an entry stays under 10,000. The next line says how many characters are missing and in which files. Above, the nearest file is whole and the others share the rest. One sentence says that the file behind <code>@path</code> is not included</td>
 <td>context: &quot;a long text is cut and says what is missing and where&quot;, &quot;the nearest file above comes first when the room is short&quot;, &quot;a line that takes in a file is named&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AG">PRD-AG</a></td>
 <td>the script runs twice in the same state; once for each source <code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code>, <code>fork</code>; <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> is read</td>
-<td>the two outputs are the same bytes. Every source gets the text. There are two entries at the start of a session and two at the start of a helper; the helper&#x27;s leave out the types <code>Explore</code>, <code>Plan</code> and <code>web-fetch</code> and set <code>additionalContextLimit</code>. The entries that were there before, the edit gate among them, are the same bytes as before</td>
-<td>context: &quot;two runs in the same state give the same bytes&quot;, &quot;every source gets the text&quot;; <a href="../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a>: <code>test_the_private_context_has_entries_of_its_own</code>, <code>test_the_older_entries_are_unchanged</code></td>
+<td>the two outputs are the same bytes. Every source gets the text. There are two entries at the start of a session and two at the start of a helper, with <code>additionalContextLimit</code>; for the types <code>Explore</code>, <code>Plan</code> and <code>web-fetch</code> the script prints nothing. The entries that were there before, the edit gate among them, are the same bytes as before</td>
+<td>context: &quot;two runs in the same state give the same bytes&quot;, &quot;every source gets the text&quot;, &quot;a helper gets both texts, unless its type runs without the project&#x27;s rules&quot;; <a href="../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a>: <code>test_the_private_context_has_entries_of_its_own</code>, <code>test_the_older_entries_are_unchanged</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></td>
@@ -196,7 +196,7 @@
 <td>for Claude Code the entries print nothing, because it reads that file itself. Codex and OpenCode get the old text in the start message, that of the files above too. With both names, both texts reach the agent, and the start says one line with both paths and which file was changed last</td>
 <td>context: &quot;an old file is left to Claude Code&quot;; start: &quot;Codex gets an old private file as before&quot;, &quot;two private files with different texts are told with both paths&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></td>
@@ -205,7 +205,7 @@
 <td>the mark is in the session&#x27;s folder in the first two and missing in the third. In Codex it is there</td>
 <td>context: &quot;the mark is left also when there is nothing to hand over&quot;; start: &quot;in Codex the start message leaves the mark&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></td>
@@ -214,7 +214,7 @@
 <td>the first edit is refused once and the refusal names the private files to read. The second goes through. Without a private file, in the second session and in OpenCode nothing is refused. Of two edits at once at least one is refused, and the next try of each goes through. With the mark nothing is refused. An edit of the private file is never refused</td>
 <td>gate: <code>test_a_missing_hand_over_refuses_the_first_edit_once</code>, <code>test_two_edits_at_once_lock_nobody_out</code>, <code>test_the_same_state_is_refused_once_for_all_sessions</code>, <code>test_opencode_is_never_refused_for_a_mark</code>, <code>test_the_private_file_can_always_be_edited</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
@@ -223,7 +223,7 @@
 <td>the first says &quot;private context not loaded&quot;; the other two say nothing about it</td>
 <td><a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a>: <code>test_the_status_line_says_when_the_private_context_was_not_loaded</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></td>
@@ -232,7 +232,7 @@
 <td>each word is in the request exactly once: in the first request; after <code>/compact</code>; after a resume; after <code>/clear</code>; in a session that started in a subfolder; and in a session in a worktree inside the checkout, where the word of the main checkout&#x27;s file comes with the second text</td>
 <td>bench: <code>start</code>, <code>compact</code>, <code>resume</code>, <code>clear</code>, <code>subfolder</code>, <code>worktree</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28, Claude Code 2.1.349, all six</td>
 </tr>
 <tr>
 <td id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></td>
@@ -241,7 +241,7 @@
 <td>the first has both words once and the second has none. Each teammate has both words once at its start and still once after the five messages</td>
 <td>bench: <code>subagent</code>, <code>explore</code>, <code>teammate-inside</code>. The teammate in a pane by hand: start an agent team in tmux against the bench&#x27;s server, send it five messages, and count the words in the kept requests</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28 on the bench, Claude Code 2.1.349. The teammate in a pane: not run</td>
 </tr>
 <tr>
 <td id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></td>
@@ -250,16 +250,16 @@
 <td>the request holds the cut text with its note, and the message of <code>on-session-start.sh</code> whole beside it. Claude Code&#x27;s own notice &quot;Output too large&quot; is not there</td>
 <td>bench: <code>long</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AG">PRD-AG</a></td>
 <td>on the bench with Codex: at the start; after Codex shortened its conversation; with a <code>hooks.json</code> that got the new entries after the user had approved the hooks; a helper before and after the approval</td>
 <td>the private word is there once at the start and once after the shortening. The hooks that were approved before still run without a new approval: an edit without a feature is still refused. The helper has the word after the approval</td>
-<td>bench: <code>codex-start</code>, <code>codex-compact</code>, <code>codex-gate</code>, <code>codex-helper</code>. The approval itself by hand, with <code>/hooks</code> in Codex</td>
+<td>bench: <code>codex-start</code>, <code>codex-compact</code>, <code>codex-gate</code>, <code>codex-helper</code>. <code>codex-gate</code> takes the sum of each entry from Codex itself (<code>hooks/list</code>) and writes the approval as Codex keeps it. The approval itself by hand, with <code>/hooks</code> in Codex</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28, Codex 0.180.0. The approval by hand with <code>/hooks</code>: not run</td>
 </tr>
 <tr>
 <td id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a></td>
@@ -268,7 +268,7 @@
 <td>the first request holds the private text, and the next request after the activation holds the new one</td>
 <td><a href="../../../../../tests/hooks/opencode-rules.bats"><code>tests/hooks/opencode-rules.bats</code></a>: &quot;OpenCode gets the private file under its new name&quot;; a real OpenCode by hand, as in <a class="id-ref" href="walter-worker-test-plan.html#TST-AH">TST-AH</a></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28 for the plugin under bun. A real OpenCode: not run, it did not load the plugin in the box of this trial and the reason is UNKNOWN</td>
 </tr>
 <tr>
 <td id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a></td>
@@ -277,7 +277,7 @@
 <td>the first edit is refused once with the paths to read, and the second is made. The status line shows &quot;private context not loaded&quot;</td>
 <td>bench: <code>failed-script</code>. The status line by hand: switch the plugin off with <code>/plugin</code>, start a session, read the line</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28 on the bench. The status line with the plugin switched off: not run by hand; <a class="id-ref" href="#TST-AV">TST-AV</a> covers the line</td>
 </tr>
 <tr>
 <td id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a></td>
@@ -315,7 +315,7 @@
 <td>each place has an <code>AGENTS.local.md</code>, and there is no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no <code>CLAUDE.local.md</code> anywhere. <code>git status --porcelain</code> shows nothing, in the checkout and in the worktree, so <code>.gitignore</code> is not changed either. The entry in <code>info/exclude</code> is there before the file: a write that is stopped in between leaves the entry and no file</td>
 <td><a href="../../../../../tests/python/test_init_command.py"><code>tests/python/test_init_command.py</code></a>, <code>test_claude_adapter.py</code>, <code>test_feature_worktree.py</code>, <code>test_rules.py</code>, <code>test_inject.py</code>: in each <code>test_a_new_private_file_gets_the_new_name</code>; files: <code>test_git_ignores_the_name_before_the_file_is_made</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a></td>
@@ -324,25 +324,25 @@
 <td>the old file is changed, no second file is made and nothing is renamed. The worktree&#x27;s notes have the name they have in the checkout they come from. With both names the new one is written</td>
 <td>files: <code>test_a_writer_never_moves_a_file</code>, <code>test_with_both_names_the_new_one_is_written</code>; <code>test_feature_worktree.py</code>: <code>test_the_notes_keep_the_name_they_have</code></td>
 <td>the old file: passes; both names: fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AM">PRD-AM</a></td>
 <td>git tracks a file named <code>AGENTS.local.md</code>; a <code>.gitignore</code> with the two lines <code>*</code> and <code>!*.md</code>; a folder that is not in git</td>
 <td>in the first two nothing is written and the message says why: tracked, or not ignored. In the third the file is written</td>
-<td>files: <code>test_a_tracked_name_is_never_written</code>, <code>test_a_rule_that_takes_the_name_out_stops_the_write</code>, <code>test_a_folder_outside_git_is_written</code></td>
+<td>files: <code>test_a_tracked_name_is_never_written</code>, <code>test_a_rule_that_takes_the_name_out_stops_the_write</code>, <code>test_a_folder_outside_git_is_written</code>, <code>test_a_list_that_cannot_be_written_stops_the_write</code>, <code>test_a_link_stays_one_and_its_target_is_written</code>, <code>test_a_full_disk_loses_nothing</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BH"><a id="tst-bh"></a><a class="id-ref" href="#TST-BH">TST-BH</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AN">PRD-AN</a></td>
-<td>a new private file is made while a session without the mark runs; then while every running session has the mark</td>
+<td>a new private file is made while a session of Claude Code without the mark runs; then while every running session has the mark</td>
 <td>the command says that this session has to be resumed to see the file; then it says nothing of the kind</td>
 <td>files: <code>test_a_new_file_names_the_session_that_cannot_see_it</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
 <a id="impl-aa--nothing-is-hidden-in-silence"></a><h4 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AA">IMPL-AA</a> — nothing is hidden in silence</h4>
@@ -362,7 +362,7 @@
 <td><code>hidden_by</code> names the file in each of the first group, with its path. It names nothing in the second group. Last it names the setting</td>
 <td>files: <code>test_hidden_by_names_each_file_that_hides</code>, <code>test_a_claude_file_that_takes_agents_in_hides_nothing</code>, <code>test_the_users_own_file_hides_nothing</code>, <code>test_with_the_setting_for_both_nothing_hides</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a></td>
@@ -371,7 +371,7 @@
 <td>the user gets one line with the reason and the way out. The model gets one sentence that names the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and says to read it before anything is changed. Outside the catalog, in both company projects and in Codex nothing is said. The second and the third session give the sentence to the model and no line to the user; the last gives the line again</td>
 <td>start: &quot;a hidden AGENTS.md is told to the user and to the model&quot;, &quot;outside the catalog a hidden AGENTS.md is not told&quot;, &quot;a CLAUDE.md that takes AGENTS.md in gives no notice&quot;, &quot;the user is told once for each change&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BK"><a id="tst-bk"></a><a class="id-ref" href="#TST-BK">TST-BK</a></td>
@@ -380,16 +380,16 @@
 <td>the first edit is refused once with the sentence of <a class="id-ref" href="#TST-BJ">TST-BJ</a>, and the second goes through. In the next session nothing is refused. Making one of the three files is refused, and the refusal names the right file. The one with <code>@AGENTS.md</code> is let through, and so are all of them in the last three</td>
 <td>gate: <code>test_a_hidden_agents_file_refuses_the_first_edit_once</code>, <code>test_a_new_claude_file_is_refused_beside_agents</code>, <code>test_a_claude_file_that_takes_agents_in_may_be_made</code>, <code>test_without_agents_a_claude_file_may_be_made</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td><code>ww check</code> on a prepared machine with one project for each finding: a file that hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a second checkout and in the folder above; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder; a stand-in <code>claude</code> that reports version 2.1.280, alone and beside a newer one; the setting &quot;Project instructions&quot; on <code>claude-md</code> and on <code>managed-only</code>; a private file that git tracks, and one that it does not ignore; two private files with different texts; an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <code>AGENTS.local.md</code>; a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> lacks the two lines, and one with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>; a state that the user was already told at a start; a project without a kind; the plugin off, <code>disableAllHooks</code> set, an installed plugin without the entries. Then a clean project, and a machine with only <code>~/.claude/CLAUDE.md</code></td>
-<td>each finding is named with its path and what to do; with two versions the older one counts. The setting <code>claude-md-and-agents-md</code> is recommended and not set. No file on the machine has changed. The clean project and the user&#x27;s own file give no finding</td>
+<td><code>ww check</code> on a prepared machine with one project for each finding: a file that hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a second checkout and in the folder above; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder; a stand-in <code>claude</code> that reports version 2.1.280, alone and beside a newer one; the setting &quot;Project instructions&quot; on <code>claude-md</code> and on <code>managed-only</code>; a private file that git tracks, and one that it does not ignore; two private files with different texts; an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <code>AGENTS.local.md</code>, with such a file beside it and without one; a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> lacks the two lines, and one with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>; a state that the user was already told at a start; a project without a kind; the plugin off, <code>disableAllHooks</code> set, an installed plugin without the entries. Then a clean project, and a machine with only <code>~/.claude/CLAUDE.md</code></td>
+<td>each finding is named with its path and what to do; with two versions the older one counts. Only a hand-over that cannot take place, with a file to hand over, fails the check; the rest is listed. The setting <code>claude-md-and-agents-md</code> is recommended and not set. No file on the machine has changed. The clean project and the user&#x27;s own file give no finding</td>
 <td>check: the tests whose name begins with <code>test_project_files_</code>, one for each finding, and <code>test_project_files_changes_nothing</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28 for all but the kinds of a project and the text of a company project, which come with <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a></td>
 </tr>
 <tr>
 <td id="TST-BM"><a id="tst-bm"></a><a class="id-ref" href="#TST-BM">TST-BM</a></td>
@@ -398,7 +398,7 @@
 <td>the first request holds the sentence that names the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. The write is refused. The new session is told about the file that the merge brought</td>
 <td>bench: <code>hidden</code>, <code>make-claude-file</code>, <code>merged-claude-file</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
 <a id="impl-z--ww-upgrade-moves-the-private-files"></a><h4 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> — <code>ww upgrade</code> moves the private files</h4>
@@ -894,6 +894,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td>Follows design 0.4.0: <a class="id-ref" href="#TST-CK">TST-CK</a> written anew, <a class="id-ref" href="#TST-CL">TST-CL</a> to <a class="id-ref" href="#TST-CN">TST-CN</a> added, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CG">TST-CG</a> changed; the section on another answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a> is gone</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AI">TST-AI</a> to <a class="id-ref" href="#TST-BM">TST-BM</a> run, but <a class="id-ref" href="#TST-BC">TST-BC</a> and <a class="id-ref" href="#TST-BD">TST-BD</a>; <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AZ">TST-AZ</a>, <a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-BH">TST-BH</a> and <a class="id-ref" href="#TST-BL">TST-BL</a> say what was built. <a class="id-ref" href="#TST-BG">TST-BG</a>: also a list of git that cannot be written, a link, a full disk and a writer that is stopped</td>
 </tr>
 </tbody></table></div>
       </div>
