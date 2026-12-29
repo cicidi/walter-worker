@@ -128,7 +128,26 @@
 <p><code>memory query QUESTION [--top-k 50] [--budget 2000] [--min-score 0.3] [--mode graph|vector|both]</code> first picks up to five starting nodes among the facts of sessions, and up to five among the code and documents (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-I">ARD-I</a>). Until 2026-12-14 both shared one list of five, and the code, which has more nodes, took most of it. Of the answers to the 96 questions asked so far, 65 held a fact then, and 92 do now. It uses Graphify&#x27;s scorer when Graphify is installed, and otherwise matches label substrings. It then walks outgoing edges up to six steps, skipping suppressed ones. It ranks results by depth first and then by path weight, the product of the effective weights of the edges on the path. It also searches the vector store. Each side is cut to the budget at about three characters per token, and both are printed as tables. <code>memory search QUERY [--project] [--limit 10]</code> searches the vector store only and is an error with exit status 1 when mem0 is unavailable. A project given as the folder of its checkouts, <code>app-worktrees</code>, is searched as <code>app</code>. When the project has no notes at all, the command says that, and names the projects that have some; &quot;No matching memories found.&quot; used to be the answer to that too. Until 2026-12-14 the SessionStart hook gave the name of the folder, and all seven searches of that month under such a name came back empty. Searching updates each hit&#x27;s use count, but looking does not (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>): the dashboard and the curator list the notes, and two searches ask not to be counted.</p>
 <p>The commands tell a result apart from a failure. When the search of the notes fails, <code>memory search</code> ends with exit status 1 and the reason; <code>memory query</code> still shows the graph and says that the notes were not searched. When <code>graph.json</code> is damaged, <code>query</code> searches the notes alone and says so, and <code>--mode graph</code> and <code>stats</code> end with exit status 1. The memory MCP server answers a failure with <code>isError</code>. The dashboard&#x27;s <code>/api/graph</code> and <code>/api/v2/memory/graph-answer</code> answer 409 with the same text, and the pages show it. An empty question, or a limit below 1, is a usage error. Notes and labels are printed as they were stored: square brackets are text, and <code>memory search</code> does not break a long line. A result that does not fit the budget is left out, and shorter ones after it are still shown. These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a>.</p>
 <p><code>memory stats</code> prints the size of the graph and the health of its edges, and <code>memory metrics</code> prints the evolution score that the dashboard shows, and nothing else: a figure that nothing measures is not printed (<a class="id-ref" href="#QUES-AC">QUES-AC</a>). Both change nothing.</p>
-<p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-X">PRD-X</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>.</p>
+<p>Claude Code keeps notes of its own, one markdown file per note, in <code>projects/&lt;project&gt;/memory/</code> of its folder (<code>~/.claude</code>, or <code>CLAUDE_CONFIG_DIR</code>), or in the folder its setting <code>autoMemoryDirectory</code> names (<a href="https://code.claude.com/docs/en/memory">its documentation</a>). <a href="../../../../../src/ww/memory/claude_memory.py"><code>src/ww/memory/claude_memory.py</code></a> reads them at each search and writes nothing. A note is found when it holds at least a quarter of the words of the question; a word that few notes hold counts more, and a word in the text counts 0.7 of one in the name or the description. Chinese is compared in pairs of characters. At most five notes are shown, each with its project, type, date, description and full path. <code>MEMORY.md</code> lists the other files, so only lines in it that are not such a link are searched.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Where</th>
+<th>How Claude&#x27;s own notes appear</th>
+</tr></thead><tbody>
+<tr>
+<td><code>memory search</code></td>
+<td>Before the stored notes, of any age unless <code>--days</code> is given; <code>--project</code> limits them by the name of their folder</td>
+</tr>
+<tr>
+<td><code>memory query</code></td>
+<td>After the tables; not with <code>--mode graph</code></td>
+</tr>
+<tr>
+<td><code>search_memory</code> of the MCP server</td>
+<td>After the stored notes, with <code>source: claude</code> and <code>file</code></td>
+</tr>
+</tbody></table></div>
+<p>When the store is missing or its search fails, Claude&#x27;s own notes are still shown, and the command still ends as a failure. A file that cannot be read is named. The search goes by words, so a question in one language does not find a note in another (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>).</p>
+<p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-X">PRD-X</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a>.</p>
 <a id="dsgn-d--curator"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Curator</h4>
 <p><code>on-stop.sh</code> runs <code>ww memory curate --if-due</code> at every stop, discarding its output. The curator is due when the stamp file <code>~/.ww/memory/.curator_last_run</code> is missing, unreadable, or at least seven days old. It does not run before the search model is there (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). Each step catches its own errors:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -759,6 +778,11 @@
 <td>0.34.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: a store in use is waited for and the capture queued; <a class="id-ref" href="#DSGN-B">DSGN-B</a> and <a class="id-ref" href="#DSGN-I">DSGN-I</a>: the dashboard names a damaged graph, <code>init --force</code> repairs it without Graphify; the language of drafts follows <code>output.language</code> (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Y">ARD-Y</a>)</td>
+</tr>
+<tr>
+<td>0.35.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: Claude Code&#x27;s own memory is searched too (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

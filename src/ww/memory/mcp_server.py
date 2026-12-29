@@ -47,16 +47,23 @@ def graph_stats() -> dict:
 
 
 def search_mem0(query: str, top_k: int = 5, min_score: float = 0.3) -> list[dict]:
-    """Search mem0 vector memory for relevant past lessons and patterns."""
+    """Search mem0 vector memory for relevant past lessons and patterns, and Claude Code's own memory."""
+    from . import claude_memory
     from .mem0_client import Mem0Client
-    client = Mem0Client.from_config()
-    results = client.search(query=query, top_k=top_k, min_score=min_score)
-    if client.search_error:
-        raise RuntimeError(client.search_error)
+    own, unread = claude_memory.find(query, limit=min(top_k, claude_memory.SHOWN))
+    try:
+        client = Mem0Client.from_config()
+        results = client.search(query=query, top_k=top_k, min_score=min_score)
+        if client.search_error:
+            raise RuntimeError(client.search_error)
+    except Exception as exc:
+        if not own:
+            raise
+        raise RuntimeError(f"{exc}\nOnly Claude's own memory could be searched. {claude_memory.said(own, unread)}") from exc
     return [
         {"memory": r.get("memory", ""), "type": r.get("metadata", {}).get("type", "?"), "score": r.get("score", 0)}
         for r in results
-    ]
+    ] + own + ([{"error": claude_memory.said([], unread)}] if unread else [])
 
 
 def handle_request(req: dict) -> dict | None:
@@ -123,7 +130,7 @@ def _handle(req: dict) -> dict | None:
                     },
                     {
                         "name": "search_memory",
-                        "description": "Search past session memories (mem0 vector store). Returns relevant lessons, patterns, conventions, and decisions from all past sessions. Use this to find prior experience, mistakes to avoid, or successful approaches.",
+                        "description": "Search past session memories (mem0 vector store) and Claude Code's own memory files (source \"claude\", with the file that holds the whole note). Returns relevant lessons, patterns, conventions, and decisions from all past sessions. Use this to find prior experience, mistakes to avoid, or successful approaches.",
                         "inputSchema": {
                             "type": "object",
                             "properties": {

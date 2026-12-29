@@ -223,11 +223,12 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--mode", default="both", type=click.Choice(["graph", "vector", "both"]),
                   help="Search mode (default: both)")
     def memory_query(question, top_k, mode, budget, min_score):
-        """Query the memory graph + vector memory.
+        """Query the memory graph + vector memory, and Claude Code's own memory.
 
         Graph search: graphify seed scoring → BFS traversal (max depth 6)
         with decay-weighted ranking. Results cut by token budget.
         Vector search: mem0 hybrid retrieval with min_score quality filter.
+        Claude's own memory: its notes that hold the words of the question; not with --mode graph.
         """
         from ww.memory.graph import Graph
         from ww.memory.query import query as graph_query
@@ -301,9 +302,18 @@ def register_memory_commands(main_group: click.Group) -> None:
         if mem0 is not None and mem0.search_error:
             click.echo(f"The search of the notes failed, so this says nothing about them: {mem0.search_error}")
 
+        own = ""
+        if mode != "graph":
+            from ww.memory import claude_memory
+
+            hits, unread = claude_memory.find(question, limit=min(top_k, claude_memory.SHOWN))
+            own = f" | Claude's own: {len(hits)}"
+            if hits or unread:
+                click.echo("\n" + claude_memory.said(hits, unread))
+
         console.print(
             f"[dim]Graph: {result['stats']['graph_hits']} | "
-            f"Vector: {result['stats']['vector_hits']} | "
+            f"Vector: {result['stats']['vector_hits']}{own} | "
             f"Shown: {len(graph_results)} + {len(vector_results)} (budget: {budget}T, min-score: {min_score})[/dim]"
         )
 
@@ -459,10 +469,23 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--days", type=click.IntRange(min=1), default=None, help="Only notes of the last N days")
     @click.option("--all", "everything", is_flag=True, help="Notes of all time, without looking at recent ones first")
     def memory_search(query, project, limit, days, everything):
-        """Search cross-session memory: the last 10 days first, then 30 days, then all (newest session first)."""
+        """Search cross-session memory: the last 10 days first, then 30 days, then all (newest session first).
+
+        Claude Code's own memory is searched too and comes first, whatever its age unless --days is given.
+        """
         from collections import Counter
 
+        from ww.analytics.normalize import without_container
+        from ww.memory import claude_memory
         from ww.memory.mem0_client import Mem0Client
+
+        if project:
+            # app-worktrees holds the checkouts of app; its notes are kept under app.
+            project = without_container(project)
+        # Before the store, which can be missing or fail: these notes need nothing of it.
+        own, unread = claude_memory.find(query, project, days, min(limit, claude_memory.SHOWN))
+        if own or unread:
+            click.echo(claude_memory.said(own, unread) + "\n")
 
         try:
             mem0 = Mem0Client.from_config()
@@ -471,12 +494,7 @@ def register_memory_commands(main_group: click.Group) -> None:
             # did. This printed the reason and returned 0.
             raise click.ClickException(f"mem0 unavailable: {e}")
 
-        from ww.analytics.normalize import without_container
-
-        filters = {}
-        if project:
-            # app-worktrees holds the checkouts of app; its notes are kept under app.
-            project = filters["project"] = without_container(project)
+        filters = {"project": project} if project else {}
         from ww.memory import recent
 
         steps = (None,) if everything else ((days,) if days else recent.STEPS)
@@ -498,7 +516,7 @@ def register_memory_commands(main_group: click.Group) -> None:
             click.echo(f"No matching memories in the last {steps[-1]} days; search again without --days.")
             return
         if not results:
-            console.print("[dim]No matching memories found.[/dim]")
+            console.print("[dim]No matching memories found.[/dim]" if not own else "[dim]No session notes match.[/dim]")
             return
         click.echo(recent.said(period, steps) + "\n")
         for r in results:
