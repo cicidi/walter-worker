@@ -226,7 +226,7 @@
 <tr>
 <td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a></td>
-<td>A note found by its name, its text and in Chinese; by the singular and the plural of a word, by its forms in -ed and -ing; but not by another word that looks alike (<code>new</code> and <code>news</code>, <code>quit</code> and <code>quite</code>); nothing for a question that fits none; <code>--project</code>, <code>--days</code>, a moved folder, a damaged file, no folder; both commands and the MCP server show it, also when the store fails; Claude&#x27;s files stay as they were</td>
+<td>A note found by its name, its text and in Chinese; by the singular and the plural of a word, by its forms in -ed and -ing; but not by another word that looks alike (<code>new</code> and <code>news</code>, <code>quit</code> and <code>quite</code>); nothing for a question that fits none; <code>--project</code>, <code>--days</code>, a moved folder, a damaged file (a date that does not exist, very deep nesting, half a character), no folder; both commands and the MCP server show it, also when the store fails; without the store, <code>memory search</code> ends with exit status 0 after a match and 1 without one; Claude&#x27;s files stay as they were</td>
 <td><a href="../../../../../tests/python/test_claude_memory.py"><code>tests/python/test_claude_memory.py</code></a></td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -509,7 +509,17 @@
 <tr>
 <td>0.26.2</td>
 <td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: <code>memory search</code> without the store</td>
+</tr>
+<tr>
+<td>0.26.3</td>
+<td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: forms in -ed and -ing, words that look alike</td>
+</tr>
+<tr>
+<td>0.26.4</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: more damaged files</td>
 </tr>
 </tbody></table></div>
       </div>

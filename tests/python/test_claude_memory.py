@@ -140,6 +140,24 @@ def test_a_damaged_note_does_not_stop_the_search(own):
     assert "could not be read" in claude_memory.said([], unread)
 
 
+@pytest.mark.parametrize("line, name", [("created: 2026-02-30", "voucher"), ("tags: " + "[" * 5000, "bad"), ("name: \"\\ud800x\"", "\ufffdx"),
+                                        ("name: \"\\ud83d\\ude00\"", "\U0001f600"), ("name: [a, b]", "bad")])
+def test_a_note_with_a_strange_head_costs_only_itself(own, ask, line, name):
+    folder = own[0] / "projects" / SHOP / "memory"
+    head = line if line.startswith("name") else f"name: voucher\n{line}"
+    (folder / "bad.md").write_text(f"---\n{head}\n---\nvoucher rules\n", encoding="utf-8")
+    assert _names("voucher rules") == [name]
+    json.dumps(claude_memory.find("voucher rules")[0], ensure_ascii=False).encode("utf-8")
+    assert ask[1]("search", "voucher rules").exit_code == 0 and _names("refund window") == ["refund-window"]
+
+
+def test_a_file_name_that_is_no_text_costs_only_itself(own):
+    folder = own[0] / "projects" / SHOP / "memory"
+    (folder / os.fsdecode(b"caf\xe9.md")).write_text("voucher rules", encoding="utf-8")
+    (folder / os.fsdecode(b"gone\xe9.md")).symlink_to(folder / "nowhere.md")
+    json.dumps(claude_memory.find("voucher rules"), ensure_ascii=False).encode("utf-8")
+
+
 def test_no_folder_of_claude_is_no_error(monkeypatch, tmp_path):
     monkeypatch.setattr(claude_memory, "claude_dir", lambda _: tmp_path / "none")
     assert claude_memory.find("anything") == ([], [])
@@ -161,6 +179,32 @@ def test_a_failed_store_still_shows_it_and_is_still_a_failure(ask):
     ask[0].error = RuntimeError("the store is gone")
     result = ask[1]("search", "refund window")
     assert result.exit_code == 1 and "refund-window.md" in result.output and "the store is gone" in result.output
+
+
+@pytest.fixture
+def no_store(ask, monkeypatch):
+    from ww.memory.mem0_client import Mem0Client, SearchModelMissing
+
+    def missing(cls):
+        raise SearchModelMissing("the model is not on this machine yet")
+
+    monkeypatch.setattr(Mem0Client, "from_config", classmethod(missing))
+    return ask[1]
+
+
+def test_a_missing_store_is_a_notice_when_a_note_was_found(no_store):
+    result = no_store("search", "refund window")
+    assert result.exit_code == 0, result.output
+    assert "refund-window.md" in result.output and "Error" not in result.output
+    assert "Only Claude's own memory was searched: the model is not on this machine yet" in result.output
+
+
+def test_a_missing_store_is_a_failure_when_nothing_was_found(no_store, own):
+    result = no_store("search", "apple pie")
+    assert result.exit_code == 1 and "mem0 unavailable: the model is not on this machine yet" in result.output
+    (own[0] / "projects" / SHOP / "memory" / "gone.md").symlink_to("nowhere.md")
+    result = no_store("search", "apple pie")
+    assert result.exit_code == 1 and "gone.md" in result.output, "a file that could not be read is no match"
 
 
 def test_the_server_answers_with_it(ask):

@@ -490,6 +490,9 @@ def register_memory_commands(main_group: click.Group) -> None:
         try:
             mem0 = Mem0Client.from_config()
         except Exception as e:
+            if own:  # an answer all the same, as with `ww memory query`
+                click.echo(f"Only Claude's own memory was searched: {e}")
+                return
             # The search did not happen, so the exit status must not claim it
             # did. This printed the reason and returned 0.
             raise click.ClickException(f"mem0 unavailable: {e}")
