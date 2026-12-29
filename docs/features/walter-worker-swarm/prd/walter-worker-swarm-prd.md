@@ -183,3 +183,4 @@ PRD-AL to PRD-AX and PRD-BC are in the part [asking other models](walter-worker-
 | 0.15.0 | 2026-12-28 | The part on asking other models, PRD-AL to PRD-AX (cicidi/walter-worker#272) |
 | 0.16.0 | 2026-12-28 | PRD-BA and PRD-BB: the lead hands out every piece, and merges only when every check has passed (ARD-AW). PRD-AG no longer says that the lead does the work itself |
 | 0.17.0 | 2026-12-28 | PRD-BC, the rule for Codex, in the part on asking other models |
+| 0.18.0 | 2026-12-28 | PRD-BC limits what the rule for Codex allows, and is built last |

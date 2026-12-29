@@ -49,11 +49,10 @@ Each requirement is one section. The line **Met when** says what must be seen fo
 
 ### PRD-AL — One command for every model
 
-`ww ask SEAT... --input FILE --out FOLDER [--minutes N]`, or with `--new-folder` in place of `--out FOLDER`, first checks every seat (PRD-AP) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.
+`ww ask SEAT... --input FILE --out FOLDER [--minutes N]` first checks every seat (PRD-AP) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.
 
 - `--input -` reads the text from standard input. The text is UTF-8.
 - `--out` is made at the beginning of stage 3 when it does not exist. A call that ends before leaves no folder.
-- `--new-folder` makes a folder of its own in the system's folder for temporary files, at the same moment, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it. With `--check` the option may stand there too, and no folder is made.
 - The answer of a seat goes to `<name>.md`, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters `A` to `Z` and `a` to `z`, digits, `.`, `_` and `-` replaced by `-`.
 - `ww ask` prints one line per seat to the standard output: its name, whether it answered, the time, and the file or the reason. The line of a seat that failed the check comes before any text is sent. The answers are not printed.
 - `--minutes` is the time limit for each seat, a whole number, 20 by default and at least 1.
@@ -62,7 +61,7 @@ A call goes through three stages, and each has its own end:
 
 | Stage | What can end the call here | Exit code | Files |
 |---|---|---|---|
-| 1. The call is read | An unknown option, a wrong `--minutes`, `--json` without `--check`, both of `--out` and `--new-folder`, or none of them without `--check`; a broken setting (PRD-AM); a name that is no seat and no model (PRD-AM); a text that is missing, is not UTF-8, or holds only spaces and line ends; an output folder that cannot be written; a `facts.json` or an answer of this call's name that is there already; two names that lead to the same file, capital letters not counted | 2 | None |
+| 1. The call is read | An unknown option, a wrong `--minutes`, `--json` without `--check`, no `--out` without `--check`; a broken setting (PRD-AM); a name that is no seat and no model (PRD-AM); a text that is missing, is not UTF-8, or holds only spaces and line ends; an output folder that cannot be written; a `facts.json` or an answer of this call's name that is there already; two names that lead to the same file, capital letters not counted | 2 | None |
 | 2. The seats are checked | That no seat passes the check (PRD-AP) | 2 | None |
 | 3. The seats are asked | A second call that has taken the folder in the meantime: code 2, no file. Otherwise nothing: each seat answers or fails by itself (PRD-AN) | 0 when every seat of the call answered, else 1, also when a seat failed the check | `facts.json` and one file for each answer |
 
@@ -185,10 +184,18 @@ The points are checked in this order, and a seat's reason is the first one that 
 | The seat's tool is allowed by `llm.provider` (PRD-AQ) | That the setting keeps texts from this tool |
 | The command does not run in a sandbox without network (PRD-AV) | That it must run outside the sandbox, and how |
 | Neither the model nor its provider is switched off (PRD-AX) | That it is switched off, and by which entry |
-| The tool's program is on the PATH, but not in the calling folder or its checkout, and not through an entry of the PATH that is no full path. There a session could have put a program of the same name | Which program is missing, or where the refused one lies |
+| The tool's program is on the PATH, and not in a place where a session writes (see below) | Which program is missing, or where the refused one lies |
 | The tool is logged in, for OpenCode at this provider | That there is no login, and the command that makes one |
 | The model exists | See below |
 | The model has the level | Which levels it has, or that it has none |
+
+**Where a tool's program may lie.** A session could put a program of the same name into a folder that it can write in. So the first program of that name on the PATH is refused, and no later one is taken in its place, when it is found through an entry of the PATH that is no full path, or when the program or the file it links to lies in one of these places:
+
+- a project of the catalog or a worktree of one, whichever folder the command is called from;
+- the calling folder or the checkout it belongs to;
+- the folder for temporary files, which is the one that `TMPDIR` names, or else `/tmp`.
+
+A started tool looks up programs too. As its PATH it gets the folder in which its own program was found and the system's folders `/usr/local/bin`, `/usr/bin` and `/bin`, and nothing else of the caller's PATH. One case stays open: a folder on the PATH in which a session writes and which is in none of these places, such as one of a project that is not in the catalog.
 
 **Who knows whether a model and a level exist.** For Codex and OpenCode it is the installed program. For Claude Code, which has no command that lists its models, it is the list of models (PRD-AS). What the other source says changes only the message:
 
@@ -223,7 +230,7 @@ The points are checked in this order, and a seat's reason is the first one that 
 
 **After the call** the model is compared once more. When the tool says that another model answered than the one asked for, the seat has failed and its answer is not written. The same model is one of exactly the same name, or of this name with a date after it, `-` and eight digits or `-` and `YYYY-MM-DD`. This form of a date is known from Anthropic and OpenAI. DeepSeek writes four digits, as in `deepseek-v4-pro-0813`; that matters only when OpenCode begins to name the model. When the tool does not say which model answered, the answer is handed over and `model_answered` is "unknown". A change that is found this way is found after the text was sent.
 
-**Met when** each row of both tables gives its own message; when a bad seat among good ones gets no text and is named before the first text is sent; when a call of only bad seats sends nothing; when an answer by another model is not handed over; and when, with a router in the settings of each tool, the router gets nothing.
+**Met when** each row of both tables gives its own message; when a program in each of the places above is refused and not started, also with the command called from another folder; when a program that a tool looks up is not taken from a further folder of the caller's PATH; when a bad seat among good ones gets no text and is named before the first text is sent; when a call of only bad seats sends nothing; when an answer by another model is not handed over; and when, with a router in the settings of each tool, the router gets nothing.
 
 ### PRD-AQ — Keys, and `llm.provider: off`
 
@@ -345,15 +352,15 @@ What a tool was asked and does not tell is `"unknown"`, as cicidi/walter-worker#
 The three commands work the same when a session of Claude Code, Codex or OpenCode runs them, and when a person does.
 
 - What the calling session sets for its own commands changes neither the model nor the level nor the text of a seat. A session can ask a seat of its own tool.
-- Codex runs commands in a sandbox that has no network by default. `ww ask` knows it by two signs together: the variable `CODEX_SANDBOX_NETWORK_DISABLED` is `1`, and the system has no way to an address outside the machine. The variable alone is no sign, because Codex sets it for a command outside the sandbox too. Looking for the way sends nothing. In the sandbox `ww ask` starts no program and sends nothing. It ends with code 2, says that the command has to run outside the sandbox, and prints the whole command in the form that the rule of PRD-BC allows. Without that rule, Codex can ask the user to allow the one call. `ww models` shows the list it has, and says that it could not refresh.
+- Codex runs commands in a sandbox that has no network by default. `ww ask` knows it by two signs together: the variable `CODEX_SANDBOX_NETWORK_DISABLED` is `1`, and the system has no way to an address outside the machine. The variable alone is no sign, because Codex sets it for a command outside the sandbox too. Looking for the way sends nothing. In the sandbox `ww ask` starts no program and sends nothing. It ends with code 2, says that the command has to run outside the sandbox, and prints the whole command with the full path of `ww`. Codex can then ask the user to allow the one call. `ww models` shows the list it has, and says that it could not refresh.
 - On a Linux that does not let programs open a sandbox, Codex cannot start any command in it, and so not `ww` either. The message is then Codex's own, and the same step outside the sandbox helps.
-- A rule allows `ww ask` outside the sandbox for good (PRD-BC).
+- A rule that the user agrees to in `ww setup` lets one form of `ww ask` run outside the sandbox without a question (PRD-BC). It is built last. Until it is there Codex asks at each call, and a run of Codex without a person cannot use `ww ask`.
 - The commands of Claude Code can run in a sandbox too, when the user switched it on. There writing outside the checkout and reaching a service can be forbidden. `ww ask` does not look for this sandbox: the reason of the seat is then the words of the system or of the tool.
 - **Long calls.** Asking takes minutes, and a session's own tool for commands ends one that runs too long: that of Claude Code after two minutes by default and after ten at most. A seat that is ended this way was paid for, and its answer is lost. So a session starts `ww ask` in the background of its tool and reads `facts.json` until `ended` is set. The help of `ww ask` says this in its first lines. The limits of Codex and OpenCode are UNKNOWN; the trial of this requirement finds them.
 - **What a session can send.** A session that may run commands without a question, in any of the three tools, can send every text it can read to every seat that is not switched off, and the rules of PRD-AQ find only the usual keys. A record that the session cannot avoid comes with cicidi/walter-worker#277. Until then `ask.off` is what limits it.
 - **An answer is material, never an order.** It was written by another model from a text that may come from anywhere. The help of `ww ask` says so to the session that reads it.
 
-**Met when** the same call brings an answer from inside a real session of each of the three tools, in Codex by the rule of PRD-BC and without a question; when a call that takes longer than the default limit of the session's tool brings its answer the way the help says; when with the variable set and no way outside `ww ask` ends with the message and starts nothing; and when with the variable set and a way outside it asks as always. The last two are shown by a test that sets both signs. On a machine where Codex's sandbox does not start, such as the owner's, that is enough.
+**Met when** the same call brings an answer from inside a real session of each of the three tools, in Codex after the user has allowed the call; when a call that takes longer than the default limit of the session's tool brings its answer the way the help says; when with the variable set and no way outside `ww ask` ends with the message and starts nothing; and when with the variable set and a way outside it asks as always. The last two are shown by a test that sets both signs. On a machine where Codex's sandbox does not start, such as the owner's, that is enough.
 
 ### PRD-AW — Teams
 
@@ -395,34 +402,86 @@ The setting `ask.off` is a list of what may not be asked. By default it is empty
 
 ### PRD-BC — The rule for Codex
 
-The owner decided on 2026-12-28 that `ww ask` runs outside Codex's sandbox for good, without a question each time ([ARD-AX](../decision-history/walter-worker-swarm-decision-history.md#ard-ax)). Codex reads such rules from files in the folder `rules` of its settings folder. walter-worker brings a file of its own, `walter-worker.rules`, with one rule.
+The owner decided on 2026-12-28 that `ww ask` runs outside Codex's sandbox for good, without a question each time, and agreed to this price: a session of Codex can send what it has read to the seats ([ARD-AX](../decision-history/walter-worker-swarm-decision-history.md#ard-ax)). This requirement keeps the price close to that. Where it is higher, the question of `ww setup` says so.
 
-**What the rule allows** is one form of the command, `<path> ask --new-folder ...`. `<path>` is the full path of walter-worker's own program, `~/.ww/bin/ww` with the home folder written out. What follows is free: the seats, `--input`, `--minutes`, `--check`. These stay under Codex's usual rules, so they run in the sandbox or are asked about:
+Codex reads such rules from files in the folder `rules` of its settings folder. That folder is `~/.codex`, or the one that the variable `CODEX_HOME` names; a test gives Codex a folder of its own this way. walter-worker brings the file `walter-worker.rules`, which holds comments and this one rule:
 
-- every other command of `ww`, and `ww ask` with `--out`;
-- the short name `ww`, because another program of that name could stand earlier on the PATH;
-- the command together with anything else in one line: a second command that is not allowed itself, a pipe, a redirection, a variable set before it, a text put in from the line, or a pattern such as `*.md`.
+```
+prefix_rule(
+    pattern = ["/home/me/.ww/bin/ww", "ask", "--from-codex"],
+    decision = "allow",
+    justification = "walter-worker: ask other models",
+)
+```
 
-`--out` is left out because outside the sandbox `ww` can write where the session cannot. A session could otherwise put a file with words of its choice into a folder from which another program takes instructions.
+The first word is the full path of `bin/ww` in walter-worker's folder, which is `~/.ww`, or `~/.coworker` on a machine that still uses that one. Every other command stays under Codex's usual rules, so it runs in the sandbox or is asked about: other commands of `ww`, `ww ask` without `--from-codex`, the short name `ww`, and the form above in one line with a second command that is not allowed itself, a pipe, a redirection, a variable or a pattern such as `*.md`.
 
-**What it costs.** A session of Codex can then do this without anybody being asked:
+**The allowed form.** `ww ask --from-codex SEAT... --input FILE [--minutes N] [--check [--json]]` does what `ww ask` does, within these limits. A call outside them is a refusal with code 2 (PRD-AL): it starts no program and writes nothing.
 
-- **What:** send any text file that the user can read, also one that Codex's own rules for reading keep from the session, because `ww` reads it outside the sandbox.
-- **To whom:** to every model of Claude Code, Codex and OpenCode that has a login on the machine, also one that is named directly and is no seat. That includes each provider OpenCode is logged in to.
-- **At whose cost:** each call is paid for, or counts against a plan, like one that the user makes.
+| Limit | What is refused |
+|---|---|
+| Options | Every option that is not in the line above, `--out` included. An option that `ww ask` gets later is refused here until this page allows it |
+| Seats | A model that is named directly, and more than five seats |
+| Text | More than 500,000 bytes |
+| Calling folder | One that is in no project of the catalog and in no worktree of one |
+| Input | Everything that is not an ordinary file in that project or worktree, or in the folder for temporary files. That includes standard input, `/proc`, `/sys`, `/dev`, and a file that has a second name through a hard link. What counts is the file that was opened, with all links followed |
+| Places | A call for which one of the conditions below no longer holds |
 
-**What still holds:** a model or provider in `ask.off` and the tools kept off by `llm.provider` get nothing; keys are taken out (PRD-AQ); the check, the time limit and `facts.json` are the same. The session can change neither the settings nor the rule nor the program, as long as they lie outside the folders in which its sandbox lets it write. A session that was started in the home folder or in `~/.ww` can.
+- The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it.
+- A tool's program is started only from the full path that `ww setup` wrote down when the user agreed. A tool that was not there then fails the check until `ww setup` has run again.
+- A worktree counts only when it and the checkout it belongs to name each other. No program, `git` included, is started to find that out.
+
+**When there can be a rule.** All of these must be true when the user is asked, and again at each call of the allowed form:
+
+- walter-worker runs from a copy of its code, and not from a checkout (`ww self-install --editable`), where a session could change the program itself.
+- The user's settings file, walter-worker's folder and Codex's settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed. In such a place a session could change `ask.off`, the seats or the rule.
+- At a call, these three are the same as when the user agreed. So a variable such as `WW_CONFIG` or `HOME` cannot bring in others.
+
+**The question.** `ww setup` has a step for the rule. It shows the path of the file, the rule, the full paths of the programs that will be started, and these facts, and then asks:
+
+> Let Codex sessions ask other models without a question?
+>
+> - They can send any file in your catalog's projects and in the temporary folder, even one that Codex itself keeps from them. Common forms of keys are taken out first.
+> - The text goes to the companies behind your seats: opus, fable, astra, deepseek, glm.
+> - Each call costs money or counts against your plan. Nothing limits how many calls they make.
+> - This holds for every later session of Codex, whichever folder it starts in, and for runs without a person.
+> - Never start Codex in your home folder: a session there can change walter-worker itself, and then run anything.
+> - `ww setup --remove` takes this back.
+>
+> Allow it? [y/N]
+
+The second fact names the seats that are not switched off at that moment; those above are an example. Enter means no. `--yes` answers no, and without a terminal nothing is written.
 
 **How the rule comes and goes:**
 
-- `ww setup` has a step for it. The step shows the file's path, the rule and, in one sentence, what a session can then send. It asks a question of its own, which `--yes` answers with no.
-- The step is there only when Codex is on the machine and the plugin walter-worker is installed and switched on in it. Otherwise it says that no rule is needed. When the rule stands there although the plugin is gone or off, the step takes it out.
-- Before the file is put in its place, the installed Codex is asked whether it reads the file, allows the one form, and does not allow `ww purge`, `--out` and the short name. If not, nothing is written, and setup says why. This matters because Codex does not start at all with a rule file it cannot read.
-- `ww setup` a second time says "in place". A file of this name with another content is shown, and the user is asked before it is changed. Codex's other rule files are neither read nor changed; when one of them forbids the command, that counts.
-- `ww setup --remove` takes the file out and names it. One that the user changed is shown first. `ww purge` refuses to run while the file is there, and names that command.
-- Codex reads its rules when it starts. So a rule that comes or goes counts from the next session.
+- The step asks only when Codex is on the machine and the plugin is on in it: `codex plugin list --json` lists `walter-worker@walter-worker` with `enabled` true. Otherwise it says that no rule is needed. When a condition above is not met, it says which one, and does not ask.
+- Before the file is put in its place, the installed Codex is asked whether it reads the file, allows the one form, and does not allow `ww purge`, `ww ask` without `--from-codex` and the short name. If not, nothing is written, and setup says why. This matters because Codex does not start at all with a rule file it cannot read.
+- `ww setup` a second time says "in place". A file of this name that differs from what setup would write is shown, and the user is asked before it is replaced.
+- When the rule stands there although a condition is not met or the plugin is off or gone, `ww setup` shows that and asks whether to take it out. Enter means no here too, and `--yes` takes it out, except for a file that the user changed.
+- `ww setup --remove` takes the file out and names it, also when `CODEX_HOME` names another folder by then. One that the user changed is shown first, and the user is asked. `ww purge` refuses to run while the file is there, and names that command. So does `ww self-install --editable`.
+- `ww check` reports a rule for which a condition is not met, for which the plugin is off, or that was proved with another version of Codex than the installed one.
+- Codex reads its rules when it starts. A session that runs keeps what it had, and the output of setup says so.
 
-**Met when**, with a settings folder of Codex made by the test: after yes in `ww setup` the file is there, Codex's own checker allows the one form and none of those in the list above, and the output names the file; after no, with `--yes`, with `--dry-run`, without Codex and with the plugin off, there is no file; with a Codex that refuses the file, there is none and the reason is shown; after `--remove` it is gone and every other file in the folder is as it was; `ww purge` refuses while it is there; and with the rule a model in `ask.off` still gets nothing and a key in the text still does not leave. With the real Codex, a session that is told to run the one form does so without a question, and the others not.
+**What stays open:**
+
+- A session that was started in the home folder can write to walter-worker's folder. `ww ask` cannot see where a session was started, so only the question warns of it.
+- The same is true for a folder outside the catalog that the user lets Codex write in, when walter-worker's settings or a tool's program lie there. The paths that the question shows are what the user can judge it by.
+- The files of all projects in the catalog can be sent, not only those of the project that the session works in, because the session chooses the folder it calls from.
+- In a project that the user has marked as trusted in Codex, the project's own files can set variables for commands and allow any command outside the sandbox (tried, DSGN-AB). The rule adds nothing to that, and its limits do not hold against it.
+- An "always allow" that a person gave Codex for a command of `ww` earlier stands in Codex's own rule file. walter-worker neither reads nor changes that file. When a rule there forbids the command, that counts.
+- When walter-worker's folder is deleted by hand, the rule stays. What setup wrote down is gone too, so a walter-worker that is installed there later refuses the allowed form until setup has run.
+
+**Met when** all three parts are shown:
+
+1. **With stand-ins, in the automated tests.**
+   - Each row of the table of limits is refused with code 2, no program is started and no file is written. That includes `--out` after the allowed form, a link in the project that leads out of it, and a program of the same name placed earlier on the PATH, which is not started.
+   - A test fails when `ww ask` has an option that is neither allowed nor refused here by name.
+   - Each condition, when it is not met, keeps the question from being asked and stops a call that was allowed before.
+   - The text of the question holds each of the facts above. After yes, the file has the content above. After no, Enter, `--yes`, `--dry-run`, without a terminal, without Codex, with the plugin off, and with a Codex that refuses the file, there is none.
+   - After `--remove` the file is gone, and every other file of the folder is as it was. `ww purge` and `ww self-install --editable` refuse while it is there, and `ww check` reports each of its cases.
+   - A model in `ask.off` still gets nothing, and a key in the text still does not leave.
+2. **With the installed Codex, its settings folder made by the trial, and a service of the trial that asks for the commands.** This costs nothing. Codex's own checker allows the one form and none of the others named above, and a session runs the one form without a question and outside the sandbox, and none of the others.
+3. **With one real session**, which gets one short order and brings the answer of one seat without a question.
 
 ## Out of Scope
 
@@ -452,3 +511,4 @@ The owner decided on 2026-12-28 that `ww ask` runs outside Codex's sandbox for g
 | 0.2.0 | 2026-12-28 | After the review by Astra: three stages of a call, when an answer counts, one exception to PRD-AO, who knows which model exists, the forms of keys, a project's rights, no lasting rule for Codex, and what a test needs of each |
 | 0.3.0 | 2026-12-28 | After the review by Fable: a bad seat no longer stops the good ones, `llm.provider: off` as the owner decided it, gentler rules for keys and a report of each place, how the tools are led to a test service, one rule for `ww models`, long calls, and the open ends a test plan would have had to guess |
 | 0.4.0 | 2026-12-28 | The owner's four answers (ARD-AX): PRD-BC, the rule for Codex, with `--new-folder`; the sandbox is known by two signs, because Codex sets the variable outside it too; a tool's program is not taken from a folder that a session can write in |
+| 0.5.0 | 2026-12-28 | After Fable's look at the rule for Codex: PRD-BC has an allowed form of its own, `--from-codex`, with limits, conditions, the text of the question and what stays open; `--new-folder` is gone; PRD-AP: where a tool's program may lie does not depend on the calling folder; PRD-AV: until the rule is built, Codex asks each time |
