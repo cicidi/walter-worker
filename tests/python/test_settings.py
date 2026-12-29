@@ -137,6 +137,32 @@ def test_a_worktree_of_a_catalog_project_counts(home):
     assert settings.get("tracker.type", tree) == "github"
 
 
+@pytest.mark.parametrize("claim", ["the repository", "the entry of another worktree", "a folder with commondir", "an entry of its own"])
+def test_a_folder_that_only_says_it_is_a_worktree_does_not_count(home, claim):
+    """A worktree counts when the repository knows it too: anybody can write a file `.git` into a folder."""
+    repo = project(home)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "first"], check=True)
+    subprocess.run([*git, "worktree", "add", "-q", str(home / "fix")], check=True)
+    folder = home / "cloned"
+    write(folder / ".ww/walter-worker.json", {"tracker": {"type": "github"}})
+    if claim == "a folder with commondir":
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+        (folder / ".git/commondir").write_text(str(repo / ".git"))
+    elif claim == "an entry of its own":
+        entry = folder / "x/worktrees/fix"
+        entry.mkdir(parents=True)
+        (entry / "gitdir").write_text(f"{folder}/.git\n")
+        (entry / "commondir").write_text(str(repo / ".git"))
+        (entry / "HEAD").write_text("ref: refs/heads/x\n")
+        (folder / ".git").write_text(f"gitdir: {entry}\n")
+    else:
+        (folder / ".git").write_text(f"gitdir: {repo}/.git{'/worktrees/fix' * (claim != 'the repository')}\n")
+    assert settings.get("tracker.type", folder) == "local"
+    assert any("not a project of the catalog" in problem for problem in settings.explain(folder)[1])
+
+
 def test_a_project_outside_the_catalog_is_not_read(home):
     folder = project(home, "cloned", listed=False)
     file = write(folder / ".ww/walter-worker.json", {"tracker": {"type": "github"}})
@@ -442,3 +468,20 @@ def test_config_show_works_in_a_folder_that_was_deleted(home, monkeypatch):
     monkeypatch.chdir(gone)
     gone.rmdir()
     assert settings.explain()[1] == []
+
+
+@pytest.mark.parametrize("value", ["0", "-5", "3601", "2.5", "true", "soon"])
+def test_a_time_for_the_model_that_cannot_be_is_refused(home, value):
+    """A wait of no time fails every call, and one of weeks ends capture with an error of the timer."""
+    done = CliRunner().invoke(main, ["config", "set", "llm.timeout", "--", value])
+    assert done.exit_code == 1 and "is not a whole number from 1 to 3600" in done.output, done.output
+    assert not settings.user_file().exists()
+    file = write(home / ".ww/walter-worker.json", {"llm": {"timeout": json.loads(value) if value != "soon" else value}})
+    values, problems = settings.explain(only="llm.timeout")
+    assert values[0].value == 120 and problems[0].startswith(f"{file}: llm.timeout: ")
+
+
+@pytest.mark.parametrize("value", [1, 300, 3600])
+def test_the_time_for_the_model_is_kept(home, value):
+    assert CliRunner().invoke(main, ["config", "set", "llm.timeout", str(value)]).exit_code == 0
+    assert settings.get("llm.timeout") == value

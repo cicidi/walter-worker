@@ -329,8 +329,33 @@ def _opencode_version(mark: Path) -> str:
     return f" in OpenCode {said[0]}" if said else ""
 
 
+#: What OpenCode takes from the clone; the scripts call the `ww` that is built.
+OPENCODE_PARTS = (".opencode/coworker-analytics", "skills", "src/ww/analytics/hooks")
+
+
+def _files(source: Path) -> dict[str, bytes]:
+    """The files under OPENCODE_PARTS, without what running them leaves."""
+    return {str(f.relative_to(source)): f.read_bytes() for part in OPENCODE_PARTS for f in (source / part).rglob("*")
+            if f.is_file() and not {"__pycache__", "node_modules"} & set(f.parts)}
+
+
+def _is_another_version(clone: Path, home: Path, used: float) -> bool:
+    """OpenCode was used after `ww` was built, and it loads another version of walter-worker from the clone."""
+    from . import installer
+    build = installer.read_build(home)
+    try:
+        source, built = Path(build["source"]), datetime.fromisoformat(build["built_at"]).timestamp()
+        if used < built or build.get("editable") or installer.build_key(clone) == build["build_key"]:
+            return False
+        if source.resolve() == clone.resolve():  # the clone was changed after the build
+            return True
+        return source.is_dir() and not (source / ".git").exists() and _files(source) != _files(clone)
+    except (OSError, KeyError, TypeError, ValueError):  # no build by the installer, or a file that cannot be read
+        return False
+
+
 def check_opencode_plugin(home: Path) -> Result:
-    """walter-worker's plugin was loaded when OpenCode was last used on its screen.
+    """walter-worker's plugin was loaded when OpenCode was last used on its screen, and is of the version of `ww`.
 
     Two times of files are compared: OpenCode's list of prompts, which is not read, and the plugin's mark (mark.ts).
     """
@@ -346,12 +371,19 @@ def check_opencode_plugin(home: Path) -> Result:
     if not used or max(used, seen) > time.time() + MAX_UNMARKED_SECONDS:  # never used, or the clock was ahead
         return None
     version = _opencode_version(mark) if seen else ""
-    if used <= seen + MAX_UNMARKED_SECONDS:
-        return True, f"walter-worker's plugin was loaded{version} when OpenCode was last used"
     plugins = [p for p in _registered_plugins(home) if p.is_dir()]
+    clone = places.folder() / "src" / "walter-worker"
+    update = f"sh {_shown(clone / OPENCODE_SCRIPT, home)} update"
+    another = ""
+    if any(p.parents[1].resolve() == clone.resolve() for p in plugins) and _is_another_version(clone, home, used):
+        another = (f"OpenCode loads walter-worker from {_shown(clone, home)}, which is another version than ww; "
+                   f"update both with {update}, and then quit OpenCode and start it again")
+    if used <= seen + MAX_UNMARKED_SECONDS:
+        return (False, another) if another else \
+            (True, f"walter-worker's plugin was loaded{version} when OpenCode was last used")
     if used < _changed_at(config.GLOBAL_CONFIG) or \
             any(not 0 < _changed_at(p / "mark.ts") < used - OLD_SESSION_SECONDS for p in plugins):
-        return None
+        return (False, another) if another else None
     if mark.is_dir():
         return False, f"{_shown(mark, home)} is a folder, so walter-worker's plugin in OpenCode cannot leave its mark; delete it"
     last, at = (time.strftime("%Y-%m-%d %H:%M", time.localtime(t)) if t else "never" for t in (seen, used))
@@ -361,11 +393,10 @@ def check_opencode_plugin(home: Path) -> Result:
         return False, (f"{said}it is not installed: curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/"
                        f"{OPENCODE_SCRIPT} | sh -s -- install, and then quit OpenCode and start it again")
     checkout = plugins[0].parents[1]
-    todo = f"update it with sh {_shown(checkout / OPENCODE_SCRIPT, home)} update" \
-        if checkout.resolve() == (places.folder() / "src" / "walter-worker").resolve() else f"update {_shown(checkout, home)}"
+    todo = f"update it with {update}" if checkout.resolve() == clone.resolve() else f"update {_shown(checkout, home)}"
+    todo = another or f"quit OpenCode and start it again; if this line stays, {todo}"
     log = Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share") / "opencode" / "log"
-    return False, (f"{said}quit OpenCode and start it again; if this line stays, {todo}; "
-                   f"if that does not help, OpenCode's log in {_shown(log, home)} may say why: search it for \"plugin\"")
+    return False, (f"{said}{todo}; if that does not help, OpenCode's log in {_shown(log, home)} may say why: search it for \"plugin\"")
 
 
 # ── the names from before (walter-worker DSGN-L) ─────────────────────────────
@@ -456,6 +487,19 @@ def check_old_names(home: Path) -> Result:
     return True, "these are still in use, and a later version ends them:" + "".join(f"\n    {line}" for line in said)
 
 
+# ── the data of an older install (DSGN-Y) ────────────────────────────────────
+
+
+def check_old_data(home: Path) -> Result:
+    """Projects and features in the older form, which nothing reads. Without them this check does not apply."""
+    from . import old_layout
+    found = old_layout.found()
+    if not found:
+        return None
+    return False, (f"{' and '.join(found)} in {_shown(places.folder(), home)} came from an older install and are not read. "
+                   "To convert them: ww migrate; to see first what it does: ww migrate --dry-run")
+
+
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
@@ -464,6 +508,7 @@ QUICK = {
     "tmux": check_tmux,
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
+    "old data": check_old_data,
 }
 
 

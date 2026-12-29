@@ -696,7 +696,7 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--skip-existing/--no-skip-existing", default=True, help="Skip sessions with existing entries")
     def memory_train(limit, target_skills, target_experiences, skip_existing):
         """Batch-train mem0 from all past sessions in analytics.db."""
-        from ww.memory.train import run_training_pipeline
+        from ww.memory.train import AWAY_AFTER, run_training_pipeline
         from ww.memory.mem0_client import BriefClient, Mem0Client
         from ww.memory.llm import LLMClient, model_available
         from ww.analytics.db import get_db
@@ -728,8 +728,16 @@ def register_memory_commands(main_group: click.Group) -> None:
             f"[green]Training complete: {stats['sessions_processed']} sessions, "
             f"{stats['lessons_extracted']} lessons[/green]"
         )
+        if stats.get("stopped"):
+            click.echo(f"The model gave no answer for {AWAY_AFTER} sessions in a row, so training stopped. "
+                       "Run it again when the model answers.")
+        if waiting := stats.get("queued", 0) + stats.get("waiting", 0):
+            click.echo(f"{waiting} session{' waits' if waiting == 1 else 's wait'} in the queue; "
+                       "tried again at a later session start or end, or with ww llm-queue retry.")
         if stats["errors"]:
-            console.print(f"[yellow]{len(stats['errors'])} errors[/yellow]")
+            console.print(f"[yellow]{len(stats['errors'])} error{'' if len(stats['errors']) == 1 else 's'}[/yellow]")
+            for line in stats["errors"][:5]:
+                click.echo(line)
 
 
     @memory.command("validate")

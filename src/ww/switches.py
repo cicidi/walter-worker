@@ -198,7 +198,10 @@ def put(name: str, value: str) -> str:
     elif name == "opencode":
         from .options import set_opencode_enabled
 
-        set_opencode_enabled(on)
+        try:
+            set_opencode_enabled(on)
+        except OSError as exc:
+            raise settings.Refused(f"coworker.yaml is not changed: {exc}") from exc
     else:
         from .cli_migrate import switch_status_line
 
