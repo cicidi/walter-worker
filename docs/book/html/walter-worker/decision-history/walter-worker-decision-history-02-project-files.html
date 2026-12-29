@@ -40,19 +40,49 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AF">ARD-AF</a></td>
+<td>2026-12-28</td>
+<td>In a personal project <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> becomes <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. In a company project it stays and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>. The owner. The user says which kind a project is, and it is never guessed.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AE">ARD-AE</a></td>
+<td>2026-12-28</td>
+<td>Whenever <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is hidden or the private context cannot be handed over, somebody is told. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AD">ARD-AD</a></td>
+<td>2026-12-28</td>
+<td>The private files in the folders above are handed over too, as a second text. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AC">ARD-AC</a></td>
+<td>2026-12-28</td>
+<td>Nothing private is moved on a machine as long as an older session runs or an agent&#x27;s installed walter-worker is older. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AB">ARD-AB</a></td>
+<td>2026-12-28</td>
+<td>The change of a shared file is one commit on a new local branch, made in a temporary worktree and not pushed. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AA">ARD-AA</a></td>
+<td>2026-12-28</td>
+<td>Only <code>ww upgrade</code> moves files, and it does not ask before it moves private ones. A command that writes never moves anything. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
 <td>2026-12-28</td>
-<td>The private text is handed over by hook entries of its own, also outside the catalog, and only the file of the session&#x27;s own checkout. The agent.</td>
+<td>The private text is handed over by hook entries of its own, also outside the catalog. The agent. Its last part, only the file of the session&#x27;s own checkout, is changed by <a href="#ard-ad">ARD-AD</a>.</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
+<td><del><a class="id-ref" href="#ARD-Y">ARD-Y</a></del></td>
 <td>2026-12-28</td>
-<td>A repository in which a session from before this change runs waits with the move, and is written to under the old name until then. The agent.</td>
+<td><del>A repository in which a session from before this change runs waits with the move, and is written to under the old name until then. The agent.</del> Replaced by <a href="#ard-ac">ARD-AC</a>.</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td><del><a class="id-ref" href="#ARD-X">ARD-X</a></del></td>
 <td>2026-12-28</td>
-<td><code>ww upgrade</code> moves the files. It ignores the new name through the repository&#x27;s own list, merges no texts, and leaves the change of a shared file uncommitted and announced to git. The agent.</td>
+<td><del><code>ww upgrade</code> moves the files. It ignores the new name through the repository&#x27;s own list, merges no texts, and leaves the change of a shared file uncommitted and announced to git. The agent.</del> Replaced by <a href="#ard-aa">ARD-AA</a> and <a href="#ard-ab">ARD-AB</a>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
@@ -66,13 +96,49 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-af"></a>
+<h4 id="ARD-AF"><a class="id-ref" href="#ARD-AF">ARD-AF</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a>, <a class="id-ref" href="#ARD-AB">ARD-AB</a></p>
+<p>The owner, in a session on 2026-12-28, in answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-K">QUES-K</a>: 「对于我的个人项目的, claude 改名AGENT.md 2 另一个是公司项目的要在claude md 里面加上 还要看AGENTS.md 和AGENTS.local.md」. In English: for my personal projects, rename the Claude file to AGENT.md (read as <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, the name of <a class="id-ref" href="#ARD-V">ARD-V</a>); in a company project, add to the CLAUDE.md that AGENTS.md and AGENTS.local.md are to be read too. For company projects this changes the &quot;no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> stays&quot; of <a class="id-ref" href="#ARD-V">ARD-V</a>.</p>
+<p>*How the kind is known.* The agent worked this out. The catalog holds nothing that says it: <code>team</code> and <code>owners</code> are free texts, and a repository&#x27;s address says who hosts it. So the user is asked once, and the answer stands in the catalog. A wrong guess in one direction changes a company&#x27;s file; no guess costs one question. Rejected: taking an unanswered project for a company one, as the skill research of the-super-lab does for a topic, because that too would make a change nobody asked for.</p>
+<p>*The form of the lines.* A sentence for both files and an <code>@</code> line for <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, by the trials in design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>. Rejected: an <code>@</code> line for <code>AGENTS.local.md</code>, because the text then arrives twice beside the hand-over. Rejected: a sentence alone, because <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> then does not arrive by itself. Rejected: <code>@</code> lines alone, because in a session that starts in a subfolder they do nothing, without a word.</p>
+<p>*Automatic.* For a personal project the commit is made without a further question. It changes nothing the user works with until the branch is merged.</p>
+<a id="ard-ae"></a>
+<h4 id="ARD-AE"><a class="id-ref" href="#ARD-AE">ARD-AE</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a>, <a class="id-ref" href="#ARD-W">ARD-W</a></p>
+<p>The review of 2026-12-28 showed that a session loses the shared rules without a word when a Claude file comes back, when an old private file is left in another worktree or in the folder of the worktrees, and when a session starts in a subfolder with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> of its own. The first version of the design told it only to somebody who ran <code>ww check</code>. The issue itself asks that a failed hand-over is seen.</p>
+<p>The edit gate refuses once and not for good: the refusal reaches the model whatever else failed, and a second refusal would lock out a session that can do nothing about the cause. Rejected: refusing every edit until the file is gone. Rejected: a card on the Live page beside the status line, because one place that works without the plugin is enough.</p>
+<a id="ard-ad"></a>
+<h4 id="ARD-AD"><a class="id-ref" href="#ARD-AD">ARD-AD</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a>, <a class="id-ref" href="#ARD-Z">ARD-Z</a></p>
+<p>R5 of the issue, marked there as the agent&#x27;s decision, hands over only the checkout&#x27;s own file. The review showed what that takes away: the file in the folder that holds the worktrees, the notes that <code>ww memory refresh</code> and the autoworker write into the home folder&#x27;s file, and the main checkout&#x27;s file for a worktree inside it. All three reach Claude Code today. A second hook entry has 10,000 characters of its own, and both arrived whole and once in every kind of session that was tried (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-Q">DSGN-Q</a>). So nothing has to be taken away.</p>
+<p>Rejected: one entry for all files, because a long file above could push out the checkout&#x27;s own.</p>
+<a id="ard-ac"></a>
+<h4 id="ARD-AC"><a class="id-ref" href="#ARD-AC">ARD-AC</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p>A session keeps the hooks it was started with. With only the new file in the checkout, the edit gate of <code>5d5f66bd</code> refused an edit, and a running session had lost the private text after its conversation was shortened. <a class="id-ref" href="#ARD-Y">ARD-Y</a> let each repository wait for its own sessions. The review found two gaps in that. An agent whose installed walter-worker is old can start such a session the day after the move. And the gate looks at the repository of the edited file, so a session elsewhere can be stopped too. One rule for the whole machine closes both. It also needs no writing under the old name, which <a class="id-ref" href="#ARD-Y">ARD-Y</a> had as an exception to R1.</p>
+<p>Rejected: moving at once and telling the user to restart every session, because a refused edit in the middle of a task looks like a fault. Rejected: a link under the old name, because in a trial it hid <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> as the file itself does.</p>
+<a id="ard-ab"></a>
+<h4 id="ARD-AB"><a class="id-ref" href="#ARD-AB">ARD-AB</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p><a class="id-ref" href="#ARD-X">ARD-X</a> left the change in the working folder and announced the new file to git (<code>git add --intent-to-add</code>). The review tried that state, and the author repeated the two worst cases: <code>git restore .</code> leaves an empty <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside the old <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and a merge of an unrelated change refuses to run. A plain rename lets <code>git commit -a</code> commit the removal alone. A staged one stopped every real merge in the reviewer&#x27;s trial. None of the three is safe to leave in a folder where somebody works.</p>
+<p>A commit on a branch of its own changes nothing there, and it can be looked at, merged, or deleted. It is a commit, though, and R10 of the issue says &quot;commits nothing&quot;; that is why the owner is asked (<a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a>).</p>
+<p>Rejected: pushing the branch or opening a pull request, because that shows the change to others before the owner has seen it.</p>
+<a id="ard-aa"></a>
+<h4 id="ARD-AA"><a class="id-ref" href="#ARD-AA">ARD-AA</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p>R8 to R10 of the issue name <code>ww upgrade</code>. It is one command for all projects and shows with <code>--dry-run</code> what it will do. In the first version a command that writes, such as <code>ww feature activate</code>, moved the file on its way. The review showed that a change of the standing rules would then have moved the file of every checkout before there was a list or a report. With one mover there is one set of rules.</p>
+<p>It does not ask before it moves the private files, because each has a copy and both names are read. A machine that gets only updates of the plugin is told at the start of a session.</p>
+<p>Two parts of <a class="id-ref" href="#ARD-X">ARD-X</a> stay. *The repository&#x27;s own list:* an entry in <code>info/exclude</code> holds for every worktree and changes no committed file, while a line in <code>.gitignore</code> would be one more change in each repository and is missing in a worktree on another branch. *No merging:* two different texts can hold two features, and only a person knows which is right.</p>
+<p>Rejected: moving at the start of a session. It works, since Claude Code read the files after the hook had moved them in each of 7 trials. But it would change folders while other sessions work there and nobody looks. The folder of walter-worker itself was moved only by a command too (<a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>). Rejected: <code>ww upgrade --undo</code>, because the newer program would go on with the new names; the way back is in design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a>.</p>
 <a id="ard-z"></a>
 <h4 id="ARD-Z"><a class="id-ref" href="#ARD-Z">ARD-Z</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a></p>
 <p>Claude Code allows 10,000 characters for each hook and replaces a longer text by a preview. The message at the start of a session is already allowed 8,600 for two of its parts, so the private text would push the whole message out. Two entries arrived whole in a trial with 9,900 characters each (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>).</p>
 <p>Outside the catalog nothing was told to a model until now (install-and-uninstall <a class="id-ref" href="#ARD-V">ARD-V</a>). Claude Code read the old private file in every folder, though, so without this exception a project outside the catalog would lose its notes with the new name.</p>
-<p>That only the checkout&#x27;s own file is handed over is R5 of the issue, marked there as the agent&#x27;s decision. What it takes away is put before the owner in <a class="id-ref" href="../design/walter-worker-design.html#QUES-L">QUES-L</a>.</p>
+<p>That only the checkout&#x27;s own file is handed over is R5 of the issue, marked there as the agent&#x27;s decision. <a class="id-ref" href="#ARD-AD">ARD-AD</a> changes it.</p>
 <p>Rejected: one entry for everything, for the reason above. Rejected: raising the limit with <code>additionalContextLimit</code>, because Claude Code 2.1.349 ignored it in the trials.</p>
+<p><strong>后来的修改。</strong> The files in the folders above are handed over too (<a href="#ard-ad">ARD-AD</a>).</p>
 <a id="ard-y"></a>
 <h4 id="ARD-Y"><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
@@ -98,6 +164,7 @@
 <p>The owner decided it in cicidi/walter-worker#286 on 2026-12-28: any of the three agents can be the main one, so the names shall belong to none. cicidi/the-super-lab#138, whose skills read the new names first, was released before.</p>
 <p>From <a class="id-ref" href="walter-worker-decision-history.html#ARD-S">ARD-S</a> one part stays: <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the rules of a project for every agent.</p>
 <p>Rejected: <code>AGENTS.override.md</code> for the private text, because Codex reads it in place of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<p><strong>后来的修改。</strong> In a company project the <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> stays (<a href="#ard-af">ARD-AF</a>).</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -108,6 +175,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-V">ARD-V</a> to <a class="id-ref" href="#ARD-Z">ARD-Z</a> (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review: <a class="id-ref" href="#ARD-AA">ARD-AA</a> to <a class="id-ref" href="#ARD-AE">ARD-AE</a> of the lead, <a class="id-ref" href="#ARD-X">ARD-X</a> and <a class="id-ref" href="#ARD-Y">ARD-Y</a> replaced, <a class="id-ref" href="#ARD-Z">ARD-Z</a> changed in part; <a class="id-ref" href="#ARD-AF">ARD-AF</a> of the owner</td>
 </tr>
 </tbody></table></div>
       </div>

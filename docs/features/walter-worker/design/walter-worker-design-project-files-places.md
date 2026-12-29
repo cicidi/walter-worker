@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # walter-worker — Design: every place that names the project files
 
-This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its line numbers are those of commit `5d5f66bd`. It was made with `git grep -nE "CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md"`; when a task begins, the same command gives the lines of that day. "Private file" means `CLAUDE.local.md` and "shared file" means `CLAUDE.md`. The last column names the task of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) that changes the place.
+This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its line numbers are those of commit `90652b2f`. It was made with `git grep -nE "CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md"`; when a task begins, the same command gives the lines of that day. "Private file" means `CLAUDE.local.md` and "shared file" means `CLAUDE.md`. It finds what is written in this repository. What it cannot find: the user's own `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, older skills in the user's folder that write a `CLAUDE.md`, and Claude Code's `/init` and `/import` (DSGN-T and DSGN-W deal with them). The pages under `docs/book/html` are built from the documents. The last column names the task of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) that changes the place.
 
 ## The program, `src/ww/`
 
@@ -52,7 +52,7 @@ This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its
 | `memory/inject.py:1,4,28,72,75,84,123,279`, `memory/wrong_history.py:4,128`, `memory/__init__.py:9` | comments and one log line; the path comes from the caller | IMPL-AC |
 | `memory/llm.py:337`, `backup.py:222`, `semantic_merge.py:1,208,250` | comments about Claude Code's own files; stay | none |
 | `memory/validate.py:125` | tells a model not to read the private file | IMPL-AC |
-| `purge.py:173` | takes our blocks out of every private file; comments in 11, 44, 161 | IMPL-W |
+| `purge.py:173` | takes our blocks out of every private file; comments in 11, 44, 161. What the uninstaller says (PRD-AR) is IMPL-Z | IMPL-W |
 | `rules.py:4,164`, `settings.py:174` | comments; the help of a setting | IMPL-AC |
 | `tasks.py:237` | the text of a task handed to an agent | IMPL-AC |
 | `templates/global_claude_md.py:156,160,169` | the template for the user's own file names a project's files; line 175 names `~/.claude/CLAUDE.md` and stays | IMPL-AC |
@@ -66,18 +66,22 @@ This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its
 
 | Place | What it does with the name | Task |
 |---|---|---|
-| `.opencode/coworker-analytics/index.ts:87` | asks the start script again when a private file changed; comment in 83 | IMPL-W |
+| `.opencode/coworker-analytics/index.ts:89` | asks the start script again when a private file changed; comment in 85 | IMPL-W |
 | `hooks/hooks.json` | names no file, and gets the two new entries of DSGN-R. The plugin for Codex uses the same `hooks.json` | IMPL-X |
 | `setup/opencode-cursor.sh` | names none of the files; Cursor gets only skills from it | none |
 | `setup/uninstall.sh:41` | comment about the old installer; stays | none |
 | `scripts/seed_dashboard.py:49` | invented data for pictures | IMPL-AC |
+
+## Not there yet
+
+These places name none of the files today and change all the same: `models.py:93-106`, `cli.py:1012-1063` and `cli_check.py` get the kind of a project and the check (IMPL-AA, IMPL-AB).
 
 ## Skills and documents
 
 | Place | Task |
 |---|---|
 | `skills/dashboard/SKILL.md:81,101`, `skills/init/SKILL.md:31,32,34`, `skills/project/SKILL.md:71`, `skills/walter-worker-fix/SKILL.md:29,58`, `skills/worktree-lead/SKILL.md:20,23` | IMPL-AC |
-| `AGENTS.md:9,32,38,54`, `CLAUDE.md:1`, `.gitignore:34` | IMPL-AC |
+| `AGENTS.md:9,32,38,54`, `CLAUDE.md:1`, `.gitignore:34` | IMPL-AE |
 | `README.md:5,35,87,129,135,214,216,263` | IMPL-AC |
 | `coworker-blueprint.md`, 62 lines | IMPL-AC |
 | `CHANGELOG.md:34,38` are history and stay | none |
@@ -98,7 +102,7 @@ Specifications that state the current state, without decision histories, change 
 
 ## Tests
 
-53 files hold 350 such lines. Most make a private file for the program to read. A test changes in the task that changes its subject; one case that reads the old name stays for each reader, because DSGN-S still reads it. `tests/python/test_repo_hygiene.py:256-259` asks for this repository's `CLAUDE.md` and changes in IMPL-AC.
+53 files hold 350 lines with an old name. With the lines that name `AGENTS.md` the search finds 54 files and 357 lines. Most make a private file for the program to read. A test changes in the task that changes its subject; one case that reads the old name stays for each reader, because DSGN-S still reads it. `tests/python/test_repo_hygiene.py:256-259` asks for this repository's `CLAUDE.md` and changes in IMPL-AE.
 
 - `tests/analytics/test_data.py:12`
 - `tests/analytics/test_hooks.py:718,858,865,877,882,890,892,895`
@@ -108,7 +112,7 @@ Specifications that state the current state, without decision histories, change 
 - `tests/field/world.py:32,88,159,160,164,188`
 - `tests/hooks/on-pre-tool.bats:56,166`
 - `tests/hooks/on-session-start.bats:14,60,70,71,77,85,92,100,107,115,168,181,192,203,212,423,424,427,428,433,439,440,443,444,446,450,451,478,485,493,496,499,545,556,589,598,607,628,646,700,729,737`
-- `tests/hooks/opencode-rules.bats:98,139,191,211`
+- `tests/hooks/opencode-rules.bats:104,145,197,217`
 - `tests/python/conftest.py:56,258,269`
 - `tests/python/test_backup.py:276,280`
 - `tests/python/test_claude_adapter.py:37,43,74,79,98,706,709,725,729,735,736,739,743,747,750,751,758,761,776,779,795,820,832,855,1135`
@@ -158,4 +162,5 @@ Specifications that state the current state, without decision histories, change 
 
 | Version | Date | Description |
 |---|---|---|
-| 0.1.0 | 2026-12-28 | The list at `5d5f66bd` (cicidi/walter-worker#286) |
+| 0.1.0 | 2026-12-28 | The list at `90652b2f` (cicidi/walter-worker#286) |
+| 0.2.0 | 2026-12-28 | Lines of `90652b2f`; what a search cannot find; the tasks of the changed plan |

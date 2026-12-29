@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="walter-worker--design-every-place-that-names-the-project-files">walter-worker — Design: every place that names the project files</h2>
-<p>This list belongs to <a href="walter-worker-design-project-files.html#dsgn-s">DSGN-S</a>. Its line numbers are those of commit <code>5d5f66bd</code>. It was made with <code>git grep -nE &quot;CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md&quot;</code>; when a task begins, the same command gives the lines of that day. &quot;Private file&quot; means <code>CLAUDE.local.md</code> and &quot;shared file&quot; means <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. The last column names the task of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> that changes the place.</p>
+<p>This list belongs to <a href="walter-worker-design-project-files.html#dsgn-s">DSGN-S</a>. Its line numbers are those of commit <code>90652b2f</code>. It was made with <code>git grep -nE &quot;CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md&quot;</code>; when a task begins, the same command gives the lines of that day. &quot;Private file&quot; means <code>CLAUDE.local.md</code> and &quot;shared file&quot; means <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It finds what is written in this repository. What it cannot find: the user&#x27;s own <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code>, older skills in the user&#x27;s folder that write a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and Claude Code&#x27;s <code>/init</code> and <code>/import</code> (<a class="id-ref" href="walter-worker-design-project-files.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-W">DSGN-W</a> deal with them). The pages under <code>docs/book/html</code> are built from the documents. The last column names the task of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> that changes the place.</p>
 <h3 id="the-program-srcww">The program, <code>src/ww/</code></h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Place</th>
@@ -226,7 +226,7 @@
 </tr>
 <tr>
 <td><code>purge.py:173</code></td>
-<td>takes our blocks out of every private file; comments in 11, 44, 161</td>
+<td>takes our blocks out of every private file; comments in 11, 44, 161. What the uninstaller says (<a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a>) is <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
 </tr>
 <tr>
@@ -277,8 +277,8 @@
 <th>Task</th>
 </tr></thead><tbody>
 <tr>
-<td><code>.opencode/coworker-analytics/index.ts:87</code></td>
-<td>asks the start script again when a private file changed; comment in 83</td>
+<td><code>.opencode/coworker-analytics/index.ts:89</code></td>
+<td>asks the start script again when a private file changed; comment in 85</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a></td>
 </tr>
 <tr>
@@ -302,6 +302,8 @@
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 </tr>
 </tbody></table></div>
+<h3 id="not-there-yet">Not there yet</h3>
+<p>These places name none of the files today and change all the same: <code>models.py:93-106</code>, <code>cli.py:1012-1063</code> and <code>cli_check.py</code> get the kind of a project and the check (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AA">IMPL-AA</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a>).</p>
 <h3 id="skills-and-documents">Skills and documents</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Place</th>
@@ -313,7 +315,7 @@
 </tr>
 <tr>
 <td><code>AGENTS.md:9,32,38,54</code>, <code>CLAUDE.md:1</code>, <code>.gitignore:34</code></td>
-<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a></td>
 </tr>
 <tr>
 <td><code>README.md:5,35,87,129,135,214,216,263</code></td>
@@ -381,7 +383,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="tests">Tests</h3>
-<p>53 files hold 350 such lines. Most make a private file for the program to read. A test changes in the task that changes its subject; one case that reads the old name stays for each reader, because <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-S">DSGN-S</a> still reads it. <code>tests/python/test_repo_hygiene.py:256-259</code> asks for this repository&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and changes in <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a>.</p>
+<p>53 files hold 350 lines with an old name. With the lines that name <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> the search finds 54 files and 357 lines. Most make a private file for the program to read. A test changes in the task that changes its subject; one case that reads the old name stays for each reader, because <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-S">DSGN-S</a> still reads it. <code>tests/python/test_repo_hygiene.py:256-259</code> asks for this repository&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and changes in <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a>.</p>
 <ul>
 <li><code>tests/analytics/test_data.py:12</code></li>
 <li><code>tests/analytics/test_hooks.py:718,858,865,877,882,890,892,895</code></li>
@@ -391,7 +393,7 @@
 <li><code>tests/field/world.py:32,88,159,160,164,188</code></li>
 <li><code>tests/hooks/on-pre-tool.bats:56,166</code></li>
 <li><code>tests/hooks/on-session-start.bats:14,60,70,71,77,85,92,100,107,115,168,181,192,203,212,423,424,427,428,433,439,440,443,444,446,450,451,478,485,493,496,499,545,556,589,598,607,628,646,700,729,737</code></li>
-<li><code>tests/hooks/opencode-rules.bats:98,139,191,211</code></li>
+<li><code>tests/hooks/opencode-rules.bats:104,145,197,217</code></li>
 <li><code>tests/python/conftest.py:56,258,269</code></li>
 <li><code>tests/python/test_backup.py:276,280</code></li>
 <li><code>tests/python/test_claude_adapter.py:37,43,74,79,98,706,709,725,729,735,736,739,743,747,750,751,758,761,776,779,795,820,832,855,1135</code></li>
@@ -446,7 +448,12 @@
 <tr>
 <td>0.1.0</td>
 <td>2026-12-28</td>
-<td>The list at <code>5d5f66bd</code> (cicidi/walter-worker#286)</td>
+<td>The list at <code>90652b2f</code> (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>Lines of <code>90652b2f</code>; what a search cannot find; the tasks of the changed plan</td>
 </tr>
 </tbody></table></div>
       </div>

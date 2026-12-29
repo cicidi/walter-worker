@@ -152,7 +152,7 @@ walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). `ww` writes only marked
 
 The global rules template stays in the repository as a reference file that a user may copy by hand; `ww upgrade` no longer merges it.
 
-Planned: the private file becomes `AGENTS.local.md`, and `ww upgrade` moves both files ([walter-worker DSGN-T](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-t)).
+Planned: the private file becomes `AGENTS.local.md`, and `ww upgrade` moves it ([walter-worker DSGN-T](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-t)). The uninstaller will say where these files are ([DSGN-V](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-v)).
 
 ### DSGN-G Install, update, uninstall, purge and services
 
@@ -430,3 +430,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.44.0 | 2026-12-28 | DSGN-G: `ww service install` and `remove` take `--dry-run` |
 | 0.45.0 | 2026-12-28 | DSGN-G: what the opencode plugin does; QUES-C answered for opencode (cicidi/walter-worker#273) |
 | 0.46.0 | 2026-12-28 | DSGN-F: the planned names of the two files (cicidi/walter-worker#286) |
+| 0.46.1 | 2026-12-28 | DSGN-F: what the uninstaller will say (cicidi/walter-worker#286) |

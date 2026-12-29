@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # walter-worker — Decision History
 
-Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history. ARD-V to ARD-Z, about the two files of a project, are in [part 02](walter-worker-decision-history-02-project-files.md).
+Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history. ARD-V to ARD-AF, about the two files of a project, are in [part 02](walter-worker-decision-history-02-project-files.md).
 
 ## Decision Log
 
@@ -184,3 +184,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.13.0 | 2026-12-28 | ARD-S added |
 | 0.14.0 | 2026-12-28 | ARD-T added |
 | 0.16.0 | 2026-12-28 | Part 02 added, ARD-V to ARD-Z; ARD-S is replaced by ARD-V (cicidi/walter-worker#286) |
+| 0.16.1 | 2026-12-28 | Part 02 goes to ARD-AF (cicidi/walter-worker#286) |

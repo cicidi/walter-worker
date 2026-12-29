@@ -14,30 +14,32 @@ This is a part of the [implementation plan](walter-worker-impl-plan.md). It buil
 ## Global Constraints
 
 - Every commit on `master` is a new version of the plugin (install-and-uninstall ARD-I). So after each task the program has to work for a checkout with the old files, with the new ones and with both.
-- Reading the new names is merged before anything writes them or moves a file.
-- A test uses a home folder of its own. No task touches the files of a real project; the owner's machine comes last, in IMPL-AD.
+- Reading the new names is merged before anything writes them, and everything that tells about a hidden file before anything is moved.
+- Only `ww upgrade` moves a file or makes a commit in a project. No task runs it on a real project before IMPL-AD.
+- A test uses a home folder of its own.
 - Each task changes its documents and tests in the same pull request. The test plan gets its cases with the code.
 - What is built for Claude Code is built for Codex too, or the design says why not.
 
 ## Acceptance Criteria
 
-The acceptance criteria of the issue hold, and the four goals of the [PRD part](../prd/walter-worker-prd-project-files.md) are met.
+The acceptance criteria of the issue hold, with three changes: R5 (the files above are handed over too), R9 (a company project keeps its `CLAUDE.md`) and R10 (the change of a shared file is a commit on a local branch). The goals of the [PRD part](../prd/walter-worker-prd-project-files.md) are met.
 
 ## What has to wait
 
-Three branches touch the same files and are not merged. This was read with `git diff origin/master...<branch>` on 2026-12-28.
+Two branches touch the same files and are not merged. This was read with `git diff origin/master...<branch>` on 2026-12-28, when `master` was at `90652b2f`.
 
 | Branch | Shared files | Waits for it |
 |---|---|---|
-| `feat/272-ask-any-model` | `src/ww/cli.py`, `src/ww/settings.py`, `README.md`, `tests/python/conftest.py`, documents of walter-worker-swarm and memory-platform | IMPL-W, IMPL-Y, IMPL-Z, IMPL-AC |
+| `feat/272-ask-any-model` | `src/ww/cli.py`, `src/ww/settings.py`, `README.md`, `tests/python/conftest.py`, documents of walter-worker-swarm and memory-platform | IMPL-W, IMPL-Y, IMPL-Z, IMPL-AB, IMPL-AC |
 | `feat/275-answer-codex` | `src/ww/tui/board.py`, `src/ww/dashboard/static/app/pages-core.js`, `README.md`, the documents on agents beside Claude Code | IMPL-W, IMPL-AC |
-| `feat/285-opencode-plugin-check` | `.opencode/coworker-analytics/index.ts`, `src/ww/cli_check.py`, `tests/hooks/opencode-rules.bats` | IMPL-W, IMPL-AA |
 
-So the code begins when all three are merged, and the list of places is made again then. IMPL-X alone shares no file of the program with them, but it needs IMPL-W. The new tests of `feat/272-ask-any-model` write `CLAUDE.md` files on purpose, to see what reaches a model; the guard test of IMPL-W has to know them.
+So the code begins when both are merged, and the list of places is made again then. The check of OpenCode's plugin (cicidi/walter-worker#285) is merged. The new tests of `feat/272-ask-any-model` write `CLAUDE.md` files on purpose, to see what reaches a model; the guard test of IMPL-W has to know them.
+
+IMPL-Z and IMPL-AB also wait for the owner's answer to QUES-N.
 
 ## Execution order
 
-IMPL-W is first and alone. IMPL-X and IMPL-AA can then run at the same time. IMPL-Y follows IMPL-X, IMPL-Z follows IMPL-Y. IMPL-AB needs IMPL-Z, IMPL-AA and the answer to QUES-K. IMPL-AC and IMPL-AD come last. After IMPL-Z the private files are done; the shared ones can wait without harm, because Claude Code goes on reading a `CLAUDE.md`.
+IMPL-W is first and alone, IMPL-X follows. Then IMPL-Y and IMPL-AA can run at the same time. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
 
 ## IMPL-W — Everything reads both names
 
@@ -52,97 +54,123 @@ Files: the rows of the list that name IMPL-W, `src/ww/project_files.py`, a guard
 
 Verify: for each reader one case with only the new file, one with only the old one and one with both; the old name alone gives the same results as before; `ww tracker resolve` gives the project's own tracker in a project that has only the new file; a tracker issue in the old file does not count for another feature.
 
-## IMPL-X — Claude Code is given the private file
+## IMPL-X — The private files are handed over, and a failure is seen
 
 Status: todo
 
-The two hook entries and their script (DSGN-R), and the mark of a new session (DSGN-V). The mark comes with this task and not with IMPL-W: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened. QUES-M is answered here.
+The script with its two texts, the entries for the start of a session and of a helper, the mark, the line in the status line, and the one refusal of the edit gate (DSGN-R). The mark comes with this task and not with IMPL-W: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened.
 
 **Depends on:** IMPL-W
-**Blocks:** IMPL-Y
+**Blocks:** IMPL-Y, IMPL-AA
 
-Files: `hooks/hooks.json`, `src/ww/analytics/hooks/on-private-context.sh`, `src/ww/analytics/hooks/on-session-start.sh`
+Files: `hooks/hooks.json`, `src/ww/analytics/hooks/on-private-context.sh`, `src/ww/analytics/hooks/on-session-start.sh`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/analytics/draw_status.py`
 
-Verify: with the stand-in server of DSGN-Q, a word of the new file is in the first request, in the one after `/compact`, in one that starts in a subfolder, and in that of a subagent; with the old file alone it is there once; a text of 12,000 characters arrives cut, with the note, and the message of `on-session-start.sh` arrives whole beside it; a tracked file is not handed over; a word of a file one folder above is not in the request, and its path is; Codex gets the text once; a session of each agent has its mark, also after a resume.
+Verify: with the stand-in server of DSGN-Q and the hooks from the installed plugin,
 
-## IMPL-Y — Everything writes the new name
+- a word of the checkout's file and one of a file above are each in the request once: at the start, after `/compact`, in a session that starts in a subfolder, in one in a worktree inside the checkout, in a subagent, and in a teammate of both kinds, there also after five messages.
+- With the old file alone a word is there once. A tracked file is not handed over. A text of 12,000 characters arrives cut, with the note, and the message of `on-session-start.sh` arrives whole beside it. Two runs in the same state give the same bytes.
+- In Codex: the text once, also after it shortened its conversation. The hooks the user approved before, the edit gate among them, still run without a new approval; if they do not, the new entries go into a file of their own. A helper has the text after the approval.
+- With a script that fails, the first edit is refused once and the second goes through; with the plugin off, the status line says it.
+
+## IMPL-Y — New private files get the new name
 
 Status: todo
 
-`private_file_for_writing` and `move_private` for one folder, with the ignoring, the copy, the record and the wait for older sessions (DSGN-S "Writing", DSGN-T, DSGN-V). The writers use them: `ww init`, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes.
+`private_file_for_writing` with the ignoring (DSGN-S "Writing", DSGN-T "Ignoring"). The writers use it: `ww init`, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes. When a new file is made while an older session runs, the command says that this session has to be resumed to see it.
 
 **Depends on:** IMPL-W, IMPL-X
 **Blocks:** IMPL-Z
 
 Files: the rows of the list that name IMPL-Y, `src/ww/project_files.py`
 
-Verify: after `ww init`, `ww feature activate` and a change of the rules in a new project there is an `AGENTS.local.md` and no Claude file, and `git status` does not show it, in a new worktree either; every row of the first table of DSGN-T; with a running session that has no mark the old file is written, and the old edit gate of `5d5f66bd` lets that session edit; a run stopped after each step is finished by the next one and no line is missing.
+Verify: after `ww init`, `ww feature activate` and a change of the rules in a new project there is an `AGENTS.local.md` and no Claude file, and `git status` does not show it, in a new worktree either; with an old file there, the same commands change that file and make no second one; with a tracked `AGENTS.local.md` nothing is written and the message says why.
 
 ## IMPL-Z — `ww upgrade` moves the private files
 
 Status: todo
 
-All checkouts and the folders above them, `--dry-run`, the questions, the report, `--undo`, and the line at the start of a session (DSGN-T, DSGN-V). The rewriting of old feature markers, which `ww upgrade` does today, runs first and knows both names.
+`move_private`, all checkouts with their subfolders and the folders above them, the look at older sessions and programs, `--dry-run`, the report, the line at the start of a session, and what the uninstaller says (DSGN-T, DSGN-V). The rewriting of old feature markers, which `ww upgrade` does today, runs first and knows both names.
 
-**Depends on:** IMPL-Y
+**Depends on:** IMPL-Y, IMPL-AA
 **Blocks:** IMPL-AB, IMPL-AC
 
-Files: `src/ww/cli.py`, `src/ww/marker_migration.py`, `src/ww/project_files.py`, `src/ww/analytics/hooks/on-session-start.sh`
+Files: `src/ww/cli.py`, `src/ww/marker_migration.py`, `src/ww/project_files.py`, `src/ww/analytics/hooks/on-session-start.sh`, the uninstaller
 
-Verify: on a prepared catalog with two worktrees, a file in the folder above and one in the home folder, every file is where DSGN-T says; `--dry-run` and a second run change nothing; a repository with an older session is left and moved by the next run after that session ended; `--undo` brings the old names back with a line that was added after the move; the report names a line with `@path`.
+Verify: on a prepared catalog with two worktrees, a file in the folder above, one in a subfolder and one in the home folder, every file is where DSGN-T says; every row of its table; a file above that lies in another repository does not show in that one's `git status`; `--dry-run` and a second run change nothing; a run stopped after each step is finished by the next one and no line is missing; one older session, one old plugin of each agent and one old checkout of OpenCode each stop the whole run and are named; `ww restore project-files` brings the old bytes back; the copies can be read by the user only.
 
-## IMPL-AA — `ww check` names what hides `AGENTS.md`
-
-Status: todo
-
-The check `project files` (DSGN-W).
-
-**Depends on:** IMPL-W
-**Blocks:** IMPL-AB
-
-Files: `src/ww/cli_check.py`, `src/ww/project_files.py`
-
-Verify: each obstacle of DSGN-W in a prepared folder is named with its path; a project without one passes; `~/.claude/CLAUDE.md` is no finding; nothing is written.
-
-## IMPL-AB — `ww upgrade` moves the shared file
+## IMPL-AA — Nothing is hidden in silence
 
 Status: todo
 
-DSGN-U, with the answer to QUES-K. It does not begin before that answer.
+The notice at the start of a session, the two refusals of the edit gate, and the check `project files` (DSGN-W).
+
+**Depends on:** IMPL-W, IMPL-X
+**Blocks:** IMPL-Z, IMPL-AB
+
+Files: `src/ww/analytics/hooks/on-session-start.sh`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`
+
+Verify: each obstacle of DSGN-W in a prepared folder is named with its path, in all three places where it can be; the first edit is refused once and the second goes through; making a `CLAUDE.md` is refused in a project with only an `AGENTS.md`, and allowed with the line `@AGENTS.md`; a `CLAUDE.md` with that line gives no notice anywhere; `~/.claude/CLAUDE.md` is no finding; nothing is written.
+
+## IMPL-AB — The shared file, by the kind of the project
+
+Status: todo
+
+The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's.
 
 **Depends on:** IMPL-Z, IMPL-AA
 **Blocks:** IMPL-AC
 
-Files: `src/ww/cli.py`, `src/ww/project_files.py`
+Files: `src/ww/models.py`, `src/ww/cli.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`
 
-Verify: every row of the table of DSGN-U; with an old Claude Code, with the setting on `claude-md`, and with a Claude file above, nothing is changed and the reason is given; an uncommitted change in either file stops the move; afterwards `git diff --cached` is empty, `git commit -a` commits the rename whole, and only the checkout of the catalog has changed.
+Verify:
 
-## IMPL-AC — The words, and this repository
+- No kind, a kind that is neither of the two, `--yes`, and a run without a terminal: no branch, and the project is named.
+- Personal: every row of the table of DSGN-U, and each obstacle stops it, among them an old private file in another worktree and in the folder of the worktrees.
+- Company: the commit only adds the lines, a second run adds none, the text of `CLAUDE.md` before them is the same byte for byte, and `.gitignore` is untouched. In a session each of the three files arrives once.
+- Both: the user's checkout, with unfinished work on another branch, is the same before and after; the branch has no upstream; nothing is pushed; a commit hook that refuses leaves neither a branch nor a worktree.
+
+## IMPL-AC — The words
 
 Status: todo
 
-Messages, templates, skills, the README and the documents of the current state use the new names (PRD-AQ). This repository loses its `CLAUDE.md`, its `AGENTS.md` names the new private file, and `ww init` no longer prints the command that makes a `CLAUDE.md`. The parts on agents beside Claude Code take over the table of DSGN-P. A row for this in the list of features is not needed: the user gets no new command.
+Messages, templates, skills, the README and the documents of the current state use the new names (PRD-AQ), and `ww init` no longer prints the command that makes a `CLAUDE.md`. The parts on agents beside Claude Code take over the table of DSGN-P. The release notes say what changes for a user, and what a colleague notices.
 
 **Depends on:** IMPL-Z, IMPL-AB
 **Blocks:** IMPL-AD
 
-Files: the rows of the list that name IMPL-AC, `tests/python/test_repo_hygiene.py`, `CHANGELOG.md`
+Files: the rows of the list that name IMPL-AC, `CHANGELOG.md`
 
-Verify: a search finds the old names only in the module, the move, their tests, the texts about the move, and the histories; a session of Claude Code in this repository has the rules of `AGENTS.md`.
+Verify: a search finds the old names only in the module, the move, company projects, their tests, the texts about them, this repository's own shared files (IMPL-AE), and the histories.
 
 ## IMPL-AD — Real sessions, then the owner's machine
 
 Status: todo
 
-First a real session of Claude Code and of Codex on an invented project, by hand. Then `ww upgrade --dry-run` on the owner's machine; the owner reads the list and says whether the real run follows.
+First real sessions of Claude Code and of Codex on an invented project, by hand. The question is whether a rule is followed, not only repeated. A rule that a model would not follow by itself stands once in `CLAUDE.local.md` and once in `AGENTS.local.md`, with several tries each. If the second is followed less often, the work stops here and the owner decides (DSGN-Q).
+
+Then `ww upgrade --dry-run` on the owner's machine. The owner reads the list, says the kind of each project and whether the real run follows.
 
 **Depends on:** IMPL-AC
+**Blocks:** IMPL-AE
+
+Verify: the first goal of the PRD part, in both agents, also after the conversation was shortened and in a teammate; `ww check` has no finding for the owner's projects, or the owner knows each one.
+
+## IMPL-AE — This repository's own `CLAUDE.md`
+
+Status: todo
+
+Last of all. The repository has many worktrees with an old private file each and one in the folder above them, so its rules would be hidden in all of them if this came earlier. It goes the way of every personal project: the branch that `ww upgrade` makes, then a pull request. `AGENTS.md` names the new private file, `.gitignore` gets it, and the test that asks for a `CLAUDE.md` changes.
+
+**Depends on:** IMPL-AD
 **Blocks:** none
 
-Verify: the first goal of the PRD part, in both agents, also after the conversation was shortened; `ww check` has no finding for the owner's projects, or the owner knows each one.
+Files: `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `tests/python/test_repo_hygiene.py`
+
+Verify: before the merge, `ww check` names no old private file in any checkout of the repository or above one; afterwards a session of Claude Code in the main checkout and one in a worktree have the rules of `AGENTS.md`.
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | IMPL-W to IMPL-AD (cicidi/walter-worker#286) |
+| 0.2.0 | 2026-12-28 | After a review: one mover (IMPL-Y, IMPL-Z), notices before moves (IMPL-X, IMPL-AA), the kind of a project (IMPL-AB), this repository last (IMPL-AE); cicidi/walter-worker#285 is merged |

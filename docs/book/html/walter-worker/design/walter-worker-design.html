@@ -131,7 +131,7 @@
 <td>The project&#x27;s two files (planned)</td>
 <td><code>src/ww/project_files.py</code></td>
 <td><a href="walter-worker-design-project-files.html">the part of this design</a></td>
-<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a> to <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AQ">PRD-AQ</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a> to <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a></td>
 </tr>
 </tbody></table></div>
 <a id="dsgn-k"></a>
@@ -475,21 +475,28 @@
 <tr>
 <td id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></td>
 <td><code>ww upgrade</code> moves a project&#x27;s committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. Also where other people commit?</td>
-<td>Recommended: only when the user asks for that project, because a colleague with an older Claude Code or a <code>CLAUDE.local.md</code> would lose the rules (<a href="walter-worker-design-project-files.html#dsgn-u">DSGN-U</a>). Not decided; <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a> waits for it</td>
+<td>decided (the owner, 2026-12-28): in a personal project yes; in a company project the file stays and gets lines that lead to the new ones (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-af">ARD-AF</a>)</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></td>
 <td>Private text in a folder above a checkout reaches Claude Code today. With R5 of #286 it no longer does. Is that wanted?</td>
-<td>This also concerns the memory notes that <code>ww</code> writes in the home folder. Recommended: yes, the session is told the path and the report names the file (<a href="walter-worker-design-project-files.html#dsgn-r">DSGN-R</a>). Not decided; the plan follows the recommendation</td>
+<td>decided (the lead, 2026-12-28): nothing is taken away, those files are handed over too (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ad">ARD-AD</a>); the owner&#x27;s word is asked in <a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
-<td>Does Codex run a <code>SubagentStart</code> hook of a plugin, and does the helper get the text?</td>
-<td>Documented, not tried. <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a> finds it out</td>
+<td>Does Codex run a <code>SubagentStart</code> hook, and does the helper get the text?</td>
+<td>decided by a trial with Codex 0.180.0: yes, and the start hook runs again after the conversation was shortened (<a href="walter-worker-design-project-files.html#dsgn-q">DSGN-Q</a>). From the plugin it was not tried; <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a> does</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
+<td>The lead changed three things in the words of #286. The change of a shared file is one commit on a local branch, not &quot;commits nothing&quot; (R10). The private files of the folders above are handed over, not only the checkout&#x27;s own (R5). And &quot;automatic&quot; means one command, <code>ww upgrade</code>, which a line at the start of a session names. Does the owner agree?</td>
+<td>Recommended: yes to all three (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-aa">ARD-AA to ARD-AE</a>). Not answered; the plan follows them, and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a> wait for the answer</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -803,6 +810,11 @@
 <td>0.26.0</td>
 <td>2026-12-28</td>
 <td>Part added: the project&#x27;s two files, <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-P">DSGN-P</a> to <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-W">DSGN-W</a>; <a class="id-ref" href="#QUES-K">QUES-K</a> to <a class="id-ref" href="#QUES-M">QUES-M</a> (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.27.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-L">QUES-L</a> and <a class="id-ref" href="#QUES-M">QUES-M</a> decided, <a class="id-ref" href="#QUES-N">QUES-N</a> added; <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a> (cicidi/walter-worker#286)</td>
 </tr>
 </tbody></table></div>
       </div>
