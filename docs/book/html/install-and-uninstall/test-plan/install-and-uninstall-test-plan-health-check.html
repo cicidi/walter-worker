@@ -201,7 +201,7 @@
 <td>the clone is older than <code>ww</code>, or newer; the plugin is also not loaded; OpenCode was not used since; the parts OpenCode uses are the same; <code>ww</code> from a checkout of the user&#x27;s own; no <code>build.json</code></td>
 <td>fail, with the script&#x27;s <code>update</code> in the message; one message for both; quiet in all other cases</td>
 <td>check: <code>test_opencode_of_another_version_*</code>; by hand: a clone at an older commit, a build from a plugin folder and OpenCode 1.19.5, then the <code>update</code></td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FS"><a id="tst-fs"></a><a class="id-ref" href="#TST-FS">TST-FS</a></td>
@@ -209,7 +209,7 @@
 <td>the commands of the README, on a new machine, with only <code>~/.coworker</code>, and after the move</td>
 <td>each works, and after <code>update</code> the clone and <code>ww</code> are at one commit and a new skill is linked</td>
 <td><code>test_opencode_cursor_script.py</code> <code>test_the_commands_of_the_readme_work_with_both_folder_names</code></td>
-<td>not run</td>
+<td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
 <p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>

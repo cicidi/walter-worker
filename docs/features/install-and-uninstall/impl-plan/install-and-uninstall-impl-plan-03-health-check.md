@@ -107,7 +107,7 @@ Files: `src/ww/cli_check.py`, `README.md`
 
 Verify: TST-FR and TST-FS pass.
 
-Status: todo
+Status: done 2026-12-28 (commit `100c1276`)
 
 ## Change Log
 
