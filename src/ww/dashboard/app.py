@@ -1,6 +1,8 @@
+import asyncio
 import base64
 import binascii
 import html
+import ipaddress
 import json
 import logging
 import os
@@ -92,14 +94,40 @@ def _local_host(scope) -> bool:
     return re.sub(r":\d+$", "", host) in LOCAL_HOSTS
 
 
+def _on_loopback(scope) -> bool:
+    """Whether the request came in on the loopback address. Unlike Host, the one who asks does not write this."""
+    address = (scope.get("server") or ("",))[0]
+    try:
+        return ipaddress.ip_address(address).is_loopback
+    except ValueError:
+        return address in LOCAL_HOSTS
+
+
+_reading: asyncio.Task | None = None
+
+
+async def _read_password() -> tuple[str, str]:
+    """The password, or why it cannot be read. Requests that come during a read wait for that one.
+
+    It can come from a slow command. In the event loop that would stop every other request, and one read for each
+    request would let somebody without a login take all the threads of the server.
+    """
+    global _reading
+    if _reading is None or _reading.done() or _reading.get_loop() is not asyncio.get_running_loop():
+        _reading = asyncio.create_task(run_in_threadpool(settings.secret_or_why, "dashboard.password"))
+    return await asyncio.shield(_reading)  # one who goes away does not take the read from the others
+
+
 class BasicAuthMiddleware:
     """HTTP Basic Auth on every request.
 
-    On only when WW_DASHBOARD_PASSWORD is set (user name from
-    WW_DASHBOARD_USER, default "coworker"), so a loopback-only dashboard
-    asks for none; it answers only to LOCAL_HOSTS instead. With a password a
+    On only when the setting dashboard.password is set (user name from
+    dashboard.user, default "coworker"), so a loopback-only dashboard
+    asks for none; it answers only to LOCAL_HOSTS on the loopback address instead. With a password a
     rebound name needs no check: the browser has no login for it. Both are read
     per request, so tests and restarts see the current value. The CLI refuses to listen beyond loopback without a password.
+
+    A password that is set and cannot be read closes the dashboard: 503 for every request, until it can be read.
 
     An address that sends AUTH_FAIL_LIMIT wrong passwords within
     AUTH_FAIL_WINDOW seconds gets 429 until the window passes, whatever it
@@ -111,13 +139,18 @@ class BasicAuthMiddleware:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
-        password = settings.secret("dashboard.password")
         if scope["type"] == "websocket":  # none is offered: a browser lets any site open one to this machine
             return await send({"type": "websocket.close", "code": 1008})
         if scope["type"] != "http":
             return await self.inner(scope, receive, send)
+        password, why = await _read_password()
+        if why:
+            said = f"its password cannot be read: {why}" if _on_loopback(scope) else "run `ww check` on its machine to see why"
+            await send({"type": "http.response.start", "status": 503,
+                        "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
+            return await send({"type": "http.response.body", "body": f"The dashboard is closed: {said}\n".encode()})
         if not password:
-            if _local_host(scope):
+            if _local_host(scope) and _on_loopback(scope):
                 return await self.inner(scope, receive, send)
             await send({"type": "http.response.start", "status": 403,
                         "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
@@ -235,7 +268,7 @@ def api_session_summary_write(session_id: str):
     from ww.memory.llm import ModelUnavailable
 
     try:
-        return outcome.generate(session_id)
+        return outcome.generate(session_id, at_most=300)  # llm.timeout can be an hour
     except outcome.Unknown:
         raise HTTPException(status_code=404, detail="No such session, or it holds no prompt to summarise.")
     except outcome.Busy:
@@ -637,6 +670,11 @@ def api_v2_memory_roi(mine: bool = False):
 @app.get("/api/v2/memory/graph-answer")
 def api_v2_graph_answer(q: str):
     return _readable(queries_memory_roi.graph_answer, q)
+
+
+@app.get("/api/v2/memory/own")
+def api_v2_own_notes(q: str = "", project: str = "", type: str = "", limit: Limit = 200, mine: bool = False):
+    return queries_memory_roi.own_notes(q=q, project=project, type_=type, limit=limit, ran=_ran(mine))
 
 
 @app.get("/api/v2/memories")

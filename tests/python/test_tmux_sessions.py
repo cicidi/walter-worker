@@ -107,6 +107,9 @@ def world(monkeypatch):
         (programs / "claude").write_text(CLAUDE)
         (programs / "claude").chmod(0o755)
         server.env["PATH"] = f"{programs}{os.pathsep}{server.env['PATH']}"
+        # A pane's shell is a login shell. On macOS /etc/profile puts the system's folders first (path_helper), and an
+        # installed Claude Code would run in place of the stand-in. ~/.profile is read after it.
+        (server.home / ".profile").write_text(f'PATH="{programs}:$PATH"\n')
         with monkeypatch.context() as patch:
             # As in a hook. The socket is named, so a bare `tmux` cannot reach another server.
             patch.setenv("TMUX", f"{server.socket},1,0")

@@ -906,7 +906,7 @@ def _summary(feature: str, rows: list[dict], session: str, transcript: str, llm,
         return ""
     from .memory.llm import LLMClient, ModelUnavailable
     if llm is None:
-        llm = LLMClient(timeout=90)
+        llm = LLMClient()
     files = list(dict.fromkeys(r["path"] for r in rows))
     question = PROMPT.format(
         language=language.for_prompt(), feature=feature, checkout=rows[-1]["checkout"], files=redact("\n".join(files[-60:])), digest=text)

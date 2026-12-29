@@ -12,7 +12,7 @@ from rich.table import Table
 
 from .config import (
     GLOBAL_DIR, GLOBAL_CONFIG, project_config_here,
-    load_global_config, load_project_config, merged_config, load_project_catalog, save_project_catalog,
+    load_global_config, load_project_config, merged_config, load_project_catalog, save_project_catalog, catalog_alone,
     load_feature, save_feature, SKILL_NAME_RULE, valid_skill_name,
 )
 from .models import (
@@ -1015,6 +1015,7 @@ def _full_path(path: str) -> str:
 @click.option("--path", "local_path", default=None, help="Local directory")
 @click.option("--repo", default=None, help="Git remote URL")
 @click.option("--team", default=None, help="Owning team")
+@catalog_alone()
 def project_add(name, local_path, repo, team):
     """Add a project to the catalog. A folder in place of NAME is added under the folder's own name."""
     if "/" in name or name in (".", "..", "~"):
@@ -1061,6 +1062,7 @@ def project_add(name, local_path, repo, team):
 @click.option("--remove-slack", "not_channels", multiple=True, help="Take a Slack channel away")
 @click.option("--deploy", "deploy", multiple=True,
               help="A fact about where it runs, KEY=VALUE (env=prod); KEY= takes one away. Never a secret")
+@catalog_alone()
 def project_edit(
     name, local_path, repo, add_upstream, add_downstream, kp_url, kp_type, team, owners, not_owners, oncall,
     channels, not_channels, deploy
@@ -1119,6 +1121,7 @@ def project_edit(
 
 @project.command("remove")
 @click.argument("name")
+@catalog_alone()
 def project_remove(name):
     """Remove a project from the catalog."""
     catalog = load_project_catalog()

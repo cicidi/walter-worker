@@ -152,7 +152,8 @@ def earlier_turns(data) -> tuple[int, str]:
             for line in lines:
                 if not first and (found := re.search(r'"timestamp"\s*:\s*"([^"]+)"', line)):
                     first = found[1]
-                if '"type":"user"' in line.replace('": "', '":"') and '"toolUseResult"' not in line:
+                if '"type":"user"' in line.replace('": "', '":"') and '"toolUseResult"' not in line \
+                        and not re.search(r'"\[Request interrupted[^]"]*\]"', line):  # Claude Code's note of a stopped turn
                     count += 1
     except (OSError, TypeError):
         return 0, ""

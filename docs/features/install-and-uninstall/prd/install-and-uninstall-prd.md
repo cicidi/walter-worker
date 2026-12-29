@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/prd/setup-deploy-prd.md` at `07fe388`) (ARD-P).
 
-PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM and PRD-BC, about `ww check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `ww setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md).
+PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, PRD-BC and PRD-BD, about `ww check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `ww setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md). PRD-BE to PRD-BH, about `ww migrate`, are in the part [the data of an older install](install-and-uninstall-prd-old-data.md).
 
 ## Overview
 
@@ -47,7 +47,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-C | A machine's data never leaves it. The only exceptions are what Claude Code itself sends to Anthropic, and destinations the user switched on by name (PRD-H, PRD-I). |
 | PRD-D | Once `uv` is installed, installing takes one step for each tool: one for Claude Code, one for the opencode/cursor script. |
 | PRD-E | Updating takes one step for each tool, or none when the user turns on automatic updates. |
-| PRD-F | Uninstalling takes one step for each tool and by default removes only the software. Memory, analytics, settings and the local tracker stay on the machine. |
+| PRD-F | Uninstalling takes one step for each tool and by default removes only the software. Memory, analytics, settings and the local tracker stay on the machine, and so does a clone that holds work of the user's own. |
 | PRD-G | All memory and data are deleted only when the user asks for it explicitly. The tool first lists what it will delete and deletes after the user confirms. |
 | PRD-H | Every language-model call uses Claude Haiku through `claude -p` by default and calls no other API. DeepSeek or Gemini is used only when the user switched it on; an API key in the environment alone does not switch it on. This holds for hooks, commands, the dashboard and the helper scripts in `scripts/`. |
 | PRD-I | The tracker (where handoffs, tickets and planning maps go) is configurable. The user may name their own GitHub repository, which must be private; a public one is refused and the local folder is used. Each machine's items are told apart by machine name. With no repository named, the tracker is a local folder on the machine. |
@@ -98,3 +98,6 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.0 | 2026-12-28 | PRD-AX: off means that opencode is not checked and gets no context either (cicidi/walter-worker#273) |
 | 0.11.1 | 2026-12-28 | The list of parts names PRD-BC |
+| 0.11.2 | 2026-12-28 | The list of parts names PRD-BD |
+| 0.12.0 | 2026-12-28 | Part on the data of an older install added: PRD-BE to PRD-BH (cicidi/walter-worker#300) |
+| 0.13.0 | 2026-12-28 | PRD-F: a clone with the user's own work stays |

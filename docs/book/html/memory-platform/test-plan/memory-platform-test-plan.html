@@ -226,8 +226,15 @@
 <tr>
 <td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a></td>
-<td>A note found by its name, its text and in Chinese; nothing for a question that fits none; <code>--project</code>, <code>--days</code>, a moved folder, a damaged file, no folder; both commands and the MCP server show it, also when the store fails; Claude&#x27;s files stay as they were</td>
+<td>A note found by its name, its text and in Chinese; by the singular and the plural of a word, by its forms in -ed and -ing; but not by another word that looks alike (<code>new</code> and <code>news</code>, <code>quit</code> and <code>quite</code>); nothing for a question that fits none; <code>--project</code>, <code>--days</code>, the local date, the name of a project outside <code>~/project/</code>, each folder of the disk listed at most once for it, as many notes as asked for, a moved folder, a damaged file (a date that does not exist, very deep nesting, half a character), no folder; both commands and the MCP server show it, also when the store fails; without the store, <code>memory search</code> ends with exit status 0 after a match and 1 without one; Claude&#x27;s files stay as they were</td>
 <td><a href="../../../../../tests/python/test_claude_memory.py"><code>tests/python/test_claude_memory.py</code></a></td>
+<td>pass 2026-12-28</td>
+</tr>
+<tr>
+<td><strong id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AB">PRD-AB</a></td>
+<td><code>llm.timeout</code>: a model that is slower gives no answer, one within the time does; the summary and the handoff wait as long; capture has time for three tries; a time that cannot be is refused. Training: a session the model gives no answer for is queued once and done later from the database; one that waits is passed over; one that never works is dropped on the third day; with capture off, or a cloud model allowed, none is queued and the run says why; after three in a row without an answer the run stops. A run of the queue starts no job after its time; a request of the dashboard waits five minutes at most</td>
+<td><a href="../../../../../tests/python/test_llm_timeout.py"><code>tests/python/test_llm_timeout.py</code></a>; <a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a> <code>test_a_time_for_the_model_that_cannot_be_is_refused</code>, <code>test_the_time_for_the_model_is_kept</code></td>
 <td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
@@ -244,7 +251,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
-<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BA">TST-BA</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a></td>
@@ -320,7 +327,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AB">PRD-AB</a></td>
-<td><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+<td><a class="id-ref" href="#TST-AM">TST-AM</a>, <a class="id-ref" href="#TST-BA">TST-BA</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AC">PRD-AC</a></td>
@@ -500,6 +507,46 @@
 <td>0.26.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AZ">TST-AZ</a> added: Claude Code&#x27;s own memory</td>
+</tr>
+<tr>
+<td>0.26.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: singular and plural</td>
+</tr>
+<tr>
+<td>0.26.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: <code>memory search</code> without the store</td>
+</tr>
+<tr>
+<td>0.27.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: the date, the name of the project, the number of notes</td>
+</tr>
+<tr>
+<td>0.27.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: forms in -ed and -ing, words that look alike</td>
+</tr>
+<tr>
+<td>0.27.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: more damaged files</td>
+</tr>
+<tr>
+<td>0.27.3</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a>: the disk is listed once, two folders with the same dashes, a home folder</td>
+</tr>
+<tr>
+<td>0.28.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a> added: <code>llm.timeout</code>, and training that queues</td>
+</tr>
+<tr>
+<td>0.29.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a>: training stops when the model is away; the time of a queue run and of a dashboard request</td>
 </tr>
 </tbody></table></div>
       </div>
