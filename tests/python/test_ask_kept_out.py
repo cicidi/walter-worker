@@ -1,4 +1,4 @@
-"""What keeps the user's files, other settings and tools away from a call (walter-worker-swarm PRD-AO; TST-BM, TST-BN, TST-DE)."""
+"""What keeps the user's files, other settings and tools away from a call (walter-worker-swarm PRD-AO; TST-HT, TST-HU, TST-HX)."""
 from __future__ import annotations
 
 import json

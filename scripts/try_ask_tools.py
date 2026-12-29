@@ -9,7 +9,7 @@ Run it before a release, and after an update of one of the three tools:
 Nothing leaves the machine and nothing is paid: the tools are led to a service that this script starts, with an invented
 key, in a home folder of their own that is removed at the end. One call of each seat is the unchanged `ww ask`; for it the
 service stands in for the whole internet, as a proxy with a certificate that only this call trusts (needs `openssl`).
-It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ and TST-DF of walter-worker-swarm.
+It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ and TST-HV of walter-worker-swarm.
 """
 from __future__ import annotations
 
@@ -340,7 +340,7 @@ class Trial:
         self.say(not self.listener.requests, "the address in the user's settings got no request", [r["path"] for r in self.listener.requests])
 
     def the_command_itself(self, trust: dict[str, str]) -> None:
-        """TST-DF: `ww ask` as a user starts it. Every address it asks for is this service."""
+        """TST-HV: `ww ask` as a user starts it. Every address it asks for is this service."""
         self.service.requests.clear()
         text = f"What is a good name for a boat? {word()}"
         (self.place.calling / "q.md").write_text(text)

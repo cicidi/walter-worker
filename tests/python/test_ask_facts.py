@@ -66,7 +66,7 @@ def test_the_facts_while_the_seats_are_asked_and_after_a_kill(world):  # TST-BZ
     assert [r["facts"] for r in world.record(asked=None) if "facts" in r] == [True, True]
 
 
-# ── What the service says of itself never costs an answer (TST-DK) ──────────
+# ── What the service says of itself never costs an answer (TST-HW) ──────────
 
 SAID = {
     "a broken pair of characters": ({"model": "gpt-\ud800-x"}, "gpt- -x"),
