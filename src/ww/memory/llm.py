@@ -23,6 +23,8 @@ import time
 from dataclasses import dataclass, field
 
 from .. import places, settings
+from ..ask_claude import NO_FILES
+from ..ask_tool import as_text
 from ..redact import redact
 
 try:
@@ -337,8 +339,10 @@ class LLMClient:
         --safe-mode leaves out CLAUDE.md, hooks, skills and MCP servers, so the
         model reads only these messages and the call cannot start a SessionEnd
         hook that asks for another summary. --no-session-persistence keeps the
-        call out of the session list. The command has no temperature or token
-        limit; those arguments apply to the API providers only.
+        call out of the session list. NO_FILES and as_text() keep the text a text:
+        without them an @path in an old session sends that file. The user's
+        settings stay, because their login or gateway can stand there. The command
+        has no temperature or token limit; those are for the API providers only.
         """
         system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
         turns = [m for m in messages if m["role"] != "system"]
@@ -352,14 +356,14 @@ class LLMClient:
                "--no-session-persistence", "--tools", ""]
         if system:
             cmd += ["--system-prompt", system]
-        env = claude_env()
+        env = claude_env(NO_FILES)
 
         last_error: Exception | None = None
         for attempt in range(self._max_retries):
             try:
                 places.mkdir(places.model_calls())
                 try:
-                    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
+                    proc = subprocess.run(cmd, input=as_text(prompt), capture_output=True, text=True, env=env,
                                           cwd=places.model_calls(), timeout=self._timeout)
                 except subprocess.TimeoutExpired:  # its message is the whole command, with the system prompt
                     raise TimeoutError(f"no answer within {self._timeout} second{'' if self._timeout == 1 else 's'}") from None

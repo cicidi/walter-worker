@@ -124,7 +124,7 @@
 <td><code>tests_checkout</code>: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>); empty by default</td>
 </tr>
 </tbody></table></div>
-<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
+<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>). Who needs to know whether a secret is missing or only cannot be read asks <code>settings.secret_or_why</code>, which gives the reason; the dashboard closes then (web-dashboard <a class="id-ref" href="core-cli-design.html#DSGN-A">DSGN-A</a>).</p>
 <p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.</p>
 <p><strong>Forms.</strong> A setting can stand in its section or under its dotted name, <code>{&quot;hooks.notify&quot;: false}</code>; <code>config set</code> replaces either form. A list may be written as text with commas between the names. <code>ask.seats</code> and <code>ask.teams</code> are JSON objects; <code>config set</code> checks what is in them and replaces the whole object in the user&#x27;s file.</p>
 <p><strong>Put together by name.</strong> <code>ask.seats</code> and <code>ask.teams</code> are the only settings for which the first place does not win as a whole. Each name in them is looked up by itself, in the order above, so the names that come with walter-worker stay when the user adds one.</p>
@@ -226,6 +226,11 @@
 <td>0.9.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: the section <code>ask</code>, and settings that are put together by name (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: a secret that is set and cannot be read has a reason (from IMPL-U of cicidi/walter-worker#302)</td>
 </tr>
 <tr>
 <td>0.10.0</td>

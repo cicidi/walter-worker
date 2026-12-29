@@ -36,7 +36,7 @@
 <h3 id="design">Design</h3>
 <a id="dsgn-d"></a>
 <a id="dsgn-d--what-git-knows"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — What git knows</h4>
-<p><strong>The calls.</strong> One drawing asks git for the project&#x27;s path, the last commit, the addresses of the remotes, the state of the branch and its files (<code>git status --porcelain=v2 --branch</code>), and the changed lines. A second look at the remote is needed only for a branch that does not follow a remote branch of its own name. No call fetches, and no call takes the lock on the index: all run with <code>--no-optional-locks</code>. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-O">PRD-O</a>.</p>
+<p><strong>The calls.</strong> One drawing asks git for the project&#x27;s path, the last commit, the addresses of the remotes, the state of the branch and its files (<code>git status --porcelain=v2 --branch</code>), and the changed lines. It also asks which commit the branch&#x27;s copies on the remotes are at. No call fetches, and no call takes the lock on the index: all run with <code>--no-optional-locks</code>. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-O">PRD-O</a>.</p>
 <p><strong>The time limit.</strong> The calls share the two seconds of <a class="id-ref" href="claude-status-bar-design.html#DSGN-A">DSGN-A</a>. An item that git did not answer in time shows <code>-</code>. The state of the files is the slowest answer in a big repository, so it leaves half a second for the others: there the name of the branch still stands in the bar.</p>
 <p><strong>📡 remote</strong> compares the commit that is checked out with one branch on the remote (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-I">PRD-I</a>). Which branch that is, is decided in this order (<a href="../decision-history/claude-status-bar-decision-history.html#ard-f">ARD-F</a>):</p>
 <ol>
@@ -76,7 +76,7 @@
 </tr>
 <tr>
 <td><code>-</code></td>
-<td>git did not answer in time, or keeps no copy of the branch it follows, as for the pull request of a stranger that <code>gh pr checkout</code> brought</td>
+<td>git did not answer in time, or keeps no copy of the branch it follows, as for the pull request of a stranger that <code>gh pr checkout</code> brought. Such a branch is never compared with one of ours that has the same name</td>
 <td>gray 243</td>
 </tr>
 </tbody></table></div>
@@ -107,9 +107,29 @@
 <td>green 71, yellow 220, red 131</td>
 </tr>
 <tr>
+<td><code>, checks outdated</code></td>
+<td>behind an open one or a draft: the branch on the remote has commits that the last answer did not know, as after a push. The next answer replaces it</td>
+<td>gray 243</td>
+</tr>
+<tr>
+<td><code>, newer commits</code></td>
+<td>behind a merged one: the branch has commits that were not merged with it. After the branch was deleted there, the commits here count</td>
+<td>yellow 220</td>
+</tr>
+<tr>
+<td><code>, at another commit</code></td>
+<td>behind a merged one whose last commit git does not have here, so what is missing cannot be said</td>
+<td>silver 250</td>
+</tr>
+<tr>
 <td><code>no PR</code></td>
 <td>the branch is on GitHub and has none</td>
 <td>silver 250</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>the answer was full, with 30 pull requests, and all were of strangers with a branch of this name</td>
+<td>gray 243</td>
 </tr>
 <tr>
 <td><code>asking</code></td>
@@ -122,10 +142,10 @@
 <td>gray 243</td>
 </tr>
 </tbody></table></div>
-<p>A cancelled check counts as failed, unless there is another run of the same check: a workflow that starts twice cancels the first run.</p>
-<p><strong>An old value</strong> is gray as a whole and ends with its age, <code>#12 open, checks passed (11m ago)</code>: when the answer is older than ten minutes, or when the last question failed. No fresh value is gray (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-L">PRD-L</a>).</p>
+<p>Of several runs of one check the newest counts, as for <code>gh pr checks</code>, and a cancelled one gives way to another. <code>gh</code> also keeps the runs of a push and of its pull request apart, by an event that it does not hand on. So a run gives way only to one that began after its end.</p>
+<p><strong>An old value</strong> is gray as a whole and ends with its age, <code>#12 open, checks passed (11m ago)</code>: when the answer is older than ten minutes, or when the last question failed. Of a fresh answer only <code>checks outdated</code> and <code>-</code> are gray (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-L">PRD-L</a>).</p>
 <p><strong>Whose pull request.</strong> Asked is only for a branch that is on the remote under its own name (rules 1 and 2 of <a class="id-ref" href="#DSGN-D">DSGN-D</a>), on a remote at <code>github.com</code>. The repository asked is the one <code>gh</code> itself takes: the one chosen with <code>gh repo set-default</code>, otherwise the remote <code>upstream</code>, <code>github</code>, <code>origin</code>, then any other. A branch of the same name in the repository of somebody else does not count: the pull request must come from the owner the branch is pushed to.</p>
-<p><strong>The file.</strong> The bar reads <code>~/.ww/analytics/github/&lt;key&gt;.json</code>. The key is a hash of the repository, the owner of the branch and the branch, so no name of a branch becomes a part of a path, and every session and worktree on this branch reads the same file. The folder and its files can be read by the user alone, because the repository can be private. The file holds:</p>
+<p><strong>The file.</strong> The bar reads <code>~/.ww/analytics/github/&lt;key&gt;.json</code>. After seven days without a drawing the files of a branch are removed, by the next question for any branch. The key is a hash of the repository, the owner of the branch and the branch, so no name of a branch becomes a part of a path, and every session and worktree on this branch reads the same file. The folder and its files can be read by the user alone, because the repository can be private. The file holds:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Field</th>
 <th>Meaning</th>
@@ -146,15 +166,23 @@
 <td><code>number</code>, <code>state</code>, <code>checks</code></td>
 <td>the pull request: its number (<code>null</code> for none), <code>open</code>, <code>draft</code>, <code>merged</code> or <code>closed</code>, and <code>passed</code>, <code>running</code>, <code>failed</code> or an empty text</td>
 </tr>
+<tr>
+<td><code>commit</code></td>
+<td>the commit the pull request was at, to compare with the branch</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>with no pull request: whether the answer was full, so that there can be one</td>
+</tr>
 </tbody></table></div>
 <p>Nothing else of the answer is kept, no title and no address, and a value outside this list is not shown.</p>
-<p><strong>The question.</strong> When the last one began a minute ago or more, the drawing starts a process of its own and does not wait for it (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-K">PRD-K</a>). When it began stands in <code>&lt;key&gt;.lock</code>, which one drawing at a time may read and change, so many sessions together start one process. The process runs <code>gh pr list</code> for this branch, with nothing to type into and with the questions of <code>gh</code> switched off, writes the file and ends. After 20 seconds it stops <code>gh</code> and everything <code>gh</code> started, and writes that the question failed. The same is written when <code>gh</code> is missing, is not logged in, or answers something that cannot be read. An address with a password in it is never handed on: only the owner and the name of the repository are.</p>
-<p><strong>The switch</strong> is the setting <code>statusline.github</code>, on by default (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-P">PRD-P</a>). <code>ww config set statusline.github false</code>, or the page <a href="../../web-dashboard/design/web-dashboard-design.html#dsgn-ee">Flags</a>, takes the item away and no question is sent. What GitHub learns otherwise is the name of the branch and that the user looks at it. Only the user&#x27;s own file can set it, so a cloned repository cannot switch it on.</p>
+<p><strong>The question.</strong> When the last one began a minute ago or more, the drawing starts a process of its own and does not wait for it (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-K">PRD-K</a>). When it began stands in <code>&lt;key&gt;.lock</code>, which one drawing at a time may read and change, so many sessions together start one process. The process runs <code>gh pr list</code> for this branch, with nothing to type into and with the questions of <code>gh</code> switched off, writes the file and ends. After 20 seconds it stops <code>gh</code> and everything <code>gh</code> started, and writes that the question failed. When the process itself is killed, <code>gh</code> is stopped too. The same is written when <code>gh</code> is missing, is not logged in, or answers something that cannot be read. An address with a password in it is never handed on: only the owner and the name of the repository are.</p>
+<p><strong>The switch</strong> is the setting <code>statusline.github</code>, on by default (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-P">PRD-P</a>). <code>ww config set statusline.github false</code>, or the page <a href="../../web-dashboard/design/web-dashboard-design.html#dsgn-ee">Flags</a>, takes the item away and no question is sent. What GitHub learns otherwise is the name of the branch and that the user looks at it. Only the user&#x27;s own file can set it, so a cloned repository cannot switch it on. When that file or this setting cannot be read, nothing is sent: it may have been off.</p>
 <h3 id="limits">Limits</h3>
 <ul>
 <li>An address with a name of the user&#x27;s own for GitHub (<code>git@work:owner/repo</code>, from <code>~/.ssh/config</code>), or on a GitHub server of a company, does not count as GitHub.</li>
 <li>For a fork that was cloned without a remote for the original, the bar asks the fork and says <code>no PR</code>. <code>gh repo set-default owner/repo</code> names the original, for <code>gh</code> and for the bar.</li>
-<li>A branch that got the name of an older one shows the older one&#x27;s merged pull request until it has its own.</li>
+<li>A branch that got the name of an older one shows the older one&#x27;s merged pull request, with <code>newer commits</code> or <code>at another commit</code>, until it has its own.</li>
 </ul>
 <h3 id="open-questions">Open Questions</h3>
 <p>They are in the <a href="claude-status-bar-design.html#open-questions">entry file</a>.</p>
@@ -168,6 +196,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>First version: <a class="id-ref" href="#DSGN-D">DSGN-D</a> and <a class="id-ref" href="#DSGN-E">DSGN-E</a> (cicidi/walter-worker#305)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review: the answer is tied to a commit, the newest run of a check counts, a full answer, branches of strangers, a damaged setting, and what is cleared away</td>
 </tr>
 </tbody></table></div>
       </div>
