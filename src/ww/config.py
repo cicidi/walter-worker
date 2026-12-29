@@ -1,7 +1,9 @@
 from __future__ import annotations
+import fcntl
 import logging
 import re
 import sys
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -273,6 +275,15 @@ def load_project_catalog() -> ProjectCatalog:
     for problem in catalog.problems:
         _tell(problem)
     return catalog
+
+
+@contextmanager
+def catalog_alone():
+    """Hold it from reading the catalog to writing it: otherwise the slower of two commands drops what the other wrote."""
+    places.mkdir(GLOBAL_DIR)
+    with open(GLOBAL_DIR / ".project.yaml.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def save_project_catalog(catalog: ProjectCatalog) -> None:
