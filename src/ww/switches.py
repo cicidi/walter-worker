@@ -1,12 +1,9 @@
-"""The switches that are not in flags.json, for the Flags page (web-dashboard DSGN-EE).
+"""Where else a setting is decided: Claude Code's own files, the projects of the catalog, OpenCode, the status line.
 
-Each one is read from, and written to, the place its own command uses, through
-the function that command calls. Nothing is stored a second time.
-
-A row says what holds for this machine. `overrides` names the checkouts of the
-catalog where something else holds. `locked` says why a switch here would change
-nothing, and then none is offered. The PR mode is only shown: the user alone
-changes it, with /pr-mode (feature-system DSGN-R).
+The Settings page (settings_page.py) shows it beside the machine's own value.
+`overrides` names the checkouts of the catalog where something else holds.
+`locked` says who decides when a change here would change nothing. The PR mode
+is only shown: the user alone changes it, with /pr-mode (feature-system DSGN-R).
 """
 from __future__ import annotations
 
@@ -16,12 +13,9 @@ from pathlib import Path
 import click
 from pydantic import ValidationError
 
-from . import config, flags, migrate, places, settings
+from . import config, migrate, places, settings
 
-#: Settings that are on or off, in the order of the page. What each does is its help in settings.py.
-ON_OFF = ("hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify")
-CLOUD, KEPT = "llm.fallback", "skills.auto_apply"
-KEEP = "keep:"
+OPENCODE_INSTALL = "curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install"
 CLAUDE_FILES = (".claude/settings.local.json", ".claude/settings.json")  # the first that names a value wins
 
 
@@ -75,14 +69,14 @@ def _why(error: Exception) -> str:
 
 
 def _word(value) -> str:
-    return "on" if value is True else "off" if value is False else ", ".join(value) or "none" if isinstance(value, list) else str(value)
+    return "on" if value is True else "off" if value is False else ", ".join(map(str, value)) or "none" if isinstance(value, list) else str(value)
 
 
 def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list, problems: list[str]) -> dict:
     """The row of one setting. A variable in a settings.json of Claude Code reaches the hooks before any file is read."""
     key = settings.BY_NAME[value.key]
     now, source = value.value, value.source
-    locked = f"The {source} decides this, so a switch here would change nothing." if value.layer == "environment" else ""
+    locked = f"The {source} decides this. Take it out there to change it here." if value.layer == "environment" else ""
 
     def taken(given) -> tuple | None:
         """The variable with its value, or None when the setting cannot take that: then the next place counts."""
@@ -94,7 +88,7 @@ def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list, pr
     given = taken(_variable(users, key.env))
     if given:
         now, source = given[3], str(given[0])
-        locked = f"{given[2]} in {given[0]} decides this, so a switch here would change nothing."
+        locked = f"{given[2]} in {given[0]} decides this. Take it out there to change it here."
     overrides = []
     for _, files, own in elsewhere:
         here = taken(_variable(files, key.env))
@@ -132,8 +126,8 @@ def _opencode() -> dict:
     return {"name": "opencode", "kind": "setting", "on": on, "default": False, "where": str(config.GLOBAL_CONFIG),
             "source": str(config.GLOBAL_CONFIG) if on else "default", "locked": locked, "overrides": [],
             "what": "OpenCode support: its sessions are recorded and follow the edit gate and the PR mode, approved skills "
-                    "are written for it, and `ww sync` writes its settings. The plugin inside OpenCode comes with "
-                    "setup/opencode-cursor.sh."}
+                    "are written for it, and `ww sync` writes its settings. The plugin inside OpenCode is installed "
+                    f"by itself: `{OPENCODE_INSTALL}`"}
 
 
 def _pr_mode() -> dict:
@@ -151,84 +145,3 @@ def _pr_mode() -> dict:
             sessions.append({"id": path.parent.name, "cwd": record.get("cwd", ""), "mode": mode})
     repos = [{"repo": repo, "mode": mode} for repo, mode in sorted(pr_mode.repo_modes().items()) if mode in pr_mode.MODES]
     return {"default": pr_mode.DEFAULT, "repos": repos, "sessions": sessions}
-
-
-def listing() -> dict:
-    """Every switch besides the flags, what is wrong in the files, and the PR mode."""
-    home = Path.home()
-    values, problems = settings.explain(home)  # seen from the home folder, no project's file counts
-    found = {v.key: v for v in values}
-    if wrong := flags.problem():
-        problems.append(wrong)
-    user_path = migrate.settings_path(home)
-    user = _claude(user_path)
-    try:
-        elsewhere = _elsewhere(problems)
-    except Exception as error:  # noqa: BLE001 - the catalog is the user's own file
-        elsewhere = []
-        problems.append(f"What the projects change is not known: {_why(error)}")
-
-    def row(name: str) -> dict:
-        return _setting(found[name], {user_path: user}, elsewhere, problems)
-
-    cloud = row(CLOUD) | {"choices": list(settings.BY_NAME[CLOUD].choices)}
-    if found["llm.provider"].value == "off" and cloud["on"] != "off":
-        cloud["note"] = "llm.provider is off, so no cloud model is asked whatever is chosen here."
-    kept = row(KEPT)
-    installed = [name.split(":", 1)[1] for name in flags.skills()]
-    return {"switches": [*(row(name) for name in ON_OFF), _opencode(), _status_line(user, elsewhere)],
-            "cloud": cloud,
-            "kept": kept | {"installed": [name for name in installed if name not in kept["on"]]},
-            "problems": problems, "pr_mode": _pr_mode()}
-
-
-def _keep(skill: str, on: bool) -> None:
-    held = settings.get(KEPT, Path.home())
-    if on and skill not in held:
-        if f"skill:{skill}" not in flags.skills():
-            raise KeyError(skill)
-        _set(KEPT, [*held, skill], was=held)
-    elif not on:
-        _set(KEPT, [name for name in held if name != skill], was=held)
-
-
-def _set(name: str, value, **how) -> None:
-    settings.set_user(name, value, patience=settings.PAGE_PATIENCE, **how)
-
-
-def put(name: str, value: str) -> str:
-    """Change one switch where its command changes it. Returns what to tell the user, "" when there is nothing to add.
-
-    Raises KeyError for a name that is no switch, and settings.Refused with the reason when nothing was changed.
-    """
-    if name == CLOUD:
-        _set(CLOUD, value)
-        return ""
-    if value not in ("true", "false"):
-        raise settings.Refused(f"{value!r} is neither true nor false")
-    on = value == "true"
-    if name.startswith(KEEP):
-        _keep(name.removeprefix(KEEP), on)
-        return ""
-    row = next((r for r in listing()["switches"] if r["name"] == name), None)
-    if row is None:
-        raise KeyError(name)
-    if row["locked"]:
-        raise settings.Refused(row["locked"])
-    if name in ON_OFF:
-        _set(name, on)
-    elif name == "opencode":
-        from .options import set_opencode_enabled
-
-        try:
-            set_opencode_enabled(on)
-        except OSError as exc:
-            raise settings.Refused(f"coworker.yaml is not changed: {exc}") from exc
-    else:
-        from .cli_migrate import switch_status_line
-
-        try:
-            return switch_status_line(Path.home(), on, replace=False)
-        except click.ClickException as error:
-            raise settings.Refused(error.message) from None
-    return ""

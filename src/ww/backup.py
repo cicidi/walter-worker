@@ -13,8 +13,6 @@ import shutil
 import tempfile
 import time
 import uuid
-from contextlib import nullcontext
-from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import places
@@ -34,14 +32,28 @@ def _mirror(p: Path) -> Path:
     return Path(str(p.resolve()).lstrip("/"))
 
 
-_STAMP, _STAMP_LEN = "%Y%m%d-%H%M%S", 15
+_STAMP = "%Y%m%d-%H%M%S"
+#: What snapshot() names its folders: <date>-<time>-<label>, and <date>-<time>.<number>-<label> for a further copy of the same
+#: file in one second. In the order of the names they are in the order of time. Only those hold files at their mirrored
+#: absolute paths.
+_NAME = re.compile(r"(\d{8}-\d{6}(?:\.\d{3,})?)-(.+)")
 RUN_S = 5  # copies of one label that this program makes this close together belong to one run
 _made: dict[str, tuple[str, float]] = {}  # label -> the stamp of the folder this program used last, and when
 
 
 def _labelled(label: str) -> list[Path]:
     """The snapshot folders with exactly this label, the newest last."""
-    return sorted(d for d in BACKUP_ROOT.glob("*") if d.is_dir() and is_snapshot(d) and d.name[_STAMP_LEN + 1:] == label)
+    return sorted(d for d in BACKUP_ROOT.glob("*") if (m := _NAME.fullmatch(d.name)) and m[2] == label and d.is_dir())
+
+
+def _runs(pid: str) -> bool:
+    try:
+        os.kill(int(pid), 0)
+    except (ProcessLookupError, ValueError):
+        return False
+    except PermissionError:
+        pass
+    return True
 
 
 def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Path:
@@ -57,28 +69,41 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
     found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
     # Snapshots of one label and run share a folder, so a run that changes several files
     # is restored as one, also when the second changes under it. A copy already there is the older state, the one the
-    # user wants back: it is never written over, a folder one second later is made.
+    # user wants back: it is never written over, a folder with the next number is made.
     # Never one before the label's newest: prune() would take it for the oldest.
     now = time.time()
-    newest = max((d.name[:_STAMP_LEN] for d in _labelled(label)), default="")
+    newest = max((_NAME.fullmatch(d.name)[1] for d in _labelled(label)), default="")
     last, at = _made.get(label, ("", 0.0))
     stamp = newest if newest and newest == last and now - at < RUN_S else max(time.strftime(_STAMP, time.localtime(now)), newest)
     dest = BACKUP_ROOT / f"{stamp}-{label}"
     if any(os.path.lexists(dest / _mirror(p)) for p in found):
-        stamp = (datetime.strptime(stamp, _STAMP) + timedelta(seconds=1)).strftime(_STAMP)
+        second, _, number = stamp.partition(".")
+        stamp = f"{second}.{int(number or 0) + 1:03}"
         dest = BACKUP_ROOT / f"{stamp}-{label}"
-    places.mkdir(dest)
+    # Copied under another name first: a copy that a full disk cuts off would be the newest of its label.
+    for left in BACKUP_ROOT.glob(".*.tmp"):  # by a program that was killed while it copied
+        if not _runs(left.name.split(".")[1]):
+            shutil.rmtree(left, ignore_errors=True)
+    making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    try:
+        for p in found:
+            target = making / _mirror(p)
+            places.mkdir(target.parent)
+            if p.is_dir():
+                shutil.copytree(p, target, dirs_exist_ok=True)
+            else:
+                shutil.copy2(p, target)
+        places.mkdir(dest)
+        for made in sorted(making.rglob("*")):
+            target = dest / made.relative_to(making)
+            if made.is_dir() and not made.is_symlink():
+                target.mkdir(exist_ok=True)
+            else:
+                os.replace(made, target)
+    finally:
+        shutil.rmtree(making, ignore_errors=True)
     _made[label] = stamp, now
-
-    n = 0
-    for p in found:
-        target = dest / _mirror(p)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if p.is_dir():
-            shutil.copytree(p, target, dirs_exist_ok=True)
-        else:
-            shutil.copy2(p, target)
-        n += 1
+    n = len(found)
 
     # A runnable command, not an internal function name. The old hint told
     # users to call backup.restore(...) from a Python prompt, and there was no
@@ -122,9 +147,9 @@ def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
 
     by_label: dict[str, list[Path]] = {}
     for entry in BACKUP_ROOT.iterdir():
-        m = re.match(r"^\d{8}-\d{6}-(.+)$", entry.name)
+        m = _NAME.fullmatch(entry.name)
         if m and entry.is_dir():
-            by_label.setdefault(m.group(1), []).append(entry)
+            by_label.setdefault(m[2], []).append(entry)
 
     removed: list[Path] = []
     for label, dirs in by_label.items():
@@ -139,14 +164,9 @@ def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
     return removed
 
 
-#: What snapshot() names its folders: <date>-<time>-<label>. Only those hold
-#: files at their mirrored absolute paths.
-_SNAPSHOT_NAME = re.compile(r"^\d{8}-\d{6}-.+$")
-
-
 def is_snapshot(backup_dir: Path) -> bool:
     """True for a folder snapshot() made, going by its name."""
-    return bool(_SNAPSHOT_NAME.match(Path(backup_dir).name))
+    return bool(_NAME.fullmatch(Path(backup_dir).name))
 
 
 def is_claude_state(orig: Path) -> bool:
@@ -239,16 +259,27 @@ def restore(backup_dir) -> list[Path]:
             "<date>-<time>-<label>); copy the files you need from it by hand"
         )
 
-    # mirror back: prepend '/' to the path relative to the backup dir
-    pairs = [(f, Path("/") / f.relative_to(bd)) for f in bd.rglob("*") if not f.is_dir()]
     from . import settings
 
-    own = settings.user_file().resolve()  # no change of a setting may fall between the copy below and the old file
-    with settings.alone() if any(orig == own for _, orig in pairs) else nullcontext():
-        return _put_back(bd, pairs, own)
+    own = settings.target()  # no change of a setting may fall between the copy below and the old file
+    if (bd / str(own).lstrip("/")).exists() or not bd.is_dir():
+        with settings.alone():  # and none may trim the copy away meanwhile: of a label, the newest is looked for again
+            return _put_back(find(backup_dir), own)
+    return _put_back(bd, own)
 
 
-def _put_back(bd: Path, pairs: list[tuple[Path, Path]], own: Path) -> list[Path]:
+def _is_settings(file: Path) -> bool:
+    try:
+        return isinstance(json.loads(file.read_text(encoding="utf-8")), dict)
+    except (OSError, ValueError, RecursionError):
+        return False
+
+
+def _put_back(bd: Path, own: Path) -> list[Path]:
+    # mirror back: prepend '/' to the path relative to the backup dir
+    pairs = [(f, Path("/") / f.relative_to(bd)) for f in bd.rglob("*") if not f.is_dir()]
+    if broken := next((f for f, orig in pairs if orig == own and not _is_settings(f)), None):
+        raise ValueError(f"{broken} is not a whole settings file, so it is not put back")
     if any(orig.exists() for _, orig in pairs):
         snapshot([orig for _, orig in pairs], "pre-restore", trim=False)
 
@@ -261,8 +292,11 @@ def _put_back(bd: Path, pairs: list[tuple[Path, Path]], own: Path) -> list[Path]
         places.mkdir(orig.parent)
         if orig == own:  # in one step: a hook that reads half a file would take every default
             whole = orig.with_name(f".{orig.name}.{uuid.uuid4().hex[:8]}.tmp")
-            shutil.copy2(f, whole)
-            os.replace(whole, orig)
+            try:
+                shutil.copy2(f, whole)
+                os.replace(whole, orig)
+            finally:
+                whole.unlink(missing_ok=True)
         else:
             shutil.copy2(f, orig)
         restored.append(orig)

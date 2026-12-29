@@ -49,7 +49,7 @@ if [[ -n "$looks" && "$said" != *'"deny"'* ]]; then
 fi
 [[ -n "$said" ]] && printf '%s\n' "$said"
 
-# A skill switched off on the dashboard's Flags page is refused (ww/flags.py).
+# A skill switched off on the dashboard's Settings page is refused (ww/flags.py).
 if [[ "$tool" == Skill ]]; then
   printf '%s' "$raw" | "$PY" "${0%/*}/skill_gate.py" 2>/dev/null || true
 fi

@@ -1607,7 +1607,10 @@ def restore(backup, yes):
             console.print("[dim]Cancelled.[/dim]")
             return
 
-        restored = backup_mod.restore(target)
+        try:
+            restored = backup_mod.restore(target)
+        except FileNotFoundError:  # a program that changes a file all the time had it trimmed: of a label, take the newest
+            restored = backup_mod.restore(backup)
     except (FileNotFoundError, ValueError) as exc:
         raise click.ClickException(str(exc))
 
@@ -1689,7 +1692,7 @@ def handoff_sweep():
 
 @main.group()
 def flag():
-    """Feature flags: new behaviours and skills, switched on or off (dashboard Flags page)."""
+    """Feature flags: new behaviours and skills, switched on or off (dashboard Settings page)."""
 
 
 @flag.command("list")

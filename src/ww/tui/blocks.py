@@ -244,8 +244,9 @@ class Lessons:
 
 @dataclass
 class Settings:
-    """The settings, with a line for words and a choice above them. `data` is the answer of /api/v2/settings."""
+    """The settings, with a line for words and a choice above them. `data` is the answer of /api/v2/settings, `ask` the way to it."""
     data: dict
+    ask: Callable
 
 
 # ── Charts ───────────────────────────────────────────────────────────────────

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import backup, config, places, settings, switches
+from ww import backup, config, places, settings, settings_page
 from ww.cli import main
 
 
@@ -113,7 +113,7 @@ def test_another_setting_that_was_changed_meanwhile_is_kept(file):
 
 def test_of_the_seats_the_users_own_are_compared(file):
     mine = {"mine": "claude:claude-haiku-5-5"}
-    settings.set_user("ask.seats", mine, was={})
+    settings.set_user("ask.seats", mine, was={}, confirmed=True)
     settings.set_user("ask.seats", {}, was=mine)
     with pytest.raises(settings.Changed):
         settings.set_user("ask.seats", {}, was=mine)
@@ -143,10 +143,10 @@ def test_a_page_waits_a_shorter_time_and_is_refused(home, file, monkeypatch, cap
     with held(file):
         begun = time.monotonic()
         with pytest.raises(settings.Busy):
-            switches.put("hooks.peers", "false")
+            settings_page.change("hooks.peers", {"was": True, "value": False}, in_browser=True)
         assert time.monotonic() - begun < 5
     assert "Waiting" not in "".join(capfd.readouterr()), "nobody reads the output of the dashboard"
-    switches.put("hooks.peers", "false")
+    settings_page.change("hooks.peers", {"was": True, "value": False}, in_browser=True)
     assert settings.get("hooks.peers") is False
 
 
@@ -296,8 +296,8 @@ def test_a_default_that_an_older_place_would_hide_is_written(home, file):
 
 def test_without_a_tracker_in_the_file_the_option_counts_again(home):
     (home / ".ww" / "coworker.yaml").write_text("options:\n  tracker_repo: me/tickets\n")
-    settings.set_user("tracker.project", "me/other")
-    assert settings.to_default("tracker.project") == "me/tickets"
+    settings.set_user("tracker.project", "me/other", confirmed=True)
+    assert settings.to_default("tracker.project", confirmed=True) == "me/tickets"
     assert "tracker_repo" in settings.find("tracker.project").source
 
 

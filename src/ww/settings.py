@@ -248,7 +248,7 @@ KEYS: tuple[Key, ...] = (
     Key("skills.dir", "~/.claude/skills", "Where installed skills are looked for.", env="WW_SKILLS_DIR",
         user_only=True,
         title="Folder of the skills", group="Skills", who=TERMINAL),
-    Key("skills.flags_file", "flags.json", "The switches of the Flags page.",
+    Key("skills.flags_file", "flags.json", "The file that says which behaviors and skills are on or off.",
         env="WW_FLAGS_FILE", user_only=True, in_folder=True,
         title="File of the behaviors and skills that are on or off", group="Files", who=TERMINAL),
     Key("hooks.sdd_scope", "catalog", "Where walter-worker steers the model: catalog (the projects of the "
@@ -303,19 +303,37 @@ class Value:
 
 
 class Refused(ValueError):
-    """A value that cannot be used; the message says which and why."""
+    """A value that cannot be used; the message says which and why. `code` is its name in the answer of the dashboard."""
+
+    code = "refused"
 
 
 class Busy(Refused):
     """Another program holds the lock of the file."""
 
+    code = "busy"
+
 
 class Changed(Refused):
     """The setting no longer has the value that the caller saw."""
 
+    code = "changed"
+
 
 class Damaged(Refused):
     """The file cannot be read or written."""
+
+    code = "damaged"
+
+
+class Unconfirmed(Refused):
+    """The change opens or sends something, and nobody has said yes. `yes` is the name of the button that does."""
+
+    code = "confirm"
+
+    def __init__(self, sentence: str, yes: str):
+        super().__init__(sentence)
+        self.yes = yes
 
 
 class Remark(str):
@@ -331,7 +349,10 @@ class Remark(str):
 
 
 def _checked(key: Key, raw: Any, env: bool = False) -> Any:
-    """`raw` as the type the key has. Raises Refused for a value the key cannot take."""
+    """`raw` as the type the key has. Raises Refused for a value the key cannot take.
+
+    The reason says what can be taken and not what was given: that can be a key in the wrong place.
+    """
     if key.secret:
         if env:  # the variable holds the secret itself: point at it
             return {"env": places.env_name(key.env)}
@@ -347,7 +368,7 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
         word = str(raw).strip().lower()
         if env or word in FALSE_WORDS + TRUE_WORDS:  # any other word in a variable means on
             return word not in FALSE_WORDS
-        raise Refused(f"{raw!r} is neither true nor false")
+        raise Refused("the value is neither true nor false")
     elif kind is int:
         if isinstance(raw, (int, str)) and not isinstance(raw, bool):
             try:
@@ -359,7 +380,7 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
     elif kind is dict:
         if isinstance(raw, dict):
             return raw
-        raise Refused(f"{raw!r} is not an object of names")
+        raise Refused("the value is not an object of names")
     elif kind is list:
         if isinstance(raw, str):
             return [item.strip() for item in raw.split(",") if item.strip()]
@@ -371,10 +392,10 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
             return text
         if text.lower() in key.choices:
             return text.lower()
-        raise Refused(f"{text!r} is not one of {', '.join(key.choices)}")
+        raise Refused(f"the value is not one of {', '.join(key.choices)}")
     if key.between:
-        raise Refused(f"{raw!r} is not a whole number from {key.between[0]} to {key.between[1]}")
-    raise Refused(f"{raw!r} is not {'a list of names' if kind is list else 'a ' + kind.__name__}")
+        raise Refused(f"the value is not a whole number from {key.between[0]} to {key.between[1]}")
+    raise Refused(f"the value is not {'a list of names' if kind is list else 'a text' if kind is str else 'a ' + kind.__name__}")
 
 
 def _flat(data: dict, prefix: str = "") -> dict[str, Any]:
@@ -389,23 +410,57 @@ def _flat(data: dict, prefix: str = "") -> dict[str, Any]:
     return out
 
 
+DEEP = 20
+
+
+def _deeper(value: Any, than: int) -> bool:
+    held = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+    return than == 0 or any(_deeper(one, than - 1) for one in held)
+
+
+def _load(path: Path) -> dict[str, Any]:
+    """The JSON object in the file. Raises OSError or ValueError, which say what is wrong and nothing of what stands in it."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except RecursionError:
+        raise ValueError("it holds objects in objects without end") from None
+    if not isinstance(data, dict):
+        raise ValueError("it does not hold a JSON object")
+    if _deeper(data, DEEP):
+        raise ValueError("it holds objects in objects without end")
+    return data
+
+
+def _named(name: str) -> str:
+    """The name of a setting that there is not, for a message; not when it is written as no setting is, because it can be a key."""
+    if re.fullmatch(r"[a-z_]{1,30}(\.[a-z_]{1,30}){0,3}", name):
+        return name
+    section = name.partition(".")[0]
+    return f"a name in {section}" if any(key.name.startswith(section + ".") for key in KEYS) else "one of its names"
+
+
 def _read(path: Path, problems: list[str]) -> dict[str, Any]:
     """The file's values by dotted name; {} when it is missing or cannot be read."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = _load(path)
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as exc:
         problems.append(Remark(f"{path} is not read: {exc}", file=path))
         return {}
-    if not isinstance(data, dict):
-        problems.append(Remark(f"{path} is not read: it does not hold a JSON object", file=path))
-        return {}
     flat = _flat(data)
     for name in [n for n in flat if n not in BY_NAME]:
-        problems.append(Remark(f"{path}: {name} is not a setting", name, path))
+        problems.append(Remark(f"{path}: {_named(name)} is not a setting", name, path))
         del flat[name]
     return flat
+
+
+def target() -> Path:
+    """The user's settings file behind all links; the link itself when it leads round in a circle."""
+    try:
+        return user_file().resolve()
+    except (OSError, RuntimeError):
+        return user_file()
 
 
 def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
@@ -414,7 +469,7 @@ def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
         start = Path(cwd or os.getcwd()).resolve()
     except FileNotFoundError:  # the folder this runs in was deleted
         return None
-    own = user_file().resolve()
+    own = target()
     return next((f for f in places.project_files(FILE_NAME, start, stop=Path.home()) if f.resolve() != own), None)
 
 
@@ -548,7 +603,7 @@ def secret_or_why(name: str) -> tuple[str, str]:
         found = os.environ.get(ref["env"], "")
         return found, "" if found else f"the environment variable {ref['env']} is not set"
     try:
-        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=SECRET_SECONDS)
+        done = subprocess.run(shlex.split(ref["command"]), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=SECRET_SECONDS)
     except subprocess.TimeoutExpired:
         return "", f"its command took longer than {SECRET_SECONDS} seconds"
     except (OSError, ValueError, IndexError):  # IndexError: the command is empty
@@ -600,9 +655,9 @@ def alone(patience: float | None = None):
     """
     from . import config
 
-    target = user_file().resolve()
+    held = target()
     try:
-        lock = config.take_lock(target.with_name(f".{target.name}.lock"),
+        lock = config.take_lock(held.with_name(f".{held.name}.lock"),
                                 config.LOCK_PATIENCE if patience is None else patience, tell=patience is None)
     except config.NotTaken as exc:
         raise (Busy if exc.busy else Damaged)(str(exc)) from None
@@ -613,54 +668,93 @@ def alone(patience: float | None = None):
 def _held(name: str) -> Any:
     """What a page shows as the value and a change replaces: of a setting put together by name, the user's own names."""
     if BY_NAME[name].merged:
-        return _read(user_file(), []).get(name) or {}
+        own = _read(user_file(), []).get(name)
+        return own if isinstance(own, dict) else {}
     return get(name, Path.home())  # in the home folder no project's file counts
 
 
-def _change(name: str, edit: Callable[[dict], None], was: Any, patience: float | None) -> None:
+def in_force(data: dict) -> dict[str, Any]:
+    """What each setting of this machine is when the user's file holds `data`. Variables and projects are left out:
+    they can be gone tomorrow, and the file still says the same."""
+    from . import tracker
+
+    flat, held = _flat(data), {}
+    for key in KEYS:
+        value = None
+        try:
+            value = _checked(key, flat[key.name]) if key.name in flat else None
+        except Refused:
+            pass
+        if key.merged:
+            value = {**key.default, **(value or {})}
+        elif value is None:
+            value = (key.old and key.old() or (key.default_now(),))[0]
+        held[key.name] = value
+    named = [name for name in ("tracker.type", "tracker.project") if name in flat]
+    if not named and (line := tracker.of_machine()):
+        held["tracker.type"], held["tracker.project"] = line
+    elif named == ["tracker.project"] and held["tracker.project"]:  # a repository without a type means GitHub
+        held["tracker.type"] = "github"
+    return held
+
+
+def _can_be_written(text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _change(name: str, edit: Callable[[dict], None], was: Any, patience: float | None, confirmed: bool) -> None:
     """Hand the whole file to `edit` and write what it made of it. Nothing is written when that is the same."""
-    from . import backup, config
+    from . import backup, config, settings_ask
 
     file = user_file()
     if file.is_symlink() and not file.exists():
         raise Damaged(f"{file} is not changed: it is a link that leads nowhere")
     with alone(patience):
         try:
-            data = json.loads(file.read_text(encoding="utf-8"))
+            data = _load(file)
         except FileNotFoundError:
             data = {}
         except (OSError, ValueError) as exc:
             raise Damaged(f"{file} is not changed: {exc}") from exc
-        if not isinstance(data, dict):
-            raise Damaged(f"{file} is not changed: it does not hold a JSON object")
         if was is not _NOT_SAID and _held(name) != was:
             raise Changed(f"{name} was changed meanwhile, so {file} is not changed. Look at the value that it has now.")
         before = json.dumps(data, sort_keys=True)
         edit(data)
         if json.dumps(data, sort_keys=True) == before:
             return
-        target = file.resolve()
-        for at in (target, target.parent):  # before the copy: a change that cannot be made leaves none
+        if not confirmed and (asked := settings_ask.question(name, in_force(json.loads(before)), in_force(data))):
+            raise Unconfirmed(*asked)
+        whole, held = json.dumps(data, indent=2, ensure_ascii=False) + "\n", target()
+        if not _can_be_written(whole):
+            raise Damaged(f"{file} is not changed: a value in it holds half a character")
+        for at in (held, held.parent):  # before the copy: a change that cannot be made leaves none
             if at.exists() and not os.access(at, os.W_OK):
                 raise Damaged(f"{file} is not changed: {at}: {os.strerror(errno.EACCES)}")
         try:
-            if target.exists():
-                backup.snapshot([target], COPIES, quiet=True)
-            config.write_whole(target, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+            if held.exists():
+                backup.snapshot([held], COPIES, quiet=True)
+            config.write_whole(held, whole, new_mode=0o600)
         except OSError as exc:
             raise Damaged(f"{file} is not changed: {exc}") from exc
 
 
-def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | None = None) -> Any:
+def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | None = None, confirmed: bool = False) -> Any:
     """Write one setting into the user's file and keep the rest of it. Returns the value as it was kept.
 
     `was` is the value that the caller saw: when the setting has another one by now, it is not written over.
     `patience` is how many seconds to wait, without a word, for another program that writes the file.
 
     Raises Refused for a value the key cannot take, and for a file that is not a JSON object:
-    a file the user can still repair is never replaced.
+    a file the user can still repair is never replaced. Raises Unconfirmed when the change opens or sends
+    something, until the caller has the user's yes and says `confirmed`.
     """
     value = _checked(BY_NAME[name], raw)
+    if _deeper(value, DEEP) or not _can_be_written(json.dumps(value, ensure_ascii=False)):
+        raise Refused("the value holds half a character, or objects in objects without end")
     if BY_NAME[name].inside:
         BY_NAME[name].inside(value)
 
@@ -674,15 +768,15 @@ def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | Non
                 raise Damaged(f"{user_file()} is not changed: {section} is not a section in it")
         at[last] = value
 
-    _change(name, put, was, patience)
+    _change(name, put, was, patience, confirmed)
     return value
 
 
-def to_default(name: str, *, was: Any = _NOT_SAID, patience: float | None = None) -> Any:
+def to_default(name: str, *, was: Any = _NOT_SAID, patience: float | None = None, confirmed: bool = False) -> Any:
     """Take one setting out of the user's file. Returns the value it has then: of the tracker, that of the older place."""
     if name in WRITTEN_DEFAULT:
-        return set_user(name, BY_NAME[name].default, was=was, patience=patience)
-    _change(name, lambda data: _drop(data, name), was, patience)
+        return set_user(name, BY_NAME[name].default, was=was, patience=patience, confirmed=confirmed)
+    _change(name, lambda data: _drop(data, name), was, patience, confirmed)
     return get(name, Path.home())
 
 

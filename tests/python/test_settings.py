@@ -210,9 +210,9 @@ def test_a_value_the_key_cannot_take_is_said_and_skipped(home):
     assert settings.get("memory.skill_threshold") == 10
     assert sorted(problems) == sorted([
         f"{file}: colour is not a setting",
-        f"{file}: session.storage.type: 'postgres' is not one of sqlite",
-        f"{file}: llm.fallback: 'openai' is not one of off, deepseek, gemini",
-        f"{file}: memory.skill_threshold: 'many' is not a whole number from 1 to 1000",
+        f"{file}: session.storage.type: the value is not one of sqlite",
+        f"{file}: llm.fallback: the value is not one of off, deepseek, gemini",
+        f"{file}: memory.skill_threshold: the value is not a whole number from 1 to 1000",
     ])
 
 
@@ -267,7 +267,7 @@ def test_config_set_writes_one_value_and_keeps_the_rest(home):
     assert out.exit_code == 0, out.output
     assert "profile" in out.output and "walter-worker.json" in out.output
     CliRunner().invoke(main, ["config", "set", "skills.auto_apply", '["guardrail"]'])
-    CliRunner().invoke(main, ["config", "set", "hooks.feature_gate", "false"])
+    CliRunner().invoke(main, ["config", "set", "--yes", "hooks.feature_gate", "false"])
     assert json.loads(file.read_text()) == {
         "hooks": {"notify": False, "feature_gate": False}, "mine": 1,
         "profile": "personal", "skills": {"auto_apply": ["guardrail"]}}

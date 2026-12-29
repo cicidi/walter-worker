@@ -4,7 +4,6 @@ import { sign, overview, livePage, sessionsPage, toolsPage, filesPage, projectsP
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
 import { rulesPage } from "./pages-rules.js";
-import { flagsPage } from "./pages-flags.js";
 import { settingsPage } from "./pages-settings.js";
 import { lookPage } from "./pages-look.js";
 
@@ -19,7 +18,6 @@ const PAGES = [
   { path: "files", label: "Files", render: filesPage, filtered: true, group: "Analysis" },
   { path: "projects", label: "Projects", render: projectsPage, filtered: true, group: "Analysis" },
   { path: "rules", label: "Rules", render: rulesPage, filtered: false, group: "Analysis" },
-  { path: "flags", label: "Flags", render: flagsPage, filtered: false, group: "Analysis" },
   { path: "settings", label: "Settings", render: settingsPage, filtered: false, group: "Analysis" },
   { path: "health", label: "Data health", render: healthPage, filtered: "mine", group: "Analysis" },
   { path: "insights", label: "Insights", render: insightsPage, filtered: true, group: "Insight" },
@@ -27,6 +25,7 @@ const PAGES = [
 ];
 // Every part of the pages in every state, with made-up data (ui DSGN-D). It is not in the left column; /dashboard/look leads to it.
 const SAMPLE = { path: "look", label: "Look", filtered: false, render: lookPage };
+const MOVED = { flags: "settings" }; // a page that another took in; an old address leads there
 const RANGES = [[0, "All time"], [7, "7 days"], [30, "30 days"], [90, "90 days"]];
 const FILTER_KEYS = ["ide", "model", "project", "days", "mine"];
 
@@ -47,6 +46,8 @@ async function read(res) {
   if (!res.ok) {
     let detail = res.statusText;
     try { detail = (await res.json()).detail || detail; } catch { /* body was not JSON */ }
+    // A refusal that a page reacts to has a name beside its sentence, and more that the page needs.
+    if (detail.error) throw Object.assign(new Error(detail.message), detail);
     throw new Error(`${res.status} ${detail}`);
   }
   return res.json();
@@ -85,7 +86,7 @@ function parseHash() {
   const filters = { ide: q.get("ide") || "", model: q.get("model") || "", project: q.get("project") || "", days: Number(q.get("days")) || 0, mine: q.get("mine") === "true" };
   const extra = {};
   for (const [k, v] of q) if (!FILTER_KEYS.includes(k)) extra[k] = v;
-  return { path: path || "", filters, extra };
+  return { path: MOVED[path] || path || "", filters, extra };
 }
 
 export function href(path, extra = {}) {

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -599,7 +600,7 @@ def insights(src: Source, extra: dict) -> list:
             _friction(src, fr), _adoption(src, ad), _prompting(src, pr), _shape(src, sh), _cost(co)]
 
 
-# ── Rules and flags ──────────────────────────────────────────────────────────
+# ── Rules and settings ───────────────────────────────────────────────────────
 
 RULE_GROUPS = [("safety", "Safety", "Rules that keep an agent from damaging work or data."),
                ("requirement", "Requirements", "Things you have said must always hold."),
@@ -636,54 +637,6 @@ def rules(src: Source, extra: dict) -> list:
             Note("Keep the list short. A rule belongs here only when it is a real habit, a firm requirement, or a safety measure.")]
 
 
-def flags(src: Source, extra: dict) -> list:
-    d = src.ask("v2_flags")
-
-    def put(flag):
-        def switch(on: bool) -> str:
-            saved = src.ask("v2_flag_set", flag["name"], on)["on"]
-            return "Saved" if saved == flag["default"] else f"Default is {'on' if flag['default'] else 'off'}"
-        return switch
-
-    def rows(kind):
-        return [(f["on"], f["name"], [x for x in (f["what"], f["where"], None if f["on"] == f["default"] else f"Default is {'on' if f['default'] else 'off'}") if x], put(f))
-                for f in d["flags"] if f["kind"] == kind]
-
-    def change(name, value) -> str:
-        return src.ask("v2_switch_set", name, value)["said"] or "Saved"
-
-    def origin(row) -> list[str]:
-        return [f"Not set. Kept in {row['where']}" if row["source"] == "default" else f"Set by {row['source']}",
-                *([row["locked"]] if row["locked"] else []), *(f"{o['says']} in {o['where']}" for o in row["overrides"])]
-
-    features, skills = rows("feature"), rows("skill")
-    own = [(r["on"], r["name"], [r["what"], *origin(r)], lambda on, name=r["name"]: change(name, "true" if on else "false")) for r in d["switches"]]
-    cloud, kept, mode = d["cloud"], d["kept"], d["pr_mode"]
-    every = [*d["flags"], *d["switches"]]
-    return [Head("Flags", "Every switch of walter-worker: its settings, its new behaviours and the installed skills."),
-            SwitchedOn(sum(1 for f in every if f["on"]), len(every)), Note(f"Flags file: {d['path']}"),
-            *(Say(problem, "warn") for problem in d["problems"]),
-            Say("A switch takes effect at the next call that reads it; nothing needs a restart."),
-            Say(rich("A skill switched ", strong("off"), " is refused when Claude tries to run it, in every session.")),
-            Section("Settings", "What costs money, sends content out or interrupts you, and what steers a session. The projects of the catalog where "
-                    "something else holds are named.", [Switches(own)]),
-            Section("Cloud model", cloud["what"], [
-                Say(rich("Now: ", strong(cloud["on"]))), *([Say(cloud["note"], "warn")] if cloud.get("note") else []),
-                Acts([Act(f"Choose {c}", partial(change, cloud["name"], c), again="here") for c in cloud["choices"] if c != cloud["on"]]),
-                *map(Note, origin(cloud))]),
-            Section("Skills kept on", kept["what"], [
-                Acts([Act(f"Do not keep on: {s}", partial(change, "keep:" + s, "false"), again="here") for s in kept["on"]]) if kept["on"]
-                else Note("No skill is kept on."),
-                *([Fold("Keep another skill on", lambda: [Acts([Act(f"Keep on: {s}", partial(change, "keep:" + s, "true"), again="here")
-                                                               for s in kept["installed"]])])] if kept["installed"] else []),
-                *map(Note, origin(kept))]),
-            _pr_mode(mode),
-            *([Section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", [Switches(features)])] if features else []),
-            Section("Skills", "Every skill installed in ~/.claude/skills.", [Switches(skills)]) if skills else Note("No skills found. Install them with setup/update.sh."),
-            Note("Every setting, with its default and where it comes from, is on the page Settings."),
-            Note("The same switches from a shell: ww flag list | on | off | is <name>, and ww config show | set <name> <value>.")]
-
-
 def _pr_mode(mode: dict) -> Section:
     return Section("PR mode", "Whether Claude stops for your yes before it opens or merges a pull request. Only you change it, by typing /pr-mode in a session.", [
         Say(rich(strong(mode["default"]), " in every project of the catalog that has no mode of its own")),
@@ -695,38 +648,46 @@ SETTINGS_SHOWN = [("What is off", "off"), ("What differs from the default", "dif
 
 
 def settings_page(src: Source, extra: dict) -> list:
-    """Every setting; nothing is changed here yet (core-cli DSGN-W, static/app/pages-settings.js)."""
+    """Every setting, with a control that changes it (core-cli DSGN-W, static/app/pages-settings.js)."""
     d = src.ask("v2_settings")
     return [Head("Settings", "Every setting of walter-worker: what it does, what it is, and where that comes from."),
-            Say("Nothing can be changed on this page yet: each setting names its command. The switches are on the page Flags."),
-            Say(f"They are kept in {d['file']}. The rules and the projects have pages of their own."),
+            Say("A change is saved at once and counts at the next use, unless the setting says otherwise. A skill that is off is refused when "
+                "Claude tries to run it."),
+            Say(f"They are kept in {d['file']}. `ww restore config` brings back what was in it before the last change. "
+                "The rules and the projects have pages of their own."),
             *(Say(problem, "warn") for problem in d["problems"]),
-            Settings(d), _pr_mode(d["pr_mode"])]
+            Settings(d, src.ask), _pr_mode(d["pr_mode"])]
 
 
-def _setting(row: dict) -> Note:
-    lines = [rich(strong(row["title"]), "  ", (row["says"], f"bold {tone('warn')}" if row["differs"] else "bold"), dim(f"  default: {row['default_says']}")),
-             rich((row["what"], INK2)), *(rich((f"  {n['name']}  {n['says']}{' (yours)' if n['own'] else ''}", INK2)) for n in row.get("names", [])),
-             *([rich((row["locked"], tone("warn")))] if row["locked"] else []), *(rich((f"{o['says']} in {o['where']}", INK2)) for o in row["overrides"]),
-             rich(dim(" · ".join(filter(None, (
-                 row["name"], "" if row["source"] == "default" else f"set by {row['source']}",
-                 row["counts_from"] and f"a change counts from {row['counts_from']}",
-                 row["command"] and ("only in the terminal: " if row["who"] == "terminal" else "change it: ") + row["command"])))))]
-    return Note(Text("\n").join(lines))
+def setting(row: dict) -> Text:
+    """What stands beside or above the control of a setting."""
+    return Text("\n").join([
+        rich(strong(row["title"]), "  ", (row["says"], f"bold {tone('warn')}" if row["differs"] else "bold"), dim(f"  default: {row['default_says']}")),
+        rich((row["what"], INK2)), *(rich((line, tone("warn"))) for line in (row["locked"], row.get("note")) if line),
+        *(rich((f"{o['says']} in {o['where']}", INK2)) for o in row["overrides"]),
+        rich(dim(" · ".join(filter(None, (
+            row["name"], "" if row["source"] == "default" else f"set by {row['source']}", row["counts_from"] and f"a change counts from {row['counts_from']}",
+            f"change it with {row['command']}" if row["kind"] == "secret" else "")))))])
 
 
-def settings_rows(d: dict, words: str, show: str) -> list:
-    """The settings that hold every word and stand as asked, under the names of their groups."""
+def settings_rows(d: dict, words: str, show: str, touched: set, made: Callable) -> list:
+    """The settings that hold every word and stand as asked, and those that were `touched`, under the names of their groups. `made` makes the row."""
     wanted = words.lower().split()
-    found = [r for r in d["settings"] if (not show or r[show]) and all(w in f"{r['title']} {r['name']} {r['what']}".lower() for w in wanted)]
-    made = [Note(f"{len(found)} of {len(d['settings'])} settings")]
+    found = [r for r in d["settings"] if r["name"] in touched
+             or (not show or r[show]) and all(w in f"{r['title']} {r['name']} {r['what']}".lower() for w in wanted)]
+    out = [Note(f"{len(found)} of {len(d['settings'])} settings")]
     for group in d["groups"]:
         here = [r for r in found if r["group"] == group]
         skills = [] if wanted or show else [r for r in here if r["name"].startswith("skill:")]
         if here:
-            fold = [Fold(f"{len(skills)} skills, {sum(1 for r in skills if r['off'])} of them off", lambda skills=skills: [_setting(r) for r in skills])]
-            made.append(Section(group, None, [*(_setting(r) for r in here if r not in skills), *(fold if skills else [])]))
-    return made if found else [*made, Note("No setting fits. Try another word, or show all.")]
+            fold = [Fold(skills_said(d), lambda skills=skills: [Own(partial(made, r["name"])) for r in skills])]
+            out.append(Section(group, None, [*(Own(partial(made, r["name"])) for r in here if r not in skills), *(fold if skills else [])]))
+    return out if found else [*out, Note("No setting fits. Try another word, or show all.")]
+
+
+def skills_said(d: dict) -> str:
+    skills = [r for r in d["settings"] if r["name"].startswith("skill:")]
+    return f"{len(skills)} skills, {sum(1 for r in skills if r['off'])} of them off"
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────

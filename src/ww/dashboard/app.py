@@ -11,12 +11,12 @@ import secrets
 import sqlite3
 import time
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 from importlib.resources import files as resource_files
 
 
 import click
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -723,42 +723,36 @@ def api_v2_settings(request: Request = None):
     return listing(can_change=request is None or from_this_machine(request))
 
 
-@app.get("/api/v2/flags")
-def api_v2_flags():
-    """Every switch: the feature flags, the installed skills, and the settings that switch a behaviour (DSGN-EE)."""
-    from ww import switches
-    from ww.flags import flags_path, listing
+def _from_the_own_page(request: Request) -> bool:
+    """Whether a page of this server sent it, or a program on this machine (core-cli DSGN-X).
 
-    rows = listing()
-    return {"path": str(flags_path()), "total": len(rows),
-            "on": sum(1 for r in rows if r["on"]), "flags": rows, **switches.listing()}
+    A browser names in Origin the page that sends a request. Any page can call this machine, and the browser adds the
+    login that it holds; so the name must be the one that the request itself was sent to.
+    """
+    origin = request.headers.get("origin")
+    return from_this_machine(request) and origin in (None, f"{request.url.scheme}://{request.headers.get('host')}")
 
 
-@app.post("/api/v2/flags/{name}", dependencies=[RequireDashboard])
-def api_v2_flag_set(name: str, on: bool):
-    """Switch one flag on or off. Takes effect at the next call that reads it."""
-    from ww.flags import set_flag
+@app.post("/api/v2/settings/{name}", dependencies=[RequireDashboard])
+def api_v2_setting_set(name: str, given: Annotated[Any, Body()], request: Request = None):
+    """Change one setting, and give all of them as they stand after it, with a sentence on what came of it (core-cli DSGN-X).
 
+    `given` is looked at in settings_page: a check here would repeat in its error what was sent, and that can be a key.
+    """
+    from ww import settings_page
+
+    def refuse(status: int, error: str, message: str, **more):
+        raise HTTPException(status_code=status, detail={"error": error, "message": message, **more})
+
+    if request is not None and not _from_the_own_page(request):
+        refuse(403, "level", "Settings are changed on the machine itself.")
     try:
-        return {"name": name, "on": set_flag(name, on)}
+        said = settings_page.change(name, given, in_browser=request is not None)
     except KeyError:
-        raise HTTPException(status_code=404, detail=f"Flag '{name}' not found")
-    except settings.Refused as reason:
-        raise HTTPException(status_code=409, detail=str(reason))
-
-
-@app.post("/api/v2/switches/{name}", dependencies=[RequireDashboard])
-def api_v2_switch_set(name: str, value: str):
-    """Change one switch in the place its own command changes, and give all of them as they stand after it."""
-    from ww import switches
-
-    try:
-        said = switches.put(name, value)
-    except KeyError:
-        raise HTTPException(status_code=404, detail=f"Switch '{name}' not found")
-    except settings.Refused as reason:
-        raise HTTPException(status_code=409, detail=str(reason))
-    return {"said": said, **switches.listing()}
+        refuse(404, "unknown", f"There is no setting {name}.")
+    except settings.Refused as no:
+        refuse({"level": 403, "refused": 422}.get(no.code, 409), no.code, str(no), **({"yes": no.yes} if isinstance(no, settings.Unconfirmed) else {}))
+    return {"said": said, **settings_page.listing(can_change=True)}
 
 
 @app.get("/api/v2/look")
@@ -783,6 +777,8 @@ class RevalidatedStatic(StaticFiles):
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-cache"
+        # In a frame of a foreign page a click could be led to a switch, and the request would come from this page.
+        response.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
         return response
 
 
