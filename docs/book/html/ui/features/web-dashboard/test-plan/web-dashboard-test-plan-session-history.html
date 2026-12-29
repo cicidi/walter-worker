@@ -87,9 +87,9 @@
 <tr>
 <td><strong id="TST-P"><a id="tst-p"></a><a class="id-ref" href="#TST-P">TST-P</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-G">PRD-G</a></td>
-<td>A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, local output, and a model&#x27;s name sent by a launcher do not</td>
-<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestWhatTheUserSaid</code>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked</code></td>
-<td>pass 2026-12-14</td>
+<td>A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, local output, a model&#x27;s name sent by a launcher, the note of a stopped turn, and a message of another session do not. Typed text with a bracket stays</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestWhatTheUserSaid</code>; <a href="../../../../../../../tests/python/test_completion.py"><code>tests/python/test_completion.py</code></a> <code>test_what_claude_code_wrote_itself_is_never_offered</code>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked</code></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
@@ -247,6 +247,11 @@
 <td>0.6.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a>: a session of Codex</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-P">TST-P</a>: the note of a stopped turn, a message of another session</td>
 </tr>
 </tbody></table></div>
       </div>

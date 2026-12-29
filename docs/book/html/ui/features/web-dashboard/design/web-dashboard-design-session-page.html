@@ -131,7 +131,7 @@
 </tr>
 </tbody></table></div>
 <p>The old summary is not kept; the owner chose to overwrite it (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-H">ARD-H</a>). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.</p>
-<p>Each press costs one model call. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.</p>
+<p>Each press costs one model call. The model gets the seconds of <code>llm.timeout</code>, but 300 at most, so that a high setting does not hold the request for an hour. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.</p>
 <p>The function behind the command, <code>summarize_session</code>, also stores any knowledge cards the model returns. Regenerate does not (<a class="id-ref" href="web-dashboard-design.html#QUES-M">QUES-M</a>).</p>
 <a id="dsgn-i"></a>
 <a id="dsgn-i--resume-command"></a><h4 id="DSGN-I"><a class="id-ref" href="#DSGN-I">DSGN-I</a> — Resume command</h4>
@@ -366,6 +366,11 @@
 <td>0.18.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: the notes are shown; the language is a setting</td>
+</tr>
+<tr>
+<td>0.19.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a request waits for the model five minutes at most (cicidi/walter-worker#301)</td>
 </tr>
 </tbody></table></div>
       </div>

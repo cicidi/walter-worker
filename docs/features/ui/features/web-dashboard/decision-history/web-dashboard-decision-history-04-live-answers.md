@@ -4,7 +4,7 @@ type: decision-history
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-16
+last_verified: 2026-12-28
 ---
 
 # Web Dashboard — Decision History, part 04 (answer a waiting session from the page)
@@ -15,6 +15,8 @@ This is a part of the [decision history](web-dashboard-decision-history-02-live-
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DZ | 2026-12-28 | The window of a Codex session is found by its title, which Codex sets to the session's id. The owner adds the line for it to Codex's settings; nothing writes it without a yes. |
+| ARD-DY | 2026-12-28 | A waiting session of Codex is answered from its card like one of Claude Code, with the same checks. A screen that is not surely read takes no answer. |
 | ARD-DX | 2026-12-28 | The line to type in on a card of the web page completes a text as the terminal dashboard does. The search line of the page does not. |
 | ARD-DM | 2026-12-25 | A permission prompt is read with the command in its box. The mark covers the command, and the card shows it to a browser on this machine only. |
 | ARD-DH | 2026-12-16 | Working is marked by a moving figure too: 🧑‍💻, typing. |
@@ -25,6 +27,37 @@ This is a part of the [decision history](web-dashboard-decision-history-02-live-
 | ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
 
 ## Evidence Appendix
+
+### ARD-DZ
+
+Until 0.154.0 each window of Codex was a process of its own, which the start hook wrote down. Since 0.180.0 one background server runs the sessions of all windows, so the process tells no window, and a window can change to another session. An answer has to reach the window of its session and no other.
+
+The owner chose the title of the window on 2026-12-28, in the lead's session, among the ways found in the trials of cicidi/walter-worker#275. With `terminal_title = ["thread-id"]` Codex writes the id there itself, in 0.154.0 and in 0.180.0. The one rule serves both, so finding the window by the process was taken out.
+
+The owner asked for the session's full id in the title. Codex shows 29 of its 36 characters and has no setting for more. The rest is a random end, so the exact 29 characters are taken, and two sessions that share them take no answer.
+
+Chosen by the agent: `ww setup` offers the line, asks for it alone, and leaves a title of the user's own as it is.
+
+Rejected: Codex without its server (`daemon_auto_start` switched off, or `codex --no-daemon`), which takes the Command Center from the owner; the folder of a session or the text on its screen, because two sessions can have the same; no answers for 0.180.0. Evidence: DSGN-EG, measured on 2026-12-28.
+
+**Depends on:** ARD-DY (a waiting session of Codex is answered from its card).
+
+### ARD-DY
+
+The card of a waiting Codex session showed its state and no way to answer. The owner's rule is that every finished feature supports both agents (walter-worker [ARD-U](../../../../walter-worker/decision-history/walter-worker-decision-history.md#ard-u)), so the owner opened an issue for this part (cicidi/walter-worker#275).
+
+The table of decisions in that issue names two more, each as the agent's:
+
+- The safety rules of Claude Code hold without an exception, and any screen that is not surely read is answered in the terminal.
+- OpenCode is left to cicidi/walter-worker#273.
+
+Chosen while it was built, by the agent: a text that begins with `!` is refused, because Codex runs it as a shell command without asking (DSGN-EG).
+
+Also chosen by the agent, after a review of 2026-12-28 showed that a card could show one edit and allow another: the text of an edit is read from the file Codex keeps of the session, and only while exactly one call is open there. Rejected: reading it from the screen with stricter rules, because 0.180.0 can scroll the other edit out of sight without a sign; keeping what the hook gets at the request, because the command of an approval is kept in no file of walter-worker; and answering no edit from the card, because the one open call is certain.
+
+Rejected: a guess at a screen that is only partly known, because a wrong key can allow a command. Evidence: the issue, which the owner wrote, read on 2026-12-28; the trials of that day named in DSGN-EG.
+
+**Depends on:** ARD-DB (a waiting card is answered from the page), ARD-DD (only this machine), ARD-DM (the command of a permission prompt), walter-worker/ARD-U (a feature works in both agents).
 
 ### ARD-DX
 
@@ -101,3 +134,5 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-28 | ARD-DX (cicidi/walter-worker#271) |
+| 0.9.0 | 2026-12-28 | ARD-DY and ARD-DZ (cicidi/walter-worker#275) |
+| 0.9.1 | 2026-12-28 | ARD-DY: where the text of an edit comes from, with what was rejected |

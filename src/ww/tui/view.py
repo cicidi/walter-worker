@@ -510,16 +510,16 @@ class SearchBar(Horizontal):
 class Lessons(Vertical):
     """The lessons, narrowed by words and by kind, state and project."""
 
-    def __init__(self, store: dict | None):
+    def __init__(self, store: dict | None, own: dict):
         super().__init__(classes="lessons")
-        self.store, self.asked = store or {}, {"q": "", "type": "", "state": "", "project": ""}
+        self.store, self.own, self.asked = store or {}, own, {"q": "", "type": "", "state": "", "project": ""}
         self.timer: Timer | None = None
 
     def compose(self) -> ComposeResult:
         with Horizontal(classes="lesson-filters"):
             yield Line(placeholder="Words in the lesson, topic or problem", id="lesson-words")
             for key, label, items in (("type", "Kind", "by_type"), ("state", "State", "by_state"), ("project", "Project", "by_project")):
-                options = [(Content(f"{i['value']} ({i['count']})"), i["value"]) for i in self.store.get(items) or [] if i["value"] != "(none)"]
+                options = [(Content(f"{value} ({n})"), value) for value, n in pages.both(self.store.get(items), self.own.get(items, []))]
                 yield Select(options, prompt=f"{label}: all", name=key, compact=True)
         yield Vertical(classes="lesson-rows")
 
@@ -600,7 +600,7 @@ def widget(block) -> Widget:
         case b.Own():
             return block.make()
         case b.Lessons():
-            return Lessons(block.store)
+            return Lessons(block.store, block.own)
     raise TypeError(block)
 
 

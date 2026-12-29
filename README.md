@@ -88,9 +88,21 @@ A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the fe
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
 of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
 
-What is not the same in Codex: only Claude Code leads a team; the Live page shows a waiting session of Codex but
-does not answer it; no cost is recorded, because Codex tells none; and its status bar has only the items Codex
-brings, which you choose with `/statusline`.
+What is not the same in Codex: only Claude Code leads a team; no cost is recorded, because Codex tells none; and its
+status bar has only the items Codex brings, which you choose with `/statusline`.
+
+To answer a session of Codex in tmux from the Live page or `ww dashboard`, its window must show its id as the title.
+`ww setup` offers to add the line for that. By hand, put it under `[tui]` in `~/.codex/config.toml` and open Codex again:
+
+```toml
+[tui]
+terminal_title = ["thread-id"]
+```
+
+This was tried with Codex 0.154.0 and 0.180.0. An edit can be allowed from there only when it is certain which one Codex
+asks for: when it is the only open call of the session. When one reply asks for several at once, answer them in the
+terminal. A text that begins with `!` is refused, because Codex would run it as a command. A text that begins with `/`
+is a command of Codex there too: `/quit` ends the session.
 
 ### Set up the terminal
 
@@ -104,6 +116,7 @@ there and everything it would do, and asks before it does it:
 | configuration | Puts a block of three lines at the top of `~/.tmux.conf`. What you write below it wins |
 | claude-tmux | Installs it when `cargo` is there. It is optional |
 | status bar | Switches on the status line of Claude Code |
+| Codex | Where Codex is used: asks whether to add the line that lets the Live page answer its sessions |
 
 It asks again before it uses `sudo` and before it changes something you made. `~/.tmux.conf` is backed
 up first. You can run it again at any time: what is in place is left alone.
@@ -119,8 +132,8 @@ ww tmux open          # makes or enters the tmux session of the checkout you are
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- update
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- uninstall
 ```
 
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
@@ -188,6 +201,19 @@ this command moves the folder; an update never does. It has been run on Linux an
 - **Projects:** a project's `.ww/` is read first and its `.coworker/` after it. Neither is ever moved.
 - **New machines** get `~/.ww/`, and `~/.coworker` as a link to it for programs that know the older name.
 
+### Projects and features of an older install
+
+An older install kept its projects in `project-registry.yaml` and each feature in a folder of its own,
+`features/<name>/feature.yaml`. `ww check` says when such files are there, because nothing reads them any more.
+
+```bash
+ww migrate --dry-run        # what the next line would do; changes nothing
+ww migrate                  # adds them to today's files, after a copy to backups/
+```
+
+What today's files already say is never overwritten, and an entry that cannot be converted stays where it is and is
+named with the reason. `context.md` and `sources.json` stay in the feature's folder, and the feature links to them.
+
 **Moving from the old `setup/install.sh`:** while that install is on the machine, the
 plugin stays off and every new session says how to remove it (`bash setup/uninstall.sh`
 from the plugin's folder; the message gives the full path).
@@ -200,7 +226,8 @@ needed. A cloud model is used only when `cloud_llm` names one, and then only wit
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `GEMINI_API_KEY`). When no allowed model answers, the job waits in
 `~/.ww/llm-queue/` and runs again at a later session end
-(`ww llm-queue retry`).
+(`ww llm-queue retry`). An answer may take 120 seconds; on a slow network
+`ww config set llm.timeout 300` allows more.
 
 `ww config set llm.provider off` forbids every cloud model through an API, whatever
 `llm.fallback` says. Claude itself is still asked.
