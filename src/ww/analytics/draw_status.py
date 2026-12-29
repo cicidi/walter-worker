@@ -3,7 +3,7 @@
 Claude Code hands the command a JSON document on standard input and shows what it prints. This
 is the owner's own shell script, written again with the standard library alone, so that it runs
 the same on Linux and on a Mac. It reads the document, git, CLAUDE.local.md and the transcript,
-and sends nothing anywhere.
+and sends nothing anywhere. Beside it, a process of its own asks GitHub about the branch (branch_state.py).
 """
 from __future__ import annotations
 
@@ -17,13 +17,15 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from .. import places
+from .. import places, settings
 from ..templates.local_claude_md import active_feature
-from . import roster
+from . import branch_state, roster
 from .hooks import pr_mode
 
 COLORS = {"green": 71, "red": 131, "orange": 172, "yellow": 220, "blue": 39, "soft": 108, "gray": 243, "silver": 250,
           "teal": 43, "gold": 214, "lavender": 183, "sky": 117, "peach": 216, "mint": 121, "coral": 209, "rose": 211}
+PULL_REQUEST = {"open": "green", "draft": "silver", "merged": "lavender", "closed": "red", "passed": "green", "running": "yellow",
+                "failed": "red"}
 EFFORT = {"low": "soft", "medium": "yellow", "high": "red", "max": "rose"}
 
 # Claude Code prices every token at Claude's rates, also for a model that a router put in Claude's
@@ -59,15 +61,21 @@ GIT_SECONDS = 2.0  # for all calls of one drawing together: the line is drawn ag
 _git_used = 0.0
 
 
-def git(folder: str, *args: str) -> str:
+def git(folder: str, *args: str, leave=0.0) -> str | None:
+    """What git says, "" when it fails, and None when it does not answer in time. `leave`: seconds kept for the calls after it.
+
+    No call takes the lock on the index: a commit made at that moment would fail.
+    """
     global _git_used
     began = time.monotonic()
     if _git_used >= GIT_SECONDS:
-        return ""
+        return None
     try:
-        said = subprocess.run(["git", "-C", folder, *args], capture_output=True, encoding="utf-8", errors="replace",
-                              timeout=GIT_SECONDS - _git_used)
-    except (OSError, subprocess.SubprocessError):
+        said = subprocess.run(["git", "--no-optional-locks", "-C", folder, *args], capture_output=True, encoding="utf-8",
+                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave))
+    except subprocess.TimeoutExpired:
+        return None
+    except OSError:
         return ""
     finally:
         _git_used += time.monotonic() - began
@@ -185,6 +193,72 @@ def pull_requests(data, folder: str) -> str:
         if found else ""
 
 
+def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, str]) -> tuple[str, str]:
+    """How the branch stands to its copy on the remote, painted, and the remote that has one under the branch's own name."""
+    follows, merges = held.get(f"branch.{branch}.remote", ""), held.get(f"branch.{branch}.merge", "")
+    push = held.get(f"branch.{branch}.pushremote") or held.get("remote.pushdefault") or follows
+    counts, upstream, name = state.get("branch.ab", ""), state.get("branch.upstream", ""), ""
+    if state.get("branch.oid") == "(initial)":  # no commit yet
+        return paint("not pushed", "yellow"), ""
+    if follows == ".":  # a branch of this machine
+        merges = upstream = ""
+    if merges == f"refs/heads/{branch}":
+        remote = push
+    else:
+        copies = git(folder, "for-each-ref", "--format=%(refname)", f"refs/remotes/*/{branch}")
+        if copies is None:
+            return paint("-", "gray"), ""
+        found = [at[2] for ref in copies.splitlines() if (at := ref.split("/", 3))[3] == branch]
+        remote = min(found, key=lambda one: (one != push, one != "origin", one), default="")
+        if remote:
+            both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...refs/remotes/{remote}/{branch}", "--")
+            upstream, counts = remote, "+{} -{}".format(*both.split()) if both else "?"
+        elif not merges:
+            return paint("not pushed", "yellow"), ""
+        else:
+            name = upstream
+    if upstream and not counts:
+        return paint("gone", "silver"), remote
+    if not (ahead_behind := re.fullmatch(r"\+(\d+) -(\d+)", counts)):
+        return paint("-", "gray"), remote
+    ahead, behind = map(int, ahead_behind.groups())
+    said = [paint(f"↑{ahead}", "yellow") if ahead else "", paint(f"↓{behind}", "sky") if behind else ""]
+    return " ".join(filter(None, [*said, "" if ahead or behind else paint("in sync", "green"),
+                                  paint(f"({name})", "gray") if name else ""])), remote
+
+
+def github(asked: branch_state.Question | None) -> str:
+    """The pull request of the branch and its checks, as GitHub said last; all in gray when that is old."""
+    if not asked or not settings.get("statusline.github"):
+        return ""
+    branch_state.start(asked)
+    kept = branch_state.read(asked)
+    if "answered" not in kept:
+        age = length(max(0, time.time() - kept["tried"]) * 1000) if kept else ""
+        return item("🐙 github", paint(f"no answer ({age} ago)" if age else "asking", "gray"), "blue")
+    parts = [("no PR", "silver")]
+    if kept["number"] is not None:
+        parts = [(f"#{kept['number']} {kept['state']}", PULL_REQUEST[kept["state"]])]
+        if kept["checks"] and kept["state"] in ("open", "draft"):
+            parts.append((f"checks {kept['checks']}", PULL_REQUEST[kept["checks"]]))
+    if kept.get("failed") or not 0 <= time.time() - kept["answered"] <= branch_state.OLD:
+        parts = [(f"{', '.join(text for text, _ in parts)} ({ago(kept['answered'])} ago)", "gray")]
+    return item("🐙 github", ", ".join(paint(*part) for part in parts), "blue")
+
+
+def local_change(folder: str, files: list[str] | None) -> str:
+    """How many files are changed, and the lines in those that git tracks: both against the last commit."""
+    if not files:
+        return paint("-" if files is None else "clean", "gray")
+    lines = ""
+    if any(not one.startswith("?") for one in files):
+        # With its refresh git diff writes the index anew, and a commit made at that moment can fail on the lock.
+        said = git(folder, "-c", "diff.autoRefreshIndex=false", "diff", "HEAD", "--shortstat")
+        counts = [int(found[1]) if (found := re.search(rf"(\d+) {word}", said or "")) else 0 for word in ("insertion", "deletion")]
+        lines = " " + paint("-", "gray") if said is None else " " + change(*counts) if any(counts) else ""
+    return paint(f"{len(files)} file{'s' * (len(files) != 1)}", "silver") + lines
+
+
 def agent_lead(data) -> str:
     """Whether this session leads other agents. Always shown: who asks must not take silence for an answer."""
     try:
@@ -199,6 +273,11 @@ def length(ms: float) -> str:
     if seconds >= 3600:
         return f"{seconds // 3600}h{seconds % 3600 // 60}m"
     return f"{seconds // 60}m" if seconds >= 60 else f"{seconds}s"
+
+
+def ago(when: float) -> str:
+    minutes = max(0, int(time.time() - when)) // 60
+    return f"{minutes // 1440}d" if minutes >= 1440 else f"{minutes // 60}h" if minutes >= 60 else f"{minutes}m"
 
 
 def scale(value: float, warn: float, bad: float) -> str:
@@ -272,10 +351,17 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     bar = paint("█" * full + "░" * (20 - full), "green" if share < 50 else "yellow" if share < 80 else "red")
     effort = str(at(data, "effort", "level", default="?"))
     average = waited / count / 1000 if count else 0
-    # With its refresh git diff writes the index anew, and a commit made at that moment can fail on the lock.
-    local = git(folder, "-c", "diff.autoRefreshIndex=false", "diff", "--shortstat") if top else ""
-    changed = [int(found[1]) if (found := re.search(rf"(\d+) {word}", local)) else 0 for word in ("insertion", "deletion")]
-    commit = git(folder, "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad%x09%s").partition("\t") if top else ("", "", "")
+    made, _, title = ((git(folder, "log", "-1", "--format=%ct%x09%s") if top else "") or "").partition("\t")
+    held = branch_state.remotes((git(folder, *branch_state.REMOTES) if top else "") or "")
+    status = git(folder, "status", "--porcelain=v2", "--branch", "--ahead-behind", "--untracked-files=all", leave=0.5) if top else top
+    lines = status.split("\n") if status else []
+    state = dict(line[2:].partition(" ")[::2] for line in lines if line.startswith("# "))
+    branch = state.get("branch.head") or git(folder, "rev-parse", "--abbrev-ref", "HEAD") or "-"
+    remote = paint("-", "gray") if top is None else ""  # None: not in time
+    asked = None
+    if branch not in ("(detached)", "HEAD", "-") and any(key.endswith(".url") for key in held):
+        remote, at_remote = on_remote(folder, branch, state, held)
+        asked = branch_state.question(held, at_remote, branch)
     name = feature(folder, top)
     session = str(at(data, "session_id", default="?"))[:8]
 
@@ -297,11 +383,13 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
          item("🔄 turns", paint(count, "yellow" if count > 100 else "soft")),
          item("⏱️ elapsed", paint(length(elapsed), scale(elapsed / 1000, 1800, 3600))),
          item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count else "-", "blue")],
-        [item("🌿 branch", paint(git(folder, "rev-parse", "--abbrev-ref", "HEAD") or "-", "mint"), "green"),
+        [item("🌿 branch", paint(branch, "mint"), "green"),
+         item("📡 remote", remote, "green") if remote else "",
+         github(asked),
          pull_requests(data, folder),
          item("✏️ claude_change", change(int(number(at(data, "cost", "total_lines_added"))), int(number(at(data, "cost", "total_lines_removed")))), "yellow"),
-         item("📝 local_change", change(*changed), "orange"),
-         item("💬 last_commit", f"{paint(commit[2][:40] or '-', 'coral')} {paint(commit[0], 'gray')}", "blue")],
+         item("📝 local_change", local_change(folder, [one for one in lines if one[0] != "#"] if status else None), "orange"),
+         item("💬 last_commit", f"{paint(title[:40] or '-', 'coral')} {paint(ago(int(made)) if made.isdigit() else '', 'gray')}", "blue")],
         [named + " " * 6 + item("session ID", paint(session, "silver"), "blue"),
          item("📂 folder", paint(short(folder), "orange"), "orange") if top and os.path.realpath(folder) != os.path.realpath(top) else "",
          item("🧰 walter-worker", installed, "green") if installed else ""],

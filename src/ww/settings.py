@@ -173,6 +173,8 @@ KEYS: tuple[Key, ...] = (
         "at a message when they changed.", user_only=True),
     Key("hooks.rules_file", "rules.yaml", "The standing rules written into CLAUDE.local.md.",
         env="WW_RULES_FILE", user_only=True, in_folder=True),
+    Key("statusline.github", True, "Whether the status bar shows the branch's pull request. `gh` then asks GitHub about the "
+        "branch, at most once a minute.", user_only=True),
     Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="WW_DASHBOARD_USER",
         user_only=True),
     Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
