@@ -69,16 +69,16 @@
 <tr>
 <td id="TST-FW"><a id="tst-fw"></a><a class="id-ref" href="#TST-FW">TST-FW</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BH">PRD-BH</a></td>
-<td>a run that stops after each of its writes; a second run; a record or a catalog that another <code>ww</code> writes meanwhile; a full disk at the backup; <code>--dry-run</code></td>
-<td>the next run finishes with nothing lost or doubled; the second run changes no file; the other command&#x27;s entry survives; nothing is changed; no file is written</td>
+<td>a run that is killed after each of its writes; a lock that is held, cannot be opened or is a link; a second run; a record or a catalog that another <code>ww</code> writes meanwhile; a full disk at the backup; <code>--dry-run</code></td>
+<td>the next run finishes with nothing lost or doubled; the second run changes no file; the other command&#x27;s entry survives; one sentence and exit status 1, and nothing is emptied; nothing is changed; no file is written</td>
 <td>the same file, section &quot;interrupted and at the same time&quot;</td>
 <td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td id="TST-FX"><a id="tst-fx"></a><a class="id-ref" href="#TST-FX">TST-FX</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BH">PRD-BH</a></td>
-<td>a converted folder, and one converted twice</td>
-<td><code>ww restore</code> brings back the old files and <code>project.yaml</code> byte for byte; each run has its own backup</td>
+<td>a converted folder, one converted twice, and 25 older backups</td>
+<td><code>ww restore</code> brings back the old files and <code>project.yaml</code> byte for byte; each run has its own backup; none is cleared away</td>
 <td>the same file, section &quot;the way back&quot;</td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -133,6 +133,11 @@
 <td>0.1.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-FT">TST-FT</a> to <a class="id-ref" href="#TST-FY">TST-FY</a> pass; <code>ww migrate</code> also run once from the command line on an invented old folder</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-FU">TST-FU</a>, <a class="id-ref" href="#TST-FW">TST-FW</a>, <a class="id-ref" href="#TST-FX">TST-FX</a>: the cases of a review; all pass</td>
 </tr>
 </tbody></table></div>
       </div>

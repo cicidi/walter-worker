@@ -46,7 +46,7 @@ This implements PRD-BF, PRD-BG and PRD-BH (`src/ww/old_layout.py`; the command i
 |---|---|
 | is not in today's files | it is added |
 | is in today's files, and they hold everything it says | it counts as done |
-| is in today's files with other content (a field that the old file does not give is no difference) | today's entry stays as it is; the fields that differ are named; the old entry is in the backup |
+| is in today's files with other content (a field that the old file does not give is no difference; `false`, `0` and an empty text are something it gives) | today's entry stays as it is; the fields that differ are named; the old entry is in the backup |
 | has the name of an entry of today that cannot be read | it stays, because today's file has to be corrected first |
 | stands twice in the registry with different content | both stay, because nothing says which one is right; two equal ones count as one |
 | cannot be read, has no name, or misses a field that today's form needs | it stays, with the reason |
@@ -61,11 +61,13 @@ This implements PRD-BF, PRD-BG and PRD-BH (`src/ww/old_layout.py`; the command i
 
 **Paths.** `~` at the start of a project's path is written out. A reference document that lies in the feature's folder gets its full path, because the record moves out of that folder. A path that leads nowhere is carried over as it is and named.
 
-**Interrupted.** The old entry goes last, so at any moment it is in the old place, in the new one, or in both. The next run finds it in both, sees that today's file holds all of it, and takes the old one away. An old file that changed after it was read is not removed.
+**Interrupted.** The old entry goes last, so at any moment it is in the old place, in the new one, or in both. The next run finds it in both, sees that today's file holds all of it, and takes the old one away. An old file that changed after it was read is not removed. What a killed run left half written is cleared away by the next one.
 
-**Another `ww` at the same time.** `ww project add`, `edit` and `remove` and this command hold one lock (`~/.ww/.project.yaml.lock`) from reading the catalog to writing it. Without it, a command that had read the catalog before the conversion would write it back without the new entries. A program from before this change does not know the lock.
+**Who may read the new files.** They get the mode that other commands give their files, but less where the old file allowed less.
 
-**The way back.** `ww restore <folder of the backup>` puts back the old files and `project.yaml`. It deletes nothing, so the records that were written new stay; the output names them. Each run that changes something has a backup folder of its own, and no copy is written over an older one ([core-cli DSGN-H](../../core-cli/design/core-cli-design.md), which also says how many backups are kept).
+**Another `ww` at the same time.** `ww project add`, `edit` and `remove` and this command hold one lock (`~/.ww/.project.yaml.lock`) from reading the catalog to writing it. Without it, a command that had read the catalog before the conversion would write it back without the new entries. How long they wait is in [core-cli DSGN-E](../../core-cli/design/core-cli-design.md). A program from before this change does not know the lock.
+
+**The way back.** `ww restore <folder of the backup>` puts back the old files and `project.yaml`. It deletes nothing, so the records that were written new stay; the output names them. Each run that changes something has a backup folder of its own, and no copy is written over an older one ([core-cli DSGN-H](../../core-cli/design/core-cli-design.md)). These backups are never cleared away, because a value that differs from today's is only there.
 
 ### DSGN-Y What `ww check` says
 
@@ -94,3 +96,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: DSGN-W to DSGN-Z (cicidi/walter-worker#300) |
+| 0.2.0 | 2026-12-28 | DSGN-X after a review: values such as `false`, backups that stay, the wait for the lock, the mode of new files, what a killed run leaves |
