@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker — Decision History, part 02 (the project&#x27;s two files) · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-project-files.html">walter-worker — PRD: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-decision-history-02-project-files.html" aria-current="page">walter-worker — Decision History, part 02 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files-places.html">walter-worker — Design: every place that names the project files</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files.html">walter-worker — Design: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-03-project-files.html">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>decision-history</span> / <span>walter-worker — Decision History, part 02 (the project&#x27;s two files)</span></nav>
+    <article class="doc" data-doc="walter-worker/decision-history/walter-worker-decision-history-02-project-files">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>walter-worker — Decision History, part 02 (the project&#x27;s two files)</h1>
+        <p class="source">Canonical: docs/features/walter-worker/decision-history/walter-worker-decision-history-02-project-files.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker--decision-history-part-02-the-projects-two-files">walter-worker — Decision History, part 02 (the project&#x27;s two files)</h2>
+<p>This is a part of the <a href="walter-worker-decision-history.html">decision history</a>. It holds the decisions about <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code> (cicidi/walter-worker#286). The behavior is in the <a href="../design/walter-worker-design-project-files.html">design part</a>. The identifiers begin at <a class="id-ref" href="#ARD-V">ARD-V</a>, because the branch <code>feat/275-answer-codex</code> holds an ARD-U that is not merged yet.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
+<td>2026-12-28</td>
+<td>The private text is handed over by hook entries of its own, also outside the catalog, and only the file of the session&#x27;s own checkout. The agent.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
+<td>2026-12-28</td>
+<td>A repository in which a session from before this change runs waits with the move, and is written to under the old name until then. The agent.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td>2026-12-28</td>
+<td><code>ww upgrade</code> moves the files. It ignores the new name through the repository&#x27;s own list, merges no texts, and leaves the change of a shared file uncommitted and announced to git. The agent.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
+<td>2026-12-28</td>
+<td>Claude Code gets the private file from a hook, as Codex does, and not from a file of its own that points there. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-V">ARD-V</a></td>
+<td>2026-12-28</td>
+<td>A project&#x27;s shared rules are in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and its private context in <code>AGENTS.local.md</code>. No <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no <code>CLAUDE.local.md</code> stays, and both are migrated automatically. The owner. It replaces <a class="id-ref" href="walter-worker-decision-history.html#ARD-S">ARD-S</a>.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-z"></a>
+<h4 id="ARD-Z"><a class="id-ref" href="#ARD-Z">ARD-Z</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a></p>
+<p>Claude Code allows 10,000 characters for each hook and replaces a longer text by a preview. The message at the start of a session is already allowed 8,600 for two of its parts, so the private text would push the whole message out. Two entries arrived whole in a trial with 9,900 characters each (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>).</p>
+<p>Outside the catalog nothing was told to a model until now (install-and-uninstall <a class="id-ref" href="#ARD-V">ARD-V</a>). Claude Code read the old private file in every folder, though, so without this exception a project outside the catalog would lose its notes with the new name.</p>
+<p>That only the checkout&#x27;s own file is handed over is R5 of the issue, marked there as the agent&#x27;s decision. What it takes away is put before the owner in <a class="id-ref" href="../design/walter-worker-design.html#QUES-L">QUES-L</a>.</p>
+<p>Rejected: one entry for everything, for the reason above. Rejected: raising the limit with <code>additionalContextLimit</code>, because Claude Code 2.1.349 ignored it in the trials.</p>
+<a id="ard-y"></a>
+<h4 id="ARD-Y"><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p>A session keeps the hooks it was started with. With only the new file in the checkout, the edit gate of <code>5d5f66bd</code> refused an edit, and a running session had lost the private text after its conversation was shortened. Leads and teammates of the owner run for a long time, so this would hit work under way.</p>
+<p>This is an exception to R1 and R3 of the issue, which say that walter-worker never writes a <code>CLAUDE.local.md</code>. It ends by itself with the last older session.</p>
+<p>Rejected: moving at once and telling the user to restart every session, because a refused edit in the middle of a task looks like a fault. Rejected: a link under the old name until the sessions are gone. In a trial such a link hid <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> from Claude Code as the file itself does. Rejected: keeping both files up to date, because two copies that are both written to drift apart.</p>
+<a id="ard-x"></a>
+<h4 id="ARD-X"><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p>*The command.* R8 to R10 of the issue name <code>ww upgrade</code>. It is one command for all projects and shows what it will do. Rejected: moving at the start of a session. It works, since Claude Code read the files after the hook had moved them in each of 7 trials, 6 in print mode and 1 on the screen. But it would change folders while other sessions work there and nobody looks, and a shared file would be changed without anybody having asked for it. The folder of walter-worker itself was moved only by a command too (<a class="id-ref" href="../design/walter-worker-design.html#DSGN-L">DSGN-L</a>).</p>
+<p>*The repository&#x27;s own list.* R12 asks that the new name is ignored before it is written. An entry in <code>info/exclude</code> holds for every worktree and changes no committed file. Rejected: adding the name to <code>.gitignore</code>, because that leaves one more uncommitted change in each repository, and a worktree on another branch does not have it.</p>
+<p>*No merging.* Two different texts can hold two features, and the edit gate accepts exactly one. Which text is right only a person knows. Rejected: appending one to the other; taking the newer one.</p>
+<p>*Announced, not staged.* R10 says that nothing is staged. In a trial <code>git commit -a</code> then committed the removal of <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> without the new file. <code>git add --intent-to-add</code> prevents that and stages no text. Rejected: a plain rename, for that reason. Rejected: a commit on a branch of its own, because the owner wants to see the change before a commit.</p>
+<a id="ard-w"></a>
+<h4 id="ARD-W"><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a></p>
+<p>The issue puts it to the owner&#x27;s account: &quot;No Claude file stays, not even one line that points to the new file; the hook hands the private context to Claude Code as it does to Codex&quot;. cicidi/walter-worker#284 had proposed a <code>CLAUDE.local.md</code> with the line <code>@AGENTS.local.md</code>; the owner chose #286 over it. The issue says that the hook is then the only way, and that the owner chose this knowingly.</p>
+<p>The trials of 2026-12-28 agree with the choice (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-Q">DSGN-Q</a>). The pointer of #284 would have hidden the shared rules from Claude Code: with <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside it, only the private text arrived.</p>
+<p>Rejected: a pointer file. Rejected by the agent, on the evidence of the trials: the line <code>@AGENTS.local.md</code> in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and a link in <code>.claude/rules/</code>. Neither is a Claude file by name, and both work without the plugin, but both fail without a word when a session starts in a subfolder. The first also changes a file that a team shares.</p>
+<a id="ard-v"></a>
+<h4 id="ARD-V"><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The owner decided it in cicidi/walter-worker#286 on 2026-12-28: any of the three agents can be the main one, so the names shall belong to none. cicidi/the-super-lab#138, whose skills read the new names first, was released before.</p>
+<p>From <a class="id-ref" href="walter-worker-decision-history.html#ARD-S">ARD-S</a> one part stays: <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the rules of a project for every agent.</p>
+<p>Rejected: <code>AGENTS.override.md</code> for the private text, because Codex reads it in place of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-V">ARD-V</a> to <a class="id-ref" href="#ARD-Z">ARD-Z</a> (cicidi/walter-worker#286)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-decision-history.html"><span class="label">Previous</span>walter-worker — Decision History</a><a class="next" href="../design/walter-worker-design.html"><span class="label">Next</span>walter-worker — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

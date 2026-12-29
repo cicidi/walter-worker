@@ -9,14 +9,14 @@ last_verified: 2026-11-24
 
 # walter-worker — Decision History
 
-Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history.
+Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history. ARD-V to ARD-Z, about the two files of a project, are in [part 02](walter-worker-decision-history-02-project-files.md).
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
 | ARD-T | 2026-12-28 | A session of OpenCode gets the edit gate, the PR mode and the private context, as one of Codex has them. The owner. The scripts of the hooks decide, and the plugin inside OpenCode only passes on. |
-| ARD-S | 2026-12-28 | `AGENTS.md` holds the rules of a project for every agent, and `CLAUDE.md` only takes them in. The private context stays in `CLAUDE.local.md`. The owner. |
+| ~~ARD-S~~ | 2026-12-28 | ~~`AGENTS.md` holds the rules of a project for every agent, and `CLAUDE.md` only takes them in. The private context stays in `CLAUDE.local.md`. The owner.~~ Replaced by [ARD-V](walter-worker-decision-history-02-project-files.md#ard-v). |
 | ARD-R | 2026-12-27 | The list of walter-worker's features stands in the specification, the README shows it, and a feature that is completed gets a picture. The owner. |
 | ARD-Q | 2026-12-26 | While the old name goes: a new machine has the link `~/.coworker` too; a project's `.ww/` is read before its `.coworker/` and nothing there is moved; the old names end only when nothing uses them, and the-super-lab is changed first. The owner. |
 | ARD-P | 2026-12-26 | The name `coworker` is given up; everything says `ww`. The owner. |
@@ -183,3 +183,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.12.0 | 2026-12-27 | ARD-R added |
 | 0.13.0 | 2026-12-28 | ARD-S added |
 | 0.14.0 | 2026-12-28 | ARD-T added |
+| 0.16.0 | 2026-12-28 | Part 02 added, ARD-V to ARD-Z; ARD-S is replaced by ARD-V (cicidi/walter-worker#286) |

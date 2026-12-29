@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker — Implementation Plan, part 03 (the project&#x27;s two files) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-project-files.html">walter-worker — PRD: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history-02-project-files.html">walter-worker — Decision History, part 02 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files-places.html">walter-worker — Design: every place that names the project files</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files.html">walter-worker — Design: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-impl-plan-03-project-files.html" aria-current="page">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>impl-plan</span> / <span>walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</span></nav>
+    <article class="doc" data-doc="walter-worker/impl-plan/walter-worker-impl-plan-03-project-files">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</h1>
+        <p class="source">Canonical: docs/features/walter-worker/impl-plan/walter-worker-impl-plan-03-project-files.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker--implementation-plan-part-03-the-projects-two-files">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</h2>
+<p>This is a part of the <a href="walter-worker-impl-plan.html">implementation plan</a>. It builds the <a href="../design/walter-worker-design-project-files.html">design part on the project&#x27;s two files</a> (cicidi/walter-worker#286). Which lines each task changes is in the <a href="../design/walter-worker-design-project-files-places.html">list of places</a>. &quot;Private file&quot; and &quot;shared file&quot; are used as in the design.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>Every commit on <code>master</code> is a new version of the plugin (install-and-uninstall <a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-I">ARD-I</a>). So after each task the program has to work for a checkout with the old files, with the new ones and with both.</li>
+<li>Reading the new names is merged before anything writes them or moves a file.</li>
+<li>A test uses a home folder of its own. No task touches the files of a real project; the owner&#x27;s machine comes last, in <a class="id-ref" href="#IMPL-AD">IMPL-AD</a>.</li>
+<li>Each task changes its documents and tests in the same pull request. The test plan gets its cases with the code.</li>
+<li>What is built for Claude Code is built for Codex too, or the design says why not.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>The acceptance criteria of the issue hold, and the four goals of the <a href="../prd/walter-worker-prd-project-files.html">PRD part</a> are met.</p>
+<h3 id="what-has-to-wait">What has to wait</h3>
+<p>Three branches touch the same files and are not merged. This was read with <code>git diff origin/master...&lt;branch&gt;</code> on 2026-12-28.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Branch</th>
+<th>Shared files</th>
+<th>Waits for it</th>
+</tr></thead><tbody>
+<tr>
+<td><code>feat/272-ask-any-model</code></td>
+<td><a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <a href="../../../../../src/ww/settings.py"><code>src/ww/settings.py</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, <a href="../../../../../tests/python/conftest.py"><code>tests/python/conftest.py</code></a>, documents of walter-worker-swarm and memory-platform</td>
+<td><a class="id-ref" href="#IMPL-W">IMPL-W</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>feat/275-answer-codex</code></td>
+<td><a href="../../../../../src/ww/tui/board.py"><code>src/ww/tui/board.py</code></a>, <a href="../../../../../src/ww/dashboard/static/app/pages-core.js"><code>src/ww/dashboard/static/app/pages-core.js</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, the documents on agents beside Claude Code</td>
+<td><a class="id-ref" href="#IMPL-W">IMPL-W</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>feat/285-opencode-plugin-check</code></td>
+<td><code>.opencode/coworker-analytics/index.ts</code>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../tests/hooks/opencode-rules.bats"><code>tests/hooks/opencode-rules.bats</code></a></td>
+<td><a class="id-ref" href="#IMPL-W">IMPL-W</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></td>
+</tr>
+</tbody></table></div>
+<p>So the code begins when all three are merged, and the list of places is made again then. <a class="id-ref" href="#IMPL-X">IMPL-X</a> alone shares no file of the program with them, but it needs <a class="id-ref" href="#IMPL-W">IMPL-W</a>. The new tests of <code>feat/272-ask-any-model</code> write <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> files on purpose, to see what reaches a model; the guard test of <a class="id-ref" href="#IMPL-W">IMPL-W</a> has to know them.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-W">IMPL-W</a> is first and alone. <a class="id-ref" href="#IMPL-X">IMPL-X</a> and <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> can then run at the same time. <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> follows <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> follows <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>. <a class="id-ref" href="#IMPL-AB">IMPL-AB</a> needs <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> and the answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-K">QUES-K</a>. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> come last. After <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> the private files are done; the shared ones can wait without harm, because Claude Code goes on reading a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>.</p>
+<a id="impl-w--everything-reads-both-names"></a><h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> — Everything reads both names</h3>
+<p>Status: todo</p>
+<p>The module <code>src/ww/project_files.py</code> with <code>private_texts</code> and <code>hidden_by</code>, and all readers by it (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>, &quot;Reading&quot;): the edit gate, the start of a session, the status line, the tracker, the lead, the dashboards, the import, the purge, and the plugin in OpenCode. The edit gate lets an edit of either private file through. Nothing is written under the new name yet.</p>
+<p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
+<p>Files: the rows of the list that name <a class="id-ref" href="#IMPL-W">IMPL-W</a>, <code>src/ww/project_files.py</code>, a guard test in the manner of <a href="../../../../../tests/python/test_places.py"><code>tests/python/test_places.py</code></a></p>
+<p>Verify: for each reader one case with only the new file, one with only the old one and one with both; the old name alone gives the same results as before; <code>ww tracker resolve</code> gives the project&#x27;s own tracker in a project that has only the new file; a tracker issue in the old file does not count for another feature.</p>
+<a id="impl-x--claude-code-is-given-the-private-file"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> — Claude Code is given the private file</h3>
+<p>Status: todo</p>
+<p>The two hook entries and their script (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>), and the mark of a new session (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a>). The mark comes with this task and not with <a class="id-ref" href="#IMPL-W">IMPL-W</a>: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened. <a class="id-ref" href="../design/walter-worker-design.html#QUES-M">QUES-M</a> is answered here.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
+<p>Files: <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>, <code>src/ww/analytics/hooks/on-private-context.sh</code>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a></p>
+<p>Verify: with the stand-in server of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-Q">DSGN-Q</a>, a word of the new file is in the first request, in the one after <code>/compact</code>, in one that starts in a subfolder, and in that of a subagent; with the old file alone it is there once; a text of 12,000 characters arrives cut, with the note, and the message of <code>on-session-start.sh</code> arrives whole beside it; a tracked file is not handed over; a word of a file one folder above is not in the request, and its path is; Codex gets the text once; a session of each agent has its mark, also after a resume.</p>
+<a id="impl-y--everything-writes-the-new-name"></a><h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> — Everything writes the new name</h3>
+<p>Status: todo</p>
+<p><code>private_file_for_writing</code> and <code>move_private</code> for one folder, with the ignoring, the copy, the record and the wait for older sessions (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a> &quot;Writing&quot;, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a>). The writers use them: <code>ww init</code>, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a>, <a class="id-ref" href="#IMPL-X">IMPL-X</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a></p>
+<p>Files: the rows of the list that name <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <code>src/ww/project_files.py</code></p>
+<p>Verify: after <code>ww init</code>, <code>ww feature activate</code> and a change of the rules in a new project there is an <code>AGENTS.local.md</code> and no Claude file, and <code>git status</code> does not show it, in a new worktree either; every row of the first table of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>; with a running session that has no mark the old file is written, and the old edit gate of <code>5d5f66bd</code> lets that session edit; a run stopped after each step is finished by the next one and no line is missing.</p>
+<a id="impl-z--ww-upgrade-moves-the-private-files"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — <code>ww upgrade</code> moves the private files</h3>
+<p>Status: todo</p>
+<p>All checkouts and the folders above them, <code>--dry-run</code>, the questions, the report, <code>--undo</code>, and the line at the start of a session (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a>). The rewriting of old feature markers, which <code>ww upgrade</code> does today, runs first and knows both names.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></p>
+<p>Files: <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <a href="../../../../../src/ww/marker_migration.py"><code>src/ww/marker_migration.py</code></a>, <code>src/ww/project_files.py</code>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a></p>
+<p>Verify: on a prepared catalog with two worktrees, a file in the folder above and one in the home folder, every file is where <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a> says; <code>--dry-run</code> and a second run change nothing; a repository with an older session is left and moved by the next run after that session ended; <code>--undo</code> brings the old names back with a line that was added after the move; the report names a line with <code>@path</code>.</p>
+<a id="impl-aa--ww-check-names-what-hides-agentsmd"></a><h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> — <code>ww check</code> names what hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></h3>
+<p>Status: todo</p>
+<p>The check <code>project files</code> (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-W">DSGN-W</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AB">IMPL-AB</a></p>
+<p>Files: <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <code>src/ww/project_files.py</code></p>
+<p>Verify: each obstacle of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-W">DSGN-W</a> in a prepared folder is named with its path; a project without one passes; <code>~/.claude/CLAUDE.md</code> is no finding; nothing is written.</p>
+<a id="impl-ab--ww-upgrade-moves-the-shared-file"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — <code>ww upgrade</code> moves the shared file</h3>
+<p>Status: todo</p>
+<p><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>, with the answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-K">QUES-K</a>. It does not begin before that answer.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></p>
+<p>Files: <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <code>src/ww/project_files.py</code></p>
+<p>Verify: every row of the table of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>; with an old Claude Code, with the setting on <code>claude-md</code>, and with a Claude file above, nothing is changed and the reason is given; an uncommitted change in either file stops the move; afterwards <code>git diff --cached</code> is empty, <code>git commit -a</code> commits the rename whole, and only the checkout of the catalog has changed.</p>
+<a id="impl-ac--the-words-and-this-repository"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> — The words, and this repository</h3>
+<p>Status: todo</p>
+<p>Messages, templates, skills, the README and the documents of the current state use the new names (<a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AQ">PRD-AQ</a>). This repository loses its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, its <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> names the new private file, and <code>ww init</code> no longer prints the command that makes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. The parts on agents beside Claude Code take over the table of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-P">DSGN-P</a>. A row for this in the list of features is not needed: the user gets no new command.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AB">IMPL-AB</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></p>
+<p>Files: the rows of the list that name <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a href="../../../../../tests/python/test_repo_hygiene.py"><code>tests/python/test_repo_hygiene.py</code></a>, <a href="../../../../../CHANGELOG.md"><code>CHANGELOG.md</code></a></p>
+<p>Verify: a search finds the old names only in the module, the move, their tests, the texts about the move, and the histories; a session of Claude Code in this repository has the rules of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<a id="impl-ad--real-sessions-then-the-owners-machine"></a><h3 id="IMPL-AD"><a id="impl-ad"></a><a class="id-ref" href="#IMPL-AD">IMPL-AD</a> — Real sessions, then the owner&#x27;s machine</h3>
+<p>Status: todo</p>
+<p>First a real session of Claude Code and of Codex on an invented project, by hand. Then <code>ww upgrade --dry-run</code> on the owner&#x27;s machine; the owner reads the list and says whether the real run follows.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> <strong>Blocks:</strong> none</p>
+<p>Verify: the first goal of the PRD part, in both agents, also after the conversation was shortened; <code>ww check</code> has no finding for the owner&#x27;s projects, or the owner knows each one.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-W">IMPL-W</a> to <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> (cicidi/walter-worker#286)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-impl-plan-02-dev-tooling.html"><span class="label">Previous</span>walter-worker — Implementation Plan, part 02 (developer tooling)</a><a class="next" href="../test-plan/walter-worker-test-plan.html"><span class="label">Next</span>walter-worker — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

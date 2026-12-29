@@ -53,7 +53,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-I | The tracker (where handoffs, tickets and planning maps go) is configurable. The user may name their own GitHub repository, which must be private; a public one is refused and the local folder is used. Each machine's items are told apart by machine name. With no repository named, the tracker is a local folder on the machine. |
 | PRD-J | A machine has exactly one copy of the program `ww`, whichever tools are installed. |
 | PRD-K | opencode and cursor stay supported, including on machines without Claude Code. |
-| PRD-L | walter-worker writes no `CLAUDE.md` file, neither `~/.claude/CLAUDE.md` nor a project's. It writes only marked blocks inside each project's `CLAUDE.local.md`. |
+| PRD-L | walter-worker writes no `CLAUDE.md` file, neither `~/.claude/CLAUDE.md` nor a project's. It writes only marked blocks inside each project's `CLAUDE.local.md`; that file becomes `AGENTS.local.md` ([walter-worker ARD-V](../../walter-worker/decision-history/walter-worker-decision-history-02-project-files.md#ard-v), planned). |
 | PRD-M | The owner's personal skills are not installed unless the user installs them separately. |
 | PRD-N | A machine that was set up with the old `install.sh` can move to the new install without running hooks twice or showing the same skill twice. |
 | PRD-O | The Qdrant vector-database server stays optional. When the user wants it, on Linux or macOS, the user installs it by hand, and walter-worker gives the steps. |
@@ -97,3 +97,4 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.0 | 2026-12-28 | PRD-AX: off means that opencode is not checked and gets no context either (cicidi/walter-worker#273) |
+| 0.11.2 | 2026-12-28 | PRD-L: the private file gets a new name (cicidi/walter-worker#286) |

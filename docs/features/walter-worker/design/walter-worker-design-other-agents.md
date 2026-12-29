@@ -23,7 +23,7 @@ The rules reach both agents without a second copy. Rules for all projects of a u
 
 ### DSGN-M — The rules of a project
 
-This implements PRD-AA.
+This implements PRD-AA. It is what is built today; [DSGN-P](walter-worker-design-project-files.md#dsgn-p) replaces the table when its plan is carried out.
 
 | File | Holds | Read by Claude Code | Read by Codex |
 |---|---|---|---|
@@ -83,3 +83,4 @@ TST-AH covers OpenCode. TST-AG of the [test plan](../test-plan/walter-worker-tes
 | 0.2.0 | 2026-12-28 | DSGN-N: OpenCode (cicidi/walter-worker#273) |
 | 0.2.1 | 2026-12-28 | DSGN-N: only the command switches the PR mode; the text follows a changed `CLAUDE.local.md`; unknown sessions; 60 seconds |
 | 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
+| 0.3.1 | 2026-12-28 | DSGN-M: DSGN-P will replace the table (cicidi/walter-worker#286) |

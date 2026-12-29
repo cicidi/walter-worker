@@ -10,14 +10,19 @@ Covers the overview, the feature list, the shared rules, the glossary, developer
 - [walter-worker — PRD: developer tooling](features/walter-worker/prd/walter-worker-prd-dev-tooling.md)
 - [walter-worker — PRD: feature list](features/walter-worker/prd/walter-worker-prd-feature-list.md)
 - [walter-worker — PRD: agents beside Claude Code](features/walter-worker/prd/walter-worker-prd-other-agents.md)
+- [walter-worker — PRD: the project's two files](features/walter-worker/prd/walter-worker-prd-project-files.md)
 - [walter-worker — Design](features/walter-worker/design/walter-worker-design.md)
 - [walter-worker — Design: developer tooling](features/walter-worker/design/walter-worker-design-dev-tooling.md)
 - [walter-worker — Design: agents beside Claude Code](features/walter-worker/design/walter-worker-design-other-agents.md)
+- [walter-worker — Design: the project's two files](features/walter-worker/design/walter-worker-design-project-files.md)
+- [walter-worker — Design: every place that names the project files](features/walter-worker/design/walter-worker-design-project-files-places.md)
 - [walter-worker Implementation Plan](features/walter-worker/impl-plan/walter-worker-impl-plan.md)
 - [walter-worker — Implementation Plan, part 02 (developer tooling)](features/walter-worker/impl-plan/walter-worker-impl-plan-02-dev-tooling.md)
+- [walter-worker — Implementation Plan, part 03 (the project's two files)](features/walter-worker/impl-plan/walter-worker-impl-plan-03-project-files.md)
 - [walter-worker — Test Plan](features/walter-worker/test-plan/walter-worker-test-plan.md)
 - [walter-worker — Test Plan: developer tooling](features/walter-worker/test-plan/walter-worker-test-plan-dev-tooling.md)
 - [walter-worker — Decision History](features/walter-worker/decision-history/walter-worker-decision-history.md)
+- [walter-worker — Decision History, part 02 (the project's two files)](features/walter-worker/decision-history/walter-worker-decision-history-02-project-files.md)
 
 ## 1. Install: install-and-uninstall
 

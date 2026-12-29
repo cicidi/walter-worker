@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-other-agents.html" aria-current="page">walter-worker — Design: agents beside Claude Code</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-project-files.html">walter-worker — PRD: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history-02-project-files.html">walter-worker — Decision History, part 02 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-other-agents.html" aria-current="page">walter-worker — Design: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-project-files-places.html">walter-worker — Design: every place that names the project files</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-project-files.html">walter-worker — Design: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-03-project-files.html">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -39,7 +39,7 @@
 <p>The rules reach both agents without a second copy. Rules for all projects of a user are not covered: Codex reads those from <code>~/.codex/AGENTS.md</code>, which is the user&#x27;s file, and walter-worker does not write it.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-m--the-rules-of-a-project"></a><h4 id="DSGN-M"><a id="dsgn-m"></a><a class="id-ref" href="#DSGN-M">DSGN-M</a> — The rules of a project</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AA">PRD-AA</a>.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AA">PRD-AA</a>. It is what is built today; <a href="walter-worker-design-project-files.html#dsgn-p">DSGN-P</a> replaces the table when its plan is carried out.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>File</th>
 <th>Holds</th>
@@ -74,7 +74,7 @@
 </ul>
 <p>Codex shortens what a hook says to about 2,500 tokens and drops the middle. The hook&#x27;s entry in <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> therefore sets <code>additionalContextLimit</code> to 12,000. Claude Code 2.1.349 accepts the entry and ignores that key.</p>
 <a id="dsgn-n--the-plugin-inside-opencode"></a><h4 id="DSGN-N"><a id="dsgn-n"></a><a class="id-ref" href="#DSGN-N">DSGN-N</a> — The plugin inside OpenCode</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AB">PRD-AB</a> and <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AC">PRD-AC</a>, and in OpenCode the checks of <a href="../../feature-system/design/feature-system-design.html">feature-system</a> <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-G">DSGN-G</a> and DSGN-S.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AB">PRD-AB</a> and <a class="id-ref" href="../prd/walter-worker-prd-other-agents.html#PRD-AC">PRD-AC</a>, and in OpenCode the checks of <a href="../../feature-system/design/feature-system-design.html">feature-system</a> <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-G">DSGN-G</a> and <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>.</p>
 <p>OpenCode starts the plugin in <code>.opencode/coworker-analytics/</code> inside its own process. <code>index.ts</code> is the only file that knows OpenCode&#x27;s names. It turns what happens into the data that a hook of Claude Code gets, and <code>hook-scripts.ts</code> starts the script of that hook.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>In OpenCode</th>
@@ -89,7 +89,7 @@
 <tr>
 <td><code>command.execute.before</code>, for the command <code>pr-mode</code></td>
 <td><code>on-user-prompt.sh</code></td>
-<td>Shows the answer as a notice and stops the command (feature-system DSGN-R)</td>
+<td>Shows the answer as a notice and stops the command (feature-system <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>)</td>
 </tr>
 <tr>
 <td><code>experimental.chat.system.transform</code>, before each request to the model</td>
@@ -148,10 +148,15 @@
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: a call that the user stops is not made; what 60 seconds do not cover</td>
 </tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a>: <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-P">DSGN-P</a> will replace the table (cicidi/walter-worker#286)</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-design-dev-tooling.html"><span class="label">Previous</span>walter-worker — Design: developer tooling</a><a class="next" href="../impl-plan/walter-worker-impl-plan.html"><span class="label">Next</span>walter-worker Implementation Plan</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-design-dev-tooling.html"><span class="label">Previous</span>walter-worker — Design: developer tooling</a><a class="next" href="walter-worker-design-project-files-places.html"><span class="label">Next</span>walter-worker — Design: every place that names the project files</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

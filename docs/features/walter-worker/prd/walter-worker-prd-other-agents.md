@@ -30,7 +30,7 @@ walter-worker was built for Claude Code. Codex can install the same plugin and r
 
 | ID | Requirement |
 |---|---|
-| **PRD-AA** | `AGENTS.md` holds the shared rules of a project, and its `CLAUDE.md` only takes them in with the line `@AGENTS.md`. The user's private rules and the feature stay in `CLAUDE.local.md`, and a session of Codex is given that file too ([ARD-S](../decision-history/walter-worker-decision-history.md#ard-s), design [DSGN-M](../design/walter-worker-design-other-agents.md)). |
+| **PRD-AA** | `AGENTS.md` holds the shared rules of a project, and its `CLAUDE.md` only takes them in with the line `@AGENTS.md`. The user's private rules and the feature stay in `CLAUDE.local.md`, and a session of Codex is given that file too ([ARD-S](../decision-history/walter-worker-decision-history.md#ard-s), design [DSGN-M](../design/walter-worker-design-other-agents.md)). [PRD-AE](walter-worker-prd-project-files.md) replaces the two Claude files when it is built. |
 | **PRD-AB** | A session of OpenCode starts with what a session of Codex is given: `CLAUDE.local.md`, the active feature, its last handoff and the open tasks ([ARD-T](../decision-history/walter-worker-decision-history.md#ard-t), design DSGN-N). |
 | **PRD-AC** | Nothing walter-worker does in OpenCode stops OpenCode: when a script is missing, fails or hangs, the work goes on. While support for OpenCode is off, nothing is checked and nothing is added. |
 
@@ -59,3 +59,4 @@ The two checks before a change, for a feature and for the pull request mode, hol
 | 0.1.0 | 2026-12-28 | PRD-AA (cicidi/walter-worker#251) |
 | 0.1.1 | 2026-12-28 | Where the records and the tasks of Codex are specified |
 | 0.2.0 | 2026-12-28 | PRD-AB, PRD-AC: OpenCode (cicidi/walter-worker#273) |
+| 0.3.1 | 2026-12-28 | PRD-AA: PRD-AE will replace the two Claude files (cicidi/walter-worker#286) |
