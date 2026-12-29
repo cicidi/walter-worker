@@ -26,8 +26,10 @@ HIDING = (OLD_SHARED, os.path.join(".claude", OLD_SHARED), OLD_PRIVATE)
 #: The name a new private file gets.
 NEW = OLD_PRIVATE
 
-#: Claude Code's own plugin that reads AGENTS.md, and the value of its setting that reads it beside the Claude files.
-_READER = "cc-plugin-agents-md@builtin"
+#: Claude Code's own plugin that reads AGENTS.md, by both names it has in the settings, and the company's settings.
+_READERS = ("agents-md@builtin", "cc-plugin-agents-md@builtin")
+_MANAGED = (Path("/etc/claude-code/managed-settings.json"), Path("/Library/Application Support/ClaudeCode/managed-settings.json"))
+#: The value of its setting that reads it beside the Claude files.
 BOTH = "claude-md-and-agents-md"
 #: What the user can do about a hidden AGENTS.md.
 WAY_OUT = (f"To have it read, set \"Project instructions\" to {BOTH} in /config, or move the shared rules into {SHARED} "
@@ -122,21 +124,25 @@ def way_up(folder) -> list[Path]:
 
 
 def claude_settings(folder) -> tuple[bool, str]:
-    """(whether Claude Code reads AGENTS.md beside its own files, the setting that keeps it from reading it or "")."""
-    chosen, plugin = "", None
+    """(whether Claude Code reads AGENTS.md beside its own files, the setting that keeps it from reading it or "").
+
+    Claude Code takes the value from the user's and the company's settings only, and the plugin's state from the project's too.
+    """
+    chosen, on = "", True
     user = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
     top = next((at for at in way_up(folder) if (at / ".git").exists()), Path(folder))
-    for file in (user / "settings.json", top / ".claude" / "settings.json", top / ".claude" / "settings.local.json"):
+    project = [top / ".claude" / name for name in ("settings.json", "settings.local.json")]
+    for file in (user / "settings.json", *project, *_MANAGED):  # the last one counts
         try:
             said = json.loads(file.read_text(encoding="utf-8-sig"))
-            on = said.get("enabledPlugins") or {}
-            plugin = on.get(_READER, plugin)
-            options = ((said.get("pluginConfigs") or {}).get(_READER) or {}).get("options") or {}
-            chosen = options.get("instructionFiles") or chosen
+            for name in _READERS:
+                on = (said.get("enabledPlugins") or {}).get(name, on)
+                if file not in project:
+                    chosen = ((said.get("pluginConfigs") or {}).get(name) or {}).get("options", {}).get("instructionFiles") or chosen
         except (OSError, ValueError, AttributeError):
             continue
-    if plugin is False:
-        return False, f"the plugin {_READER}, which is switched off"
+    if on is False:
+        return False, f"the plugin {_READERS[-1]}, which is switched off"
     if chosen in ("claude-md", "managed-only"):
         return False, f"the value {chosen} of the setting \"Project instructions\""
     return chosen == BOTH, ""

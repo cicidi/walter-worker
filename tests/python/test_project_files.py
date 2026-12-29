@@ -227,3 +227,16 @@ def test_a_setting_hides_it_without_any_file(home, repo, shared, value):
     setting(home, value)
     hidden, causes = project_files.hidden_by(repo)
     assert hidden == shared and len(causes) == 1 and value in causes[0]
+
+
+def test_the_value_counts_only_where_claude_code_reads_it(home, repo, shared):
+    """Claude Code 2.1.349 says it itself: "project settings are not read"."""
+    (repo / "CLAUDE.md").write_text("text\n")
+    options = {"options": {"instructionFiles": "claude-md-and-agents-md"}}
+    (repo / ".claude").mkdir()
+    (repo / ".claude/settings.json").write_text(json.dumps({"pluginConfigs": {"cc-plugin-agents-md@builtin": options}}))
+    assert project_files.hidden_by(repo)[0] == shared
+    (home / ".claude/settings.json").write_text(json.dumps({"pluginConfigs": {"agents-md@builtin": options}}))
+    assert project_files.hidden_by(repo) == (None, [])
+    (repo / ".claude/settings.json").write_text(json.dumps({"enabledPlugins": {"cc-plugin-agents-md@builtin": False}}))
+    assert "switched off" in project_files.hidden_by(repo)[1][0]
