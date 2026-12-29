@@ -53,7 +53,7 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository is removed from the graph. |
 | **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` only rebuilds it. |
 | **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `ww memory validate` still run (design QUES-S). |
-| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret in a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `ww memory validate`, are not covered. |
+| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret in a form the patterns do not know can be missed. A file or a command that the text names is sent as text, not opened or run. What Claude Code itself sends, and the auto-worker and `ww memory validate`, are not covered. |
 | **PRD-V** | Each fact added to the graph since 2026-12-14 names the sessions it came from. |
 | **PRD-W** | `memory query` picks its starting points for facts and for code separately, so that code does not crowd out facts. |
 | **PRD-X** | Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name. |
@@ -100,3 +100,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.14.0 | 2026-12-27 | PRD-AC: the language is a setting (ARD-Y) |
 | 0.15.0 | 2026-12-28 | PRD-AJ: Claude Code's own memory is searched too (ARD-Z) |
 | 0.16.0 | 2026-12-28 | PRD-AB: the notes of `ww memory train` wait too |
+| 0.17.0 | 2026-12-28 | PRD-L: a file or a command that a text names stays text |
