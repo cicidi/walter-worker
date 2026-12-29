@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — PRD: the record of asked models · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-prd-call-record.html" aria-current="page">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>prd</span> / <span>walter-worker Swarm — PRD: the record of asked models</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/prd/walter-worker-swarm-prd-call-record">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — PRD: the record of asked models</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/prd/walter-worker-swarm-prd-call-record.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--prd-the-record-of-asked-models">walter-worker Swarm — PRD: the record of asked models</h2>
+<p>This is a part of the <a href="walter-worker-swarm-prd.html">PRD</a>. It says what walter-worker keeps of each call of <code>ww ask</code>, and how the owner sees the models that a session asked (cicidi/walter-worker#277). The test plan is written from this page and the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a> alone, as for <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">asking other models</a>, so everything a test can observe stands here. How it is built is in the <a href="../design/walter-worker-swarm-design-call-record.html">design</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>With <code>ww ask</code> a session sends a text to other models and works on while they answer (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AL</a>). An answer can take minutes. During that time the owner sees nothing of it on the Live page, and afterwards the only trace is <code>facts.json</code> in a folder that the session chose and may delete. Nobody can say later which model found the real mistakes.</p>
+<p>This part adds two things. The card of a session lists the models that it asked, with how long each has run and how it ended. And each call leaves a record that can be read as data, to which can be added what came of the answer.</p>
+<p>These words are used throughout. Tool, seat and team are explained in the <a href="walter-worker-swarm-prd-asking-models.html#overview">part on asking other models</a>.</p>
+<ul>
+<li>A <strong>call</strong> is one <code>ww ask</code> that sends, or would send, a text. It asks one or more seats.</li>
+<li>The <strong>caller</strong> is the session that ran the command. It is one of Claude Code, Codex or OpenCode, or there is none.</li>
+<li>The <strong>record</strong> is what walter-worker keeps about a call.</li>
+<li>The <strong>labels</strong> of a call are three short texts from the caller: the role that the asked models have, the team, and what the text is about.</li>
+<li>The <strong>card</strong> is the box of one session on the Live page of the web dashboard and in <code>ww dashboard</code>, its terminal version. A folded card shows the short form, an open one everything.</li>
+</ul>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>The owner sees which models work for a session without opening anything</td>
+<td>While a call runs, its models stand on the folded card within 10 seconds, on the web page and in the terminal</td>
+</tr>
+<tr>
+<td>A failed model is noticed</td>
+<td>Its line says &quot;failed&quot; and why in a few words, also when no text was sent</td>
+</tr>
+<tr>
+<td>Later it can be compared which model did which role well</td>
+<td>The command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> gives role, model, time, tokens and what came of the answer for each asked seat</td>
+</tr>
+<tr>
+<td>The record costs the call nothing</td>
+<td>In every case of <a class="id-ref" href="#PRD-BI">PRD-BI</a> the call ends with the same code and the same answers as without a record</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, I want to see on a session&#x27;s card that three critics are at work and one has failed, so that I do not wonder why the session is quiet.</li>
+<li>As the owner, I want to know after some weeks which model raised points that were accepted, so that I can choose the seats of a team.</li>
+<li>As a session that asked a critic, I want to note how many of its points I accepted, so that this is not lost with my conversation.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<p>Each requirement is one section. The line <strong>Met when</strong> says what must be seen for it to count as met.</p>
+<a id="prd-bd--every-call-leaves-a-record"></a><h4 id="PRD-BD"><a id="prd-bd"></a><a class="id-ref" href="#PRD-BD">PRD-BD</a> — Every call leaves a record</h4>
+<p><code>ww ask</code> writes the record itself, without being asked, for each call that reaches the end of the check. That includes a call of which no seat passed the check, so that &quot;switched off&quot; and &quot;not logged in&quot; are seen too. There is no option and no setting that leaves the record out. A session that may write into the user&#x27;s home folder could still delete its record afterwards.</p>
+<p>These leave no record, because nothing was asked: a refusal (exit code 2 in stage 1, or the second call for one folder), <code>ww ask --check</code>, a call that is ended during the check, and a call that Codex&#x27;s sandbox stopped. The last one is started again outside the sandbox, and that second call has its record.</p>
+<p>Three new options give the labels: <code>--role</code>, <code>--team</code> and <code>--about</code>. Each can be left out. They hold for all seats of the call; a caller that asks two seats in two roles makes two calls. <code>--role</code> and <code>--team</code> take at most 40 characters and <code>--about</code> at most 200. An empty or longer label, or one with a line end or another control character, is refused with code 2 before anything is checked. walter-worker does not compare a label with anything: a team that is in no setting is no error. With <code>--check</code> the labels change nothing. The form that Codex may run without a question, <code>ww ask --from-codex</code> (<a href="walter-worker-swarm-prd-asking-models.html">PRD-BC</a>), takes the labels too.</p>
+<p><code>facts.json</code> gets one more field, <code>call</code>, with the id of the call. The id begins with the time in UTC and ends with six random characters, for example <code>20261228T141502Z-3fa9c1</code>.</p>
+<p><strong>Met when</strong> a call with three seats, of which one fails the check and one fails later, has a record with three seats and the right end for each; when a call without a good seat has one too, although it makes no folder; and when each case that leaves no record leaves none.</p>
+<a id="prd-be--what-is-kept-and-what-is-not"></a><h4 id="PRD-BE"><a id="prd-be"></a><a class="id-ref" href="#PRD-BE">PRD-BE</a> — What is kept and what is not</h4>
+<p>Kept for a call: its id, the caller&#x27;s tool and session id, the labels, and the time it began. Kept for each seat of it: the seat&#x27;s name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds, the tokens read and written, and for a failed seat the reason as one of the words of <a class="id-ref" href="#PRD-BH">PRD-BH</a>. A value that the tool does not give is empty, never a guess.</p>
+<p>Not kept: the text that was sent, the answer, any part of either, the words of a tool or a service about a failure, the names of the input file and the output folder, and the places that were replaced in the text. A key can stand only in what is not kept, or in a label; a label goes through the same rules for keys as the text (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AQ</a>). The text and the answers stay where the caller put them. Only the user of the machine can read the record files.</p>
+<p>The words of a failure are left out because a service can repeat a piece of the text in its message. They stand in <code>facts.json</code> as before.</p>
+<p>The label <code>--about</code> is the one free text. Whatever the caller writes there is kept, so it names the document and does not describe it.</p>
+<p><strong>Met when</strong> a word that stands in the text, in the answer, in the name of the output folder and in the error message of the service is found neither in the record nor in the database, and a key in <code>--about</code> is not found there either.</p>
+<a id="prd-bf--which-session-a-call-belongs-to"></a><h4 id="PRD-BF"><a id="prd-bf"></a><a class="id-ref" href="#PRD-BF">PRD-BF</a> — Which session a call belongs to</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Where the command runs</th>
+<th>The caller</th>
+</tr></thead><tbody>
+<tr>
+<td>A session of Claude Code</td>
+<td>That session</td>
+</tr>
+<tr>
+<td>A subagent of Claude Code</td>
+<td>The main session that started it</td>
+</tr>
+<tr>
+<td>A teammate of Claude Code in a pane of its own</td>
+<td>The teammate, which has a card of its own</td>
+</tr>
+<tr>
+<td>A session of Codex</td>
+<td>That session</td>
+</tr>
+<tr>
+<td>An agent that a session of Codex started</td>
+<td>The main session</td>
+</tr>
+<tr>
+<td>A session of OpenCode with walter-worker&#x27;s plugin</td>
+<td>That session; for an agent that it started, the main session</td>
+</tr>
+<tr>
+<td>A session of OpenCode without the plugin</td>
+<td>None</td>
+</tr>
+<tr>
+<td>A plain terminal, a script, a scheduled job</td>
+<td>None</td>
+</tr>
+</tbody></table></div>
+<p>One tool can start another, and a command then finds the names of both. The caller is the one that is nearer to the command: when a session of Claude Code runs <code>codex exec</code> and that Codex runs <code>ww ask</code>, the caller is the session of Codex. When this cannot be found out, Codex counts before OpenCode, and OpenCode before Claude Code.</p>
+<p>A call without a caller is recorded like any other. It stands on no card, and the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> prints it.</p>
+<p>Several calls of one session at the same time are separate records and separate lines.</p>
+<p><strong>Met when</strong> each row of the table gives the caller named there, and a call from a shell that has the names of two tools gets the nearer one, tried in both orders.</p>
+<a id="prd-bg--the-lines-on-the-card"></a><h4 id="PRD-BG"><a id="prd-bg"></a><a class="id-ref" href="#PRD-BG">PRD-BG</a> — The lines on the card</h4>
+<p>Each asked seat is one line on the card of its caller: the tool, the model asked, the role when there is one, and how it stands.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>State</th>
+<th>What the line says, for example</th>
+</tr></thead><tbody>
+<tr>
+<td>Running</td>
+<td><code>codex gpt-6.3-astra · critic · 2m 10s</code>, and the time counts on each second</td>
+</tr>
+<tr>
+<td>Done</td>
+<td><code>codex gpt-6.3-astra · critic · done in 3m 05s</code></td>
+</tr>
+<tr>
+<td>Failed</td>
+<td><code>opencode glm-5.4 · critic · failed: not logged in</code></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Running seats come first, then the failed ones, then those that are done; within each group the newest call comes first.</li>
+<li>A folded card shows the seats that run and those that ended within the last hour, in at most four lines. When there are more, it shows three and a fourth line with the rest in numbers, such as <code>and 6 more: 1 running, 5 done</code>.</li>
+<li>A folded card that waits for the owner shows one line instead, such as <code>asked models: 2 running, 1 failed</code>, so that the question and its answers stay in sight.</li>
+<li>An open card shows the seats of the last 48 hours in at most twelve lines, the rest in numbers in the same way.</li>
+<li>The lines stand after what the session does now and before its status block. A card without such a seat looks as before.</li>
+<li>A line never shows the label <code>--about</code>, the level or the tokens.</li>
+<li>An asked model gets no card of its own, and it changes neither the state of its caller nor the number of waiting sessions.</li>
+<li>The same lines stand in <code>ww dashboard</code>. The colors are those of the states that the dashboard has already.</li>
+</ul>
+<p>A new line, and the change of a line, appears within 10 seconds. A session that has no card, for example because it was closed, gets none for this reason; its calls are still printed by the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a>.</p>
+<p><strong>Met when</strong>, on the web page and in <code>ww dashboard</code>, on a folded and on an open card, one call and four calls at once are shown as above and change to &quot;done&quot; or &quot;failed&quot; by themselves; when a waiting card with four running seats shows one line; and when this was seen by eye on both sample pages.</p>
+<a id="prd-bh--why-a-seat-failed"></a><h4 id="PRD-BH"><a id="prd-bh"></a><a class="id-ref" href="#PRD-BH">PRD-BH</a> — Why a seat failed</h4>
+<p>The reason is one of these. Nothing else is stored or shown on the card; the full sentence stays in <code>facts.json</code> and in the output of <code>ww ask</code>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Words</th>
+<th>When</th>
+</tr></thead><tbody>
+<tr>
+<td><code>switched off</code></td>
+<td>An entry in <code>ask.off</code>, or <code>llm.provider: off</code></td>
+</tr>
+<tr>
+<td><code>not logged in</code></td>
+<td>The check found no login at the provider</td>
+</tr>
+<tr>
+<td><code>tool missing</code></td>
+<td>The program is not there, is in a place that is not allowed, or cannot be started</td>
+</tr>
+<tr>
+<td><code>no such model</code></td>
+<td>The model or the level does not exist for this tool, or its version does not know it</td>
+</tr>
+<tr>
+<td><code>not ready</code></td>
+<td>Any other point of the check</td>
+</tr>
+<tr>
+<td><code>time was up</code></td>
+<td>The time limit</td>
+</tr>
+<tr>
+<td><code>stopped</code></td>
+<td>The call was ended from outside, and said so</td>
+</tr>
+<tr>
+<td><code>another model answered</code></td>
+<td>As in <a href="walter-worker-swarm-prd-asking-models.html">PRD-AP</a></td>
+</tr>
+<tr>
+<td><code>answer not saved</code></td>
+<td>The answer arrived and could not be written</td>
+</tr>
+<tr>
+<td><code>no complete answer</code></td>
+<td>Everything else that a tool or a service reports, such as a full account or a cut-off answer</td>
+</tr>
+<tr>
+<td><code>broken off</code></td>
+<td>The call ended without writing an end, for example by the signal KILL or because the machine stopped</td>
+</tr>
+</tbody></table></div>
+<p>A call that was broken off does not stay &quot;running&quot;. The first time that the Live page, <code>ww dashboard</code>, the import into the database or the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a> reads its record and finds that the process of the call is gone, its open seats are failed with <code>broken off</code>, and that moment is taken as their end. A new process that got the same number is not taken for the call.</p>
+<p><strong>Met when</strong> each row is seen once with stand-ins, and a call that is ended with KILL while two seats run is shown as failed on the next reading, also when its number belongs to another process by then.</p>
+<a id="prd-bi--recording-never-disturbs-the-call"></a><h4 id="PRD-BI"><a id="prd-bi"></a><a class="id-ref" href="#PRD-BI">PRD-BI</a> — Recording never disturbs the call</h4>
+<ul>
+<li>When the record cannot be written, the call goes on. It says once on the error output that this call is not recorded, and why. The exit code, the answers, <code>facts.json</code> and the standard output are those of a call with a record.</li>
+<li>The call never waits for the database and never opens it.</li>
+<li>The record is written before the first text is sent, and again when a seat ends. Nobody sees half a record.</li>
+<li>When only a later writing fails, the record keeps its last state, and the call then looks broken off although it was not. <code>facts.json</code> has the truth.</li>
+</ul>
+<p><strong>Met when</strong> a call gives the same result in each of these cases: the place of the records is read-only, is a file instead of a folder, or the disk is full; the database is locked for as long as the call runs, or is broken; and when the time from the end of the check to the start of the first program grows by less than 0.1 seconds on the machine of the test.</p>
+<a id="prd-bj--how-long-it-is-kept"></a><h4 id="PRD-BJ"><a id="prd-bj"></a><a class="id-ref" href="#PRD-BJ">PRD-BJ</a> — How long it is kept</h4>
+<p>A record goes into the analytics database when sessions are imported, after a reply of the caller at the latest when hooks are on. There it stays as long as the database (<a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>, <a class="id-ref" href="walter-worker-swarm-prd.html#PRD-H">PRD-H</a>). The file is removed at an import when its last seat ended more than 48 hours ago and its seats are in the database.</p>
+<p>An import that runs twice stores a seat once. <code>ww analytics repair</code> keeps what is stored. A seat is stored also when its session is not, or not yet, in the database. A record that cannot be read is left where it is and stops neither the import nor the page.</p>
+<p>Nothing leaves the machine.</p>
+<p><strong>Met when</strong> after the import each asked seat is one row; when a second import and a repair change nothing; and when a file whose last seat ended 49 hours ago is gone after the import and one of 47 hours is not.</p>
+<a id="prd-bk--what-came-of-an-answer"></a><h4 id="PRD-BK"><a id="prd-bk"></a><a class="id-ref" href="#PRD-BK">PRD-BK</a> — What came of an answer</h4>
+<p><code>ww session asked-note CALL SEAT [--points N] [--accepted N] [--chosen | --not-chosen]</code> adds to a seat what came of its answer: how many points it raised, how many of them were accepted, and whether its work, such as a test plan, was the one chosen.</p>
+<ul>
+<li><code>CALL</code> is the id of the call, or its last six characters when only one call has them. <code>SEAT</code> is the name that was asked.</li>
+<li>At least one of the options is given. A value that is given replaces the one from before, and the others stay.</li>
+<li>Refused with code 2 and a reason, and nothing is stored: an unknown call or seat, a call of which the six characters fit several, a seat that still runs or that failed, a number that is negative, and more points accepted than raised. When only one of the two numbers is given, it is compared with the stored one.</li>
+<li>It can be used at any time after the answer, and from any session or terminal.</li>
+<li>When the database cannot be written, the command says so and ends with 1.</li>
+</ul>
+<p><strong>Met when</strong> the added values are printed by the command of <a class="id-ref" href="#PRD-BL">PRD-BL</a>, stay after another import and after a repair, and each refusal leaves the stored values as they were.</p>
+<a id="prd-bl--reading-the-records"></a><h4 id="PRD-BL"><a id="prd-bl"></a><a class="id-ref" href="#PRD-BL">PRD-BL</a> — Reading the records</h4>
+<p><code>ww session asked [SESSION] [--days N] [--json]</code> prints one line for each asked seat, the newest call first. With <code>SESSION</code>, an id or its first 8 characters or more, it prints all that this session asked. Without it, it prints the calls of the last 30 days, or of <code>--days</code>, those without a caller included.</p>
+<p><code>--json</code> prints a list with one object for each seat. The fields are <code>call</code>, <code>session</code>, <code>agent</code> (<code>claude-code</code>, <code>codex</code> or <code>opencode</code>), <code>role</code>, <code>team</code>, <code>about</code>, <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model_asked</code>, <code>model_answered</code>, <code>level</code>, <code>started</code>, <code>ended</code>, <code>state</code> (<code>running</code>, <code>done</code> or <code>failed</code>), <code>reason</code>, <code>seconds</code>, <code>tokens_in</code>, <code>tokens_out</code>, <code>points</code>, <code>accepted</code> and <code>chosen</code>. What is not known or was not given is <code>null</code>. Times are in UTC. More fields may come, so a reader ignores those it does not know.</p>
+<p>The command first imports the records that are there, so a call that has just ended, or still runs, is printed too. When there is nothing to print, it says so and ends with 0; with <code>--json</code> it prints an empty list. An unknown session ends with 2.</p>
+<p><strong>Met when</strong> a call from each kind of caller that this machine has, and one from a plain terminal, is printed with its role, model, time, tokens and added values, as text and as data.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>A page, a score or a table that compares models. Only the facts are kept (the owner, <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-az">ARD-AZ</a>).</li>
+<li>Showing what was sent or answered on the dashboard, and answering an asked model.</li>
+<li>The teams&#x27; runs, <code>ww team ask</code> and <code>ww team note</code> (cicidi/walter-worker#279). They will use this record; what they need of it is in the <a href="../design/walter-worker-swarm-design-call-record.html#what-model-team-will-use">design</a>.</li>
+<li>What walter-worker&#x27;s own background jobs ask, such as summaries. They do not go through <code>ww ask</code>.</li>
+<li>Calls that were made before this part is installed.</li>
+<li>Money. The tokens are kept, and the prices stand in the list of models.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits.</strong> The Live page shows sessions of OpenCode only after cicidi/walter-worker#273, R4; until then their calls are recorded and printed, and stand on no card. A session of OpenCode is known only with walter-worker&#x27;s plugin.</li>
+<li><strong>Preferences.</strong> No new program, no new service and no new dependency.</li>
+<li><strong>Time.</strong> Not given. The code begins when cicidi/walter-worker#272 is merged, and the card waits for cicidi/walter-worker#275.</li>
+<li><strong>Resources.</strong> The tests need no model. A few short calls with real models show it once with Claude Code and once with Codex; those of Codex are paid with the OpenAI key (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-at">ARD-AT</a>).</li>
+<li><strong>Tools.</strong> Those of the <a href="walter-worker-swarm-prd-asking-models.html">part on asking other models</a>.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#PRD-BD">PRD-BD</a> to <a class="id-ref" href="#PRD-BL">PRD-BL</a> (cicidi/walter-worker#277)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-swarm-prd-asking-models.html"><span class="label">Previous</span>walter-worker Swarm — PRD: asking other models</a><a class="next" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="label">Next</span>walter-worker Swarm — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

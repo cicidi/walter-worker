@@ -246,7 +246,7 @@ On a Linux that does not let programs open a sandbox, every command inside Codex
 
 `model-team` will be a part of walter-worker (ARD-AS, cicidi/walter-worker#279) and is not designed here. `ww team` is a group of commands from the start, with `show` as its only one, so that the others can be added. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in `src/ww/` that gives its result back as data and prints nothing; the commands only print what these functions return. So `model-team` calls them in the same program and need not start `ww ask` and read its files.
 
-cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. It is not part of this design. What it needs from here is kept possible:
+cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. How is in the [design part on the record](walter-worker-swarm-design-call-record.md). What it needs from here is kept possible:
 
 - Each seat of a call has one place where it starts and one where it ends, with the time, the seat, and the result or the reason. A failed check has the same reason at hand.
 - The caller is known from `CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID`. `ww ask` reads them itself; no tool gets them.
@@ -317,3 +317,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.5.1 | 2026-12-28 | Follows PRD 0.6.0: how a program with a session of its own is ended, and the folder for temporary files in the record |
 | 0.5.2 | 2026-12-28 | DSGN-Y: `ww ask` ends its programs with a function of its own, and `_wait` stays as it is; DSGN-U: what Claude Code says of a level it does not know; DSGN-T: the level `persistent` |
 | 0.6.0 | 2026-12-28 | DSGN-Z: the calls from real sessions; the last trials with real services |
+| 0.6.3 | 2026-12-28 | DSGN-AA: a link to the design part on the record |

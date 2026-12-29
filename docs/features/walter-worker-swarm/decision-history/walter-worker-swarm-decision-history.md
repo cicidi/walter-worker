@@ -17,6 +17,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
+| ARD-AZ | 2026-12-28 | The models that a session asked are lines on its card and get no card of their own. Only facts about a call are kept; no page compares models yet. The owner. |
 | ARD-AY | 2026-12-28 | A spec that is missing or not complete does not stop a lead from starting. The start command names the missing documents and advises to talk the spec through first; the owner may go on. The owner. It changes one condition of ARD-AA. |
 | ARD-AX | 2026-12-28 | `ww ask` runs outside Codex's sandbox for good, by a rule that `ww setup` writes. With `llm.provider: off` Claude may still be asked, a project's own file may choose the team, and Codex's own `AGENTS.md` does not stop a seat. The owner. |
 | ARD-AW | 2026-12-28 | A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of ARD-AH. |
@@ -69,6 +71,35 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-ba"></a>
+
+### ARD-BA — Eight details of the record
+
+**Status.** Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each (design QUES-AG).
+
+**Depends on:** ARD-AZ, ARD-AO, ARD-AR
+
+1. **`ww ask` writes the record itself, into a file and never into the database.** Reason: only it knows when a seat ends, and opening the database can wait for a lock. **Rejected:** the hooks (they see the command, not the seats); the folder of the session, as the issue proposed (OpenCode and a plain terminal have none).
+2. **The text of the question and of the answer is not kept.** Reason: it can be private, the caller has it, and no requirement reads it. **Rejected:** keeping it for a later comparison.
+3. **The reason of a failure is one of eleven fixed phrases.** Reason: a service can repeat the text in its message. **Rejected:** the full sentence, which stays in `facts.json`.
+4. **The label `--about` is kept, at most 200 characters.** Reason: without it nobody knows later what a critic was asked about. **Rejected:** only role and team (QUES-AE).
+5. **A call without a session is recorded too.** Reason: the comparison of models needs it as much as the others. **Rejected:** recording only what a card can show (QUES-AF).
+6. **A finished line stays one hour on a folded card, in at most four lines; a card that waits shows one line.** Reason: the question and its answers must stay in sight. **Rejected:** until the owner's next message (the live record does not tell that from the end of a background job); all lines always (QUES-AD).
+7. **The file goes 48 hours after its last end, the row in the database stays.** Reason: the Live page looks back 48 hours. **Rejected:** 30 days, as for the folders of sessions.
+8. **What came of an answer is stored with the asked seat, in the database only.** Reason: it can come days later, when the file is gone. **Rejected:** a file for each remark.
+
+<a id="ard-az"></a>
+
+### ARD-AZ — Lines on the card, and only facts
+
+**Status.** The owner, 2026-12-28, as written in cicidi/walter-worker#277.
+
+**Depends on:** ARD-AS, ARD-Y
+
+**Reason.** The issue gives none. As the agent understands it: the owner looks at the session that asked, and an asked model takes no input, so a card of its own would offer nothing.
+
+**Rejected.** A card for each asked model. A page or a score that compares models now; the facts are kept so that it can be built later.
 
 <a id="ard-ay"></a>
 
@@ -616,3 +647,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.20.0 | 2026-12-28 | ARD-AX: the owner's four answers, and how the rule for Codex looks; ARD-AR says which points are confirmed |
 | 0.21.0 | 2026-12-28 | ARD-AX: the details of the rule for Codex after Fable's look: a form of its own, its limits, where there is no rule, fixed programs, built last |
 | 0.22.0 | 2026-12-28 | ARD-AY: a missing spec is a hint; a line in ARD-AA, ARD-AD and ARD-Q |
+| 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |

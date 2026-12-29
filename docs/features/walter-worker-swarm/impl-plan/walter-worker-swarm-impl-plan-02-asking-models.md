@@ -144,7 +144,7 @@ The command with its steps in DSGN-R: the check of all seats, the answers, `fact
 
 Depends on: IMPL-AC, IMPL-AF, IMPL-AG and IMPL-AH
 
-Blocks: IMPL-AJ, IMPL-AK
+Blocks: IMPL-AJ, IMPL-AK, IMPL-AP
 
 Files: a new `src/ww/ask.py`, a new `src/ww/ask_check.py`, `src/ww/cli_ask.py`, and tests.
 
@@ -229,3 +229,4 @@ Verify: PRD-BC is met in its three parts. The second part repeats all rows of th
 | 0.4.0 | 2026-12-28 | IMPL-AN is the last task, with a pull request of its own, and no other waits for it; it holds the allowed form with its limits. IMPL-AE: which program is started, and the PATH it gets |
 | 0.5.0 | 2026-12-28 | IMPL-AK: eight calls at most, as in the test plan |
 | 0.6.0 | 2026-12-28 | IMPL-AB to IMPL-AJ and IMPL-AL are done, IMPL-AK lacks the session of Codex; the files as they came to be |
+| 0.6.1 | 2026-12-28 | IMPL-AI blocks IMPL-AP, the first task of the record |

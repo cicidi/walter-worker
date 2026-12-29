@@ -493,7 +493,7 @@ The second fact names the seats that are not switched off at that moment; those 
 ## Out of Scope
 
 - Deciding who does what, and writing, criticizing or judging a document. That is `model-team`: its program is cicidi/walter-worker#279, and its skill is in the-super-lab (ARD-AS).
-- Showing on the Live page which models a session asked, and keeping what came of it (cicidi/walter-worker#277).
+- Showing on the Live page which models a session asked, and keeping what came of it (cicidi/walter-worker#277). That is the [part on the record](walter-worker-swarm-prd-call-record.md).
 - The edit gate, the PR mode and the Live page for a session of OpenCode (cicidi/walter-worker#273).
 - Leading several sessions. Only Claude Code does that, as [PRD-AK](walter-worker-swarm-prd.md) and ARD-AI say. A seat is not a session that is led: it gets a text and returns one.
 - Changing `ww task run`.
@@ -522,3 +522,4 @@ The second fact names the seats that are not switched off at that moment; those 
 | 0.6.0 | 2026-12-28 | The points that the test plan found open are answered: PRD-AL, PRD-AN to PRD-AR, PRD-AT, PRD-AW; `ask.off` holds for the longer names of a model (PRD-AX); a session cannot choose the folder for temporary files (PRD-BC) |
 | 0.6.1 | 2026-12-28 | PRD-AP: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in `~/.local/bin`. The level `persistent` of Codex is refused as `ultra` is |
 | 0.6.2 | 2026-12-28 | PRD-AV: the limit of OpenCode for a command, which the trial found |
+| 0.6.3 | 2026-12-28 | A link to the part on the record |
