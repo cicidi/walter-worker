@@ -88,7 +88,7 @@
 <li><strong>Start.</strong> <code>glm</code> is switched off. The stand-in of <code>astra</code> is held. The stand-in of <code>opus</code> replies that its service has no complete answer.</li>
 <li><strong>Action.</strong> <code>ww ask opus astra glm --input q.md --out out</code>. The test reads the record file while <code>astra</code> is held, then lets it go on and reads again after the call.</li>
 <li><strong>Check.</strong> There is one record file. Its id has the form of <code>20261228T141502Z-3fa9c1</code>, and <code>out/facts.json</code> has the same id in the field <code>call</code>. While <code>astra</code> is held, the record already names three seats: <code>glm</code> and <code>opus</code> failed, <code>astra</code> running. After the call <code>astra</code> is done. Each seat has its name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds and the tokens read and written, as <code>facts.json</code> has them. A value that the stand-in did not give is empty. The call has the time it began.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_record.py</code>: <code>test_a_call_with_three_seats_has_one_record</code>, <code>test_the_record_changes_when_a_seat_ends</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_a_call_with_three_seats_has_one_record</code>, <code>test_the_record_changes_when_a_seat_ends</code></li>
 <li><strong>Before the code:</strong> fails: no record file is written, and <code>facts.json</code> has no <code>call</code>.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -98,7 +98,7 @@
 <li><strong>Start.</strong> <code>astra</code> is switched off and the stand-in of <code>glm</code> has no login.</li>
 <li><strong>Action.</strong> <code>ww ask astra glm --input q.md --out out</code>.</li>
 <li><strong>Check.</strong> The call ends with code 2, and <code>out</code> does not exist. One record file names both seats as failed, each with its phrase of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_record.py</code>: <code>test_a_call_without_a_good_seat_has_a_record</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_a_call_without_a_good_seat_has_a_record</code></li>
 <li><strong>Before the code:</strong> fails: there is no record.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -107,7 +107,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></li>
 <li><strong>Action.</strong> Each of these once: a call with an unknown option; a call without <code>--out</code>; a second call for a folder that the first one holds; <code>ww ask --check astra</code>; a call that gets the signal TERM while the stand-in is held in the check; and a call with the two signs of Codex&#x27;s sandbox, as <a class="id-ref" href="walter-worker-swarm-test-plan-asking-models.html#TST-CI">TST-CI</a> sets them.</li>
 <li><strong>Check.</strong> After each, the folder of the records holds no record file.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_record.py</code>: <code>test_what_asks_nothing_leaves_no_record</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_what_asks_nothing_leaves_no_record</code></li>
 <li><strong>Before the code:</strong> passes already, because nothing is recorded yet. It guards these cases once <a class="id-ref" href="#TST-DE">TST-DE</a> passes.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -116,7 +116,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></li>
 <li><strong>Action.</strong> <code>ww ask astra glm --input q.md --out out --role critic --team big-group --about docs/plan.md</code>, where no setting knows a team <code>big-group</code>. Then the same call without the three options, into another folder. Then <code>ww ask --check astra --role critic</code>.</li>
 <li><strong>Check.</strong> The first record has the three labels once, for the call, and both seats belong to it. The second record has three empty labels. The call with <code>--check</code> prints what it prints without the option and leaves no record. No call is refused because of the unknown team.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_labels.py</code>: <code>test_the_labels_are_in_the_record</code>, <code>test_a_check_ignores_the_labels</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_labels.py"><code>tests/python/test_asks_labels.py</code></a>: <code>test_the_labels_are_in_the_record</code>, <code>test_a_check_ignores_the_labels</code></li>
 <li><strong>Before the code:</strong> fails: <code>ww ask</code> refuses the three options as unknown.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -125,7 +125,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
 <li><strong>Action.</strong> One call for each of these labels, and the reference run without a label: <code>--about &quot;&quot;</code>; an <code>--about</code> of 201 letters; a <code>--role</code> of 41 letters; a <code>--team</code> with a line end and with a tab; an <code>--about</code> whose bytes are not UTF-8; an <code>--about</code> that holds a key of the form <code>sk-</code> and 190 more letters.</li>
 <li><strong>Check.</strong> In every call the stand-in was started with the same text as in the reference run, and the exit code, the answer files and the standard output are the same. The record has: no label for the empty one; 200 and 40 characters for the long ones; a space in place of the line end, of the tab and of the bytes that are not UTF-8; and for the last one the text without the key, cut at 200 counted after the key was taken out. For each label that was cut, one line on the error output says so. No other label adds a line.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_labels.py</code>: <code>test_a_label_never_stops_a_call</code>, <code>test_a_long_label_is_cut_and_said</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_labels.py"><code>tests/python/test_asks_labels.py</code></a>: <code>test_a_label_never_stops_a_call</code>, <code>test_a_long_label_is_cut_and_said</code></li>
 <li><strong>Before the code:</strong> fails: the options do not exist.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -135,7 +135,7 @@
 <li><strong>Start.</strong> The text holds a marker word and a key of a usual form. The input file, the output folder, the answer of the stand-in and the error message of a second stand-in each hold a marker word of their own. <code>--about</code> holds a key of the form <code>ghp_</code>.</li>
 <li><strong>Action.</strong> One call with both seats.</li>
 <li><strong>Check.</strong> None of the five marker words and neither key is in the record file. The field for the size has the number of characters of the text that the stand-in received. The record file, and the folder it lies in, give no right to the group or to others.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_kept.py</code>: <code>test_the_record_file_keeps_no_text_and_no_name</code>, <code>test_only_the_user_reads_the_record</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_the_record_file_keeps_no_text_and_no_name</code>, <code>test_only_the_user_reads_the_record</code></li>
 <li><strong>Before the code:</strong> fails: there is no record file to look at.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -144,7 +144,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
 <li><strong>Action.</strong> One call for each reply of the stand-in. It names its model <code>gpt-x and a whole sentence</code>; with 300 letters; with a control character in it; with half a character pair that cannot be written as UTF-8. It gives the tokens as <code>&quot;12&quot;</code>, as -5, as 1.5, as 0 and as 4096.</li>
 <li><strong>Check.</strong> The record has <code>gpt-x</code> for the first name, the name of <code>facts.json</code> with its 100 characters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_kept.py</code>: <code>test_a_models_name_from_the_service_is_cut</code>, <code>test_tokens_are_whole_numbers_or_empty</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_a_models_name_from_the_service_is_cut</code>, <code>test_tokens_are_whole_numbers_or_empty</code></li>
 <li><strong>Before the code:</strong> fails: there is no record. The call with the unwritable name ends with a traceback today, a fault that cicidi/walter-worker#272 repairs.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -153,7 +153,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
 <li><strong>Action.</strong> One call for each row of the table in <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a> except <code>broken off</code>. The seat is switched off in <code>ask.off</code>; a seat of Codex with <code>llm.provider: off</code>; no login; the program is missing, lies in a folder that is not allowed, or cannot be started; the model is unknown, the level is unknown, the version of the tool does not know the model; another point of the check fails; the time limit ends; the call gets TERM while the stand-in is held; another model answers; the answer cannot be written; the service reports a full account; the answer is cut off. The sentence of the service holds a marker word.</li>
 <li><strong>Check.</strong> The record has exactly the phrase of the row as the reason of the seat, and nothing of the sentence: the marker word is not in it. The full sentence stands in <code>facts.json</code>, where there is one, and in the output of the call, as before.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_reasons.py</code>: <code>test_each_failure_of_the_check_has_its_phrase</code>, <code>test_each_failure_while_asking_has_its_phrase</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_reasons.py"><code>tests/python/test_asks_reasons.py</code></a>: <code>test_each_failure_of_the_check_has_its_phrase</code>, <code>test_each_failure_while_asking_has_its_phrase</code></li>
 <li><strong>Before the code:</strong> fails: there is no record and no phrase.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -162,7 +162,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
 <li><strong>Action.</strong> One call in each of these environments, which the test builds from the marks of the real tools: a session of Claude Code; a subagent of it; a session of Codex; an agent that Codex started; a session of OpenCode with walter-worker&#x27;s plugin; a session of OpenCode without it; no marks at all. One more call is started by a script that inherited the marks of a Claude Code session and runs on by itself, in a session of the system of its own.</li>
 <li><strong>Check.</strong> The record names the tool and the id of the row in <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>: the session itself; for the subagent and for the agent of Codex, the main session; for OpenCode without the plugin and for no marks, nobody; for the script, the session whose marks it inherited. A call without a caller has a record like the others.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_caller.py</code>: <code>test_the_caller_of_each_row</code>, <code>test_a_script_that_runs_on_keeps_its_session</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_caller.py"><code>tests/python/test_asks_caller.py</code></a>: <code>test_the_caller_of_each_row</code>, <code>test_a_script_that_runs_on_keeps_its_session</code></li>
 <li><strong>Before the code:</strong> fails: no record names a caller.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -171,7 +171,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
 <li><strong>Action.</strong> Calls with the marks of Claude Code and Codex together; of Claude Code and OpenCode with the plugin; of Claude Code and OpenCode without the plugin; of all three. Then a call with the marks of a Claude Code session whose process has ended, and one whose process still runs.</li>
 <li><strong>Check.</strong> The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller. With the marks of an OpenCode whose process has ended, the session of Claude Code is the caller.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_caller.py</code>: <code>test_the_order_of_the_tools</code>, <code>test_an_ended_session_is_no_caller</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_caller.py"><code>tests/python/test_asks_caller.py</code></a>: <code>test_the_order_of_the_tools</code>, <code>test_an_ended_session_is_no_caller</code></li>
 <li><strong>Before the code:</strong> fails, as <a class="id-ref" href="#TST-DM">TST-DM</a>.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -180,7 +180,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
 <li><strong>Action.</strong> Three calls with the marks of one session are started at once into three folders, with held stand-ins. The test lets them end one by one.</li>
 <li><strong>Check.</strong> There are three record files with three ids, all with the same caller. The caller in each file is the same at its first and at its last writing.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_record.py</code>: <code>test_calls_at_once_are_separate_records</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_calls_at_once_are_separate_records</code></li>
 <li><strong>Before the code:</strong> fails: there are no records.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -189,7 +189,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
 <li><strong>Action.</strong> A call with three seats, one of them held until the trouble has happened, and its reference run. The trouble is one of these: the folder of the records is read-only; in its place lies a file; each writing ends with &quot;no space left&quot;; the writing raises an error that is none of the operating system; the lock that tells whether the call lives (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>, point 2) cannot be had; that lock is given to everybody who asks (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>, point 3); the database is locked by another process for as long as the call runs; the database is a file of random bytes.</li>
 <li><strong>Check.</strong> In each case the exit code, the answer files, <code>facts.json</code> and the standard output are those of the reference run, and the held seat ends with its answer. For the troubles of the record, the error output has exactly one more line, which says that the call is not recorded and why. For the two troubles of the database it has none, and the record file is there.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_never_disturbs.py</code>: <code>test_a_record_that_cannot_be_written_changes_nothing</code>, <code>test_an_error_of_another_kind_stops_no_seat</code>, <code>test_the_call_never_needs_the_database</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_record_that_cannot_be_written_changes_nothing</code>, <code>test_an_error_of_another_kind_stops_no_seat</code>, <code>test_the_call_never_needs_the_database</code></li>
 <li><strong>Before the code:</strong> fails: no line says that the call is not recorded, and the troubles cannot be set up without the code that writes.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -198,7 +198,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
 <li><strong>Action.</strong> A call with two seats in which every writing of the record hangs for a minute, and its reference run. The test takes the time at which the last answer file and the finished <code>facts.json</code> are there, and the time at which the command ends.</li>
 <li><strong>Check.</strong> The answers and <code>facts.json</code> are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code, also when the signal TERM comes in that last second.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_never_disturbs.py</code>: <code>test_a_record_that_hangs_holds_nothing_up</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_record_that_hangs_holds_nothing_up</code></li>
 <li><strong>Before the code:</strong> fails: the writing that the test makes hang does not exist.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -207,7 +207,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
 <li><strong>Action.</strong> While a call with five seats runs and its stand-ins end one after the other, a second process reads every file in the folder of the records as fast as it can, 2000 times.</li>
 <li><strong>Check.</strong> Every reading of a record file gives a whole record with five seats. No reading gives a part of one or an empty file.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_record.py</code>: <code>test_nobody_sees_half_a_record</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_nobody_sees_half_a_record</code></li>
 <li><strong>Before the code:</strong> fails: there is no record file.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -216,7 +216,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
 <li><strong>Action.</strong> A call with two seats. The first writing of the record works; every later one fails.</li>
 <li><strong>Check.</strong> The result of the call is that of the reference run, and <code>facts.json</code> says that both seats are done. The record file still says that both run. The line that the call is not recorded stands once on the error output. What a reader makes of this record after the call is judged in <a class="id-ref" href="#TST-EA">TST-EA</a>.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_never_disturbs.py</code>: <code>test_a_later_writing_that_fails_leaves_the_last_state</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_later_writing_that_fails_leaves_the_last_state</code></li>
 <li><strong>Before the code:</strong> fails: there is no record file.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -256,7 +256,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
 <li><strong>Start.</strong> The call of <a class="id-ref" href="#TST-DJ">TST-DJ</a>, imported.</li>
 <li><strong>Check.</strong> None of the five marker words and neither key is in a row of the table <code>asks</code>. The rows have the size of the text and the fields that <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> lists.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_kept.py</code>: <code>test_the_rows_keep_no_text_and_no_name</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_the_rows_keep_no_text_and_no_name</code></li>
 <li><strong>Before the code:</strong> fails: there is no table.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>

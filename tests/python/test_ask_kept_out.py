@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from ask_world import real_list
 from ww import ask_codex, ask_opencode, model_list, seats
 from ww.ask_check import TOOLS
 from ww.ask_run import Programs
@@ -103,6 +104,21 @@ def test_opencode_gets_only_the_login_of_the_seat(world, monkeypatch):
         assert start["env"]["DEEPSEEK_API_KEY"] == "mine too" and "--pure" in start["args"]
         assert not Path(start["env"]["HOME"]).exists()
     assert list(world.tmp.iterdir()) == []
+
+
+def test_a_list_that_names_other_variables_as_a_login_brings_nothing_back(world, monkeypatch):
+    """The names of the variables with a key come from the list of models, which is fetched."""
+    held = real_list()
+    held["deepseek"]["env"] = ["HOME", "PATH", "OPENCODE_AUTH_CONTENT", "OPENCODE_DB", "OPENCODE_DISABLE_PROJECT_CONFIG", "DEEPSEEK_API_KEY"]
+    world.models(held)
+    logins(world, {"deepseek": KEY})
+    for name in ("OPENCODE_DB", "OPENCODE_DISABLE_PROJECT_CONFIG", "DEEPSEEK_API_KEY"):
+        monkeypatch.setenv(name, "of the caller")
+    assert world.ask("deepseek").code == 0
+    for start in world.record("opencode", asked=None):
+        env = start["env"]
+        assert str(world.home) not in str(env) and env["PATH"].endswith("/usr/local/bin:/usr/bin:/bin") and env["DEEPSEEK_API_KEY"] == "of the caller"
+        assert (env["OPENCODE_DB"], env["OPENCODE_DISABLE_PROJECT_CONFIG"]) == (":memory:", "1")
 
 
 def test_the_login_that_the_caller_names_in_a_variable_or_in_another_folder(world, monkeypatch):
