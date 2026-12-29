@@ -119,8 +119,8 @@ ww tmux open          # makes or enters the tmux session of the checkout you are
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- update
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- uninstall
 ```
 
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
