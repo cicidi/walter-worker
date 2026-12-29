@@ -152,8 +152,13 @@
 <td><code>search_memory</code> of the MCP server</td>
 <td>After the stored notes, with <code>source: claude</code> and <code>file</code></td>
 </tr>
+<tr>
+<td>The Memory page of the dashboard</td>
+<td>In a list of their own, with the whole text (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html#dsgn-em">web dashboard, DSGN-EM</a>)</td>
+</tr>
 </tbody></table></div>
-<p>When the store does not open, <code>memory search</code> shows the matches among Claude&#x27;s own notes, says that only these were searched, and ends with exit status 0, as <code>memory query</code> does. A store that opens and whose search fails is still a failure of <code>memory search</code>, and the MCP server answers <code>isError</code> in both cases; Claude&#x27;s own notes are shown all the same. A file that cannot be read is named, and the search goes on without it. When the part with the name and the description is damaged, the note is searched as plain text under the name of its file. The search goes by words, so a question in one language does not find a note in another (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>).</p>
+<p>When the store does not open, <code>memory search</code> shows the matches among Claude&#x27;s own notes, says that only these were searched, and ends with exit status 0, as <code>memory query</code> does. A store that opens and whose search fails is still a failure of <code>memory search</code>, and the MCP server answers <code>isError</code> in both cases; Claude&#x27;s own notes are shown all the same. A file that cannot be read is named, and the search goes on without it. When the part with the name and the description is damaged, the note is searched as plain text under the name of its file. Of each file the first 50,000 characters are read. The search goes by words, so a question in one language does not find a note in another (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>).</p>
+<p>A note can be a link to a file elsewhere, for example in a folder the user keeps under version control. The commands and the MCP server follow it: they run with the rights of the user, who can open the file anyway. The dashboard does not (web dashboard, <a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html#dsgn-em">DSGN-EM</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-X">PRD-X</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AJ">PRD-AJ</a>.</p>
 <a id="dsgn-d--curator"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Curator</h4>
 <p><code>on-stop.sh</code> runs <code>ww memory curate --if-due</code> at every stop, discarding its output. The curator is due when the stamp file <code>~/.ww/memory/.curator_last_run</code> is missing, unreadable, or at least seven days old. It does not run before the search model is there (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). Each step catches its own errors:</p>
@@ -807,19 +812,29 @@
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the local date, the name of a project outside <code>~/project/</code>, and <code>--limit</code> and <code>top_k</code> count for Claude Code&#x27;s own memory (cicidi/walter-worker#295)</td>
 </tr>
 <tr>
-<td>0.36.1</td>
+<td>0.37.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the dashboard shows Claude Code&#x27;s own memory too (cicidi/walter-worker#291)</td>
+</tr>
+<tr>
+<td>0.37.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: which forms of a word match and which do not (cicidi/walter-worker#293)</td>
 </tr>
 <tr>
-<td>0.36.2</td>
+<td>0.37.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a damaged note costs only itself (cicidi/walter-worker#294)</td>
 </tr>
 <tr>
-<td>0.36.3</td>
+<td>0.37.3</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: two folders with the same dashes, a home folder, how often the disk is listed, the most days (cicidi/walter-worker#295)</td>
+</tr>
+<tr>
+<td>0.37.4</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: how much of a note is read, and links (cicidi/walter-worker#291)</td>
 </tr>
 </tbody></table></div>
       </div>

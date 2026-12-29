@@ -79,6 +79,7 @@ All read endpoints are `GET` under `/api/`. Today's page reads mainly the endpoi
 | `/api/v2/projects/graph` | Projects | Which project of the catalog is upstream of which (DSGN-DT) |
 | `/api/v2/skills/order` | Tools and skills | Which skill has to run before which, from the skill-order file (DSGN-DT) |
 | `/api/v2/memory-roi` (mine), `/api/v2/memories?q=&project=&type=&state=` (mine) | Memory | What the memory work stores and whether it is used; the stored lessons |
+| `/api/v2/memory/own?q=&project=&type=&limit=` (mine) | Memory | The notes of Claude Code's own memory ([DSGN-EM](web-dashboard-design-usage-pages.md#dsgn-em)) |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
 | `/api/v2/health` (mine) | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
@@ -232,7 +233,7 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 | the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FM, PRD-FN, PRD-FQ to PRD-FY, PRD-GA, PRD-GB, PRD-GD | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EE | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV, ARD-DW |
 | [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW, PRD-GC, PRD-GE, PRD-GF | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL, DSGN-EF, DSGN-EG | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM, ARD-DX to ARD-DZ |
 | [session history](web-dashboard-design-session-history.md), with [an opened session](web-dashboard-design-session-page.md) and [search](web-dashboard-design-session-search.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA, PRD-EX to PRD-FF, PRD-FZ | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
-| [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FL, PRD-FO, PRD-FP | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
+| [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FL, PRD-FO, PRD-FP, PRD-GM | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU, DSGN-EM | ARD-CM, ARD-CS, ARD-DG |
 | the sub-feature [terminal-dashboard](../../terminal-dashboard/design/terminal-dashboard-design.md) | PRD-EB to PRD-EK | DSGN-EA to DSGN-ED | ARD-DQ to ARD-DU |
 
 ### Sub-problem ownership (子问题归属)
@@ -262,7 +263,7 @@ A server-rendered page per view was rejected in favor of one static page over a 
 
 ## Drawbacks
 
-The interface has 48 endpoints in two families: 33 under `/api/v2/` and 15 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
+The interface has 49 endpoints in two families: 34 under `/api/v2/` and 15 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
 
 ## Risks and Mitigations
 
@@ -426,3 +427,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.52.0 | 2026-12-28 | DSGN-C: the note of a stopped turn and a message of another session are no prompts |
 | 0.53.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
 | 0.53.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
+| 0.54.0 | 2026-12-28 | DSGN-C: the endpoint of Claude Code's own memory; DSGN-DW places PRD-GM and DSGN-EM |
