@@ -72,6 +72,8 @@ class Tool:
     name = title = login_with = ""
     #: More variables of the caller that the tool gets.
     also: tuple[str, ...] = ()
+    #: What the tool calls a level and a seat cannot have, with the reason.
+    no_levels: dict[str, str] = {}
 
     def __init__(self, programs: Programs, scratch: Path, models: Models, cwd: Path) -> None:
         self.programs, self.scratch, self.models = programs, scratch, models

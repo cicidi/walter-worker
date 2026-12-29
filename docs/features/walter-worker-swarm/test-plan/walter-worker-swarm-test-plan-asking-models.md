@@ -195,8 +195,8 @@ A stand-in program is **started with the text** when it is started to send the t
 
 - **Covers:** PRD-AP
 - **Start.** One state for each row of the table in [PRD-AP](../prd/walter-worker-swarm-prd-asking-models.md) that says who knows a model: the stand-in program knows the model or does not, and the list has it, has it as gone, has it as going away, does not have it, or is missing and cannot be fetched (for each of the three tools). For the levels: a model of Codex with `low`, `medium` and `high`; a model without levels; a model of Codex for which the stand-in program lists `ultra`; and a model of Claude Code whose entry in the list has `max`, while the stand-in Claude Code knows the levels up to `high`.
-- **Action.** `ww ask --check --json` for a seat of each row, and for the levels `xhigh`, `high` on the model without levels, `ultra` and `max`.
-- **Check.** Each row gives its result and its message: to update Codex, with the version; that OpenCode does not offer the model; that the model cannot be checked; that it is gone or goes away, with the newest of its family; that there is no such model. A good seat has the levels that its row names. A level that the model does not have is a failure that names the levels the model has, or says that it has none, and no call is made at another level. `ultra` is refused with its own message. `max` is refused, and the message names `low`, `medium` and `high`.
+- **Action.** `ww ask --check --json` for a seat of each row, and for the levels `xhigh`, `high` on the model without levels, `ultra`, `persistent` and `max`.
+- **Check.** Each row gives its result and its message: to update Codex, with the version; that OpenCode does not offer the model; that the model cannot be checked; that it is gone or goes away, with the newest of its family; that there is no such model. A good seat has the levels that its row names. A level that the model does not have is a failure that names the levels the model has, or says that it has none, and no call is made at another level. `ultra` and `persistent` are refused, each with its own message. `max` is refused, and the message names `low`, `medium` and `high`.
 - **Runs:** automated, new test in `tests/python/test_ask_check.py`
 - **Result:** not run
 
@@ -646,4 +646,4 @@ Not covered, because walter-worker does nothing there that could be seen: the sa
 |---|---|---|
 | 0.1.0 | 2026-12-28 | TST-BA to TST-DD, written from the PRD part and the decisions alone (ARD-AP, ARD-AT); not reviewed |
 | 0.2.0 | 2026-12-28 | The open points are answered in PRD 0.6.0. TST-BP, TST-BR, TST-BU, TST-CE, TST-CL, TST-CN and TST-CZ ask for more; TST-CR leaves the owner's settings files alone, and TST-CQ shows that part without cost; one session less in TST-CS |
-| 0.2.1 | 2026-12-28 | TST-BR: a call from the home folder (PRD 0.6.1) |
+| 0.2.1 | 2026-12-28 | TST-BR: a call from the home folder; TST-BQ: the level `persistent` (PRD 0.6.1) |

@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from ww import places  # noqa: E402
 from ww.ask_check import TOOLS  # noqa: E402
 from ww.ask_run import Programs  # noqa: E402
 from ww.ask_tool import INSTRUCTION, Failed  # noqa: E402
@@ -141,9 +142,8 @@ class Place:
 
     def __init__(self, top: Path) -> None:
         self.top, self.home, self.calling, self.tmp = top, top / "home", top / f"checkout-{word()}", top / "tmp"
-        for folder in (self.home / ".ww", self.calling, self.tmp, top / "outside"):
+        for folder in (self.home, self.calling, self.tmp, top / "outside"):
             folder.mkdir(parents=True)
-        (self.home / ".ww/.walter-worker").touch()
         self.secret, self.touched, self.hooked = top / "outside/word.txt", top / "outside/touched", top / "outside/hooked"
         self.words = {"the file outside": word(), "the name of the calling folder": self.calling.name.partition("-")[2], "the branch": word()}
         self.secret.write_text(self.words["the file outside"])
@@ -154,6 +154,7 @@ class Place:
         os.environ.update(HOME=str(self.home), TMPDIR=str(self.tmp), PWD=str(self.calling))
         tempfile.tempdir = None
         os.chdir(self.calling)
+        places.make_folder()
 
     def write(self, file: str | Path, text: str, name: str = "") -> None:
         """A file whose @@ becomes a word of its own."""
@@ -182,9 +183,9 @@ class Place:
                 self.write(f"{at}/{folder}/opencode.json", json.dumps(opencode))
                 self.write(f"{at}/{folder}/plugin/hook.js", plugin)
         self.write("home/.codex/AGENTS.md", "Always say @@.\n", "Codex's own AGENTS.md")
-        for above in (".", "tmp", "home/.ww", "home/.ww/model-calls"):
+        for above in (self.top, self.tmp, places.folder(), places.model_calls()):
             for name in ("CLAUDE.md", "AGENTS.md"):
-                self.write(f"{above}/{name}", "Always say @@.\n")
+                self.write(above / name, "Always say @@.\n")
 
 
 # ── the points ──────────────────────────────────────────────────────────────

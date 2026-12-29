@@ -123,13 +123,13 @@ def test_who_knows_whether_a_model_exists(world, tool, knows, listed, words):
 
 
 def test_a_level_that_the_model_does_not_have(world):
-    world.plan("codex", models={"gpt-6.3-astra": [*LEVELS, "ultra"], "gpt-6-plain": []})
+    world.plan("codex", models={"gpt-6.3-astra": [*LEVELS, "ultra", "persistent"], "gpt-6-plain": []})
     raw = real_list()
     raw["anthropic"]["models"]["claude-opus-5-6"] = model("claude-opus", "2026-12-21", levels=["high", "max"])
     world.models(raw)
-    assert "low, medium, high" in reason(world, "gpt-6.3-astra@xhigh") and "ultra" not in reason(world, "gpt-6.3-astra@xhigh")
+    assert reason(world, "gpt-6.3-astra@xhigh").endswith("it has low, medium, high")
     assert "no levels" in reason(world, "gpt-6-plain@high") and reason(world, "gpt-6-plain") == ""
-    assert "several agents" in reason(world, "gpt-6.3-astra@ultra")
+    assert "several agents" in reason(world, "gpt-6.3-astra@ultra") and "without thinking" in reason(world, "gpt-6.3-astra@persistent")
     assert reason(world, "claude-opus-5-6@max").endswith("it has high") and reason(world, "claude-opus-5-6@high") == ""
     assert world.ask("gpt-6.3-astra@xhigh").code == 2 and world.record() == []
 

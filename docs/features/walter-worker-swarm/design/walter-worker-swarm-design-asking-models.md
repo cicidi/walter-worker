@@ -73,7 +73,7 @@ This implements PRD-AP. The order of the points stands in the PRD. The first fou
 |---|---|---|---|
 | Logged in | `claude auth status`: exit code 1 and `loggedIn: false` without a login (tried) | `codex login status`: "Not logged in" and exit code 1 (tried) | `opencode models <provider>`: "Provider not found" and exit code 1 without a login (tried) |
 | The model exists | It stands in the list of models. Claude Code has no command that lists them (its help) | It stands in `codex debug models --bundled` (tried) | It stands in `opencode models <provider>` (tried) |
-| Its levels | Those of the list of models that `claude --help` names under `--effort`: low, medium, high, xhigh and max (seen in its help) | From the same output, without `ultra` | The `variants` in `opencode models <provider> --verbose` (tried) |
+| Its levels | Those of the list of models that `claude --help` names under `--effort`: low, medium, high, xhigh and max (seen in its help) | From the same output, without `ultra` and `persistent`. At `persistent` Codex 0.180.0 sent the effort `disabled` and offered a tool that tells the time; at `ultra` it sent `xhigh` (both tried against a service on the machine) | The `variants` in `opencode models <provider> --verbose` (tried) |
 
 - **Do Codex's settings still exist?** The whole call of DSGN-W is started once with an empty standard input. Codex reads its settings first. When all are known, it ends with "No prompt provided via stdin"; otherwise it names the setting or the feature that it does not know. Both end with code 1, and no request is made (tried). Any other end fails the seat.
 - **Codex.** `--bundled` gives the list that is built into the program. Without it, a router in the user's `config.toml` replaces the list (tried), and the check would speak about another service.
@@ -313,4 +313,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.4.0 | 2026-12-28 | DSGN-AB: the rule for Codex, tried with 0.180.0 (ARD-AX); DSGN-Z: Codex sets its variable outside the sandbox too, so a second sign is needed |
 | 0.5.0 | 2026-12-28 | Follows PRD 0.5.0. DSGN-AB: the allowed form, the record, the conditions, more trials (forms of the line, variables of a trusted project); DSGN-Y: which program is started, and the PATH it gets |
 | 0.5.1 | 2026-12-28 | Follows PRD 0.6.0: how a program with a session of its own is ended, and the folder for temporary files in the record |
-| 0.5.2 | 2026-12-28 | DSGN-Y: `ww ask` ends its programs with a function of its own, and `_wait` stays as it is; DSGN-U: what Claude Code says of a level it does not know |
+| 0.5.2 | 2026-12-28 | DSGN-Y: `ww ask` ends its programs with a function of its own, and `_wait` stays as it is; DSGN-U: what Claude Code says of a level it does not know; DSGN-T: the level `persistent` |

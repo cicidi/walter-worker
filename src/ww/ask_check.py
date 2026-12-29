@@ -85,8 +85,8 @@ class Checker:
         self.usable(tool, seat)
         tool.login(seat.provider)
         levels = self.levels(tool, seat)
-        if seat.level == "ultra" and seat.tool == "codex":
-            raise Refused("the level ultra works with several agents, which a seat does not have")
+        if seat.level in tool.no_levels:
+            raise Refused(f"the level {seat.level} {tool.no_levels[seat.level]}")
         if seat.level and seat.level not in levels:
             raise Refused(f"{seat.model} has no level {seat.level!r}; " + (f"it has {', '.join(levels)}" if levels else "it has no levels"))
         tool.ready(seat)

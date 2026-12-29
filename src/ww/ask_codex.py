@@ -21,12 +21,16 @@ ADDED = ("include_environment_context", "include_permissions_instructions", "inc
 NO_TOOLS = {"shell_type": "disabled", "apply_patch_tool_type": None, "tool_mode": "direct", "experimental_supported_tools": [],
             "supports_search_tool": False, "multi_agent_version": "disabled", "input_modalities": ["text"], "model_messages": None,
             "base_instructions": INSTRUCTION}
+#: What Codex names among the levels and a seat cannot have, with the reason (tried with 0.180.0).
+NO_LEVELS = {"ultra": "works with several agents, which a seat does not have",
+             "persistent": "is for long tasks of a session; a single text is answered without thinking there, and with a tool"}
 SYSTEM_SKILLS = Path("/etc/codex/skills")
 
 
 class Codex(Tool):
     name, title, login_with = "codex", "Codex", "codex login"
     also = ("CODEX_HOME",)
+    no_levels = NO_LEVELS
 
     @property
     def home(self) -> Path:
@@ -53,8 +57,7 @@ class Codex(Tool):
             raise self.unexpected(done, *args) from None
 
     def offers(self, provider: str) -> dict[str, list[str]]:
-        # `ultra` works with several agents, which a seat does not have.
-        return {entry["slug"]: [level["effort"] for level in entry.get("supported_reasoning_levels") or [] if level["effort"] != "ultra"]
+        return {entry["slug"]: [level["effort"] for level in entry.get("supported_reasoning_levels") or [] if level["effort"] not in NO_LEVELS]
                 for entry in self._catalog()}
 
     def ready(self, seat: Seat) -> None:
