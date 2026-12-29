@@ -57,9 +57,11 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 
 **Subagents.** A subagent of OpenCode is a session with a parent. Its calls are checked under the id of the session at the top, so that session's PR mode holds for it. It gets no text at its start, because the text says to ask the user and to write a handoff. The request that only names the session gets none either. When OpenCode does not say within 3 seconds whether a session has a parent, the session gets no text and cannot switch the PR mode, and OpenCode is asked again the next time. Its calls are still checked, under its own id.
 
+**A stopped call.** OpenCode makes an edit also when the user stopped the session while the script ran. The plugin hears of the stop as the event `session.error` with the name `MessageAbortedError`. It then ends the script and throws, so the edit is not made. The user's next message is not touched by it.
+
 **Nothing recorded.** The scripts keep no session folder and no state record for OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). The log of changed files is the exception: the gate reads it itself.
 
-**Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds, more than the longest it waits for by itself. After that it is stopped with everything it started, and the work goes on as if it had said nothing. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
+**Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds. After that it is stopped with everything it started, and the work goes on as if it had said nothing. The edit gate waits up to 33 seconds for a checkout that is new, so a patch into two new worktrees can take longer than 60 and then goes on unchecked. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
 
 ## Test Strategy
 
@@ -80,3 +82,4 @@ TST-AH covers OpenCode. TST-AG of the [test plan](../test-plan/walter-worker-tes
 | 0.1.0 | 2026-12-28 | DSGN-M (cicidi/walter-worker#251) |
 | 0.2.0 | 2026-12-28 | DSGN-N: OpenCode (cicidi/walter-worker#273) |
 | 0.2.1 | 2026-12-28 | DSGN-N: only the command switches the PR mode; the text follows a changed `CLAUDE.local.md`; unknown sessions; 60 seconds |
+| 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
