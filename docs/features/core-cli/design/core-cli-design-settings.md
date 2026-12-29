@@ -44,6 +44,7 @@ The sections, with the settings a project's file may also set in bold:
 | `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `auto_handoff`, `peers`, `rules_file` |
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
 | `output` | `language`: the language of the text a model writes for the user, such as `English` or `Simplified Chinese`; empty by default, which means the language of the user's messages |
+| `statusline` | `github`: whether the status bar asks GitHub for the pull request of the branch |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
 **Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
@@ -65,6 +66,7 @@ The sections, with the settings a project's file may also set in bold:
 | `memory.capture` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) DSGN-A |
 | `hooks.peers` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-J |
 | `hooks.rules_file` | [feature-system design](../../feature-system/design/feature-system-design-standing-rules.md) DSGN-L |
+| `statusline.github` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.md#dsgn-e) DSGN-E |
 | `profile`, `check.tests_checkout`, the plugin options, the tracker's places | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G, DSGN-C, DSGN-E |
 
 ## Open Questions
@@ -83,3 +85,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-27 | DSGN-K: `output.language` (memory-platform ARD-Y) |
+| 0.8.0 | 2026-12-28 | DSGN-K: `statusline.github` (claude-status-bar PRD-P) |

@@ -284,7 +284,7 @@ The page Flags shows the flags of `flags.py`, and besides them every switch that
 
 | Switch | Kept in | Its command |
 |---|---|---|
-| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.ww/walter-worker.json` | `ww config set` |
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`), the pull request in the status bar (`statusline.github`) | `~/.ww/walter-worker.json` | `ww config set` |
 | The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `ww config set` |
 | The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `ww config set` |
 | OpenCode | `opencode.enabled` in `~/.ww/coworker.yaml` | `setup/opencode-cursor.sh` |
@@ -428,3 +428,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.53.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
 | 0.53.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
 | 0.54.0 | 2026-12-28 | DSGN-C: the endpoint of Claude Code's own memory; DSGN-DW places PRD-GM and DSGN-EM |
+| 0.55.0 | 2026-12-28 | DSGN-EE: the switch `statusline.github` |
