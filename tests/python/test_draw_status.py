@@ -102,6 +102,7 @@ def test_no_control_character_of_a_name_or_a_commit_reaches_the_terminal(home, t
 def test_drawing_does_not_write_the_index_of_git(home, tmp_path):
     (tmp_path / "a").write_text("a\n")
     git(tmp_path, "init", "-q")
+    (tmp_path / ".git/info/exclude").write_text("home\n")
     git(tmp_path, "add", "a")
     git(tmp_path, "commit", "-q", "-m", "a")
     os.utime(tmp_path / "a", (1, 1))
@@ -109,7 +110,7 @@ def test_drawing_does_not_write_the_index_of_git(home, tmp_path):
     assert "local_change: clean" in draw(told(tmp_path))
     assert (tmp_path / ".git/index").read_bytes() == before
     (tmp_path / "a").write_text("a\nb\n")
-    assert "local_change: +1/-0" in draw(told(tmp_path))
+    assert "local_change: 1 file +1/-0" in draw(told(tmp_path))
 
 
 @pytest.mark.parametrize("model, reported, size", [
