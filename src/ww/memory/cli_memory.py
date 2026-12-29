@@ -467,7 +467,7 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--project", default=None, help="Filter by project")
     @click.option("--limit", type=click.IntRange(min=1), default=10,
                   help="Max results: this many of the stored notes and this many of Claude's own (default: 10)")
-    @click.option("--days", type=click.IntRange(min=1), default=None, help="Only notes of the last N days")
+    @click.option("--days", type=click.IntRange(min=1, max=36500), default=None, help="Only notes of the last N days")
     @click.option("--all", "everything", is_flag=True, help="Notes of all time, without looking at recent ones first")
     def memory_search(query, project, limit, days, everything):
         """Search cross-session memory: the last 10 days first, then 30 days, then all (newest session first).
