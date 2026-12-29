@@ -909,7 +909,19 @@ def test_project_files_names_a_claude_file_in_a_subfolder(tmp_path, shop, name):
     _write(shop / name, "own text\n")
     assert f"~/project/shop/{name} keeps Claude Code from reading ~/project/shop/AGENTS.md" in looked(tmp_path)[1]
     _write(shop / "CLAUDE.md", "@AGENTS.md\n")
+    _write(tmp_path / ".claude.json", json.dumps({"projects": {str(shop): {"hasClaudeMdExternalIncludesApproved": True}}}))
     assert looked(tmp_path)[1] == "1 checkout, nothing hides or misses a file"
+
+
+def test_project_files_leaves_out_what_lies_in_an_ignored_folder(tmp_path, shop):
+    (shop / "AGENTS.md").write_text("# Rules\n")
+    (shop / ".gitignore").write_text("node_modules/\n.claude/\n*.local.md\n")
+    for name in ("node_modules/one/CLAUDE.md", "node_modules/one/.claude/CLAUDE.md", "sub/.claude/CLAUDE.md", "only/CLAUDE.local.md"):
+        (shop / name).parent.mkdir(parents=True, exist_ok=True)
+        (shop / name).write_text("text\n")
+    (shop / "only/a.txt").touch()
+    said = cc.check_project_files(tmp_path)[1]
+    assert "node_modules" not in said and "shop/sub/.claude/CLAUDE.md keeps" in said and "shop/only/CLAUDE.local.md keeps" in said
 
 
 @pytest.mark.parametrize("value", ["claude-md", "managed-only"])

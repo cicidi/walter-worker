@@ -181,10 +181,11 @@ def feature(*folders: str) -> str:
 
 
 def not_loaded(data, folder: str) -> str:
-    """Said when the private files under their new name were not handed over, also when no hook of ours runs."""
+    """Said when a private file under its new name was not handed over, also when no hook of ours runs."""
     session = str(at(data, "session_id", default=""))
     try:
-        files = session and private_context.not_handed_over(session, private_context.started_in(session) or folder)
+        files = session and (private_context.unanswered(session)
+                             or private_context.not_handed_over(session, private_context.started_in(session) or folder))
     except (OSError, ValueError):
         return ""
     return paint("⚠️ private context not loaded", "red", True) if files else ""

@@ -257,7 +257,8 @@ def clear(box):
         key("SECONDPROMPT")
         key("Enter")
         after = said("SECONDPROMPT")
-        assert "FIRSTPROMPT" not in after, "the conversation was not cleared"
+        # The start message may name it: as what another session was asked last.
+        assert '"FIRSTPROMPT' not in after, "the conversation was not cleared"
         same(times(after), (1, 1), "after /clear")
     finally:
         subprocess.run([*tmux, "kill-server"], env=box.env(), capture_output=True)
@@ -321,15 +322,60 @@ def hidden(box):
     assert "SHAREDWORD" not in first and f"did not load {box.repo}/AGENTS.md" in first
 
 
-def new_name(box):
+def _reads(box, *names):
+    return [("Read", {"file_path": str(box.repo / name)}) for name in names]
+
+
+def below(box):
+    """From the folder that holds the checkout, as TST-DD says. The old name is what Claude Code does by itself."""
+    (box.repo / "sub/AGENTS.local.md").write_text("SUBWORD\n")
+    (box.repo / "sub/a.txt").write_text("x\n")
+    talk = box.claude("go", cwd=box.above, steps=_reads(box, "sub/a.txt", "sub/a.txt"))
+    same([(*times(r), r.count("SUBWORD")) for r in talk], [(0, 1, 0), (1, 1, 1), (1, 1, 1)], "when a file below is read")
+
+
+def twice(box):
+    """A text that Claude Code loads by itself is not handed over again."""
+    (box.repo / "CLAUDE.local.md").write_text("mine\n@AGENTS.local.md\n")
+    same(times(box.claude("hi")[0]), (1, 1), "with an import")
+    same(times(box.claude("hi", cwd=box.repo / "sub")[0]), (1, 1), "from a subfolder, where the import is not followed")
+    (box.repo / "CLAUDE.local.md").write_text(box.own.read_text())
+    same(times(box.claude("hi")[0]), (1, 1), "with the same text under both names")
+
+
+def emoji(box):
+    box.own.write_text(f"OWNWORD\n{FEATURE}" + "😀😀😀 a line\n" * 850)
+    first = box.claude("hi")[0]
+    assert "characters are missing; read the rest in the file" in first and "Output too large" not in first
+    same(times(first), (1, 1), "a file with emoji")
+
+
+def not_loaded(box):
+    """The start takes the import for followed; the transcript says it was not, where the user gave no yes."""
+    (box.repo / "AGENTS.md").write_text("SHAREDWORD\n")
+    (box.repo / "CLAUDE.md").write_text("rules\n@AGENTS.md\n")
+    talk = box.claude("go", steps=writes(box, "a.txt"))
+    assert "SHAREDWORD" in talk[0] and "did not load" not in talk[1] and (box.repo / "a.txt").is_file()
+    talk = box.claude("go", cwd=box.repo / "sub", steps=writes(box, "b.txt", "b.txt"))
+    assert "SHAREDWORD" not in talk[0] and f"did not load {box.repo}/AGENTS.md" in talk[0], "the start does not say it"
+    assert "It is refused only once" in talk[1] and (box.repo / "b.txt").is_file()
+    # A guess that is wrong refuses nothing: an import in a rule of .claude/rules is not looked for at the start.
+    (box.repo / "CLAUDE.md").write_text("rules\n")
+    (box.repo / ".claude/rules").mkdir(parents=True)
+    (box.repo / ".claude/rules/a.md").write_text("@../../AGENTS.md\n")
+    talk = box.claude("go", steps=writes(box, "c.txt"))
+    assert "SHAREDWORD" in talk[0] and "refused only once" not in talk[1] and (box.repo / "c.txt").is_file()
+
+
+def new_file(box):
     """`ww` makes the private file in a project without one, and the next session has it."""
     box.own.unlink()
     subprocess.run([str(box.home / ".ww/bin/ww"), "feature", "activate", "pay", "--create", "-p", str(box.repo)], env=box.env(), check=True,
                    capture_output=True)
-    assert "Feature: pay" in box.own.read_text() and not (box.repo / "CLAUDE.local.md").exists()
+    assert "Feature: pay" in (box.repo / "CLAUDE.local.md").read_text() and not box.own.exists()
     status = subprocess.run(["git", "-C", str(box.repo), "status", "--porcelain"], capture_output=True, text=True).stdout
     same(status, "", "git status")
-    assert "[end of " + str(box.own) in box.claude("hi")[0]
+    assert "## Active Feature: pay" in box.claude("hi")[0]
 
 
 def make_claude_file(box):
@@ -403,7 +449,8 @@ def codex_helper(box):
 
 
 CASES = {f.__name__.replace("_", "-"): f for f in (
-    start, compact, resume, clear, subfolder, worktree, subagent, explore, teammate_inside, long, failed_script, new_name, hidden,
+    start, compact, resume, clear, subfolder, worktree, subagent, explore, teammate_inside, long, failed_script, new_file, hidden,
+    below, twice, emoji, not_loaded,
     make_claude_file, merged_claude_file, codex_start, codex_compact, codex_gate, codex_helper)}
 
 

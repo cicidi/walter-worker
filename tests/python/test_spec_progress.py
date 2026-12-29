@@ -192,7 +192,7 @@ def test_the_rule_file_is_that_of_the_checkout(tmp_path):
     spec = _spec(other, prd="# PRD\n")
     (other / "AGENTS.local.md").write_text("a\nb\nc\n", encoding="utf-8")
     (here / "src").mkdir()
-    assert spec_progress.of_session(None, str(here / "src"))[1] == {"local": None, "name": "AGENTS.local.md"}
+    assert spec_progress.of_session(None, str(here / "src"))[1] == {"local": None, "name": "CLAUDE.local.md"}
     assert spec_progress.of_session(str(spec), str(here))[1] == {"local": 3, "name": "AGENTS.local.md"}
 
 

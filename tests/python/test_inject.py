@@ -363,7 +363,7 @@ class TestFeatureNotesCommand:
 
 
 @pytest.mark.parametrize("there", [None, "CLAUDE.local.md"])
-def test_a_new_private_file_gets_the_new_name(tmp_path, monkeypatch, there):
+def test_the_private_file_of_the_home_folder_is_written(tmp_path, monkeypatch, there):
     """walter-worker TST-BE, TST-BF: the blocks of `ww memory refresh` and of the autoworker, in the home folder."""
     from click.testing import CliRunner
 
@@ -380,7 +380,7 @@ def test_a_new_private_file_gets_the_new_name(tmp_path, monkeypatch, there):
     if there:
         (tmp_path / there).write_text("# Mine\n")
     AutoWorkerAgent(None, None, state_dir=str(tmp_path / "state"))._inject_wrong_history()
-    file = tmp_path / (there or "AGENTS.local.md")
+    file = tmp_path / (there or "CLAUDE.local.md")
     assert "Look first" in file.read_text()
     assert CliRunner().invoke(main, ["memory", "refresh"]).exit_code == 0
     assert [p.name for p in tmp_path.glob("*.local.md")] == [file.name]

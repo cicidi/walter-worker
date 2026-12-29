@@ -509,5 +509,5 @@ if said:
 print(json.dumps(out), flush=True)
 if agent == "Codex":  # OpenCode has no folder for a mark
     for part in private_context.PARTS:
-        private_context.leave_mark(sid, part, cwd)
+        private_context.leave_mark(sid, part, cwd, payload.get("source"), agent)
 '

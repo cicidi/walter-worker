@@ -13,13 +13,13 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from ww import facts, lead, places, project_files
+from ww import facts, lead, project_files
 from ww.analytics import draw_status, import_data
 from ww.analytics.db import get_db
 from ww.adapters import claude
 from ww.analytics.hooks import feature_gate
 from ww.cli import main
-from ww.dashboard import live, spec_progress
+from ww.dashboard import spec_progress
 from ww.features.manager import FeatureManager
 from ww.memory import inject, wrong_history
 from ww.models import FeatureConfig
@@ -205,10 +205,63 @@ def test_a_claude_file_that_takes_agents_in_hides_nothing(repo, shared):
     (repo / "CLAUDE.md").write_text("# Ours\n\n@AGENTS.md\n")
     assert project_files.hidden_by(repo) == (None, [])
     (repo / OLD).write_text("mine\n")
-    assert project_files.hidden_by(repo / "sub") == (None, [])
+    assert project_files.hidden_by(repo) == (None, [])
     (repo / "CLAUDE.md").unlink()
     (repo / "CLAUDE.md").symlink_to("AGENTS.md")
     assert project_files.hidden_by(repo) == (None, [])
+
+
+#: What a CLAUDE.md says, and whether Claude Code 2.1.349 then has the AGENTS.md beside it. Each was tried with a stand-in model.
+TAKES_IN = {
+    "@AGENTS.md": 1, "Read @AGENTS.md.": 1, "Read @AGENTS.md, then": 1, "@AGENTS.md; x": 1, "@AGENTS.md!": 1, "@AGENTS.md...": 1, "@AGENTS.md) x": 1,
+    "**@AGENTS.md**": 1, "**Read @AGENTS.md** x": 1, "_@AGENTS.md_": 1, "- @AGENTS.md": 1, "> @AGENTS.md": 1, "@./AGENTS.md#x": 1, "# @AGENTS.md": 1,
+    "| a |\n|---|\n| @AGENTS.md |": 1, "a<br>@AGENTS.md": 1, "`x` @AGENTS.md `y`": 1, "```\na\n```\n@AGENTS.md": 1, "a\n\n  @AGENTS.md": 1, "@none.md @AGENTS.md": 1,
+    "text\n    @AGENTS.md": 1, "- a\n    - @AGENTS.md": 1, "x\n\n<!-- a --> @AGENTS.md": 1, "x\n\n<!-- a -->\n@AGENTS.md": 1, "x\r\n@AGENTS.md\r\n": 1,
+    "<details>\n\n@AGENTS.md\n\n</details>": 1, "<!-- a -->": 1, "<!-- @AGENTS.md -->": 1, "  \n": 1,
+    "see (@AGENTS.md)": 0, '"@AGENTS.md"': 0, "x@AGENTS.md": 0, "[a](@AGENTS.md)": 0, "<@AGENTS.md>": 0, "@AGENTS.md-x": 0, "@AGENTS.md's": 0, "\\@AGENTS.md": 0,
+    "```\n@AGENTS.md\n```": 0, "```md\n@AGENTS.md\n```\nx": 0, "~~~\n@AGENTS.md\n~~~": 0, "```\n@AGENTS.md": 0, "- a\n  ```\n  @AGENTS.md\n  ```": 0,
+    "> ```\n> @AGENTS.md\n> ```": 0, "`@AGENTS.md`": 0, "``@AGENTS.md``": 0, "`a\n@AGENTS.md b`": 0, "text\n\n    @AGENTS.md": 0, "text\n\n\t@AGENTS.md": 0,
+    "    @AGENTS.md": 0, "- a\n\n      @AGENTS.md": 0, "x\n\n<!-- @AGENTS.md -->": 0, "x\n\n<!--\n@AGENTS.md\n-->": 0, "text <!-- @AGENTS.md --> x": 0,
+    "x\n\n<!-- a\n\n@AGENTS.md": 0, "<div>\n@AGENTS.md\n</div>": 0, "---\nx: @AGENTS.md\n---\ny": 0,
+}
+
+
+@pytest.mark.parametrize("text", TAKES_IN)
+def test_the_imports_are_read_as_claude_code_reads_them(repo, shared, text):
+    (repo / "CLAUDE.md").write_text(text + "\n", newline="")
+    assert (project_files.hidden_by(repo)[0] is None) == bool(TAKES_IN[text])
+
+
+def test_an_import_goes_four_files_deep(repo, shared):
+    (repo / "CLAUDE.md").write_text("@docs/f1.md\n")
+    (repo / "docs").mkdir()
+    (repo / "docs/f1.md").write_text("@AGENTS.md\n")
+    assert project_files.hidden_by(repo)[0] == shared, "a name counts from the file it stands in"
+    for n in (1, 2, 3):
+        (repo / f"docs/f{n}.md").write_text(f"@f{n + 1}.md\n")
+    (repo / "docs/f3.md").write_text("@../AGENTS.md\n")
+    assert project_files.hidden_by(repo)[0] is None
+    (repo / "docs/f3.md").write_text("@f4.md\n")
+    (repo / "docs/f4.md").write_text("@../AGENTS.md\n")
+    assert project_files.hidden_by(repo)[0] == shared
+
+
+def test_a_private_file_that_takes_agents_in_hides_nothing(repo, shared):
+    (repo / OLD).write_text("mine\n@AGENTS.md\n")
+    assert project_files.hidden_by(repo)[0] is None
+
+
+def test_from_a_subfolder_an_import_waits_for_the_users_yes(home, repo, shared):
+    """Claude Code takes a file outside the working folder for a foreign one. The yes stands under the main checkout."""
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(repo.parent / "tree")], check=True)
+    tree = repo.parent / "tree"
+    for top in (repo, tree):
+        (top / "CLAUDE.md").write_text("@AGENTS.md\n")
+        (top / "AGENTS.md").write_text("rules\n")
+        (top / "sub").mkdir(exist_ok=True)
+        assert project_files.hidden_by(top / "sub")[0] == top / "AGENTS.md"
+    (home / ".claude.json").write_text(json.dumps({"projects": {str(repo): {"hasClaudeMdExternalIncludesApproved": True}}}))
+    assert project_files.hidden_by(repo / "sub")[0] is None and project_files.hidden_by(tree / "sub")[0] is None
 
 
 def test_the_users_own_file_hides_nothing(home, repo, shared):
@@ -266,22 +319,22 @@ def test_git_ignores_the_name_before_the_file_is_made(repo, monkeypatch):
     monkeypatch.setattr(claude, "write_whole", stopped)
     with pytest.raises(KeyboardInterrupt):
         activate(repo)
-    assert "AGENTS.local.md\n.AGENTS.local.md.*.tmp\n" in exclude(repo) and not (repo / NEW).exists()
+    assert "CLAUDE.local.md\n.CLAUDE.local.md.*.tmp\n" in exclude(repo) and not (repo / OLD).exists()
 
 
 def test_the_list_of_git_is_added_to_once_and_at_its_end(repo):
     (repo / ".git/info/exclude").write_bytes(b"*.log")  # no new line at the end
     activate(repo)
-    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\nCLAUDE.local.md\n"
+    assert exclude(repo) == "*.log\nCLAUDE.local.md\n.CLAUDE.local.md.*.tmp\n"
     activate(repo, "search")
-    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\nCLAUDE.local.md\n" and status(repo) == ""
+    assert exclude(repo) == "*.log\nCLAUDE.local.md\n.CLAUDE.local.md.*.tmp\n" and status(repo) == ""
 
 
 def test_a_project_that_ignores_the_names_itself_needs_no_entry(repo):
     (repo / ".gitignore").write_text("*.local.md\n*.tmp\n")
     before = exclude(repo)
     activate(repo)
-    assert (repo / NEW).is_file() and exclude(repo) == before
+    assert (repo / OLD).is_file() and exclude(repo) == before
 
 
 def test_a_writer_never_moves_a_file(repo):
@@ -304,23 +357,23 @@ def test_with_both_names_the_new_one_is_written(repo):
     assert feature_gate.feature_of(str(repo)) == "", "the old file does not bring another feature back"
 
 
-def test_a_tracked_name_is_never_written(repo):
-    (repo / NEW).write_text("theirs\n")
-    subprocess.run(["git", "-C", str(repo), "add", "-f", NEW], check=True)
+@pytest.mark.parametrize("name", [NEW, OLD])
+def test_a_tracked_name_is_never_written(repo, name):
+    (repo / name).write_text("theirs\n")
+    subprocess.run(["git", "-C", str(repo), "add", "-f", name], check=True)
     before = exclude(repo)
+    if name == OLD:
+        (repo / OLD).unlink()  # it is still in the index
     with pytest.raises(click.ClickException, match="git tracks a file of that name"):
         activate(repo)
-    (repo / NEW).unlink()  # it is still in the index
-    with pytest.raises(click.ClickException, match="git tracks a file of that name"):
-        activate(repo)
-    assert not (repo / NEW).exists() and exclude(repo) == before
+    assert not (repo / OLD).exists() and exclude(repo) == before
 
 
 def test_a_rule_that_takes_the_name_out_stops_the_write(repo):
     (repo / ".gitignore").write_text("*\n!*.md\n")
     with pytest.raises(click.ClickException, match="a rule of the project takes it out again"):
         activate(repo)
-    assert not (repo / NEW).exists()
+    assert not (repo / OLD).exists()
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="root writes everything")
@@ -328,16 +381,66 @@ def test_a_list_that_cannot_be_written_stops_the_write(repo):
     (repo / ".git/info/exclude").chmod(0o444)
     with pytest.raises(click.ClickException, match="info/exclude cannot be written|git would not ignore it"):
         activate(repo)
-    assert not (repo / NEW).exists()
+    assert not (repo / OLD).exists()
 
 
 def test_a_folder_outside_git_is_written(home):
     activate(home / "project")
-    assert "FEATURE:pay" in (home / "project" / NEW).read_text()
+    assert "FEATURE:pay" in (home / "project" / OLD).read_text()
+
+
+def test_a_new_private_file_has_the_old_name(repo):
+    """The edit gate of a session that was opened before the update knows no other, and would refuse every edit."""
+    activate(repo)
+    assert "FEATURE:pay" in (repo / OLD).read_text() and not (repo / NEW).exists()
+
+
+@pytest.mark.parametrize("name", [NEW, OLD])
+def test_a_link_to_a_file_of_the_project_is_never_written(repo, name):
+    (repo / "AGENTS.md").write_text("# Rules\n")
+    subprocess.run(["git", "-C", str(repo), "add", "AGENTS.md"], check=True)
+    (repo / name).symlink_to("AGENTS.md")
+    with pytest.raises(click.ClickException, match="git tracks .*AGENTS.md"):
+        activate(repo)
+    assert (repo / "AGENTS.md").read_text() == "# Rules\n" and not project_files.is_ours(repo / name)
+
+
+def _latin(file):
+    file.write_bytes("Größe\n".encode("latin-1"))
+
+
+NOT_WRITABLE = {
+    "text in Latin-1": (_latin, "it is not text in UTF-8"),
+    "a folder of that name": (Path.mkdir, "it is a folder"),
+    "a file for reading only": (lambda file: (file.write_text(block("pay")), file.chmod(0o444)), "is read-only for you"),
+    "a folder for reading only": (lambda file: (file.write_text(block("pay")), file.parent.chmod(0o555)), "is read-only for you"),
+}
+#: A folder is no private file, and the text names no feature to take out.
+LEFT_ALONE = [("deactivate", "a folder of that name"), ("remove", "a folder of that name"), ("remove", "text in Latin-1")]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root writes everything")
+@pytest.mark.parametrize("state", NOT_WRITABLE)
+@pytest.mark.parametrize("command", ["activate", "deactivate", "remove", "init"])
+def test_a_file_that_cannot_be_written_is_a_sentence(repo, monkeypatch, state, command):
+    monkeypatch.chdir(repo)
+    FeatureManager().create("pay", docs=False)
+    make, why = NOT_WRITABLE[state]
+    make(repo / OLD)
+    try:
+        done = CliRunner().invoke(main, {"activate": ["feature", "activate", "pay"], "deactivate": ["feature", "deactivate"], "init": ["init", "--project"],
+                                         "remove": ["feature", "remove", "pay", "--force"]}[command], input="y\n")
+    finally:
+        repo.chmod(0o755)
+    if (command, state) in LEFT_ALONE:
+        assert done.exit_code == 0
+    else:
+        assert done.exit_code == 1 and isinstance(done.exception, SystemExit) and why in " ".join(done.output.split()), done.output
 
 
 def test_an_older_ww_cannot_show_private_text_to_git(repo):
     """It does not know the new name and makes a file under the old one beside it."""
+    (repo / NEW).write_text("mine\n")
     activate(repo)
     (repo / OLD).write_text("private\n")
     said = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
@@ -391,22 +494,3 @@ def test_a_full_disk_loses_nothing(repo, monkeypatch, writer):
         raise AssertionError("nothing was written, so nothing is proved")
     assert (repo / NEW).read_text() == before
     assert sorted(p.name for p in repo.iterdir() if p.name.startswith(".AGENTS")) == []
-
-
-@pytest.mark.parametrize("marks, told", [((), True), (("private-own",), False)])
-def test_a_new_file_names_the_session_that_cannot_see_it(repo, monkeypatch, capsys, marks, told):
-    folder = places.folder() / "analytics/sessions/abc-1"
-    places.mkdir(folder)
-    for mark in marks:
-        (folder / mark).touch()
-    (repo / "sub").mkdir()
-    running = [{"id": "abc-1", "name": "tidy", "cwd": str(repo / "sub"), "state": "idle", "agent": "claude-code"},
-               {"id": "abc-2", "name": "elsewhere", "cwd": str(repo.parent), "state": "idle", "agent": "claude-code"},
-               {"id": "abc-3", "name": "over", "cwd": str(repo), "state": "ended", "agent": "claude-code"}]
-    monkeypatch.setattr(live, "live_sessions", lambda quick: {"sessions": running})
-    activate(repo)
-    said = capsys.readouterr().err
-    assert ("The session tidy" in said and "claude --resume abc-1" in said) is told
-    assert "elsewhere" not in said and "over" not in said
-    activate(repo, "search")
-    assert capsys.readouterr().err == "", "the file is there now"

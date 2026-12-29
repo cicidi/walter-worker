@@ -2132,7 +2132,7 @@ class TestInitProjectPreservesLocalEdits:
         (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n")
 
         assert runner.invoke(main, ["init", "--project"], input="\n").exit_code == 0
-        local = tmp_path / "AGENTS.local.md"
+        local = tmp_path / "CLAUDE.local.md"
         assert local.exists()
 
         edited = local.read_text() + "\n## My Own Notes\n\nnever deploy on Friday\n"
