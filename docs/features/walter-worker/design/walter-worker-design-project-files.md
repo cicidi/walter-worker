@@ -166,7 +166,7 @@ The reading of old names has no end date: `ww upgrade` moves catalog projects on
 
 **Writing.** A writer never moves a file. It writes to the new private file when there is one, otherwise to the old one when there is one. When there is neither it makes the new one, after git was told to ignore it (DSGN-T). A new worktree gets the notes of the checkout it is made from under the name they have there. So before `ww upgrade` a checkout goes on as it was, and no text ends up in a second file. When both names are there, the rules are renewed in both, and a feature that ends is taken out of both; otherwise the old file would bring back what the new one no longer says.
 
-Every write goes to a temporary file first and then takes the place of the old text in one step (`config.write_whole`). Before, the file was emptied first, so a full disk lost the user's notes. A write that is killed can leave the temporary file, so git is told to ignore its name too, `.AGENTS.local.md.*.tmp`. That is also done for an old file that git does not track.
+Every write goes to a temporary file first and then takes the place of the old text in one step (`config.write_whole`). Before, the file was emptied first, so a full disk lost the user's notes. A write that is killed can leave the temporary file, so git is told to ignore its name too, `.AGENTS.local.md.*.tmp`. That is also done for an old file that git does not track. With a new file git is told to ignore the old name as well: an older walter-worker does not see the new file and makes one under the old name, and `git status` showed that one in a trial.
 
 <a id="dsgn-t"></a>
 
@@ -458,4 +458,4 @@ DSGN-V, "The way back".
 | 0.2.0 | 2026-12-28 | After a review with 23 points: one mover, the shared file on a local branch, the folders above are handed over, the machine waits for older programs, nothing is hidden in silence (ARD-AA to ARD-AE); `--undo` is gone. Personal and company projects (ARD-AF) |
 | 0.3.0 | 2026-12-28 | After a second look with nine points: a default branch that cannot be told, who leaves the mark, `hidden_by` and the setting, once for each change (ARD-AH), a company's `AGENTS.md` (ARD-AI, QUES-O), a real model before the release (IMPL-AF); `ww init` leaves `.gitignore` alone |
 | 0.4.0 | 2026-12-28 | The owner's answers to QUES-N and QUES-O: in a company project `AGENTS.md` is the user's own file, and every agent gets both files without relying on the model (ARD-AJ) |
-| 0.5.0 | 2026-12-28 | What the building of IMPL-W, IMPL-X, IMPL-AA and IMPL-Y showed: where Claude Code reads the setting, writes in one step, both files when a rule or a feature ends, when `ww check` fails |
+| 0.5.0 | 2026-12-28 | What the building of IMPL-W, IMPL-X, IMPL-AA and IMPL-Y showed: where Claude Code reads the setting, writes in one step, both files when a rule or a feature ends, when `ww check` fails, both names ignored |
