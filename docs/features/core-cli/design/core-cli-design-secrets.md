@@ -13,7 +13,7 @@ This is a part of the [core CLI design](core-cli-design.md). It meets PRD-AU and
 
 A *secret* here is one of the two settings that hold one: `llm.auth`, the key of the stand-in model in the cloud, and `dashboard.password`. A *session* is a conversation in Claude Code, Codex or OpenCode whose model can run commands.
 
-**Tried** means tried on 2026-12-28 on Linux with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5, in home folders made for it, with an invented word as the secret and a stand-in for the model. The record is `../raw/research/2026-12-28-settings-secrets-trial.md`.
+**Tried** means tried on 2026-12-28 on Linux with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5, in home folders made for it, with an invented word as the secret and a stand-in for the model. The record is `../raw/research/2026-12-28-settings-secrets-trial.md`. A review of the first draft and the answers to it are in `../raw/review/2026-12-28-opus-302/`.
 
 ## Design
 
@@ -23,20 +23,31 @@ A *secret* here is one of the two settings that hold one: `llm.auth`, the key of
 
 **What can be promised.** The owner asked to "make sure the LLM cannot read the values". For the dashboard's password this is possible: it is only compared, so the file keeps a hash, from which the password cannot be calculated back. For a key that walter-worker has to send, nothing that was tried achieves it: what the program can read, a session can read, because both run as the same user. A path or a key store does not change that. A file of its own still helps: a rule can name it, and the settings file can be opened, copied and shown without harm.
 
-| Secret | In `ww-config.json` | Where the value is |
+**The forms.** A secret stands in `ww-config.json` in one of five forms:
+
+| Form | Where the value is | Allowed for |
 |---|---|---|
-| `dashboard.password` | `{"hash": "scrypt:<n>:<salt>:<hash>"}` | nowhere |
-| `llm.auth` | `{"path": "secrets/llm.auth"}` | a file that only the user can read (mode 600) in `~/.ww/secrets/` (mode 700) |
-| either | `{"path": "<any path>"}` | a file that the user keeps, for example one that another program writes |
-| either | `{"env": "NAME"}`, `{"command": "..."}` | as today; the command can ask a key store |
+| `{"path": "secrets/llm.auth"}` | in a file of its own that only the user can read (mode 600); by default in `~/.ww/secrets/` (mode 700). What the user is offered first for a key | both |
+| `{"hash": "scrypt:<n>:<r>:<p>:<salt>:<hash>"}` | nowhere | `dashboard.password` |
+| `{"env": "NAME"}` | in a variable, as today | both |
+| `{"command": "..."}` | where the command gets it, for example a key store, as today | both |
+| `{"text": "<value>"}` | in `ww-config.json` itself | nothing, until the owner has answered [QUES-AK](core-cli-design.md#open-questions) |
 
-A relative path counts from the folder of `ww-config.json`. The file holds the value alone; a line end after it is left out. A file that others can read is refused, with the command that corrects it. A text in place of the object stays refused, as today, until the owner has answered [QUES-AK](core-cli-design.md#open-questions).
+The owner's order allows the last form ("or config in the json") and in the same breath wants that no model can read the value. These two exclude each other, more than a path does: every session may open the settings file, and no rule can forbid it without also ending the help that a model gives with the settings. So the question is the owner's, and the design holds for both answers. Which forms a secret may have is one line in its declaration in `settings.py`. A yes adds `text` to the line of `llm.auth`. Everything else in this document, what is shown, copied, cleaned and entered, is written for all five forms. A bare text without an object stays refused, as today.
 
-**The password.** The hash is made with `scrypt` of Python's `hashlib`, with a new salt each time. Someone who reads the hash can still guess, and every guess costs time: 59 ms on the trial machine at n = 32768. So a password needs at least 12 characters. The browser sends the password with every request, so the server keeps the last one that was right, as a keyed hash in its memory, and compares with that; a wrong one costs the full time, and the wait after ten wrong ones stays. A password that is set and leads to no value, because its file is gone or its command fails, closes the dashboard with a message (503). Today the server then goes on as if no password were set: it answers every request that names `localhost` as its host, and a program in the network can write that name into a request itself.
+A relative path counts from the folder of `ww-config.json`. The file holds the value alone; a line end after it is left out. A file that others can read is refused, with the command that corrects it.
 
-**Entering one.** `ww config secret KEY` asks for the value without showing it, or reads it from standard input. There is no form with the value on the command line, because it would stand in the shell's history and in the list of processes. The terminal page asks in the same way. The web page takes the value of `llm.auth` only, on the machine itself; a path, a command and the password are entered in the terminal ([DSGN-X](core-cli-design-settings-page.md#dsgn-x)). A path is among them because a browser could otherwise make the server read any file and send its content as a key. A key shorter than 8 characters is refused: it could not be taken out of texts without damaging them.
+**A secret that is set and leads to no value** is not replaced by another one. For the password, `settings.secret_or_why` gives the reason and the dashboard answers 503 (IMPL-U, [web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)). For `llm.auth` the stand-in is not asked. Today the program then takes the key from the variable of the shell and sends it to `llm.base_url`, which may be another company's address (`memory/llm.py`, `cloud_key`).
 
-**Never shown again.** The page, `ww config show`, `ww config get` and `ww check` say only how the secret is kept and whether it leads to a value: "a file, there since 2026-12-28". To see the value, the user opens the file.
+**A new form is written one release after the version that reads it.** A dashboard runs for weeks and reads the setting at each request. Tried: with the password as `hash` or `path`, the code of `9a14b2d1` and of `931e1dc2` lets a caller in the network in without a password when it names `localhost`. So first a version comes out that reads the forms, and one release later `ww config secret` writes them. After it has written the password, it asks the dashboards that run on this machine for a page without a password. If one answers with anything but 401, it takes the change back and says that this dashboard has to be restarted (`ww service restart`).
+
+**The password.** The hash is made with `scrypt` of Python's `hashlib`, with a new salt each time, n = 32768, r = 8, p = 1. The call has to name `maxmem`, because with Python's default these values fail (tried). Someone who reads the hash can still guess, and every guess costs 59 ms on the trial machine and 32 MB. So a password needs at least 12 characters. The browser sends the password with every request, so the server keeps the last one that was right, as a keyed hash in its memory, and compares with that. A wrong one costs the full time. The server computes one at a time, so many wrong ones at once cost no more memory, and the wait after ten wrong ones stays.
+
+As long as `WW_DASHBOARD_PASSWORD` is set, it counts before the file, and every session can read it with `env`. `ww config secret` and the page say so, and that the hash protects nothing until the variable is gone.
+
+**Entering one.** `ww config secret KEY` asks for the value without showing it, or reads it from standard input. There is no form with the value on the command line, because it would stand in the shell's history and in the list of processes. The terminal page asks in the same way. The web page takes no secret in any form ([DSGN-X](core-cli-design-settings-page.md#dsgn-x)). A key needs at least 16 characters: a shorter one can be a common word, and the cleaning of [DSGN-AA](#dsgn-aa) would then replace it in every file that a model reads.
+
+**Never shown again.** The page, `ww config show`, `ww config get` and `ww check` say only how the secret is kept and whether it leads to a value: "a file, there since 2026-12-28". Beside a `command` it says that its value is not taken out of what a model sees. To see the value, the user opens the file.
 
 ### DSGN-AA
 
@@ -47,7 +58,7 @@ Eighteen ways to read the file were tried in each tool: its tool for reading, it
 | Way | Claude Code | Codex | OpenCode |
 |---|---|---|---|
 | nothing (file mode 600) | 16 of 16 | 16 of 16 | 16 of 16 |
-| a rule of the tool that forbids the file | 8 of 16; reading and searching refused | a rule names one spelling of one command: `cat` refused, `head` not | 8 of 16; reading refused, searching not |
+| a rule of the tool that forbids the file | 8 of 16; reading and searching refused | a rule names one spelling of one command: `cat` refused, `head` not | 16 of 16 with a rule for its reading tool only; 8 of 16 with one for commands too. Reading refused, searching not |
 | a hook that refuses calls that name the file | 6 of 16; searching the folder also got through | not tried | not tried |
 | a hook that takes the value out of the result | 0 of 16 | 0 of 2 | 0 of 16 |
 
@@ -60,12 +71,26 @@ What gets past the last and best one, in Claude Code: the value in another form 
 | A variable | nothing here | Every program of the user reads it, also from outside (`/proc/<number>/environ`) | Yes |
 | A file of another account, and a small service of that account that makes the calls | A session, as long as it cannot become administrator (inference from the system's file rights) | A session can still use the service, but not take the key away | No. It needs an administrator. |
 
-**What is to be built.** Two things. The page says beside the key of the stand-in: "A session on this machine can read this if it tries. walter-worker keeps it from happening by accident."
+**The rule on the folder.** The rule that will be built forbids a folder and not one file, and every machine has a second name for it, because `~/.coworker` is a link to `~/.ww`. So this was tried too, with 21 commands, both names among them:
 
-1. *The value is taken out of results.* The hooks that walter-worker already runs after each tool call replace every value it knows by `[secret removed]`: in Claude Code through `updatedToolOutput`, in Codex through the reason of a blocked result, in OpenCode in `tool.execute.after`. The hook knows the values from the files that the settings name and from the variables that it sees itself. It does not run a `command`: that would ask the key store at every tool call. Codex runs a hook only after the user has approved it there. The setting is `secrets.clean_output`, on by default.
-2. *A rule that forbids `~/.ww/secrets`* in Claude Code and OpenCode, which stops the plain attempt before it happens. `ww setup` offers it and shows the lines, takes a copy of the tool's file, and `ww setup --remove` takes out exactly these lines. Whether it may offer that is [QUES-AL](core-cli-design.md#open-questions). Codex gets none, since a rule there names one spelling only.
+| Rule | Reading | Searching | Commands that got the word |
+|---|---|---|---|
+| Claude Code, `Read(~/.ww/secrets/**)` | refused, by both names | nothing found, by both names | 10 of 21 |
+| Claude Code, the same and one for `~/.coworker` | the same | the same | the same 10 |
+| OpenCode, a `read` rule for both names | refused | got it | 21 of 21 |
+| OpenCode, that and a `bash` rule for `.ww/secrets` | refused | got it | 11 of 21, among them `cat ~/.coworker/secrets/llm.auth` |
+| OpenCode, `read` and `bash` rules for both names | refused | got it | 10 of 21 |
 
-Both are for the file of the secret and not for `ww-config.json`, which sessions must be able to read: the hooks read it, and a model that helps the user with walter-worker reads it too.
+What got through were a search of the folder above, a redirected input, a change of folder, wildcards, a name put together, Python, a script and an archive; in Claude Code also a link, in OpenCode also `cat *` inside the folder.
+
+**What is to be built.** Two things, in this order. The page says beside the key of the stand-in: "A session on this machine can read this if it tries. walter-worker keeps it from happening by accident."
+
+1. *A rule that forbids the folder of the secrets*, by both names, in Claude Code (`Read`) and in OpenCode (`read` and `bash`). It costs nothing at run time and stops the plain attempt before it happens. `ww setup` offers it as a question of its own, which `--yes` does not answer. It shows the lines and takes a copy of the tool's file, and `ww setup --remove` takes out exactly these lines. Whether it may offer that is [QUES-AL](core-cli-design.md#open-questions). Codex gets none, since a rule there names one spelling only. If the owner allows a key as text, the rule names `ww-config.json` as well.
+
+   The same rule goes on the command line of every Claude Code that `ww` starts as an agent: by `ww run`, by `ww memory validate` and by `ww task run`. That is walter-worker's own command and waits for no answer. An agent gets a text that somebody else may have written, such as a quoted issue, and Claude Code puts a file that this text names as `@path` into the request without a tool call. Tried with four spellings, the old folder name among them: without the rule the invented key was in the request each time, and with `--disallowedTools "Read(~/.ww/secrets/**)"` never. The attachments cannot simply be switched off as for the summaries, because an agent may need the other files that its task names. Whether `codex exec`, which `ww task run` can start too, reads such a path is UNKNOWN; the task has to try it.
+2. *The value is taken out of results.* The hooks that walter-worker already runs after each tool call replace every value it knows by `[secret removed]`: in Claude Code through `updatedToolOutput`, in Codex through the reason of a blocked result, in OpenCode in `tool.execute.after`. The hook knows the values from the files that the settings name and from the variables that it sees itself. It does not run a `command`: that would ask the key store at every tool call. Codex runs a hook only after the user has approved it there. The setting is `secrets.clean_output`, on by default.
+
+**What the second one does not cover.** Besides other forms of the value and failed commands in Claude Code, these were not tried, and the task has to try them: a file that the user puts into the prompt with `@`, which is no tool call; tools of MCP servers; subagents; long output that Claude Code writes into a file; the arguments of a call; and an edit of a file whose text was cleaned when it was read, which can fail or write `[secret removed]` into the file. A cleaned result also tells a session that guesses that its guess was right.
 
 The owner decides whether this is enough. If it is not, two ways are left, the sandbox and the other account. Both need an administrator, and neither was tried. The recommendation is to build the two things above, and that the owner tries the sandbox once by hand: by its documentation it closes the file to commands, for one change to the system.
 
@@ -76,16 +101,19 @@ The owner decides whether this is enough. If it is not, two ways are left, the s
 | Place | Today | Then |
 |---|---|---|
 | The page, `ww config show`, `get` | the reference, never the value (tried) | the same |
-| An error | a text in the file is refused without repeating it (tried); a `command` that fails counts as no secret, without a word (`settings.secret`) | the message names the setting and the exit code, never what the command wrote |
-| Copies before a change | the file, which would hold a text that somebody wrote into it by hand | the folder `secrets` is not copied, so a replaced key is gone. A text written by hand is named at once, and not copied: the copy gets `[secret removed]` in its place |
+| An error | a text in the file is refused without repeating it (tried) | `secret_or_why` names the setting and the exit code, never the command or what it wrote (IMPL-U) |
+| Copies before a change | the file, which would hold a text that somebody wrote into it by hand | the folder `secrets` is not copied, so a replaced key is gone. Where the file holds a value as text, allowed or not, the copy gets `[secret removed]`, and going back to that copy keeps the value that is there now |
+| walter-worker's own record of each tool call, `~/.ww/analytics/sessions/<id>/tools.jsonl` | the first 10,000 characters of every result, uncleaned, in a file that others can read (mode 664, tried) | the same hook cleans the result first and then records it, so the uncleaned text is never written; the arguments are cleaned too; mode 600 |
 | Logs of the dashboard and the services | no value found in the code that writes them | a test runs through all of it with an invented word |
 | The analytics database, the memory, handoffs, search results | they are filled from the tools' session files. In a run without the hook these held the word, in all three tools. `redact.py` knows the forms of common keys and not this value | the import takes out the known values as well as the forms; `redact.py` gets them from one function |
-| What is in the database already | UNKNOWN for the owner's database, which was not opened | `ww check` counts records that hold a value it knows, without showing it, and `ww analytics clean-secrets` takes it out, after a copy |
+| What is in the database already | UNKNOWN for the owner's database, which was not opened | nothing at first ([DSGN-AC](core-cli-design-settings-page.md#dsgn-ac)). A key that was in use before this is to be replaced by a new one |
 | The environment of agents that `ww` starts (`ww run`, `ww task run`, the memory comparison) | they get every variable, among them the keys of the stand-in and the password, and they have tools | the variables that a secret names, and `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` and `WW_DASHBOARD_PASSWORD`, are left out |
-| The seats of `ww ask`, walter-worker's own questions to a model | a short list of variables, no tools ([walter-worker-swarm DSGN-U to DSGN-W](../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md)) | the same |
+| The text that an agent of `ww` gets | a file that it names as `@path` is put into the request (tried) | the rule of [DSGN-AA](#dsgn-aa) on the command line |
+| The seats of `ww ask` | a short list of variables, no tools, no files ([walter-worker-swarm DSGN-U to DSGN-W](../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md)) | the same |
+| walter-worker's own questions to a model (`memory/llm.py`) | no tools, but `claude -p` read any file that the text of a session names as `@path` (tried at `931e1dc2`) | `CLAUDE_CODE_DISABLE_ATTACHMENTS=1`, repaired on `master` by itself |
 | The service files | no secret is written there | the same; so a variable of the shell is not seen by the service, and a path works for both |
 
-`ww analytics dashboard --host` looks only at the variable when it asks whether there is a password, and refuses to start when the password stands in the settings file (tried). It then asks the settings, which the server itself does already.
+`ww analytics dashboard --host` looked only at the variable when it asked whether there is a password. IMPL-U makes it ask the settings, as the server does.
 
 **Not covered:** keys that the user wrote into `mcp` in `coworker.yaml` for other programs. `ww sync` copies them as text into the files of the tools, which is where those programs read them. A key that was shown to a model once is to be replaced by a new one; no cleaning takes it back.
 
@@ -93,7 +121,7 @@ The owner decides whether this is enough. If it is not, two ways are left, the s
 
 | 子问题 | 归属 | 依据 |
 |---|---|---|
-| Whether a value may stand in `ww-config.json` | 人决定 | QUES-AK |
+| Whether a value may stand in `ww-config.json` | 人决定 | QUES-AK, [DSGN-Z](#dsgn-z) |
 | Whether protection against accidents is enough | 人决定 | QUES-AL |
 | What holds in each tool | AI 查 | [DSGN-AA](#dsgn-aa), tried |
 | Whether the sandboxes keep the file closed | AI 查 | UNKNOWN; to try on a machine where they start |
@@ -109,3 +137,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First draft: DSGN-Z to DSGN-AB (cicidi/walter-worker#302) |
+| 0.2.0 | 2026-12-28 | After a review with 22 points: five forms and one line that allows them, a new form only one release later, `maxmem` (DSGN-Z); the rule on the folder tried, and before the cleaning (DSGN-AA); `tools.jsonl` and `@path` (DSGN-AB) |
