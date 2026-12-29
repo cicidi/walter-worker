@@ -16,7 +16,7 @@ ME = "app-lead-checkout"
 
 def _comment(body, id="c1", login="cicidi"):
     return {"id": id, "body": body, "viewerDidAuthor": login == "cicidi", "author": {"login": login},
-            "authorAssociation": "OWNER" if login == "cicidi" else "NONE", "createdAt": "2026-12-27T00:00:00Z"}
+            "authorAssociation": "OWNER" if login == "cicidi" else "NONE", "createdAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
 def _issue(number=7, labels=("bug",), comments=(), login="cicidi", title="It breaks"):
@@ -63,7 +63,7 @@ def test_an_issue_the_lead_asked_on_waits_only_when_a_person_answered():
 @pytest.mark.parametrize("body", ["claimed-by: fix/7 @ app 2026-12-27T00:00:00Z", "handed-off: fix/7", "## Handoff\n<!-- session:1 -->",
                                   "Mine\n<!-- ww-lead:another -->"])
 def test_what_a_session_wrote_is_no_answer(body):
-    assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "x")])) == []
+    assert "answer" not in "".join(_lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "x")])))
 
 
 @pytest.mark.parametrize("body", ["done: it was the cache", "handed-off: anything @ x", "claimed-by: fix/7 @ app 2026-12-27T00:00:00Z",
@@ -71,7 +71,7 @@ def test_what_a_session_wrote_is_no_answer(body):
 def test_nobody_but_the_owner_can_hide_a_comment(body):
     said = _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a", "ann")]))
     assert said == ["answer on #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
-    assert _lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a")])) == [], "with the owner's account sessions write so"
+    assert "answer" not in "".join(_lines(_issue(labels=("claimed",), comments=[ASKED, _comment(body, "a")]))), "with the owner's account sessions write so"
 
 
 def test_the_leads_mark_from_another_account_is_not_the_leads():
@@ -110,8 +110,29 @@ def test_an_old_claim_is_offered_to_other_leads_and_the_line_says_so():
     for hours, said in ((23, []), (25, ["new #7 by cicidi (owner), labelled claimed but no claim holds: It breaks https://github.com/o/r/issues/7"])):
         assert _lines(_issue(labels=("claimed",), comments=[_claim(hours, "another")])) == said
         assert _lines(_issue(labels=("claimed",), comments=[_claim(hours)])) == [], "the lead that works on it is not offered it again"
-    left_alone = _comment(f"Its branch still moves.\n{watch.mark(ME)}", "l")
-    assert _lines(_issue(labels=("claimed",), comments=[_claim(25, "another"), left_alone])) == []
+
+
+def _ago(body, hours, id="l", login="cicidi", role="OWNER"):
+    at = datetime.now(timezone.utc) - timedelta(hours=hours)
+    return {**_comment(body, id, login), "createdAt": at.strftime("%Y-%m-%dT%H:%M:%SZ"), "authorAssociation": role}
+
+
+def test_an_issue_left_to_its_old_claim_is_offered_again():
+    old, left = _claim(30, "another"), f"Left alone, its branch still moves.\n{watch.mark(ME)}"
+    back = "handed-off: fix/7 @ app\n<!-- ww-lead:another -->"
+    for labels in (("claimed",), ()):  # also when the label was taken off
+        assert _lines(_issue(labels=labels, comments=[old, _ago(left, 2)])) == []
+        assert _lines(_issue(labels=labels, comments=[old, _ago(left, 25)]))[0].startswith("new #7"), "a day later"
+        assert _lines(_issue(labels=labels, comments=[old, _ago(left, 2), _ago(back, 1)]))[0].startswith("new #7"), "given back since"
+    stranger = _ago("handed-off: x @ y", 1, "s", "ann", "NONE")
+    assert _lines(_issue(labels=("claimed",), comments=[old, _ago(left, 2), stranger]))[0].startswith("answer on #7 by ann")
+
+
+def test_the_leads_own_claim_is_not_offered_again_when_another_gives_back():
+    lost = _ago("released: fix/7b @ app\n<!-- ww-lead:another -->", 29)
+    asked = _ago(f"Which browser?\n{watch.mark(ME)}", 28)
+    for comments in ([_claim(30), lost], [_claim(30), asked], [_claim(30), asked, lost]):
+        assert _lines(_issue(labels=("claimed",), comments=comments)) == []
 
 
 def test_another_leads_question_is_not_this_leads():

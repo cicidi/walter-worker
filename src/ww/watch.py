@@ -13,17 +13,22 @@ import os
 import re
 import subprocess
 import time
+from datetime import datetime, timezone
 
 import click
 
 EVERY_S = 60
 MARK = re.compile(r"<!-- (?:session|ww-lead):")
 WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):")
+CLAIMED = re.compile(r"\s*claimed-by:")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
 QUERY = """query($owner:String!,$name:String!,$endCursor:String){repository(owner:$owner,name:$name){
 issues(first:50,after:$endCursor,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){pageInfo{hasNextPage endCursor}
 nodes{number title url author{__typename login} viewerDidAuthor labels(first:50){nodes{name}}
-comments(last:50){nodes{id body createdAt author{__typename login} viewerDidAuthor authorAssociation}}}}}}"""
+comments(last:50){totalCount nodes{id body createdAt author{__typename login} viewerDidAuthor authorAssociation}}}}}}"""
+COMMENTS = """query($owner:String!,$name:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$name){issue(number:$number){
+comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}
+nodes{id body createdAt author{__typename login} viewerDidAuthor authorAssociation}}}}}"""
 SAID = "nodes{id body createdAt author{__typename login} viewerDidAuthor}"
 # A reply on a pull request, or on an issue after it was closed. Any reply moves its own to the top.
 FINISHED = f"""query($owner:String!,$name:String!){{repository(owner:$owner,name:$name){{
@@ -55,11 +60,24 @@ def _ask(repo: str, query: str, *options: str):
         raise RuntimeError(f"gh gave an answer that cannot be read: {why!r}") from why
 
 
+def _labelled(issue: dict) -> bool:
+    return any(label["name"].casefold() == "claimed" for label in issue["labels"]["nodes"])
+
+
+def whole(repo: str, issue: dict) -> dict:
+    """The issue, with all its comments when it is labelled claimed and has more than were read: else anybody could push a claim out of view."""
+    said = issue["comments"]
+    if _labelled(issue) and said["totalCount"] > len(said["nodes"]):
+        pages = _ask(repo, COMMENTS, "--paginate", "--slurp", "-F", f"number={issue['number']}")
+        said["nodes"] = [c for page in pages for c in page["data"]["repository"]["issue"]["comments"]["nodes"]]
+    return issue
+
+
 def issues(repo: str) -> list[dict]:
-    """The open issues of owner/name, the oldest first, with their last 50 comments."""
+    """The open issues of owner/name, the oldest first, with their last 50 comments, or all where a claim is looked for."""
     pages = _ask(repo, QUERY, "--paginate", "--slurp")
     try:
-        return [issue for page in pages for issue in page["data"]["repository"]["issues"]["nodes"]]
+        return [whole(repo, issue) for page in pages for issue in page["data"]["repository"]["issues"]["nodes"]]
     except (KeyError, TypeError) as why:
         raise RuntimeError(f"gh gave an answer that cannot be read: {why!r}") from why
 
@@ -94,6 +112,23 @@ def _by_session(written: dict) -> bool:
     return written["viewerDidAuthor"] and bool(MARK.search(written["body"]) or WORD.match(written["body"]))
 
 
+def _offered(issue: dict, own: list[int]) -> bool:
+    """Whether an issue without a claim is offered to the lead whose comments on it are at `own`: not while the lead has it,
+    and when it left the issue to somebody's old claim, not for 24 hours or until it is given back."""
+    from .tasks import FRESH, at, counts
+
+    said = issue["comments"]["nodes"]
+    if not own or GIVEN_BACK.match(said[own[-1]]["body"]):
+        return True
+    words = [said[n]["body"] for n in own if CLAIMED.match(said[n]["body"]) or GIVEN_BACK.match(said[n]["body"])]
+    if words and CLAIMED.match(words[-1]):
+        return False
+    if any(counts(c) and GIVEN_BACK.match(c["body"]) for c in said[own[-1] + 1:]):
+        return True
+    claimed = _labelled(issue) or any(counts(c) and CLAIMED.match(c["body"]) for c in said)
+    return claimed and datetime.now(timezone.utc) - at(said[own[-1]]) >= FRESH
+
+
 def _pr_mode() -> str:
     """The mode that /pr-mode set for this session or its repository, or its default."""
     from .analytics.hooks import pr_mode
@@ -116,7 +151,7 @@ def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[
         after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and not _by_bot(c)] if own else []
         if after:
             key, what = after[-1]["id"], f"answer on {kind}#{issue['number']} by {_by(after[-1])}"
-        elif not kind and not claims(issue) and (not own or GIVEN_BACK.match(comments[own[-1]]["body"])):
+        elif not kind and not claims(issue) and _offered(issue, own):
             key, what = f"new {issue['number']}", f"new #{issue['number']} by {_by(issue)}"
             what += ", labelled claimed but no claim holds" if "claimed" in has else ""
         else:

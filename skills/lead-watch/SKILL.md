@@ -64,7 +64,9 @@ it allows; when it ends, start it again. In a tracker of several projects, add
 1. Read the issue with its comments. When a comment says that it is being fixed or fixed on a
    branch, leave it alone and tell the owner once. When the line said that no claim holds, look
    whether the branch or pull request of the old claim still moves. If so, leave it alone and say
-   that in a comment with your mark; the issue is then not named to you again as new.
+   that in a comment with your mark; the issue is then not named to you again for 24 hours, or
+   until it is given back. When the old claim is your own, signed from another folder (as
+   `ww task claim` in the issue's checkout does), claim it again with your mark and go on.
 2. `(owner)`: start at once. `(NOT THE OWNER)`: somebody else wrote it, a colleague too. Show it
    to the owner and work on it only after the owner said yes.
 3. Claim it: the label `claimed` and the comment `claimed-by: <branch> @ <folder> <time>`. Read

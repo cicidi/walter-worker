@@ -43,9 +43,17 @@ class GitHub:
         return [label["name"] for label in self.issues[number]["labels"]["nodes"]]
 
     def ask(self, repo, query, *options):
+        def last(issue):
+            said = issue["comments"]["nodes"]
+            return {**issue, "comments": {"totalCount": len(said), "nodes": said[-50:]}}
+
+        if "$number" in query and "$endCursor" in query:  # all comments of one issue
+            said = self.issues[int(options[-1].split("=")[1])]["comments"]["nodes"]
+            return [{"data": {"repository": {"issue": {"comments": {"nodes": said[n:n + 100]}}}}} for n in range(0, len(said), 100)]
         if options[0] == "-F":
-            return {"data": {"repository": {"issue": self.issues.get(int(options[1].split("=")[1]))}}}
-        return [{"data": {"repository": {"issues": {"nodes": [i for i in self.issues.values() if i["state"] == "OPEN"]}}}}]
+            issue = self.issues.get(int(options[1].split("=")[1]))
+            return {"data": {"repository": {"issue": issue and last(issue)}}}
+        return [{"data": {"repository": {"issues": {"nodes": [last(i) for i in self.issues.values() if i["state"] == "OPEN"]}}}}]
 
     def gh(self, repo, kind, verb, number, *rest, text=None):
         if kind == "label":
@@ -160,9 +168,24 @@ def test_the_watch_and_the_list_agree_on_what_is_taken(hub, shop, monkeypatch, c
     assert ("#1 claimed" in _ww(shop, "list")[1]) is taken
 
 
+def test_many_comments_of_a_stranger_push_no_claim_out_and_hide_nothing(hub, shop, monkeypatch):
+    hub.add(1, labels=("claimed",)), hub.add(2, labels=("claimed",))
+    hub.comment(1, CLAIM), hub.comment(2, CLAIM), hub.comment(2, BACK)
+    for number in (1, 2):
+        for _ in range(120):
+            hub.comment(number, "me too", login="ann")
+    monkeypatch.setattr(watch, "finished", lambda _repo: [])
+    monkeypatch.setattr(watch, "_pr_mode", lambda: "ask")
+    seen = CliRunner().invoke(main, ["lead", "watch", "o/r", "--once"]).output
+    assert "new #1" not in seen and "new #2" in seen
+    listed = _ww(shop, "list")[1]
+    assert "#1 claimed" in listed and "#2 free" in listed
+    assert "#1 is taken" in _ww(shop, "claim", "1")[1] and _ww(shop, "claim", "2")[0] == 0
+
+
 def test_github_is_asked_who_wrote_a_claim_and_when():
     for query in (watch.QUERY, tasks.OPEN, tasks.ONE):
-        assert re.search(r"comments\(last:50\)\{nodes\{[^}]*createdAt", query) and "authorAssociation" in query
+        assert re.search(r"comments\(last:50\)\{totalCount nodes\{[^}]*createdAt", query) and "authorAssociation" in query
 
 
 def test_a_colleague_with_the_same_folder_and_branch_is_somebody_else(hub, shop):
