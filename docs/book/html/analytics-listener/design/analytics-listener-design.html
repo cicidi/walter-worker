@@ -197,7 +197,7 @@
 </tr>
 </tbody></table></div>
 <p><code>common.sh</code> reads from each payload which agent sent it, by the rule of <code>in_codex</code> in <code>feature_gate.py</code>. The agent is written into <code>session.yaml</code>, <code>index.jsonl</code> and the state record, whose line <code>agent</code> the Live page reads.</p>
-<p><strong>Whether it still runs.</strong> Codex has no list of its running sessions as Claude Code has. The start hook writes down the process of the session, and the session is open while that process runs. A session whose process was not written down becomes unknown after 30 minutes without an event. Its name in tmux is the one of its last event, and the Live page sends no answer to it, because the reading of dialogs knows only those of Claude Code.</p>
+<p><strong>Whether it still runs.</strong> Codex has no list of its running sessions as Claude Code has. The start hook writes down the process of the session, and the session is open while that process runs. A session whose process was not written down becomes unknown after 30 minutes without an event. The Live page finds its window by the title and answers it as <a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a> of the web dashboard says. In Codex 0.180.0 the hooks run in a background server that all windows share. The process is then that of the server, so such a session stays open as long as the server runs, also when its window is closed, unless its end is told.</p>
 <p><strong>How full it is.</strong> The last <code>token_count</code> in the session&#x27;s file gives the tokens and the size of the model&#x27;s window.</p>
 <p><strong>When it ends.</strong> The summary reads the database. The handoff reads the prompts and replies from the session&#x27;s file, and the lessons read those and the calls with their results. What Codex tells its model, and data only the model can read, is left out: it would fill most of the room.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
@@ -626,6 +626,11 @@
 <td>0.27.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the first opening of a new database by several processes waits instead of failing</td>
+</tr>
+<tr>
+<td>0.27.3</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -9,8 +9,11 @@ as using it.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
+import time
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
@@ -21,6 +24,7 @@ from ww.dashboard import queries_memory_roi as roi
 from ww.dashboard import queries_v2 as v2
 from ww.dashboard.app import app
 from ww.dashboard.queries_v2 import Filters
+from ww.memory import claude_memory
 from fastapi.testclient import TestClient
 
 
@@ -291,7 +295,10 @@ class TestWhatTheUserSaid:
     NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
                 "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
                 "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
-                "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>"]
+                "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>",
+                "[Request interrupted by user]", "[Request interrupted by user for tool use]\n",
+                "[Request interrupted: the session ended before this agent finished. Nobody asked it to stop.]",
+                "Another Claude session sent a message:\n<message>done</message>"]
 
     @pytest.fixture
     def told(self, db, monkeypatch):
@@ -331,6 +338,27 @@ class TestWhatTheUserSaid:
     def test_timeline_marks_the_users_words(self, told):
         said = [e["prompt"] for e in told.query_session_timeline("c") if e["prompt"]]
         assert said == ["/loop 15 min check the dashboard", "the log\n\nwhy does it fail?"]
+
+    def test_every_figure_leaves_out_the_note_of_a_stopped_turn(self, told):
+        """Interrupting a turn wrote the two most frequent "prompts" of a real database."""
+        assert v2.pulse(Filters())["kpis"]["prompts"] == 5 + len(self.SAID)
+        assert not [r for r in v2.prompts(Filters())["short_repeats"] if r["text"].startswith("[")]
+        conn = v2.get_db()
+        conn.execute("INSERT INTO session_stats (session_id, turn_count, updated_at) VALUES ('c', 13, '')")  # every message
+        conn.execute("UPDATE sessions SET model = 'claude-x' WHERE id = 'c'")  # a model with one session is left out
+        conn.commit()
+        conn.close()
+        assert [r["avg_turns"] for r in v2.shape(Filters())["by_model"]] == [2.0]  # two in a, two in c
+
+    @pytest.mark.parametrize("text", [
+        "[Request interrupted by user] stands in my list, why?", "[Request interrupted by user]\nsee [1]",
+        "[WIP] fix the login", "[Request a review]", "Another Claude session sent a message to me, what now?"])
+    def test_typed_text_with_a_bracket_is_a_prompt(self, db, text):
+        conn = v2.get_db()
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', 100, 'user', ?, ?)", (text, _ago(1)))
+        conn.commit()
+        conn.close()
+        assert v2.session_totals(["c"])["c"]["last_prompt"] == text
 
 
 class TestOtherPages:
@@ -574,6 +602,128 @@ class TestMemoryRoi:
         assert [r["id"] for r in roi.memories(project="beta", mem0_client=client)["rows"]] == ["m3"]
         assert roi.memories(q="LESSON 3", mem0_client=client)["rows"][0]["id"] == "m3"
         assert [r["id"] for r in roi.memories(mem0_client=client)["rows"]] == ["m3", "m2", "m1"]  # newest first
+
+
+class TestClaudesOwnNotes:
+    """web-dashboard DSGN-EM, TST-HS."""
+
+    @pytest.fixture
+    def notes(self, db, tmp_path, monkeypatch):
+        """Notes of two projects, written at 20:00 local time in a zone behind UTC; and the client that asks for them."""
+        monkeypatch.setattr(claude_memory, "claude_dir", lambda _: tmp_path / "claude")
+        monkeypatch.setenv("TZ", "XXX8")
+        time.tzset()
+        for day, folder, name, kind, says, session in (
+                (10, "-home-u-project-shop", "refund-window", "project", "Refunds are allowed for 30 days", "a"),
+                (12, "-home-u-project-shop", "release-memories", "feedback", "Release on Fridays", "b"),
+                (11, "-home-u-code-ledger", "invoice-numbers", "project", "<b>Invoices</b> count from 1", "c")):
+            path = tmp_path / "claude" / "projects" / folder / "memory" / f"{name}.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'---\nname: {name}\ndescription: "{says}"\nmetadata:\n  type: {kind}\n  originSessionId: {session}\n---\n\n'
+                            f"The whole text of {name}.\n", encoding="utf-8")
+            at = datetime(2026, 3, day, 20).timestamp()
+            os.utime(path, (at, at))
+        yield lambda **asked: TestClient(app).get("/api/v2/memory/own", params=asked)
+        monkeypatch.undo()
+        time.tzset()
+
+    def names(self, answer):
+        return [n["name"] for n in answer.json()["rows"]]
+
+    def test_every_note_with_its_project_type_file_and_local_date(self, notes, tmp_path):
+        d = notes().json()
+        assert [(n["name"], n["project"], n["type"], n["changed"]) for n in d["rows"]] == [
+            ("release-memories", "shop", "feedback", "2026-03-12"), ("invoice-numbers", "ledger", "project", "2026-03-11"),
+            ("refund-window", "shop", "project", "2026-03-10")]
+        assert d["rows"][2]["memory"] == "Refunds are allowed for 30 days" and d["rows"][2]["text"] == "The whole text of refund-window."
+        assert d["rows"][2]["file"] == str(tmp_path / "claude/projects/-home-u-project-shop/memory/refund-window.md")
+        assert (d["total"], d["unread"]) == (3, []) and d["by_project"] == [{"value": "shop", "count": 2}, {"value": "ledger", "count": 1}]
+        assert d["by_type"] == [{"value": "project", "count": 2}, {"value": "feedback", "count": 1}]
+
+    @pytest.mark.parametrize("question", ["memory", "refund window", "invoice", "apple pie", "release invoices"])
+    def test_a_question_finds_what_the_command_finds(self, notes, question):
+        assert self.names(notes(q=question)) == [n["name"] for n in claude_memory.find(question)[0]]
+
+    def test_the_choices_narrow_the_notes(self, notes):
+        assert self.names(notes(project="ledger")) == ["invoice-numbers"]
+        assert self.names(notes(type="feedback")) == ["release-memories"]
+        assert self.names(notes(q="refund", type="feedback")) == [] == self.names(notes(q="refund", project="ledger"))
+        d = notes(limit=1).json()
+        assert (len(d["rows"]), d["total"]) == (1, 3) and notes(limit=0).status_code == 422
+
+    def test_only_mine_leaves_out_what_a_script_s_session_wrote(self, notes, monkeypatch):
+        monkeypatch.setattr("ww.dashboard.app._ran", lambda mine: ("b",) if mine else ())
+        assert self.names(notes(mine=True)) == ["invoice-numbers", "refund-window"] and len(self.names(notes())) == 3
+
+    def test_a_file_that_cannot_be_read_is_named(self, notes, tmp_path):
+        gone = tmp_path / "claude/projects/-home-u-project-shop/memory/gone.md"
+        gone.symlink_to("nowhere.md")
+        assert notes().json()["unread"] == [str(gone)] and len(self.names(notes())) == 3
+
+    def test_a_note_with_a_strange_head_costs_only_itself(self, notes, tmp_path):
+        for n, head in enumerate(["created: 2026-02-30", "tags: " + "[" * 5000, 'name: "\\ud800"', 'metadata: {type: "\\ud800"}']):
+            (tmp_path / f"claude/projects/-home-u-project-shop/memory/bad{n}.md").write_text(f"---\n{head}\n---\nvoucher\n", encoding="utf-8")
+        assert notes().status_code == 200 and len(self.names(notes())) == 7
+
+    def test_a_long_note_is_cut_and_says_so(self, notes, tmp_path):
+        (tmp_path / "claude/projects/-home-u-project-shop/memory/long.md").write_text("voucher " * 1_000_000, encoding="utf-8")
+        answer = notes()
+        row = next(n for n in answer.json()["rows"] if n["name"] == "long")
+        assert len(answer.content) < 100_000 and row["cut"] and row["text"].startswith("voucher voucher")
+        assert not any(n["cut"] for n in answer.json()["rows"] if n["name"] != "long")
+
+    def test_a_link_out_of_the_memory_folders_is_not_followed(self, notes, tmp_path):
+        folder = tmp_path / "claude/projects/-home-u-project-shop/memory"
+        (tmp_path / "private.md").write_text("voucher secret", encoding="utf-8")
+        (folder / "link.md").symlink_to(tmp_path / "private.md")
+        (folder / "again.md").symlink_to(tmp_path / "claude/projects/-home-u-code-ledger/memory/invoice-numbers.md")
+        d = notes()
+        assert "secret" not in d.text and d.json()["unread"] == [str(folder / "link.md")] and len(self.names(d)) == 3
+        assert [n["name"] for n in claude_memory.find("voucher")[0]] == ["link"], "the command follows it: the user can open the file"
+
+    def test_a_memory_folder_that_is_a_link_is_read(self, notes, tmp_path):
+        (tmp_path / "kept").mkdir()
+        (tmp_path / "kept" / "voucher.md").write_text("voucher rules", encoding="utf-8")
+        (tmp_path / "claude/projects/-home-u-project-kept").mkdir()
+        (tmp_path / "claude/projects/-home-u-project-kept/memory").symlink_to(tmp_path / "kept")
+        assert "voucher" in self.names(notes()) and notes().json()["unread"] == []
+
+    def test_a_request_reads_each_note_once_however_many_names_were_asked_for(self, notes, memory_home, monkeypatch):
+        conn = roi.get_db()
+        conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, tool_type, args, result, seq_before, ts, is_error) VALUES (?,?,?,?,?,?,?,?,?)",
+                         [("a", f"q{n}", "Bash", "builtin", json.dumps({"command": f"ww memory search tabs --project {name}"}),
+                           "No matching memories found.", 90 + n, _ago(2), 0) for n, name in enumerate(["ledger", "shop", "nobody", "somebody", "home"])])
+        conn.commit()
+        read, real = Counter(), claude_memory._read
+        monkeypatch.setattr(claude_memory, "_read", lambda path, *rest: read.update([path.name]) or real(path, *rest))
+        missed = TestMemoryRoi().run(memory_home)["recall"]["missed"]
+        nothing = {m["searched_in"][0]: bool(m["no_notes"]) for m in missed if m["searched_in"]}
+        assert nothing["ledger"] is False and nothing["nobody"] is nothing["home"] is True
+        assert len(read) == 3 and max(read.values()) == 1
+        read.clear()
+        notes(q="refund", limit=1)
+        assert len(read) == 3 and max(read.values()) == 1
+
+    def test_who_may_read_the_lessons_may_read_the_notes_and_nobody_else(self, notes, monkeypatch):
+        monkeypatch.delenv("WW_DASHBOARD_PASSWORD", raising=False)
+        for path in ("/api/v2/memories", "/api/v2/memory/own"):
+            answer = TestClient(app, base_url="http://evil.example").get(path)
+            assert answer.status_code == 403 and "Refunds" not in answer.text
+        monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "s3cret")
+        for path in ("/api/v2/memories", "/api/v2/memory/own"):
+            answer = TestClient(app).get(path)
+            assert answer.status_code == 401 and "Refunds" not in answer.text
+        assert TestClient(app).get("/api/v2/memory/own", auth=("coworker", "s3cret")).json()["total"] == 3
+
+    def test_a_project_of_these_notes_is_no_name_without_notes(self, notes, memory_home):
+        conn = roi.get_db()
+        conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, tool_type, args, result, seq_before, ts, is_error) VALUES (?,?,?,?,?,?,?,?,?)",
+                         [("a", f"q{n}", "Bash", "builtin", json.dumps({"command": f"ww memory search tabs --project {name}"}),
+                           "No matching memories found.", 90 + n, _ago(2), 0) for n, name in enumerate(["ledger", "nobody"])])
+        conn.commit()
+        missed = TestMemoryRoi().run(memory_home)["recall"]["missed"]
+        no_notes = {name: m["no_notes"] for m in missed for name in m["searched_in"]}
+        assert no_notes["ledger"] == [] and no_notes["nobody"] == ["nobody"]
 
 
 # ── Routes and page files ────────────────────────────────────────────────────

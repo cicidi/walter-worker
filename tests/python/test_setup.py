@@ -5,6 +5,7 @@ installs, calls the real sudo, or reaches the network or a real tmux server.
 """
 import json
 import sys
+import tomllib
 
 import click
 import pytest
@@ -86,7 +87,7 @@ def machine(tmp_path, monkeypatch, group):
     (made.fake / "tmux").chmod(0o755)
     monkeypatch.setenv("PATH", str(made.fake / "bin"))
     monkeypatch.setenv("FAKE", str(made.fake))
-    for name in ("CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "TMUX"):
+    for name in ("CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "TMUX", "CODEX_HOME"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(backup, "BACKUP_ROOT", made.home / ".ww" / "backups")
     monkeypatch.setattr(sys, "platform", "linux")
@@ -399,3 +400,74 @@ def test_when_a_step_of_remove_fails_nothing_kept_is_lost(machine):
     assert machine.run("--remove", "--yes").exit_code == 0
     assert conf.read_text() == "set -g mouse on\nset -g base-index 1\n"
     assert machine.settings == {"statusLine": OWN}
+
+
+# ── Codex: the line for the window title (web-dashboard TST-HR) ─────────────
+
+LINE = 'terminal_title = ["thread-id"]'
+
+
+@pytest.fixture
+def codex(machine, monkeypatch):
+    """The machine with everything else in place, and a config.toml of Codex to write."""
+    machine.run("--yes")
+    monkeypatch.setenv("CODEX_HOME", str(machine.home / "cx"))
+    (machine.home / "cx").mkdir()
+    return machine.home / "cx" / "config.toml"
+
+
+@pytest.mark.parametrize("before", [None, "", 'model = "x"\n', '[tui]\ntheme = "a"\n\n[tui.more]\nn = 1\n', '[tui.more]\nn = 1\n',
+                                    'model = "x"  # [tui]\n[tui] # mine', "a = '''\nb'''\n[features]\nx = true",
+                                    'model = "x"\r\n\r\n[features]\r\nx = true\r\n', '[tui]\r\ntheme = "a"\r\n'])
+def test_the_line_for_codex_is_written_after_a_yes_and_taken_out_again(machine, codex, before):
+    if before is not None:
+        codex.write_bytes(before.encode())
+    shown = machine.run(answers="n\n")
+    assert LINE in shown.output and (codex.read_bytes().decode() if codex.exists() else None) == before
+    machine.run("--yes")
+    assert (codex.read_bytes().decode() if codex.exists() else None) == before  # --yes is not a yes to this
+    machine.run(answers="y\n")
+    old, new = tomllib.loads(before or ""), tomllib.loads(codex.read_text())
+    assert new.pop("tui") == {**old.pop("tui", {}), "terminal_title": ["thread-id"]} and new == old
+    kept = [p.read_bytes().decode() for p in (machine.home / ".ww" / "backups").rglob("config.toml")]
+    assert before is None or before in kept
+    after = codex.read_bytes()
+    assert after.count(b"\r\n") in (0, after.count(b"\n"))  # one kind of line end
+    assert "Codex:         in place" in machine.run(answers="").output and codex.read_bytes() == after
+    machine.run("--remove", answers="y\n")
+    left = codex.read_bytes().decode()
+    assert left == (before or "") or left == before + "\n"  # the last line has an end now
+
+
+def test_what_the_user_wrote_below_the_line_stays_with_its_section(machine, codex):
+    machine.run(answers="y\n")
+    codex.write_text(codex.read_text() + 'theme = "a"\n')
+    machine.run("--remove", answers="y\n")
+    assert tomllib.loads(codex.read_text()) == {"tui": {"theme": "a"}}
+
+
+@pytest.mark.parametrize(("meanwhile", "written"), [('[features]\nx = true\n', True), ('[tui]\nterminal_title = ["project"]\n', False), ("[broken", False)])
+def test_what_came_into_the_file_while_setup_asked_is_kept(machine, codex, capsys, meanwhile, written):
+    codex.write_text('model = "x"\n')
+    step = setup_steps.codex_step()
+    assert step.act(lambda question: bool(codex.write_text('model = "x"\n' + meanwhile))) is written
+    assert codex.read_text().startswith('model = "x"\n' + meanwhile) and (LINE in codex.read_text()) is written
+    assert written or "was not changed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("before", ['[tui]\nterminal_title = ["project"]\n', "tui.terminal_title = []\n", 'tui = { theme = "a" }\n', "tui.theme = 'a'\n", "[broken"])
+def test_a_title_of_the_users_own_and_an_unclear_file_are_left_alone(machine, codex, before):
+    codex.write_text(before)
+    result = machine.run(answers="y\ny\n")
+    assert result.exit_code == 0 and codex.read_text() == before and LINE in result.output
+
+
+def test_a_line_the_user_wrote_stays_when_setup_is_removed(machine, codex):
+    codex.write_text(f"[tui]\n{LINE}\n")
+    machine.run("--remove", answers="y\n")
+    assert LINE in codex.read_text()
+
+
+def test_without_codex_setup_says_nothing_of_it(machine, monkeypatch):
+    monkeypatch.setenv("CODEX_HOME", str(machine.home / "none"))
+    assert "Codex" not in machine.run("--dry-run").output
