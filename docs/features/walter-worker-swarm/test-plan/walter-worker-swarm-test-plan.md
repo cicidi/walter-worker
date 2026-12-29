@@ -15,6 +15,8 @@ The cases for `ww ask`, `ww models` and `ww team show`, TST-BA to TST-DD, are a 
 
 The cases for the record of asked models, TST-DE to TST-EV, are a part: [the record of asked models](walter-worker-swarm-test-plan-call-record.md).
 
+The cases for a team of models, TST-JA to TST-LO, are a part: [a team of models](walter-worker-swarm-test-plan-model-team.md).
+
 ## Test Cases
 
 ### Automated
@@ -173,6 +175,8 @@ PRD-AL to PRD-AX and PRD-BC are traced in the [part on asking other models](walt
 
 PRD-BD to PRD-BL are traced in the [part on the record](walter-worker-swarm-test-plan-call-record.md).
 
+PRD-BM to PRD-BV are traced in the [part on a team of models](walter-worker-swarm-test-plan-model-team.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -214,3 +218,4 @@ PRD-BD to PRD-BL are traced in the [part on the record](walter-worker-swarm-test
 | 1.22.0 | 2026-12-28 | TST-AU, TST-AY: an issue left to an old claim, and a claim followed by many comments |
 | 1.23.0 | 2026-12-28 | A part for asking other models is linked, for PRD-AL to PRD-AX and PRD-BC |
 | 1.24.0 | 2026-12-28 | A part for the record of asked models is linked: TST-DE to TST-EV, for PRD-BD to PRD-BL |
+| 1.25.0 | 2026-12-28 | A part for a team of models is linked: TST-JA to TST-LO, for PRD-BM to PRD-BV |

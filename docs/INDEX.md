@@ -203,6 +203,7 @@ Covers the lead of a feature, teams of sessions.
 - [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
 - [walter-worker Swarm — Test Plan: asking other models](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-asking-models.md)
 - [walter-worker Swarm — Test Plan: the record of asked models](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-call-record.md)
+- [walter-worker Swarm — Test Plan: a team of models](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-model-team.md)
 - [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
 
 ## 9. Unattended runs: autoworker
