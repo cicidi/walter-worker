@@ -94,7 +94,7 @@ When `listen` fails, for whatever reason, there is no door, and no other folder 
 
 | Asked | Answered |
 |---|---|
-| Which requests are open in this main session and its subagents? | The requests as OpenCode sent them, in their order; for a `bash` call also its arguments |
+| Which requests are open in this main session and its subagents? | The requests as OpenCode sent them, in their order, each with the tool of its call; for a `bash` call also its arguments |
 | Reply to the request with this id in this main session: `once` or `reject` | Done, or why not |
 
 Nothing else is taken: no `always`, no text, no prompt, no other field. A line of more than 4 kB, a line that is no JSON, an unknown field, an unknown form and a request of another session are refused with a reason. A connection ends after 2 seconds, and at most 8 are open at a time. The switch `opencode.enabled` is read for each line, so an answer is refused as soon as the support is off.
@@ -120,7 +120,7 @@ This covers PRD-GJ and PRD-GK. The dashboard turns what the door says into the q
 
 The answers are "Allow once" and "Reject".
 
-**The folder of a command.** OpenCode's request does not name it, and its window does not show it at that moment. `rm -r *` means something else in another folder. So the plugin keeps the arguments of each `bash` call from `tool.execute.before` until the call ends. The card shows the folder from them.
+**The folder of a command.** OpenCode's request does not name it, and its window does not show it at that moment. `rm -r *` means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each `bash` call, from `tool.execute.before` until the call ends. The card shows the folder from them.
 
 **Several requests.** The card shows the first one and how many follow. A subagent's request names the subagent.
 
@@ -136,7 +136,7 @@ The answers are "Allow once" and "Reject".
 - a `bash` request whose call is not known, or whose command is not that of the call;
 - a patch where `files` is missing or has another number of entries than `patterns`, or an entry has an unknown kind;
 - a patch that adds a file where one stands, or moves one onto another. OpenCode replaces that file and shows nothing of what is lost;
-- a sign that is not shown as it is: the list `UNSEEN` in `answers.py` without the new line and the tab, which are drawn. So a change in a file with Windows line ends is answered in the terminal;
+- a sign that is not shown as it is: the list `UNSEEN` in `answers.py` without the new line and the tab, which are drawn. So a request that holds Windows line ends is answered in the terminal;
 - more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and the card says how many rows there are when they do not all fit.
 
 When the record says waiting on a permission and the door has no open request, the card says working: the answer was given a moment ago.

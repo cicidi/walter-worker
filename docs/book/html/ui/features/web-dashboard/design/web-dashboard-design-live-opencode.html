@@ -147,7 +147,7 @@
 </tr></thead><tbody>
 <tr>
 <td>Which requests are open in this main session and its subagents?</td>
-<td>The requests as OpenCode sent them, in their order; for a <code>bash</code> call also its arguments</td>
+<td>The requests as OpenCode sent them, in their order, each with the tool of its call; for a <code>bash</code> call also its arguments</td>
 </tr>
 <tr>
 <td>Reply to the request with this id in this main session: <code>once</code> or <code>reject</code></td>
@@ -188,7 +188,7 @@
 </tr>
 </tbody></table></div>
 <p>The answers are &quot;Allow once&quot; and &quot;Reject&quot;.</p>
-<p><strong>The folder of a command.</strong> OpenCode&#x27;s request does not name it, and its window does not show it at that moment. <code>rm -r *</code> means something else in another folder. So the plugin keeps the arguments of each <code>bash</code> call from <code>tool.execute.before</code> until the call ends. The card shows the folder from them.</p>
+<p><strong>The folder of a command.</strong> OpenCode&#x27;s request does not name it, and its window does not show it at that moment. <code>rm -r *</code> means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each <code>bash</code> call, from <code>tool.execute.before</code> until the call ends. The card shows the folder from them.</p>
 <p><strong>Several requests.</strong> The card shows the first one and how many follow. A subagent&#x27;s request names the subagent.</p>
 <p><strong>A rejection.</strong> OpenCode also rejects the other open requests with the same session id, and ends the turn of that session. The main session and each subagent have ids of their own. So the button says it before it is pressed, for example: &quot;Reject, with 2 more requests of this session; its turn ends&quot;. The count is of the requests with that same id.</p>
 <p><strong>In the terminal only.</strong> The card says &quot;answer in the terminal&quot; and why. This holds for:</p>
@@ -201,7 +201,7 @@
 <li>a <code>bash</code> request whose call is not known, or whose command is not that of the call;</li>
 <li>a patch where <code>files</code> is missing or has another number of entries than <code>patterns</code>, or an entry has an unknown kind;</li>
 <li>a patch that adds a file where one stands, or moves one onto another. OpenCode replaces that file and shows nothing of what is lost;</li>
-<li>a sign that is not shown as it is: the list <code>UNSEEN</code> in <code>answers.py</code> without the new line and the tab, which are drawn. So a change in a file with Windows line ends is answered in the terminal;</li>
+<li>a sign that is not shown as it is: the list <code>UNSEEN</code> in <code>answers.py</code> without the new line and the tab, which are drawn. So a request that holds Windows line ends is answered in the terminal;</li>
 <li>more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and the card says how many rows there are when they do not all fit.</li>
 </ul>
 <p>When the record says waiting on a permission and the door has no open request, the card says working: the answer was given a moment ago.</p>
