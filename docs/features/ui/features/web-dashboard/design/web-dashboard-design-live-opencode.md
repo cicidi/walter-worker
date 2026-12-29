@@ -145,6 +145,7 @@ All of it on 2026-12-28 with OpenCode 1.19.5 in tmux on Linux, with a home folde
 | `kill -9` | No event; the socket file stayed and refused the connection |
 | `opencode run`, `opencode run --pure` | The first rejected every request by itself; the second did not load the plugin |
 | `opencode serve` with a password and two folders | `401` without the login; the door worked; the plugin was loaded once for each folder |
+| A session copied with `POST /session/{id}/fork` | The copy has no parent, so it is a main session |
 
 ## 子问题归属
 
@@ -156,7 +157,7 @@ All of it on 2026-12-28 with OpenCode 1.19.5 in tmux on Linux, with a home folde
 | What the server needs in address and login | AI 查 | Nothing from inside the process; tried on 2026-12-28 |
 | How another version of OpenCode behaves | AI 查 | UNKNOWN for every version but 1.19.5 |
 | How this behaves on macOS | AI 查 | UNKNOWN: it was tried on Linux only |
-| Whether a copy of a session made with OpenCode's fork has a parent | AI 查 | UNKNOWN; if it has one, it would be taken for a subagent. It is tried in IMPL-EL |
+| Whether a copy of a session made with OpenCode's fork counts as a subagent | AI 查 | No, it has no parent; tried on 2026-12-28 |
 
 ## Risks and Mitigations
 
