@@ -141,6 +141,7 @@ Covers the site and its pages: live sessions, session history, usage and graphs.
 - [Web Dashboard — Test Plan](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan.md)
 - [Web Dashboard — Test Plan: answer a waiting session from the page](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-answers.md)
 - [Web Dashboard — Test Plan: live cards](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-cards.md)
+- [Web Dashboard — Test Plan: sessions of OpenCode on the Live page](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-opencode.md)
 - [Web Dashboard — Test Plan: live sessions](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-sessions.md)
 - [Web Dashboard — Test Plan: session history](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-session-history.md)
 - [Web Dashboard — Test Plan: search the text of recorded sessions](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-session-search.md)
