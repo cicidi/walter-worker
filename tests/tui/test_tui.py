@@ -91,7 +91,7 @@ SAYS = {  # page → words that only its own data can give
     "": ["19 sessions", "When you work", "Use by period", "Latest sessions"], "live": ["No session is running."],
     "sessions": ["19 sessions match.", "Login <b>repair</b>"], "memory": ["Is the memory work paying off?", "3 lessons match", "store is locked"],
     "tools": ["brainstorming", "MCP", "built-in tools"], "files": ["3 files touched", "alpha/"],
-    "projects": ["3 projects have recorded sessions.", "oldies"], "rules": ["Never force push", "Keep names short", "Switched on 1 of 2"], "flags": ["Flags file", "hooks.auto_handoff", "Cloud model", "PR mode"],
+    "projects": ["3 projects have recorded sessions.", "oldies"], "rules": ["Never force push", "Keep names short", "Switched on 1 of 2"], "flags": ["Flags file", "hooks.auto_handoff", "Cloud model", "PR mode"], "settings": ["They are kept in", "Desktop notice when a session waits", "PR mode"],
     "health": ["Data health", "Last 30 days"], "insights": ["Where tools fail", "How you prompt", "Tokens, cache and cost"],
     "evolution": ["tidy-imports", "draft-keep"], "spec": ["Spec"],
 }
@@ -117,7 +117,7 @@ def test_the_pages_are_those_of_the_web():
     """TST-GC: the same pages in the same order, under the same names and groups, with the filters on the same ones."""
     script = (Path(web.__file__).parent / "static" / "app" / "main.js").read_text()
     theirs = re.findall(r'{ path: "(.*?)", label: "(.*?)", render: \w+, filtered: (true|false|"mine")(?:, group: "(.*?)")? }', script)
-    assert len(theirs) == 12
+    assert len(theirs) == 13
     assert [(p, label, json.dumps(filtered), group or "") for p, label, _, filtered, group in PAGES if p != "spec"] == theirs
 
 

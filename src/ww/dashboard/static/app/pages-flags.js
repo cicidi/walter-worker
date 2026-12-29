@@ -1,6 +1,6 @@
 // Flags: every switch of walter-worker on one page (DSGN-EE). A switch changes the place its command changes.
 import { api, post } from "./main.js";
-import { h, section, finding, strong, note, empty, disclosure } from "./ui.js";
+import { h, section, finding, strong, note, empty, disclosure, link } from "./ui.js";
 import { pageHead } from "./pages-core.js";
 
 const word = (on) => (on ? "on" : "off");
@@ -88,7 +88,7 @@ function keptOn(row, change) {
     origin(row));
 }
 
-function prMode({ repos, sessions, default: ask }) {
+export function prMode({ repos, sessions, default: ask }) {
   return section("PR mode", "Whether Claude stops for your yes before it opens or merges a pull request. Only you change it, by typing /pr-mode in a session.",
     h("ul", { class: "modes" },
       h("li", null, strong(ask), " in every project of the catalog that has no mode of its own"),
@@ -138,5 +138,6 @@ export async function flagsPage() {
     own,
     features.length ? section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", list(features)) : null,
     skills.length ? section("Skills", "Every skill installed in ~/.claude/skills, and every other skill that has a switch in the flags file.", list(skills)) : empty("No skills found.", "Install them with setup/update.sh."),
+    note("Every setting, with its default and where it comes from, is on the page ", link("Settings", "#/settings"), "."),
     note("The same switches from a shell: ww flag list | on | off | is <name>, and ww config show | set <name> <value>."));
 }

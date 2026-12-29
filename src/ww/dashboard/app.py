@@ -715,6 +715,14 @@ def api_v2_rule_set(rule_id: str, enabled: bool):
     return {**rule.model_dump(), "synced": synced, "skipped": skipped}
 
 
+@app.get("/api/v2/settings")
+def api_v2_settings(request: Request = None):
+    """Every setting with its default, its source and what is off (core-cli DSGN-W). The terminal sends no request."""
+    from ww.settings_page import listing
+
+    return listing(can_change=request is None or from_this_machine(request))
+
+
 @app.get("/api/v2/flags")
 def api_v2_flags():
     """Every switch: the feature flags, the installed skills, and the settings that switch a behaviour (DSGN-EE)."""

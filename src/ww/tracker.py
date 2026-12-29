@@ -64,13 +64,18 @@ def _line(checkout: str) -> tuple[str, str] | None:
     """(source, value) of the first `tracker:` line, or None."""
     for source, path in (("project", Path(checkout) / "CLAUDE.local.md"),
                          ("global-claude-md", Path.home() / ".claude" / "CLAUDE.md")):
-        try:
-            found = LINE.search(NOT_MEANT.sub("", path.read_text(encoding="utf-8-sig", errors="replace")))
-        except OSError:
-            continue
-        if found:
-            return source, found[1]
+        if found := line_in(path):
+            return source, found
     return None
+
+
+def line_in(path: Path) -> str:
+    """The value of the `tracker:` line in this file, or ""."""
+    try:
+        found = LINE.search(NOT_MEANT.sub("", path.read_text(encoding="utf-8-sig", errors="replace")))
+    except OSError:
+        return ""
+    return found[1] if found else ""
 
 
 def _own_repo(checkout: str) -> str:

@@ -5,6 +5,7 @@ import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
 import { rulesPage } from "./pages-rules.js";
 import { flagsPage } from "./pages-flags.js";
+import { settingsPage } from "./pages-settings.js";
 import { lookPage } from "./pages-look.js";
 
 // In the order of the left column. Pages of one group stand under its name.
@@ -19,6 +20,7 @@ const PAGES = [
   { path: "projects", label: "Projects", render: projectsPage, filtered: true, group: "Analysis" },
   { path: "rules", label: "Rules", render: rulesPage, filtered: false, group: "Analysis" },
   { path: "flags", label: "Flags", render: flagsPage, filtered: false, group: "Analysis" },
+  { path: "settings", label: "Settings", render: settingsPage, filtered: false, group: "Analysis" },
   { path: "health", label: "Data health", render: healthPage, filtered: "mine", group: "Analysis" },
   { path: "insights", label: "Insights", render: insightsPage, filtered: true, group: "Insight" },
   { path: "evolution", label: "Evolution", render: evolutionPage, filtered: "mine", group: "Insight" },

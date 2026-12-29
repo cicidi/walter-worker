@@ -552,6 +552,42 @@ class Lessons(Vertical):
         await out.mount_all(widgets(made))
 
 
+class Settings(Vertical):
+    """The settings, narrowed by words and by what is off or differs."""
+
+    def __init__(self, data: dict):
+        super().__init__(classes="lessons")
+        self.data, self.words, self.show = data, "", ""
+        self.timer: Timer | None = None
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(classes="lesson-filters"):
+            yield Line(placeholder="A word of a setting's title, its name or what it does", id="setting-words")
+            yield Select(pages.SETTINGS_SHOWN, prompt="All settings", compact=True)
+        yield Vertical(*widgets(pages.settings_rows(self.data, "", "")), classes="lesson-rows")
+
+    @on(Input.Changed)
+    def _typed(self, event: Input.Changed) -> None:
+        event.stop()
+        self.words = event.value
+        if self.timer:
+            self.timer.stop()
+        self.timer = self.set_timer(0.25, self.draw)
+
+    @on(Select.Changed)
+    def _picked(self, event: Select.Changed) -> None:
+        event.stop()
+        self.show = "" if event.select.is_blank() else event.value
+        self.draw()
+
+    @work(exclusive=True)
+    @while_shown
+    async def draw(self) -> None:
+        out = self.query_one(".lesson-rows")
+        await out.remove_children()
+        await out.mount_all(widgets(pages.settings_rows(self.data, self.words, self.show)))
+
+
 def _section(spec: b.Section) -> Widget:
     box = Vertical(*([Static(words(spec.lead, b.INK2), classes="lead")] if spec.lead else []), *widgets(spec.blocks), classes="section")
     box.border_title = Content(spec.title)
@@ -601,6 +637,8 @@ def widget(block) -> Widget:
             return block.make()
         case b.Lessons():
             return Lessons(block.store, block.own)
+        case b.Settings():
+            return Settings(block.data)
     raise TypeError(block)
 
 

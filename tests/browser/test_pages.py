@@ -25,7 +25,7 @@ from ww import look
 from test_look_page import painted
 
 PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
-         "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "health": "Data health", "insights": "Insights",
+         "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "settings": "Settings", "health": "Data health", "insights": "Insights",
          "evolution": "Evolution"}
 
 

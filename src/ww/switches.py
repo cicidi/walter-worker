@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 import click
+from pydantic import ValidationError
 
 from . import config, flags, migrate, places, settings
 
@@ -50,37 +51,55 @@ def _checkouts() -> list[Path]:
                               for folder in checkouts(Path(project.local_path).expanduser())))
 
 
-def _elsewhere() -> list[tuple[dict[Path, dict], dict[str, settings.Value]]]:
-    """Of each checkout that has settings of its own: its files for Claude Code, and what its walter-worker.json sets."""
+def _elsewhere(problems: list[str]) -> list[tuple[Path, dict[Path, dict], dict[str, settings.Value]]]:
+    """Of each checkout: its files for Claude Code, and what its walter-worker.json sets. What is wrong in that joins `problems`."""
     found = []
     for folder in _checkouts():
         files = {path: held for path in (folder / name for name in CLAUDE_FILES) if (held := _claude(path))}
         own = {}
-        if settings.project_file(folder):
-            own = {v.key: v for v in settings.explain(folder)[0] if v.layer == "project"}
-        if files or own:
-            found.append((files, own))
+        if file := settings.project_file(folder):
+            values, wrong = settings.explain(folder)
+            own = {v.key: v for v in values if v.layer == "project"}
+            problems += [p for p in wrong if str(getattr(p, "file", "")) == str(file) and p not in problems]
+        found.append((folder, files, own))
     return found
+
+
+def _why(error: Exception) -> str:
+    """What is wrong in a YAML file of the user's, without a word of what stands in it: that can be a key."""
+    if isinstance(error, ValidationError):
+        return "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())[:200]
+    if mark := getattr(error, "problem_mark", None):
+        return f"line {mark.line + 1} is no YAML"
+    return error.message if isinstance(error, click.ClickException) else type(error).__name__
 
 
 def _word(value) -> str:
     return "on" if value is True else "off" if value is False else ", ".join(value) or "none" if isinstance(value, list) else str(value)
 
 
-def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list) -> dict:
+def _setting(value: settings.Value, users: dict[Path, dict], elsewhere: list, problems: list[str]) -> dict:
     """The row of one setting. A variable in a settings.json of Claude Code reaches the hooks before any file is read."""
     key = settings.BY_NAME[value.key]
     now, source = value.value, value.source
     locked = f"The {source} decides this, so a switch here would change nothing." if value.layer == "environment" else ""
-    given = _variable(users, key.env)
+
+    def taken(given) -> tuple | None:
+        """The variable with its value, or None when the setting cannot take that: then the next place counts."""
+        try:
+            return given and (*given, settings._checked(key, given[1], env=True))
+        except settings.Refused as wrong:
+            problems.append(f"{given[0]}: {given[2]}: {wrong}")
+
+    given = taken(_variable(users, key.env))
     if given:
-        now, source = settings._checked(key, given[1], env=True), str(given[0])
+        now, source = given[3], str(given[0])
         locked = f"{given[2]} in {given[0]} decides this, so a switch here would change nothing."
     overrides = []
-    for files, own in elsewhere:
-        here = _variable(files, key.env)
+    for _, files, own in elsewhere:
+        here = taken(_variable(files, key.env))
         if here and not (given and given[2] == key.env != here[2]):  # a new name of the user's counts before an old one here
-            overrides.append({"where": str(here[0]), "says": _word(settings._checked(key, here[1], env=True))})
+            overrides.append({"where": str(here[0]), "says": _word(here[3])})
         elif key.name in own and not locked:
             overrides.append({"where": own[key.name].source, "says": _word(own[key.name].value)})
     return {"name": key.name, "kind": "setting", "on": now, "default": key.default, "what": key.help,
@@ -95,7 +114,7 @@ def _status_line(user: dict, elsewhere: list) -> dict:
     if path.exists() and not isinstance(migrate._read_json(path), dict):
         locked = f"{path} cannot be read as JSON, so nothing can be changed in it."
     overrides = []
-    for files, _ in elsewhere:
+    for _, files, _ in elsewhere:
         at = next((p for p, held in files.items() if held.get("statusLine")), None)
         if at:
             overrides.append({"where": str(at), "says": "on" if migrate.draws_status_line(files[at]) else "a status line of its own"})
@@ -109,7 +128,7 @@ def _opencode() -> dict:
     try:
         on = config.opencode_enabled()
     except Exception as error:  # noqa: BLE001 - the user's own file: say what is wrong with it
-        locked = f"{config.GLOBAL_CONFIG} cannot be read: {' '.join(str(error).split())[:200]}"
+        locked = f"{config.GLOBAL_CONFIG} cannot be read: {_why(error)}"
     return {"name": "opencode", "kind": "setting", "on": on, "default": False, "where": str(config.GLOBAL_CONFIG),
             "source": str(config.GLOBAL_CONFIG) if on else "default", "locked": locked, "overrides": [],
             "what": "OpenCode support: its sessions are recorded and follow the edit gate and the PR mode, approved skills "
@@ -144,13 +163,13 @@ def listing() -> dict:
     user_path = migrate.settings_path(home)
     user = _claude(user_path)
     try:
-        elsewhere = _elsewhere()
+        elsewhere = _elsewhere(problems)
     except Exception as error:  # noqa: BLE001 - the catalog is the user's own file
         elsewhere = []
-        problems.append(f"What the projects change is not known: {' '.join(str(error).split())[:200]}")
+        problems.append(f"What the projects change is not known: {_why(error)}")
 
     def row(name: str) -> dict:
-        return _setting(found[name], {user_path: user}, elsewhere)
+        return _setting(found[name], {user_path: user}, elsewhere, problems)
 
     cloud = row(CLOUD) | {"choices": list(settings.BY_NAME[CLOUD].choices)}
     if found["llm.provider"].value == "off" and cloud["on"] != "off":

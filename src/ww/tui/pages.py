@@ -19,7 +19,7 @@ from .. import look, settings
 from ..dashboard import link_specs, live, local_files
 from . import fmt, motion
 from .blocks import (Act, Acts, INK2, Bars, Chart, Col, Columns, DocRoot, Docs, Drawing, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Own, Raw,
-                     Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, chip, circles, dim, flow, meter, pill, rich, spark, strong)
+                     Say, SearchBar, Section, Settings, Sub, SwitchedOn, Switches, Table, chip, circles, dim, flow, meter, pill, rich, spark, strong, tone)
 from .source import Refused, Source, clean
 
 AGENT = {"claude-code": "accent", "opencode": "blue", "codex": "green"}
@@ -677,13 +677,56 @@ def flags(src: Source, extra: dict) -> list:
                 *([Fold("Keep another skill on", lambda: [Acts([Act(f"Keep on: {s}", partial(change, "keep:" + s, "true"), again="here")
                                                                for s in kept["installed"]])])] if kept["installed"] else []),
                 *map(Note, origin(kept))]),
-            Section("PR mode", "Whether Claude stops for your yes before it opens or merges a pull request. Only you change it, by typing /pr-mode in a session.", [
-                Say(rich(strong(mode["default"]), " in every project of the catalog that has no mode of its own")),
-                *(Say(rich(strong(r["mode"]), f" in {r['repo']}")) for r in mode["repos"]),
-                *(Say(rich(strong(s["mode"]), f" in the session {s['id'][:8]}, in {s['cwd']}")) for s in mode["sessions"])]),
+            _pr_mode(mode),
             *([Section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", [Switches(features)])] if features else []),
             Section("Skills", "Every skill installed in ~/.claude/skills.", [Switches(skills)]) if skills else Note("No skills found. Install them with setup/update.sh."),
+            Note("Every setting, with its default and where it comes from, is on the page Settings."),
             Note("The same switches from a shell: ww flag list | on | off | is <name>, and ww config show | set <name> <value>.")]
+
+
+def _pr_mode(mode: dict) -> Section:
+    return Section("PR mode", "Whether Claude stops for your yes before it opens or merges a pull request. Only you change it, by typing /pr-mode in a session.", [
+        Say(rich(strong(mode["default"]), " in every project of the catalog that has no mode of its own")),
+        *(Say(rich(strong(r["mode"]), f" in {r['repo']}")) for r in mode["repos"]),
+        *(Say(rich(strong(s["mode"]), f" in the session {s['id'][:8]}, in {s['cwd']}")) for s in mode["sessions"])])
+
+
+SETTINGS_SHOWN = [("What is off", "off"), ("What differs from the default", "differs")]
+
+
+def settings_page(src: Source, extra: dict) -> list:
+    """Every setting; nothing is changed here yet (core-cli DSGN-W, static/app/pages-settings.js)."""
+    d = src.ask("v2_settings")
+    return [Head("Settings", "Every setting of walter-worker: what it does, what it is, and where that comes from."),
+            Say("Nothing can be changed on this page yet: each setting names its command. The switches are on the page Flags."),
+            Say(f"They are kept in {d['file']}. The rules and the projects have pages of their own."),
+            *(Say(problem, "warn") for problem in d["problems"]),
+            Settings(d), _pr_mode(d["pr_mode"])]
+
+
+def _setting(row: dict) -> Note:
+    lines = [rich(strong(row["title"]), "  ", (row["says"], f"bold {tone('warn')}" if row["differs"] else "bold"), dim(f"  default: {row['default_says']}")),
+             rich((row["what"], INK2)), *(rich((f"  {n['name']}  {n['says']}{' (yours)' if n['own'] else ''}", INK2)) for n in row.get("names", [])),
+             *([rich((row["locked"], tone("warn")))] if row["locked"] else []), *(rich((f"{o['says']} in {o['where']}", INK2)) for o in row["overrides"]),
+             rich(dim(" · ".join(filter(None, (
+                 row["name"], "" if row["source"] == "default" else f"set by {row['source']}",
+                 row["counts_from"] and f"a change counts from {row['counts_from']}",
+                 row["command"] and ("only in the terminal: " if row["who"] == "terminal" else "change it: ") + row["command"])))))]
+    return Note(Text("\n").join(lines))
+
+
+def settings_rows(d: dict, words: str, show: str) -> list:
+    """The settings that hold every word and stand as asked, under the names of their groups."""
+    wanted = words.lower().split()
+    found = [r for r in d["settings"] if (not show or r[show]) and all(w in f"{r['title']} {r['name']} {r['what']}".lower() for w in wanted)]
+    made = [Note(f"{len(found)} of {len(d['settings'])} settings")]
+    for group in d["groups"]:
+        here = [r for r in found if r["group"] == group]
+        skills = [] if wanted or show else [r for r in here if r["name"].startswith("skill:")]
+        if here:
+            fold = [Fold(f"{len(skills)} skills, {sum(1 for r in skills if r['off'])} of them off", lambda skills=skills: [_setting(r) for r in skills])]
+            made.append(Section(group, None, [*(_setting(r) for r in here if r not in skills), *(fold if skills else [])]))
+    return made if found else [*made, Note("No setting fits. Try another word, or show all.")]
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────
