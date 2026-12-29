@@ -6,7 +6,8 @@ payload needed to redo it, the failed attempts so far and when it was made.
 Three kinds can wait: memory extraction (`capture`), the session summary
 (`summary`) and the handoff (`handoff`). A capture also waits here for the
 search model, for as long as its download takes (memory/search_model.py), and for the lesson store while another
-process has it open. Interactive callers (the dashboard
+process has it open. `ww memory train` leaves a session here whose model gave no answer, as a capture without a
+transcript: its text is read from the database. Interactive callers (the dashboard
 button, `knowledge`) are told the model is not available instead.
 
 `ww llm-queue retry`, which the SessionStart and SessionEnd hooks run in
@@ -14,6 +15,7 @@ the background, redoes each job once. A job that fails three retries is
 dropped with one log line. When it is the model that does not answer, the run
 ends there, and the job is charged with it once a day at most: the hooks run
 several times an hour, and three runs during one outage emptied the queue.
+A run starts no job after RUN_SECONDS; the others wait for the next one.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from typing import Callable
 from . import config, places, settings
 
 MAX_ATTEMPTS = 3
+RUN_SECONDS = 300
 
 
 def queue_dir() -> Path:
@@ -57,6 +60,10 @@ def put(kind: str, key: str, payload: dict) -> Path:
     return path
 
 
+def waits(kind: str, key: str) -> bool:
+    return _path(kind, key).exists()
+
+
 def count() -> int:
     """How many jobs wait."""
     folder = queue_dir()
@@ -68,7 +75,8 @@ def _capture(payload: dict) -> None:
         return  # switched off while the job waited
     from .memory.capture import capture_session
 
-    result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "")
+    result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "",
+                             project=payload.get("project") or "")
     if result.error:
         raise result.unavailable or RuntimeError(result.error)
 
@@ -120,7 +128,9 @@ def _last_tried(path: Path) -> tuple[int, str]:
 
 
 def retry() -> list[str]:
-    """Redo every waiting job once, the one not tried for longest first. Returns a log line for each done or dropped.
+    """Redo the waiting jobs, each once, the one not tried for longest first, until RUN_SECONDS are over.
+
+    Returns a log line for each done or dropped.
 
     Costs one directory listing when the queue is empty. A second run while one
     is at work returns at once.
@@ -132,13 +142,15 @@ def retry() -> list[str]:
     from .memory.llm import ModelUnavailable
     from .memory.mem0_client import SearchModelMissing, StoreBusy
 
-    lines, busy = [], False
+    lines, busy, end = [], False, time.monotonic() + RUN_SECONDS
     with open(folder / ".lock", "w", encoding="utf-8") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return []
         for path in jobs:
+            if time.monotonic() >= end:
+                break
             stamp = time.strftime("%Y-%m-%d %H:%M")
             try:
                 job = _read(path)

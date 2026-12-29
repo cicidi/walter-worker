@@ -14,6 +14,7 @@ def register_llm_queue(main_group: click.Group) -> None:
     def retry():
         """Redo each waiting job once; drop one after three failed retries (run by the session hooks).
 
+        Starts no job after five minutes; what is left waits for the next run.
         Ends at the first job the model does not answer. Such a run counts as a failed retry once a day at most.
         """
         from .llm_queue import count

@@ -132,8 +132,8 @@ ww tmux open          # makes or enters the tmux session of the checkout you are
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- update
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- uninstall
 ```
 
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
@@ -204,6 +204,19 @@ this command moves the folder; an update never does. It has been run on Linux an
 - **Projects:** a project's `.ww/` is read first and its `.coworker/` after it. Neither is ever moved.
 - **New machines** get `~/.ww/`, and `~/.coworker` as a link to it for programs that know the older name.
 
+### Projects and features of an older install
+
+An older install kept its projects in `project-registry.yaml` and each feature in a folder of its own,
+`features/<name>/feature.yaml`. `ww check` says when such files are there, because nothing reads them any more.
+
+```bash
+ww migrate --dry-run        # what the next line would do; changes nothing
+ww migrate                  # adds them to today's files, after a copy to backups/
+```
+
+What today's files already say is never overwritten, and an entry that cannot be converted stays where it is and is
+named with the reason. `context.md` and `sources.json` stay in the feature's folder, and the feature links to them.
+
 **Moving from the old `setup/install.sh`:** while that install is on the machine, the
 plugin stays off and every new session says how to remove it (`bash setup/uninstall.sh`
 from the plugin's folder; the message gives the full path).
@@ -216,7 +229,8 @@ needed. A cloud model is used only when `cloud_llm` names one, and then only wit
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `GEMINI_API_KEY`). When no allowed model answers, the job waits in
 `~/.ww/llm-queue/` and runs again at a later session end
-(`ww llm-queue retry`).
+(`ww llm-queue retry`). An answer may take 120 seconds; on a slow network
+`ww config set llm.timeout 300` allows more.
 
 `ww config set llm.provider off` forbids every cloud model through an API, whatever
 `llm.fallback` says. Claude itself is still asked.

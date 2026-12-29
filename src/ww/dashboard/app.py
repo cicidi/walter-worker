@@ -253,7 +253,7 @@ def api_session_summary_write(session_id: str):
     from ww.memory.llm import ModelUnavailable
 
     try:
-        return outcome.generate(session_id)
+        return outcome.generate(session_id, at_most=300)  # llm.timeout can be an hour
     except outcome.Unknown:
         raise HTTPException(status_code=404, detail="No such session, or it holds no prompt to summarise.")
     except outcome.Busy:

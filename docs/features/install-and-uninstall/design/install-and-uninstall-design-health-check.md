@@ -40,7 +40,7 @@ The command never calls `systemctl`, and it starts ruff and pytest as modules of
 
 ### DSGN-O The quick checks
 
-This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF and PRD-BC. Each check is a function of the home folder that answers pass, fail, or "does not apply here".
+This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF, PRD-BC and PRD-BD. Each check is a function of the home folder that answers pass, fail, or "does not apply here".
 
 | Name in the result | Passes when | Skipped when |
 |---|---|---|
@@ -49,7 +49,8 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF and PRD-BC. Each check is a funct
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
-| `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
+| `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen, and is of the version of `ww` | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
+| `old data` | never: it fails while files of the older install wait for `ww migrate` ([DSGN-Y](install-and-uninstall-design-old-data.md)) | there are none |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most 15 seconds, longer than the dashboard waits for the command of its password. The request never goes through a proxy named in the environment, because the proxy's own error page would count as a reply (ARD-AL). Any HTTP reply passes, including 401, which asks for a password, but not 503: the dashboard is closed then, because its password cannot be read, and the check repeats its reason. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
@@ -77,6 +78,12 @@ These cases fail wrongly:
 - The plugin cannot write its mark: the disk is full, or the folder `status` is read-only. `ww check` cannot write its own result then either.
 - A folder stands where the mark belongs. The message says so and says to delete it.
 - The plugin is registered in another place, such as the settings of one project or a file named by `OPENCODE_CONFIG`. It leaves its mark as well, but without one there are no seven days for it, and the message wrongly says that it is not installed.
+
+**OpenCode's version.** OpenCode loads walter-worker from the clone in `~/.ww/src/walter-worker`, and `ww` is a build of its own. An update in Claude Code or Codex renews only `ww`, and only the opencode/cursor script renews the clone (DSGN-G). So the same check compares the build key (DSGN-B) of the clone with the one in `build.json`. It does not compare commits: `commit` is empty there after `ww self-install` with the folder of a plugin, which is no git repository. The check fails when the keys differ and OpenCode was used on its screen after `ww` was built. Which of the two is older does not matter. The clone can be the newer one, for example when a build failed. The script's `update` helps in both cases, because it builds `ww` from the clone.
+
+It stays quiet in three cases. In the first, what OpenCode uses is the same in the clone and in the folder that `ww` was built from: the plugin, the hook scripts and the skills; or that folder is gone. In the second, `ww` was built from a checkout of the user's own, which is an editable install or a folder with `.git`. In the third, the plugin is registered from another place than the clone. A change in the skills or the plugin alone builds no new `ww`, so it is not seen before the next change under `src/`.
+
+Nothing refreshes the clone by itself, because each tool has its own step for an update (ARD-B). A pull also takes the newest `master` and not the version of `ww`, needs the network, and stops at a clone that somebody changed. And an OpenCode that is open would keep the plugin it has loaded and run the new scripts with it.
 
 **Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/ww/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
 
@@ -113,6 +120,7 @@ This implements PRD-AM. `ww service install` creates it (DSGN-G, ARD-S, ARD-Y). 
 | Whether the user hears of a stopped check outside a catalog project | 人决定 | QUES-M: yes, decided 2026-12-26 |
 | Whether sessions of `opencode run` are covered | AI 查 | No. Their times are only in `opencode.db`, beside the logins. Decided by the lead session, not by the owner (cicidi/walter-worker#285) |
 | Whether an OpenCode installation is checked | 人决定 | Its plugin is (cicidi/walter-worker#285) |
+| Whether the clone of OpenCode is refreshed or only reported | AI 查 | Only reported: ARD-B, and the reasons in DSGN-O. Decided by the author, not by the owner (cicidi/walter-worker#297) |
 | Whether a Cursor installation is checked | 人决定 | UNKNOWN: the research and PR #52 speak only of Claude Code |
 
 ## Further Notes
@@ -137,4 +145,6 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-28 | DSGN-N, DSGN-O, DSGN-R: the quick check `opencode plugin` (cicidi/walter-worker#285) |
 | 0.7.1 | 2026-12-28 | DSGN-O, DSGN-R after a review: how the mark is written, where the plugin is, the advice, what fails wrongly |
-| 0.7.2 | 2026-12-28 | Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302) |
+| 0.8.0 | 2026-12-28 | DSGN-O, DSGN-R: the check compares the clone of OpenCode with `ww` (cicidi/walter-worker#297) |
+| 0.9.0 | 2026-12-28 | DSGN-O: the quick check `old data` (cicidi/walter-worker#300) |
+| 0.9.1 | 2026-12-28 | Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302) |
