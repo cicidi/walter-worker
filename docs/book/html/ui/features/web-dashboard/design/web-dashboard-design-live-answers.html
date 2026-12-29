@@ -252,7 +252,7 @@
 <ul>
 <li>An answer to a text question is pasted. An Enter that follows typed letters at once counts as a new line in Codex.</li>
 <li>A text that begins with <code>!</code> is refused, because Codex runs it as a shell command without asking, also when it is pasted. A text that begins with <code>/</code> is sent, and Codex obeys it: <code>/quit</code> ends the session.</li>
-<li>After Enter the line is looked at once more. When the text still stands in it, for example because a list of files opened for a word with <code>@</code>, the card says that it was not sent. From the next look on it says &quot;a text stands on its line already&quot;, as it does for every line that is not empty.</li>
+<li>After Enter the line is looked at once more. When the text still stands in it, for example because a list of files opened for a word with <code>@</code>, the card says that it was not sent. From the next look on it says &quot;a text stands on its line already&quot;, as it does for every line that is not empty. While a list is open below the line, as 0.154.0 leaves it after a word with <code>@</code>, the line cannot be read and an idle card says nothing.</li>
 </ul>
 <p>The rest of a typed text is offered as for Claude Code, except for a text that begins with <code>/</code> or <code>!</code>. Codex runs those as commands of its own or of the shell, and what walter-worker knows after <code>/</code> are the commands and skills of Claude Code.</p>
 <h4 id="what-takes-no-answer-here">What takes no answer here</h4>

@@ -210,7 +210,7 @@ It is as in DSGN-DH, with three differences:
 
 - An answer to a text question is pasted. An Enter that follows typed letters at once counts as a new line in Codex.
 - A text that begins with `!` is refused, because Codex runs it as a shell command without asking, also when it is pasted. A text that begins with `/` is sent, and Codex obeys it: `/quit` ends the session.
-- After Enter the line is looked at once more. When the text still stands in it, for example because a list of files opened for a word with `@`, the card says that it was not sent. From the next look on it says "a text stands on its line already", as it does for every line that is not empty.
+- After Enter the line is looked at once more. When the text still stands in it, for example because a list of files opened for a word with `@`, the card says that it was not sent. From the next look on it says "a text stands on its line already", as it does for every line that is not empty. While a list is open below the line, as 0.154.0 leaves it after a word with `@`, the line cannot be read and an idle card says nothing.
 
 The rest of a typed text is offered as for Claude Code, except for a text that begins with `/` or `!`. Codex runs those as commands of its own or of the shell, and what walter-worker knows after `/` are the commands and skills of Claude Code.
 
