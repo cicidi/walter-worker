@@ -72,6 +72,11 @@
 <td>asks whether to put one line into its <code>config.toml</code> (<a class="id-ref" href="#DSGN-V">DSGN-V</a>); this step is there only when Codex has a folder</td>
 <td>names the line and the table it belongs in</td>
 </tr>
+<tr>
+<td>Codex rule</td>
+<td>asks whether sessions of Codex may run one form of <code>ww ask</code> outside their sandbox, and writes a file of its own for it (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html#dsgn-ab">walter-worker-swarm DSGN-AB</a>); this step is there only when Codex is installed. <code>--yes</code> does not write it</td>
+<td>says which condition is not met</td>
+</tr>
 </tbody></table></div>
 <div class="table-wrap"><table><thead><tr>
 <th>Option</th>
@@ -184,6 +189,11 @@
 <td>0.10.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-V">DSGN-V</a>: the file is read again after the yes, and <code>--remove</code> takes back all that setup wrote (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.11.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-S">DSGN-S</a>: the step for the rule that lets Codex run <code>ww ask</code> (cicidi/walter-worker#272)</td>
 </tr>
 </tbody></table></div>
       </div>

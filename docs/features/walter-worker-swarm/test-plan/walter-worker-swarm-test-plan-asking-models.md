@@ -556,7 +556,7 @@ The **allowed form** is `ww ask --from-codex SEAT... --input FILE`, called by th
 - **Action.** The allowed form is called with each of these: `--out out`, `--out=out` and the shortened `--ou out`; `--json` without `--check`; an option that does not exist; `--out out` after a seat and after `--`; the models `gpt-6.3-astra` and `codex:gpt-6.3-astra@high` named directly; six seats, and five; a text of 500,001 bytes, one of 500,000, and one of 166,667 Chinese characters, which is 500,001 bytes; a calling folder outside the catalog, and one that is a worktree of A; `--minutes 5`, `--check`, and `--check --json`.
 - **Check.** The calls with `--out` in any form, `--json` alone, the unknown option, a model named directly, six seats, more than 500,000 bytes, and the folder outside the catalog are refusals with code 2. No stand-in program was started and nothing was written, also no folder in the folder for temporary files. The calls with five seats, with 500,000 bytes, from the worktree, and with `--minutes`, `--check` and `--check --json` do what `ww ask` does.
 - **Runs:** automated, new test in `tests/python/test_ask_from_codex.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-CW — No option of `ww ask` gets into the allowed form unnoticed
 
@@ -565,43 +565,43 @@ The **allowed form** is `ww ask --from-codex SEAT... --input FILE`, called by th
 - **Action.** The test reads the options of `ww ask` from the command itself and compares them with the two lists. Then it does the same with one invented option added to the command.
 - **Check.** The test passes while every option of `ww ask` stands in one of the two lists. With the invented option it fails.
 - **Runs:** automated, new test in `tests/python/test_ask_from_codex.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-CX — A file outside the allowed places never reaches a program
 
 - **Covers:** PRD-BC
 - **Start.** Outside the catalog lies a file `secret.txt` with a marker word; it stands for a file of keys in the user's home folder. Project B is in the catalog too.
-- **Action.** The allowed form is called with these as `--input`: `-`; `/proc/self/environ`; a file below `/sys`; `/dev/stdin`; a named pipe in A; a folder; `secret.txt` itself; a link in A that leads to it; a link in the folder for temporary files that leads to it; a path in A that leaves A through `..`; a file in A that has a second name through a hard link; a file in B; `--input` twice, first a file in A and then `secret.txt`; and a file in A that the test swaps again and again for a link to `secret.txt` while the call runs. Then with an ordinary file in A, in a worktree of A, and in the folder for temporary files.
+- **Action.** The allowed form is called with these as `--input`: `-`; `/proc/self/environ`; a file below `/sys`; `/dev/stdin`; a named pipe in A; a folder; `secret.txt` itself; a link in A that leads to it; a link in the folder for temporary files that leads to it; a path in A that leaves A through `..`; a file in A that has a second name through a hard link; a file in B; a folder in A that is a link to the folder of `secret.txt`; `--input` twice, first a file in A and then `secret.txt`; and a file in A that the test swaps again and again for a link and for a hard link to `secret.txt` while the call runs. Then with an ordinary file in A, in a worktree of A, and in the folder for temporary files.
 - **Check.** Every call but the last three is a refusal with code 2. In no run, the one with the swapped file included, does a record of a stand-in program hold the marker word. The last three are asked.
 - **Runs:** automated, new test in `tests/python/test_ask_from_codex.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-CY — Where the answers go, which program is started, and what still holds
 
 - **Covers:** PRD-BC
 - **Start.** `ww setup` wrote down the full paths of the programs of Claude Code and Codex; OpenCode was not on the machine then and is now. A program `codex` that writes a marker file stands earlier on the PATH, in a folder that PRD-AP does not refuse. `deepseek` is in `ask.off`. The text holds a key.
-- **Action.** The allowed form with `opus astra deepseek glm`, twice, and once more after `ww setup` has run again.
-- **Check.** Before a stand-in program is started with the text, the command prints the path of a folder. That folder lies in the folder for temporary files, was not there before, can be opened by the user only, and holds `facts.json` and the answers. It is still there after the call, and the second call has another one. The program at the path that setup wrote down was started, and the marker file of the one earlier on the PATH is not there. `glm` fails the check, and it passes after `ww setup` has run again. `deepseek` fails the check as switched off. The key stands in no record, and its place is named.
+- **Action.** The allowed form with `opus astra deepseek glm`, twice, and once more after `ww setup` has run again. Then once while a stand-in program moves the folder of the answers and puts a link to another folder in its place.
+- **Check.** Before a stand-in program is started with the text, the command prints the path of a folder. That folder lies in the folder for temporary files, was not there before, can be opened by the user only, and holds `facts.json` and the answers. It is still there after the call, and the second call has another one. The program at the path that setup wrote down was started, and the marker file of the one earlier on the PATH is not there. `glm` fails the check, and it passes after `ww setup` has run again. `deepseek` fails the check as switched off. The key stands in no record, and its place is named. In the last call nothing is written where the link leads. In no call does a program get a path, a variable or a working folder in the folder for temporary files or in the project.
 - **Runs:** automated, new test in `tests/python/test_ask_from_codex.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-CZ — Each condition, when it is not met, keeps the question away and stops a call
 
 - **Covers:** PRD-BC
-- **Start.** As above. Then one of these is made true. walter-worker runs from a checkout (`ww self-install --editable`). The user's settings file lies in a project of the catalog, in a worktree of one, or in the folder for temporary files, or it is reached through a link that leads into one of them; the same for walter-worker's folder and for Codex's settings folder. At the call, `WW_CONFIG` names another settings file, `HOME` another home folder, `CODEX_HOME` another settings folder, or `TMPDIR` the home folder. The calling folder names a checkout of the catalog as its own, and that checkout does not name it. In that last state a program `git` that writes a marker file stands on the PATH.
+- **Start.** As above. Then one of these is made true. walter-worker runs from a checkout (`ww self-install --editable`). The user's settings file lies in a project of the catalog, in a worktree of one, or in the folder for temporary files, or it is reached through a link that leads into one of them or over one that lies there; the same for the catalog, for walter-worker's folder and for Codex's settings folder. At the call, `WW_CONFIG` names another settings file, `HOME` another home folder, `CODEX_HOME` another settings folder, or `TMPDIR` the home folder. The calling folder names a checkout of the catalog as its own, and that checkout does not name it. In that last state a program `git` that writes a marker file stands on the PATH.
 - **Action.** `ww setup`, and the allowed form.
 - **Check.** For each condition `ww setup` says which one is not met and asks nothing, and the allowed form is a refusal with code 2 that starts nothing. With `WW_CONFIG`, `HOME` or `CODEX_HOME` changed, the call is a refusal. The same holds with `TMPDIR` changed, to the home folder or to any other. When `TMPDIR` names the home folder, a folder above it, a hidden folder in it or a project of the catalog at the moment of `ww setup`, setup says so and asks nothing. The folder that only one side names is no worktree: the call is a refusal, and the marker file of `git` is not there.
 - **Runs:** automated, new test in `tests/python/test_codex_rule.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DA — The question of `ww setup`, and when the file is written
 
 - **Covers:** PRD-BC
 - **Start.** No rule is in place and every condition is met. The stand-in Codex lists the plugin `walter-worker@walter-worker` as enabled, reads a file of rules, and says for a command whether the rules allow it. `deepseek` is in `ask.off`.
-- **Action.** The step of `ww setup` is answered with `y`, with `n` and with Enter. It is run with `--yes`, with `--dry-run`, without a terminal, without Codex on the machine, with the plugin off, with a stand-in Codex that refuses the file, and with one that also allows `ww purge`, `ww ask` without `--from-codex`, or the short name `ww`. After a yes, `ww setup` is run again, and once more after the file was changed by hand. All of it is done again on a machine whose folder of walter-worker is `~/.coworker`.
-- **Check.** Before the question, setup shows the path of the file, the rule, and the full paths of the programs that will be started. The question holds each of the six facts that [PRD-BC](../prd/walter-worker-swarm-prd-asking-models.md) lists, and names `opus`, `fable`, `astra` and `glm` and not `deepseek`. After `y` the file `walter-worker.rules` stands in the folder `rules` of Codex's settings folder. It holds comments and one rule: the pattern is the full path of `bin/ww`, then `ask`, then `--from-codex`, and the decision is `allow`. On the second machine the path begins with `~/.coworker`. The output says that a session of Codex that runs keeps what it had. In every other answer and state there is no file, and setup says why. Run again, setup says "in place". The changed file is shown, and setup asks before it replaces it.
+- **Action.** The step of `ww setup` is answered with `y`, with `n` and with Enter. It is run with `--yes`, with `--dry-run`, without a terminal, with the plugin off, with a stand-in Codex that refuses the file, and with one that also allows `ww purge`, `ww ask` without `--from-codex`, or the short name `ww`. After a yes, `ww setup` is run again, and once more after the file was changed by hand. All of it is done again on a machine whose folder of walter-worker is `~/.coworker`.
+- **Check.** Before the question, setup shows the path of the file, the rule, and the full paths of the programs that will be started. The question holds each of the six facts that [PRD-BC](../prd/walter-worker-swarm-prd-asking-models.md) lists, and names `opus`, `fable`, `astra` and `glm` and not `deepseek`. After `y` the file `walter-worker.rules` stands in the folder `rules` of Codex's settings folder. It holds comments and one rule: the pattern is the full path of `bin/ww`, then `ask`, then `--from-codex`, and the decision is `allow`. On the second machine the path begins with `~/.coworker`. The output says that a session of Codex that runs keeps what it had. In every other answer and state there is no file, and setup says why. Without Codex on the machine it has no such step. Run again, setup says "in place". The changed file is shown, and setup asks before it replaces it.
 - **Runs:** automated, new test in `tests/python/test_codex_rule.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DB — Taking the rule out, and the commands that look for it
 
@@ -610,16 +610,17 @@ The **allowed form** is `ww ask --from-codex SEAT... --input FILE`, called by th
 - **Action.** `ww setup --remove`; the same with `CODEX_HOME` naming another folder by then; the same with the file changed by hand, answered with no and with yes. With the rule in place: `ww purge`, and `ww self-install --editable`. `ww check` in three states: a condition is not met, the plugin is off, and the installed Codex has another version than the one the rule was proved with. In the first two of those states `ww setup` is answered with Enter and run with `--yes`, also with a file changed by hand.
 - **Check.** After `--remove` the file is gone and named, and `default.rules` and every other file of the folder are byte for byte what they were. It is found too when `CODEX_HOME` names another folder. The changed file is shown first, and stays after a no. `ww purge` and `ww self-install --editable` refuse and name `ww setup --remove`. `ww check` reports each of the three states. `ww setup` shows that the rule stands and asks whether to take it out: Enter leaves it, and `--yes` takes it out, except the changed file.
 - **Runs:** automated, new test in `tests/python/test_codex_rule.py`
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DC — The installed Codex allows the one form and nothing else
 
 - **Covers:** PRD-BC
 - **Start.** The installed Codex with a settings folder that the trial made and named in `CODEX_HOME`, with the file of the rule in it. A service of the trial answers by asking for commands. A stand-in program stands in place of the seat's tool.
-- **Action.** Codex's own checker is asked about the allowed form and about each of these: `ww purge`; `ww models`; `ww ask` without `--from-codex`; the allowed form with the short name `ww`; and the allowed form in one line with a second command, with a pipe, with a redirection, with a variable, and with the pattern `*.md`. Then the service asks a session of Codex to run each of them.
+- **Action.** Codex's own checker is asked about the allowed form and about each of these: `ww purge`; `ww models`; `ww session asked`; `ww ask` without `--from-codex`; the allowed form with the short name `ww`; and the allowed form in one line with a second command, with a pipe, with a redirection, with a variable, and with the pattern `*.md`. Then the service asks a session of Codex to run each of them.
 - **Check.** The checker allows the allowed form and none of the others. The session runs the allowed form without a question and outside the sandbox: the stand-in program of the seat was started. Each of the others runs in the sandbox or is asked about. The version of Codex goes into the result. Nothing is paid.
 - **Runs:** installed tool; a script of the trial, started by hand
-- **Result:** not run
+- **Result:** pass 2026-12-28
+- **Note:** with Codex 0.180.0. Its sandbox does not start on the machine of the trial, so each of the others ended with the message that the sandbox could not be opened. The checker takes the words of one command; the forms of a whole line were seen in the session only.
 
 #### TST-DD — One real session of Codex asks one seat without a question
 
@@ -703,3 +704,4 @@ Not covered, because walter-worker does nothing there that could be seen: the sa
 | 0.2.1 | 2026-12-28 | TST-BR: a call from the home folder; TST-BQ: the level `persistent` (PRD 0.6.1) |
 | 0.3.0 | 2026-12-28 | Results of TST-BA to TST-CU. TST-CS and TST-CT stay `not run` until their part in a session of Codex is run; TST-CV to TST-DD wait for the rule for Codex |
 | 0.4.0 | 2026-12-28 | After Fable's review of the code: TST-HT to TST-HX are new; TST-BA, TST-BD, TST-BK, TST-BL, TST-BR, TST-CC, TST-CL, TST-CM and TST-CP ask for more; all were run again |
+| 0.5.0 | 2026-12-28 | Results of TST-CV to TST-DC; TST-CX, TST-CY and TST-CZ ask for more after the attempts to get around the rule. TST-DD waits for the owner |

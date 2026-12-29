@@ -486,7 +486,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>In the sandbox of Codex</strong> the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>. It is no sign by itself: a command that a rule allowed ran outside the sandbox and had the variable all the same, with a way to the network and the right to write anywhere (tried). So <code>ww ask</code> also asks the system for a way out: it connects a UDP socket to an address outside the machine, which sends no packet and fails when there is no way. Only when the variable is set and this fails does it end with the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. Outside the sandbox the call succeeded (tried). That it fails inside is an inference from Codex&#x27;s sandbox having no network; it was not seen, because the sandbox does not start on the machine of the trial.</p>
-<p>A rule will let one form of <code>ww ask</code> out of the sandbox for good (<a class="id-ref" href="#DSGN-AB">DSGN-AB</a>). It is built last. Without it, Codex asks the user at each call, and a run of Codex without a person cannot use <code>ww ask</code>.</p>
+<p>A rule lets one form of <code>ww ask</code> out of the sandbox for good, once the user has agreed to it in <code>ww setup</code> (<a class="id-ref" href="#DSGN-AB">DSGN-AB</a>). Where it is in force, the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> also names that form for a call that fits it. Without it, Codex asks the user at each call, and a run of Codex without a person cannot use <code>ww ask</code>.</p>
 <p>On a Linux that does not let programs open a sandbox, every command inside Codex fails before <code>ww</code> starts, so no message of ours can appear there. A command that a rule allows runs there all the same (tried).</p>
 <p><strong>The last trials with real services</strong>, on 2026-12-28 with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5, each made once through <code>ww ask</code> itself: one call with a seat of each tool, one call from a session of Claude Code and one from a session of OpenCode. That is five requests and one session. All five were answered at the level <code>low</code>. By the prices of the list they cost about one US cent together, $0.0034 of it through the key of OpenAI; <code>glm-5.4</code> runs on a plan. The numbers of each call stand with <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CR">TST-CR</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a> in the <a href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">test plan</a>. A session of Codex was not tried, because a person has to allow its call. How long Codex lets a command run is therefore still UNKNOWN.</p>
 <a id="dsgn-aa--room-for-model-team-and-for-the-record-of-a-call"></a><h4 id="DSGN-AA"><a id="dsgn-aa"></a><a class="id-ref" href="#DSGN-AA">DSGN-AA</a> — Room for <code>model-team</code> and for the record of a call</h4>
@@ -499,16 +499,19 @@
 <li><code>pid</code> in <code>facts.json</code>, the number of the command&#x27;s own process, tells a call that runs from one that was killed.</li>
 <li><code>facts.json</code> can get further fields. A reader must ignore those it does not know.</li>
 </ul>
-<a id="dsgn-ab--the-rule-for-codex"></a><h4 id="DSGN-AB"><a id="dsgn-ab"></a><a class="id-ref" href="#DSGN-AB">DSGN-AB</a> — The rule for Codex</h4>
+<a id="dsgn-ab"></a>
+<a id="dsgn-ab--the-rule-for-codex"></a><h4 id="DSGN-AB"><a class="id-ref" href="#DSGN-AB">DSGN-AB</a> — The rule for Codex</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>, where the rule itself stands. The file <code>walter-worker.rules</code> begins with two lines of comment, before the rule:</p>
 <pre><code># Written by &quot;ww setup&quot; of walter-worker. &quot;ww setup --remove&quot; takes it out.
 # It lets every session of Codex send files of your catalog&#x27;s projects to your seats, without asking you.</code></pre>
 <p>The path in the rule is a link that stays when walter-worker is updated. It leads to a copy of the program under <code>~/.ww/tools/</code>, or, after <code>ww self-install --editable</code>, to a program that runs the files of a checkout; so there is no rule with such a build. <code>~/.ww/build.json</code> says in <code>editable</code> which one it is. The examples that Codex can hold in a rule (<code>match</code>, <code>not_match</code>) are left out: a wrong one stops Codex from starting, and setup checks the same before.</p>
 <p><strong>The record.</strong> When the user agrees, setup writes <code>codex-rule.json</code> into walter-worker&#x27;s folder, with the full paths of the rule file, the folder for temporary files, the settings file, walter-worker&#x27;s folder and Codex&#x27;s settings folder, the program of each tool, and the version of Codex that proved the file. The allowed form finds the record from the place of its own running code and not from a variable. Without a record it refuses. <code>ww setup --remove</code>, <code>ww purge</code> and <code>ww self-install --editable</code> find the rule file through the record too, so a changed <code>CODEX_HOME</code> does not hide it.</p>
-<p><strong>One function for the conditions</strong> gives back the first one that is not met. Setup, the allowed form and <code>ww check</code> all use it. It compares paths with the same function as <a class="id-ref" href="#DSGN-Y">DSGN-Y</a>.</p>
-<p><strong>The input</strong> is opened first, without waiting for a pipe. Then the opened file is looked at: its kind, its size, the number of its names, and its path with all links followed, which Linux gives under <code>/proc/self/fd</code> and macOS through <code>F_GETPATH</code>. The text is read from this open file, so a file that is exchanged in between changes nothing. The limit of 500,000 bytes is about five times the largest document under <code>docs</code> in this repository on 2026-12-28 (99,537 bytes); five seats are as many as come with walter-worker.</p>
+<p><strong>One function for the conditions</strong> gives back the first one that is not met. Setup, the allowed form and <code>ww check</code> all use it. It compares paths with the same function as <a class="id-ref" href="#DSGN-Y">DSGN-Y</a>. That function looks at every link on the way to a file, also at one in the place of a folder. Before, it looked only at the file&#x27;s own links, so a folder that is reached over a link in a project was not seen.</p>
+<p><strong>The input</strong> is opened first, without waiting for a pipe. Then the opened file is looked at: its kind, its size, the number of its names, and its path with all links followed, which Linux gives under <code>/proc/self/fd</code> and macOS through <code>F_GETPATH</code>. The text is read from this open file, so a file that is exchanged in between changes nothing. After reading, the call waits 50 milliseconds and only then looks at the names of the file, and at whether it changed since it was opened. Without the wait a file outside the project could be sent: while the system takes a second name away, it says for a moment that there is one name and still finds the file under the other. A test that exchanged the file all the time read the outside file 358 times in 25 seconds without the wait, and never in 40 seconds with it. The limit of 500,000 bytes is about five times the largest document under <code>docs</code> in this repository on 2026-12-28 (99,537 bytes); five seats are as many as come with walter-worker.</p>
+<p><strong>What lies where a session can write.</strong> Codex lets a session write in the folder for temporary files. The first build kept there what the tools need during a call, as <code>ww ask</code> does for a person. OpenCode keeps a git repository in its home folder and starts <code>git</code> on it (seen with 1.19.5), and git runs commands that its settings name. So a session that changed that file during a call could have run a command outside the sandbox. This follows from what was seen; the attack itself was not carried out. With <code>--from-codex</code> this folder is now made in walter-worker&#x27;s folder, and the variable <code>TMPDIR</code> of the tools leads into it. With the three real tools led to a service of the trial, every point of <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> held that way too, and none of them wrote into <code>/tmp</code>.</p>
+<p>The folder of the answers has to lie there, because the session reads it. <code>ww ask</code> makes it, opens it, makes it the current folder and writes under names without a path. When the session then moves it and puts a link in its place, the answers still go to the folder itself.</p>
 <p><strong>The closed list of options.</strong> A table in the code names each option of <code>ww ask</code> as allowed or refused with <code>--from-codex</code>. A test compares it with the options that the command has.</p>
-<p><strong>What Codex 0.180.0 did</strong>, in a settings folder of its own, with a service that asked for these commands and a program in place of <code>ww</code> that wrote down each start. The first group was tried with an earlier word in place of <code>--from-codex</code>, the second with a rule that held only a path. That the word itself changes nothing is an inference; <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> repeats all rows with the final rule.</p>
+<p><strong>What Codex 0.180.0 did</strong>, in a settings folder of its own, with a service that asked for these commands and a program in place of <code>ww</code> that wrote down each start. The first group was tried with an earlier word in place of <code>--from-codex</code>, the second with a rule that held only a path. <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> repeated them with the final rule and the built program, with the same result; the table after this one says what was tried besides.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Command</th>
 <th>Seen</th>
@@ -559,7 +562,42 @@
 </tr>
 </tbody></table></div>
 <p>So a variable reaches the allowed form only from a project that the user trusts, and such a project can already allow itself every command. That is why nothing is built against <code>PYTHONPATH</code>. Codex keeps the folder <code>.codex</code> of a project from being written by a session when it exists (<a href="https://learn.chatgpt.com/docs/agent-approvals-security">its documentation</a>).</p>
-<p><strong>Not tried:</strong> variables that come from the user&#x27;s shell through <code>direnv</code>, <code>mise</code> or the like; a command that is handed over as separate words without a shell; a session that was started in the home folder; and the window of Codex, because all of these were runs of <code>codex exec</code>. That the window treats a rule the same way is documented (<a href="https://learn.chatgpt.com/docs/agent-configuration/rules">rules</a>). The page calls rules experimental. When an update of Codex can no longer read the file, Codex names it, and <code>ww setup --remove</code> takes it out.</p>
+<p><strong>With the final rule and the built <code>ww</code></strong>, on 2026-12-28 with Codex 0.180.0, sent by a service of the trial to a real <code>codex exec</code>:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Command</th>
+<th>Seen</th>
+</tr></thead><tbody>
+<tr>
+<td><code>&lt;path&gt;</code> with <code>models</code>, <code>purge</code>, <code>self-install --editable</code>, <code>session asked</code>, <code>session asked-note</code>, <code>asked-note</code>, or <code>ask</code> without <code>--from-codex</code></td>
+<td>Stayed in the sandbox</td>
+</tr>
+<tr>
+<td>The path written with <code>..</code>, with <code>~</code> or with <code>$HOME</code></td>
+<td>Stayed in the sandbox</td>
+</tr>
+<tr>
+<td><code>WW_CONFIG=</code>, <code>TMPDIR=</code> or <code>env HOME=</code> before the form, <code>export</code> or <code>unset</code> in the same line, and the form inside a program of Python</td>
+<td>Stayed in the sandbox</td>
+</tr>
+<tr>
+<td>The form with <code>--out</code> in both ways of writing, an option that does not exist, <code>--input -</code>, <code>/proc/self/environ</code>, a file of the home folder, a link and a hard link in the project that lead to one, a model named directly, and a calling folder outside the catalog</td>
+<td>Ran outside the sandbox and refused with code 2. No program was started</td>
+</tr>
+<tr>
+<td>The form in a Codex that was itself started with another <code>WW_CONFIG</code> or <code>TMPDIR</code>, as <code>direnv</code> would do it</td>
+<td>Refused. <code>TMP</code> changes nothing</td>
+</tr>
+<tr>
+<td>The form from a session that was started in the home folder</td>
+<td>Refused, because the home folder is in no project</td>
+</tr>
+<tr>
+<td>The form in a trusted project whose own settings set <code>WW_CONFIG</code> and <code>PYTHONPATH</code></td>
+<td><code>ww</code> refused, but Python had loaded the project&#x27;s file first. That is the case of a trusted project in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></td>
+</tr>
+</tbody></table></div>
+<p>In the sandbox itself nothing could be tried: it does not start on the machine of the trial. &quot;Stayed in the sandbox&quot; means that Codex tried to open it and the command did not start. So it was not seen how the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> looks in a session, or a session that changes files while the form runs. The second was tried with programs outside a sandbox instead.</p>
+<p><strong>Not tried:</strong> a command that is handed over as separate words without a shell, because Codex offered the model of the trial no such tool; what a session in the home folder can write; macOS, where the place of an opened file is found in another way; and the window of Codex, because all of these were runs of <code>codex exec</code>. That the window treats a rule the same way is documented (<a href="https://learn.chatgpt.com/docs/agent-configuration/rules">rules</a>). The page calls rules experimental. When an update of Codex can no longer read the file, Codex names it, and <code>ww setup --remove</code> takes it out.</p>
 <p><strong>The step of <code>ww setup</code></strong> stands beside the others in <a href="../../../../../src/ww/setup_steps.py"><code>src/ww/setup_steps.py</code></a> (<a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-s">install-and-uninstall DSGN-S</a>). It is a question about something of the user&#x27;s, like the lines of <code>~/.tmux.conf</code>, and those are what <code>--yes</code> answers with no. That the plugin is on is read from <code>codex plugin list --json</code> (tried for on and off). The file is first written to a temporary folder and given to <code>codex execpolicy check --rules</code>, which gives <code>allow</code> for the one form and no decision for the others (tried). Then the record is written, and after it the rule is moved into place in one step.</p>
 <p><strong>Purge.</strong> <code>blockers</code> in <a href="../../../../../src/ww/purge.py"><code>src/ww/purge.py</code></a> names <code>ww setup --remove</code> while the file is there, as it does for the block in the tmux configuration.</p>
 <p><strong>What stays open</strong> stands in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>. The check of the conditions cannot help against a session that can write to walter-worker&#x27;s folder, because it could change the check itself. cicidi/walter-worker#277 will keep a record of every call.</p>
@@ -625,6 +663,11 @@
 <td>0.7.0</td>
 <td>2026-12-28</td>
 <td>After Fable&#x27;s review of the code: <a class="id-ref" href="#DSGN-V">DSGN-V</a>: OpenCode&#x27;s home folder of its own, all places it reads and how each is shut, its login; <a class="id-ref" href="#DSGN-U">DSGN-U</a>: the fixed address, the variables in <code>.claude.json</code>; <a class="id-ref" href="#DSGN-W">DSGN-W</a>: what refuses the seat, <code>shell_snapshot</code>; <a class="id-ref" href="#DSGN-Y">DSGN-Y</a>: input and output as files, what a program leaves behind, signals, what a service says of itself, who is a worktree; <a class="id-ref" href="#DSGN-X">DSGN-X</a>: OpenCode&#x27;s own list is left alone</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-AB">DSGN-AB</a> as it was built: what a call keeps lies in walter-worker&#x27;s folder, the folder of the answers is held open, the wait before the look at a file&#x27;s names, every link counts; the trials with the final rule</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -446,7 +446,8 @@ The first word is the full path of `bin/ww` in walter-worker's folder, which is 
 | Input | Everything that is not an ordinary file in that project or worktree, or in the folder for temporary files. That includes standard input, `/proc`, `/sys`, `/dev`, and a file that has a second name through a hard link. What counts is the file that was opened, with all links followed |
 | Places | A call for which one of the conditions below no longer holds |
 
-- The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it.
+- The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it. When a session puts a link in the place of this folder, nothing is written where the link leads.
+- What `ww ask` and the tools keep for the time of the call lies in walter-worker's folder and not in the folder for temporary files. A session can write in that one, and could otherwise change the settings of a program that runs outside the sandbox.
 - A tool's program is started only from the full path that `ww setup` wrote down when the user agreed. A tool that was not there then fails the check until `ww setup` has run again.
 - A worktree counts only when it and the checkout it belongs to name each other. No program, `git` included, is started to find that out.
 
@@ -454,7 +455,7 @@ The first word is the full path of `bin/ww` in walter-worker's folder, which is 
 
 - walter-worker runs from a copy of its code, and not from a checkout (`ww self-install --editable`), where a session could change the program itself.
 - The folder for temporary files is neither the home folder nor above it, and lies in no hidden folder of the home folder and in no project of the catalog.
-- The user's settings file, walter-worker's folder and Codex's settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed. In such a place a session could change `ask.off`, the seats or the rule.
+- The user's settings file, the catalog of the projects, walter-worker's folder and Codex's settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed, and no link on the way to them lies there. In such a place a session could change `ask.off`, the seats, the projects or the rule.
 - At a call, these three and the folder for temporary files are the same as when the user agreed. So a variable such as `WW_CONFIG`, `HOME` or `TMPDIR` cannot bring in others, and a session cannot widen what can be sent by naming a folder of its choice as the one for temporary files.
 
 **The question.** `ww setup` has a step for the rule. It shows the path of the file, the rule, the full paths of the programs that will be started, and these facts, and then asks:
@@ -474,10 +475,11 @@ The second fact names the seats that are not switched off at that moment; those 
 
 **How the rule comes and goes:**
 
-- The step asks only when Codex is on the machine and the plugin is on in it: `codex plugin list --json` lists `walter-worker@walter-worker` with `enabled` true. Otherwise it says that no rule is needed. When a condition above is not met, it says which one, and does not ask.
+- The step asks only when Codex is on the machine and the plugin is on in it: `codex plugin list --json` lists `walter-worker@walter-worker` with `enabled` true. When the plugin is not on it says that no rule is needed, and without Codex it says nothing, as with its other step for Codex. When a condition above is not met, it says which one, and does not ask.
 - Before the file is put in its place, the installed Codex is asked whether it reads the file, allows the one form, and does not allow `ww purge`, `ww ask` without `--from-codex` and the short name. If not, nothing is written, and setup says why. This matters because Codex does not start at all with a rule file it cannot read.
 - `ww setup` a second time says "in place". A file of this name that differs from what setup would write is shown, and the user is asked before it is replaced.
-- When the rule stands there although a condition is not met or the plugin is off or gone, `ww setup` shows that and asks whether to take it out. Enter means no here too, and `--yes` takes it out, except for a file that the user changed.
+- When Codex has another version than the one that proved the rule, `ww setup` proves it again and asks nothing, because the rule stays the same.
+- When the rule stands there although a condition is not met or the plugin is off or gone, `ww setup` shows that and offers to take it out, with the one question that it asks before all its work. Enter means no here too, and `--yes` takes it out, except for a file that the user changed.
 - `ww setup --remove` takes the file out and names it, also when `CODEX_HOME` names another folder by then. One that the user changed is shown first, and the user is asked. `ww purge` refuses to run while the file is there, and names that command. So does `ww self-install --editable`.
 - `ww check` reports a rule for which a condition is not met, for which the plugin is off, or that was proved with another version of Codex than the installed one.
 - Codex reads its rules when it starts. A session that runs keeps what it had, and the output of setup says so.
@@ -536,3 +538,4 @@ The second fact names the seats that are not switched off at that moment; those 
 | 0.6.1 | 2026-12-28 | PRD-AP: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in `~/.local/bin`. The level `persistent` of Codex is refused as `ultra` is |
 | 0.6.2 | 2026-12-28 | PRD-AV: the limit of OpenCode for a command, which the trial found |
 | 0.7.0 | 2026-12-28 | After Fable's review of the code: PRD-AO: what a call cannot keep out refuses the seat, and OpenCode has a home folder of its own; PRD-AN: what a program leaves behind is ended and costs no answer; PRD-AL: `--minutes` has an upper end; PRD-AR: what a service says of itself; PRD-AT: OpenCode's own list; PRD-AW: names, and who is a worktree |
+| 0.8.0 | 2026-12-28 | PRD-BC as it was built: what a call keeps lies out of a session's reach, the catalog and every link count among the places, a new version of Codex proves the rule again |

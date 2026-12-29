@@ -622,7 +622,8 @@
 </tr>
 </tbody></table></div>
 <ul>
-<li>The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it.</li>
+<li>The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it. When a session puts a link in the place of this folder, nothing is written where the link leads.</li>
+<li>What <code>ww ask</code> and the tools keep for the time of the call lies in walter-worker&#x27;s folder and not in the folder for temporary files. A session can write in that one, and could otherwise change the settings of a program that runs outside the sandbox.</li>
 <li>A tool&#x27;s program is started only from the full path that <code>ww setup</code> wrote down when the user agreed. A tool that was not there then fails the check until <code>ww setup</code> has run again.</li>
 <li>A worktree counts only when it and the checkout it belongs to name each other. No program, <code>git</code> included, is started to find that out.</li>
 </ul>
@@ -630,7 +631,7 @@
 <ul>
 <li>walter-worker runs from a copy of its code, and not from a checkout (<code>ww self-install --editable</code>), where a session could change the program itself.</li>
 <li>The folder for temporary files is neither the home folder nor above it, and lies in no hidden folder of the home folder and in no project of the catalog.</li>
-<li>The user&#x27;s settings file, walter-worker&#x27;s folder and Codex&#x27;s settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed. In such a place a session could change <code>ask.off</code>, the seats or the rule.</li>
+<li>The user&#x27;s settings file, the catalog of the projects, walter-worker&#x27;s folder and Codex&#x27;s settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed, and no link on the way to them lies there. In such a place a session could change <code>ask.off</code>, the seats, the projects or the rule.</li>
 <li>At a call, these three and the folder for temporary files are the same as when the user agreed. So a variable such as <code>WW_CONFIG</code>, <code>HOME</code> or <code>TMPDIR</code> cannot bring in others, and a session cannot widen what can be sent by naming a folder of its choice as the one for temporary files.</li>
 </ul>
 <p><strong>The question.</strong> <code>ww setup</code> has a step for the rule. It shows the path of the file, the rule, the full paths of the programs that will be started, and these facts, and then asks:</p>
@@ -638,10 +639,11 @@
 <p>The second fact names the seats that are not switched off at that moment; those above are an example. Enter means no. <code>--yes</code> answers no, and without a terminal nothing is written.</p>
 <p><strong>How the rule comes and goes:</strong></p>
 <ul>
-<li>The step asks only when Codex is on the machine and the plugin is on in it: <code>codex plugin list --json</code> lists <code>walter-worker@walter-worker</code> with <code>enabled</code> true. Otherwise it says that no rule is needed. When a condition above is not met, it says which one, and does not ask.</li>
+<li>The step asks only when Codex is on the machine and the plugin is on in it: <code>codex plugin list --json</code> lists <code>walter-worker@walter-worker</code> with <code>enabled</code> true. When the plugin is not on it says that no rule is needed, and without Codex it says nothing, as with its other step for Codex. When a condition above is not met, it says which one, and does not ask.</li>
 <li>Before the file is put in its place, the installed Codex is asked whether it reads the file, allows the one form, and does not allow <code>ww purge</code>, <code>ww ask</code> without <code>--from-codex</code> and the short name. If not, nothing is written, and setup says why. This matters because Codex does not start at all with a rule file it cannot read.</li>
 <li><code>ww setup</code> a second time says &quot;in place&quot;. A file of this name that differs from what setup would write is shown, and the user is asked before it is replaced.</li>
-<li>When the rule stands there although a condition is not met or the plugin is off or gone, <code>ww setup</code> shows that and asks whether to take it out. Enter means no here too, and <code>--yes</code> takes it out, except for a file that the user changed.</li>
+<li>When Codex has another version than the one that proved the rule, <code>ww setup</code> proves it again and asks nothing, because the rule stays the same.</li>
+<li>When the rule stands there although a condition is not met or the plugin is off or gone, <code>ww setup</code> shows that and offers to take it out, with the one question that it asks before all its work. Enter means no here too, and <code>--yes</code> takes it out, except for a file that the user changed.</li>
 <li><code>ww setup --remove</code> takes the file out and names it, also when <code>CODEX_HOME</code> names another folder by then. One that the user changed is shown first, and the user is asked. <code>ww purge</code> refuses to run while the file is there, and names that command. So does <code>ww self-install --editable</code>.</li>
 <li><code>ww check</code> reports a rule for which a condition is not met, for which the plugin is off, or that was proved with another version of Codex than the installed one.</li>
 <li>Codex reads its rules when it starts. A session that runs keeps what it had, and the output of setup says so.</li>
@@ -749,6 +751,11 @@
 <td>0.7.0</td>
 <td>2026-12-28</td>
 <td>After Fable&#x27;s review of the code: <a class="id-ref" href="#PRD-AO">PRD-AO</a>: what a call cannot keep out refuses the seat, and OpenCode has a home folder of its own; <a class="id-ref" href="#PRD-AN">PRD-AN</a>: what a program leaves behind is ended and costs no answer; <a class="id-ref" href="#PRD-AL">PRD-AL</a>: <code>--minutes</code> has an upper end; <a class="id-ref" href="#PRD-AR">PRD-AR</a>: what a service says of itself; <a class="id-ref" href="#PRD-AT">PRD-AT</a>: OpenCode&#x27;s own list; <a class="id-ref" href="#PRD-AW">PRD-AW</a>: names, and who is a worktree</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-BC">PRD-BC</a> as it was built: what a call keeps lies out of a session&#x27;s reach, the catalog and every link count among the places, a new version of Codex proves the rule again</td>
 </tr>
 </tbody></table></div>
       </div>
