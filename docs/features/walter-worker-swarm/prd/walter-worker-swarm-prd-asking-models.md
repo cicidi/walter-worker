@@ -54,7 +54,8 @@ Each requirement is one section. The line **Met when** says what must be seen fo
 - `--input -` reads the text from standard input. The text is UTF-8.
 - `--out` is made at the beginning of stage 3 when it does not exist. A call that ends before leaves no folder.
 - The answer of a seat goes to `<name>.md`, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters `A` to `Z` and `a` to `z`, digits, `.`, `_` and `-` replaced by `-`.
-- `ww ask` prints one line per seat to the standard output: its name, whether it answered, the time, and the file or the reason. The line of a seat that failed the check comes before any text is sent. The answers are not printed.
+- `ww ask` prints one line per seat to the standard output: its name, whether it answered, the time, and the file or the reason. The line of a seat that failed the check comes when the folder is taken and before any text is sent; when no seat passed the check, no folder is needed for it. The answers are not printed. The exact words of a line are not fixed, because a program reads `facts.json`.
+- walter-worker sets no limit to the length of the text. A text that is too long for a model makes its seat a failed one, with the words of the tool.
 - `--minutes` is the time limit for each seat, a whole number, 20 by default and at least 1.
 
 A call goes through three stages, and each has its own end:
@@ -137,8 +138,9 @@ In every other case the seat has failed, and its reason says which:
 - A failed seat has no answer file, even when part of an answer had arrived.
 - Keys are taken out of a reason first (PRD-AQ), and then it is cut to 300 characters.
 - An answer is written as soon as its seat is done, so that a later failure takes nothing away.
-- When the time of a program is up, it is ended together with every program that it started. This holds for the programs of the check too.
+- When the time of a program is up, it is ended together with every program that it started. This holds for the programs of the check too, and for a program that has made itself independent of the one that started it, as long as the chain of starters still runs at that moment.
 - When `ww ask` itself is ended by Ctrl-C, by the signal TERM or because its terminal closes, all started programs are ended the same way. In stage 3 the answers that are finished stay, and `facts.json` is written with the other seats as stopped. In the stages before it, and with `--check`, no file is written.
+- The signal KILL cannot be answered. The started programs then run to their own end, and nobody reads their answers.
 
 **Met when**, of three seats of which one is broken, two answer files and one reason come back with exit code 1, once with a seat that fails the check and once with one that fails later; when an error that the tool gets over leaves the answer good; when each row of the table gives its reason and no answer file; and when after a time limit, after Ctrl-C, after TERM and after the terminal was closed, during the check and while asking, no started program is left running.
 
@@ -157,7 +159,7 @@ The model gets the text as the message of the user, and this one sentence of wal
 **Two exceptions are allowed**, and no other. In both the check says so on a line of its own under the seat, `limits` in `facts.json` holds the same sentence, and the seat stays usable:
 
 - Codex always sends the file `AGENTS.md`, or `AGENTS.override.md`, of its own settings folder when there is one ([ARD-AR](../decision-history/walter-worker-swarm-decision-history.md#ard-ar), point 11).
-- On a machine that an organization manages, Claude Code keeps the hooks and settings of the organization. walter-worker cannot switch them off. The check looks for their file.
+- On a machine that an organization manages, Claude Code keeps the hooks and settings of the organization. walter-worker cannot switch them off. The check looks for `managed-settings.json` and the folder `managed-settings.d` in `/etc/claude-code`, or on a Mac in `/Library/Application Support/ClaudeCode`. Settings that an organization hands out over the network leave no such file, and the check does not see them.
 
 The check also asks the installed Codex whether it still knows every setting and feature that this section needs. If it does not, the seat fails the check with Codex's own words. For Claude Code and OpenCode no such question exists: what an update of them changes is found by the script below.
 
@@ -193,7 +195,7 @@ The points are checked in this order, and a seat's reason is the first one that 
 
 - a project of the catalog or a worktree of one, whichever folder the command is called from;
 - the calling folder or the checkout it belongs to;
-- the folder for temporary files, which is the one that `TMPDIR` names, or else `/tmp`.
+- `/tmp`, and the folder that `TMPDIR` names.
 
 A started tool looks up programs too. As its PATH it gets the folder in which its own program was found and the system's folders `/usr/local/bin`, `/usr/bin` and `/bin`, and nothing else of the caller's PATH. One case stays open: a folder on the PATH in which a session writes and which is in none of these places, such as one of a project that is not in the catalog.
 
@@ -209,10 +211,11 @@ A started tool looks up programs too. As its PATH it gets the folder in which it
 | Claude Code | Cannot say | There is no list, and none can be fetched | Fails: the model cannot be checked |
 | Codex, OpenCode | Does not | Has it as gone or going away | Fails: the model is gone or goes away; names the newest of its family (PRD-AU) |
 | Claude Code | Cannot say | Has it as gone | The same |
+| Codex, OpenCode | Does not | There is no list, and none can be fetched | Fails: there is no such model, as far as the tool knows |
 | Any | Does not, or cannot say | Does not have it | Fails: there is no such model |
 
 - A level a model does not have is always a failure, never the nearest level. The level `ultra` of Codex is refused for every model with its own message: it works with several agents, which a seat does not have.
-- The text goes to the provider of the seat and to no other service. An address of another service, such as a router or a company's gateway, in the user's settings of the tool or in the environment is not used. This holds for Claude Code too when it is set up for the Claude of another company's cloud. Where Claude is reached only that way, and `llm.keep_claude_env` is on, a seat of Claude Code fails the check with that reason.
+- The text goes to the provider of the seat and to no other service. An address of another service, such as a router or a company's gateway, in the user's settings of the tool or in the environment is not used. This holds for Claude Code too when it is set up for the Claude of another company's cloud. The setting `llm.keep_claude_env` says that Claude is reached only that way; with it on, a seat of Claude Code fails the check with that reason. Variables alone are no sign: they are not passed on.
 - A key in the variable `ANTHROPIC_API_KEY` is not used either, as for the summaries, because each call with it would be paid by use. The seat needs the login of Claude Code.
 - The check asks the tool, not the service. A login that is there but that the service refuses, such as an expired key, is found only when the text is sent, and is then a failure of PRD-AN.
 - A tool that does not answer a question of the check within 60 seconds is ended and fails the seat with that reason.
@@ -224,7 +227,7 @@ A started tool looks up programs too. As its PATH it gets the folder in which it
   "ok": false, "reason": "Codex 0.154.0 does not know gpt-6.3-astra; update Codex", "limits": [], "notes": []}]
 ```
 
-`level` is `null` when none was given, `reason` is an empty text for a good seat, and `limits` (PRD-AO) and `notes` (PRD-AU, PRD-AX) are lists of sentences.
+`model` is the model's name without the provider, for all three tools and in every output of this page. `level` is `null` when none was given, `reason` is an empty text for a good seat, and `limits` (PRD-AO) and `notes` (PRD-AU, PRD-AX) are lists of sentences.
 
 **With every `--json` of this page** the standard output holds this one JSON value and nothing else. Remarks and refusals go to the error output. A seat that fails with `--check --json` is no refusal: it stands in the list, and the code is 2.
 
@@ -245,9 +248,9 @@ Keys, tokens and passwords are taken out of the text before a program is started
 | After `Bearer` or `Basic` a value of 12 characters or more; the value after `Authorization:`; a cookie | The value |
 | The password in an address between `:` and `@`, and after `curl -u` and a name | The password |
 
-- **An ordinary sentence stays as it is.** For the summaries the rules may take out too much. A text that is to be reviewed must arrive as it was written, so these stay here that the summaries lose: one ordinary word of letters after `is`, `是` or `为`, or after a name with `tokens`; one word of small letters after `Bearer` or `Basic`; a number after a name with `token`; and the name of a variable, such as `$DB_PASSWORD`. "The token is refreshed every hour" and "`--token-budget 4000`" arrive unchanged.
+- **An ordinary sentence stays as it is.** For the summaries the rules may take out too much. A text that is to be reviewed must arrive as it was written, so these stay here that the summaries lose: one ordinary word of letters after `is`, `是` or `为`, or after a name with `tokens`; one word of small letters after `Bearer` or `Basic`; a number after a name with `token`; and the name of a variable, such as `$DB_PASSWORD`. "The token is refreshed every hour" and "`--token-budget 4000`" arrive unchanged. Chinese has no spaces between words, so a value that begins with a Chinese character after `is`, `是` or `为` is a sentence and stays.
 - **The price of that:** a password that is one plain word in a sentence, as in "the password is hunter", and a code of digits after `token` are sent. So is every secret of another form. `ww ask` is no safe way for a text that must not leave the machine.
-- **The caller learns what was replaced.** `ww ask` prints how many places were replaced, with the line and the kind of each, before the text is sent, and never the value. `facts.json` keeps the same (PRD-AR). `ww ask --check --input FILE` prints it without sending anything.
+- **The caller learns what was replaced.** `ww ask` prints on the error output how many places were replaced, with the line and the kind of each, before the text is sent, and never the value. `facts.json` keeps the same (PRD-AR). `ww ask --check --input FILE` prints it without sending anything.
 - The program never gets the original text, neither on standard input nor in a file, nor in its arguments.
 - What a tool says goes through the same rules before it is cut, printed or written: every reason, also those of the check and in JSON. An answer of a model is written as it is.
 
@@ -278,7 +281,7 @@ A call that reaches stage 3 (PRD-AL) has `facts.json` in its folder, also when s
 | `file` | The name of the answer file, or `null` |
 | `limits` | A list of sentences (PRD-AO), mostly empty |
 
-While the seats are being asked, `ended`, and `ok` and `seconds` of each seat, are `null`. So a file whose `ended` is still `null` after the process `pid` is gone belongs to a call that was killed, or that could not save the file at its end.
+The file is always replaced as a whole, so nobody reads half of one. While the seats are being asked, `ended`, and `ok` and `seconds` of each seat, are `null`. So a file whose `ended` is still `null` after the process `pid` is gone belongs to a call that was killed, or that could not save the file at its end.
 
 What a tool was asked and does not tell is `"unknown"`, as cicidi/walter-worker#272 wants it. `null` means that there is no value: no level was given, or the seat was never asked, which also holds for its `model_answered` and tokens. All outputs of this page use `null` in this sense. The model that was asked for is never written as the one that answered only because nothing else is known.
 
@@ -328,8 +331,10 @@ What a tool was asked and does not tell is `"unknown"`, as cicidi/walter-worker#
 
 - The list is fetched when there is none, and when it is older than seven days at the moment `ww models`, `ww ask` or `ww ask --check` needs it. `ww models --refresh` fetches it at once.
 - When it cannot be fetched, the old list and its time stay as they were and are used. The command says how many days old the list is and why it could not be fetched, and goes on. Every later call tries again, as long as the list is older than seven days. `opencode models --refresh` is started at a refresh too, when OpenCode is there and not kept off, so that OpenCode knows the new models.
-- What is fetched counts as a list when it is valid JSON and has the providers `anthropic` and `openai`, each with at least one model. Anything else counts as not fetched. A price, a family, a release date or levels may be missing for a model. An entry that is not in the form of a model is left out.
+- What is fetched counts as a list when it is valid JSON and has the providers `anthropic` and `openai`, each with at least one model. Anything else counts as not fetched. A price, a family, a release date or levels may be missing for a model. An entry that is not in the form of a model is left out. The form is an object under the model's name, and the name is not empty and holds no space and no control character; the same holds for the name of a provider.
 - A refresh that is broken off leaves the old list as it was.
+- A kept file that is damaged counts as no list. No control character from the list is ever printed.
+- When two calls need a refresh at once, one of them fetches the list, and the other waits for it and uses it. So the comparison is not lost.
 - Nothing about the user or the machine is sent with the request, and no key is needed.
 - Fetching may take at most 30 seconds.
 
@@ -364,7 +369,7 @@ The three commands work the same when a session of Claude Code, Codex or OpenCod
 
 ### PRD-AW — Teams
 
-A team maps names of roles to seats. Teams stand in the setting `ask.teams`, and `ask.team` names the one that is used when none is named. Both can stand in the user's file, for all projects, and in a project's own `.ww/walter-worker.json`, for that project. The project's file is read only in a project of the catalog, as for every setting.
+A team maps names of roles to seats. Teams stand in the setting `ask.teams`, and `ask.team` names the one that is used when none is named. Both can stand in the user's file, for all projects, and in a project's own `.ww/walter-worker.json`, for that project. The project's file is read only in a project of the catalog, as for every setting. A worktree of such a project counts as one, and the file in the worktree itself is read.
 
 ```json
 {"ask": {"team": "mine", "teams": {"mine": {"main": "opus", "critic": "astra", "test-plan": ["glm", "astra"]}}}}
@@ -393,12 +398,13 @@ The setting `ask.off` is a list of what may not be asked. By default it is empty
 - An entry with `/` names one model at one provider, such as `deepseek/deepseek-v4-pro` or `openai/gpt-6.3-astra`.
 - An entry without `/` names a provider, such as `deepseek`, or a model at every provider, such as `gpt-6.3-astra`.
 - Capital letters do not matter. An entry without `/` that is the name of a provider and of a model switches off both.
+- An entry holds for the model also under a longer name of the same model: with a date after it, as `claude-opus-5-6-20261201`, `gpt-6.3-astra-2026-12-11` or the four digits of `deepseek-v4-pro-0813`; with what stands after a `:` or `@`, as `gpt-6-luna@us`; and, for an entry without `/`, behind a maker's name, as `openai/gpt-6.3-astra` at the provider `openrouter`. An entry with a date switches off the name without one too, because that name can lead to the dated model. Two different dates are two models. PRD-AP is stricter where it compares the model that answered, so in case of doubt a text is not sent.
 - An entry is compared with the provider and the model of the seat itself. It works the same when the list of models is old, is missing, or does not have the model or the provider. The check adds a note for an entry that fits nothing in the list, because it may be a typing error; the entry stays in force.
 - A provider that passes the text on to another one counts under its own name. With `openai` switched off, `opencode:opencode/gpt-6.3-astra` is still allowed, because OpenCode's own service gets that text.
 - A seat that is switched off fails the check with that reason, and nothing is sent (PRD-AP). `ww models` shows the model with that reason.
 - The setting is read only from the user's own file.
 
-**Met when**, with a provider switched off, each seat of it fails the check with that reason, no program is started for it, and a seat of another provider in the same call still answers; and when an entry stops a model that is not in the list.
+**Met when**, with a provider switched off, each seat of it fails the check with that reason, no program is started for it, and a seat of another provider in the same call still answers; and when an entry stops a model that is not in the list, and one under each of the longer names.
 
 ### PRD-BC — The rule for Codex
 
@@ -434,8 +440,9 @@ The first word is the full path of `bin/ww` in walter-worker's folder, which is 
 **When there can be a rule.** All of these must be true when the user is asked, and again at each call of the allowed form:
 
 - walter-worker runs from a copy of its code, and not from a checkout (`ww self-install --editable`), where a session could change the program itself.
+- The folder for temporary files is neither the home folder nor above it, and lies in no hidden folder of the home folder and in no project of the catalog.
 - The user's settings file, walter-worker's folder and Codex's settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed. In such a place a session could change `ask.off`, the seats or the rule.
-- At a call, these three are the same as when the user agreed. So a variable such as `WW_CONFIG` or `HOME` cannot bring in others.
+- At a call, these three and the folder for temporary files are the same as when the user agreed. So a variable such as `WW_CONFIG`, `HOME` or `TMPDIR` cannot bring in others, and a session cannot widen what can be sent by naming a folder of its choice as the one for temporary files.
 
 **The question.** `ww setup` has a step for the rule. It shows the path of the file, the rule, the full paths of the programs that will be started, and these facts, and then asks:
 
@@ -512,3 +519,4 @@ The second fact names the seats that are not switched off at that moment; those 
 | 0.3.0 | 2026-12-28 | After the review by Fable: a bad seat no longer stops the good ones, `llm.provider: off` as the owner decided it, gentler rules for keys and a report of each place, how the tools are led to a test service, one rule for `ww models`, long calls, and the open ends a test plan would have had to guess |
 | 0.4.0 | 2026-12-28 | The owner's four answers (ARD-AX): PRD-BC, the rule for Codex, with `--new-folder`; the sandbox is known by two signs, because Codex sets the variable outside it too; a tool's program is not taken from a folder that a session can write in |
 | 0.5.0 | 2026-12-28 | After Fable's look at the rule for Codex: PRD-BC has an allowed form of its own, `--from-codex`, with limits, conditions, the text of the question and what stays open; `--new-folder` is gone; PRD-AP: where a tool's program may lie does not depend on the calling folder; PRD-AV: until the rule is built, Codex asks each time |
+| 0.6.0 | 2026-12-28 | The points that the test plan found open are answered: PRD-AL, PRD-AN to PRD-AR, PRD-AT, PRD-AW; `ask.off` holds for the longer names of a model (PRD-AX); a session cannot choose the folder for temporary files (PRD-BC) |
