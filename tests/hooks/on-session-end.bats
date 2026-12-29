@@ -100,15 +100,31 @@ MOCK
   [ "${lines[0]}" != "$own" ]
 }
 
-# Model jobs that wait because Haiku failed and cloud_llm is off (install-and-uninstall DSGN-D):
-# redone first, so a job this session queues waits for a later session event.
-@test "retries the waiting model jobs before this session's own, and only when some wait" {
+# Model jobs that wait because Haiku failed and cloud_llm is off (install-and-uninstall DSGN-D): redone
+# last, because a training run can leave hundreds, and the session that ended waited for them.
+@test "retries the waiting model jobs after this session's own work, and only when some wait" {
   mkdir -p "$WW/llm-queue"
   echo '{}' > "$WW/llm-queue/summary-s0.json"
+  sleep 0.05
   run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
   [ "$status" -eq 0 ]
-  _wait_calls 4
+  _wait_calls 6
   run cat "$TEST_TMP/calls"
-  [[ "${lines[0]}" == "llm-queue retry"* ]]
-  [ "${lines[1]}" = 'analytics import-session {"session_id":"s1"}' ]
+  [ "${lines[0]}" = 'analytics import-session {"session_id":"s1"}' ]
+  [ "${lines[4]}" = 'handoff auto {"session_id":"s1"}' ]
+  [[ "${lines[5]}" == "llm-queue retry"* ]]
+}
+
+@test "a job this session queues itself waits for a later session event" {
+  cat > "$TEST_TMP/bin/coworker" <<MOCK
+#!/usr/bin/env bash
+cat >/dev/null
+echo "\$*" >> "$TEST_TMP/calls"
+[ "\$1 \$2" != "memory capture" ] || { mkdir -p "$WW/llm-queue"; echo '{}' > "$WW/llm-queue/capture-s1.json"; }
+MOCK
+  run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
+  _wait_calls 5
+  sleep 0.5
+  [ -e "$WW/llm-queue/capture-s1.json" ]
+  ! grep -q "llm-queue" "$TEST_TMP/calls"
 }

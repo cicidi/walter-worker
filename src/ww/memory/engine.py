@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .llm import ModelUnavailable
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,6 +45,9 @@ def extract_and_store(
 
     Returns:
         ExtractionResult with lessons, skill_candidates, and stats.
+
+    Raises:
+        ModelUnavailable: no model answered, so the session is still to be done.
     """
     from ww.memory.capture import _get_skill_threshold, end_of, session_end_prompt
 
@@ -92,9 +97,13 @@ def extract_and_store(
                     data = json.loads(response2.content.strip())
                 else:
                     raise
+            except ModelUnavailable:
+                raise
             except Exception:
                 logger.error("LLM extraction failed for %s", session_id)
                 return ExtractionResult()
+    except ModelUnavailable:
+        raise
     except Exception as exc:
         logger.error("LLM extraction failed: %s", exc)
         return ExtractionResult()
