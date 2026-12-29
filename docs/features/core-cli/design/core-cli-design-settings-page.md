@@ -81,7 +81,16 @@ The file is `~/.ww/ww-config.json`; where the folder is still `~/.coworker`, it 
 
 **Taking over, and the programs that are not updated.** This implements PRD-AL, PRD-AS and PRD-AT.
 
-*The sign.* `taken_over` in `ww-config.json` lists the older places by name: `walter-worker.json`, `flags.json`, `coworker.yaml`, `plugin options`, `notify-off`, `feature-notes/off`. An older place counts until its name is there. That the file exists says nothing: the user may have written it by hand or brought it from another machine. In such a file the list is missing, so everything older still counts below it, `walter-worker.json` included, and the next change takes it over. A later version that takes over one more place adds its name.
+*The sign.* `taken_over` in `ww-config.json` lists the older places by name: `walter-worker.json`, `flags.json`, `coworker.yaml`, `plugin options`, `notify-off`, `feature-notes/off`. An older place counts until its name is there. That the file exists says nothing: the user may have written it by hand. In such a file the list is missing, so everything older still counts below it, `walter-worker.json` included, and the next change takes it over. A later version that takes over one more place adds its name.
+
+*A file from another machine.* A `ww-config.json` that is copied from a machine that has moved brings the list of that machine along. So the older places of this machine no longer count, although nobody took them over:
+
+- What stood only there is lost without a word. A skill that was switched off here runs again, and notes are taken again although `memory.capture` was off in this machine's `walter-worker.json`.
+- `walter-worker.json` is still a file of its own here. That looks like a move that stopped after step 4 below, so the page and `ww check` name the settings that differ, and the user says which value counts.
+- For `flags.json` and `opencode.enabled`, `ww check` has the line for an old copy that differs. But the next change writes the old copies over them, and step 1 makes no copy first, because the list is there.
+- Nobody names an option of the plugin, `sdd_scope`, `notify-off` or `feature-notes/off`.
+
+Nothing is deleted before the first change. IMPL-Y has to settle this. At least the older places must be copied before the first write, also when the list is there, and what they say otherwise must be named. The other direction does no harm: a file from a machine that has not moved has no list.
 
 *When.* Reading changes nothing. The first change moves everything at once: a change on the page, `ww config set`, `ww flag`, or `ww config move`, which does only that. The start of a session does not move anything, because it runs in many sessions at once and nobody reads what it says. With `WW_CONFIG` nothing is moved; the file that it names is written as it is.
 
@@ -159,6 +168,8 @@ At the top stand a line for searching, and three filters: all, what is off, what
 - when a change takes effect, if not at once;
 - the projects in which something else holds, as on the Flags page.
 
+**Seats and teams.** `ask.seats` and `ask.teams` are put together name by name ([DSGN-K](core-cli-design-settings.md)): the names that come with walter-worker, and the user's. The page shows both and says which are the user's. A change writes only the user's own names into the file. If it wrote what is shown, the shipped seats would stand in the file with today's models, and an update could no longer change them. A shipped name that the user changes becomes one of the user's own, and "back to the default" takes it out of the file.
+
 **When the page cannot change it.** The control is off and a sentence says who decides: "The variable WW_NOTIFY decides this. Take it out of your shell to change it here." The same holds for a variable under `env` in Claude Code's `settings.json` and for the level of [DSGN-X](#dsgn-x): "Only in the terminal: `ww config set dashboard.projects_root <folder>`". On another machine every control is off, with one sentence at the top: "Settings are changed on the machine itself." A project's value does not lock the machine's; it is named beside it.
 
 **Before a dangerous change** the page says in one sentence what follows and offers two buttons, the change by its name ("Send content to DeepSeek") and "Leave it". The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error `confirm`), so no page can forget it. `ww config set` asks at a terminal, and without one it needs `--yes`.
@@ -188,7 +199,7 @@ At the top stand a line for searching, and three filters: all, what is off, what
 | Models | Stand-in when Claude does not answer | `llm.fallback` | off | M | |
 | Models | Model of the stand-in | `llm.fallback_model` | the service's own | M | |
 | Models | Address of the stand-in | `llm.base_url` | the service's own | T | |
-| Models | Key of the stand-in | `llm.auth` | the service's variable | M | |
+| Models | Key of the stand-in | `llm.auth` | the service's variable | T | |
 | Models | Reach Claude the way the shell says | `llm.keep_claude_env` | off | T | |
 | Asking other models | Models by a short name | `ask.seats` | five | M | |
 | Asking other models | Teams | `ask.teams` | three | M | |
@@ -322,3 +333,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First draft: DSGN-T to DSGN-Y (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review with 22 points: `taken_over`, what counts is gathered, `ww config undo-move`, the default for older programs (DSGN-U); a file that cannot be read asks no model (DSGN-V); no changes from other machines, more questions (DSGN-W, DSGN-X); DSGN-AC added |
+| 0.2.1 | 2026-12-28 | Three corrections before the build: `llm.auth` is level T like every secret, and seats and teams are written by the user's own names only (DSGN-W); a file from another machine that has moved brings its list along (DSGN-U) |

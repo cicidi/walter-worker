@@ -118,6 +118,7 @@ Verify: each of these with the version before this one installed in a second env
 
 - The older version reads and writes the same file after the move, and a skill, OpenCode and the cloud model that were off are off for both, also after "back to the default" and after the start hook of the older plugin has run.
 - A `ww-config.json` written by hand beside a `walter-worker.json` with `memory.capture` off: it stays off before and after the first change.
+- A `ww-config.json` with `taken_over`, brought from another machine, beside a `walter-worker.json`, a `flags.json` and a `notify-off` of this one: what this machine said otherwise is named before the first change, and a copy of it is there after it.
 - A tracker line and an option that differ: the same tracker counts before and after.
 - A move that is stopped after each of its steps is finished by the next change and makes no second copy.
 - `ww config undo-move` gives the older files back byte for byte, except a server that was added to `coworker.yaml` meanwhile, which stays; the next change with the new program is refused; `ww restore config-move` refuses.
@@ -207,3 +208,4 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 | 0.1.0 | 2026-12-28 | First draft: IMPL-U to IMPL-AE (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review: IMPL-Z is part of IMPL-Y; IMPL-AF and IMPL-AG added; the rule (IMPL-AC) before the cleaning (IMPL-AB), and also for the agents that `ww` starts; what waits for #286; #272 and #301 are merged (ARD-Z, ARD-AA, ARD-AB) |
 | 0.2.1 | 2026-12-28 | The test plan of IMPL-V, IMPL-W and IMPL-X is written |
+| 0.2.2 | 2026-12-28 | IMPL-Y: a file that comes from another machine with its list |

@@ -64,7 +64,7 @@ Not the default: a value in `ww-config.json`, because every session that opens t
 **Depends on:** ARD-Q
 
 Sessions run for days with the hooks they started with, and a machine updates its tools at different times. With a link both names are one file, and today's code read and wrote through it in the trial. A second file with a copy was rejected for the settings themselves, because two files that both are written soon differ. For `flags.json` and the switch in `coworker.yaml` a link is not possible, since their form is another; there a copy is written that the new program never reads.
-The list `taken_over` is needed because the file can exist before anything was taken over: written by hand, or brought from another machine.
+The list `taken_over` is needed because the file can exist before anything was taken over: written by hand, or brought from a machine that has not moved. A file from a machine that has moved brings that machine's list along; what then happens stands in [DSGN-U](../design/core-cli-design-settings-page.md#dsgn-u).
 #286 moves a project's text files only when no older session is left, and this move does not wait for that. A settings file is read by walter-worker alone and can have two names. The text files are committed, and three programs of other makers look for each name by itself.
 `ww restore` cannot be the way back, because it writes through the link (tried).
 Rejected: moving at the start of a session (many start at once, and nobody reads the message); keeping the name `walter-worker.json` (the owner named the file).
@@ -109,3 +109,4 @@ The owner on 2026-12-28 in cicidi/walter-worker#302; the words stand in the [PRD
 |---|---|---|
 | 0.1.0 | 2026-12-28 | ARD-Q to ARD-W recorded (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review: ARD-Z, ARD-AA and ARD-AB added (the lead's); ARD-T to ARD-W rewritten, never published |
+| 0.2.1 | 2026-12-28 | ARD-V: a file from another machine can have the list |
