@@ -22,7 +22,8 @@ Usage: opencode-cursor.sh install [--personal] [--tracker-repo OWNER/REPO] [--cl
              link the skills into opencode and cursor, register the opencode analytics plugin.
              Without the Claude Code walter-worker plugin it asks for the two options.
   update     Pull both clones, rebuild when walter-worker changed, refresh the skill links.
-  uninstall  Remove the skill links, the opencode plugin entry and $CW/src/.
+  uninstall  Remove the skill links, the opencode plugin entry and the clones in $CW/src/.
+             A clone with work of your own (changes, commits, stashes) is kept and named.
              The rest of $CW/ (the program, your data and settings) stays.
 
   --personal              this is a personal machine: also link the-super-lab personal-skills/,
@@ -342,6 +343,50 @@ do_update() {
   log "Updated."
 }
 
+# A list under its heading, at most ten lines of it; nothing for an empty one.
+listed() {
+  [ -n "$2" ] || return 0
+  log "  $1:"
+  printf '%s\n' "$2" | sed -n '1,10s/^/    /p'
+  count=$(printf '%s\n' "$2" | wc -l)
+  if [ "$count" -gt 10 ]; then log "    and $((count - 10)) more"; fi
+}
+
+# What is only in this clone and would be lost with it; prints nothing when there is nothing.
+# What Python and Node.js leave there is not listed.
+own_work() (
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
+  dir=$1
+  # Without a .git of its own, git would answer for a repository around it.
+  if [ -e "$dir/.git" ] \
+    && files=$(git -C "$dir" status --porcelain --untracked-files=normal --ignored 2>/dev/null) \
+    && commits=$(git -C "$dir" log --format='%h %s' HEAD --branches --not --remotes 2>/dev/null) \
+    && stashes=$(git -C "$dir" stash list 2>/dev/null) \
+    && trees=$(git -C "$dir" worktree list --porcelain 2>/dev/null); then
+    listed "files that are changed or not in git" "$(printf '%s\n' "$files" | grep -vE \
+      '^!! build/$|^(!!|[?][?]) (.*/)?(__pycache__/|node_modules/|[^/]*\.egg-info/|[^/]*\.pyc|\.DS_Store)$')"
+    listed "commits that are not pushed" "$commits"
+    listed "stashes" "$stashes"
+    listed "other worktrees that use it" "$(printf '%s\n' "$trees" | awk '
+      /^worktree / { n++; tree[n] = substr($0, 10) }
+      /^prunable/ { delete tree[n] }
+      END { for (i = 2; i <= n; i++) if (i in tree) print tree[i] }')"
+  else
+    log "  git cannot read it, so nobody knows what is in it"
+  fi
+)
+
+# Delete a clone, unless it holds work of the user's own. Of a link only the link goes.
+remove_clone() {
+  if [ -L "$1" ]; then rm -f "$1" || die "could not remove $1."; return 0; fi
+  [ -e "$1" ] || return 0
+  own=$(own_work "$1")
+  if [ -z "$own" ]; then rm -rf "$1" || die "could not remove $1."; log "Removed $1."; return 0; fi
+  log "Kept $1, because this is only there:"
+  log "$own"
+  log "  When you do not need it any more: rm -rf \"$1\""
+}
+
 do_uninstall() {
   unlink_ours "$OPENCODE_SKILLS"
   unlink_ours "$CURSOR_SKILLS"
@@ -356,8 +401,19 @@ do_uninstall() {
   if [ -f "$CW/coworker.yaml" ]; then
     py opencode-enabled false || log "Could not set opencode.enabled to false in $CW/coworker.yaml."
   fi
-  rm -rf "$SRC" || die "could not remove $SRC."
-  log "Removed $SRC."
+  if [ -L "$SRC" ]; then
+    rm -f "$SRC" || die "could not remove $SRC."
+    log "Removed the link $SRC; what it leads to is left alone."
+  elif [ -d "$SRC" ]; then
+    remove_clone "$WW"
+    remove_clone "$TSL"
+    if ! rmdir "$SRC" 2>/dev/null; then
+      for left in "$SRC"/* "$SRC"/.[!.]*; do
+        case "$left" in "$WW"|"$TSL") continue ;; esac
+        [ -e "$left" ] && log "Left alone, because this script did not put it there: $left"
+      done
+    fi
+  fi
   log "Kept the rest of $CW (the program, your data, memory, analytics and settings). 'ww purge' deletes it."
 }
 
