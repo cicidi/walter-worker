@@ -383,8 +383,11 @@ def opencode(tmp_path, monkeypatch):
     monkeypatch.delenv("XDG_STATE_HOME", raising=False)
     _write(tmp_path / "bin" / "opencode", "#!/bin/sh\nexit 1\n").chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
-    _write(config.GLOBAL_CONFIG, "opencode:\n  enabled: true\n")
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    os.utime(_write(config.GLOBAL_CONFIG, "opencode:\n  enabled: true\n"), (time.time() - 30 * DAY,) * 2)
     places.make_folder()
+    _registered(tmp_path, _plugin(tmp_path))
 
     def machine(used, marked, version="1.19.5\n", installed=30 * DAY):
         for path, text, ago in ((tmp_path / ".local/state/opencode/prompt-history.jsonl", "SECRETPROMPT", used),
@@ -395,6 +398,10 @@ def opencode(tmp_path, monkeypatch):
                 os.utime(_write(path, text), (time.time() - ago,) * 2)
         return cc.check_opencode_plugin(tmp_path)
     return machine
+
+
+def _registered(home, *folders):
+    _write(home / ".config/opencode/config.json", json.dumps({"provider": {"x": {"apiKey": "SECRETKEY"}}, "plugin": [str(f) for f in folders]}))
 
 
 def _plugin(home):
@@ -415,11 +422,51 @@ def test_opencode_plugin_fails_when_opencode_was_used_after_its_mark(opencode, t
     assert "SECRETPROMPT" not in detail
     ok, detail = opencode(3600, None)
     assert not ok and "never" in detail
-    # Support that was only switched on: nothing is installed.
-    (_plugin(tmp_path) / "mark.ts").unlink()
-    _plugin(tmp_path).rmdir()
+    assert "~/.local/share/opencode/log" in detail
+
+
+def test_opencode_plugin_that_is_not_installed(opencode, tmp_path):
+    """Support was switched on and the script never run: starting OpenCode again changes nothing."""
+    opencode(60, None)
+    for left in ((), ("another-plugin",), (tmp_path / "gone/.opencode/coworker-analytics",)):
+        _registered(tmp_path, *left)
+        ok, detail = cc.check_opencode_plugin(tmp_path)
+        assert not ok and "edit gate" in detail and "SECRET" not in detail
+        assert detail.index("opencode-cursor.sh | sh -s -- install") < detail.index("start it again")
+    (tmp_path / ".config/opencode/config.json").unlink()
+    assert cc.check_opencode_plugin(tmp_path)[0] is False
+    # What was done before the support was switched on is no news.
+    assert opencode(400 * DAY, None) is None
+
+
+@pytest.mark.parametrize("entry", ['"{}"', '"file://{}/index.ts"', '["{}/", {{"a": 1}}]'])
+@pytest.mark.parametrize("file", ["config.json", "opencode.json", "opencode.jsonc"])
+def test_opencode_plugin_of_another_checkout_has_its_own_age_and_advice(opencode, tmp_path, entry, file):
+    opencode(60, None)
+    (tmp_path / ".config/opencode/config.json").unlink()
+    other = tmp_path / "work/.opencode/coworker-analytics"
+    _write(tmp_path / ".config/opencode" / file, '// mine\n{"plugin": [%s]}' % entry.format(other))
+    _write(other / "mark.ts", "")
+    assert cc.check_opencode_plugin(tmp_path) is None           # it came just now
+    os.utime(other / "mark.ts", (time.time() - 30 * DAY,) * 2)
     ok, detail = cc.check_opencode_plugin(tmp_path)
-    assert not ok and "opencode-cursor.sh | sh -s -- install" in detail
+    assert not ok and "~/work" in detail and "opencode-cursor.sh" not in detail
+    (other / "mark.ts").unlink()
+    assert cc.check_opencode_plugin(tmp_path) is None           # it is older than the mark
+
+
+def test_opencode_plugin_names_what_is_in_the_way_of_its_mark(opencode, tmp_path):
+    opencode(60, None)
+    (tmp_path / ".coworker/status/opencode-plugin").mkdir(parents=True)
+    ok, detail = cc.check_opencode_plugin(tmp_path)
+    assert not ok and "status/opencode-plugin is a folder" in detail and "edit gate" not in detail
+
+
+def test_opencode_plugin_is_skipped_when_coworker_yaml_is_damaged(opencode, tmp_path):
+    for text in ("a: [\n", "opencode: 7\n"):
+        opencode(60, None)
+        config.GLOBAL_CONFIG.write_text(text)
+        assert cc.check_opencode_plugin(tmp_path) is None
 
 
 def test_opencode_plugin_reads_nothing_of_a_damaged_mark_but_its_time(opencode, tmp_path):
@@ -437,6 +484,7 @@ def test_opencode_plugin_reads_nothing_of_a_damaged_mark_but_its_time(opencode, 
     {"used": 60, "marked": None, "installed": 3600},              # a session older than the update can still be open
     {"used": 60, "marked": 5 * DAY, "installed": 6 * DAY},
     {"used": 40 * DAY, "marked": None},                           # used before the plugin was installed
+    {"used": 32 * DAY, "marked": None, "installed": 90 * DAY},    # used before the support was switched on
     {"used": 60, "marked": None, "installed": None},              # the plugin is older than the mark
     {"used": -2 * DAY, "marked": 60}, {"used": 60, "marked": -2 * DAY}])  # the clock was ahead
 def test_opencode_plugin_is_skipped_when_nothing_is_certain(opencode, tmp_path, case):

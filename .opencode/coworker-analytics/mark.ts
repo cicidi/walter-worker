@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from "fs"
+import { randomUUID } from "crypto"
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "fs"
 import { dirname, join } from "path"
 import { coworkerBin } from "./session-end"
 
@@ -18,11 +19,18 @@ export function stillHere(): void {
   last = now
   const bin = coworkerBin()
   if (!bin) return
+  const mark = join(bin, "..", "..", "status", "opencode-plugin")
+  const fresh = `${mark}.${randomUUID()}`
   try {
-    const mark = join(bin, "..", "..", "status", "opencode-plugin")
     mkdirSync(dirname(mark), { recursive: true })
-    writeFileSync(mark, version + "\n")
-  } catch {}
+    // Never into what stands there: it can be read-only, a link to another file, or a pipe that nobody reads.
+    writeFileSync(fresh, version + "\n", { flag: "wx" })
+    renameSync(fresh, mark)
+  } catch {
+    try {
+      rmSync(fresh, { force: true })
+    } catch {}
+  }
 }
 
 // OpenCode gives a plugin its version only over its own service, which answers inside the process. Nothing waits for it:

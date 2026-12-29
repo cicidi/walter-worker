@@ -297,3 +297,23 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   _drive "[]"
   [[ "$status" = 0 && ! -e "$WW/status" ]]
 }
+
+@test "what stands where the mark belongs is replaced and never written into" {
+  MARK="$WW/status/opencode-plugin"
+  mkdir "$WW/status"
+  for made in 'echo old > "$MARK"; chmod 400 "$MARK"' 'ln -s "$TEST_TMP/mine" "$MARK"' 'ln "$TEST_TMP/mine" "$MARK"' 'ln -s "$TEST_TMP/none" "$MARK"' 'mkfifo "$MARK"'; do
+    echo mine > "$TEST_TMP/mine"
+    rm -f "$MARK"
+    eval "$made"
+    run timeout 10 bun "$TEST_TMP/drive.ts" "$PLUGIN" "$PROJ" '[["wait",50]]'
+    echo "$made: $status $output"
+    [ "$status" = 0 ]
+    [[ -f "$MARK" && ! -L "$MARK" && "$(cat "$MARK")" = 1.19.5 ]]
+    [[ "$(cat "$TEST_TMP/mine")" = mine && ! -e "$TEST_TMP/none" ]]
+  done
+  # A folder cannot be replaced; nothing is left beside it.
+  rm "$MARK"
+  mkdir "$MARK"
+  _drive '[["wait",50]]'
+  [[ "$status" = 0 && "$(ls -A "$WW/status")" = opencode-plugin && -z "$(ls -A "$MARK")" ]]
+}
