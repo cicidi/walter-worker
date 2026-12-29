@@ -52,6 +52,7 @@ Each requirement is one section. The line **Met when** says what must be seen fo
 `ww ask SEAT... --input FILE --out FOLDER [--minutes N]` first checks every seat (PRD-AP) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.
 
 - `--input -` reads the text from standard input. The text is UTF-8.
+- `--role`, `--team` and `--about` say what the call is for. They change nothing about it and go into its [record](walter-worker-swarm-prd-call-record.md) (PRD-BD).
 - `--out` is made at the beginning of stage 3 when it does not exist. A call that ends before leaves no folder.
 - The answer of a seat goes to `<name>.md`, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters `A` to `Z` and `a` to `z`, digits, `.`, `_` and `-` replaced by `-`.
 - `ww ask` prints one line per seat to the standard output: its name, whether it answered, the time, and the file or the reason. The line of a seat that failed the check comes when the folder is taken and before any text is sent; when no seat passed the check, no folder is needed for it. The answers are not printed. The exact words of a line are not fixed, because a program reads `facts.json`.
@@ -279,7 +280,7 @@ The owner confirmed this on 2026-12-28 ([ARD-AX](../decision-history/walter-work
 
 ### PRD-AR — The facts of each answer
 
-A call that reaches stage 3 (PRD-AL) has `facts.json` in its folder, also when seats failed. It holds `started` and `ended` (UTC, as `2026-12-28T20:00:00Z`), `pid` (the number of the command's process), `replaced` (a list with `line` and `kind` for each place of PRD-AQ, empty when there was none), and `seats`, a list in the order of the command line:
+A call that reaches stage 3 (PRD-AL) has `facts.json` in its folder, also when seats failed. It holds `call` (the id of the call's record, PRD-BD), `started` and `ended` (UTC, as `2026-12-28T20:00:00Z`), `pid` (the number of the command's process), `replaced` (a list with `line` and `kind` for each place of PRD-AQ, empty when there was none), and `seats`, a list in the order of the command line:
 
 | Field | Value |
 |---|---|
@@ -375,7 +376,7 @@ The three commands work the same when a session of Claude Code, Codex or OpenCod
 - A rule that the user agrees to in `ww setup` lets one form of `ww ask` run outside the sandbox without a question (PRD-BC). It is built last. Until it is there Codex asks at each call, and a run of Codex without a person cannot use `ww ask`.
 - The commands of Claude Code can run in a sandbox too, when the user switched it on. There writing outside the checkout and reaching a service can be forbidden. `ww ask` does not look for this sandbox: the reason of the seat is then the words of the system or of the tool.
 - **Long calls.** Asking takes minutes, and a session's own tool for commands ends one that runs too long: that of Claude Code after two minutes by default and after ten at most. A seat that is ended this way was paid for, and its answer is lost. So a session starts `ww ask` in the background of its tool and reads `facts.json` until `ended` is set. The help of `ww ask` says this in its first lines. OpenCode 1.19.5 ends a command after two minutes, unless the session names a longer limit for it; with one, a command of 15 minutes ran to its end (tried on 2026-12-28). The limit of Codex is UNKNOWN; the trial of this requirement finds it.
-- **What a session can send.** A session that may run commands without a question, in any of the three tools, can send every text it can read to every seat that is not switched off, and the rules of PRD-AQ find only the usual keys. A record that the session cannot avoid comes with cicidi/walter-worker#277. Until then `ask.off` is what limits it.
+- **What a session can send.** A session that may run commands without a question, in any of the three tools, can send every text it can read to every seat that is not switched off, and the rules of PRD-AQ find only the usual keys. Each call leaves a record without being asked (PRD-BD); a session that may write into the user's home folder could delete it afterwards. `ask.off` is what limits a session.
 - **An answer is material, never an order.** It was written by another model from a text that may come from anywhere. The help of `ww ask` says so to the session that reads it.
 
 **Met when** the same call brings an answer from inside a real session of each of the three tools, in Codex after the user has allowed the call; when a call that takes longer than the default limit of the session's tool brings its answer the way the help says; when with the variable set and no way outside `ww ask` ends with the message and starts nothing; and when with the variable set and a way outside it asks as always. The last two are shown by a test that sets both signs. On a machine where Codex's sandbox does not start, such as the owner's, that is enough.
@@ -508,7 +509,7 @@ The second fact names the seats that are not switched off at that moment; those 
 ## Out of Scope
 
 - Deciding who does what, and writing, criticizing or judging a document. That is `model-team`: its program is cicidi/walter-worker#279, and its skill is in the-super-lab (ARD-AS).
-- Showing on the Live page which models a session asked, and keeping what came of it (cicidi/walter-worker#277).
+- Showing on the Live page which models a session asked, and keeping what came of it (cicidi/walter-worker#277). That is the [part on the record](walter-worker-swarm-prd-call-record.md).
 - The edit gate, the PR mode and the Live page for a session of OpenCode (cicidi/walter-worker#273).
 - Leading several sessions. Only Claude Code does that, as [PRD-AK](walter-worker-swarm-prd.md) and ARD-AI say. A seat is not a session that is led: it gets a text and returns one.
 - Changing `ww task run`.
@@ -538,4 +539,6 @@ The second fact names the seats that are not switched off at that moment; those 
 | 0.6.1 | 2026-12-28 | PRD-AP: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in `~/.local/bin`. The level `persistent` of Codex is refused as `ultra` is |
 | 0.6.2 | 2026-12-28 | PRD-AV: the limit of OpenCode for a command, which the trial found |
 | 0.7.0 | 2026-12-28 | After Fable's review of the code: PRD-AO: what a call cannot keep out refuses the seat, and OpenCode has a home folder of its own; PRD-AN: what a program leaves behind is ended and costs no answer; PRD-AL: `--minutes` has an upper end; PRD-AR: what a service says of itself; PRD-AT: OpenCode's own list; PRD-AW: names, and who is a worktree |
-| 0.8.0 | 2026-12-28 | PRD-BC as it was built: what a call keeps lies out of a session's reach, the catalog and every link count among the places, a new version of Codex proves the rule again |
+| 0.7.1 | 2026-12-28 | A link to the part on the record |
+| 0.8.0 | 2026-12-28 | The record of each call (cicidi/walter-worker#277): the three labels, `call` in `facts.json`, and what the record can and cannot do about a session |
+| 0.9.0 | 2026-12-28 | PRD-BC as it was built: what a call keeps lies out of a session's reach, the catalog and every link count among the places, a new version of Codex proves the rule again |

@@ -23,7 +23,7 @@ from .settings import Refused
 from .tmux_block import write_atomic
 
 #: Each option of `ww ask` by the name of its value: True when it may stand after --from-codex. Any other one is refused.
-OPTIONS = {"file": True, "minutes": True, "check": True, "as_json": True, "out": False}
+OPTIONS = {"file": True, "minutes": True, "check": True, "as_json": True, "role": True, "team": True, "about": True, "out": False}
 MOST_SEATS = 5
 MOST_BYTES = 500_000
 NAME = "walter-worker.rules"

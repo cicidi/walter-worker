@@ -9,10 +9,9 @@ import tempfile
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
 from pathlib import Path
 
-from . import places, seats, teams
+from . import asks, places, seats, teams
 from .ask_check import SANDBOX, Checked, Checker, about_list, in_codex_sandbox, list_for
 from .ask_run import Ended, Programs, Stopped, held_back
 from .ask_tool import Failed, count, reason
@@ -139,10 +138,6 @@ def replace_facts(folder: Path, facts: dict) -> None:
         draft.unlink(missing_ok=True)
 
 
-def _now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 def _first_facts(checked: Checked) -> dict:
     """What is known of a seat before it is asked."""
     seat, failed = checked.seat, bool(checked.reason)
@@ -164,6 +159,9 @@ class Call:
         self.configured, self.names = list(configured.values()), list(configured)
         self.out, self.err, self.programs = out, err, Programs()
         self.sandboxed, self.fixed = False, fixed
+        self.id = asks.new_id()
+        #: For each seat that has ended the phrase of its failure, or None, and the time.
+        self.ends: dict[str, tuple[str | None, str]] = {}
 
     def check(self, scratch: Path) -> tuple[Checker, list[Checked]]:
         """Stage 2: every seat in a thread of its own."""
@@ -210,10 +208,11 @@ class Call:
         for line in ([] if bad_only else c.limits) + c.notes:
             say(f"  {seat.name}: {line}" if bad_only else f"  {line}")
 
-    def ask(self, text: str, folder: Path | None, minutes: int) -> int:
+    def ask(self, text: str, folder: Path | None, minutes: int, role: str = "", team: str = "", about: str = "") -> int:
         """Send the text to every seat that passes the check, and write the files. The exit code.
 
         Without a folder the answers go to a new one in the folder for temporary files, which only the user can open.
+        The call leaves a record under `self.id`, with the three labels (PRD-BD).
         """
         names, self.place = [seat.name for seat in self.seats], folder
         check_files(names)
@@ -223,9 +222,14 @@ class Call:
             checker, checked = self.check(Path(scratch))
             good = [c for c in checked if not c.reason]
             text, places = redact_for_review(text)
-            facts = {"started": _now(), "ended": None, "pid": os.getpid(), "replaced": places, "seats": [_first_facts(c) for c in checked]}
+            facts = {"call": self.id, "started": asks.now(), "ended": None, "pid": os.getpid(), "replaced": places, "seats": [_first_facts(c) for c in checked]}
+            record = asks.Record(self.id, len(text), facts["started"], {"role": role, "team": team, "about": about})
+            self.ends = {c.seat.name: (c.phrase, facts["started"]) for c in checked if c.reason}
             if not good:
                 self._say_not_asked(checked)
+                if not self.sandboxed:
+                    record.write(facts["seats"], self.ends)
+                    record.finish(self.err)
                 return 2
             taken = False
             try:
@@ -236,17 +240,22 @@ class Call:
                     taken = True
                 if folder != self.place:
                     self.out(f"The answers go to {self.place}")
+                record.write(facts["seats"], self.ends)
                 self._say_not_asked(checked)
                 self.say_places(places, self.err)
-                self._send(checker, checked, facts, text, folder, minutes)
-                return self._finish(folder, facts)
+                self._send(checker, checked, facts, text, folder, minutes, record)
+                code = self._finish(folder, facts)
             except BaseException as exc:
                 # Whatever ends the call: from the moment that facts.json is there it gets its end.
                 if taken:
                     self._finish(folder, facts)
+                    record.write(facts["seats"], self.ends)
+                    record.finish(self.err)
                 if not taken or not isinstance(exc, Ended):
                     raise
                 return ENDED
+            record.finish(self.err)
+            return code
 
     def _say_not_asked(self, checked: list[Checked]) -> None:
         for c in checked:
@@ -259,8 +268,9 @@ class Call:
         """Write the last facts.json. The exit code."""
         for f in facts["seats"]:
             if f["ok"] is None:
+                self.ends[f["seat"]] = asks.STOPPED, asks.now()
                 f |= {"ok": False, "reason": STOPPED}
-        facts["ended"] = _now()
+        facts["ended"] = asks.now()
         try:
             replace_facts(folder, facts)
         except OSError as exc:
@@ -268,7 +278,8 @@ class Call:
             return 1
         return 0 if all(f["ok"] for f in facts["seats"]) else 1
 
-    def _send(self, checker: Checker, checked: list[Checked], facts: dict, text: str, folder: Path, minutes: int) -> None:
+    def _send(self, checker: Checker, checked: list[Checked], facts: dict, text: str, folder: Path, minutes: int,
+              record: asks.Record) -> None:
         """Stage 3: every good seat in a thread of its own; each answer is written when it arrives."""
         writing = threading.Lock()
 
@@ -279,13 +290,16 @@ class Call:
                 answer, seat_facts["seconds"] = tool.ask(c.seat, text, minutes)
                 seat_facts |= {"model_answered": answer.model or "unknown", "tokens_in": _known(count(answer.tokens_in)), "tokens_out": _known(count(answer.tokens_out))}
                 if answer.model and not is_same_model(c.seat.model, answer.model):
-                    raise Failed(f"{answer.model} answered, and {c.seat.model} was asked")
+                    raise Failed(f"{answer.model} answered, and {c.seat.model} was asked", asks.ANOTHER_MODEL)
                 with writing:
                     save_answer(folder, name, answer.text)
+                self.ends[c.seat.name] = None, asks.now()
                 seat_facts |= {"ok": True, "file": name}
             except Stopped:
+                self.ends[c.seat.name] = asks.STOPPED, asks.now()
                 seat_facts |= {"ok": False, "reason": STOPPED}
             except (Failed, OSError) as exc:
+                self.ends[c.seat.name] = getattr(exc, "phrase", asks.NOT_SAVED), asks.now()
                 seat_facts |= {"ok": False, "reason": reason(str(exc)), "seconds": getattr(exc, "seconds", seat_facts["seconds"])}
             return seat_facts
 
@@ -297,7 +311,9 @@ class Call:
         with ThreadPoolExecutor(len(todo)) as pool:
             try:
                 for future in as_completed([pool.submit(one, c, f) for c, f in todo]):
-                    say(future.result())
+                    done = future.result()
+                    record.write(facts["seats"], self.ends)
+                    say(done)
             except BaseException:
                 self.programs.stop()  # then every thread comes to its end, and the pool can be left
                 raise

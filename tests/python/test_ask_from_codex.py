@@ -114,7 +114,7 @@ def unnoticed(command) -> list[str]:
 def test_every_option_is_allowed_or_refused_by_name(monkeypatch):
     command = main.commands["ask"]
     assert not unnoticed(command)
-    assert {name for name, allowed in codex_rule.OPTIONS.items() if allowed} == {"file", "minutes", "check", "as_json"}
+    assert {name for name, allowed in codex_rule.OPTIONS.items() if allowed} == {"file", "minutes", "check", "as_json", "role", "team", "about"}
     monkeypatch.setattr(command, "params", [*command.params, click.Option(["--invented"])])
     assert unnoticed(command) == ["invented"]
 

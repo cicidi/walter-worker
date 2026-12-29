@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import model_list, seats
+from . import asks, model_list, seats
 from .ask_claude import Claude
 from .ask_codex import Codex
 from .ask_opencode import OpenCode
@@ -42,6 +42,7 @@ def in_codex_sandbox() -> bool:
 class Checked:
     seat: Seat
     reason: str = ""  # "": the seat is good
+    phrase: str = ""  # the reason as the record keeps it
     limits: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -66,7 +67,7 @@ class Checker:
             self._points(seat)
             found.limits = self.tools[seat.tool].limits()
         except Refused as exc:
-            found.reason = reason(str(exc))
+            found.reason, found.phrase = reason(str(exc)), exc.phrase or asks.NOT_READY
         if not found.reason and self.models.state(seat):
             found.notes.append(self.about_state(seat))
         found.notes += self.no_model
@@ -78,21 +79,21 @@ class Checker:
         tool.login(seat.provider)
         levels = self.levels(tool, seat)
         if seat.level in tool.no_levels:
-            raise Refused(f"the level {seat.level} {tool.no_levels[seat.level]}")
+            raise Refused(f"the level {seat.level} {tool.no_levels[seat.level]}", asks.NO_SUCH_MODEL)
         if seat.level and seat.level not in levels:
-            raise Refused(f"{seat.model} has no level {seat.level!r}; " + (f"it has {', '.join(levels)}" if levels else "it has no levels"))
+            raise Refused(f"{seat.model} has no level {seat.level!r}; " + (f"it has {', '.join(levels)}" if levels else "it has no levels"), asks.NO_SUCH_MODEL)
         tool.ready(seat)
 
     def usable(self, tool: Tool, seat: Seat) -> None:
         """The points that need no program. Raises Refused."""
         if self.provider == "off" and tool.name != "claude":
-            raise Refused(f"llm.provider is off, which keeps texts from {tool.title}")
+            raise Refused(f"llm.provider is off, which keeps texts from {tool.title}", asks.SWITCHED_OFF)
         if self.sandboxed:
             raise Refused(SANDBOX)
         if entry := seats.switched_off(seat, self.off):
-            raise Refused(f"{seat.full} is switched off by the entry {entry!r} in ask.off")
+            raise Refused(f"{seat.full} is switched off by the entry {entry!r} in ask.off", asks.SWITCHED_OFF)
         if not tool.program:
-            raise Refused(f"{tool.title}: {tool.missing}")
+            raise Refused(f"{tool.title}: {tool.missing}", asks.TOOL_MISSING)
 
     def levels(self, tool: Tool, seat: Seat) -> list[str]:
         """The levels of the model. Raises Refused when there is no such model for this tool (the table of PRD-AP)."""
@@ -100,17 +101,17 @@ class Checker:
         if offered is not None and seat.model in offered:
             return offered[seat.model]
         if state == "gone" or state and offered is not None:
-            raise Refused(self.about_state(seat))
+            raise Refused(self.about_state(seat), asks.NO_SUCH_MODEL)
         if offered is None and row:
             known = tool.levels()
             return [level for level in row["levels"] if level in known]
         if offered is None and not self.models.rows:
             raise Refused(f"{seat.model} cannot be checked: there is no list of models ({self.models.problem or 'it is missing'})")
         if row and tool.name == "codex":
-            raise Refused(f"Codex {tool.version} does not know {seat.model}; update Codex")
+            raise Refused(f"Codex {tool.version} does not know {seat.model}; update Codex", asks.NO_SUCH_MODEL)
         if row:
-            raise Refused(f"OpenCode does not offer {seat.full}")
-        raise Refused(f"there is no such model as {seat.full}")
+            raise Refused(f"OpenCode does not offer {seat.full}", asks.NO_SUCH_MODEL)
+        raise Refused(f"there is no such model as {seat.full}", asks.NO_SUCH_MODEL)
 
     def about_state(self, seat: Seat) -> str:
         """That a model is gone or goes away, with the newest of its family (PRD-AU)."""

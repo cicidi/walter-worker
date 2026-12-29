@@ -227,6 +227,7 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 | `state`, `since`, `ready_for` | The state (`working`, `waiting`, `ready`, `idle`, `ended`, or `unknown`), when it began, and for a ready session what it is ready for: merge, pr, commit, review, or done |
 | `question`, `reply`, `prompt` | The open question with its answers, how the last reply ended, and the user's last words |
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
+| `asks` | The models the session asked with `ww ask` in the last 48 hours: tool, model, role, state and times, in the order of the card ([walter-worker-swarm DSGN-AG](../../../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md#dsgn-ag--the-lines-on-the-card)) |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
 | `context` | The tokens in the context and the percentage; after a compaction only `compacted`, the tokens before it; or nothing |
 | `status` | What the status line showed last: the model, its effort, the cost, the lines added and removed, and when (DSGN-CX); or nothing |
@@ -357,3 +358,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.46.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.47.0 | 2026-12-27 | DSGN-CB: walter-worker's own model calls are not on the board |
 | 0.47.1 | 2026-12-28 | DSGN-CE: the colors of what was said last (ui ARD-E) |
+| 0.48.0 | 2026-12-28 | DSGN-CM: the field `asks` (cicidi/walter-worker#277) |

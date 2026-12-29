@@ -209,6 +209,8 @@ KEYS: tuple[Key, ...] = (
         "at a message when they changed.", user_only=True),
     Key("hooks.rules_file", "rules.yaml", "The standing rules written into CLAUDE.local.md.",
         env="WW_RULES_FILE", user_only=True, in_folder=True),
+    Key("statusline.github", True, "Whether the status bar shows the branch's pull request. `gh` then asks GitHub about the "
+        "branch, at most once a minute.", user_only=True),
     Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="WW_DASHBOARD_USER",
         user_only=True),
     Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
@@ -233,7 +235,14 @@ class Value:
 
 
 class Refused(ValueError):
-    """A value that cannot be used; the message says which and why."""
+    """A value that cannot be used; the message says which and why.
+
+    `phrase` says why in a few fixed words, where `ww ask` keeps them of a seat (walter-worker-swarm PRD-BH).
+    """
+
+    def __init__(self, why: str = "", phrase: str = "") -> None:
+        super().__init__(why)
+        self.phrase = phrase
 
 
 class Remark(str):
