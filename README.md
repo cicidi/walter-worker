@@ -137,6 +137,9 @@ curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/o
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- uninstall
 ```
 
+Without a network, uninstall with the script on your machine (this path works with `~/.ww` too):
+`sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall`. A clone with changes of your own is kept.
+
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
 A skill name you already have is skipped, never replaced.
 
