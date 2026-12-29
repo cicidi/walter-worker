@@ -85,6 +85,10 @@ The path of a project is stored in full, also when the user types `.` or `~` (PR
 
 `add`, `edit` and `remove` hold a lock (`~/.ww/.project.yaml.lock`) from reading the catalog to writing it, so that two commands at once do not drop each other's change. A command that has to wait says so, and gives up after 30 seconds with exit status 1. So does one that cannot open the lock, at once.
 
+The catalog, a feature's record, `coworker.yaml`, the settings and the flags are written beside the file and put in its place whole.
+When the disk is full, the old file stays. A link stays a link; permissions and group stay.
+What a killed run left beside the file is as private as the file, and the first write a minute later removes it.
+
 Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged, after the others, when the catalog is saved. A command reports it once. An entry without a readable name is called by its number, such as `entry 2`. `add` refuses the name of a wrong entry too. An odd value under owners, on-call or deploy is still read as text when that loses nothing. An owner without a name, a mapping under on-call, or a deploy that is not a mapping counts as wrong, because the next save would delete it.
 
 A file that is not YAML, or that has no list under `projects:`, cannot be read at all. The command then ends with exit status 1 and a message with the path, and for bad YAML with the line, and changes nothing.
@@ -283,3 +287,4 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.33.0 | 2026-12-27 | DSGN-B and `status`: the global file no longer counts as the file of a project; `project add <folder>`; `skill import` of a `skill.md`; the setting `llm.keep_claude_env` |
 | 0.34.0 | 2026-12-28 | DSGN-E: the lock of the catalog (cicidi/walter-worker#300) |
 | 0.35.0 | 2026-12-28 | DSGN-E: how long a command waits for the lock. DSGN-H: the backups of `ww migrate` are never pruned (cicidi/walter-worker#300) |
+| 0.36.0 | 2026-12-28 | DSGN-E: the files of the user are written in one step |
