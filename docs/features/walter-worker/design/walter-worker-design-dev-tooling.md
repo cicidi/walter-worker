@@ -19,7 +19,7 @@ walter-worker is developed mostly by AI agents on the author's machine, where ev
 
 ### DSGN-E — The checks GitHub runs
 
-This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request and on every push to `master`. Its six jobs run independently, each with Python 3.11 where it needs Python.
+This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request and on every push to `master`. Its seven jobs run independently, each with Python 3.11 where it needs Python. The job `macos` runs only on a push.
 
 | Job | What it runs | What it catches |
 |---|---|---|
@@ -29,8 +29,11 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `ww analytics create-db` and `ww status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
 | `bats` | `bats tests/setup/ tests/hooks/` on Linux, with `bun` installed | A failing test of the old uninstall script, a session hook, or the OpenCode plugin |
+| `macos` | `test_tmux_sessions.py`, `test_setup.py`, `test_new_name.py` and `bats tests/hooks/opencode-rules.bats`, on a Mac, after a push to `master` | A test in these files that does not reckon with the login profile, the shell or the tools of macOS |
 
-No job runs on a Mac (ARD-N). Anyone who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. A command that works only on Linux is therefore found when somebody works on a Mac, and no longer by GitHub.
+Only the job `macos` runs on a Mac, and no pull request waits for it (ARD-N, ARD-AG). It has tmux and `bats` from Homebrew and the shell of macOS, bash 3.2. It puts a stand-in for an installed Claude Code into `/usr/local/bin`: the login profile of macOS puts that folder first, and no test may run what stands there. A run costs about 3 minutes of a Mac; this is an estimate from the older jobs on a Mac. [GitHub's standard machines are free for a public repository](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+Anyone who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. Outside the files of that job, a command that works only on Linux is therefore found when somebody works on a Mac, and not by GitHub.
 
 Ruff's version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (QUES-H). `test_skill_versions.py` checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.
 
@@ -176,3 +179,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.9.0 | 2026-12-27 | DSGN-J: `feature_pictures.py` (IMPL-T) |
+| 0.10.0 | 2026-12-28 | DSGN-E: the job `macos` (ARD-AG) |

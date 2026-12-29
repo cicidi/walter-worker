@@ -17,6 +17,7 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 |---|---|---|---|---|
 | **TST-J** | PRD-J | A pull request starts the six jobs, and each reports a result | by hand: look at the checks of a pull request; no test reads the workflow file | pass 2026-12-26 (pull request 205) |
 | **TST-K** | PRD-J | The shell tests of the uninstall script, the hooks and the OpenCode plugin pass | `bats tests/setup/ tests/hooks/`, 91 tests | pass 2026-12-25 |
+| **TST-AI** | PRD-J | The test files that once failed on a Mac pass there, and each skipped test names its reason | CI job `macos`, after a push to `master` | not run: the job has not run yet. On Linux with bash 3.2, tmux 3.6a, no `timeout` and a login profile that reorders `PATH`: pass 2026-12-28 |
 | **TST-L** | PRD-K | With only the `test` extra and no key, the suite has no failure | CI job `test`. By hand: the whole suite apart from `test_llm.py`, with `-m "not real"`, no keys and a temporary home folder | pass 2026-12-26: by hand without `tests/browser`, without keys and started with an empty home folder: 3,023 passed, 33 skipped, none failed |
 | **TST-M** | PRD-K | A test that needs a key has the marker `real`, so that `-m "not real"` leaves it out | by hand: read the tests that check for a key | pass 2026-12-26: `TestExtractAndStore` and `TestReconcile` in `test_engine.py` and `TestSDKSubagent` got the marker; a test without it sees no key (TST-X) |
 | **TST-N** | PRD-L | After the suite has run with an empty temporary home folder, that folder is still empty | CI job `test`, which fails when something is left; `test_no_harm.py` `test_each_test_has_an_empty_home_folder_of_its_own`; by hand with an empty home folder | pass 2026-12-26 |
@@ -42,7 +43,7 @@ Every case must pass. A skipped test counts as not run.
 
 | Requirement | Test cases |
 |---|---|
-| PRD-J | TST-J, TST-K |
+| PRD-J | TST-J, TST-K, TST-AI |
 | PRD-K | TST-L, TST-M; TST-X of the [entry file](walter-worker-test-plan.md) |
 | PRD-L | TST-N |
 | PRD-M | TST-O |
@@ -65,3 +66,4 @@ Every case must pass. A skipped test counts as not run.
 | 0.5.2 | 2026-12-27 | The introduction says when TST-J was looked at; TST-U: the script always refuses the database in use (DSGN-J) |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-27 | TST-AF added |
+| 0.8.0 | 2026-12-28 | TST-AI added |
