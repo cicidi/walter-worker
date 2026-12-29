@@ -31,7 +31,7 @@ This implements PRD-AL, PRD-AN and PRD-AR. The three stages of PRD-AL are carrie
 
 1. **The call is read.** Read the settings and look at the form of every name (DSGN-S). Read the text. Look whether the output folder, or the nearest folder above it that exists, can be written, and whether the names are free.
 2. **The seats are checked.** Look whether this is a sandbox without network (DSGN-Z). Refresh the list of models if it is too old (DSGN-X), and settle with it what stands after an `@`. Check all seats, each in a thread of its own (DSGN-T). Print the reason of each that failed. End here when none is left.
-3. **The seats are asked.** Take the keys out of the text and print the places (DSGN-Y). Make the folder and `facts.json`, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write `facts.json` again at the end.
+3. **The seats are asked.** Take the keys out of the text and print the places (DSGN-Y). Make the folder, for `--new-folder` a fresh one with the mode 0700 whose path is printed first, and `facts.json`, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write `facts.json` again at the end.
 
 Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. On a file system without links the answer is written straight to its name with the same option as `facts.json`, so that a paid answer is not lost. `facts.json` is replaced in one step. So a reader never sees half of a file.
 
@@ -217,7 +217,7 @@ The text goes to standard input. No argument holds any part of it.
 
 **Keys.** `src/ww/redact.py` gets a second function beside `redact`, with the same patterns and the three gentler rules of PRD-AQ. It gives the text back together with the line and the kind of each place. `redact` itself does not change. The new function was tried in a draft: it takes out all 43 secrets of `tests/python/test_redact.py`, leaves its 18 ordinary texts, and changes one place in the 93 documents under `docs/features`, where `redact` changes seven. It runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.
 
-**`llm.provider`.** It is read before any tool is asked. With `off` the adapters of Codex and OpenCode are not called, not even for the check. When the user's settings file cannot be read, `ww models` calls no adapter at all. QUES-Q asks whether that is what the owner wants.
+**`llm.provider`.** It is read before any tool is asked. With `off` the adapters of Codex and OpenCode are not called, not even for the check. When the user's settings file cannot be read, `ww models` calls no adapter at all. The owner confirmed it (ARD-AX).
 
 ### DSGN-Z — Called from each of the three tools
 
@@ -230,11 +230,11 @@ This implements PRD-AV. A calling session leaves variables behind for the comman
 | OpenCode | Asks for permission by its own settings, and runs it with the user's network | Documented; no real session tried |
 | Codex | Runs it in a sandbox without network, unless the user allows it outside | See below |
 
-**In the sandbox of Codex** the variable `CODEX_SANDBOX_NETWORK_DISABLED` is `1`. A comment in Codex's source says that it is set for a command without network ([`codex-rs/core/src/exec.rs`](https://github.com/openai/codex/blob/main/codex-rs/core/src/exec.rs)). It was not seen, because the sandbox does not start on the machine of the trial. `ww ask` looks for it first and ends with the message of PRD-AV.
+**In the sandbox of Codex** the variable `CODEX_SANDBOX_NETWORK_DISABLED` is `1`. It is no sign by itself: a command that a rule allowed ran outside the sandbox and had the variable all the same, with a way to the network and the right to write anywhere (tried). So `ww ask` also asks the system for a way out: it connects a UDP socket to an address outside the machine, which sends no packet and fails when there is no way. Only when the variable is set and this fails does it end with the message of PRD-AV. Outside the sandbox the call succeeded (tried). That it fails inside is an inference from Codex's sandbox having no network; it was not seen, because the sandbox does not start on the machine of the trial.
 
-Codex can also be told by a rule in `~/.codex/rules/default.rules` to run a command outside the sandbox without a question ([its documentation](https://learn.chatgpt.com/docs/agent-configuration/rules)). `ww` does not print such a rule: `prefix_rule(pattern=["ww", "ask"], decision="allow")` would let every later session of Codex send any text it can read to the user's seats. A run of Codex without a person, which cannot ask, therefore cannot use `ww ask`. Whether the owner wants the rule all the same is QUES-V.
+A rule lets `ww ask` out of the sandbox for good (DSGN-AB). Without it, Codex asks the user at each call, and a run of Codex without a person cannot use `ww ask`.
 
-On a Linux that does not let programs open a sandbox, every command inside Codex fails before `ww` starts, so no message of ours can appear there. A command that the user allows outside the sandbox should run there too; that is an inference and was not tried.
+On a Linux that does not let programs open a sandbox, every command inside Codex fails before `ww` starts, so no message of ours can appear there. A command that a rule allows runs there all the same (tried).
 
 ### DSGN-AA — Room for `model-team` and for the record of a call
 
@@ -247,6 +247,41 @@ cicidi/walter-worker#277 will show the calls of a session on its card and keep t
 - The labels role, team and document will come as options of `ww ask`. The names `--role`, `--team` and `--about` stay free for them.
 - `pid` in `facts.json`, the number of the command's own process, tells a call that runs from one that was killed.
 - `facts.json` can get further fields. A reader must ignore those it does not know.
+
+### DSGN-AB — The rule for Codex
+
+This implements PRD-BC. The file is `$CODEX_HOME/rules/walter-worker.rules`, or `~/.codex/rules/walter-worker.rules` without that variable:
+
+```
+# Written by "ww setup" of walter-worker. "ww setup --remove" takes it out.
+# It lets a session of Codex send any text it names to the models you have a login for, without asking you.
+prefix_rule(
+    pattern = ["/home/me/.ww/bin/ww", "ask", "--new-folder"],
+    decision = "allow",
+    justification = "walter-worker: ask other models",
+)
+```
+
+The path is `bin/ww` in walter-worker's folder. It is a link that stays when walter-worker is updated, and it leads to a copy of the program under `~/.ww/tools/` and never to a checkout. The examples that Codex can hold in a rule (`match`, `not_match`) are left out: a wrong one stops Codex from starting, and setup checks the same before.
+
+What Codex 0.180.0 did with this rule, in a settings folder of its own, with a service that asked for these commands and a program in place of `ww` that wrote down each start:
+
+| Command | Seen |
+|---|---|
+| `<path> ask --new-folder glm --input a.md`; with quotes around single words; from another working folder; twice, joined by `&&` | Ran, outside the sandbox, without a question |
+| `<path> purge`; `<path> ask glm --out x`; `ww ask --new-folder glm`, with another `ww` first on the PATH; a link to `<path>` | Did not run outside the sandbox. Neither `ww` was started |
+| The allowed form with `&& touch x`, `; <path> purge`, a second line, `&`, a pipe, `>`, `<<`, `$(...)`, `~/x`, `*.md`, `X=1` before it, `exec` before it, after `unset` or `export` | The whole line stayed in the sandbox. Nothing in it ran outside |
+| The allowed form with a shell of the session's own named for it | The own shell was not used |
+| The allowed form without the rule file | Stayed in the sandbox |
+| A rule file with an unknown word, an unknown function or a wrong example | Codex did not start, and named the file |
+
+These were runs of `codex exec`. That the window of Codex treats a rule the same way is documented ([rules](https://learn.chatgpt.com/docs/agent-configuration/rules)) and not tried. The page calls rules experimental. When an update of Codex can no longer read the file, Codex names it, and `ww setup --remove` takes it out.
+
+**The step of `ww setup`** stands beside the others in `src/ww/setup_steps.py` ([install-and-uninstall DSGN-S](../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-s)). It is a question about something of the user's, like the lines of `~/.tmux.conf`, and those are what `--yes` answers with no. Whether Codex support is on is read from `codex plugin list --json`: an entry with the `pluginId` `walter-worker@walter-worker` and `enabled` true (tried for on and off). The file is first written to a temporary folder and given to `codex execpolicy check --rules`, which gives `allow` for the one form and no decision for the others (tried). Then it is moved into place in one step. Setup keeps no copy: the text to compare with is made anew.
+
+**Purge.** `blockers` in `src/ww/purge.py` names `ww setup --remove` while the file is there, as it does for the block in the tmux configuration.
+
+**What stays open.** The rule cannot look at what follows `--new-folder`, so which file is sent is limited only by what the user may read. `ww ask` does not take a tool's program from the calling folder (PRD-AP); a session that calls from another folder than its own gets round this when a folder of its checkout stands on the user's PATH. cicidi/walter-worker#277 will keep a record of every call.
 
 ## Out of Scope
 
@@ -261,3 +296,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.1.2 | 2026-12-28 | DSGN-AA: what `model-team` needs (ARD-AS) |
 | 0.2.0 | 2026-12-28 | Follows PRD 0.2.0: three stages, two sources of the check, when an answer is complete, no lasting rule for Codex; OpenCode's `AGENTS.md` in folders above, and how it counts tokens |
 | 0.3.0 | 2026-12-28 | After the review by Fable and the first real calls: Codex 0.180.0; a short list of variables in place of names to take out; `--setting-sources ""`; the check proves Codex's settings without a text; `error` of Codex is no end; the way to a test service; gentler rules for keys; long calls |
+| 0.4.0 | 2026-12-28 | DSGN-AB: the rule for Codex, tried with 0.180.0 (ARD-AX); DSGN-Z: Codex sets its variable outside the sandbox too, so a second sign is needed |
