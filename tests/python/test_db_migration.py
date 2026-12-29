@@ -5,6 +5,8 @@ it the same way a real analytics command would.
 """
 import sqlite3
 
+import pytest
+
 from ww.analytics.db import get_db
 
 # A database as it existed before the rename: `initiative`, and no `feature`.
@@ -164,3 +166,34 @@ def test_migration_backfills_old_session_summaries(tmp_path):
         ).fetchone()[0] == "now", "existing rows must survive the migration"
     finally:
         conn.close()
+
+
+def _held_for(path, seconds):
+    """Another process that is just making the database: it holds the lock that the switch to WAL needs."""
+    import threading
+
+    other = sqlite3.connect(str(path), isolation_level=None, check_same_thread=False)
+    other.execute("BEGIN EXCLUSIVE")
+    threading.Timer(seconds, lambda: (other.execute("ROLLBACK"), other.close())).start()
+
+
+def _never_waits(monkeypatch):
+    """SQLite itself does not wait for this lock when two connections switch at once; a timeout of 0 is that case each time."""
+    real = sqlite3.connect
+    monkeypatch.setattr("ww.analytics.db.sqlite3.connect", lambda path: real(path, timeout=0))
+
+
+def test_the_first_open_waits_for_another_process(tmp_path, monkeypatch):
+    _held_for(tmp_path / "a.db", 0.3)
+    _never_waits(monkeypatch)
+    conn = get_db(tmp_path / "a.db")
+    assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    conn.close()
+
+
+def test_a_database_that_stays_locked_is_still_an_error(tmp_path, monkeypatch):
+    _held_for(tmp_path / "a.db", 1)
+    _never_waits(monkeypatch)
+    monkeypatch.setattr("ww.analytics.db.WAL_PATIENCE", 0.1)
+    with pytest.raises(sqlite3.OperationalError, match="locked"):
+        get_db(tmp_path / "a.db")

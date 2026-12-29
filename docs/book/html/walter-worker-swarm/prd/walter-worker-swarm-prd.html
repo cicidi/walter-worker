@@ -130,7 +130,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
-<td>A worktree lead starts only in a checkout that is ready: its own <code>CLAUDE.local.md</code> names one feature, that feature has a record in walter-worker, and its spec holds a PRD, a design, an implementation plan and a test plan. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is not a checkout, or a checkout that lacks one of the three, is refused, and the refusal says what is lacking. A lead found in such a folder hands out no task (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AA">ARD-AA</a>).</td>
+<td>A worktree lead starts only in a checkout that is ready: its own <code>CLAUDE.local.md</code> names one feature, and that feature has a record in walter-worker. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is not a checkout, or a checkout that lacks one of the two, is refused, and the refusal says what is lacking. A lead found in such a folder hands out no task (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AA">ARD-AA</a>). When the spec lacks its PRD, design, implementation plan or test plan, the command names what is missing and advises to talk the spec through first, and the owner may go on without it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
@@ -138,11 +138,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-Y"><a id="prd-y"></a><a class="id-ref" href="#PRD-Y">PRD-Y</a></strong></td>
-<td>The tasks a lead hands out are the tasks of the implementation plan, and each carries the plan&#x27;s id. A lead that wants to cut a task of the plan into several, or to add a task the plan does not have, asks the owner first (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Q">ARD-Q</a>).</td>
+<td>The tasks a lead hands out are the tasks of the implementation plan, and each carries the plan&#x27;s id. A lead that wants to cut a task of the plan into several, or to add a task the plan does not have, asks the owner first (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Q">ARD-Q</a>). A feature without a plan has no such tasks: the lead proposes them and the owner agrees (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
-<td>The two rules above do not rest on the lead&#x27;s word alone. When a lead or one of its teammates puts a task on the team&#x27;s task list, walter-worker checks it at that moment. A task passes when it is labelled with the id of an open task of the implementation plan while no open question of the design is marked blocking, when it is labelled as a step of the lead&#x27;s own, or when it is labelled with the number of an issue the lead watches for (<a class="id-ref" href="#PRD-AG">PRD-AG</a>). Any other task is refused, and the refusal says which rule failed. The check sees the label, not the work under it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AD">ARD-AD</a>).</td>
+<td>The two rules above do not rest on the lead&#x27;s word alone. When a lead or one of its teammates puts a task on the team&#x27;s task list, walter-worker checks it at that moment. A task passes when it is labelled with the id of an open task of the implementation plan while no open question of the design is marked blocking, when it is labelled as a step of the lead&#x27;s own, or when it is labelled with the number of an issue the lead watches for (<a class="id-ref" href="#PRD-AG">PRD-AG</a>). Any other task is refused, and the refusal says which rule failed. The check sees the label, not the work under it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AD">ARD-AD</a>). When the feature has no plan, every label passes while no question blocks (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
@@ -394,6 +394,11 @@
 <td>0.16.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-BA">PRD-BA</a> and <a class="id-ref" href="#PRD-BB">PRD-BB</a>: the lead hands out every piece, and merges only when every check has passed (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>). <a class="id-ref" href="#PRD-AG">PRD-AG</a> no longer says that the lead does the work itself</td>
+</tr>
+<tr>
+<td>0.17.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-R">PRD-R</a>, <a class="id-ref" href="#PRD-Y">PRD-Y</a>, <a class="id-ref" href="#PRD-AE">PRD-AE</a>: a missing spec is a hint, and a lead may work without a plan (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

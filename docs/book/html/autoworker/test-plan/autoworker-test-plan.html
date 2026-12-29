@@ -88,6 +88,12 @@
 <td>An empty <code>--phases</code> is an error; tests that do not end are reported</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_no_phase_at_all_is_an_error</code>, <code>test_tests_that_do_not_end_are_reported</code></td>
 </tr>
+<tr>
+<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
+<td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-E">PRD-E</a></td>
+<td>Neither command writes into the project; two projects with one folder name have a file each; the agent is told the full path and may read it; the file has the date of this machine</td>
+<td><a href="../../../../../tests/python/test_autoworker_engine.py"><code>tests/python/test_autoworker_engine.py</code></a> <code>test_nothing_is_written_into_the_project</code>, <code>test_two_projects_with_one_folder_name_have_a_file_each</code>, <code>test_the_agent_is_told_where_the_file_is_and_may_read_it</code>, <code>test_the_file_has_the_date_of_this_machine</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_without_output_the_report_is_in_the_home_folder</code></td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-C">TST-C</a> is partial. It checks only the command line, the working folder, and the time limit. It does not test that the specifications and the prior state reach the agent as context; that clause of <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a> is met only partly (<a class="id-ref" href="../design/autoworker-design.html#QUES-C">QUES-C</a>).</p>
 <p>Not covered today: the injection of the wrong-history (<a class="id-ref" href="#TST-F">TST-F</a>). <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a> and <code>test_autoworker_state.py</code> test code no command calls (<a class="id-ref" href="../design/autoworker-design.html#QUES-F">QUES-F</a>). The open questions are in the <a href="../design/autoworker-design.html#open-questions">design</a>.</p>
@@ -110,7 +116,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a></td>
-<td><a class="id-ref" href="#TST-C">TST-C</a> (partial); <a class="id-ref" href="#TST-G">TST-G</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a> (partial); <a class="id-ref" href="#TST-G">TST-G</a>; <a class="id-ref" href="#TST-I">TST-I</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a></td>
@@ -118,7 +124,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-E">PRD-E</a></td>
-<td><a class="id-ref" href="#TST-E">TST-E</a>; <a class="id-ref" href="#TST-H">TST-H</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>; <a class="id-ref" href="#TST-H">TST-H</a>; <a class="id-ref" href="#TST-I">TST-I</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/autoworker-prd.html#PRD-F">PRD-F</a></td>
@@ -155,6 +161,11 @@
 <td>0.4.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-I">TST-I</a> added: where the files of both commands are (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-F">ARD-F</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

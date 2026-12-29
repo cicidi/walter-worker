@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AY | 2026-12-28 | A spec that is missing or not complete does not stop a lead from starting. The start command names the missing documents and advises to talk the spec through first; the owner may go on. The owner. It changes one condition of ARD-AA. |
 | ARD-AW | 2026-12-28 | A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of ARD-AH. |
 | ARD-AI | 2026-12-28 | Claude Code and Codex share the tasks of the tracker: a task is an issue, and the free agent claims it. The lead can also start the other agent for one task. Two running agents do not talk to each other. The owner. |
 | ARD-AH | 2026-12-27 | A lead can be told to watch a source, such as the issues of a GitHub repository or a Slack channel, and handles what arrives by itself. It asks only when it does not understand, first the owner and after five minutes the source. The owner. It adds an exception to ARD-Q, ARD-AD and ARD-AF. |
@@ -55,6 +56,24 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-ay"></a>
+
+### ARD-AY — A missing spec is a hint
+
+**Changes.** ARD-AA, this part: "and its spec has the four documents a lead works from". The other two conditions, one feature and its record, stay.
+
+**Reason.** The owner, 2026-12-28: the check becomes a hint and does not force; it says which files are missing and advises to talk the spec through before the start, but sometimes there simply is no spec.
+
+Answered for the owner, because a lead that starts without a spec could otherwise hand out nothing:
+
+1. Without any design file there is no Open Questions table, so no question blocks. A design whose table cannot be read still stops the lead (ARD-AB, point 5).
+2. Without any plan file the hook has no ids to check and lets every title pass. The lead then agrees the tasks with the owner. This is an exception to ARD-Q and ARD-AD; with a plan, both hold as before.
+3. In a terminal the command asks once before it starts, because Claude Code covers the hint at once. Enter goes on.
+
+**Rejected.** Refusing to start, as before (the owner).
+
+**Depends on:** ARD-AA, ARD-AD, ARD-Q
 
 ### ARD-AW — The lead hands out every issue
 
@@ -180,6 +199,8 @@ Answered for the owner:
 
 **后来的修改。** The program is called `ww` since 2026-12-26 (walter-worker ARD-P): the command is now `ww lead start`.
 
+**后来的修改。** [ARD-AY](#ard-ay): a feature without any plan file is an exception; there the hook lets every title pass.
+
 ### ARD-AC — The reader of a permission prompt is made stronger first
 
 **后来的修改。** The owner accepted the details marked as answered for the owner on 2026-12-26.
@@ -230,6 +251,8 @@ Two things the review found are left to the owner as open questions and are not 
 **Status.** Recorded afterwards, on 2026-12-25, by the session that rewrote the documents. The requirement (PRD-R) and its code came with pull request 155 of walter-worker, whose change-log line in the PRD names the owner and that day. The owner's own words were not found by this session: UNKNOWN; ask the owner or the session that made pull request 155.
 
 **Reason.** As the design states it (DSGN-H): a lead has one checkout, and a teammate cannot be placed in another folder (ARD-G), so a lead started in the wrong folder cannot be moved later. A lead cuts its tasks from the implementation plan and checks them against the test plan, so a checkout without them has nothing to hand out. **Rejected:** UNKNOWN; none is recorded.
+
+**后来的修改。** [ARD-AY](#ard-ay): the four documents are no longer a condition; the command only names those that are missing.
 
 ### ARD-Z — Three kinds of test
 
@@ -296,6 +319,8 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 ### ARD-Q — Tasks from the plan, one teammate per task
 
 **Reason.** The owner, 2026-12-25 (tracker issue 106). Claude Code's task list starts empty and knows nothing of the implementation plan; a lead without a rule cuts the work by its own judgment. This session did so: of the three tasks it proposed, one was a task of the plan cut in two and one came from the test plan. The owner asked for a rule in the skill `worktree-lead` that the work is cut by the implementation plan. The owner also asked that the end of a teammate be explicit: a teammate does not end by itself, it goes idle and could take other work, so the lead shuts it down by name. Answered for the owner: teammates take work from the team's task list while they work, and the lead marks the task's ticket on the tracker when the task is accepted (design QUES-D). **Rejected:** letting an idle teammate take the next task (its name would no longer say what it did); teammates claiming tickets on the tracker directly (two lists that can disagree).
+
+**后来的修改。** [ARD-AY](#ard-ay): a feature without any plan file is an exception; there the lead agrees the tasks with the owner.
 
 ### ARD-P — Questions in a terminal window, answered by keys
 
@@ -395,3 +420,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
 | 0.13.0 | 2026-12-28 | ARD-AI: tasks for Claude Code and Codex |
 | 0.15.0 | 2026-12-28 | ARD-AW: the lead hands out every issue; a line in ARD-AH |
+| 0.16.0 | 2026-12-28 | ARD-AY: a missing spec is a hint; a line in ARD-AA, ARD-AD and ARD-Q |

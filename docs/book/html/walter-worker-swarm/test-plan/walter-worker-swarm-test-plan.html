@@ -143,9 +143,9 @@
 <tr>
 <td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a></td>
-<td>A folder that is not a checkout is refused. A checkout is refused with each thing it lacks: the feature context, the feature&#x27;s record, and the missing documents by name. In a folder of checkouts the command lists them with their feature and whether they are ready, starts in the one whose number is typed, refuses one that is not ready, and stops when nothing is typed</td>
-<td><code>tests/python/test_lead_start.py::test_a_folder_that_is_no_checkout_is_refused</code>, <code>::test_a_checkout_is_refused_with_each_thing_it_lacks</code>, <code>::test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there</code></td>
-<td>pass 2026-12-25</td>
+<td>A folder that is not a checkout is refused. A checkout is refused with each thing it lacks: the feature context and the feature&#x27;s record. Missing documents are named with the advice to talk the spec through, and the lead starts; in a terminal it asks first, Enter goes on and <code>n</code> stops. In a folder of checkouts the command lists them with their feature and whether they are ready, starts in the one whose number is typed, refuses one that is not ready, and stops when nothing is typed</td>
+<td><code>tests/python/test_lead_start.py::test_a_folder_that_is_no_checkout_is_refused</code>, <code>::test_a_checkout_is_refused_with_each_thing_it_lacks</code>, <code>::test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there</code>, <code>::test_a_spec_that_is_not_complete_is_a_hint_and_the_lead_starts</code>, <code>::test_in_a_terminal_it_asks_before_it_starts_without_a_full_spec</code></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
@@ -255,14 +255,14 @@
 <tr>
 <td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AE">PRD-AE</a></td>
-<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> or with <code>issue-</code> and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-AA">IMPL-AA</a>, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; <code>lead:</code> passes then too. When the script itself fails, every task is refused. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
+<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> or with <code>issue-</code> and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-AA">IMPL-AA</a>, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; <code>lead:</code> passes then too. Without any plan file every title passes, unless a question blocks; with a plan and no design the titles are still checked. When the script itself fails, every task is refused. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
 <td><a href="../../../../../tests/python/test_task_gate.py"><code>tests/python/test_task_gate.py</code></a>, <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a></td>
-<td>pass 2026-12-26</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
-<td><code>ww lead watch</code> names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. A comment of another account that only begins with a session&#x27;s word is a person&#x27;s, and a label is found whatever its capitals. It does not name a claimed one, one whose only later comments were written by sessions, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. A reply on a pull request the lead signed, in any of the three places GitHub has for it, and on a closed issue waits until the lead answers there. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
+<td><code>ww lead watch</code> names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. A comment of another account that only begins with a session&#x27;s word is a person&#x27;s, and a label is found whatever its capitals. It does not name a claimed one, one whose only later comments were written by sessions or bots, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. A reply on a pull request the lead signed, in any of the three places GitHub has for it, and on a closed issue waits until the lead answers there. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
 <td><a href="../../../../../tests/python/test_lead_watch.py"><code>tests/python/test_lead_watch.py</code></a></td>
 <td>pass 2026-12-27</td>
 </tr>
@@ -772,6 +772,16 @@
 <td>1.19.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AV">TST-AV</a> covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BB">PRD-BB</a> and runs the merge command; <a class="id-ref" href="#TST-AW">TST-AW</a>: what its run does not show since <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a></td>
+</tr>
+<tr>
+<td>1.19.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>: comments of bots</td>
+</tr>
+<tr>
+<td>1.20.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-V">TST-V</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>: a lead starts and works without a spec (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import click
 from rich.console import Console
 
@@ -28,23 +30,19 @@ def register_autoworker(main_group: click.Group) -> None:
         help="Comma-separated phases: prd,spec,web,code,all",
     )
     @click.option(
-        "--output", default=None, help="Output file path (default: auto-generated)"
+        "--output", default=None, help="Output file path (default: a dated file in ~/.ww/autoworker/)"
     )
     def find_issues_run(project, phases, output):
         """Run a full QA inspection and write findings."""
         import glob
         import os
-
-        from .constants import SELF_EVOLVING_DOCS
         from datetime import datetime
 
+        from . import places
 
         today = datetime.now().strftime("%Y-%m-%d")
-        out_path = (
-            output
-            or f"{SELF_EVOLVING_DOCS}/state/issues-found-{today}-auto.md"
-        )
-        os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+        out_path = output or str(places.autoworker() / f"issues-found-{today}-auto.md")
+        places.mkdir(Path(out_path).parent)
 
         console.print("[bold]Find-Issues — QA inspection[/bold]")
         console.print(f"  Project: {project}")
@@ -154,7 +152,7 @@ def register_autoworker(main_group: click.Group) -> None:
             f.write(f"# Issues Found — {today} (auto)\n\n")
             f.write("\n".join(findings) + "\n")
 
-        console.print(f"[green]Findings written to {out_path}[/green]")
+        console.print(f"[green]Findings written to {out_path}[/green]", soft_wrap=True)
 
         if problems:
             raise click.ClickException(
