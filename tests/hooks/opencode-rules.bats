@@ -89,8 +89,19 @@ DRIVE
 
 teardown() { rm -rf "$TEST_TMP"; }
 
-# Runs a command for at most so many seconds; then a signal ends it, with status 142. macOS has no `timeout`.
-_limit() { perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or exit 127' "$@"; }
+# Runs a command for at most so many seconds; then it is killed with all it started in its process group, and the status is
+# 142. A child that stayed would hold the pipe that `run` reads to the end. macOS has no `timeout`.
+_limit() {
+  perl -e '
+    my $seconds = shift;
+    my $pid = fork;
+    if (!$pid) { setpgrp(0, 0); exec { $ARGV[0] } @ARGV or exit 127 }
+    $SIG{ALRM} = sub { kill "KILL", -$pid; exit 142 };
+    alarm $seconds;
+    waitpid $pid, 0;
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
+  ' "$@"
+}
 
 _drive() { run _limit 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$TEST_TMP/drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "status $status: $output"; [ "$status" != 142 ]; }
 

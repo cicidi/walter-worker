@@ -134,10 +134,16 @@ jobs:
   # The files that failed on a Mac because of the tests, not of the code: they
   # did not reckon with its login profile, its bash 3.2 and its tools (#292,
   # #299). Only after a push to master, so no pull request waits for a Mac
-  # (ARD-AG).
+  # (ARD-AG). On Intel: GitHub gives up a job that got no machine for 15
+  # minutes, and that happened to 53 of 262 jobs on macos-latest and to 2 of
+  # 262 on macos-15-intel (2026-12-16 to 2026-12-26). Such a job shows as
+  # cancelled and has no steps; no limit written here changes that.
+  #
+  # Each step that can hang has a limit below that of the job, so it fails with
+  # its output instead of being cancelled with the job.
   macos:
     if: github.event_name == 'push'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     permissions:
       contents: read
@@ -150,6 +156,7 @@ jobs:
           python-version: "3.11"
       - uses: oven-sh/setup-bun@v2
       - run: brew install tmux bats-core
+        timeout-minutes: 3
       - run: pip install -e ".[test]"
       # As in the job `test`: without tmux or the plugins the tmux tests fail here.
       - name: Fetch the tmux plugins
@@ -166,10 +173,18 @@ jobs:
       - run: |
           printf '#!/bin/sh\nexit 1\n' | sudo tee /usr/local/bin/claude
           sudo chmod 755 /usr/local/bin/claude
-      # -rs names the reason of each skipped test.
-      - run: python -m pytest tests/python/test_tmux_sessions.py tests/python/test_setup.py tests/python/test_new_name.py -q -rs
+      # -rs names the reason of each skipped test, -v each test as it starts.
+      # After 60 seconds in one test Python prints where it stands.
+      - run: >-
+          python -m pytest tests/python/test_tmux_sessions.py tests/python/test_setup.py tests/python/test_new_name.py
+          -v -rs --durations=10 -o faulthandler_timeout=60
+        timeout-minutes: 5
         env:
+          PYTHONUNBUFFERED: "1"
           WW_TMUX_TESTS: required
           WW_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.ww/tmux/plugins
       - if: ${{ !cancelled() }}
-        run: bats tests/hooks/opencode-rules.bats
+        run: bats --timing tests/hooks/opencode-rules.bats
+        timeout-minutes: 5
+        env:
+          BATS_TEST_TIMEOUT: 90
