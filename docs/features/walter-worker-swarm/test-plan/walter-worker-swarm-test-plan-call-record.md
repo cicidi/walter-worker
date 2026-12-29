@@ -20,7 +20,7 @@ These words are used throughout. Tool, provider, level, seat and check mean what
 - The **labels** are the three options `--role`, `--team` and `--about`.
 - A **stand-in program** is a small program of the test that carries the name of a tool. It writes down its arguments, its environment and its standard input, and it replies as the case prepares. It is **started with the text** when it is started to send the text. It can be **held**: it then waits until the test lets it go on.
 - A **marker word** is an invented word that stands in one place only. When it turns up somewhere else, that shows how it got there.
-- The **reference run** is the same call in a second home folder of the test, where nothing is wrong with the record. A case compares with it.
+- The **reference run** is the same call, run before in the same home folder while nothing was wrong with the record. A case compares with it.
 - A **tool's marks** are the variables that a tool puts into the environment of a command. The test keeps a copy of them for each tool, taken once from the real tool.
 - The **clock of the test** is a time that the test gives to the import or to the page in place of the present time, so that 49 hours need not pass.
 - A **surface** is one of the two places where a card is drawn: the Live page of the web dashboard, and `ww dashboard` in the terminal.

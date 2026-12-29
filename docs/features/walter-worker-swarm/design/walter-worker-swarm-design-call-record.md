@@ -76,7 +76,7 @@ Not tried: the interactive Codex (IMPL-AV does), a Codex older than 0.180.0, and
 
 ### DSGN-AE — When recording fails
 
-**Beside the call.** One thread of the call does everything that belongs to the record: finding the caller, cleaning, the lock below, and writing. The call only hands it a copy of the state and goes on. The thread catches every error, of whatever kind, and says the first one once on the error output. Each later end of a seat tries again with the whole record, so a short trouble leaves no gap. The thread does not keep the program alive: at the end the command waits for it for one second at most. Starting the thread and handing over are guarded in the same way. A signal that ends the call is none of these errors and works as before. One that comes while the command waits in that last second ends the waiting; the exit code stays.
+**Beside the call.** One thread of the call does everything that belongs to the record: finding the caller, cleaning, the lock below, and writing. The call only hands it a copy of the state and goes on. The thread catches every error, of whatever kind. Each later end of a seat tries again with the whole record, so a short trouble leaves no gap. When the last writing failed, or still goes on after the last second, the call says so at its end, in one line on the error output. The thread does not keep the program alive: at the end the command waits for it for one second at most. Starting the thread and handing over are guarded in the same way. A signal that ends the call is none of these errors and works as before. One that comes while the command waits in that last second ends the waiting; the exit code stays.
 
 This is needed because the ends of the seats are taken in one loop of the main thread. An error that left this loop would stop all seats that still run. A model's name with half a character pair raises such an error, which is none of the operating system (tried).
 
@@ -85,7 +85,7 @@ This is needed because the ends of the seats are taken in one loop of the main t
 A record with a running seat was **broken off** when nobody holds its lock or the file is gone. The reader then reads the record once more, because the call may have written its end in the meantime. If a seat is still running, it is broken off.
 
 - Tried on Linux on 2026-12-28, 20 times: the lock was held while the call ran and free right after KILL, while three started programs still ran. A look at the lock took about a thousandth of a millisecond.
-- macOS has the same call with the same rule. It was not tried there; IMPL-AP runs the test on a Mac before the first pull request, or says that it did not.
+- macOS has the same call with the same rule. It was not tried there: no Mac was at hand when IMPL-AP was built.
 - The number of a process is not used, so neither a new process with an old number nor a corrected clock can mislead a reader, and `ps` is not started.
 
 **Who writes.** Only the call and the import write a record. The page, the terminal and the command show a broken-off seat without writing. They look with a shared lock, which two readers can have at once. The import takes the lock for itself, reads the record again, and writes `failed`, `broken off` and `found`, the present time. When it does not get the lock, it leaves the record to the next import. The call has the lock before its record can be seen, so a reader never stands in its way.
@@ -174,3 +174,4 @@ As in the [PRD](../prd/walter-worker-swarm-prd-call-record.md#out-of-scope).
 | 0.1.0 | 2026-12-28 | First version: DSGN-AC to DSGN-AH (cicidi/walter-worker#277) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): a thread of its own for the record, a lock in place of the process's number, a fixed order of the tools, only the import closes a broken-off call, the size of the text, what the trial saw |
 | 0.3.0 | 2026-12-28 | After the second look by Fable (ARD-BC): the lock is tried twice and belongs to the call; a running row asks for its file at that moment; `OPENCODE_PID`; a signal in the last second |
+| 0.4.0 | 2026-12-28 | DSGN-AE as built: the trouble of the record is said at the end of the call, and only when the last writing failed; the lock was not tried on macOS |
