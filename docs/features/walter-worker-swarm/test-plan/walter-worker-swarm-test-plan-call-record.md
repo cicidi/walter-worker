@@ -20,7 +20,7 @@ These words are used throughout. Tool, provider, level, seat and check mean what
 - The **labels** are the three options `--role`, `--team` and `--about`.
 - A **stand-in program** is a small program of the test that carries the name of a tool. It writes down its arguments, its environment and its standard input, and it replies as the case prepares. It is **started with the text** when it is started to send the text. It can be **held**: it then waits until the test lets it go on.
 - A **marker word** is an invented word that stands in one place only. When it turns up somewhere else, that shows how it got there.
-- The **reference run** is the same call in a second home folder of the test, where nothing is wrong with the record. A case compares with it.
+- The **reference run** is the same call, run before in the same home folder while nothing was wrong with the record. A case compares with it.
 - A **tool's marks** are the variables that a tool puts into the environment of a command. The test keeps a copy of them for each tool, taken once from the real tool.
 - The **clock of the test** is a time that the test gives to the import or to the page in place of the present time, so that 49 hours need not pass.
 - A **surface** is one of the two places where a card is drawn: the Live page of the web dashboard, and `ww dashboard` in the terminal.
@@ -51,7 +51,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** There is one record file. Its id has the form of `20261228T141502Z-3fa9c1`, and `out/facts.json` has the same id in the field `call`. While `astra` is held, the record already names three seats: `glm` and `opus` failed, `astra` running. After the call `astra` is done. Each seat has its name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds and the tokens read and written, as `facts.json` has them. A value that the stand-in did not give is empty. The call has the time it began.
 - **Runs:** automated, `tests/python/test_asks_record.py`: `test_a_call_with_three_seats_has_one_record`, `test_the_record_changes_when_a_seat_ends`
 - **Before the code:** fails: no record file is written, and `facts.json` has no `call`.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DF — A call without a good seat has a record and no folder
 
@@ -61,7 +61,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The call ends with code 2, and `out` does not exist. One record file names both seats as failed, each with its phrase of PRD-BH.
 - **Runs:** automated, `tests/python/test_asks_record.py`: `test_a_call_without_a_good_seat_has_a_record`
 - **Before the code:** fails: there is no record.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DG — What leaves no record
 
@@ -70,7 +70,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** After each, the folder of the records holds no record file.
 - **Runs:** automated, `tests/python/test_asks_record.py`: `test_what_asks_nothing_leaves_no_record`
 - **Before the code:** passes already, because nothing is recorded yet. It guards these cases once TST-DE passes.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DH — The labels are in the record
 
@@ -79,7 +79,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first record has the three labels once, for the call, and both seats belong to it. The second record has three empty labels. The call with `--check` prints what it prints without the option and leaves no record. No call is refused because of the unknown team.
 - **Runs:** automated, `tests/python/test_asks_labels.py`: `test_the_labels_are_in_the_record`, `test_a_check_ignores_the_labels`
 - **Before the code:** fails: `ww ask` refuses the three options as unknown.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DI — A label never stops a call
 
@@ -88,7 +88,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** In every call the stand-in was started with the same text as in the reference run, and the exit code, the answer files and the standard output are the same. The record has: no label for the empty one; 200 and 40 characters for the long ones; a space in place of the line end, of the tab and of the bytes that are not UTF-8; and for the last one the text without the key, cut at 200 counted after the key was taken out. For each label that was cut, one line on the error output says so. No other label adds a line.
 - **Runs:** automated, `tests/python/test_asks_labels.py`: `test_a_label_never_stops_a_call`, `test_a_long_label_is_cut_and_said`
 - **Before the code:** fails: the options do not exist.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DJ — What the record file does not keep
 
@@ -98,7 +98,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** None of the five marker words and neither key is in the record file. The field for the size has the number of characters of the text that the stand-in received. The record file, and the folder it lies in, give no right to the group or to others.
 - **Runs:** automated, `tests/python/test_asks_kept.py`: `test_the_record_file_keeps_no_text_and_no_name`, `test_only_the_user_reads_the_record`
 - **Before the code:** fails: there is no record file to look at.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DK — What a service says is cleaned
 
@@ -107,7 +107,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The record has `gpt-x` for the first name, the name of `facts.json` with its 100 characters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.
 - **Runs:** automated, `tests/python/test_asks_kept.py`: `test_a_models_name_from_the_service_is_cut`, `test_tokens_are_whole_numbers_or_empty`
 - **Before the code:** fails: there is no record. The call with the unwritable name ends with a traceback today, a fault that cicidi/walter-worker#272 repairs.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DL — Each failure has its phrase
 
@@ -116,7 +116,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The record has exactly the phrase of the row as the reason of the seat, and nothing of the sentence: the marker word is not in it. The full sentence stands in `facts.json`, where there is one, and in the output of the call, as before.
 - **Runs:** automated, `tests/python/test_asks_reasons.py`: `test_each_failure_of_the_check_has_its_phrase`, `test_each_failure_while_asking_has_its_phrase`
 - **Before the code:** fails: there is no record and no phrase.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DM — The caller, from the marks of one tool
 
@@ -125,7 +125,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The record names the tool and the id of the row in PRD-BF: the session itself; for the subagent and for the agent of Codex, the main session; for OpenCode without the plugin and for no marks, nobody; for the script, the session whose marks it inherited. A call without a caller has a record like the others.
 - **Runs:** automated, `tests/python/test_asks_caller.py`: `test_the_caller_of_each_row`, `test_a_script_that_runs_on_keeps_its_session`
 - **Before the code:** fails: no record names a caller.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DN — The caller, with the marks of two tools or of an ended session
 
@@ -134,7 +134,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller. With the marks of an OpenCode whose process has ended, the session of Claude Code is the caller.
 - **Runs:** automated, `tests/python/test_asks_caller.py`: `test_the_order_of_the_tools`, `test_an_ended_session_is_no_caller`
 - **Before the code:** fails, as TST-DM.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DO — Calls at the same time, and the id of the caller stays
 
@@ -143,7 +143,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** There are three record files with three ids, all with the same caller. The caller in each file is the same at its first and at its last writing.
 - **Runs:** automated, `tests/python/test_asks_record.py`: `test_calls_at_once_are_separate_records`
 - **Before the code:** fails: there are no records.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DP — A record that cannot be written disturbs nothing
 
@@ -152,7 +152,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** In each case the exit code, the answer files, `facts.json` and the standard output are those of the reference run, and the held seat ends with its answer. For the troubles of the record, the error output has exactly one more line, which says that the call is not recorded and why. For the two troubles of the database it has none, and the record file is there.
 - **Runs:** automated, `tests/python/test_asks_never_disturbs.py`: `test_a_record_that_cannot_be_written_changes_nothing`, `test_an_error_of_another_kind_stops_no_seat`, `test_the_call_never_needs_the_database`
 - **Before the code:** fails: no line says that the call is not recorded, and the troubles cannot be set up without the code that writes.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DQ — A record that hangs holds nothing up
 
@@ -161,7 +161,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The answers and `facts.json` are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code, also when the signal TERM comes in that last second.
 - **Runs:** automated, `tests/python/test_asks_never_disturbs.py`: `test_a_record_that_hangs_holds_nothing_up`
 - **Before the code:** fails: the writing that the test makes hang does not exist.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DR — Nobody sees half a record
 
@@ -170,7 +170,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Every reading of a record file gives a whole record with five seats. No reading gives a part of one or an empty file.
 - **Runs:** automated, `tests/python/test_asks_record.py`: `test_nobody_sees_half_a_record`
 - **Before the code:** fails: there is no record file.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DS — When only a later writing fails
 
@@ -179,7 +179,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The result of the call is that of the reference run, and `facts.json` says that both seats are done. The record file still says that both run. The line that the call is not recorded stands once on the error output. What a reader makes of this record after the call is judged in TST-EA.
 - **Runs:** automated, `tests/python/test_asks_never_disturbs.py`: `test_a_later_writing_that_fails_leaves_the_last_state`
 - **Before the code:** fails: there is no record file.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DT — The form for Codex takes the labels
 
@@ -212,7 +212,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** After the first import each asked seat is one row. The second import and the repair change no row and add none. The seats of the unknown session and of the call without a caller are stored too. The older database has the table and the rows afterwards.
 - **Runs:** automated, `tests/python/test_asks_import.py`: `test_each_seat_is_one_row`, `test_a_second_import_and_a_repair_change_nothing`, `test_an_older_database_gets_the_table`
 - **Before the code:** fails: there is no table.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DW — What the database does not keep
 
@@ -221,7 +221,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** None of the five marker words and neither key is in a row of the table `asks`. The rows have the size of the text and the fields that PRD-BE lists.
 - **Runs:** automated, `tests/python/test_asks_kept.py`: `test_the_rows_keep_no_text_and_no_name`
 - **Before the code:** fails: there is no table.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DX — Files go after 48 hours, and not before
 
@@ -231,7 +231,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The file of the first call is gone and its seats are stored. The files of the second and third call are there. The two leftovers of 49 hours are gone, those of 47 hours are there. The import ends without an error and stores the good records in spite of the unreadable ones.
 - **Runs:** automated, `tests/python/test_asks_import.py`: `test_a_file_goes_after_48_hours_when_it_is_stored`, `test_a_running_call_keeps_its_file`, `test_what_cannot_be_read_stops_no_import`
 - **Before the code:** fails: nothing removes a file.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DY — A seat that has ended never goes back to running
 
@@ -240,7 +240,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The row stays done, with its end and its seconds. After the two imports at once, each seat is one row with the state of its file.
 - **Runs:** automated, `tests/python/test_asks_import.py`: `test_an_older_state_does_not_undo_a_newer_one`, `test_two_imports_at_once`
 - **Before the code:** fails: there is no import.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-DZ — A running row whose file is gone
 
@@ -250,7 +250,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The row of the first call is failed with `broken off`. The row of the second call still says running, and so does that of the call that is not on the list.
 - **Runs:** automated, `tests/python/test_asks_import.py`: `test_a_running_row_without_a_file_is_broken_off`, `test_a_call_that_began_after_the_list`
 - **Before the code:** fails: there is no import.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EA — A killed call is shown as broken off, and only shown
 
@@ -260,7 +260,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Both seats are shown as failed with `broken off`, at the first asking after KILL, while the two stand-in programs still run, and also when the number seems to belong to a living process. The record file has the same bytes before and after the askings. The call of TST-DS is shown as broken off too, while its `facts.json` says done.
 - **Runs:** automated, `tests/python/test_asks_broken_off.py`: `test_a_killed_call_is_shown_as_broken_off`, `test_showing_writes_nothing`, `test_a_process_with_the_old_number_is_not_the_call`
 - **Before the code:** fails: nothing shows an asked seat.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EB — The import writes when a broken-off call was found
 
@@ -270,7 +270,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Both seats are failed with `broken off` in the record and in the table. `found` is the time of that import. `ended` and `seconds` are empty. The text output says `found on` and that time for these seats, and gives no end.
 - **Runs:** automated, `tests/python/test_asks_broken_off.py`: `test_the_import_writes_when_it_was_found`, `test_no_end_and_no_seconds_for_a_broken_off_seat`
 - **Before the code:** fails: there is no import and no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EC — A call that lives is never broken off
 
@@ -279,7 +279,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The seat is running in every answer and in the table. No import changes the record file. When the seat is let go, it becomes done everywhere.
 - **Runs:** automated, `tests/python/test_asks_broken_off.py`: `test_a_living_call_is_never_broken_off`
 - **Before the code:** fails: nothing shows a seat and nothing imports.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-ED — `ww session asked` prints what was asked
 
@@ -289,7 +289,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Without a session, every asked seat is one line, the newest call first, the call without a caller and the running one among them. With the session, in both forms of its id, only its two calls are printed. `--json` gives a list in which every object has exactly the fields that PRD-BL names, with `null` for what is not known, the times in the form `2026-12-28T14:15:02Z`, and `state` as one of `running`, `done` and `failed`. A line of text names the role, the model, the time and the tokens.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_every_asked_seat_is_printed`, `test_the_calls_of_one_session`, `test_the_fields_of_the_data`
 - **Before the code:** fails: there is no command `ww session asked`.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EE — `ww session asked`: nothing to print, an unknown session, a broken database
 
@@ -298,7 +298,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Nothing to print: a sentence that says so and code 0, and `[]` with `--json`. The unknown id: code 2 in both forms, as for the short one and the one that fits two. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_nothing_to_print`, `test_an_unknown_session_is_refused`, `test_a_session_that_is_not_stored_yet`, `test_a_database_that_cannot_be_used`
 - **Before the code:** fails: there is no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AS — `ww session asked-note`
 
@@ -310,7 +310,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** After each command, `ww session asked --json` gives the new value and leaves the two others as they were. At the end `astra` has 9, 3 and not chosen, as text and as data, also after the import and the repair. The broken-off seat has its 2.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_a_note_replaces_one_value_and_keeps_the_others`, `test_notes_stay_after_import_and_repair`, `test_a_broken_off_seat_takes_a_note`
 - **Before the code:** fails: there is no command `ww session asked-note`.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EG — What `ww session asked-note` refuses
 
@@ -318,9 +318,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** `astra` is done and has 5 points and 2 accepted. `glm` failed with `not logged in`. `opus` still runs.
 - **Action.** One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; `opus`; `glm`; `--points -1`; `--points 4 --accepted 5`; `--accepted 6` alone; `--points 1` alone; no option at all. `--chosen --not-chosen` together is no refusal: the last one counts. Then, with a database that cannot be written, `--points 3`.
 - **Check.** Each of the first ten ends with code 2 and a reason, and the stored values of every seat are those from before. The last ends with code 1 and a sentence that says so.
-- **Runs:** automated, `tests/python/test_session_asked.py`: `test_each_refusal_stores_nothing`, `test_a_note_into_a_database_that_cannot_be_written`
+- **Runs:** automated, `tests/python/test_session_asked.py`: `test_each_refusal_stores_nothing`, `test_a_database_that_cannot_be_used`
 - **Before the code:** fails: there is no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EH — Where the two commands work
 
@@ -330,7 +330,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Both commands end with code 1 and say that they cannot write there. The file of rules names `ww ask` and no command of this part.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_both_commands_need_to_write`; `tests/python/test_ask_from_codex.py`: `test_the_rule_names_no_command_of_the_record`
 - **Before the code:** fails: there are no commands. The second test waits for IMPL-AN.
-- **Result:** not run
+- **Result:** pass 2026-12-28 for the two commands; the rule for Codex waits for IMPL-AN
 
 ### IMPL-AT — The lines on the web page
 
@@ -340,9 +340,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** Two sessions with a card, one of them waiting for the owner. Calls of the first session, one with an `--about` that holds a marker word; a call without a caller; a call of a session that has no card; and, by the clock of the test, a call of the first session that began 49 hours ago.
 - **Action.** The test asks for what the page gets, once with these records and once with an empty folder of records. In a second run it starts a call with a held stand-in and asks again two seconds after the stand-in was started with the text, and two seconds after it let the stand-in end. In a third run no seat passes the check.
 - **Check.** Only the first session has asked seats, and only those of the calls younger than 48 hours. The marker word of `--about` is nowhere in what the page gets. No session was added for an asked model. The state of each session and the number of waiting sessions are the same with and without the records. In the second run the seat is there as running at the first asking and as done at the other. In the third run the failed seats are there two seconds after the call ended. With the 8 seconds of TST-EJ this keeps the 10 seconds of PRD-BG.
-- **Runs:** automated, `tests/python/test_live_asks.py`: `test_the_seats_stand_with_their_caller`, `test_about_never_reaches_the_page`, `test_the_record_changes_no_state`, `test_a_seat_is_there_within_two_seconds`
+- **Runs:** automated, `tests/python/test_live_asks.py`: `test_the_seats_stand_with_their_caller`, `test_about_never_reaches_the_page`, `test_the_record_changes_no_state`, `test_a_seat_is_there_within_two_seconds`, `test_a_call_that_no_seat_passes_is_there`, `test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so`, `test_a_file_is_read_again_only_when_it_is_another_one`, `test_a_file_that_is_no_record_costs_only_itself`
 - **Before the code:** fails: a session has no asked seats.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EJ — A line on the page, and how it changes
 
@@ -352,7 +352,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The line reads `codex gpt-6.3-astra · critic · 2m 10s`, and three seconds later its time is three seconds more, while the card is still the same element of the page. Within 8 seconds after the data changed, without a reload by the test, the line reads `codex gpt-6.3-astra · critic · done in 3m 05s`, or `… · failed: not logged in`. The four calls are four lines. A seat without a role has a line without the middle part.
 - **Runs:** browser, `tests/browser/test_asked_lines.py`: `test_a_running_line_counts`, `test_a_line_changes_by_itself`, `test_four_calls_at_once`
 - **Before the code:** fails: the page draws no such line.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EK — Which seats have a line of their own
 
@@ -362,7 +362,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Folded, A has three lines of running seats and a fourth that reads `asked models: 1 more running, 10 done`. Waiting, A has the one line `asked models: 4 running, 10 done`. Folded, B has a line for the running seat and for the one that failed 20 minutes ago, and nothing of the two seats of 2 hours ago. Folded, C has only a last line with `1 done`. Open, D has twelve lines and a last line that counts the other three; the done seats have lines there. E has a line on the folded card. On every card running seats stand before failed ones and those before done ones, and within a group the newest call stands first. F looks as it does today.
 - **Runs:** browser, `tests/browser/test_asked_lines.py`: `test_a_folded_card_has_at_most_four_lines`, `test_a_waiting_card_has_one_line`, `test_an_open_card_has_at_most_twelve`, `test_the_order_of_the_lines`
 - **Before the code:** fails: the page draws no lines. The check of F passes today and guards.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EL — The place of the lines, their texts and their colors
 
@@ -372,7 +372,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The lines stand after what the session does now and before its status block. The two seats give two equal lines. No line holds the level, a number of tokens, the short name of a seat or the label `--about`. The role is shown as text: the page has no bold element from it and no escape character. In the narrow window the state of each line is visible whole. Running, done and failed lines have the colors that a working session, a ready session and an error have on the page.
 - **Runs:** browser, `tests/browser/test_asked_lines.py`: `test_the_lines_stand_before_the_status_block`, `test_a_role_is_shown_as_text`, `test_the_state_is_never_cut_on_the_page`
 - **Before the code:** fails: there are no lines.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EM — The sample page of the web
 
@@ -381,7 +381,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** It has a session with one asked model, and a session that waits for the owner with four asked models of which one failed. The waiting one shows the one line with the numbers.
 - **Runs:** browser, `tests/browser/test_look_page.py`: `test_the_samples_with_asked_models`
 - **Before the code:** fails: the sample page has no such sessions.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AU — The lines in the terminal
 
@@ -391,9 +391,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** The sessions A to F of TST-EK and the session of TST-EJ, given to the terminal dashboard.
 - **Action.** Each card is read folded, folded and waiting, and open. The running line is read twice, two seconds apart.
 - **Check.** Every check of TST-EK holds in the terminal, with the same texts of the lines. The time of the running line counts on. The three states have the colors that working, ready and an error have in the terminal.
-- **Runs:** automated, `tests/tui/test_asked_lines.py`: `test_the_terminal_has_the_lines_of_the_page`, `test_a_running_line_counts`
+- **Runs:** automated, `tests/tui/test_asked_lines_terminal.py`: `test_the_terminal_has_the_lines_of_the_page`, `test_the_colors_of_the_states`, `test_a_running_line_counts`
 - **Before the code:** fails: the terminal draws no lines.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EO — A narrow card in the terminal, and a waiting card in 24 lines
 
@@ -401,9 +401,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** A seat of OpenCode with a model of 60 letters, a role of 40 characters and the state failed with `another model answered`. A folded card that waits, with a question, three answers and four running seats.
 - **Action.** The first card is drawn in the narrowest card of the terminal, and then in widths that grow by one cell. The second is drawn in a window of 24 lines.
 - **Check.** At every width the line ends with the whole state. As the card gets narrower, the model is cut first, then the role, then the tool. In the narrowest card, when even the state does not fit, the reason is cut and `failed` stays. No line holds an escape character from the role. The waiting card shows its question, all three answers and the one line of asked models.
-- **Runs:** automated, `tests/tui/test_asked_lines.py`: `test_the_state_is_never_cut`, `test_what_is_cut_first`, `test_a_waiting_card_keeps_its_answers_in_sight`
+- **Runs:** automated, `tests/tui/test_asked_lines_terminal.py`: `test_the_state_is_never_cut`, `test_what_is_cut_first`, `test_a_waiting_card_keeps_its_answers_in_sight`
 - **Before the code:** fails: the terminal draws no lines.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-EP — The sample page of the terminal
 
@@ -412,7 +412,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** It has the two sessions of TST-EM, drawn as there.
 - **Runs:** automated, `tests/tui/test_look.py`: `test_the_samples_with_asked_models`
 - **Before the code:** fails: the sample has no such sessions.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AV — Real sessions
 
@@ -522,3 +522,5 @@ Not covered by a program, because no program can show it here:
 |---|---|---|
 | 0.1.0 | 2026-12-28 | TST-DE to TST-EV for PRD-BD to PRD-BL, written before the code from the PRD part 0.2.0 and the decisions ARD-AZ, ARD-BA and ARD-BB; not reviewed |
 | 0.2.0 | 2026-12-28 | The answers of ARD-BC: TST-DK, TST-DN, TST-DP, TST-DQ, TST-DZ, TST-EE and TST-EG say more; the open points are closed |
+| 0.3.0 | 2026-12-28 | TST-DE to TST-EH without TST-DT and TST-DU: run and passed; the reference run is in the same home folder; TST-EG: the name of a test |
+| 0.4.0 | 2026-12-28 | TST-EI to TST-EP: run and passed; TST-EI has four more tests; the file of TST-EN and TST-EO has another name, because pytest takes no two test files of one name |

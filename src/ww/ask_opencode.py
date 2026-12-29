@@ -10,6 +10,7 @@ import secrets
 from functools import cached_property
 from pathlib import Path
 
+from . import asks
 from .ask_run import Done
 from .ask_tool import INSTRUCTION, Answer, Failed, Tool, count, events, on_this_machine, words
 from .seats import Seat
@@ -59,9 +60,11 @@ class OpenCode(Tool):
         home.mkdir(exist_ok=True)
         (home / "package.json").write_text("{}")  # npm looks for settings upwards from here, and stops at this file
         logins, file = self._logins
-        env = {**super().environment(), "HOME": str(home), "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
+        keys = {key: os.environ[key] for p in providers for key in self.models.login.get(p, []) if key in os.environ}
+        # The names of the keys come from the fetched list, so everything else stands above them.
+        env = {**keys, **super().environment(), "HOME": str(home), "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
                "OPENCODE_DB": ":memory:"}
-        env |= {key: os.environ[key] for p in providers for key in self.models.login.get(p, []) if key in os.environ}
+        env.pop("OPENCODE_AUTH_CONTENT", None)
         if not self._company() and any(self._is_renewed(p) for p in providers):
             data.mkdir(parents=True, exist_ok=True)
             with contextlib.suppress(FileExistsError):
@@ -91,7 +94,7 @@ class OpenCode(Tool):
             if "not found" in done.err + done.out and args:
                 known = not self.models.rows or args[0] in self.models.rows
                 raise Refused(f"OpenCode has no login at {args[0]}; `{self.login_with}` makes one" if known else
-                              f"OpenCode has no login at {args[0]}, and the list of models knows no such provider")
+                              f"OpenCode has no login at {args[0]}, and the list of models knows no such provider", asks.NOT_LOGGED_IN)
             raise self.unexpected(done, "models", *args)
         found: dict[str, dict[str, list[str]]] = {}
         for full, body in re.findall(r"^(\S+/\S+)\n(\{.*?^\})?", done.out, re.S | re.M):

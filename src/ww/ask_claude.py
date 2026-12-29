@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import places, settings
+from . import asks, places, settings
 from .ask_run import Done
 from .ask_tool import INSTRUCTION, Answer, Failed, Tool, count, events, on_this_machine
 from .seats import Seat
@@ -54,7 +54,7 @@ class Claude(Tool):
         except (ValueError, KeyError, TypeError):
             raise self.unexpected(done, "auth", "status") from None
         if there is not True:
-            raise Refused(f"Claude Code has no login; `{self.login_with}` makes one")
+            raise Refused(f"Claude Code has no login; `{self.login_with}` makes one", asks.NOT_LOGGED_IN)
 
     def offers(self, provider: str) -> None:
         return None  # no command of Claude Code lists its models
@@ -97,7 +97,7 @@ class Claude(Tool):
         if "Unknown --effort value" in done.err:  # it says so and goes on with the level it has by default
             raise Failed(f"Claude Code did not use the level: {done.err}")
         if len(models) > 1:
-            raise Failed(f"more than one model answered: {', '.join(map(str, models))}")
+            raise Failed(f"more than one model answered: {', '.join(map(str, models))}", asks.ANOTHER_MODEL)
         used = last.get("usage") or {}
         read = count(*map(used.get, ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")))
         return Answer("".join(pieces), models[0] if models else "", read, used.get("output_tokens"))

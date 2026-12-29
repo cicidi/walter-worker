@@ -199,6 +199,7 @@ SHOWS = {  # what the web page puts in a card (`liveItem`, `STATUS_LINES`) → t
     "spec": ("building", "invoices lead"), "model": ("model Opus 5", "invoices lead"), "effort": ("effort high", "invoices lead"), "context": ("30%", "invoices lead"),
     "cost": ("cost $0.84", "invoices lead"), "prompts": ("turns 12", "invoices lead"), "tool_count": ("tool calls 240", "invoices lead"), "feature": ("feature invoices", "invoices lead"),
     "start": ("start ", "invoices lead"), "elapsed": ("elapsed 21m", "invoices lead"), "avg_api": ("avg_api 1.8 s", "invoices lead"), "branch": ("branch main", "invoices lead"),
+    "asks": ("codex gpt-6.3-astra · critic · ", "invoices lead"),
     "changed": ("claude_change +310/−42", "invoices lead"), "folder": ("folder /home/you/code/shop", "invoices lead"), "session": ("session invoices lead#sample-i", "invoices lead"),
 }
 
@@ -250,3 +251,16 @@ def test_the_web_has_the_same_sample(monkeypatch):
     given = client.get("/api/v2/look").json()
     assert given["sessions"] == json.loads(json.dumps(sample.SESSIONS)) and given["features"] == json.loads(json.dumps(sample.FEATURES))
     assert {s["spec"]["stage"] for s in given["features"]} == set(look.STAGE) and {s["state"] for s in given["sessions"]} == set(look.STATE)
+
+
+def test_the_samples_with_asked_models(board):
+    """The same two as on the sample page of the web (walter-worker-swarm TST-EP)."""
+    async def steps(app, pilot):
+        texts = {}
+        for card in app.query(boards.Card):
+            part = card.query_one(".asked", Static)
+            texts[card.s["name"]] = ["".join(s.text for s in part.render_line(y)).strip() for y in range(part.size.height)]
+        assert re.fullmatch(r"codex gpt-6\.3-astra · critic · 2m \d\ds", texts.pop("invoices lead")[0])
+        assert texts.pop("which colors") == ["asked models: 2 running, 1 failed, 1 done"]
+        assert not any(texts.values())
+    drive(steps, size=(200, 200), start="look")

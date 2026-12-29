@@ -47,3 +47,11 @@ def test_an_answer_on_the_sample_page_reaches_nobody(page, board):
     card.get_by_role("button", name="2. Blue").click()
     expect(card.locator(".live-ask-note")).to_have_text("The session is no longer in its tmux pane.")
     page.errors = [e for e in page.errors if "409" not in e]
+
+
+def test_the_samples_with_asked_models(page, board):
+    page.goto(f"{board.url}/dashboard/look")
+    lines = page.locator(".live-asks > div")
+    expect(lines).to_have_count(2)  # no other sample asked a model
+    expect(page.locator(".live-item", has_text="invoices lead").locator(".live-asks > div").first).to_have_text(re.compile(r"^codex gpt-6\.3-astra · critic · 2m \d\ds$"))
+    expect(page.locator(".live-item", has_text="which colors").locator(".live-asks > div")).to_have_text(["asked models: 2 running, 1 failed, 1 done"])

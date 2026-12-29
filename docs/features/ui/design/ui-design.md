@@ -96,7 +96,7 @@ On the Live page one timer drives the signs and the figures, and it stops when n
 | 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name is shown there, without its path | `place` in `live.py` |
 | 3 | The session's name; the mark of a lead or a teammate | Claude Code's list |
 | 4 | What the user and what Claude said last, the user's at the right and Claude's at the left, with a thin line between them (PRD-K). Whoever spoke last stands below | web-dashboard DSGN-CF, DSGN-DC; terminal-dashboard DSGN-EC |
-| 5 | The task of a teammate, the question with its answers, what it does now, and the status block | web-dashboard DSGN-DB, DSGN-DG |
+| 5 | The task of a teammate, the question with its answers, what it does now, the models it asked, and the status block | web-dashboard DSGN-DB, DSGN-DG; walter-worker-swarm DSGN-AG |
 
 The order is the same whether the cards stand by project or by state, and whether a card is folded or open. In the terminal, line 1 is the upper border of the card. When the line is too short, the smaller part of the clock is dropped first, and then the tab's name is cut; the state is never cut. The place in tmux stands in the lower border in the terminal, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.
 
@@ -166,3 +166,4 @@ The documents that moved: Git keeps the old places. The look: nothing is stored,
 | 0.5.2 | 2026-12-27 | The decisions named include ARD-D |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-28 | DSGN-D, DSGN-G: the two sides of the talk (ARD-E) |
+| 0.8.0 | 2026-12-28 | DSGN-G: the models that a session asked stand in line 5 (cicidi/walter-worker#277) |

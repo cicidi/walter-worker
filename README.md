@@ -24,7 +24,7 @@
 | **Memory across sessions** | Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used. | <a href="pic/features/memory.png"><img src="pic/features/memory.png" alt="Memory across sessions" width="320"></a> |
 | **A lead and its team** | One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository. | <a href="pic/features/lead.png"><img src="pic/features/lead.png" alt="A lead and its team" width="320"></a> |
 | **Claude Code and Codex side by side** | Codex gets the same rules, edit gate, records, Live page and memory. The tasks on the tracker say which agent has each, and a lead can give one of them to the other agent. | <a href="pic/features/tasks.png"><img src="pic/features/tasks.png" alt="Claude Code and Codex side by side" width="320"></a> |
-| **Ask another model** | One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. | <a href="pic/features/ask.png"><img src="pic/features/ask.png" alt="Ask another model" width="320"></a> |
+| **Ask another model** | One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (`ww session asked`, `ww session asked-note`). | <a href="pic/features/ask.png"><img src="pic/features/ask.png" alt="Ask another model" width="320"></a> |
 | **Unattended review** | A look through a project's requirements, design and tests that writes down what it found, once or in a loop. | <a href="pic/features/review-loop.png"><img src="pic/features/review-loop.png" alt="Unattended review" width="320"></a> |
 
 The data on the pictures is made up. What each feature does in detail is in the [specification](docs/features/walter-worker/prd/walter-worker-prd-feature-list.md).
@@ -89,9 +89,21 @@ A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the fe
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
 of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
 
-What is not the same in Codex: only Claude Code leads a team; the Live page shows a waiting session of Codex but
-does not answer it; no cost is recorded, because Codex tells none; and its status bar has only the items Codex
-brings, which you choose with `/statusline`.
+What is not the same in Codex: only Claude Code leads a team; no cost is recorded, because Codex tells none; and its
+status bar has only the items Codex brings, which you choose with `/statusline`.
+
+To answer a session of Codex in tmux from the Live page or `ww dashboard`, its window must show its id as the title.
+`ww setup` offers to add the line for that. By hand, put it under `[tui]` in `~/.codex/config.toml` and open Codex again:
+
+```toml
+[tui]
+terminal_title = ["thread-id"]
+```
+
+This was tried with Codex 0.154.0 and 0.180.0. An edit can be allowed from there only when it is certain which one Codex
+asks for: when it is the only open call of the session. When one reply asks for several at once, answer them in the
+terminal. A text that begins with `!` is refused, because Codex would run it as a command. A text that begins with `/`
+is a command of Codex there too: `/quit` ends the session.
 
 ### Set up the terminal
 
@@ -105,6 +117,7 @@ there and everything it would do, and asks before it does it:
 | configuration | Puts a block of three lines at the top of `~/.tmux.conf`. What you write below it wins |
 | claude-tmux | Installs it when `cargo` is there. It is optional |
 | status bar | Switches on the status line of Claude Code |
+| Codex | Where Codex is used: asks whether to add the line that lets the Live page answer its sessions |
 
 It asks again before it uses `sudo` and before it changes something you made. `~/.tmux.conf` is backed
 up first. You can run it again at any time: what is in place is left alone.
@@ -245,6 +258,8 @@ ww ask astra glm --input plan.md --out reviews   # each answer is a file in revi
 ww ask --check opus astra                        # whether these can be asked on this machine; sends nothing
 ww models                                        # the models, their price and levels, and which are ready here
 ww team show                                     # which model has which role, for a skill that works with several
+ww session asked                                 # what was asked: who, which model, how long, how it ended, what came of it
+ww session asked-note CALL SEAT --points 7 --accepted 3   # note what came of an answer; CALL stands in facts.json
 ```
 
 `ww ask` uses the Claude Code, Codex and OpenCode that are installed, with their logins, so a
@@ -253,7 +268,8 @@ There are two exceptions, and `--check` names each when it holds: Codex sends it
 `~/.codex/AGENTS.md` along, and the settings and hooks of your organization stay in force in
 Claude Code. A seat is refused when its tool has settings that a call cannot keep out.
 Keys and passwords of a known form are taken out first, and it says in which lines. That is no
-guarantee, so do not send what must stay on the machine.
+guarantee, so do not send what must stay on the machine. Of each call a record stays in `~/.ww/analytics`,
+without the text and the answers; `--role`, `--team` and `--about` say in it what the call was for.
 
 `opus`, `fable`, `astra`, `deepseek` and `glm` are short names, and a model can also be named itself,
 as `deepseek/deepseek-v4-pro@high`. Your own names go into the setting `ask.seats`, teams into

@@ -15,7 +15,8 @@ own. They are found by their command line, which names the member and its team,
 and by the transcript that was begun under these names since (`_teammates`).
 
 Codex has no such list. A session of it is open while the process runs that its start hook
-wrote down, and its state is the one the events led to.
+wrote down, and its state is the one the events led to. Its pane is the one with its id as the title,
+and what its screen shows puts a waiting state right, because Codex tells nothing of an answer.
 
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
@@ -28,6 +29,7 @@ window that was forgotten, and it is no longer listed.
 
 from __future__ import annotations
 
+import fcntl
 import importlib.util
 import json
 import os
@@ -40,10 +42,11 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
-from .. import config, places
+from .. import codex_title, config, places
 from ..analytics import codex, roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
+from ..asks import on_cards
 from ..handoff import _running as process_runs
 from ..lead import CONTAINER, led_project
 from ..migrate import claude_dir
@@ -66,14 +69,15 @@ STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's
 # How Claude Code starts a teammate in a pane. Its program and that argument come first: elsewhere the same words are
 # somebody's text. An end that ps cut off names a team that does not exist, and so nobody.
 MEMBER = re.compile(r"(?:\S*/)?claude(?:/versions/[^\s/]+)? --agent-id ([^\s@]+)@(\S+)(?: |$)")
+CODEX = re.compile(r"(?:\S*/)?codex(?: (?!app-server|exec)|$)")  # a window of Codex, not its background server or a run of a script
 HEAD_LINES = 200  # of a transcript, read from its start to find the team it was begun in
 
 _begun: dict[str, tuple | None] = {}  # session → its team, its name there and when it began; None for one in no team
 _sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
 checkouts: dict[str, Path] = {}  # the checkouts the board has named: their name in /checkouts/<name>/, and where they are
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
-# Session id → its project and the prompt Claude Code suggests in it, as the page last got them.
-_lines: dict[str, tuple[str, str | None]] = {}
+# Session id → its project, the prompt Claude Code suggests in it and its agent, as the page last got them.
+_lines: dict[str, tuple[str, str | None, str]] = {}
 
 
 def live_dir() -> Path:
@@ -309,6 +313,50 @@ def _ask_claude() -> dict[str, dict] | None:
             at = shown.get(entry["tmux"].split(":")[0], []) if entry.get("tmux") else [terminals.get(entry.get("pid"))]
             entry["tab"] = next((named[terminal] for terminal in at if named.get(terminal)), None)
     return alive
+
+
+def _codex_panes(sids: list[str]) -> dict[str, dict]:
+    """The tmux pane that shows each of these sessions of Codex: the one with the session's id as its title.
+
+    The process the start hook wrote down does not tell it: since 0.180.0 that is one server for all windows, and a
+    window can change to another session. Any program can set a title, so a pane counts only while Codex runs in its
+    foreground, and a title that two panes have, or that fits two sessions, counts for neither.
+    """
+    of = {}
+    for sid in sids:
+        for title in codex_title.titles(sid):
+            of.setdefault(title, []).append(sid)
+    shown: dict[str, list[str]] = {}
+    for line in _run("tmux", "list-panes", "-a", "-F", "#{pane_id}\t#{pane_title}").splitlines():
+        pane, _, title = line.partition("\t")
+        if len(of.get(title, [])) == 1:
+            shown.setdefault(of[title][0], []).append(pane)
+    if not shown:
+        return {}
+    places_of = {pane: (name, terminal) for name, pane, terminal in _panes().values()}
+    rows = [line.split(None, 2) for line in _run("ps", "-ww", "-eo", "tty=,stat=,args=").splitlines()]
+    codex_in = {row[0] for row in rows if len(row) == 3 and "+" in row[1] and CODEX.match(row[2])}
+    found: dict[str, dict] = {}
+    for sid, panes in shown.items():
+        name, terminal = places_of.get(panes[0], (None, None))
+        if len(panes) > 1:
+            found[sid] = {"twice": True}
+        elif terminal in codex_in:
+            found[sid] = {"tmux": name, "pane": panes[0]}
+    return found
+
+
+def _ask(sid: str, agent: str | None, entry: dict, state: str, question: str | None) -> dict | None:
+    """What a session waits on as its screen shows it, with the answers to send."""
+    pane, waiting = entry.get("pane"), state == "waiting"
+    question = question if waiting else None
+    if agent != "codex":
+        return answers.read(pane, question) if pane else None
+    if pane:
+        return answers.read_codex(pane, question, waiting, sid)
+    if "twice" not in entry and not codex_title.is_set():
+        return answers.codex_flagged(answers.UNTITLED, question, waiting=waiting)
+    return answers.codex_flagged(answers.TWO_PANES if "twice" in entry else answers.NO_PANE, question) if waiting else None
 
 
 def running(now: float) -> tuple[dict[str, dict] | None, bool]:
@@ -651,11 +699,14 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     teams = _teams(list(records), {sid: (e["team"], e["name"]) for sid, e in (alive or {}).items() if e.get("team")})
     folders = {sid: r.get("cwd") or (alive or {}).get(sid, {}).get("cwd") or "" for sid, r in records.items()}
     led = _led(set(folders.values()))
+    of_codex = [] if quick else [sid for sid, r in records.items() if r.get("agent") == "codex" and r["state"] in OPEN]
+    codex_panes = _codex_panes(of_codex) if of_codex else {}
+    asked = {} if quick else on_cards(now)
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
         since = _int(record.get("since")) or last or None
-        entry = (alive or {}).get(sid, {})
+        entry = (alive or {}).get(sid) or codex_panes.get(sid, {})
         background, agent = bool(entry.get("background")), record.get("agent") or "claude-code"
         if agent == "codex":  # None: its process is not known
             runs = process_runs(places.folder() / "analytics" / "sessions" / sid) if state in OPEN else None
@@ -693,6 +744,15 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             question = record.get("detail") or None  # a choice the session has put before the user
         if state == "idle" and background:
             state = "working"  # it asks nothing, and its program works on
+        ask = _ask(sid, agent, entry, state, question) if not quick and state in ("waiting", "idle", "ready") else None
+        if agent == "codex" and not quick and state == "waiting" and not ask:
+            state = "working"  # the approval was given in the terminal or here, and the turn runs
+        elif agent == "codex" and state == "working" and entry.get("pane"):
+            # No event tells of the question of this tool, nor of the second approval that one reply needs.
+            asks = record.get("tool") == "request_user_input"
+            ask = _ask(sid, agent, entry, "waiting" if asks else state, None)
+            ask = ask if asks or ask and ask["kind"] == "permission" else None
+            state = "waiting" if ask else state
         active = db.get("duration_min")
         counted = bool(db) or sid in files  # else no hook and no import has seen it, and nothing was counted
         turn = _int(record.get("turn"))
@@ -708,8 +768,9 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "state": state,
             "since": since,
             "last": last,
-            # The pane the process is in now; for a closed session, the name its last event recorded.
-            "tmux": entry.get("tmux") or record.get("tmux") or None,
+            # The pane the process is in now; for a closed session, the name its last event recorded. The hooks of Codex
+            # can run in a server of all windows, so what they record can be the name of another window.
+            "tmux": entry.get("tmux") or agent != "codex" and record.get("tmux") or None,
             "tab": entry.get("tab"),  # the name of the terminal program's tab it is open in
             "place": place(project, checkout, folders[sid] in led),
             "name": entry.get("name") or None,
@@ -717,8 +778,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "question": question if state in ("waiting", "ready") else None,
             # What it waits on as its screen shows it, with the answers to send (DSGN-DF); a session at
             # its empty prompt takes a new prompt, and the one Claude Code suggests (DSGN-DK).
-            "ask": answers.read(entry["pane"], question if state == "waiting" else None)
-            if state in ("waiting", "idle", "ready") and entry.get("pane") else None,
+            "ask": ask,
             "ready_for": ready,  # merge, pr, commit, review or done
             "context": context if state != "ended" else None,
             "status": status,
@@ -740,6 +800,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
+            **({} if quick else {"asks": asked.get(sid, [])}),  # the models it asked with `ww ask` (swarm DSGN-AG)
             **({} if quick else _work(record.get("spec") or edited.get(sid), cwd, _worked(sid))),
         })
     if quick:
@@ -748,7 +809,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     for session in sessions:
         session["by_script"] = session["id"] in ran
     global _lines
-    _lines = {s["id"]: (s["project"] or "", (s["ask"] or {}).get("suggestion")) for s in sessions}
+    _lines = {s["id"]: (s["project"] or "", (s["ask"] or {}).get("suggestion"), s["agent"]) for s in sessions}
     return {"now": now, "sessions": sessions}
 
 
@@ -758,8 +819,8 @@ def place(project: str | None, checkout: str | None, above: bool = False) -> str
     return folder if not project or project.casefold() in folder.casefold() else project
 
 
-def line(sid: str) -> tuple[str, str | None] | None:
-    """What the line to type in on a session's card is completed for: the session's project, and the prompt suggested in it.
+def line(sid: str) -> tuple[str, str | None, str] | None:
+    """What the line to type in on a session's card is completed for: the session's project, the prompt suggested in it, its agent.
 
     From the last live states, because reading every pane again at each pause in typing would take too long.
     """
@@ -771,21 +832,55 @@ def line(sid: str) -> tuple[str, str | None] | None:
 def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int, str]:
     """Gives one answer to what a session waits on. Returns an HTTP status and what stopped it, if anything.
 
-    Claude Code is asked again and the pane read again first, so that a key
-    goes only to the question the owner saw (`seen` is its mark).
+    Claude Code is asked again (for Codex, the titles of the panes) and the pane read again first, so that a key
+    goes only to the question the owner saw (`seen` is its mark). From that last reading until the question is gone
+    from the screen no other answer goes to the pane, from the page or from a terminal dashboard.
     """
     _list["at"] = 0.0  # ask again: a key must not go to a session that has moved on
     now = time.time()
-    session = next((s for s in live_sessions(now)["sessions"] if s["id"] == sid), None)
-    pane = ((running(now)[0] or {}).get(sid) or {}).get("pane")
+    sessions = live_sessions(now)["sessions"]
+    session = next((s for s in sessions if s["id"] == sid), None)
+    agent = session and session.get("agent")
+    places_now = _codex_panes([s["id"] for s in sessions if s.get("agent") == "codex"]) if agent == "codex" else running(now)[0]
+    entry = (places_now or {}).get(sid) or {}
+    pane = entry.get("pane")
     ask = session and session.get("ask")
     if not session or not pane:
         return 409, "The session is no longer in its tmux pane."
     if not ask:
         return 409, "The session no longer waits on a question it can be answered on from here."
     # The other sessions were read since: the pane is looked at once more, as the last thing before the key.
-    now_asked = ask["mark"] == seen and answers.read(pane, session["question"] if session["state"] == "waiting" else None)
-    if not now_asked or now_asked["mark"] != seen:
-        return 409, "The session has moved on to another question."
-    stopped = answers.send(pane, ask, key, text)
+    def look() -> dict:
+        return _ask(sid, agent, entry, session["state"], session["question"]) or {}
+
+    file = places.folder() / "analytics" / "answers" / f"{pane}.lock"
+    stopped = None
+    try:
+        places.mkdir(file.parent)
+        with file.open("a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock.seek(0)
+            try:
+                last = float(lock.read() or 0)  # when the last answer was given
+            except ValueError:
+                last = 0
+            if now < last <= time.time():  # after this one was asked for
+                return 409, "Another answer was just given to this session. Nothing was sent."
+            now_asked = ask["mark"] == seen and look()
+            if not now_asked or now_asked["mark"] != seen:
+                return 409, "The session has moved on to another question."
+            if now_asked.get("held"):
+                return 409, f"Nothing was sent: {now_asked['held']}."
+            stopped = answers.send(pane, ask, key, text)
+            for _ in range(40 if ask["kind"] in ("permission", "choice") and not stopped else 0):
+                if look().get("mark") != seen:  # the next answer must not meet the old screen
+                    break
+                time.sleep(0.05)
+            lock.truncate(0)
+            lock.write(str(time.time()))
+    except BlockingIOError:
+        return 409, "Another answer is just being given to this session. Nothing was sent."
+    except OSError as error:
+        if stopped is None:  # else only the time of the answer could not be written down
+            return 409, f"Nothing was sent: {file} cannot be locked ({error})."
     return (409 if stopped else 200), stopped

@@ -161,7 +161,7 @@ opencode run --pure -m <provider/model> --variant <level> --agent ww-<12 random 
 
 **The login.** OpenCode keeps all logins in the file `auth.json` of its data folder, or takes them from the variable `OPENCODE_AUTH_CONTENT`, which counts first (`auth/index.ts`). The adapter reads the file and gives OpenCode the one entry of the seat's provider in that variable, so nothing is written anywhere. An entry of the type `oauth` is one that OpenCode renews: it writes the new one into the file, and the old one is worth nothing then. For such a seat the new home folder holds a link to the user's file, and nothing is copied. The other logins of the file can then be read by OpenCode, which has no tool and no plugin in this call. That a renewed login goes through the link into the user's file is read in the source and was not tried, because no such login was at hand.
 
-Of the caller's variables it gets what DSGN-Y lists and the ones that the list of models names as the login of the seat's own provider, such as `DEEPSEEK_API_KEY`, in the check as in the call. `OPENCODE_PERMISSION` of a calling session, which could allow tools again, stays out like every other. It runs in an empty temporary folder.
+Of the caller's variables it gets what DSGN-Y lists and the ones that the list of models names as the login of the seat's own provider, such as `DEEPSEEK_API_KEY`, in the check as in the call. Those names come from a fetched list, so the variables of the table above are set after them. `OPENCODE_PERMISSION` of a calling session, which could allow tools again, stays out like every other. It runs in an empty temporary folder.
 
 The new home folder has a price. A provider that the user defined in OpenCode's own settings file is not known here, and neither is a login that lies elsewhere below the home folder, such as `~/.aws`. OpenCode also fetches its list and one package of its own at each call: in the trial it asked for `models.dev`, `models.opencode.ai` and `registry.npmjs.org` beside the service of the seat. No request to these held the text.
 
@@ -284,12 +284,12 @@ On a Linux that does not let programs open a sandbox, every command inside Codex
 
 `model-team` will be a part of walter-worker (ARD-AS, cicidi/walter-worker#279) and is not designed here. `ww team` is a group of commands from the start, with `show` as its only one, so that the others can be added. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in `src/ww/` that gives its result back as data and prints nothing; the commands only print what these functions return. So `model-team` calls them in the same program and need not start `ww ask` and read its files.
 
-cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. How is in the [design part on the record](walter-worker-swarm-design-call-record.md). What it needs from here is kept possible:
+cicidi/walter-worker#277 shows the calls of a session on its card and keeps their facts. How is in the [design part on the record](walter-worker-swarm-design-call-record.md). It uses this:
 
-- Each seat of a call has one place where it starts and one where it ends, with the time, the seat, and the result or the reason. A failed check has the same reason at hand.
-- The caller is known from `CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID`. `ww ask` reads them itself; no tool gets them.
-- The labels role, team and document will come as options of `ww ask`. The names `--role`, `--team` and `--about` stay free for them.
-- `pid` in `facts.json`, the number of the command's own process, tells a call that runs from one that was killed.
+- Each seat of a call has one place where it starts and one where it ends, with the time, the seat, and the result or the reason. A failed check has the same reason at hand. Each refusal and failure of a seat says its phrase as a second value beside the sentence.
+- The caller is known from the variables that the calling tool sets (DSGN-AD). `ww ask` reads them itself; no tool gets them.
+- The labels role, team and subject are the options `--role`, `--team` and `--about`.
+- `pid` in `facts.json`, the number of the command's own process, tells a reader of the folder a call that runs from one that was killed. The record has a lock for that (DSGN-AE).
 - `facts.json` can get further fields. A reader must ignore those it does not know.
 
 ### DSGN-AB — The rule for Codex
@@ -357,3 +357,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.6.0 | 2026-12-28 | DSGN-Z: the calls from real sessions; the last trials with real services |
 | 0.7.0 | 2026-12-28 | After Fable's review of the code: DSGN-V: OpenCode's home folder of its own, all places it reads and how each is shut, its login; DSGN-U: the fixed address, the variables in `.claude.json`; DSGN-W: what refuses the seat, `shell_snapshot`; DSGN-Y: input and output as files, what a program leaves behind, signals, what a service says of itself, who is a worktree; DSGN-X: OpenCode's own list is left alone |
 | 0.7.1 | 2026-12-28 | DSGN-AA: a link to the design part on the record |
+| 0.8.0 | 2026-12-28 | DSGN-AA: the record of cicidi/walter-worker#277 is built: the phrases, the caller, the labels, the lock |
