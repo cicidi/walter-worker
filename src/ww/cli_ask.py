@@ -103,6 +103,34 @@ def register_ask(main_group: click.Group) -> None:
             _say_aside(ask.outside_the_sandbox(shlex.join([_own_program(), "ask", *again])))
         sys.exit(code)
 
+    @main_group.command("models")
+    @click.option("--all", "every", is_flag=True, help="Every model, also those going away and those without a login.")
+    @click.option("--tool", type=click.Choice(["claude", "codex", "opencode"]), help="Only the models of this tool.")
+    @click.option("--refresh", is_flag=True, help="Fetch the list at once. It is fetched anyway when it is older than seven days.")
+    @click.option("--json", "as_json", is_flag=True, help="Print JSON for a program to read.")
+    def models_(every: bool, tool: str | None, refresh: bool, as_json: bool):
+        """Show the models that `ww ask` can reach: price, levels, release date, and whether this machine is ready.
+
+        The price is in US dollars for a million tokens, read and written. The list comes from models.dev.
+        """
+        from .ask import ENDED
+        from .ask_models import Look
+        from .ask_run import Ended, ended_from_outside
+
+        try:
+            with ended_from_outside():
+                look = Look(every, tool, refresh)
+                look.look()
+        except Ended:
+            sys.exit(ENDED)
+        for line in [*look.remarks, *(look.told if as_json else [])]:
+            _say_aside(line)
+        if as_json:
+            _json(look.data)
+        else:
+            click.echo("\n".join(look.lines()))
+        sys.exit(0 if look.data["fetched"] else 1)
+
     @main_group.group("team")
     def team():
         """Which seats have which role."""
