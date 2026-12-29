@@ -48,6 +48,10 @@ def reading(text: str, question: str | None = None, waiting: bool = True) -> dic
     return answers.read_codex_screen(text, question, waiting, SID)
 
 
+def typed_on(ask: dict | None) -> bool:
+    return bool(ask) and ask["flag"] == answers.TYPED and ask["answers"] == [] and ask["free"] is None and ask["command"] is None
+
+
 def patch(*files: str) -> str:
     """A command that edits files, as Codex gives it to its tool."""
     return "\n".join(["apply_patch <<'EOF'", "*** Begin Patch", *files, "*** End Patch", "EOF"])
@@ -108,8 +112,8 @@ def test_the_approvals_and_the_line_of_codex_0_180_are_read():
 def test_the_line_of_codex_0_180_is_surely_empty_or_takes_nothing():
     assert reading(screen("fakeline_180"), waiting=False)["free"] == ""  # a reply that draws such a line above changes nothing
     for name in ("typing_180", "shell_180", "newdialog_180", "center_180"):  # center: the Command Center beside the session
-        assert reading(screen(name), waiting=False) is None
-        ask = reading(screen(name), "Go on?")
+        idle, ask = reading(screen(name), waiting=False), reading(screen(name), "Go on?")
+        assert typed_on(idle) if name == "typing_180" else idle is None
         assert ask["flag"] == (answers.TYPED if name == "typing_180" else answers.UNKNOWN) and ask["answers"] == []
     assert reading(screen("busy_180")) is None and reading(screen("busy_180"), "Go on?") is None  # the turn runs
 
@@ -121,7 +125,7 @@ def test_the_line_of_codex_0_180_is_surely_empty_or_takes_nothing():
 ])
 def test_a_line_between_rules_that_is_drawn_otherwise_takes_nothing(change):
     text = screen("line_180")
-    assert change(text) != text and reading(change(text), waiting=False) is None
+    assert change(text) != text and typed_on(reading(change(text), waiting=False))
 
 
 def test_a_long_command_and_a_long_answer_are_read_whole():
@@ -310,9 +314,9 @@ def test_an_idle_session_takes_a_new_prompt(name):
 
 
 def test_a_line_somebody_types_on_takes_nothing():
-    assert reading(screen("typing"), waiting=False) is None
+    assert typed_on(reading(screen("typing"), waiting=False))
     assert reading(screen("typing"), QUESTION)["flag"] == answers.TYPED
-    assert reading(made_up("idle", ("\x1b[2mAsk Codex to do anything", "Ask Codex to do anything")), waiting=False) is None
+    assert typed_on(reading(made_up("idle", ("\x1b[2mAsk Codex to do anything", "Ask Codex to do anything")), waiting=False))
 
 
 def test_a_turn_that_runs_takes_no_answer():

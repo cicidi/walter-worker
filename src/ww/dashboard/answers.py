@@ -391,9 +391,9 @@ def _codex_line(rows: list[str], styles: list[list[frozenset]]) -> tuple[int, bo
 
 
 def read_codex_screen(screen: str, question: str | None, waiting: bool, sid: str) -> dict | None:
-    """What a session of Codex waits on, from its screen. None when it asks nothing: a turn runs, or it is idle and its line is not empty.
+    """What a session of Codex waits on, from its screen. None when it asks nothing: a turn runs, or it is idle and shows no line.
 
-    A session that waits and whose screen is not surely read gets a flag and no answers.
+    A session that waits and whose screen is not surely read gets a flag and no answers, and so does a line that is not empty.
     """
     rows, styles = _styled(screen)
     last = next((i for i in range(len(rows) - 1, -1, -1) if rows[i]), None)
@@ -408,7 +408,7 @@ def read_codex_screen(screen: str, question: str | None, waiting: bool, sid: str
             ask = ask_from_text(question) if question else {
                 "kind": "prompt", "question": "", "answers": [], "free": "", "mark": mark("prompt", "", [])}
             return {**ask, "suggestion": None, "agent": "codex"}
-    return codex_flagged(TYPED if line else UNKNOWN, question) if waiting else None
+    return codex_flagged(TYPED if line else UNKNOWN, question, waiting=waiting) if waiting or line else None
 
 
 def codex_flagged(flag: str, question: str | None = None, seen: str = "", waiting: bool = True) -> dict:
