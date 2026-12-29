@@ -802,17 +802,7 @@ function inOrder(sessions, called) {
   return [...teams].flatMap(([lead, cards]) => cards.sort((a, b) => (b.id === lead) - (a.id === lead)));
 }
 
-// The models the session asked with `ww ask`: which have a line of their own, and the last line that counts the others
-// (walter-worker-swarm PRD-BG). `asked` in tui/board.py has the same rule.
-const ASKED_OWN = 3, ASKED_OPEN = 12, ASKED_HOUR_S = 3600;
-function askedLines(s, open, now) {
-  const fresh = (a) => a.state === "running" || now - (a.found ?? a.ended ?? a.started) <= ASKED_HOUR_S;
-  const counted = open ? s.asks : s.asks.filter(fresh);
-  const own = open ? counted.slice(0, ASKED_OPEN) : s.state === "waiting" ? [] : counted.filter((a) => a.state !== "done").slice(0, ASKED_OWN);
-  const numbers = ["running", "failed", "done"].map((state) => [counted.filter((a) => a.state === state && !own.includes(a)).length,
-    (own.some((a) => a.state === state) ? "more " : "") + state]).filter(([count]) => count);
-  return [own, numbers.length ? "asked models: " + numbers.map(([count, words]) => `${count} ${words}`).join(", ") : ""];
-}
+// How a model that the session asked with `ww ask` stands. Which have a line and what the last line counts is said by `card` in asks.py.
 const askedState = (a, now) => a.state === "running" ? age(now - a.started) : a.state === "failed" ? "failed" + (a.reason ? ": " + a.reason : "")
   : "done" + (a.seconds == null ? "" : " in " + age(a.seconds));
 
@@ -981,7 +971,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       if (open) replay(el, "is-fresh");
     } else if (field === "asks") {
       // Rebuilt only when a line changes; the time of a running one counts on in its place.
-      const [own, last] = askedLines(s, !!el.closest(".is-open"), now);
+      const { own, last } = s.asks[el.closest(".is-open") ? "open" : "folded"];
       const sign = JSON.stringify([own.map((a) => [a.tool, a.model, a.role, a.state, a.state === "running" || askedState(a, now)]), last]);
       if (el.dataset.sign !== sign) {
         el.dataset.sign = sign;

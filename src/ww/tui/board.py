@@ -184,24 +184,19 @@ def spec_lines(s: dict, width: int) -> list[Text]:
                        (c["total"] - c["passed"] - c["failed"] - c["unmarked"], "", "not run"), (c["unmarked"], "", "without a result")], c["unmarked"]).lines(width)]
 
 
-ASKED_OWN, ASKED_OPEN, ASKED_HOUR_S = 3, 12, 3600
 ASKED = {"running": look.STATE["working"], "failed": look.PROGRESS["failed"], "done": look.STATE["ready"]}
 
 
 def asked(s: dict, open_: bool, now: float) -> tuple:
     """The models the session asked with `ww ask`: a line for each that has one, and the last line, which counts the others
-    (walter-worker-swarm PRD-BG). `askedLines` in the web page has the same rule."""
+    (walter-worker-swarm PRD-BG). `card` in asks.py says which they are."""
     def state(a):
         if a["state"] == "running":
             return fmt.age(now - a["started"])
         return "failed" + (f": {a['reason']}" if a["reason"] else "") if a["state"] == "failed" else "done" + ("" if a["seconds"] is None else f" in {fmt.age(a['seconds'])}")
 
-    counted = [a for a in s["asks"] if open_ or a["state"] == "running" or now - (a["found"] or a["ended"] or a["started"]) <= ASKED_HOUR_S]
-    own = counted[:ASKED_OPEN] if open_ else [] if s["state"] == "waiting" else [a for a in counted if a["state"] != "done"][:ASKED_OWN]
-    alone = {a["state"] for a in own}
-    rest = [a["state"] for a in counted if a not in own]
-    numbers = [f"{rest.count(name)} {'more ' if name in alone else ''}{name}" for name in ASKED if name in rest]
-    return tuple((a["tool"], a["model"], a["role"], a["state"], state(a)) for a in own), "asked models: " + ", ".join(numbers) if numbers else ""
+    lines = s["asks"]["open" if open_ else "folded"]
+    return tuple((a["tool"], a["model"], a["role"], a["state"], state(a)) for a in lines["own"]), lines["last"]
 
 
 def asked_line(tool: str, model: str, role: str, state: str, says: str, width: int) -> Text:

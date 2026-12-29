@@ -8,6 +8,7 @@ from rich.cells import cell_len
 from textual.widgets import Button, Static
 
 from ww import look
+from ww.asks import card as card_of
 from ww.dashboard import look_sample as sample
 from ww.tui import app as shell
 from ww.tui import blocks as b
@@ -104,7 +105,7 @@ def test_the_state_is_never_cut():
         assert cell_len(line) <= width
         assert line.endswith(SAYS) if width >= len(SAYS) else line.startswith("failed") and line.endswith("…"), (width, line)
     asks = [{**sample._asked("codex", "gpt-6.3-astra", "a\x1b[31mb", "failed", 5, 1, "stopped")}]
-    (line,) = [row for row in boards.Face(made(0, "idle", asks=asks), [], False).lines(60) if "codex" in row.plain]
+    (line,) = [row for row in boards.Face(made(0, "idle", asks=card_of(asks, "idle", time.time())), [], False).lines(60) if "codex" in row.plain]
     assert line.plain == "codex gpt-6.3-astra · a [31mb · failed: stopped"
 
 
@@ -124,7 +125,7 @@ def test_what_is_cut_first():
 
 def test_a_waiting_card_keeps_its_answers_in_sight(monkeypatch):
     asks = [sample._asked("codex", "gpt-6.3-astra", "critic", "running", 100 + n) for n in range(4)]
-    waits = made(0, "waiting", since=time.time() - 9, prompt="Which one?", reply="Which color?", question="Which color?", asks=asks,
+    waits = made(0, "waiting", since=time.time() - 9, prompt="Which one?", reply="Which color?", question="Which color?", asks=card_of(asks, "waiting", time.time()),
                  ask=sample._ask("choice", "Which color?", ("Green", "Blue", "Red")))
 
     async def steps(app, pilot):

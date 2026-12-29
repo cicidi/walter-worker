@@ -13,6 +13,7 @@ import re
 import secrets
 import sqlite3
 import threading
+from collections import Counter
 from collections.abc import Callable, Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +44,12 @@ LAST_SECOND = 1
 #: How long the file of a call is kept, in seconds; the Live page looks back as far (RECENT_S in dashboard/live.py).
 KEPT = 48 * 3600
 #: The names in the folder: a record, its lock, or a draft of it.
-_NAME = re.compile(r"(\.?)(\d{8}T\d{6}Z)-[0-9a-f]{6}\.(json|lock)(?:\.\w+)?")
+_NAME = re.compile(r"(\.?)([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{6}\.(json|lock)(?:\.\w+)?")
+_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+#: What a record holds beside texts.
+_TIMES, _NUMBERS = ("started", "ended", "found"), ("characters", "seconds", "tokens_in", "tokens_out")
+#: The largest number that the database can hold.
+LARGEST = 2**63 - 1
 
 
 def folder() -> Path:
@@ -205,6 +211,7 @@ class Record:
         """The lock that says that this call lives. Raises OSError when it cannot be had, or when it keeps nobody out."""
         places.mkdir(folder().parent)
         folder().mkdir(mode=0o700, exist_ok=True)
+        folder().chmod(folder().stat().st_mode & 0o700)  # it can be there already, open to others
         held = open(os.open(self._lock_file, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600), "wb")
         try:
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -224,14 +231,42 @@ class Record:
 def files(at: datetime | None = None) -> Iterator[tuple[Path, str, bool]]:
     """Each file of ours in the folder, its kind (record, lock or draft), and whether its call began more than 48 hours ago."""
     try:
-        names = sorted(os.listdir(folder()))
+        with os.scandir(folder()) as entries:
+            names = sorted(entry.name for entry in entries if entry.is_file(follow_symlinks=False))
     except OSError:
         return
     for name in names:
         if found := _NAME.fullmatch(name):
-            began = datetime.strptime(found[2], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+            try:
+                began = datetime.fromisoformat(found[2])
+            except ValueError:  # no such date: none of ours
+                continue
             old = ((at or datetime.now(timezone.utc)) - began).total_seconds() > KEPT
             yield folder() / name, "draft" if found[1] else {"json": "record", "lock": "lock"}[found[3]], old
+
+
+def _seconds(text: str | None) -> float | None:
+    """A time of a record in seconds since 1970. Raises ValueError when it is none."""
+    if text is None:
+        return None
+    if not _TIME.fullmatch(text):
+        raise ValueError(text)
+    return datetime.fromisoformat(text).timestamp()
+
+
+def _checked(part: dict, needed: tuple[str, ...]) -> dict:
+    """The head or a seat of a record, its texts cleaned. Raises when a value is not of its kind."""
+    for name, value in part.items():
+        if value is None and name not in needed:
+            continue
+        if name in _NUMBERS:
+            if type(value) is not int or not 0 <= value <= LARGEST:
+                raise ValueError(name)
+        elif not isinstance(value, str):
+            raise ValueError(name)
+        elif name in _TIMES:
+            _seconds(value)
+    return {name: _clean(value) if isinstance(value, str) else value for name, value in part.items()}
 
 
 def _read(file: Path) -> dict | None:
@@ -239,11 +274,10 @@ def _read(file: Path) -> dict | None:
     try:
         record = json.loads(file.read_bytes())
         json.dumps(record, ensure_ascii=False).encode()  # nothing in it that cannot be written
-        head = {name: value for name, value in record.items() if name != "seats"}
-        good = record["call"] == file.stem and record["seats"] and all(
-            isinstance(value, str | int | None) for part in (head, *record["seats"]) for value in part.values()) and all(
-            isinstance(seat["seat"], str) and seat["state"] in ("running", "done", "failed") for seat in record["seats"])
-        return record if good else None
+        seats = [_checked(seat, ("seat", "state")) for seat in record.pop("seats")]
+        head = _checked(record, ("call", "started"))
+        good = head["call"] == file.stem and head["started"] and seats and all(seat["seat"] and seat["state"] in ("running", "done", "failed") for seat in seats)
+        return {**head, "seats": seats} if good else None
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
         return None
 
@@ -255,8 +289,11 @@ def _open_seats(record: dict) -> list[dict]:
 def _lives(file: Path) -> bool:
     """Whether the call of a record still holds its lock."""
     try:
-        with open(file.with_suffix(".lock"), "rb") as held:
+        held = os.open(file.with_suffix(".lock"), os.O_RDONLY | os.O_NONBLOCK)  # it does not wait for a pipe
+        try:
             fcntl.flock(held, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        finally:
+            os.close(held)
         return False
     except FileNotFoundError:
         return False
@@ -290,10 +327,6 @@ def _read_once(file: Path) -> dict | None:
     return _kept[file][1]
 
 
-def _seconds(text: str | None) -> float | None:
-    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp() if text else None
-
-
 def on_cards(at: float) -> dict[str, list[dict]]:
     """For each session the seats it asked in the last 48 hours, in the order they stand on its card: running, failed, done, the newest call first."""
     cards: dict[str, list[dict]] = {}
@@ -307,18 +340,12 @@ def on_cards(at: float) -> dict[str, list[dict]]:
             continue
         for seat in record["seats"]:
             state, reason = seat["state"], seat.get("reason")
-            try:
-                started, ended, found = (_seconds(text) for text in (record.get("started"), seat.get("ended"), seat.get("found")))
-            except (ValueError, TypeError):
-                continue
-            if started is None:
-                continue
+            started, ended, found = (_seconds(text) for text in (record["started"], seat.get("ended"), seat.get("found")))
             if gone and state == "running":
                 state, reason, found = "failed", BROKEN_OFF, _found.setdefault((record["call"], seat["seat"]), at)
             cards.setdefault(record["session"], []).append({
-                "call": record["call"], "seat": seat["seat"], **{name: _clean(str(text or "")) for name, text in (
-                    ("tool", seat.get("tool")), ("model", seat.get("model_asked")), ("role", record.get("role")), ("reason", reason))},
-                "state": state, "started": started, "ended": ended, "found": found, "seconds": seat.get("seconds") if isinstance(seat.get("seconds"), int) else None})
+                "call": record["call"], "seat": seat["seat"], "tool": seat.get("tool") or "", "model": seat.get("model_asked") or "",
+                "role": record.get("role") or "", "reason": reason or "", "state": state, "started": started, "ended": ended, "found": found, "seconds": seat.get("seconds")})
     for file in set(_kept) - set(here):
         _kept.pop(file, None)
     calls = {file.stem for file in here}
@@ -326,6 +353,24 @@ def on_cards(at: float) -> dict[str, list[dict]]:
         _found.pop(key, None)
     order = ("running", "failed", "done")
     return {session: sorted(seats, key=lambda seat: order.index(seat["state"])) for session, seats in cards.items()}
+
+
+#: How many lines a folded card and an open one have for asked models, and how long a folded one tells of a seat that has ended, in seconds.
+OWN, OWN_OPEN, HOUR = 3, 12, 3600
+
+
+def card(seats: list[dict], state: str, at: float) -> dict:
+    """What the card of a session in this state says of the seats it asked, folded and open: those with a line of their own,
+    and the last line, which counts the others (PRD-BG). Only that goes to the page, because a session can have thousands."""
+    def said(counted: list[dict], own: list[dict]) -> dict:
+        alone, rest = {seat["state"] for seat in own}, Counter(seat["state"] for seat in counted)
+        rest.subtract(seat["state"] for seat in own)
+        numbers = [f"{rest[name]} {'more ' if name in alone else ''}{name}" for name in ("running", "failed", "done") if rest[name]]
+        return {"own": [{name: seat[name] for name in ("tool", "model", "role", "state", "reason", "started", "seconds")} for seat in own],
+                "last": "asked models: " + ", ".join(numbers) if numbers else ""}
+
+    fresh = [seat for seat in seats if seat["state"] == "running" or at - (seat["found"] or seat["ended"] or seat["started"]) <= HOUR]
+    return {"folded": said(fresh, [] if state == "waiting" else [seat for seat in fresh if seat["state"] != "done"][:OWN]), "open": said(seats, seats[:OWN_OPEN])}
 
 
 def look() -> list[dict]:
@@ -367,20 +412,21 @@ def _store(conn: sqlite3.Connection, record: dict) -> None:
 def take_in(conn: sqlite3.Connection, at: datetime | None = None) -> None:
     """Bring the record files into the table `asks`, close what was broken off, and remove what is older than 48 hours."""
     for file, kind, old in files(at):
-        if kind != "record":
-            if old and not (kind == "lock" and file.with_suffix(".json").exists()):
+        with contextlib.suppress(OSError):  # a file that cannot be removed holds up no other
+            if kind != "record":
+                if old and not (kind == "lock" and file.with_suffix(".json").exists()):
+                    file.unlink(missing_ok=True)
+                continue
+            record = _read(file)
+            if record and _open_seats(record) and not _lives(file):
+                with contextlib.suppress(OSError):
+                    record = _close(file, now(at))
+            if record:
+                _store(conn, record)
+                conn.commit()
+            if old and not (record and _open_seats(record)):
                 file.unlink(missing_ok=True)
-            continue
-        record = _read(file)
-        if record and _open_seats(record) and not _lives(file):
-            with contextlib.suppress(OSError):
-                record = _close(file, now(at))
-        if record:
-            _store(conn, record)
-            conn.commit()
-        if old and not (record and _open_seats(record)):
-            file.unlink(missing_ok=True)
-            file.with_suffix(".lock").unlink(missing_ok=True)
+                file.with_suffix(".lock").unlink(missing_ok=True)
     for (call,) in conn.execute("SELECT DISTINCT call FROM asks WHERE state = 'running'").fetchall():
         if not (folder() / f"{call}.json").exists():
             conn.execute("UPDATE asks SET state = 'failed', reason = ?, found = ? WHERE call = ? AND state = 'running'", (BROKEN_OFF, now(at), call))
@@ -415,6 +461,8 @@ def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = No
     points, accepted = given.get("points", row["points"]), given.get("accepted", row["accepted"])
     if min(points or 0, accepted or 0) < 0:
         raise Refused("a number of points is never negative")
+    if max(points or 0, accepted or 0) > LARGEST:
+        raise Refused("a number of points that large cannot be stored")
     if points is not None and accepted is not None and accepted > points:
         raise Refused(f"{accepted} points accepted are more than the {points} raised")
     conn.execute(f"UPDATE asks SET {', '.join(f'{name} = :{name}' for name in given)} WHERE call = :call AND seat = :seat", {**given, "call": call, "seat": seat})
