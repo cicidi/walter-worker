@@ -17,7 +17,7 @@ from pathlib import Path
 
 import click
 
-from . import backup, migrate, places, tmux_block
+from . import backup, codex_title, migrate, places, tmux_block
 from .adapters.claude import _write_json_atomic
 from .cli_migrate import switch_status_line
 from .tmux_block import TMUX_NEEDED, new_enough, tmux_version
@@ -329,8 +329,44 @@ def status_bar_step(home: Path) -> Step:
     return Step(name, f"switch walter-worker's on in {migrate.settings_path(home)}", act)
 
 
+# ── Codex ───────────────────────────────────────────────────────────────────
+
+def codex_step() -> Step | None:
+    """The line by which the Live page finds the window of a Codex session. None on a machine without Codex."""
+    name, path = "Codex", codex_title.config()
+    if not path.parent.is_dir():
+        return None
+    try:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if codex_title.is_set():
+            return _in_place(name)
+        added = codex_title.with_line(text)
+    except (OSError, ValueError) as error:
+        return Step(name, f"{path} cannot be read ({error}). To answer Codex from the Live page, put this under [tui] there: {codex_title.LINE}")
+    if added is None:
+        return Step(name, f"{path} is left alone: it sets a title of its own, or has no sure place for the line. To answer Codex "
+                          f"from the Live page, put this under [tui] there: {codex_title.LINE}")
+
+    def act(ask: Ask) -> bool:
+        if not ask(f"Put the line for the window title into {path}?"):
+            click.echo("Codex is left as it is.")
+            return True
+        try:
+            codex_title.write(added)
+        except OSError as error:
+            click.echo(f"{path} was not changed: {error}")
+            return False
+        click.echo(f"{path} has the line. Windows of Codex that are open now need to be opened again.")
+        return True
+
+    return Step(name, f"its settings in {path} are yours, and one line is missing there to answer Codex from the Live page", act, choice=True,
+                notes=[f"Setup asks whether to put it under [tui]: {codex_title.LINE}",
+                       "The title of a Codex window is then the id of its session. --yes leaves the file as it is."])
+
+
 def setup_steps(home: Path) -> list[Step]:
-    return [tmux_step(), plugins_step(home), configuration_step(home), claude_tmux_step(home), status_bar_step(home)]
+    steps = [tmux_step(), plugins_step(home), configuration_step(home), claude_tmux_step(home), status_bar_step(home), codex_step()]
+    return [step for step in steps if step]
 
 
 # ── --remove ────────────────────────────────────────────────────────────────
@@ -380,6 +416,22 @@ def remove_steps(home: Path) -> list[Step]:
     if "status_line" in kept and migrate.draws_status_line(migrate._read_json(migrate.settings_path(home))):
         steps.append(Step("status bar", "put your status line from before back" if kept["status_line"]
                           else "switch walter-worker's off", status_bar))
+
+    def codex(ask: Ask) -> bool:
+        try:
+            codex_title.write(codex_title.config().read_text(encoding="utf-8").replace(codex_title.OURS, ""))
+        except (OSError, ValueError) as error:
+            click.echo(f"{codex_title.config()} was not changed: {error}")
+            return False
+        click.echo(f"The line for the window title is out of {codex_title.config()}.")
+        return True
+
+    try:
+        ours = codex_title.OURS in codex_title.config().read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        ours = False
+    if ours:
+        steps.append(Step("Codex", f"take the line for the window title out of {codex_title.config()}", codex))
 
     def files(ask: Ask) -> bool:
         try:
