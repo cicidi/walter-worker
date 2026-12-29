@@ -51,7 +51,7 @@
 <th>What the user has after it</th>
 </tr></thead><tbody>
 <tr>
-<td>1</td>
+<td>1, done</td>
 <td><a class="id-ref" href="#IMPL-U">IMPL-U</a></td>
 <td>The dashboard stays closed when its password cannot be read</td>
 </tr>
@@ -92,7 +92,7 @@
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a> and <a class="id-ref" href="#IMPL-W">IMPL-W</a> are each useful alone.</p>
-<p><strong>What waits for other work.</strong> #272 and #301 are on <code>master</code> since 2026-12-28, and so is <code>config.write_whole</code> with the lock of the catalog (<code>931e1dc2</code>). They hold nothing up any more.</p>
+<p><strong>What waits for other work.</strong> #272 and #301 are on <code>master</code> since 2026-12-28, and so is <code>config.write_whole</code> with the lock of the catalog (<code>931e1dc2</code>). They hold nothing up any more, and <a class="id-ref" href="#IMPL-U">IMPL-U</a> is merged too (<code>b9883133</code>).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Work</th>
 <th>What waits</th>
@@ -121,10 +121,10 @@
 </tbody></table></div>
 <p>#286 moves a project&#x27;s text files, with <code>ww upgrade</code>. This plan moves the user&#x27;s settings, with the first change. No file is moved by both.</p>
 <a id="impl-u-a-password-that-cannot-be-read-closes-the-dashboard"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> A password that cannot be read closes the dashboard</h3>
-<p>Status: in progress</p>
-<p>Built on <code>fix/302-dashboard-stays-closed</code> with its documents, and about to be merged. <code>settings.secret_or_why</code> gives the reason why a secret that is set has no value. The dashboard answers 503 to every request until the password can be read, and <code>ww check</code> says why. <code>ww analytics dashboard</code> asks the setting and not only the variable. Without a password only a request that came in on the loopback address is answered, whatever host it names (<a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard DSGN-A</a>).</p>
+<p>Status: done 2026-12-28 (PR #320)</p>
+<p><code>settings.secret_or_why</code> gives the reason why a secret that is set has no value. The dashboard answers 503 to every request until the password can be read, and <code>ww check</code> says why. <code>ww analytics dashboard</code> asks the setting and not only the variable. Without a password only a request that came in on the loopback address is answered, whatever host it names (<a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard DSGN-A</a>).</p>
 <p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
-<p>Verify: the case TST-HT of the web-dashboard test plan, which comes with that branch.</p>
+<p>Verify: the case TST-HT of the web-dashboard test plan.</p>
 <a id="impl-v-the-page-that-shows-everything"></a><h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> The page that shows everything</h3>
 <p>Status: todo</p>
 <p>Every setting gets its title, group, level, time of effect and question in <code>settings.py</code> (<a href="../design/core-cli-design-settings-page.html#dsgn-w">DSGN-W</a>). <code>GET /api/v2/settings</code>, <code>pages-settings.js</code> and the terminal page show all of them with value, default and source, the line for searching and the filters. Nothing can be changed there yet; the row says the command. The Flags page stays, and the new page links to it.</p>
@@ -149,7 +149,7 @@
 <p>Status: todo</p>
 <p>One task for everything that moves: <code>walter-worker.json</code>, <code>flags.json</code>, <code>opencode.enabled</code>, <code>sdd_scope</code>, the two options of the plugin as they are mirrored, and the two empty files. With it come the list <code>taken_over</code>, the link, the old copies, the new name in the settings module, in the four hooks that read the file and in <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a>, <code>ww config move</code>, <code>ww config undo-move</code>, and the lines in <code>ww check</code> (<a href="../design/core-cli-design-settings-page.html#dsgn-t">DSGN-T</a>, <a href="../design/core-cli-design-settings-page.html#dsgn-u">DSGN-U</a>). <code>ww flag</code> writes the new file.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a>, <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AA">IMPL-AA</a>, <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
-<p>Verify, each with the version before this one installed in a second environment:</p>
+<p>Verify: each of these with the version before this one installed in a second environment:</p>
 <ul>
 <li>The older version reads and writes the same file after the move, and a skill, OpenCode and the cloud model that were off are off for both, also after &quot;back to the default&quot; and after the start hook of the older plugin has run.</li>
 <li>A <code>ww-config.json</code> written by hand beside a <code>walter-worker.json</code> with <code>memory.capture</code> off: it stays off before and after the first change.</li>

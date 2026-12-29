@@ -28,7 +28,7 @@ Every task is done; the names on the page are the names that `ww config show` li
 
 | Step | Tasks | What the user has after it |
 |---|---|---|
-| 1 | IMPL-U | The dashboard stays closed when its password cannot be read |
+| 1, done | IMPL-U | The dashboard stays closed when its password cannot be read |
 | 2 | IMPL-V, IMPL-W; IMPL-AD beside them | A page that shows and explains every setting; changes no longer get lost; every model can be chosen, with `ww config set` |
 | 3 | IMPL-X | Every setting can be changed on the page, on the machine itself, and the Flags page is part of it |
 | 4 | IMPL-AG | A damaged or missing file sends nothing |
@@ -39,7 +39,7 @@ Every task is done; the names on the page are the names that `ww config show` li
 
 IMPL-U, IMPL-V and IMPL-W are each useful alone.
 
-**What waits for other work.** #272 and #301 are on `master` since 2026-12-28, and so is `config.write_whole` with the lock of the catalog (`931e1dc2`). They hold nothing up any more.
+**What waits for other work.** #272 and #301 are on `master` since 2026-12-28, and so is `config.write_whole` with the lock of the catalog (`931e1dc2`). They hold nothing up any more, and IMPL-U is merged too (`b9883133`).
 
 | Work | What waits | Why |
 |---|---|---|
@@ -52,14 +52,14 @@ IMPL-U, IMPL-V and IMPL-W are each useful alone.
 
 ## IMPL-U A password that cannot be read closes the dashboard
 
-Status: in progress
+Status: done 2026-12-28 (PR #320)
 
-Built on `fix/302-dashboard-stays-closed` with its documents, and about to be merged. `settings.secret_or_why` gives the reason why a secret that is set has no value. The dashboard answers 503 to every request until the password can be read, and `ww check` says why. `ww analytics dashboard` asks the setting and not only the variable. Without a password only a request that came in on the loopback address is answered, whatever host it names ([web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)).
+`settings.secret_or_why` gives the reason why a secret that is set has no value. The dashboard answers 503 to every request until the password can be read, and `ww check` says why. `ww analytics dashboard` asks the setting and not only the variable. Without a password only a request that came in on the loopback address is answered, whatever host it names ([web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)).
 
 **Depends on:** none
 **Blocks:** IMPL-AA
 
-Verify: the case TST-HT of the web-dashboard test plan, which comes with that branch.
+Verify: the case TST-HT of the web-dashboard test plan.
 
 ## IMPL-V The page that shows everything
 
@@ -114,7 +114,7 @@ One task for everything that moves: `walter-worker.json`, `flags.json`, `opencod
 **Depends on:** IMPL-W, IMPL-X, IMPL-AG
 **Blocks:** IMPL-AA, IMPL-AE
 
-Verify, each with the version before this one installed in a second environment:
+Verify: each of these with the version before this one installed in a second environment:
 
 - The older version reads and writes the same file after the move, and a skill, OpenCode and the cloud model that were off are off for both, also after "back to the default" and after the start hook of the older plugin has run.
 - A `ww-config.json` written by hand beside a `walter-worker.json` with `memory.capture` off: it stays off before and after the first change.

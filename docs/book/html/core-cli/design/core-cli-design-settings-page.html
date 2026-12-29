@@ -178,7 +178,7 @@
 </tr>
 <tr>
 <td><code>mcp</code>, <code>skills</code>, <code>permissions</code> and the parts for each tool in <code>coworker.yaml</code></td>
-<td>The same. They describe what goes into other programs&#x27; files. <a class="id-ref" href="core-cli-design.html#QUES-AO">QUES-AO</a> asks the owner.</td>
+<td>The same. They describe what goes into other programs&#x27; files. They stay for now (<a class="id-ref" href="core-cli-design.html#QUES-AO">QUES-AO</a>).</td>
 </tr>
 <tr>
 <td><code>statusLine</code></td>
@@ -212,7 +212,7 @@
 <li><code>ww-config.json</code> is written in one step, with <code>taken_over</code> and mode 600.</li>
 <li><code>walter-worker.json</code> is replaced in one step by a link to it. <code>config.write_whole</code> follows links, so this step makes the link beside it under another name and renames it.</li>
 </ol>
-<p>The move deletes nothing else. The older files stay until <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AE">IMPL-AE</a>. A machine that starts without any settings gets the link too, for older programs and as the sign of <a class="id-ref" href="#DSGN-V">DSGN-V</a> that a file was there.</p>
+<p>The move deletes nothing else. The older files stay until <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AE">IMPL-AE</a>. A machine that starts without any settings gets the link with its first change too, for older programs and as the sign of <a class="id-ref" href="#DSGN-V">DSGN-V</a> that a file was there.</p>
 <p>A move that stops after step 4 is finished by the next change. If <code>walter-worker.json</code> was changed in between, it is not replaced: the page and <code>ww check</code> name the settings that differ, and the user says which value counts. When <code>walter-worker.json</code> was itself a link into the user&#x27;s own dotfiles, <code>ww-config.json</code> becomes a link to the same file, the old link stays, and the mode of the file is not changed.</p>
 <p>*Who still reads the old places:*</p>
 <div class="table-wrap"><table><thead><tr>
@@ -313,7 +313,7 @@
 <li>when a change takes effect, if not at once;</li>
 <li>the projects in which something else holds, as on the Flags page.</li>
 </ul>
-<p><strong>When the page cannot change it.</strong> The control is off and a sentence says who decides: &quot;The variable WW_NOTIFY decides this. Take it out of your shell to change it here.&quot; The same holds for a variable under <code>env</code> in Claude Code&#x27;s <code>settings.json</code> and for the level of <a href="#dsgn-x">DSGN-X</a>: &quot;Only in the terminal: <code>ww config set dashboard.projects_root &lt;folder&gt;</code>&quot;. On another machine every control is off, with one sentence at the top: &quot;Settings are changed on the machine itself.&quot;. A project&#x27;s value does not lock the machine&#x27;s; it is named beside it.</p>
+<p><strong>When the page cannot change it.</strong> The control is off and a sentence says who decides: &quot;The variable WW_NOTIFY decides this. Take it out of your shell to change it here.&quot; The same holds for a variable under <code>env</code> in Claude Code&#x27;s <code>settings.json</code> and for the level of <a href="#dsgn-x">DSGN-X</a>: &quot;Only in the terminal: <code>ww config set dashboard.projects_root &lt;folder&gt;</code>&quot;. On another machine every control is off, with one sentence at the top: &quot;Settings are changed on the machine itself.&quot; A project&#x27;s value does not lock the machine&#x27;s; it is named beside it.</p>
 <p><strong>Before a dangerous change</strong> the page says in one sentence what follows and offers two buttons, the change by its name (&quot;Send content to DeepSeek&quot;) and &quot;Leave it&quot;. The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error <code>confirm</code>), so no page can forget it. <code>ww config set</code> asks at a terminal, and without one it needs <code>--yes</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Change</th>
