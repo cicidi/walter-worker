@@ -27,7 +27,7 @@ The hooks, which record everything else about a session, cannot help. They see t
 
 ### DSGN-AC — The record file
 
-One call is one JSON file, `~/.ww/analytics/asks/<call id>.json`. The id is the time in UTC and six random hexadecimal characters, so names sort by time and a reader can leave out old files without opening them. The folder can be read only by the user (mode 0700), and so can the files (0600).
+One call is one JSON file, `~/.ww/analytics/asks/<call id>.json`. The id is the time in UTC and six random hexadecimal characters, so names sort by time and a reader can leave out old files without opening them. The folder can be read only by the user (mode 0700), also when it was there already and open to others, and so can the files (0600).
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -90,7 +90,7 @@ A record with a running seat was **broken off** when nobody holds its lock or th
 
 **Who writes.** Only the call and the import write a record. The page, the terminal and the command show a broken-off seat without writing. They look with a shared lock, which two readers can have at once. The import takes the lock for itself, reads the record again, and writes `failed`, `broken off` and `found`, the present time. When it does not get the lock, it leaves the record to the next import. The call has the lock before its record can be seen, so a reader never stands in its way.
 
-The dashboard and the import skip a file that they cannot read. This implements PRD-BI and the last part of PRD-BH.
+One bad file costs only itself, in the dashboard, the import and the commands. Only plain files are looked at, whose name holds a real date. A record counts as a whole or not at all: its numbers are whole, not negative, and not larger than the database can hold, its times are times, and everything else is text, which is cleaned when it is read. This implements PRD-BI and the last part of PRD-BH.
 
 ### DSGN-AF — The table and the import
 
@@ -104,18 +104,18 @@ It removes the file of a call that began more than 48 hours ago when all its sea
 
 ### DSGN-AG — The lines on the card
 
-The function that gives the dashboard its sessions, `live_sessions`, adds a list `asks` to each session. An entry has `call`, `seat`, `tool`, `model`, `role`, `state`, `reason`, `started`, `ended`, `found` and `seconds`. It comes from the files alone. A file whose name is older than 48 hours is skipped without a look at it; the import alone cares for it. A file is read again only when its number in the file system (inode), its time or its size changed. Time and size alone are not enough, because two writings can follow each other within one step of the clock. The hook that runs at every message asks for the short form of the sessions (`quick`), which leaves the list out.
+The function that gives the dashboard its sessions, `live_sessions`, adds `asks` to each session: what its card says folded and open. Each of the two has the seats with a line of their own (`own`) and the text of the last line (`last`). A seat has `tool`, `model`, `role`, `state`, `reason`, `started` and `seconds`. So a card gets at most 15 seats, however many its session asked. All of it comes from the files alone. A file whose name is older than 48 hours is skipped without a look at it; the import alone cares for it. A file is read again only when its number in the file system (inode), its time or its size changed. Time and size alone are not enough, because two writings can follow each other within one step of the clock. The hook that runs at every message asks for the short form of the sessions (`quick`), which leaves `asks` out.
 
 A broken-off seat that no import has closed yet has no `found`. The page takes the moment at which it first saw it so, and keeps that in its memory. After a restart of the dashboard the hour of PRD-BG begins again, until an import has written the time.
 
-Both surfaces get the entries in the order of PRD-BG. Which get a line, the last line with the numbers, and what is cut first follow the same rule on both; the rule stands once in Python for the terminal and once in the page's script, as for the other lines of a card. The label `about` is not in the list, so it cannot be shown by mistake. All texts are cleaned like the other texts of a card (terminal-dashboard DSGN-ED).
+Which seats get a line, their order, and the numbers of the last line are found in one place for both surfaces, `card` in `src/ww/asks.py`. How a state is written and what is cut first stands once for the terminal and once for the page, as for the other lines of a card. The label `about` is not among the fields, so it cannot be shown by mistake. All texts are cleaned like the other texts of a card (terminal-dashboard DSGN-ED).
 
 - **Place.** The lines are part of line 5 of the order on a card (ui DSGN-G): after what the session does now, before the status block. In the terminal the keys of a question stand below the whole text of the card, so there each line above them pushes them down. This is why a waiting folded card has one line.
 - **Clock.** The page and the terminal redraw a card only when something on it changed. A running time would change each second, so it is moved like the clock of the state and does not count as a change. In the terminal the lines are a part of the card of their own for this.
 - **Color.** Running, done and failed take the colors that the states "working", "ready" and an error have in `src/ww/look.py`. No color is added.
 - **Samples.** The sample page of the web (`/dashboard/#/look`) and `ww dashboard look` get one session with one asked model and one that waits with four, one of them failed.
 
-No other part of the dashboard uses the list. An asked model makes no card: the calls of Claude Code run in a folder that the Live page leaves out (`_own_call` in `live.py`), and those of Codex and OpenCode run without the hooks and the plugin that would write a session down. The Live page for OpenCode (cicidi/walter-worker#273, R4) must keep it so. This implements PRD-BG.
+No other part of the dashboard uses `asks`. An asked model makes no card: the calls of Claude Code run in a folder that the Live page leaves out (`_own_call` in `live.py`), and those of Codex and OpenCode run without the hooks and the plugin that would write a session down. The Live page for OpenCode (cicidi/walter-worker#273, R4) must keep it so. This implements PRD-BG.
 
 ### DSGN-AH — Adding and reading
 
@@ -176,3 +176,4 @@ As in the [PRD](../prd/walter-worker-swarm-prd-call-record.md#out-of-scope).
 | 0.3.0 | 2026-12-28 | After the second look by Fable (ARD-BC): the lock is tried twice and belongs to the call; a running row asks for its file at that moment; `OPENCODE_PID`; a signal in the last second |
 | 0.4.0 | 2026-12-28 | DSGN-AE as built: the trouble of the record is said at the end of the call, and only when the last writing failed; the lock was not tried on macOS |
 | 0.5.0 | 2026-12-28 | DSGN-AG as built: the lines are a part of their own in the terminal |
+| 0.6.0 | 2026-12-28 | After the review of the code: DSGN-AC, DSGN-AE: a bad file costs only itself, the mode of a folder that was there; DSGN-AG: a card gets only the lines it shows |

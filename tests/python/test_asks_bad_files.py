@@ -1,4 +1,4 @@
-"""One bad file in the folder of the records costs only itself, in every reader (walter-worker-swarm DSGN-AE to DSGN-AH; TST-EW, TST-EX)."""
+"""One bad file in the folder of the records costs only itself, in every reader (walter-worker-swarm DSGN-AE to DSGN-AH; TST-EX)."""
 from __future__ import annotations
 
 import json
