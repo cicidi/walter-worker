@@ -608,7 +608,7 @@
 <tr>
 <td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
 <td>Does <code>ww ask</code> work from inside a real session of Codex and of OpenCode, and does Codex&#x27;s sandbox set <code>CODEX_SANDBOX_NETWORK_DISABLED</code>?</td>
-<td>Partly. From the command tool of a real session of Claude Code all three calls worked (2026-12-28). Codex 0.180.0 sets the variable to 1 for every command in its usual mode, also for one that a rule lets run outside the sandbox, so <code>ww ask</code> needs a second sign (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-Z">DSGN-Z</a>). How that sign looks inside the sandbox was not seen, because the sandbox does not start on the owner&#x27;s machine. Sessions of Codex and of OpenCode with a real model are tried in <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AK">IMPL-AK</a></td>
+<td>Partly. From the command tool of a real session of Claude Code all three calls worked (2026-12-28). Codex 0.180.0 sets the variable to 1 for every command in its usual mode, also for one that a rule lets run outside the sandbox, so <code>ww ask</code> needs a second sign (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-Z">DSGN-Z</a>). How that sign looks inside the sandbox was not seen, because the sandbox does not start on the owner&#x27;s machine. A real session of OpenCode read the help, started the call in the background and got its answer (2026-12-28). A session of Codex with a real model is still to be tried, with a person who allows the call</td>
 <td>AI</td>
 <td>no</td>
 </tr>
@@ -1154,6 +1154,11 @@
 <td>2.0.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>, <a class="id-ref" href="#DSGN-I">DSGN-I</a>: a missing spec is a hint; the gate and the hook without a design or a plan (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>)</td>
+</tr>
+<tr>
+<td>2.0.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-T">QUES-T</a>: a real session of OpenCode was tried</td>
 </tr>
 </tbody></table></div>
       </div>

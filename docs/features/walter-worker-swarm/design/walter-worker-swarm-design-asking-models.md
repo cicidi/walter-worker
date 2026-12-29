@@ -229,9 +229,9 @@ This implements PRD-AV. A calling session leaves variables behind for the comman
 
 | Caller | What it does with a command | Mark |
 |---|---|---|
-| Claude Code | Runs it with the user's network. Its tool ends a command after two minutes by default and after ten at most, so a call of some minutes needs its background mode | Tried: the six real calls were started this way, none of them in the background |
+| Claude Code | Runs it with the user's network. Its tool ends a command after two minutes by default and after ten at most, so a call of some minutes needs its background mode | Tried, also in the background, where an answer after three minutes arrived |
 | Claude Code with its own sandbox | Can forbid writing outside the checkout and ask before a service is reached ([its documentation](https://code.claude.com/docs/en/sandboxing)). `ww ask` then hands over the words of the system or the tool | Documented |
-| OpenCode | Asks for permission by its own settings, and runs it with the user's network | Documented; no real session tried |
+| OpenCode | Asks for permission by its own settings, and runs it with the user's network. It ends a command after two minutes, unless the session names a longer limit for it; with one, a command of 15 minutes ran to its end | Tried with one real session of 1.19.5 |
 | Codex | Runs it in a sandbox without network, unless the user allows it outside | See below |
 
 **In the sandbox of Codex** the variable `CODEX_SANDBOX_NETWORK_DISABLED` is `1`. It is no sign by itself: a command that a rule allowed ran outside the sandbox and had the variable all the same, with a way to the network and the right to write anywhere (tried). So `ww ask` also asks the system for a way out: it connects a UDP socket to an address outside the machine, which sends no packet and fails when there is no way. Only when the variable is set and this fails does it end with the message of PRD-AV. Outside the sandbox the call succeeded (tried). That it fails inside is an inference from Codex's sandbox having no network; it was not seen, because the sandbox does not start on the machine of the trial.
@@ -239,6 +239,8 @@ This implements PRD-AV. A calling session leaves variables behind for the comman
 A rule will let one form of `ww ask` out of the sandbox for good (DSGN-AB). It is built last. Without it, Codex asks the user at each call, and a run of Codex without a person cannot use `ww ask`.
 
 On a Linux that does not let programs open a sandbox, every command inside Codex fails before `ww` starts, so no message of ours can appear there. A command that a rule allows runs there all the same (tried).
+
+**The last trials with real services**, on 2026-12-28 with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5, each made once through `ww ask` itself: one call with a seat of each tool, one call from a session of Claude Code and one from a session of OpenCode. That is five requests and one session. All five were answered at the level `low`. By the prices of the list they cost about one US cent together, $0.0034 of it through the key of OpenAI; `glm-5.4` runs on a plan. The numbers of each call stand with TST-CR and TST-CS in the [test plan](../test-plan/walter-worker-swarm-test-plan-asking-models.md). A session of Codex was not tried, because a person has to allow its call. How long Codex lets a command run is therefore still UNKNOWN.
 
 ### DSGN-AA — Room for `model-team` and for the record of a call
 
@@ -314,3 +316,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.5.0 | 2026-12-28 | Follows PRD 0.5.0. DSGN-AB: the allowed form, the record, the conditions, more trials (forms of the line, variables of a trusted project); DSGN-Y: which program is started, and the PATH it gets |
 | 0.5.1 | 2026-12-28 | Follows PRD 0.6.0: how a program with a session of its own is ended, and the folder for temporary files in the record |
 | 0.5.2 | 2026-12-28 | DSGN-Y: `ww ask` ends its programs with a function of its own, and `_wait` stays as it is; DSGN-U: what Claude Code says of a level it does not know; DSGN-T: the level `persistent` |
+| 0.6.0 | 2026-12-28 | DSGN-Z: the calls from real sessions; the last trials with real services |

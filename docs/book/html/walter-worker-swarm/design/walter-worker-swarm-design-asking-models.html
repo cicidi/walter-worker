@@ -365,7 +365,7 @@
 <tr>
 <td>Claude Code</td>
 <td>Runs it with the user&#x27;s network. Its tool ends a command after two minutes by default and after ten at most, so a call of some minutes needs its background mode</td>
-<td>Tried: the six real calls were started this way, none of them in the background</td>
+<td>Tried, also in the background, where an answer after three minutes arrived</td>
 </tr>
 <tr>
 <td>Claude Code with its own sandbox</td>
@@ -374,8 +374,8 @@
 </tr>
 <tr>
 <td>OpenCode</td>
-<td>Asks for permission by its own settings, and runs it with the user&#x27;s network</td>
-<td>Documented; no real session tried</td>
+<td>Asks for permission by its own settings, and runs it with the user&#x27;s network. It ends a command after two minutes, unless the session names a longer limit for it; with one, a command of 15 minutes ran to its end</td>
+<td>Tried with one real session of 1.19.5</td>
 </tr>
 <tr>
 <td>Codex</td>
@@ -386,6 +386,7 @@
 <p><strong>In the sandbox of Codex</strong> the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>. It is no sign by itself: a command that a rule allowed ran outside the sandbox and had the variable all the same, with a way to the network and the right to write anywhere (tried). So <code>ww ask</code> also asks the system for a way out: it connects a UDP socket to an address outside the machine, which sends no packet and fails when there is no way. Only when the variable is set and this fails does it end with the message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. Outside the sandbox the call succeeded (tried). That it fails inside is an inference from Codex&#x27;s sandbox having no network; it was not seen, because the sandbox does not start on the machine of the trial.</p>
 <p>A rule will let one form of <code>ww ask</code> out of the sandbox for good (<a class="id-ref" href="#DSGN-AB">DSGN-AB</a>). It is built last. Without it, Codex asks the user at each call, and a run of Codex without a person cannot use <code>ww ask</code>.</p>
 <p>On a Linux that does not let programs open a sandbox, every command inside Codex fails before <code>ww</code> starts, so no message of ours can appear there. A command that a rule allows runs there all the same (tried).</p>
+<p><strong>The last trials with real services</strong>, on 2026-12-28 with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5, each made once through <code>ww ask</code> itself: one call with a seat of each tool, one call from a session of Claude Code and one from a session of OpenCode. That is five requests and one session. All five were answered at the level <code>low</code>. By the prices of the list they cost about one US cent together, $0.0034 of it through the key of OpenAI; <code>glm-5.4</code> runs on a plan. The numbers of each call stand with <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CR">TST-CR</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a> in the <a href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">test plan</a>. A session of Codex was not tried, because a person has to allow its call. How long Codex lets a command run is therefore still UNKNOWN.</p>
 <a id="dsgn-aa--room-for-model-team-and-for-the-record-of-a-call"></a><h4 id="DSGN-AA"><a id="dsgn-aa"></a><a class="id-ref" href="#DSGN-AA">DSGN-AA</a> — Room for <code>model-team</code> and for the record of a call</h4>
 <p><code>model-team</code> will be a part of walter-worker (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AS">ARD-AS</a>, cicidi/walter-worker#279) and is not designed here. <code>ww team</code> is a group of commands from the start, with <code>show</code> as its only one, so that the others can be added. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in <code>src/ww/</code> that gives its result back as data and prints nothing; the commands only print what these functions return. So <code>model-team</code> calls them in the same program and need not start <code>ww ask</code> and read its files.</p>
 <p>cicidi/walter-worker#277 will show the calls of a session on its card and keep their facts. It is not part of this design. What it needs from here is kept possible:</p>
@@ -512,6 +513,11 @@
 <td>0.5.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-Y">DSGN-Y</a>: <code>ww ask</code> ends its programs with a function of its own, and <code>_wait</code> stays as it is; <a class="id-ref" href="#DSGN-U">DSGN-U</a>: what Claude Code says of a level it does not know; <a class="id-ref" href="#DSGN-T">DSGN-T</a>: the level <code>persistent</code></td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-Z">DSGN-Z</a>: the calls from real sessions; the last trials with real services</td>
 </tr>
 </tbody></table></div>
       </div>

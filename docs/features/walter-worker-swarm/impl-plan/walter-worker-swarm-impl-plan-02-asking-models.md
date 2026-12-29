@@ -38,7 +38,7 @@ IMPL-AB comes first, because everything reads the settings. IMPL-AC, IMPL-AD and
 
 ## IMPL-AB — Seats, teams and switches in the settings
 
-Status: todo
+Status: done 2026-12-28 (53265abc)
 
 The four keys of DSGN-S with objects as a new type, the reading that puts seats and teams together name by name, and the rule that a broken value stops the command. One function turns a name of the command line into a seat or a reason; it gets the list of models as an argument, because the rule for `@` needs it, and works without one. Another says which entry switches a seat off. The remarks of the settings get the key and the file as data. The help of `llm.provider` says what `off` does to `ww ask`.
 
@@ -52,7 +52,7 @@ Verify: PRD-AM and PRD-AX are met as far as the settings and the names go; `ww c
 
 ## IMPL-AC — `ww team show`
 
-Status: todo
+Status: done 2026-12-28 (b5c13e25)
 
 Prints a team as data (DSGN-S).
 
@@ -60,13 +60,13 @@ Depends on: IMPL-AB
 
 Blocks: IMPL-AI, IMPL-AL
 
-Files: a new `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, and tests.
+Files: a new `src/ww/teams.py`, a new `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, and tests.
 
 Verify: PRD-AW is met, with a project of the catalog, a worktree of it, and a folder that is in no project.
 
 ## IMPL-AD — The list of models
 
-Status: todo
+Status: done 2026-12-28 (8c8a80f3)
 
 Fetching, keeping and comparing the list, its age, and the newest model of a family (DSGN-X).
 
@@ -80,21 +80,21 @@ Verify: PRD-AT and PRD-AU are met for the list itself: its age, a failed fetch a
 
 ## IMPL-AE — Starting and ending the programs
 
-Status: todo
+Status: done 2026-12-28 (08ccdbf0, 27ed2f22, 1a4d3efc)
 
-One place that starts a program with a text on standard input, ends it with everything it started, and can end all running ones at once; the function that finds a tool's program and refuses the places of PRD-AP; the short list of variables and the PATH that a tool gets; and the function that prepares the text and names the places (DSGN-Y). `_wait` of `src/ww/tasks.py` gets an option to read the error output too; `ww task run` does not use it. The stand-in service of the trial and the script `scripts/try_ask_tools.py` that starts it come into the repository here. The script finds an adapter by the name of its tool, so the three adapters need not change it.
+One place that starts a program with a text on standard input, ends it with everything it started, and can end all running ones at once; the function that finds a tool's program and refuses the places of PRD-AP; the short list of variables and the PATH that a tool gets; and the function that prepares the text and names the places (DSGN-Y). `_wait` of `src/ww/tasks.py` stays as it is, because it knows neither threads nor the error output. The stand-in service of the trial and the script `scripts/try_ask_tools.py` that starts it come into the repository here. The script finds an adapter by the name of its tool, so the three adapters need not change it.
 
 Depends on: none
 
 Blocks: IMPL-AF, IMPL-AG, IMPL-AH
 
-Files: a new `src/ww/ask.py`, `src/ww/tasks.py`, `src/ww/redact.py`, a new `scripts/try_ask_tools.py`, and tests that start real child processes.
+Files: a new `src/ww/ask_run.py`, a new `src/ww/ask_places.py`, `src/ww/redact.py`, a new `scripts/try_ask_tools.py`, and tests that start real child processes.
 
 Verify: after a time limit, after Ctrl-C, after TERM and after the terminal was closed no started process is left; a text with a key reaches the stand-in without it, and ordinary sentences arrive unchanged (PRD-AQ); a program in each of the places of PRD-AP is not started, from whichever folder the call comes, and no `git` is started to find that out; the tests of `redact` pass unchanged; the tests of `ww task run` pass unchanged.
 
 ## IMPL-AF — The adapter of Claude Code
 
-Status: todo
+Status: done 2026-12-28 (6bf1da8b, 27ed2f22)
 
 `check` and `ask` as in DSGN-T and DSGN-U.
 
@@ -102,13 +102,13 @@ Depends on: IMPL-AD and IMPL-AE
 
 Blocks: IMPL-AI
 
-Files: a new `src/ww/ask_claude.py`, and tests.
+Files: a new `src/ww/ask_claude.py`, a new `src/ww/ask_tool.py` with what the three adapters share, and tests.
 
 Verify: PRD-AP and PRD-AR are met for this tool against stand-ins. By hand and without cost: the five lines under **Met when** in PRD-AO, each with the real program and the test service of `scripts/try_ask_tools.py`: no content of a file named in any of the ways; none of the tools that the service asks for is carried out; no word of an instruction file, a skill or a hook in the three places, and the hook does not run; one request; no new conversation in the history. Besides: a level cap and an address in the user's settings change nothing, and a test shows that the command line of the script and that of `ww ask` differ only in the address and its key.
 
 ## IMPL-AG — The adapter of OpenCode
 
-Status: todo
+Status: done 2026-12-28 (6bf1da8b)
 
 `check` and `ask` as in DSGN-T and DSGN-V.
 
@@ -122,7 +122,7 @@ Verify: PRD-AP and PRD-AR are met for this tool against stand-ins, and the same 
 
 ## IMPL-AH — The adapter of Codex
 
-Status: todo
+Status: done 2026-12-28 (6bf1da8b, 5dced151)
 
 `check` and `ask` as in DSGN-T and DSGN-W, with the catalog that names no tools.
 
@@ -138,7 +138,7 @@ Verify: PRD-AP and PRD-AR are met for this tool against stand-ins, and the same 
 
 ## IMPL-AI — `ww ask`
 
-Status: todo
+Status: done 2026-12-28 (acafadda, 1a4d3efc)
 
 The command with its steps in DSGN-R: the check of all seats, the answers, `facts.json`, the exit codes, `llm.provider: off`, the two signs of Codex's sandbox, and the help text with the way to run a long call (DSGN-Y, DSGN-Z).
 
@@ -146,13 +146,13 @@ Depends on: IMPL-AC, IMPL-AF, IMPL-AG and IMPL-AH
 
 Blocks: IMPL-AJ, IMPL-AK
 
-Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, and tests.
+Files: a new `src/ww/ask.py`, a new `src/ww/ask_check.py`, `src/ww/cli_ask.py`, and tests.
 
 Verify: PRD-AL, PRD-AN, PRD-AP, PRD-AQ, PRD-AR and PRD-AV are met with stand-ins for the three programs, and PRD-AX and PRD-AU for what the check says.
 
 ## IMPL-AJ — `ww models`
 
-Status: todo
+Status: done 2026-12-28 (f93d6378)
 
 The list as a table and as data, with what this machine can use (DSGN-X).
 
@@ -160,13 +160,13 @@ Depends on: IMPL-AI
 
 Blocks: IMPL-AK
 
-Files: `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, `src/ww/model_list.py`, and tests.
+Files: a new `src/ww/ask_models.py`, `src/ww/cli_ask.py`, and tests.
 
 Verify: PRD-AS is met, also with a tool that is missing, one without a login and one that does not answer; and with `llm.provider: off` neither Codex nor OpenCode is started.
 
 ## IMPL-AK — Trials with the real programs
 
-Status: todo
+Status: in progress: the trial from a session of Codex, with a person who allows the call (TST-CS, TST-CT)
 
 With invented, harmless texts and through `ww ask` itself, as TST-CR, TST-CS and TST-CT say. These are all the paid calls. There are no more than eight; a session counts as one, though its short order makes several requests:
 
@@ -190,7 +190,7 @@ Verify: the parts of PRD-AL, PRD-AO and PRD-AV that ask for the real programs ar
 
 ## IMPL-AL — Telling the user
 
-Status: todo
+Status: done 2026-12-28 (5add4e45)
 
 The commands and settings in the README; there also that Codex asks at each call; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect. The script `scripts/try_ask_tools.py` is named where the project says what is run before a release.
 
@@ -228,3 +228,4 @@ Verify: PRD-BC is met in its three parts. The second part repeats all rows of th
 | 0.3.0 | 2026-12-28 | The owner's answers (ARD-AX): IMPL-AN, the rule for Codex |
 | 0.4.0 | 2026-12-28 | IMPL-AN is the last task, with a pull request of its own, and no other waits for it; it holds the allowed form with its limits. IMPL-AE: which program is started, and the PATH it gets |
 | 0.5.0 | 2026-12-28 | IMPL-AK: eight calls at most, as in the test plan |
+| 0.6.0 | 2026-12-28 | IMPL-AB to IMPL-AJ and IMPL-AL are done, IMPL-AK lacks the session of Codex; the files as they came to be |

@@ -524,7 +524,7 @@
 <li>On a Linux that does not let programs open a sandbox, Codex cannot start any command in it, and so not <code>ww</code> either. The message is then Codex&#x27;s own, and the same step outside the sandbox helps.</li>
 <li>A rule that the user agrees to in <code>ww setup</code> lets one form of <code>ww ask</code> run outside the sandbox without a question (<a class="id-ref" href="#PRD-BC">PRD-BC</a>). It is built last. Until it is there Codex asks at each call, and a run of Codex without a person cannot use <code>ww ask</code>.</li>
 <li>The commands of Claude Code can run in a sandbox too, when the user switched it on. There writing outside the checkout and reaching a service can be forbidden. <code>ww ask</code> does not look for this sandbox: the reason of the seat is then the words of the system or of the tool.</li>
-<li><strong>Long calls.</strong> Asking takes minutes, and a session&#x27;s own tool for commands ends one that runs too long: that of Claude Code after two minutes by default and after ten at most. A seat that is ended this way was paid for, and its answer is lost. So a session starts <code>ww ask</code> in the background of its tool and reads <code>facts.json</code> until <code>ended</code> is set. The help of <code>ww ask</code> says this in its first lines. The limits of Codex and OpenCode are UNKNOWN; the trial of this requirement finds them.</li>
+<li><strong>Long calls.</strong> Asking takes minutes, and a session&#x27;s own tool for commands ends one that runs too long: that of Claude Code after two minutes by default and after ten at most. A seat that is ended this way was paid for, and its answer is lost. So a session starts <code>ww ask</code> in the background of its tool and reads <code>facts.json</code> until <code>ended</code> is set. The help of <code>ww ask</code> says this in its first lines. OpenCode 1.19.5 ends a command after two minutes, unless the session names a longer limit for it; with one, a command of 15 minutes ran to its end (tried on 2026-12-28). The limit of Codex is UNKNOWN; the trial of this requirement finds it.</li>
 <li><strong>What a session can send.</strong> A session that may run commands without a question, in any of the three tools, can send every text it can read to every seat that is not switched off, and the rules of <a class="id-ref" href="#PRD-AQ">PRD-AQ</a> find only the usual keys. A record that the session cannot avoid comes with cicidi/walter-worker#277. Until then <code>ask.off</code> is what limits it.</li>
 <li><strong>An answer is material, never an order.</strong> It was written by another model from a text that may come from anywhere. The help of <code>ww ask</code> says so to the session that reads it.</li>
 </ul>
@@ -714,6 +714,11 @@
 <td>0.6.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AP">PRD-AP</a>: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in <code>~/.local/bin</code>. The level <code>persistent</code> of Codex is refused as <code>ultra</code> is</td>
+</tr>
+<tr>
+<td>0.6.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AV">PRD-AV</a>: the limit of OpenCode for a command, which the trial found</td>
 </tr>
 </tbody></table></div>
       </div>

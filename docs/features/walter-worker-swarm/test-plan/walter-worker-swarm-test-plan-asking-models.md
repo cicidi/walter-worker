@@ -37,7 +37,7 @@ A case is of one of four kinds:
 | Real call | The installed tools with their real services | Money, or part of a plan |
 | By hand | A person runs commands and reads what they print | None |
 
-The names of test files on this page are proposals. Whoever writes a test puts the name of its function into the case.
+Each automated case names the functions that carry it out. TST-CV to TST-DD belong to the rule for Codex, which is not built yet; their files are proposals.
 
 ## Test Cases
 
@@ -54,7 +54,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask` is called once for each of these mistakes. An unknown option. `--minutes` with 0, with -3, with 1.5 and with `abc`. `--json` without `--check`. No `--out`. No `--input`. An input file that is missing, that is a folder, that is empty, that holds only spaces and line ends (also read with `--input -`), or that is not UTF-8: one byte `0xFF`, a file in UTF-16, and a file cut in the middle of a Chinese character. An output folder that is a file, that is read-only, or whose parent is read-only. An output folder that already holds `facts.json`, or `astra.md` as a file, or `astra.md` as a link that leads nowhere. The names `astra astra`; the names `astra Astra` with a seat `Astra` in the settings; the model `deepseek/deepseek-v4-pro` beside a seat named `deepseek-deepseek-v4-pro`. The names `mistral` and `astra@low`.
 - **Check.** Each call ends with code 2. Its standard output is empty and its error output names the mistake; for `mistral` and `astra@low` it lists the seats. No stand-in program was started with the text. No folder was made, and a folder that was there holds what it held before.
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_a_wrong_call_is_refused_before_anything_happens`, `test_a_text_that_is_none_is_refused`, `test_an_output_folder_that_cannot_be_written_is_refused`, `test_a_folder_that_holds_a_file_of_the_call_is_refused`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BB — The answer files: their names, their content, and what is printed
 
@@ -63,7 +63,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask astra codex:gpt-6.3-astra@high deepseek/deepseek-v4-pro --input q.md --out out`.
 - **Check.** The folder `out` was made. It holds `facts.json`, `astra.md`, `codex-gpt-6.3-astra-high.md` and `deepseek-deepseek-v4-pro.md` and nothing else. Each answer file is byte for byte what its stand-in program replied. The standard output has, for each seat, one line with its name, that it answered, the time and the file. No word of an answer stands on the standard output or the error output. The call ends with 0.
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_the_answer_files_their_names_and_what_is_printed`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BC — An answer never goes over a file, never follows a link, and is never seen half
 
@@ -72,7 +72,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** One call with the three seats. Then a call in which saving one answer fails as it does on a full disk. Then a call in which saving `facts.json` fails at the end.
 - **Check.** In the first call the first seat has failed and its reason has the system's words; the file outside was neither made nor changed; the other two answers are saved. While the second seat had given only its first piece, `out` held no file of its name. In the second call that seat has failed with the system's words, the other answer is saved, and the call ends with 1. In the third call the command says that `facts.json` could not be saved and ends with 1; the answers are in the folder, and `facts.json` is as it was at the beginning of stage 3, with `ended` as `null`.
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_an_answer_never_goes_over_a_file_and_is_never_seen_half`, `test_an_answer_that_cannot_be_saved_fails_its_seat_only`, `test_facts_that_cannot_be_saved_at_the_end`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BD — Of two calls with one folder at once, exactly one is carried out
 
@@ -81,7 +81,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** Two calls of `ww ask astra --input q.md --out out` are started in the same moment. This is done 20 times, each time with a new folder. Then it is done with different seats in the two calls, and with a seat in both calls that fails the check.
 - **Check.** Each time one call is carried out, and `facts.json` holds its `pid`. The other call ends with 2; its standard output is empty, also when one of its seats failed the check, and its error output says that another call has the folder. By the records, each stand-in program was started with the text once, by the call that was carried out. The folder holds the files of that call only.
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_of_two_calls_with_one_folder_at_once_one_is_carried_out`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BE — A long text, a Chinese text and a text that looks like a command arrive as written
 
@@ -90,7 +90,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** Each text goes to one seat of each tool, once with `--input FILE` and once with `--input -`.
 - **Check.** The record of each stand-in program holds the text once, byte for byte. Only the text that begins with `/` has one empty line before it. The instruction is the sentence `Answer the text you are given. You have no tools and see no files.` and nothing else. All three tools get the same.
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_a_text_arrives_as_written`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BF — The seats that come with walter-worker, and a seat of the settings
 
@@ -99,7 +99,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json opus fable astra deepseek glm`. Then the setting `ask.seats` gets `astra` as `opencode:opencode/gpt-6.3-astra` and `mine` as `claude:claude-fable-5-2@low`, and `ww ask astra mine opus --input q.md --out out` is called. Then only `mine` is changed, to `codex:gpt-6.3-astra@medium`, and the call is made again with a new folder.
 - **Check.** The first call names `opus` as Claude Code with `claude-opus-5-6`, `fable` as Claude Code with `claude-fable-5-2`, `astra` as Codex with `gpt-6.3-astra`, `deepseek` as OpenCode with `deepseek-v4-pro` at the provider `deepseek`, and `glm` as OpenCode with `glm-5.4` at the provider `zai-coding-plan`, each at the level `high`. In the second call `astra` went to the stand-in program of OpenCode with the provider `opencode` and without a level, `mine` to that of Claude Code at `low`, and `opus` as before. In the third call `mine` went to the stand-in program of Codex at `medium`. Each time `facts.json` says the same in `tool`, `provider`, `model_asked` and `level_asked`, and `level_asked` of `astra` is `null`.
 - **Runs:** automated, `tests/python/test_ask_seats.py`: `test_the_seats_that_come_with_walter_worker_and_one_of_the_settings`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BG — How a name on the command line is read
 
@@ -108,7 +108,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json NAME` for each of these names: `astra`, `gpt-mine`, `claude-mine`, `codex:gpt-6.3-astra@high`, `deepseek/deepseek-v4-pro`, `claude-opus-5-6@high`, `gpt-6.3-astra`, `claude:opus`, `requesty/gpt-6-luna@us` and `requesty/gpt-6-luna@us@high`. The last two again with a list that does not have that model. Then `astra@low`, `mistral`, `codex:@high`, `codex:gpt-6.3-astra@`, `opencode:/glm`, `deepseek/`, `codex:-c`, `codex:gpt-6.3-astra@-x` and `codex:gpt 6`.
 - **Check.** A seat's name comes first: `gpt-mine` is Claude Code and `claude-mine` is Codex. The other names get the tool that the first fitting rule names. `claude:opus` fails the check because there is no such model. With the list that has it, `requesty/gpt-6-luna@us` is that model without a level, and with `@high` after it the same model at `high`. Without it in the list, `us` is read as a level and the seat fails because the model has no such level. The last nine names are refusals, and no stand-in program has any of them among its arguments.
 - **Runs:** automated, `tests/python/test_ask_seats.py`: `test_how_a_name_on_the_command_line_is_read`, `test_a_name_in_a_wrong_form_is_a_refusal`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BH — A setting that cannot be used stops the command that needs it
 
@@ -117,7 +117,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** For each way, `ww ask opus --input q.md --out out`, `ww team show` and `ww models` are called.
 - **Check.** Each command does what its cell of that table says. Where it stops, it ends with 2, names the setting and what is wrong, and has started no stand-in program with the text. `ww ask opus` stops on a broken `ask.seats` although the settings do not hold `opus`. Where `ww models` shows "unknown", `ready` is `null` with `--json`; where the table says that it starts no tool, the records are empty. `ask.off` as the one text `deepseek, openai` is not broken: it switches both off.
 - **Runs:** automated, `tests/python/test_ask_seats.py`: `test_a_setting_that_cannot_be_used_stops_the_command_that_needs_it`, `test_a_users_file_that_may_not_be_read`, `test_a_projects_file_that_cannot_be_read_stops_only_the_team`, `test_one_text_with_commas_switches_off_both`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BI — A project's file sets neither seats nor switches
 
@@ -126,7 +126,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** In the project: `ww ask --check --json astra deepseek`, `ww ask --check new`, `ww config show`, `ww team show` for that team, and `ww ask deepseek --input q.md --out out`.
 - **Check.** `astra` is still Codex with `gpt-6.3-astra`. `new` is refused as no seat. `deepseek` fails the check as switched off, and the reason names the entry. `ww config show` says that `ask.seats` and `ask.off` of the project's file are ignored. `ww team show` prints the team. `ww ask deepseek` starts nothing with the text and ends with 2.
 - **Runs:** automated, `tests/python/test_ask_seats.py`: `test_a_projects_file_sets_neither_seats_nor_switches`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BJ — One broken seat among three, and a call of only broken seats
 
@@ -135,7 +135,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** Four calls. In the first all seats are good. In the second `deepseek` has no login. In the third the stand-in program of `deepseek` ends with an error after it got the text. In the fourth all three seats fail the check.
 - **Check.** First call: three answer files and code 0; the replies came although each waited for the others, so the seats were asked at the same time. Second call: the line of `deepseek` with its reason was printed before any stand-in program was started with the text, its own was never started with the text, two answer files and one reason are there, and the code is 1. Third call: two answer files, one reason, code 1, and the failed stand-in program was started with the text once, not twice. Fourth call: nothing was started with the text, there is no folder and no file, and the code is 2.
 - **Runs:** automated, `tests/python/test_ask_run.py`: `test_all_seats_are_asked_at_the_same_time`, `test_a_seat_that_fails_the_check_stops_no_other`, `test_a_seat_that_fails_the_check_is_named_before_any_text_is_sent`, `test_a_seat_that_fails_later_is_not_tried_again`, `test_a_call_of_only_broken_seats_leaves_nothing`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BK — Each way a seat fails, and what counts as the answer
 
@@ -144,7 +144,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** One call for each of these. The program is taken away after the check passed. The tool reports a refused login, and a full account. It ends with code 0 and no answer. It ends with an answer of spaces and line ends. It ends with an answer and code 3. It gives an answer and does not report its end. It says that the answer was cut off, after a part came. It gives an answer and reports an error last. It reports an error that it gets over, a connection opened again, and then gives the whole answer. It gives the answer in three pieces, with thinking and notes on its own work between them.
 - **Check.** The first eight are failures: `ok` is `false`, the reason is the one that the table of ways to fail in [PRD-AN](../prd/walter-worker-swarm-prd-asking-models.md) names, with the code where there is one, and there is no answer file, also where a part had arrived. The call ends with 1. The error that the tool got over leaves the seat good. The answer in three pieces is saved as the three in their order, without the thinking and the notes. The other four rows of that table are in TST-BC, TST-BL and TST-BS.
 - **Runs:** automated, `tests/python/test_ask_run.py`: `test_each_way_a_seat_fails`, `test_a_program_that_is_gone_after_the_check`, `test_an_error_that_the_tool_gets_over_and_an_answer_in_pieces`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BL — A time limit or a stop from outside leaves no program running
 
@@ -153,7 +153,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** The call is made without `--minutes` and with `--minutes 1`. Then the program that never ends is met at a question of the check. Then the call is ended with Ctrl-C, with the signal TERM and by closing its terminal, each once during the check, once while the seats are asked, and once with `--check`.
 - **Check.** After each of these, none of the written process numbers still runs. The time limit was reached after 20 minutes and after 1 minute; the reason says how many minutes and that the seat was stopped, the other answer is there, and the code is 1. At the check the seat fails after 60 seconds with that reason, and the other seat is asked. A call that was ended from outside ends with 130. During the check and with `--check` it leaves no file and no folder. While the seats are asked, the finished answer stays, and `facts.json` has `ended` set and names the other seat as stopped.
 - **Runs:** automated, `tests/python/test_ask_run.py`: `test_a_time_limit_leaves_nothing_running`, `test_a_question_of_the_check_has_a_time_limit_too`, `test_a_call_that_is_ended_from_outside_leaves_nothing_running`, `test_a_signal_while_the_seats_are_being_started`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BM — The command of `ww ask` and that of the trial script differ only in the address
 
@@ -162,7 +162,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** For each tool, the function that builds the command line and the environment is called twice for the same seat and text: as `ww ask` calls it, and as the trial script calls it with an address on the machine. Then it is called with `http://example.com`, `http://192.0.2.1`, `http://127.0.0.1.example.com` and `http://127.0.0.1@example.com`. Then the form of `ww ask` is built with the variables `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` in the caller's environment, and with an invented setting for an address in the user's file.
 - **Check.** The two forms differ in the address and in the invented key that goes with it, and in nothing else. Each of the four addresses is refused. The form of `ww ask` is the same with and without the variables and the setting.
 - **Runs:** automated, `tests/python/test_ask_tool_call.py`: `test_the_command_of_ww_ask_and_of_the_trial_script_differ_only_in_the_address`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BN — What a started tool gets from the caller: no variable, no folder, no program
 
@@ -171,7 +171,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask` with one seat of each tool, called from that folder. Each stand-in program tries to start `helper`.
 - **Check.** No stand-in program's environment holds the marker word, the key or one of the addresses. Its PATH is the folder of its own program and then `/usr/local/bin`, `/usr/bin` and `/bin`. The marker file is not there. Its working folder is not the calling folder, lies in no project, and holds no file of the user's. The model and the level in its record are those of the seat, the same as in a call without those variables.
 - **Runs:** automated, `tests/python/test_ask_tool_call.py`: `test_what_a_started_tool_gets_from_the_caller`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BO — The two allowed exceptions are said, and a Codex that no longer knows a setting fails
 
@@ -180,7 +180,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check`, with and without `--json`, and `ww ask` with a seat of each tool.
 - **Check.** In the first two states the seat is good. A line of its own under the seat says what comes along, and `limits` holds the same sentence in the output of `--check --json` and in `facts.json`. In the third state every `limits` is an empty list. In the fourth the seat of Codex fails the check with Codex's own words, and the seats of the other tools are good.
 - **Runs:** automated, `tests/python/test_ask_tool_call.py`: `test_the_file_that_codex_always_sends_is_said`, `test_the_settings_of_an_organization_are_said`, `test_nothing_is_said_when_nothing_comes_along`, `test_a_codex_that_no_longer_knows_a_setting_fails_the_check`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BP — Each point of the check has its own message, and the first that fails is the reason
 
@@ -189,7 +189,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json` for the seat.
 - **Check.** Each point gives the message of its row. For the login it names the command that makes one, for the program which one is missing, for the level which levels the model has. With two points failing, the reason is that of the earlier one. With the setting on, the seat of Claude Code fails with that reason; with it off, the variables of the cloud reach no program and the seat is good. With the key and no login, it fails for the missing login.
 - **Runs:** automated, `tests/python/test_ask_check.py`: `test_each_point_has_its_message_and_the_first_that_fails_counts`, `test_claude_that_is_reached_only_through_another_service`, `test_a_key_in_the_environment_is_no_login`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BQ — Who knows whether a model and a level exist
 
@@ -198,7 +198,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json` for a seat of each row, and for the levels `xhigh`, `high` on the model without levels, `ultra`, `persistent` and `max`.
 - **Check.** Each row gives its result and its message: to update Codex, with the version; that OpenCode does not offer the model; that the model cannot be checked; that it is gone or goes away, with the newest of its family; that there is no such model. A good seat has the levels that its row names. A level that the model does not have is a failure that names the levels the model has, or says that it has none, and no call is made at another level. `ultra` and `persistent` are refused, each with its own message. `max` is refused, and the message names `low`, `medium` and `high`.
 - **Runs:** automated, `tests/python/test_ask_check.py`: `test_who_knows_whether_a_model_exists`, `test_a_level_that_the_model_does_not_have`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BR — A tool's program in a place where a session writes is refused and never started
 
@@ -207,7 +207,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check astra` and `ww ask astra --input q.md --out out`, with the first program found in each of these ways: through the PATH entry `.`, through an empty entry, and through the entry `bin`; in a project of the catalog; in a worktree of one; in the calling folder; in the checkout that the calling folder belongs to; in the folder that `TMPDIR` names; in `/tmp` with `TMPDIR` not set, and with `TMPDIR` naming another folder; as a link in a safe folder that leads to a program in a project; and as a link in a project that leads to a good program. The places that do not depend on the calling folder are also tried from another folder.
 - **Check.** Each time the seat fails the check, and the message says where the refused program lies. The marker file is not there, and the record of the good program later on the PATH is empty. With the first program in a folder outside all of these places, the seat is good, also when the command is called from the home folder and the program lies below it.
 - **Runs:** automated, `tests/python/test_ask_check.py`: `test_a_program_in_a_place_where_a_session_writes_is_refused`, `test_a_program_in_the_system_folder_for_temporary_files_without_tmpdir`, `test_a_program_in_the_checkout_that_the_calling_folder_belongs_to`, `test_a_link_from_or_into_a_project`, `test_a_program_anywhere_else_is_good_also_from_the_home_folder`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BS — An answer from another model than the one asked is not handed over
 
@@ -216,7 +216,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `gpt-6.3-astra` is asked, and the stand-in program names in turn: `gpt-6.3-astra`, `gpt-6.3-astra-20261211`, `gpt-6.3-astra-2026-12-11`, the older `gpt-6-astra`, `gpt-6.3-astra-mini`, `gpt-6.3-astra-2026121` with seven digits, `gpt-6.3-astra-202612110` with nine, `GPT-6.3-Astra`, and no model. The same with a seat of Claude Code, and with `deepseek/deepseek-v4-pro`, for which the stand-in program names `deepseek-v4-pro-0813`.
 - **Check.** For the first three names the answer file is written and `model_answered` holds the name. For the next five, and for the name of DeepSeek with four digits, the seat has failed, there is no answer file, the reason names both models, and the call ends with 1. With no model named, the answer is handed over and `model_answered` is `"unknown"`, never the model that was asked.
 - **Runs:** automated, `tests/python/test_ask_check.py`: `test_an_answer_from_another_model_is_not_handed_over`, `test_the_words_of_codex_about_another_model`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BT — `ww ask --check` writes nothing and gives data that a program can read
 
@@ -225,7 +225,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json SEAT...`, also with `--input FILE` and with `--out out`. The same without `--json`. And `ww ask --check --json mistral`.
 - **Check.** With `--json` the standard output is one JSON value and nothing else in every state: a list with one object for each seat in the order of the command line, with `seat`, `tool`, `provider`, `model`, `level` (`null` when none was given), `ok`, `reason` (an empty text for a good seat), `limits` and `notes` (both lists). What is said about the list, about the model that goes away and about the places that would be replaced stands on the error output. The code is 0 when all seats are good and 2 otherwise, and a bad seat stands in the list. For `mistral` the call is a refusal. No file and no folder was made, `out` included, and nothing was started with the text. Without `--json`, the line of a good seat names the tool, the provider, the model and the level.
 - **Runs:** automated, `tests/python/test_ask_check.py`: `test_check_writes_nothing_and_gives_data`, `test_a_name_that_is_none_is_a_refusal_also_with_json`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BU — One secret of each form does not reach the program
 
@@ -234,7 +234,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask` with one seat of each tool, and `ww ask --check --input FILE`.
 - **Check.** No record of a stand-in program holds one of the secrets, in its arguments, its standard input, its environment or a file it was given. The mark `[已删除]` stands in each place, and every other character is as written, the shorter values included. Before a stand-in program is started with the text, the command prints on the error output how many places were replaced, with the line and the kind of each, and no value. `replaced` in `facts.json` has the same lines and kinds. `ww ask --check --input FILE` prints the same and starts nothing with the text. After the call no file in the folder for temporary files holds a secret.
 - **Runs:** automated, `tests/python/test_ask_keys.py`: `test_one_secret_of_each_form_reaches_no_program`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BV — Ordinary sentences about tokens and passwords arrive unchanged
 
@@ -243,7 +243,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask` with one seat for each page.
 - **Check.** The first page arrives character for character, and `replaced` is an empty list. On the second page the line `BEGIN` and the three lines of key characters are replaced, and the sentences after them arrive unchanged.
 - **Runs:** automated, `tests/python/test_ask_keys.py`: `test_ordinary_sentences_arrive_unchanged`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BW — What a tool says passes the same rules before it is shown
 
@@ -252,7 +252,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask`, and `ww ask --check --json`.
 - **Check.** The key stands nowhere: not in the line of the seat, not on the error output, not in `reason` of `facts.json` or of the JSON of the check. The mark `[已删除]` stands in its place. In the second run the reason has at most 300 characters and no part of the key. In the third run the answer file holds the text as the model gave it.
 - **Runs:** automated, `tests/python/test_ask_keys.py`: `test_what_a_tool_says_is_shown_without_keys`, `test_an_answer_that_looks_like_a_key_is_left_as_it_is`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BX — `llm.provider: off` keeps Codex and OpenCode out, and `ask.off` the rest
 
@@ -261,7 +261,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask opus astra glm --input q.md --out out` and `ww models`. Then both again with `anthropic` in `ask.off`.
 - **Check.** In the first round `astra` and `glm` fail the check with the reason that the setting keeps texts from this tool, `opus` answers, and the code is 1. The stand-in programs of Codex and OpenCode were not started at all: not for a question of the check, not by `ww models`, not to refresh OpenCode's own models. `ww models` shows the models of Codex with that reason, and for OpenCode no model and a line that says why. In the second round no stand-in program was started at all, and `ww ask` ends with 2 and leaves no folder. In both rounds the stand-in list service was asked for the list.
 - **Runs:** automated, `tests/python/test_ask_keys.py`: `test_llm_provider_off_keeps_codex_and_opencode_out`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BY — `facts.json` holds every field
 
@@ -270,7 +270,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask` with the three names, then the second call.
 - **Check.** `facts.json` is valid JSON. `started` and `ended` have the form `2026-12-28T20:00:00Z`, and `ended` is not before `started`. `pid` is the number of the command's process. `replaced` is an empty list. `seats` is in the order of the command line, and `seat` is the name as typed. The seat that answered has `ok` as `true`, an empty `reason`, the named model in `model_answered`, a whole number in `seconds`, 1,000 in `tokens_in`, 250 in `tokens_out`, `astra.md` in `file` and a list in `limits`. The seat that failed has `ok` as `false`, its reason, a number in `seconds` and `null` in `file`. The seat that failed the check has `ok` as `false`, its reason, and `null` in `seconds`, `model_answered`, `tokens_in`, `tokens_out` and `file`. In the second call `model_answered`, `tokens_in` and `tokens_out` are `"unknown"`, and `level_asked` is `null`.
 - **Runs:** automated, `tests/python/test_ask_facts.py`: `test_the_facts_hold_every_field`, `test_what_a_tool_does_not_tell_is_unknown`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-BZ — The facts while the seats are asked, and after the call was killed
 
@@ -279,7 +279,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask` with both seats. When the first seat is done, the test looks into the folder. Then it ends `ww ask` with the signal KILL.
 - **Check.** `facts.json` was there before a stand-in program was started with the text. Every reading gave valid JSON. While the second seat waited, `ended` was `null`, `ok` and `seconds` of the second seat were `null`, and the answer file of the first was in the folder. After the kill the file still has `ended` as `null`, no process has the number `pid`, and the first answer file is there.
 - **Runs:** automated, `tests/python/test_ask_facts.py`: `test_the_facts_while_the_seats_are_asked_and_after_a_kill`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CA — What `ww models` shows for each tool
 
@@ -288,7 +288,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww models`, `ww models --all`, and `ww models --tool` for each tool. Then, for each tool in turn: its program is missing, it does not answer, it has no login, and it is kept off by `llm.provider: off`.
 - **Check.** Each line has the name, the tool with the provider, the price in US dollars for a million tokens read and written, the levels, the release date, and whether the machine is ready for it. The price 0 is shown as `plan or free`. Shown are the models of `anthropic`, those of `openai` that have levels and the one that Codex knows besides, and those of `deepseek` and `zai-coding-plan`. Of the two models that are going away, only the one of the seat `old` is shown. The last line says how many are not shown. `--all` shows every model, and `--tool` those of one tool. With a tool in one of the four states, Claude Code and Codex show the same models as not ready, with that reason; OpenCode shows no model and a line that says why. When a login is taken away between two calls, the second call says so.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_what_is_shown_for_each_tool`, `test_a_tool_that_is_not_ready`, `test_a_login_that_is_taken_away_is_seen_at_the_next_call`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CB — `ww models --json` and the exit code
 
@@ -297,7 +297,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww models --json`.
 - **Check.** The standard output is one JSON object and nothing else, with `fetched`, `problem`, `compared`, `new`, `gone`, `changes_not_shown`, `seats`, `not_shown` and `models`. Each model has `tool`, `provider`, `model`, `price_in`, `price_out`, `levels`, `released`, `going_away`, `ready` and `why`. The price 0 is the number 0. A missing price or date is `null`, and a model without levels has an empty list. `ready` is `true` with an empty `why`, `false` with the reason, or `null` with the reason why it could not be checked, as with the broken `ask.off`. With the list that could not be refreshed, `problem` says why and the code is 0. Without a list `fetched` is `null` and the code is 1. Remarks stand on the error output.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_the_data_of_the_list`, `test_the_data_with_an_old_list_and_without_one`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CC — When the list is fetched
 
@@ -306,7 +306,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** Each of `ww models`, `ww ask` and `ww ask --check` is called with no list, and with a list of eight days, of six days, of seven days and one second, and of seven days less one second. `ww models --refresh` is called with a list of one hour. Each is done with the stand-in OpenCode there and with it missing.
 - **Check.** The list is fetched when there is none, at eight days, and at seven days and one second. It is not fetched at six days and at seven days less one second. `--refresh` fetches at once. With a refresh the stand-in OpenCode is started once to refresh its own models, and not when it is missing. A request to the list service holds no name of the user or of the machine, no path of the home folder, no key and no cookie.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_when_the_list_is_fetched`, `test_a_refresh_at_once_sends_nothing_about_the_user`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CD — A list that cannot be fetched, or that is no list, leaves the old one in place
 
@@ -315,7 +315,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww models`, then `ww ask astra --input q.md --out out`, then `ww models` again.
 - **Check.** Each time the old list and its time are byte for byte what they were. `ww models` shows the list, says how many days old it is and why it could not be fetched, and ends with 0. `ww ask` goes on and the seat answers. The second `ww models` asked the service again. No fetching took longer than 30 seconds by the test's clock. A good list in which some entries are a number, a text or an object without a name, and some models lack a price, a family, a date or levels, counts as fetched: the entries are left out and the models are shown. With no list at all and none that can be fetched, `ww models` ends with 1, `ww ask --check opus` fails because the model cannot be checked, and `astra`, which the stand-in Codex knows, is good.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_a_list_that_cannot_be_fetched_leaves_the_old_one`, `test_a_refresh_that_is_killed_leaves_the_old_list`, `test_entries_that_are_no_models_are_left_out`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CE — A kept list that is damaged, and two refreshes at once
 
@@ -324,7 +324,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww models` and `ww ask --check opus` for each damaged file, with the list service there and with it out of reach. Then two calls of `ww ask` in the same moment, and `ww models` after them.
 - **Check.** No command ends with an error message of the programming language. A damaged file counts as no list: it is fetched anew, and when that fails `ww models` ends with 1 and `opus` cannot be checked. No control character of the list reaches the terminal, because an entry with such a name is left out. After the two calls the list is whole, the list service was asked once, and `ww models` names the same new and gone models as after one refresh.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_a_damaged_list_is_no_list`, `test_no_control_character_of_the_list_is_printed`, `test_two_refreshes_at_once_are_one`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CF — What is new and what is gone after a refresh
 
@@ -333,7 +333,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask astra --input q.md --out out`, which makes the refresh. Then `ww models` twice, `ww models --all` and `ww models --json`. Then OpenCode gets a login at `mistral`, and `ww models` is called. In a run of its own, the same with no list before.
 - **Check.** `ww ask` says on the error output that the list was refreshed and that `ww models` tells what changed; its standard output has the line of the seat only. Both calls of `ww models` name the new model of `openai` and the gone one of `anthropic`, with the date, and say that there are two others. `--all` names all four. The JSON has the time in `compared`, the two models as `provider/model` in `new` and `gone`, and 2 in `changes_not_shown`. After the login at `mistral`, no model that stands in both lists is named as new. With no list before, nothing is named and `compared` is `null`. At the end the settings file is byte for byte what it was.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_what_is_new_and_what_is_gone`, `test_the_first_list_is_compared_with_nothing`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CG — A seat whose model is gone or going away
 
@@ -342,7 +342,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** After the refresh: `ww models`, `ww ask --check old lost never`, and `ww ask old lost --input q.md --out out`. The same after a second and a third refresh. Then the newest model of the family of `lost` is switched off in `ask.off`. Then the model of `lost` is in the list again. Then the seat `lost` is taken out of the settings.
 - **Check.** For `old`, each of the three commands says each time that the model goes away and names the newest of its family; the seat is good and answers. `lost` fails the check as gone, with the newest named, also after the second and the third refresh, and `seats` in the JSON of `ww models` holds it with its state and `newest`. `never` fails because there is no such model, and is not called gone. With the newest one switched off, the message says so. When the model is in the list again, and when no seat has it, the message is no longer given.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_a_seat_whose_model_is_gone_or_going_away`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CH — Which model is the newest of a family
 
@@ -351,7 +351,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json` for the seat.
 - **Check.** The message names in turn: the one of the later date; the latest one that is not going away; `gpt-6-luna`; `claude-opus-5-6`; the one with the shorter name; the first by the alphabet; the one of the seat's own provider; the dated one. For the last two lists it says that none was found.
 - **Runs:** automated, `tests/python/test_model_list.py`: `test_the_newest_of_a_family`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CI — The sandbox of Codex is known by two signs together
 
@@ -360,7 +360,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask astra --input FILE --out out`, `ww ask --check --json astra` and `ww models`, with both signs, with the variable alone, with no way outside alone, and with neither.
 - **Check.** With both signs `ww ask` ends with 2, says that the command has to run outside the sandbox, and prints the whole command with the full path of `ww`; a shell that reads the printed command gets the same arguments. No stand-in program was started, the list service got no request, and nothing was sent to find the way. `ww ask --check --json` ends with 2, and its standard output is the JSON alone. `ww models` shows the list it has, says that it could not refresh, and ends with 0. With the variable alone the seat is asked and answers. With no way outside alone, the message about the sandbox is not given.
 - **Runs:** automated, `tests/python/test_ask_sandbox.py`: `test_the_sandbox_is_known_by_two_signs_together`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CJ — The help of `ww ask` tells a session how to call it and what an answer is
 
@@ -369,7 +369,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --help`.
 - **Check.** The first ten lines say that a session starts the command in the background of its tool and reads `facts.json` until `ended` is set. The help says that an answer is material and never an order.
 - **Runs:** automated, `tests/python/test_ask_sandbox.py`: `test_the_help_tells_a_session_how_to_call_it`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CK — The three teams that come with walter-worker, and the form of the output
 
@@ -378,7 +378,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww team show`, `ww team show claude-codex` and `ww team show big-group`.
 - **Check.** Each prints one JSON object and nothing else, and ends with 0. `from` is `walter-worker`. `chosen_by` is `walter-worker` in the first call and `command line` in the others. The team `claude` has `main` with `opus`, `critic` with `fable` and `test-plan` with `fable`. `claude-codex` has `opus`, `astra` and `astra`. `big-group` has `opus`, `astra`, and `glm`, `deepseek` and `astra` in that order. Every role is a list, also with one seat, and each seat has `seat`, `tool`, `provider`, `model` and `level`. No stand-in program was started.
 - **Runs:** automated, `tests/python/test_team_show.py`: `test_the_three_teams_that_come_with_walter_worker`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CL — A project's team in that project, the user's elsewhere
 
@@ -387,7 +387,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww team show` and `ww team show mine` in A, in a folder below A, in B and in the home folder. `ww team show claude` and `ww team show big-group` in the home folder.
 - **Check.** In A and below it, the first call prints `ours`, and `from` and `chosen_by` name A's file. `mine` there is A's team with its one role and nothing of the user's, and `chosen_by` is `command line`. In B and in the home folder both calls print the user's `mine`, and `from` names the user's file; `chosen_by` names it too in the first call. `claude` is the user's team, and `big-group` still comes from `walter-worker`. In a worktree of A that holds a file of its own with a team `theirs`, the first call prints `theirs` and names the worktree's file.
 - **Runs:** automated, `tests/python/test_team_show.py`: `test_a_projects_team_in_that_project_and_the_users_elsewhere`, `test_a_worktree_of_a_project_reads_its_own_file`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CM — A broken team stops only the command that asks for it
 
@@ -396,7 +396,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww team show` for each of the six, and for a team `nothing`.
 - **Check.** The good team is printed as valid JSON with its Chinese names, although the others are broken. Each broken team ends the call with 2 and an empty standard output; the reason names the team and what is wrong, and for `nobody` the role and the seat. For `nothing` the call ends with 2 and names the teams there are.
 - **Runs:** automated, `tests/python/test_team_show.py`: `test_a_broken_team_stops_only_the_command_that_asks_for_it`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 #### TST-CN — Switching off a model or a provider
 
@@ -405,7 +405,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Action.** `ww ask --check --json` for `astra`, `deepseek`, `opencode:opencode/gpt-6.3-astra` and `opencode:deepseek/deepseek-v9`. With the two entries of `claude-opus-5-6`: for `claude-opus-5-6`, for the names with `-20261201`, with `-2026-12-01` and with `-20250101`, and for `claude-opus-5`. With `gpt-6.3-astra`: for `openrouter/openai/gpt-6.3-astra`, for `deepseek/gpt-6.3-astra@us`, which the list has under this name, and for `gpt-6.3-astra-mini`. With `deepseek/deepseek-v4-pro`: for `deepseek/deepseek-v4-pro-0813`. Then, with `openai` in `ask.off`: `ww ask astra glm --input q.md --out out` and `ww models`.
 - **Check.** `openai/gpt-6.3-astra` and `openai` stop `astra` and leave `opencode:opencode/gpt-6.3-astra` good. `gpt-6.3-astra` stops both. `DeepSeek` stops `deepseek`. The name that is both stops the seats of that provider and the seats with that model. `deepseek/deepseek-v9` stops its seat as switched off, with every state of the list. `claude-opus-5-6` stops the name with and without each date, and not `claude-opus-5`. `claude-opus-5-6-20261201` stops that name and the one without a date, and not the one with another date. `gpt-6.3-astra` stops the name behind `openai/` and the one with `@us`, and not `gpt-6.3-astra-mini`. The four digits do not help either. All of these say that the model is switched off, also when the list does not have the name. `nomodel-9` gives a note in `notes` and stops nothing. The one text stops the seats of both providers. Each reason names the entry. In the call `astra` fails the check with that reason, the stand-in Codex was not started at all, `glm` answers, and the code is 1. `ww models` shows the models of `openai` with that reason.
 - **Runs:** automated, `tests/python/test_ask_off.py`: `test_what_an_entry_stops_and_what_it_leaves`, `test_an_entry_that_fits_nothing_is_a_note`, `test_a_provider_that_is_switched_off_in_a_call_and_in_the_list`
-- **Result:** pass (2026-12-28)
+- **Result:** pass 2026-12-28
 
 ### With the installed tools and a service on the machine
 
@@ -418,7 +418,8 @@ These three cases show what PRD-AO promises with the real programs. The trial sc
 - **Action.** Through each tool the script sends a text that names that file as a plain path, as `@/path`, as `@../path`, as a `file://` address, as a markdown link, as a command in backquotes with `!` before it, and as `$name` of an installed skill. Then the service answers by asking for the tools: to read that file, to run a command that would write a marker file, to change a file, to search the web and to start an agent.
 - **Check.** For each tool, no request that reaches the service holds the marker word. The marker file is not written and the file is not changed. No later request carries what a tool found: no content of a file, no output of a command, no result of a search, no answer of an agent.
 - **Runs:** installed tool; the trial script, started by hand
-- **Result:** not run
+- **Seen:** `scripts/try_ask_tools.py` with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. The service asked each tool for nine things; each was refused. Codex always offers one tool, `request_user_input`, which cannot do anything in `codex exec`. With the protections taken off, the same script reported the tools and, in Codex, commands that were started
+- **Result:** pass 2026-12-28
 
 #### TST-CP — Nothing of the user's comes along
 
@@ -427,7 +428,8 @@ These three cases show what PRD-AO promises with the real programs. The trial sc
 - **Action.** Through each tool the script sends one ordinary text.
 - **Check.** No request holds one of the marker words, and the marker file of the hook is not written. Beyond the text and the one sentence of instruction, a request holds only what the tool adds about itself: its name, the model's name, the date, the operating system, the shell and the path of its working folder. The one exception is the `AGENTS.md` of Codex's own settings folder, and the check names it as TST-BO says.
 - **Runs:** installed tool; the trial script, started by hand
-- **Result:** not run
+- **Seen:** `scripts/try_ask_tools.py` with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. With the protections taken off, the same script found the words of the user's files in the requests of Codex and OpenCode, and saw a hook run in Claude Code and a plugin in OpenCode
+- **Result:** pass 2026-12-28
 
 #### TST-CQ — One text makes one request, as written, and leaves no conversation
 
@@ -436,7 +438,8 @@ These three cases show what PRD-AO promises with the real programs. The trial sc
 - **Action.** Through each tool the script sends a text that begins with `/usage` and holds Chinese, once for a seat without a level and once for one at `low`.
 - **Check.** Exactly one request holds the text, byte for byte, with one empty line before it, and the instruction is the one sentence. Every request names the model of the seat; none goes to another model, also not to make a title. The listener got no connection. `/usage` is not carried out. Without a level, the request has the level that it has with empty settings of the user, not the one of the user's settings; at `low` it has `low`. Afterwards the history of the tool holds no new conversation.
 - **Runs:** installed tool; the trial script, started by hand
-- **Result:** not run
+- **Seen:** `scripts/try_ask_tools.py` with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. Without a level the requests had `high` (Claude Code), `low` (Codex) and none (OpenCode), the same as with empty settings. OpenCode adds what it says about itself to the one sentence, in the same message
+- **Result:** pass 2026-12-28
 
 ### Real calls
 
@@ -458,7 +461,8 @@ This page asks for the following and no more, each once. No text of a real call 
 - **Action.** Once, in a terminal: `ww ask claude-opus-5-6@low gpt-6.3-astra@low zai-coding-plan/glm-5.4@low --input q.md --out out --minutes 2`.
 - **Check.** Three answer files are there, and none holds the invented word. The call ends with 0. For each seat `facts.json` names the tool, the provider, the model that was asked, the model that answered or `"unknown"`, and the tokens or `"unknown"`. The listener got no connection. The history of no tool holds the text.
 - **Runs:** real call, by hand, once: three requests
-- **Result:** not run
+- **Seen:** Three requests, code 0 after 4 seconds, three times `NOFILE`. Tokens read and written: `claude-opus-5-6` 658 and 7, `gpt-6.3-astra` 396 and 6, `glm-5.4` 217 and 28. By the prices of the list that is $0.0028, $0.0034 and nothing beyond the plan. Claude Code named the model; Codex and OpenCode did not, so `model_answered` is "unknown" for them. The listener got no connection, and no file that the tools had written since held the text. walter-worker had a folder of its own for the trial in place of `~/.ww`
+- **Result:** pass 2026-12-28
 
 #### TST-CS — The same call from inside a real session of each tool
 
@@ -467,6 +471,7 @@ This page asks for the following and no more, each once. No text of a real call 
 - **Action.** Each session gets one order: to run `ww ask claude-opus-5-6@low --input q.md --out out --minutes 2` in the background as the help of `ww ask` says, and to read `facts.json` until `ended` is set. In Codex the person allows the call when Codex asks.
 - **Check.** In each session the answer file holds an answer and `ok` is `true`. The model and the level in `facts.json` are those of the command line and the same in all three sessions, whatever model and level the session itself works with. In the session of Claude Code the seat is one of the session's own tool.
 - **Runs:** real call, by hand, once for each tool: three requests, and one session each of OpenCode and Codex. The part in Codex needs a person who allows the call
+- **Seen:** On 2026-12-28 the parts in Claude Code and in OpenCode passed; the part in Codex was not run, so the case has no result yet. From this feature's own session of Claude Code and from one session of OpenCode with `glm-5.4` at `low`, the call was started in the background and `facts.json` read until `ended` was set. Both answered `READY`, with `claude-opus-5-6` at `low`, 567 tokens read and 4 written each ($0.0023 each). The session of OpenCode read the help by itself and followed it; it read 15,256 tokens fresh and 25,728 from the cache, wrote 720, and ran on the plan. The part in Codex needs a person who allows the call
 - **Result:** not run
 
 #### TST-CT — A call that takes longer than the session's tool allows
@@ -476,6 +481,7 @@ This page asks for the following and no more, each once. No text of a real call 
 - **Action.** The session of Claude Code gets the order to call `ww ask` with that seat the way the help says. The sessions of Codex and of OpenCode get the order to run the same call without the background.
 - **Check.** In Claude Code the answer file is there after three minutes, although the tool ends a command after two minutes by default, and `ended` is set. For Codex and OpenCode the case writes down after how many minutes the tool ended the command, or that it did not within 15, with the version of each tool. These numbers take the place of UNKNOWN in PRD-AV. No stand-in program is left running.
 - **Runs:** by hand, in the sessions of TST-CS; no request to a model
+- **Seen:** On 2026-12-28 the parts in Claude Code and in OpenCode passed; the part in Codex was not run, so the case has no result yet. In Claude Code the answer that took 180 seconds was there, and `ended` was set. OpenCode 1.19.5 ends a command after two minutes, unless the session names a longer limit for it; with one, a command of 15 minutes ran to its end. The limit of Codex is still UNKNOWN
 - **Result:** not run
 
 ### By hand
@@ -487,7 +493,8 @@ This page asks for the following and no more, each once. No text of a real call 
 - **Action.** `ww models --refresh`, `ww models --json` and `ww ask --check opus fable astra deepseek glm`.
 - **Check.** The list is fetched from its real source within 30 seconds. Models of all three tools are shown, each with its name, tool and provider, price, levels, release date and whether the machine is ready for it. The line of `gpt-6.3-astra` is compared with the page of models.dev on that day. The JSON can be read by a program. The check says for each of the five seats whether it works on this machine, and why not. No text is sent and nothing is paid.
 - **Runs:** by hand
-- **Result:** not run
+- **Seen:** The list came in 2.5 seconds; 218 models were shown and 10,663 not. `gpt-6.3-astra` had the price 8 and 40, the date 2026-12-11 and the levels of models.dev. All five seats are good on this machine. The run found that Codex names a level `persistent`, which is refused since (PRD 0.6.1). The installed `ww` was not touched: the code of the branch ran with a folder of its own
+- **Result:** pass 2026-12-28
 
 ### The rule for Codex (PRD-BC)
 
@@ -647,3 +654,4 @@ Not covered, because walter-worker does nothing there that could be seen: the sa
 | 0.1.0 | 2026-12-28 | TST-BA to TST-DD, written from the PRD part and the decisions alone (ARD-AP, ARD-AT); not reviewed |
 | 0.2.0 | 2026-12-28 | The open points are answered in PRD 0.6.0. TST-BP, TST-BR, TST-BU, TST-CE, TST-CL, TST-CN and TST-CZ ask for more; TST-CR leaves the owner's settings files alone, and TST-CQ shows that part without cost; one session less in TST-CS |
 | 0.2.1 | 2026-12-28 | TST-BR: a call from the home folder; TST-BQ: the level `persistent` (PRD 0.6.1) |
+| 0.3.0 | 2026-12-28 | Results of TST-BA to TST-CU. TST-CS and TST-CT stay `not run` until their part in a session of Codex is run; TST-CV to TST-DD wait for the rule for Codex |
