@@ -40,7 +40,7 @@ This is a sub-feature of [ui](../../../design/ui-design.md). It was a part of th
 | **TST-GV** | PRD-EI | The rest comes from Claude Code's suggestion, then the same project, then the others; the right arrow takes it; Enter sends only what was typed; a search is completed from earlier searches, words, and short prompts | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GW** | PRD-EJ | The specs open from project to document in the order of writing, with sub-features beside; a sequence diagram is drawn, including one with Chinese names; one that cannot be drawn shows its source | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GX** | PRD-EK | From four pages, at two sizes, the left arrow leads to the list and the right arrow into the page pointed at; in a text both move the cursor | `tests/tui/test_tui.py` | pass 2026-12-26 |
-| **TST-GY** | PRD-EF | A page that is left while its data arrives, while a view is drawn, or while a card is made does not end the program; an error on a page that is shown is still raised | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GY** | PRD-EF | A page that is left while its data arrives, while a view is drawn, or while a card is made does not end the program; a program that is quit while it asks for the choices of the filters ends without an error; an error on a page that is shown is still raised | `tests/tui/test_tui.py` | pass 2026-12-28 |
 | **TST-GZ** | PRD-EE, PRD-EF | A permission prompt shows its whole command; a flagged one has no answers and says why; one that follows another question takes no answer for a moment; a session that runs in the folder of checkouts stands first in its project | `tests/tui/test_tui.py` | pass 2026-12-26 |
 
 ## Test Execution Order
@@ -78,3 +78,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.6 | 2026-12-26 | TST-GY, from a failure on macOS in the CI run of master; TST-GZ |
 | 0.7 | 2026-12-26 | PRD-EC: the cases of the web dashboard that also run in the terminal |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.7.2 | 2026-12-28 | TST-GY: quitting while the choices of the filters are asked for |

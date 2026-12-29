@@ -255,9 +255,18 @@ def edit_gate(browser):
 
 def status_bar(browser):
     from ww import places
-    from ww.analytics import draw_status
+    from ww.analytics import branch_state, draw_status
 
     os.environ["COLUMNS"] = "150"
+    branch = subprocess.run(["git", "branch", "--show-current"], cwd=WORK, check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "remote", "add", "origin", "git@github.com:you/shop.git"], cwd=WORK, check=True)
+    subprocess.run(["git", "update-ref", f"refs/remotes/origin/{branch}", "HEAD"], cwd=WORK, check=True)
+    subprocess.run(["git", "commit", "-qm", "feat: the search finds parts of a name", "--allow-empty"], cwd=WORK, check=True)
+    branch_state.start = lambda asked: None  # nothing is asked; the answer is made up
+    branch_state._gh = lambda asked: json.dumps([{"number": 12, "state": "OPEN", "isDraft": False, "isCrossRepository": False, "headRefOid": "0" * 40,
+                                                  "statusCheckRollup": [{"name": "test", "conclusion": "SUCCESS"}]}])
+    places.mkdir(places.folder() / "analytics" / "github")
+    branch_state.ask(("you/shop", "", branch))
     kept = places.folder() / "analytics" / "status" / "5f1c22ab-0000.turns"
     kept.parent.mkdir(parents=True, exist_ok=True)
     kept.write_text(json.dumps({"count": 12, "start": "09:12", "prompt": "p12"}))

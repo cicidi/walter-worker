@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — Test Plan: the record of asked models · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-test-plan-call-record.html" aria-current="page">walter-worker Swarm — Test Plan: the record of asked models</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>test-plan</span> / <span>walter-worker Swarm — Test Plan: the record of asked models</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-call-record">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — Test Plan: the record of asked models</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-call-record.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--test-plan-the-record-of-asked-models">walter-worker Swarm — Test Plan: the record of asked models</h2>
+<p>This is a part of the <a href="walter-worker-swarm-test-plan.html">test plan</a>. It holds the cases for the record that <code>ww ask</code> leaves of each call, for the lines on a session&#x27;s card, and for the commands <code>ww session asked</code> and <code>ww session asked-note</code>. These are the requirements <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a> of the <a href="../prd/walter-worker-swarm-prd-call-record.html">PRD part on the record</a> (cicidi/walter-worker#277).</p>
+<p>The model <code>claude-fable-5-2</code> wrote this page on 2026-12-28, before any code. The cases are taken from that PRD part in version 0.2.0 and from the decisions <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AZ">ARD-AZ</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BA">ARD-BA</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a> of the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a>, and they say what must be seen, not how the code is arranged. <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a> asks for an author who has not read the design. That is not so here: the same model had reviewed the design and the implementation plan before. Nobody has reviewed this page.</p>
+<p>These words are used throughout. Tool, provider, level, seat and check mean what they mean in the <a href="walter-worker-swarm-test-plan-asking-models.html">part on asking other models</a>.</p>
+<ul>
+<li>A <strong>call</strong> is one <code>ww ask</code> that sends, or would send, a text. The <strong>caller</strong> is the session that ran it, or nobody.</li>
+<li>The <strong>record</strong> is what walter-worker keeps about a call: first a <strong>record file</strong> in its folder in the user&#x27;s home, later rows in the table <code>asks</code> of the analytics database. The <strong>import</strong> brings the file into the table; the test starts it by the function that the hooks start.</li>
+<li>The <strong>labels</strong> are the three options <code>--role</code>, <code>--team</code> and <code>--about</code>.</li>
+<li>A <strong>stand-in program</strong> is a small program of the test that carries the name of a tool. It writes down its arguments, its environment and its standard input, and it replies as the case prepares. It is <strong>started with the text</strong> when it is started to send the text. It can be <strong>held</strong>: it then waits until the test lets it go on.</li>
+<li>A <strong>marker word</strong> is an invented word that stands in one place only. When it turns up somewhere else, that shows how it got there.</li>
+<li>The <strong>reference run</strong> is the same call, run before in the same home folder while nothing was wrong with the record. A case compares with it.</li>
+<li>A <strong>tool&#x27;s marks</strong> are the variables that a tool puts into the environment of a command. The test keeps a copy of them for each tool, taken once from the real tool.</li>
+<li>The <strong>clock of the test</strong> is a time that the test gives to the import or to the page in place of the present time, so that 49 hours need not pass.</li>
+<li>A <strong>surface</strong> is one of the two places where a card is drawn: the Live page of the web dashboard, and <code>ww dashboard</code> in the terminal.</li>
+</ul>
+<p>A case is of one of five kinds:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind</th>
+<th>What runs</th>
+<th>Cost</th>
+</tr></thead><tbody>
+<tr>
+<td>Automated</td>
+<td><code>pytest</code> with stand-in programs, in a home folder of its own. It needs no tool, no login and no network</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td><code>pytest</code> in <code>tests/browser/</code>, which opens the page in a browser with prepared sessions</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Installed tool</td>
+<td>The trial script, started by hand: the installed tool with a service on the machine</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Real call</td>
+<td>Real sessions of the tools with their real services</td>
+<td>Money, or part of a plan</td>
+</tr>
+<tr>
+<td>By hand</td>
+<td>A person runs commands and looks</td>
+<td>None</td>
+</tr>
+</tbody></table></div>
+<p>No code of this part exists yet, so the files and functions named under <strong>Runs</strong> are proposals. Each case has a line <strong>Before the code</strong> that says why its test fails today. Where a test passes today because it only guards something, the line says so.</p>
+<h3 id="test-cases">Test Cases</h3>
+<p>Unless a case says otherwise, an automated case starts like this. The test has a home folder of its own with an empty settings file. The list of models is one day old and holds the models of the five seats. A stand-in program for each tool is logged in and knows those models. The file <code>q.md</code> holds one ordinary sentence, and the folder <code>out</code> does not exist. The environment has the marks of no tool. The folder of the records is empty, and so is the database.</p>
+<a id="impl-ap--ww-ask-writes-the-record"></a><h4 id="IMPL-AP"><a id="impl-ap"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> — <code>ww ask</code> writes the record</h4>
+<a id="tst-de--a-call-with-three-seats-has-one-record"></a><h5 id="TST-DE"><a id="tst-de"></a><a class="id-ref" href="#TST-DE">TST-DE</a> — A call with three seats has one record</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
+<li><strong>Start.</strong> <code>glm</code> is switched off. The stand-in of <code>astra</code> is held. The stand-in of <code>opus</code> replies that its service has no complete answer.</li>
+<li><strong>Action.</strong> <code>ww ask opus astra glm --input q.md --out out</code>. The test reads the record file while <code>astra</code> is held, then lets it go on and reads again after the call.</li>
+<li><strong>Check.</strong> There is one record file. Its id has the form of <code>20261228T141502Z-3fa9c1</code>, and <code>out/facts.json</code> has the same id in the field <code>call</code>. While <code>astra</code> is held, the record already names three seats: <code>glm</code> and <code>opus</code> failed, <code>astra</code> running. After the call <code>astra</code> is done. Each seat has its name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds and the tokens read and written, as <code>facts.json</code> has them. A value that the stand-in did not give is empty. The call has the time it began.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_a_call_with_three_seats_has_one_record</code>, <code>test_the_record_changes_when_a_seat_ends</code></li>
+<li><strong>Before the code:</strong> fails: no record file is written, and <code>facts.json</code> has no <code>call</code>.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-df--a-call-without-a-good-seat-has-a-record-and-no-folder"></a><h5 id="TST-DF"><a id="tst-df"></a><a class="id-ref" href="#TST-DF">TST-DF</a> — A call without a good seat has a record and no folder</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></li>
+<li><strong>Start.</strong> <code>astra</code> is switched off and the stand-in of <code>glm</code> has no login.</li>
+<li><strong>Action.</strong> <code>ww ask astra glm --input q.md --out out</code>.</li>
+<li><strong>Check.</strong> The call ends with code 2, and <code>out</code> does not exist. One record file names both seats as failed, each with its phrase of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_a_call_without_a_good_seat_has_a_record</code></li>
+<li><strong>Before the code:</strong> fails: there is no record.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dg--what-leaves-no-record"></a><h5 id="TST-DG"><a id="tst-dg"></a><a class="id-ref" href="#TST-DG">TST-DG</a> — What leaves no record</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></li>
+<li><strong>Action.</strong> Each of these once: a call with an unknown option; a call without <code>--out</code>; a second call for a folder that the first one holds; <code>ww ask --check astra</code>; a call that gets the signal TERM while the stand-in is held in the check; and a call with the two signs of Codex&#x27;s sandbox, as <a class="id-ref" href="walter-worker-swarm-test-plan-asking-models.html#TST-CI">TST-CI</a> sets them.</li>
+<li><strong>Check.</strong> After each, the folder of the records holds no record file.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_what_asks_nothing_leaves_no_record</code></li>
+<li><strong>Before the code:</strong> passes already, because nothing is recorded yet. It guards these cases once <a class="id-ref" href="#TST-DE">TST-DE</a> passes.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dh--the-labels-are-in-the-record"></a><h5 id="TST-DH"><a id="tst-dh"></a><a class="id-ref" href="#TST-DH">TST-DH</a> — The labels are in the record</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></li>
+<li><strong>Action.</strong> <code>ww ask astra glm --input q.md --out out --role critic --team big-group --about docs/plan.md</code>, where no setting knows a team <code>big-group</code>. Then the same call without the three options, into another folder. Then <code>ww ask --check astra --role critic</code>.</li>
+<li><strong>Check.</strong> The first record has the three labels once, for the call, and both seats belong to it. The second record has three empty labels. The call with <code>--check</code> prints what it prints without the option and leaves no record. No call is refused because of the unknown team.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_labels.py"><code>tests/python/test_asks_labels.py</code></a>: <code>test_the_labels_are_in_the_record</code>, <code>test_a_check_ignores_the_labels</code></li>
+<li><strong>Before the code:</strong> fails: <code>ww ask</code> refuses the three options as unknown.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-di--a-label-never-stops-a-call"></a><h5 id="TST-DI"><a id="tst-di"></a><a class="id-ref" href="#TST-DI">TST-DI</a> — A label never stops a call</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
+<li><strong>Action.</strong> One call for each of these labels, and the reference run without a label: <code>--about &quot;&quot;</code>; an <code>--about</code> of 201 letters; a <code>--role</code> of 41 letters; a <code>--team</code> with a line end and with a tab; an <code>--about</code> whose bytes are not UTF-8; an <code>--about</code> that holds a key of the form <code>sk-</code> and 190 more letters.</li>
+<li><strong>Check.</strong> In every call the stand-in was started with the same text as in the reference run, and the exit code, the answer files and the standard output are the same. The record has: no label for the empty one; 200 and 40 characters for the long ones; a space in place of the line end, of the tab and of the bytes that are not UTF-8; and for the last one the text without the key, cut at 200 counted after the key was taken out. For each label that was cut, one line on the error output says so. No other label adds a line.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_labels.py"><code>tests/python/test_asks_labels.py</code></a>: <code>test_a_label_never_stops_a_call</code>, <code>test_a_long_label_is_cut_and_said</code></li>
+<li><strong>Before the code:</strong> fails: the options do not exist.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dj--what-the-record-file-does-not-keep"></a><h5 id="TST-DJ"><a id="tst-dj"></a><a class="id-ref" href="#TST-DJ">TST-DJ</a> — What the record file does not keep</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
+<li><strong>Start.</strong> The text holds a marker word and a key of a usual form. The input file, the output folder, the answer of the stand-in and the error message of a second stand-in each hold a marker word of their own. <code>--about</code> holds a key of the form <code>ghp_</code>.</li>
+<li><strong>Action.</strong> One call with both seats.</li>
+<li><strong>Check.</strong> None of the five marker words and neither key is in the record file. The field for the size has the number of characters of the text that the stand-in received. The record file, and the folder it lies in, give no right to the group or to others.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_the_record_file_keeps_no_text_and_no_name</code>, <code>test_only_the_user_reads_the_record</code></li>
+<li><strong>Before the code:</strong> fails: there is no record file to look at.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dk--what-a-service-says-is-cleaned"></a><h5 id="TST-DK"><a id="tst-dk"></a><a class="id-ref" href="#TST-DK">TST-DK</a> — What a service says is cleaned</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
+<li><strong>Action.</strong> One call for each reply of the stand-in. It names its model <code>gpt-x and a whole sentence</code>; with 300 letters; with a control character in it; with half a character pair that cannot be written as UTF-8. It gives the tokens as <code>&quot;12&quot;</code>, as -5, as 1.5, as 0 and as 4096.</li>
+<li><strong>Check.</strong> The record has <code>gpt-x</code> for the first name, the name of <code>facts.json</code> with its 100 characters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_a_models_name_from_the_service_is_cut</code>, <code>test_tokens_are_whole_numbers_or_empty</code></li>
+<li><strong>Before the code:</strong> fails: there is no record. The call with the unwritable name ends with a traceback today, a fault that cicidi/walter-worker#272 repairs.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dl--each-failure-has-its-phrase"></a><h5 id="TST-DL"><a id="tst-dl"></a><a class="id-ref" href="#TST-DL">TST-DL</a> — Each failure has its phrase</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
+<li><strong>Action.</strong> One call for each row of the table in <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a> except <code>broken off</code>. The seat is switched off in <code>ask.off</code>; a seat of Codex with <code>llm.provider: off</code>; no login; the program is missing, lies in a folder that is not allowed, or cannot be started; the model is unknown, the level is unknown, the version of the tool does not know the model; another point of the check fails; the time limit ends; the call gets TERM while the stand-in is held; another model answers; the answer cannot be written; the service reports a full account; the answer is cut off. The sentence of the service holds a marker word.</li>
+<li><strong>Check.</strong> The record has exactly the phrase of the row as the reason of the seat, and nothing of the sentence: the marker word is not in it. The full sentence stands in <code>facts.json</code>, where there is one, and in the output of the call, as before.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_reasons.py"><code>tests/python/test_asks_reasons.py</code></a>: <code>test_each_failure_of_the_check_has_its_phrase</code>, <code>test_each_failure_while_asking_has_its_phrase</code></li>
+<li><strong>Before the code:</strong> fails: there is no record and no phrase.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dm--the-caller-from-the-marks-of-one-tool"></a><h5 id="TST-DM"><a id="tst-dm"></a><a class="id-ref" href="#TST-DM">TST-DM</a> — The caller, from the marks of one tool</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
+<li><strong>Action.</strong> One call in each of these environments, which the test builds from the marks of the real tools: a session of Claude Code; a subagent of it; a session of Codex; an agent that Codex started; a session of OpenCode with walter-worker&#x27;s plugin; a session of OpenCode without it; no marks at all. One more call is started by a script that inherited the marks of a Claude Code session and runs on by itself, in a session of the system of its own.</li>
+<li><strong>Check.</strong> The record names the tool and the id of the row in <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>: the session itself; for the subagent and for the agent of Codex, the main session; for OpenCode without the plugin and for no marks, nobody; for the script, the session whose marks it inherited. A call without a caller has a record like the others.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_caller.py"><code>tests/python/test_asks_caller.py</code></a>: <code>test_the_caller_of_each_row</code>, <code>test_a_script_that_runs_on_keeps_its_session</code></li>
+<li><strong>Before the code:</strong> fails: no record names a caller.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dn--the-caller-with-the-marks-of-two-tools-or-of-an-ended-session"></a><h5 id="TST-DN"><a id="tst-dn"></a><a class="id-ref" href="#TST-DN">TST-DN</a> — The caller, with the marks of two tools or of an ended session</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
+<li><strong>Action.</strong> Calls with the marks of Claude Code and Codex together; of Claude Code and OpenCode with the plugin; of Claude Code and OpenCode without the plugin; of all three. Then a call with the marks of a Claude Code session whose process has ended, and one whose process still runs.</li>
+<li><strong>Check.</strong> The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller. With the marks of an OpenCode whose process has ended, the session of Claude Code is the caller.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_caller.py"><code>tests/python/test_asks_caller.py</code></a>: <code>test_the_order_of_the_tools</code>, <code>test_an_ended_session_is_no_caller</code></li>
+<li><strong>Before the code:</strong> fails, as <a class="id-ref" href="#TST-DM">TST-DM</a>.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-do--calls-at-the-same-time-and-the-id-of-the-caller-stays"></a><h5 id="TST-DO"><a id="tst-do"></a><a class="id-ref" href="#TST-DO">TST-DO</a> — Calls at the same time, and the id of the caller stays</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
+<li><strong>Action.</strong> Three calls with the marks of one session are started at once into three folders, with held stand-ins. The test lets them end one by one.</li>
+<li><strong>Check.</strong> There are three record files with three ids, all with the same caller. The caller in each file is the same at its first and at its last writing.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_calls_at_once_are_separate_records</code></li>
+<li><strong>Before the code:</strong> fails: there are no records.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dp--a-record-that-cannot-be-written-disturbs-nothing"></a><h5 id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a> — A record that cannot be written disturbs nothing</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
+<li><strong>Action.</strong> A call with three seats, one of them held until the trouble has happened, and its reference run. The trouble is one of these: the folder of the records is read-only; in its place lies a file; each writing ends with &quot;no space left&quot;; the writing raises an error that is none of the operating system; the lock that tells whether the call lives (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>, point 2) cannot be had; that lock is given to everybody who asks (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>, point 3); the database is locked by another process for as long as the call runs; the database is a file of random bytes.</li>
+<li><strong>Check.</strong> In each case the exit code, the answer files, <code>facts.json</code> and the standard output are those of the reference run, and the held seat ends with its answer. For the troubles of the record, the error output has exactly one more line, which says that the call is not recorded and why. For the two troubles of the database it has none, and the record file is there.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_record_that_cannot_be_written_changes_nothing</code>, <code>test_an_error_of_another_kind_stops_no_seat</code>, <code>test_the_call_never_needs_the_database</code></li>
+<li><strong>Before the code:</strong> fails: no line says that the call is not recorded, and the troubles cannot be set up without the code that writes.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dq--a-record-that-hangs-holds-nothing-up"></a><h5 id="TST-DQ"><a id="tst-dq"></a><a class="id-ref" href="#TST-DQ">TST-DQ</a> — A record that hangs holds nothing up</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
+<li><strong>Action.</strong> A call with two seats in which every writing of the record hangs for a minute, and its reference run. The test takes the time at which the last answer file and the finished <code>facts.json</code> are there, and the time at which the command ends.</li>
+<li><strong>Check.</strong> The answers and <code>facts.json</code> are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code, also when the signal TERM comes in that last second.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_record_that_hangs_holds_nothing_up</code></li>
+<li><strong>Before the code:</strong> fails: the writing that the test makes hang does not exist.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dr--nobody-sees-half-a-record"></a><h5 id="TST-DR"><a id="tst-dr"></a><a class="id-ref" href="#TST-DR">TST-DR</a> — Nobody sees half a record</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
+<li><strong>Action.</strong> While a call with five seats runs and its stand-ins end one after the other, a second process reads every file in the folder of the records as fast as it can, 2000 times.</li>
+<li><strong>Check.</strong> Every reading of a record file gives a whole record with five seats. No reading gives a part of one or an empty file.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_nobody_sees_half_a_record</code></li>
+<li><strong>Before the code:</strong> fails: there is no record file.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ds--when-only-a-later-writing-fails"></a><h5 id="TST-DS"><a id="tst-ds"></a><a class="id-ref" href="#TST-DS">TST-DS</a> — When only a later writing fails</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
+<li><strong>Action.</strong> A call with two seats. The first writing of the record works; every later one fails.</li>
+<li><strong>Check.</strong> The result of the call is that of the reference run, and <code>facts.json</code> says that both seats are done. The record file still says that both run. The line that the call is not recorded stands once on the error output. What a reader makes of this record after the call is judged in <a class="id-ref" href="#TST-EA">TST-EA</a>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_later_writing_that_fails_leaves_the_last_state</code></li>
+<li><strong>Before the code:</strong> fails: there is no record file.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dt--the-form-for-codex-takes-the-labels"></a><h5 id="TST-DT"><a id="tst-dt"></a><a class="id-ref" href="#TST-DT">TST-DT</a> — The form for Codex takes the labels</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></li>
+<li><strong>Action.</strong> <code>ww ask --from-codex</code> with a call that the rule of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> allows, and with <code>--role</code>, <code>--team</code> and <code>--about</code>.</li>
+<li><strong>Check.</strong> The call is not refused because of the labels, and its record has them.</li>
+<li><strong>Runs:</strong> automated, <code>tests/python/test_ask_from_codex.py</code>: <code>test_the_allowed_form_takes_the_labels</code>. It runs with whichever of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> and <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> is built later.</li>
+<li><strong>Before the code:</strong> fails: neither the form nor the options exist.</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="impl-aq--the-session-of-opencode"></a><h4 id="IMPL-AQ"><a id="impl-aq"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AQ">IMPL-AQ</a> — The session of OpenCode</h4>
+<a id="tst-du--a-command-of-opencode-knows-its-main-session"></a><h5 id="TST-DU"><a id="tst-du"></a><a class="id-ref" href="#TST-DU">TST-DU</a> — A command of OpenCode knows its main session</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
+<li><strong>Start.</strong> The installed OpenCode, a home folder of its own, the stand-in service on the machine, and stand-in seats. Once with walter-worker&#x27;s plugin and once without.</li>
+<li><strong>Action.</strong> The service makes the main session run <code>ww ask</code>, and then makes an agent that the session started run it.</li>
+<li><strong>Check.</strong> With the plugin, both records name OpenCode and the id of the main session. Without it, both have no caller. The time that the plugin adds to the first and to a later command is written down and not judged. The plugin&#x27;s tests for its other hooks pass as before.</li>
+<li><strong>Runs:</strong> installed tool, by hand: <code>python scripts/try_ask_tools.py</code>, with the version of OpenCode in the result. The plugin&#x27;s own part is automated in <code>tests/hooks/</code>.</li>
+<li><strong>Before the code:</strong> fails: the plugin gives a command no id.</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="impl-ar--the-table-the-import-and-ww-session-asked"></a><h4 id="IMPL-AR"><a id="impl-ar"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AR">IMPL-AR</a> — The table, the import and <code>ww session asked</code></h4>
+<a id="tst-dv--the-import-stores-each-seat-once"></a><h5 id="TST-DV"><a id="tst-dv"></a><a class="id-ref" href="#TST-DV">TST-DV</a> — The import stores each seat once</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Start.</strong> Three record files: a call of a stored session, one of a session that the database does not have, and one without a caller. A second database comes from before this part and has no table <code>asks</code>.</li>
+<li><strong>Action.</strong> The import runs, runs again, and then <code>ww analytics repair</code> runs. The import also runs on the older database.</li>
+<li><strong>Check.</strong> After the first import each asked seat is one row. The second import and the repair change no row and add none. The seats of the unknown session and of the call without a caller are stored too. The older database has the table and the rows afterwards.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_each_seat_is_one_row</code>, <code>test_a_second_import_and_a_repair_change_nothing</code>, <code>test_an_older_database_gets_the_table</code></li>
+<li><strong>Before the code:</strong> fails: there is no table.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dw--what-the-database-does-not-keep"></a><h5 id="TST-DW"><a id="tst-dw"></a><a class="id-ref" href="#TST-DW">TST-DW</a> — What the database does not keep</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
+<li><strong>Start.</strong> The call of <a class="id-ref" href="#TST-DJ">TST-DJ</a>, imported.</li>
+<li><strong>Check.</strong> None of the five marker words and neither key is in a row of the table <code>asks</code>. The rows have the size of the text and the fields that <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> lists.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_the_rows_keep_no_text_and_no_name</code></li>
+<li><strong>Before the code:</strong> fails: there is no table.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dx--files-go-after-48-hours-and-not-before"></a><h5 id="TST-DX"><a id="tst-dx"></a><a class="id-ref" href="#TST-DX">TST-DX</a> — Files go after 48 hours, and not before</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Start.</strong> By the clock of the test: a call that began 49 hours ago and has ended; one of 47 hours that has ended; one of 49 hours whose seat is held and still runs. Also what a failed writing left behind and a record file of random bytes, each once 49 and once 47 hours old.</li>
+<li><strong>Action.</strong> The import runs.</li>
+<li><strong>Check.</strong> The file of the first call is gone and its seats are stored. The files of the second and third call are there. The two leftovers of 49 hours are gone, those of 47 hours are there. The import ends without an error and stores the good records in spite of the unreadable ones.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_a_file_goes_after_48_hours_when_it_is_stored</code>, <code>test_a_running_call_keeps_its_file</code>, <code>test_what_cannot_be_read_stops_no_import</code></li>
+<li><strong>Before the code:</strong> fails: nothing removes a file.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dy--a-seat-that-has-ended-never-goes-back-to-running"></a><h5 id="TST-DY"><a id="tst-dy"></a><a class="id-ref" href="#TST-DY">TST-DY</a> — A seat that has ended never goes back to running</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Action.</strong> The test reads a record file while its seat runs and keeps that state. The seat ends and an import stores it as done. Then the test hands the kept, older state to the import. In a second run, two imports are started at the same moment on twenty record files, ten times.</li>
+<li><strong>Check.</strong> The row stays done, with its end and its seconds. After the two imports at once, each seat is one row with the state of its file.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_an_older_state_does_not_undo_a_newer_one</code>, <code>test_two_imports_at_once</code></li>
+<li><strong>Before the code:</strong> fails: there is no import.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-dz--a-running-row-whose-file-is-gone"></a><h5 id="TST-DZ"><a id="tst-dz"></a><a class="id-ref" href="#TST-DZ">TST-DZ</a> — A running row whose file is gone</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Start.</strong> A call whose seat is held was imported as running. A second call runs beside it and keeps its file.</li>
+<li><strong>Action.</strong> The test ends the first call with KILL and deletes its record file. The import runs. In a second run a call begins and is stored after the import has made its list of files.</li>
+<li><strong>Check.</strong> The row of the first call is failed with <code>broken off</code>. The row of the second call still says running, and so does that of the call that is not on the list.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_a_running_row_without_a_file_is_broken_off</code>, <code>test_a_call_that_began_after_the_list</code></li>
+<li><strong>Before the code:</strong> fails: there is no import.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ea--a-killed-call-is-shown-as-broken-off-and-only-shown"></a><h5 id="TST-EA"><a id="tst-ea"></a><a class="id-ref" href="#TST-EA">TST-EA</a> — A killed call is shown as broken off, and only shown</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
+<li><strong>Start.</strong> A call with two held seats, whose stand-in programs run on by themselves.</li>
+<li><strong>Action.</strong> The call gets the signal KILL. The test then asks for what the two surfaces show, without an import. Before it asks a second time, it puts a stand-in in place of the system&#x27;s answers, so that the process number of the call seems to belong to a living process. It asks the same for the call of <a class="id-ref" href="#TST-DS">TST-DS</a> after its end.</li>
+<li><strong>Check.</strong> Both seats are shown as failed with <code>broken off</code>, at the first asking after KILL, while the two stand-in programs still run, and also when the number seems to belong to a living process. The record file has the same bytes before and after the askings. The call of <a class="id-ref" href="#TST-DS">TST-DS</a> is shown as broken off too, while its <code>facts.json</code> says done.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_broken_off.py"><code>tests/python/test_asks_broken_off.py</code></a>: <code>test_a_killed_call_is_shown_as_broken_off</code>, <code>test_showing_writes_nothing</code>, <code>test_a_process_with_the_old_number_is_not_the_call</code></li>
+<li><strong>Before the code:</strong> fails: nothing shows an asked seat.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-eb--the-import-writes-when-a-broken-off-call-was-found"></a><h5 id="TST-EB"><a id="tst-eb"></a><a class="id-ref" href="#TST-EB">TST-EB</a> — The import writes when a broken-off call was found</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Start.</strong> The killed call of <a class="id-ref" href="#TST-EA">TST-EA</a>.</li>
+<li><strong>Action.</strong> The import runs with a clock of the test that stands three days after the call began. Then <code>ww session asked</code> and <code>ww session asked --json</code> print.</li>
+<li><strong>Check.</strong> Both seats are failed with <code>broken off</code> in the record and in the table. <code>found</code> is the time of that import. <code>ended</code> and <code>seconds</code> are empty. The text output says <code>found on</code> and that time for these seats, and gives no end.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_broken_off.py"><code>tests/python/test_asks_broken_off.py</code></a>: <code>test_the_import_writes_when_it_was_found</code>, <code>test_no_end_and_no_seconds_for_a_broken_off_seat</code></li>
+<li><strong>Before the code:</strong> fails: there is no import and no command.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ec--a-call-that-lives-is-never-broken-off"></a><h5 id="TST-EC"><a id="tst-ec"></a><a class="id-ref" href="#TST-EC">TST-EC</a> — A call that lives is never broken off</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
+<li><strong>Action.</strong> While a call with a held seat runs for five seconds, the test asks twenty times for what the surfaces show and runs the import five times, twice of them two imports at once.</li>
+<li><strong>Check.</strong> The seat is running in every answer and in the table. No import changes the record file. When the seat is let go, it becomes done everywhere.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_broken_off.py"><code>tests/python/test_asks_broken_off.py</code></a>: <code>test_a_living_call_is_never_broken_off</code></li>
+<li><strong>Before the code:</strong> fails: nothing shows a seat and nothing imports.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ed--ww-session-asked-prints-what-was-asked"></a><h5 id="TST-ED"><a id="tst-ed"></a><a class="id-ref" href="#TST-ED">TST-ED</a> — <code>ww session asked</code> prints what was asked</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
+<li><strong>Start.</strong> Imported or not yet imported: two calls of one session with labels, one call of another session, one call without a caller, and one call whose seat is still held.</li>
+<li><strong>Action.</strong> <code>ww session asked</code>, the same with <code>--json</code>, with the whole id of the first session, and with its first 8 characters.</li>
+<li><strong>Check.</strong> Without a session, every asked seat is one line, the newest call first, the call without a caller and the running one among them. With the session, in both forms of its id, only its two calls are printed. <code>--json</code> gives a list in which every object has exactly the fields that <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a> names, with <code>null</code> for what is not known, the times in the form <code>2026-12-28T14:15:02Z</code>, and <code>state</code> as one of <code>running</code>, <code>done</code> and <code>failed</code>. A line of text names the role, the model, the time and the tokens.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_every_asked_seat_is_printed</code>, <code>test_the_calls_of_one_session</code>, <code>test_the_fields_of_the_data</code></li>
+<li><strong>Before the code:</strong> fails: there is no command <code>ww session asked</code>.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ee--ww-session-asked-nothing-to-print-an-unknown-session-a-broken-database"></a><h5 id="TST-EE"><a id="tst-ee"></a><a class="id-ref" href="#TST-EE">TST-EE</a> — <code>ww session asked</code>: nothing to print, an unknown session, a broken database</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
+<li><strong>Action.</strong> The command with an empty database and no record. With a session that the database has and that asked nothing. With an id that neither the stored sessions nor the stored calls have, once as 8 characters and once as a whole id. With 7 characters of a stored id, and with 8 that fit two sessions. With the id of a session that is not stored yet and has one record file. With a database that cannot be read, and with one that cannot be written.</li>
+<li><strong>Check.</strong> Nothing to print: a sentence that says so and code 0, and <code>[]</code> with <code>--json</code>. The unknown id: code 2 in both forms, as for the short one and the one that fits two. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_nothing_to_print</code>, <code>test_an_unknown_session_is_refused</code>, <code>test_a_session_that_is_not_stored_yet</code>, <code>test_a_database_that_cannot_be_used</code></li>
+<li><strong>Before the code:</strong> fails: there is no command.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ex--a-bad-file-and-an-end-that-is-written-meanwhile"></a><h5 id="TST-EX"><a id="tst-ex"></a><a class="id-ref" href="#TST-EX">TST-EX</a> — A bad file, and an end that is written meanwhile</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Start.</strong> Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder or a pipe with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.</li>
+<li><strong>Action.</strong> The dashboard, the import and <code>ww session asked</code> read the folder. A call is made with a folder that is open to others.</li>
+<li><strong>Check.</strong> Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_bad_files.py"><code>tests/python/test_asks_bad_files.py</code></a></li>
+<li><strong>Before the code:</strong> 32 of its 41 tests fail. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="impl-as--ww-session-asked-note"></a><h4 id="IMPL-AS"><a id="impl-as"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AS">IMPL-AS</a> — <code>ww session asked-note</code></h4>
+<a id="tst-ef--adding-what-came-of-an-answer"></a><h5 id="TST-EF"><a id="tst-ef"></a><a class="id-ref" href="#TST-EF">TST-EF</a> — Adding what came of an answer</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a></li>
+<li><strong>Start.</strong> An imported call whose seat <code>astra</code> is done, and the broken-off seat of <a class="id-ref" href="#TST-EB">TST-EB</a>.</li>
+<li><strong>Action.</strong> <code>ww session asked-note CALL astra --points 7</code>; then <code>--accepted 3</code>; then <code>--chosen</code>; then <code>--points 9</code>; then <code>--not-chosen</code>. The commands run in an environment without the marks of any tool. One note with <code>--points 2</code> goes to the broken-off seat. Then an import and <code>ww analytics repair</code> run.</li>
+<li><strong>Check.</strong> After each command, <code>ww session asked --json</code> gives the new value and leaves the two others as they were. At the end <code>astra</code> has 9, 3 and not chosen, as text and as data, also after the import and the repair. The broken-off seat has its 2.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_a_note_replaces_one_value_and_keeps_the_others</code>, <code>test_notes_stay_after_import_and_repair</code>, <code>test_a_broken_off_seat_takes_a_note</code></li>
+<li><strong>Before the code:</strong> fails: there is no command <code>ww session asked-note</code>.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-eg--what-ww-session-asked-note-refuses"></a><h5 id="TST-EG"><a id="tst-eg"></a><a class="id-ref" href="#TST-EG">TST-EG</a> — What <code>ww session asked-note</code> refuses</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a></li>
+<li><strong>Start.</strong> <code>astra</code> is done and has 5 points and 2 accepted. <code>glm</code> failed with <code>not logged in</code>. <code>opus</code> still runs.</li>
+<li><strong>Action.</strong> One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; <code>opus</code>; <code>glm</code>; <code>--points -1</code>; <code>--points 4 --accepted 5</code>; <code>--accepted 6</code> alone; <code>--points 1</code> alone; no option at all. <code>--chosen --not-chosen</code> together is no refusal: the last one counts. Then, with a database that cannot be written, <code>--points 3</code>.</li>
+<li><strong>Check.</strong> Each of the first ten ends with code 2 and a reason, and the stored values of every seat are those from before. The last ends with code 1 and a sentence that says so.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_each_refusal_stores_nothing</code>, <code>test_a_database_that_cannot_be_used</code></li>
+<li><strong>Before the code:</strong> fails: there is no command.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-eh--where-the-two-commands-work"></a><h5 id="TST-EH"><a id="tst-eh"></a><a class="id-ref" href="#TST-EH">TST-EH</a> — Where the two commands work</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
+<li><strong>Start.</strong> walter-worker&#x27;s folder in the home of the test is read-only, as it is for a command inside a sandbox.</li>
+<li><strong>Action.</strong> <code>ww session asked</code> and <code>ww session asked-note CALL astra --points 1</code>. When the rule for Codex of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> is built, the test also reads the file of rules that <code>ww setup</code> writes.</li>
+<li><strong>Check.</strong> Both commands end with code 1 and say that they cannot write there. The file of rules names <code>ww ask</code> and no command of this part.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_both_commands_need_to_write</code>; <code>tests/python/test_ask_from_codex.py</code>: <code>test_the_rule_names_no_command_of_the_record</code></li>
+<li><strong>Before the code:</strong> fails: there are no commands. The second test waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a>.</li>
+<li><strong>Result:</strong> pass 2026-12-28 for the two commands; the rule for Codex waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a></li>
+</ul>
+<a id="impl-at--the-lines-on-the-web-page"></a><h4 id="IMPL-AT"><a id="impl-at"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a> — The lines on the web page</h4>
+<a id="tst-ei--which-calls-reach-which-card-and-what-reaches-none"></a><h5 id="TST-EI"><a id="tst-ei"></a><a class="id-ref" href="#TST-EI">TST-EI</a> — Which calls reach which card, and what reaches none</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Start.</strong> Two sessions with a card, one of them waiting for the owner. Calls of the first session, one with an <code>--about</code> that holds a marker word; a call without a caller; a call of a session that has no card; and, by the clock of the test, a call of the first session that began 49 hours ago.</li>
+<li><strong>Action.</strong> The test asks for what the page gets, once with these records and once with an empty folder of records. In a second run it starts a call with a held stand-in and asks again two seconds after the stand-in was started with the text, and two seconds after it let the stand-in end. In a third run no seat passes the check.</li>
+<li><strong>Check.</strong> Only the first session has asked seats, and only those of the calls younger than 48 hours. The marker word of <code>--about</code> is nowhere in what the page gets. No session was added for an asked model. The state of each session and the number of waiting sessions are the same with and without the records. In the second run the seat is there as running at the first asking and as done at the other. In the third run the failed seats are there two seconds after the call ended. With the 8 seconds of <a class="id-ref" href="#TST-EJ">TST-EJ</a> this keeps the 10 seconds of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_live_asks.py"><code>tests/python/test_live_asks.py</code></a>: <code>test_the_seats_stand_with_their_caller</code>, <code>test_about_never_reaches_the_page</code>, <code>test_the_record_changes_no_state</code>, <code>test_a_seat_is_there_within_two_seconds</code>, <code>test_a_call_that_no_seat_passes_is_there</code>, <code>test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so</code>, <code>test_a_file_is_read_again_only_when_it_is_another_one</code>, <code>test_a_card_gets_only_what_it_shows</code></li>
+<li><strong>Before the code:</strong> fails: a session has no asked seats.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ej--a-line-on-the-page-and-how-it-changes"></a><h5 id="TST-EJ"><a id="tst-ej"></a><a class="id-ref" href="#TST-EJ">TST-EJ</a> — A line on the page, and how it changes</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Start.</strong> The page with one session that asked one seat of Codex in the role <code>critic</code>, running since 130 seconds.</li>
+<li><strong>Action.</strong> The test reads the line, waits three seconds and reads again. The prepared data then says done after 185 seconds; in a second run, failed with <code>not logged in</code>. In a third run four calls of one seat each run at once on an open card.</li>
+<li><strong>Check.</strong> The line reads <code>codex gpt-6.3-astra · critic · 2m 10s</code>, and three seconds later its time is three seconds more, while the card is still the same element of the page. Within 8 seconds after the data changed, without a reload by the test, the line reads <code>codex gpt-6.3-astra · critic · done in 3m 05s</code>, or <code>… · failed: not logged in</code>. The four calls are four lines. A seat without a role has a line without the middle part.</li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_asked_lines.py"><code>tests/browser/test_asked_lines.py</code></a>: <code>test_a_running_line_counts</code>, <code>test_a_line_changes_by_itself</code>, <code>test_four_calls_at_once</code></li>
+<li><strong>Before the code:</strong> fails: the page draws no such line.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ek--which-seats-have-a-line-of-their-own"></a><h5 id="TST-EK"><a id="tst-ek"></a><a class="id-ref" href="#TST-EK">TST-EK</a> — Which seats have a line of their own</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Start.</strong> Prepared sessions, by the clock of the test. A: four running seats and ten that were done within the last hour. B: one running, one failed 20 minutes ago, one failed 2 hours ago, one done 2 hours ago. C: one seat done 10 minutes ago. D: fifteen seats of calls of the last 48 hours. E: a seat that was broken off 3 hours ago and found 10 minutes ago. F: no asked seat.</li>
+<li><strong>Action.</strong> Each card is read folded, folded while its session waits for the owner, and open.</li>
+<li><strong>Check.</strong> Folded, A has three lines of running seats and a fourth that reads <code>asked models: 1 more running, 10 done</code>. Waiting, A has the one line <code>asked models: 4 running, 10 done</code>. Folded, B has a line for the running seat and for the one that failed 20 minutes ago, and nothing of the two seats of 2 hours ago. Folded, C has only a last line with <code>1 done</code>. Open, D has twelve lines and a last line that counts the other three; the done seats have lines there. E has a line on the folded card. On every card running seats stand before failed ones and those before done ones, and within a group the newest call stands first. F looks as it does today.</li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_asked_lines.py"><code>tests/browser/test_asked_lines.py</code></a>: <code>test_a_folded_card_has_at_most_four_lines</code>, <code>test_a_waiting_card_has_one_line</code>, <code>test_an_open_card_has_at_most_twelve</code>, <code>test_the_order_of_the_lines</code></li>
+<li><strong>Before the code:</strong> fails: the page draws no lines. The check of F passes today and guards.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-el--the-place-of-the-lines-their-texts-and-their-colors"></a><h5 id="TST-EL"><a id="tst-el"></a><a class="id-ref" href="#TST-EL">TST-EL</a> — The place of the lines, their texts and their colors</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Start.</strong> A session that does something now and has a status block, with two seats of the same tool and model at two levels, a role of 40 characters that holds <code>&lt;b&gt;</code> and an escape character, and a model with a name of 60 letters. The window of the browser is as narrow as the page allows.</li>
+<li><strong>Action.</strong> The folded and the open card are read.</li>
+<li><strong>Check.</strong> The lines stand after what the session does now and before its status block. The two seats give two equal lines. No line holds the level, a number of tokens, the short name of a seat or the label <code>--about</code>. The role is shown as text: the page has no bold element from it and no escape character. In the narrow window the state of each line is visible whole. Running, done and failed lines have the colors that a working session, a ready session and an error have on the page.</li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_asked_lines.py"><code>tests/browser/test_asked_lines.py</code></a>: <code>test_the_lines_stand_before_the_status_block</code>, <code>test_a_role_is_shown_as_text</code>, <code>test_the_state_is_never_cut_on_the_page</code></li>
+<li><strong>Before the code:</strong> fails: there are no lines.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-em--the-sample-page-of-the-web"></a><h5 id="TST-EM"><a id="tst-em"></a><a class="id-ref" href="#TST-EM">TST-EM</a> — The sample page of the web</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Action.</strong> The test opens the sample page.</li>
+<li><strong>Check.</strong> It has a session with one asked model, and a session that waits for the owner with four asked models of which one failed. The waiting one shows the one line with the numbers.</li>
+<li><strong>Runs:</strong> browser, <a href="../../../../../tests/browser/test_look_page.py"><code>tests/browser/test_look_page.py</code></a>: <code>test_the_samples_with_asked_models</code></li>
+<li><strong>Before the code:</strong> fails: the sample page has no such sessions.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="impl-au--the-lines-in-the-terminal"></a><h4 id="IMPL-AU"><a id="impl-au"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AU">IMPL-AU</a> — The lines in the terminal</h4>
+<a id="tst-en--the-same-lines-in-ww-dashboard"></a><h5 id="TST-EN"><a id="tst-en"></a><a class="id-ref" href="#TST-EN">TST-EN</a> — The same lines in <code>ww dashboard</code></h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Start.</strong> The sessions A to F of <a class="id-ref" href="#TST-EK">TST-EK</a> and the session of <a class="id-ref" href="#TST-EJ">TST-EJ</a>, given to the terminal dashboard.</li>
+<li><strong>Action.</strong> Each card is read folded, folded and waiting, and open. The running line is read twice, two seconds apart.</li>
+<li><strong>Check.</strong> Every check of <a class="id-ref" href="#TST-EK">TST-EK</a> holds in the terminal, with the same texts of the lines. The time of the running line counts on. The three states have the colors that working, ready and an error have in the terminal.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/tui/test_asked_lines_terminal.py"><code>tests/tui/test_asked_lines_terminal.py</code></a>: <code>test_the_terminal_has_the_lines_of_the_page</code>, <code>test_the_colors_of_the_states</code>, <code>test_a_running_line_counts</code></li>
+<li><strong>Before the code:</strong> fails: the terminal draws no lines.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-eo--a-narrow-card-in-the-terminal-and-a-waiting-card-in-24-lines"></a><h5 id="TST-EO"><a id="tst-eo"></a><a class="id-ref" href="#TST-EO">TST-EO</a> — A narrow card in the terminal, and a waiting card in 24 lines</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Start.</strong> A seat of OpenCode with a model of 60 letters, a role of 40 characters and the state failed with <code>another model answered</code>. A folded card that waits, with a question, three answers and four running seats.</li>
+<li><strong>Action.</strong> The first card is drawn in the narrowest card of the terminal, and then in widths that grow by one cell. The second is drawn in a window of 24 lines.</li>
+<li><strong>Check.</strong> At every width the line ends with the whole state. As the card gets narrower, the model is cut first, then the role, then the tool. In the narrowest card, when even the state does not fit, the reason is cut and <code>failed</code> stays. No line holds an escape character from the role. The waiting card shows its question, all three answers and the one line of asked models.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/tui/test_asked_lines_terminal.py"><code>tests/tui/test_asked_lines_terminal.py</code></a>: <code>test_the_state_is_never_cut</code>, <code>test_what_is_cut_first</code>, <code>test_a_waiting_card_keeps_its_answers_in_sight</code></li>
+<li><strong>Before the code:</strong> fails: the terminal draws no lines.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ep--the-sample-page-of-the-terminal"></a><h5 id="TST-EP"><a id="tst-ep"></a><a class="id-ref" href="#TST-EP">TST-EP</a> — The sample page of the terminal</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Action.</strong> The test draws <code>ww dashboard look</code>.</li>
+<li><strong>Check.</strong> It has the two sessions of <a class="id-ref" href="#TST-EM">TST-EM</a>, drawn as there.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/tui/test_look.py"><code>tests/tui/test_look.py</code></a>: <code>test_the_samples_with_asked_models</code></li>
+<li><strong>Before the code:</strong> fails: the sample has no such sessions.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="impl-av--real-sessions"></a><h4 id="IMPL-AV"><a id="impl-av"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AV">IMPL-AV</a> — Real sessions</h4>
+<p>These cases run after the installed program and the running dashboard were brought up to date. Each result names the day and the versions of the tools.</p>
+<a id="tst-eq--a-real-session-of-claude-code"></a><h5 id="TST-EQ"><a id="tst-eq"></a><a class="id-ref" href="#TST-EQ">TST-EQ</a> — A real session of Claude Code</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
+<li><strong>Steps.</strong> In a session of Claude Code with a card, ask it to send one short text to two seats, one of which is switched off, with <code>--role critic</code>, in the background. Look at its folded and its open card on the web page and in <code>ww dashboard</code> while the seat runs and after it ended. Let a subagent of the session make one more call. If a teammate in a pane of its own is at hand, let it make one too. Let a hook of the session make one call with a stand-in seat. Then run <code>ww session asked</code> with the id of the session.</li>
+<li><strong>Check.</strong> The running seat stands on the card on both surfaces within 10 seconds after the text was sent, and the switched-off seat as <code>failed: switched off</code>. The line changes to done by itself. The subagent&#x27;s call stands on the card of the main session, the teammate&#x27;s on its own. The command prints each seat with its role, model, time and tokens. Who is the caller of the hook&#x27;s call is written down and not judged.</li>
+<li><strong>Runs:</strong> real call, by hand</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-er--a-real-session-of-codex-at-which-a-person-sits"></a><h5 id="TST-ER"><a id="tst-er"></a><a class="id-ref" href="#TST-ER">TST-ER</a> — A real session of Codex at which a person sits</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
+<li><strong>Steps.</strong> In an interactive session of Codex with a card, do the same as in <a class="id-ref" href="#TST-EQ">TST-EQ</a> with one short text and two seats; allow the command when Codex asks. Let an agent that the session started make one call. Then let the session run <code>ww session asked-note</code> for the seat that answered, and <code>ww session asked</code>.</li>
+<li><strong>Check.</strong> The id of the caller in the record is the id of the session&#x27;s card, and the lines stand on that card on both surfaces. The agent&#x27;s call stands on the same card. For the two commands Codex asks the person, or the command fails inside the sandbox with code 1; which of the two happened is written down. After the person allowed it, the note is printed.</li>
+<li><strong>Runs:</strong> real call, by hand. It is paid with the OpenAI key: three calls at most, each with one sentence (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>).</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-es--a-killed-call-on-the-card"></a><h5 id="TST-ES"><a id="tst-es"></a><a class="id-ref" href="#TST-ES">TST-ES</a> — A killed call on the card</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
+<li><strong>Steps.</strong> In the session of <a class="id-ref" href="#TST-EQ">TST-EQ</a>, start a call with a stand-in seat that waits, or with a seat of Claude Code, never with the paid key. End the process of <code>ww ask</code> with KILL. Look at the card on both surfaces, then run <code>ww session asked</code>.</li>
+<li><strong>Check.</strong> Within 10 seconds both surfaces show the seat as <code>failed: broken off</code>. The command prints it with <code>found on</code> and no end.</li>
+<li><strong>Runs:</strong> real call, by hand</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-et--a-session-of-opencode-on-the-live-page"></a><h5 id="TST-ET"><a id="tst-et"></a><a class="id-ref" href="#TST-ET">TST-ET</a> — A session of OpenCode on the Live page</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Steps.</strong> When the Live page shows sessions of OpenCode (cicidi/walter-worker#273, R4): do the same as in <a class="id-ref" href="#TST-EQ">TST-EQ</a> in a session of OpenCode with the plugin.</li>
+<li><strong>Check.</strong> As in <a class="id-ref" href="#TST-EQ">TST-EQ</a>. Until the Live page shows such sessions, the case is not run, and that is written into cicidi/walter-worker#273.</li>
+<li><strong>Runs:</strong> real call, by hand</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-eu--the-owner-looks-at-both-sample-pages"></a><h5 id="TST-EU"><a id="tst-eu"></a><a class="id-ref" href="#TST-EU">TST-EU</a> — The owner looks at both sample pages</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></li>
+<li><strong>Steps.</strong> The owner opens the sample page of the web and <code>ww dashboard look</code>, before the pull request of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a> is opened (<a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AD">QUES-AD</a>).</li>
+<li><strong>Check.</strong> The owner says whether the lines of one asked model and of four are what the owner wants to see at first glance, above all that a done seat has no line of its own on a folded card. What the owner changes becomes a decision, and the cases <a class="id-ref" href="#TST-EK">TST-EK</a> and <a class="id-ref" href="#TST-EN">TST-EN</a> follow it.</li>
+<li><strong>Runs:</strong> by hand, the owner</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-ev--the-lock-on-a-mac"></a><h5 id="TST-EV"><a id="tst-ev"></a><a class="id-ref" href="#TST-EV">TST-EV</a> — The lock on a Mac</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
+<li><strong>Steps.</strong> On a Mac, run the automated cases <a class="id-ref" href="#TST-EA">TST-EA</a> and <a class="id-ref" href="#TST-EC">TST-EC</a>.</li>
+<li><strong>Check.</strong> Both pass. When no Mac was at hand before the first pull request, the result says so, and the design says that it was tried on Linux only.</li>
+<li><strong>Runs:</strong> by hand: <code>pytest tests/python/test_asks_broken_off.py</code> on macOS</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p>The order follows the tasks of the <a href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">implementation plan</a>. In each task the tests are written first and seen to fail for the reason that the line <strong>Before the code</strong> names.</p>
+<ol>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a>: <a class="id-ref" href="#TST-DE">TST-DE</a> to <a class="id-ref" href="#TST-DS">TST-DS</a>. <a class="id-ref" href="#TST-DT">TST-DT</a> runs with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> or with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> of the part on asking other models, whichever is built later.</li>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AQ">IMPL-AQ</a>, beside the first step: <a class="id-ref" href="#TST-DU">TST-DU</a>, by hand, and again after an update of OpenCode.</li>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AR">IMPL-AR</a>, in the same pull request as <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a>: <a class="id-ref" href="#TST-DV">TST-DV</a> to <a class="id-ref" href="#TST-EE">TST-EE</a>. <a class="id-ref" href="#TST-EV">TST-EV</a> runs on a Mac before that pull request is opened.</li>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AS">IMPL-AS</a>: <a class="id-ref" href="#TST-EF">TST-EF</a>, <a class="id-ref" href="#TST-EG">TST-EG</a> and <a class="id-ref" href="#TST-EH">TST-EH</a>.</li>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a>, after cicidi/walter-worker#275 is merged: <a class="id-ref" href="#TST-EI">TST-EI</a> to <a class="id-ref" href="#TST-EM">TST-EM</a>, and then <a class="id-ref" href="#TST-EU">TST-EU</a> with the owner.</li>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AU">IMPL-AU</a>: <a class="id-ref" href="#TST-EN">TST-EN</a>, <a class="id-ref" href="#TST-EO">TST-EO</a> and <a class="id-ref" href="#TST-EP">TST-EP</a>.</li>
+<li>With <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AV">IMPL-AV</a>, when everything before it has passed: <a class="id-ref" href="#TST-EQ">TST-EQ</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, then <a class="id-ref" href="#TST-ER">TST-ER</a>, which costs money and runs once. <a class="id-ref" href="#TST-ET">TST-ET</a> runs when cicidi/walter-worker#273 allows it.</li>
+</ol>
+<p>The automated and the browser cases run again with every change of the code.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every automated and every browser case passes, on both surfaces where a case names both, and the full <code>pytest</code> run and <code>ruff check</code> pass. The cases of the part on asking other models pass as before, changed only for the field <code>call</code> in <code>facts.json</code>.</p>
+<p><a class="id-ref" href="#TST-DU">TST-DU</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a>, <a class="id-ref" href="#TST-ER">TST-ER</a> and <a class="id-ref" href="#TST-ES">TST-ES</a> have been run once and pass before cicidi/walter-worker#277 is called done. <a class="id-ref" href="#TST-EU">TST-EU</a> has the owner&#x27;s word. <a class="id-ref" href="#TST-EV">TST-EV</a> passes or says that no Mac was at hand. <a class="id-ref" href="#TST-ET">TST-ET</a> does not count until the Live page shows sessions of OpenCode.</p>
+<p>A point that a case writes down without judging it never fails the case. No case may be made to pass by asking a model a second time.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></td>
+<td><a class="id-ref" href="#TST-DE">TST-DE</a>, <a class="id-ref" href="#TST-DF">TST-DF</a>, <a class="id-ref" href="#TST-DG">TST-DG</a>, <a class="id-ref" href="#TST-DH">TST-DH</a>, <a class="id-ref" href="#TST-DI">TST-DI</a>, <a class="id-ref" href="#TST-DT">TST-DT</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></td>
+<td><a class="id-ref" href="#TST-DE">TST-DE</a>, <a class="id-ref" href="#TST-DJ">TST-DJ</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DW">TST-DW</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></td>
+<td><a class="id-ref" href="#TST-DM">TST-DM</a>, <a class="id-ref" href="#TST-DN">TST-DN</a>, <a class="id-ref" href="#TST-DO">TST-DO</a>, <a class="id-ref" href="#TST-DU">TST-DU</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a>, <a class="id-ref" href="#TST-ER">TST-ER</a>, <a class="id-ref" href="#TST-ET">TST-ET</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></td>
+<td><a class="id-ref" href="#TST-EI">TST-EI</a>, <a class="id-ref" href="#TST-EJ">TST-EJ</a>, <a class="id-ref" href="#TST-EK">TST-EK</a>, <a class="id-ref" href="#TST-EL">TST-EL</a>, <a class="id-ref" href="#TST-EM">TST-EM</a>, <a class="id-ref" href="#TST-EN">TST-EN</a>, <a class="id-ref" href="#TST-EO">TST-EO</a>, <a class="id-ref" href="#TST-EP">TST-EP</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a>, <a class="id-ref" href="#TST-ER">TST-ER</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-ET">TST-ET</a>, <a class="id-ref" href="#TST-EU">TST-EU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></td>
+<td><a class="id-ref" href="#TST-DL">TST-DL</a>, <a class="id-ref" href="#TST-EA">TST-EA</a>, <a class="id-ref" href="#TST-EB">TST-EB</a>, <a class="id-ref" href="#TST-EC">TST-EC</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-EV">TST-EV</a>, <a class="id-ref" href="#TST-EX">TST-EX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></td>
+<td><a class="id-ref" href="#TST-DI">TST-DI</a>, <a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a>, <a class="id-ref" href="#TST-DR">TST-DR</a>, <a class="id-ref" href="#TST-DS">TST-DS</a>, <a class="id-ref" href="#TST-EX">TST-EX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></td>
+<td><a class="id-ref" href="#TST-DV">TST-DV</a>, <a class="id-ref" href="#TST-DX">TST-DX</a>, <a class="id-ref" href="#TST-DY">TST-DY</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a>, <a class="id-ref" href="#TST-EB">TST-EB</a>, <a class="id-ref" href="#TST-EX">TST-EX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a></td>
+<td><a class="id-ref" href="#TST-EF">TST-EF</a>, <a class="id-ref" href="#TST-EG">TST-EG</a>, <a class="id-ref" href="#TST-EH">TST-EH</a>, <a class="id-ref" href="#TST-ER">TST-ER</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></td>
+<td><a class="id-ref" href="#TST-ED">TST-ED</a>, <a class="id-ref" href="#TST-EE">TST-EE</a>, <a class="id-ref" href="#TST-EH">TST-EH</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a>, <a class="id-ref" href="#TST-ER">TST-ER</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="what-the-requirements-left-open">What the requirements left open</h3>
+<p>The eleven points that version 0.1.0 listed here are answered in <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-bc">ARD-BC</a>, in the PRD part 0.3.0 and in the design. One is still unknown: what a hook of Claude Code has in its environment. <a class="id-ref" href="#TST-EQ">TST-EQ</a> writes it down.</p>
+<p>The exact form of a line of <code>ww session asked</code> stays open on purpose. <a class="id-ref" href="#TST-ED">TST-ED</a> checks what it names; a program reads <code>--json</code>.</p>
+<p>Not covered by a program, because no program can show it here:</p>
+<ul>
+<li>What the real tools put into the environment of a command, and whether the id on a card is the id in the record: <a class="id-ref" href="#TST-DU">TST-DU</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a> and <a class="id-ref" href="#TST-ER">TST-ER</a> show it by hand.</li>
+<li>That Codex asks the person before a command of this part runs outside its sandbox. On the owner&#x27;s machine that sandbox does not start, so <a class="id-ref" href="#TST-ER">TST-ER</a> can only write down what happened there.</li>
+<li>What the owner wants to see at first glance: <a class="id-ref" href="#TST-EU">TST-EU</a>.</li>
+<li>The lock on macOS, until <a class="id-ref" href="#TST-EV">TST-EV</a> was run there.</li>
+<li>A machine that stops. <a class="id-ref" href="#TST-EA">TST-EA</a> and <a class="id-ref" href="#TST-EB">TST-EB</a> stand for it with the signal KILL.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-DE">TST-DE</a> to <a class="id-ref" href="#TST-EV">TST-EV</a> for <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a>, written before the code from the PRD part 0.2.0 and the decisions <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AZ">ARD-AZ</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BA">ARD-BA</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>; not reviewed</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>The answers of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>: <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DN">TST-DN</a>, <a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a>, <a class="id-ref" href="#TST-EE">TST-EE</a> and <a class="id-ref" href="#TST-EG">TST-EG</a> say more; the open points are closed</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-DE">TST-DE</a> to <a class="id-ref" href="#TST-EH">TST-EH</a> without <a class="id-ref" href="#TST-DT">TST-DT</a> and <a class="id-ref" href="#TST-DU">TST-DU</a>: run and passed; the reference run is in the same home folder; <a class="id-ref" href="#TST-EG">TST-EG</a>: the name of a test</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-EI">TST-EI</a> to <a class="id-ref" href="#TST-EP">TST-EP</a>: run and passed; <a class="id-ref" href="#TST-EI">TST-EI</a> has four more tests; the file of <a class="id-ref" href="#TST-EN">TST-EN</a> and <a class="id-ref" href="#TST-EO">TST-EO</a> has another name, because pytest takes no two test files of one name</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td>After the review of the code: <a class="id-ref" href="#TST-EX">TST-EX</a> is new; <a class="id-ref" href="#TST-EI">TST-EI</a>: a card gets only what it shows; <a class="id-ref" href="#TST-EG">TST-EG</a>: a number that is too large; the samples of <a class="id-ref" href="#TST-EM">TST-EM</a> and <a class="id-ref" href="#TST-EP">TST-EP</a> do not depend on how long the run takes</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-swarm-test-plan-asking-models.html"><span class="label">Previous</span>walter-worker Swarm — Test Plan: asking other models</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

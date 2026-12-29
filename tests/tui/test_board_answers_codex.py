@@ -57,8 +57,9 @@ def test_an_approval_is_shown_and_allowed(codex):
     tmux = codex("cmd")
 
     async def steps(app, pilot):
-        await until(pilot, lambda: len(app.screen.query("Button.answer")) == 3)
-        assert "touch probe.txt && echo SECRET_TOKEN=abc123" in seen(app) and "1. Yes, proceed" in seen(app)
+        # The answers are there before the board has given its parts a size; a line without one shows nothing.
+        await until(pilot, lambda: "touch probe.txt && echo SECRET_TOKEN=abc123" in seen(app))
+        assert "1. Yes, proceed" in seen(app) and len(app.screen.query("Button.answer")) == 3
         press(app, "1. Yes, proceed")
         await until(pilot, lambda: tmux.keys() == ["1"])
     drive_live(steps)
@@ -70,8 +71,8 @@ def test_a_tab_in_a_command_is_seen(codex, monkeypatch):
     monkeypatch.setattr(answers.codex_files, "open_calls", lambda sid: [call])
 
     async def steps(app, pilot):
-        await until(pilot, lambda: len(app.screen.query("Button.answer")) == 3)
-        assert re.search(r"touch\s+a\.txt", seen(app)) and "toucha" not in seen(app)
+        await until(pilot, lambda: re.search(r"touch\s+a\.txt", seen(app)))
+        assert "toucha" not in seen(app)
     drive_live(steps)
 
 

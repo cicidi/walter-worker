@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # Core CLI — Design: one settings file and its page
 
-This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md), except for the secrets, which have a [part of their own](core-cli-design-secrets.md). Built are the page that shows every setting (IMPL-V; it changes nothing yet, and the Flags page still stands beside it) and the safe change of the file (DSGN-V without what a damaged file means for the hooks, IMPL-W). For the rest, until the tasks of the [plan](../impl-plan/core-cli-impl-plan-04-settings-page.md) are done, [DSGN-K](core-cli-design-settings.md) and [web-dashboard DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md) say what holds.
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md), except for the secrets, which have a [part of their own](core-cli-design-secrets.md). Built are the page that shows every setting (IMPL-V), the safe change of the file (DSGN-V without what a damaged file means for the hooks, IMPL-W), and changing on the page (DSGN-W and DSGN-X, IMPL-X). For the rest, until the tasks of the [plan](../impl-plan/core-cli-impl-plan-04-settings-page.md) are done, [DSGN-K](core-cli-design-settings.md) says what holds.
 
 Clauses go on from the part on shipped skills, which ends at DSGN-P. DSGN-Q to DSGN-S are left out, because these documents cite clauses of other features by those letters.
 
@@ -139,7 +139,7 @@ A copy that `ww` made before the move, of a `walter-worker.json` that is a link 
 | A value that the setting cannot take | The next layer counts, with a remark, as today. For a *careful* setting see below. `memory.skill_threshold` takes any number today, also -5 (tried); it gets the limits 1 to 1000. |
 | A name that nobody knows, such as one of a newer version | It is kept in the file, and named by `ww config show`, `ww check` and the page. There is no version number in the file: names are only added, and a setting that changes its meaning gets a new name. |
 | The rights of the file | `write_whole` keeps the mode of a file that is there. A new file and the move give 600; a file that others can read is named by `ww check`. |
-| The copy before a change | One copy under the label `config`, at most 20 of them, as for every label (`backup.py`, `KEEP_PER_LABEL`). `ww restore config` brings the last one back, under the same lock; the page names the command. |
+| The copy before a change | One copy under the label `config`, at most 20 of them, as for every label (`backup.py`, `KEEP_PER_LABEL`). It gets its name only when it is whole, so a full disk leaves no half copy. `ww restore config` brings the last one back, under the same lock, and only when it holds a JSON object; the page names the command. |
 
 **A file that cannot be read.** Today a damaged file gives every setting its default, and the defaults let walter-worker ask a model. A user who had switched `memory.capture` off would have it back because of a missing comma, and one who reaches Claude only through the company's own address (`llm.keep_claude_env`) would have texts sent past it (both tried). A link that leads nowhere has the same effect and is not even mentioned (tried). So there is one rule. While the file is there and cannot be read, or its name leads nowhere (ARD-AA):
 
@@ -168,11 +168,22 @@ At the top stand a line for searching, and three filters: all, what is off, what
 - when a change takes effect, if not at once;
 - the projects in which something else holds, as on the Flags page.
 
+**What is not shown.** A key can stand in the wrong field. So of any value only what can be no key is shown, and "set, not shown" stands for the rest (`settings_page.py`, `_safe`):
+
+- of an address the scheme, the host and the port, and an … for a path; nothing of one with an `@` in it, or that is written in another way;
+- a repository only as `owner/name`;
+- an entry of the seats and teams only when it is one;
+- nothing that has one of the usual forms of a key (`redact.py`), or 24 letters and digits in a row.
+
+A key that looks like an ordinary word, typed as the name of a model, is shown: nothing tells it apart. What is wrong in a file is said with the name of the setting and what it takes, not with the value. A value that is not shown is not in the field either, and a change that would write "set, not shown" back is refused.
+
+**After a change** the row says "Saved.", and when it counts only later, from when; for a setting that needs a restart, that the running dashboard keeps the value from before. A changed row stays in sight, also when the filter no longer fits it. What was typed and not saved stays when another row is changed. When that setting was changed elsewhere while somebody typed, the save is refused as `changed`.
+
 **Seats and teams.** `ask.seats` and `ask.teams` are put together name by name ([DSGN-K](core-cli-design-settings.md)): the names that come with walter-worker, and the user's. The page shows both and says which are the user's. A change writes only the user's own names into the file. If it wrote what is shown, the shipped seats would stand in the file with today's models, and an update could no longer change them. A shipped name that the user changes becomes one of the user's own, and "back to the default" takes it out of the file.
 
 **When the page cannot change it.** The control is off and a sentence says who decides: "The variable WW_NOTIFY decides this. Take it out of your shell to change it here." The same holds for a variable under `env` in Claude Code's `settings.json` and for the level of [DSGN-X](#dsgn-x): "Only in the terminal: `ww config set dashboard.projects_root <folder>`". On another machine every control is off, with one sentence at the top: "Settings are changed on the machine itself." A project's value does not lock the machine's; it is named beside it.
 
-**Before a dangerous change** the page says in one sentence what follows and offers two buttons, the change by its name ("Send content to DeepSeek") and "Leave it". The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error `confirm`), so no page can forget it. `ww config set` asks at a terminal, and without one it needs `--yes`.
+**Before a dangerous change** the page says in one sentence what follows and offers two buttons, the change by its name ("Send content to DeepSeek") and "Leave it". The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error `confirm`), so no page can forget it. `ww config set` asks at a terminal, and without one it needs `--yes`. The rules stand in `settings_ask.py`. Each compares what every setting of the machine was with what it would be, so it does not matter whether a change comes from a value or from "back to the default", under which an older place can count again. Variables and projects are left out, because they can be gone tomorrow.
 
 | Change | What the sentence says |
 |---|---|
@@ -181,10 +192,10 @@ At the top stand a line for searching, and three filters: all, what is off, what
 | `llm.provider` from `off` to `claude` | The stand-in in the cloud may be asked again, if one is set. |
 | `llm.timeout` below 30 while `llm.fallback` is on | Claude is given up early, and the text goes to the stand-in. At 1 second this was the case in a trial of the review. |
 | `memory.capture`, `hooks.auto_handoff` on | What a session said is sent to the model when it ends, and a handoff goes to your tracker. |
-| `tracker.type`, `tracker.project` | Handoffs and tickets go to this repository. `ww` checks that it is private, not whose it is. |
+| `tracker.type`, `tracker.project`, when the place changes and is not this machine | Handoffs and tickets go to this repository. `ww` checks that it is private, not whose it is. |
 | `ask.team`, `ask.teams`, `ask.seats`, a name taken out of `ask.off` | `ww ask` sends texts to these companies: the names follow. The team `big-group`, for example, asks three more than `claude`. |
 | `memory.telemetry` on | The memory library reports its use to its maker. |
-| `llm.base_url`, `memory.qdrant_url` | Content is sent to this address, and for the first the key too. |
+| `llm.base_url`, `memory.qdrant_url`, to a new address | Content is sent to this address, and for the first the key too. |
 | `llm.keep_claude_env`, either way | Claude is then reached the way your shell says, also through another company; or no longer through your company's own address. |
 | `secrets.clean_output` off | A model can then see the values of your keys by accident. |
 
@@ -212,6 +223,7 @@ At the top stand a line for searching, and three filters: all, what is off, what
 | Sessions | Tell a session about the others in its folder | `hooks.peers` | on | M | |
 | Sessions | Desktop notice when a session waits | `hooks.notify` | on | M | |
 | Sessions | walter-worker in OpenCode | `opencode.enabled` | off | M | |
+| Sessions | Pull request of the branch in the status line | `statusline.github` | on | M | |
 | Sessions | Status line in Claude Code | `statusline` (Claude Code's file) | off | M | next session |
 | Memory | Take notes when a session ends | `memory.capture` | on | M | |
 | Memory | Show old notes of a feature | `memory.feature_notes` | on | M | next session |
@@ -241,7 +253,7 @@ At the top stand a line for searching, and three filters: all, what is off, what
 
 **Who may change what.** This implements PRD-AP.
 
-The dashboard has two protections today. A request that changes something needs the header `X-Coworker-Dashboard`, which a page of another site cannot send. Without a password the server answers only to local names, and beyond the machine a password is required ([web-dashboard ARD-N](../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md)). Both held in the trial: a request without the header got 403, one under a foreign name 403, and the question that a browser asks before it sends the header 405. A request with the header and a foreign `Origin` was accepted, because a browser cannot get that far. The change checks `Origin` as well: when it is there, it must name the server itself.
+The dashboard has two protections today. A request that changes something needs the header `X-Coworker-Dashboard`, which a page of another site cannot send. Without a password the server answers only to local names, and beyond the machine a password is required ([web-dashboard ARD-N](../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md)). Both held in the trial: a request without the header got 403, one under a foreign name 403, and the question that a browser asks before it sends the header 405. A request with the header and a foreign `Origin` was accepted, because a browser cannot get that far. The change of a setting checks `Origin` as well: when it is there, it must be the scheme, the host and the port that the request itself was sent to. So a page of another server on this machine is refused, and one in a sandbox, whose `Origin` is `null`. The pages of the dashboard may stand in no frame of another site (`Content-Security-Policy: frame-ancestors 'self'`), because a click that is led to a switch there would come from the page itself.
 
 From another machine the page shows the settings and changes nothing, also with the password. On the machine itself every setting has one of two levels (ARD-U):
 
@@ -264,13 +276,13 @@ The terminal dashboard sends no request and opens no port, so it counts as the t
 
 | Request | Answer |
 |---|---|
-| `GET /api/v2/settings` | `file`, `problems`, `can_change` (false on another machine), `groups`, `settings` and `pr_mode`. A setting has `name`, `title`, `what`, `group`, `kind`, `choices`, `value`, `default`, `off`, `differs`, `source`, `locked` (a sentence, or empty), `who` (`machine`, `terminal` or `shown`), `counts_from`, `asks`, `overrides` and `command`, and in `says` and `default_says` the words for the value and the default, so that both pages use the same. `ask.seats` and `ask.teams` have `names`, each with whether it is the user's own. A secret has `kept` (`none`, `variable`, `path`, `command`, `hash`, `text`) and `there` (whether it leads to a value) in place of `value`. Neither the name of a variable that somebody wrote into the file nor the command is in the answer, because a key can stand there by mistake. An address is given without a name, a password and what follows a question mark. |
-| `POST /api/v2/settings/{name}` with `value`, `was`, `confirmed` | The same as `GET`, as it stands after the change, and `said`, a sentence for the user. `value` left out goes back to the default. |
+| `GET /api/v2/settings` | `file`, `problems`, `can_change` (false on another machine), `groups`, `settings` and `pr_mode`. A setting has `name`, `title`, `what`, `group`, `kind`, `choices`, `value`, `default`, `off`, `differs`, `source`, `locked` (a sentence, or empty), `who` (`machine`, `terminal` or `shown`), `counts_from`, `asks`, `overrides` and `command`, and in `says` and `default_says` the words for the value and the default, so that both pages use the same. `ask.seats` and `ask.teams` have `names`, each with whether it is the user's own. A secret has `kept` (`none`, `variable`, `path`, `command`, `hash`, `text`) and `there` in place of `value`: whether its variable leads to a value, and for a command nothing. No command runs to draw the page, because everybody who can open it would start one. Neither the name of a variable that somebody wrote into the file nor the command is in the answer, because a key can stand there by mistake. `hidden` says that a value is not shown (DSGN-W), `resets` that the file sets it, `own` holds the user's own seats or teams, `offers` the skills that can be added, and `note` what makes the setting count for nothing now. |
+| `POST /api/v2/settings/{name}` with `value`, `was`, `confirmed` | The same as `GET`, as it stands after the change, and `said`, a sentence for the user. The three are sent as JSON; `was` must be there. `value` left out goes back to the default. An error has `error` and `message`, and `confirm` also `yes`, the name of the button. A setting of level T is refused before anything looks at its value. |
 
 | Error | Code | When | What the page does |
 |---|---|---|---|
 | `unknown` | 404 | no setting has the name | shows the sentence |
-| `level` | 403 | the setting may not be changed from here | shows where it can be |
+| `level` | 403 | the setting may not be changed from here, or the request does not come from this machine and the dashboard's own page | shows where it can be |
 | `busy` | 409 | another program held the lock for 2 seconds | says so and offers to try again |
 | `changed` | 409 | the value is no longer `was` | loads again and shows the new value |
 | `confirm` | 409 | the change asks and `confirmed` is missing | asks |
@@ -336,3 +348,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 | 0.2.0 | 2026-12-28 | After a review with 22 points: `taken_over`, what counts is gathered, `ww config undo-move`, the default for older programs (DSGN-U); a file that cannot be read asks no model (DSGN-V); no changes from other machines, more questions (DSGN-W, DSGN-X); DSGN-AC added |
 | 0.2.1 | 2026-12-28 | Three corrections before the build: `llm.auth` is level T like every secret, and seats and teams are written by the user's own names only (DSGN-W); a file from another machine that has moved brings its list along (DSGN-U) |
 | 0.3.0 | 2026-12-28 | DSGN-W and DSGN-X as built by IMPL-V: when a change counts was tried and three rows corrected, what the answer holds, and what of a secret's reference is not told; the PR mode is `auto` by default |
+| 0.4.0 | 2026-12-28 | DSGN-V, DSGN-W and DSGN-X as built by IMPL-X, and after the review of the page that shows: what is not shown, no command of a secret runs for the page, what a change says, how the question is found, `Origin` and frames, the fields of the interface |

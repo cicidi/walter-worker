@@ -214,6 +214,7 @@ READERS = {  # setting: another value, and what its feature asks
     "ask.teams": ({"claude": {"main": "fable"}}, "teams.show('claude')"),
     "ask.team": ("big-group", "teams.show()"),
     "ask.off": (["deepseek"], "seats.usable('ask.off')"),
+    "statusline.github": (False, "__import__('ww.analytics.draw_status', fromlist=['x']).asks_github()"),
     "tracker.type": ("jira", "tracker.resolve(home).kind"),
     "session.storage.path": ("other.db", "db._default_db_path()"),
     "memory.qdrant_url": ("http://127.0.0.1:1", "mem0_client.Mem0Client.from_config().__dict__"),
@@ -533,7 +534,7 @@ def test_a_team_is_read_as_it_is_shown(home):
         assert settings_page.team(team["says"]) == settings.TEAMS[team["name"]]
 
 
-SWITCHES = ["hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify",
+SWITCHES = ["statusline.github", "hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify",
             "opencode.enabled", "statusline", *flags.FEATURES, "skill:wayfinder"]
 
 

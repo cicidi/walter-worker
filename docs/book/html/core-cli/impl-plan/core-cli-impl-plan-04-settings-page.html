@@ -136,7 +136,7 @@
 <p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
 <p>Verify: two processes with 300 changes each lose none in ten runs, also when one goes through a link; a changed value is refused; a held lock is told after 2 seconds to the page and after 30 to a command; a damaged file stays byte for byte; <code>ww restore config</code> brings back the state before.</p>
 <a id="impl-x-changing-on-the-page"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> Changing on the page</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28</p>
 <p><code>POST /api/v2/settings/{name}</code> with its errors, the two levels, the check of <code>Origin</code>, and the question before a dangerous change, in the function that both pages use (<a href="../design/core-cli-design-settings-page.html#dsgn-x">DSGN-X</a>). The Flags page goes; its address and its name in the terminal lead to Settings. Until <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> the switches of <code>flags.json</code> are changed where they are.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-V">IMPL-V</a>, <a class="id-ref" href="#IMPL-W">IMPL-W</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
 <p>Verify: every error of the table once, except <code>undone</code>; every change is refused from another address, also with the password, and one of level T from the browser on this machine; every row of the table of questions asks, in the browser, in the terminal and in <code>ww config set</code>; a test goes through every switch that was on the Flags page; Playwright clicks through every group, and the terminal page is driven by its test.</p>
@@ -224,6 +224,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-V">IMPL-V</a> and <a class="id-ref" href="#IMPL-W">IMPL-W</a> are done</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-X">IMPL-X</a> is done</td>
 </tr>
 </tbody></table></div>
       </div>

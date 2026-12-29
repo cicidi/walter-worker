@@ -1,0 +1,148 @@
+"""One bad file in the folder of the records costs only itself, in every reader (walter-worker-swarm DSGN-AE to DSGN-AH; TST-EX)."""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import stat
+import time
+
+import pytest
+
+from test_asks_import import conn, rows, states  # noqa: F401
+from test_live_asks import ONE, cards  # noqa: F401
+from ww import asks
+
+OLD, YOUNG = 49, 2
+
+
+@pytest.fixture(autouse=True)
+def limit():
+    """A reader that hangs fails its test."""
+    def late(*_):
+        raise AssertionError("it hangs")
+    before = signal.signal(signal.SIGALRM, late)
+    signal.alarm(20)
+    yield
+    signal.alarm(0)
+    signal.signal(signal.SIGALRM, before)
+
+
+def name_without_a_date(world, hours):
+    world.asks.mkdir(parents=True)
+    for kind in ("lock", "json"):
+        (world.asks / f"20261301T000000Z-aaaaaa.{kind}").touch()
+
+
+def value(**wrong):
+    def write(world, hours):
+        record = world.keep(hours, session=ONE)
+        for name, bad in wrong.items():
+            (record if name in record else record["seats"][0])[name] = bad
+        world.put(record)
+    return write
+
+
+def no_file(make):
+    def write(world, hours):
+        file = world.asks / f"{world.keep(hours, session=ONE)['call']}.json"
+        file.unlink()
+        make(file)
+    return write
+
+
+def lock_that_is(make):
+    def write(world, hours):
+        make(world.asks / f"{world.keep(hours, ('running',), session=ONE)['call']}.lock")
+    return write
+
+
+BAD = {"a name without a date": name_without_a_date, "a folder": no_file(os.mkdir), "a pipe": no_file(os.mkfifo),
+       "a link to nothing": no_file(lambda file: file.symlink_to("/nowhere")),
+       "a number too large": value(tokens_in=2**63), "too many characters": value(characters=2**70), "a number below 0": value(tokens_out=-1),
+       "seconds as text": value(seconds="abc"), "tokens as text": value(tokens_in="x"), "true for a number": value(seconds=True),
+       "a number for a text": value(role=5), "a number for the session": value(session=7), "an end that is no time": value(ended="soon"),
+       "a beginning that is no time": value(started="yesterday"), "no beginning": value(started=None)}
+LOCKS = {"a folder": lock_that_is(os.mkdir), "a pipe": lock_that_is(os.mkfifo)}
+
+
+@pytest.mark.parametrize("hours", [YOUNG, OLD], ids=["young", "old"])
+@pytest.mark.parametrize("bad", BAD.values(), ids=BAD)
+def test_a_bad_file_costs_only_itself(world, cards, conn, bad, hours):  # noqa: F811
+    bad(world, hours)
+    good, gone = world.keep(1, session=ONE)["call"], world.keep(50)["call"]
+    assert [seat["call"] for seat in asks.on_cards(time.time())[ONE]] == [good]
+    assert set(cards()) and [record["call"] for record in asks.look()] == [good]
+    asks.take_in(conn)
+    assert {call for call, _ in rows(conn)} == {good, gone} and not (world.asks / f"{gone}.json").exists()
+    said = world.ww("session", "asked")
+    assert said.code == 0 and len(said.out.splitlines()) == 2
+    assert world.ww("analytics", "once").code == 0
+
+
+@pytest.mark.parametrize("hours", [YOUNG, OLD], ids=["young", "old"])
+@pytest.mark.parametrize("bad", LOCKS.values(), ids=LOCKS)
+def test_a_lock_that_is_no_file_costs_only_itself(world, cards, conn, bad, hours):  # noqa: F811
+    bad(world, hours)
+    good, gone = world.keep(1, session=ONE)["call"], world.keep(50)["call"]
+    states_ = {seat["call"]: seat["state"] for seat in asks.on_cards(time.time())[ONE]}
+    assert states_.pop(good) == "done" and set(states_.values()) <= {"failed"}
+    asks.take_in(conn)
+    assert {good, gone} <= {call for call, _ in rows(conn)} and not (world.asks / f"{gone}.json").exists()
+    assert world.ww("session", "asked").code == 0
+
+
+def test_no_text_of_a_record_steers_the_terminal(world):
+    world.keep(1, role="a\x1b[31mb", about="c\x9b2Jd\ne")
+    for more in ([], ["--json"]):
+        said = world.ww("session", "asked", *more)
+        assert said.code == 0 and not set(said.out) & {"\x1b", "\x9b"} and "a [31mb" in said.out and "c 2Jd e" in said.out
+
+
+def test_a_number_that_no_table_holds_is_never_written(world):
+    world.plan("claude", reply={"between": "", "tokens": [2**63, 0, 1, 0]})
+    assert world.ask("opus").code == 0
+    assert world.kept()[0]["seats"][0]["tokens_in"] is None
+
+
+def test_the_folder_becomes_the_users_own(world):
+    world.asks.mkdir(parents=True)
+    world.asks.chmod(0o755)
+    assert world.ask("astra").code == 0
+    assert stat.S_IMODE(world.asks.stat().st_mode) == 0o700
+
+
+# ── a call that writes its end just when somebody looks ─────────────────────
+
+
+@pytest.fixture
+def ends(world, monkeypatch):
+    """A call that writes its end and lets go of its lock after a reader read its record and before it looked at the lock."""
+    record = world.keep(1, ("running",), session=ONE)
+
+    def done(file):
+        record["seats"][0] |= {"state": "done", "ended": record["started"], "seconds": 0}
+        world.put(record)
+        return False
+    monkeypatch.setattr(asks, "_lives", done)
+    return record
+
+
+def test_an_end_written_meanwhile_is_shown(ends):
+    assert [seat["state"] for record in asks.look() for seat in record["seats"]] == ["done"]
+
+
+def test_an_end_written_meanwhile_is_on_the_card(ends):
+    (seat,) = asks.on_cards(time.time())[ONE]
+    assert (seat["state"], seat["reason"], seat["found"]) == ("done", "", None)
+
+
+def test_an_end_written_meanwhile_is_imported(world, ends, conn):  # noqa: F811
+    asks.take_in(conn)
+    assert list(states(conn).values()) == [("done", None)] and world.kept() == [ends]
+
+
+def test_an_end_written_while_another_import_closes_it_is_imported(world, ends, conn):  # noqa: F811
+    with world.alive(ends):  # somebody holds the lock again
+        asks.take_in(conn)
+    assert list(states(conn).values()) == [("done", None)] and json.dumps(world.kept()[0]) == json.dumps(ends)

@@ -1273,6 +1273,34 @@ async def until_true(ready):
     raise AssertionError("it did not happen in time")
 
 
+@pytest.mark.parametrize("closed", ["the widgets", "the screens too"])
+def test_a_program_that_is_left_while_it_asks_for_the_choices_ends_quietly(board, monkeypatch, closed):
+    """The answer comes when the filters are taken away already."""
+    held, let_go, ask, close = threading.Event(), threading.Event(), source.Source.ask, Dashboard._close_all
+
+    def slow(self, name, *args, **kw):
+        if held.is_set() and name == "v2_filters":
+            let_go.wait(5)
+        return ask(self, name, *args, **kw)
+
+    async def closing(self):
+        if closed == "the widgets":
+            await self.screen_stack[0].query_one("#shell").remove()
+        else:
+            await close(self)
+        let_go.set()
+        await until_true(lambda: not any(w.is_running for w in self.workers))
+        await close(self)
+    monkeypatch.setattr(source.Source, "ask", slow)
+    monkeypatch.setattr(Dashboard, "_close_all", closing)
+
+    async def steps(app, pilot):
+        held.set()
+        app.options()
+        await pilot.pause()
+    drive(steps)
+
+
 def test_only_what_fails_on_a_widget_that_is_gone_is_let_pass():
     from types import SimpleNamespace
 

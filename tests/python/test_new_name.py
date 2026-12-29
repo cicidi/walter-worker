@@ -258,7 +258,6 @@ WRITER = """
 import json, os, sqlite3, sys, time
 home, me = sys.argv[1:]
 con, wrote, failed, n = None, [], [], 0
-print("ready", flush=True)
 end = time.time() + 60  # with a full disk the file `stop` cannot be made, and four of these filled /tmp for 37 minutes
 while time.time() < end and not os.path.exists(f"{home}/stop"):
     n += 1
@@ -269,6 +268,8 @@ while time.time() < end and not os.path.exists(f"{home}/stop"):
             with open(f"{at}/{n}", "w") as f:
                 f.write(str(n))
             wrote.append(f"analytics/sessions/{me}-{n % 7}/{n}")
+            with open(f"{home}/{me}", "a") as f:
+                f.write(".")  # one for each file, so that the test sees how far it is
         with open(f"{home}/.coworker/analytics/{me}.log", "a") as f:
             f.write(f"{n}\\n")
     except OSError as e:
@@ -286,12 +287,20 @@ def test_processes_that_write_meanwhile_lose_nothing(home, way):
     before = fill(home)
     writers = [subprocess.Popen([sys.executable, "-c", WRITER, str(home), f"w{n}"], stdout=subprocess.PIPE, text=True)
                for n in range(4)]
-    for writer in writers:
-        writer.stdout.readline()
-    time.sleep(0.1)
+
+    def each_writes(more):
+        """However slow the machine is: the move has writes before it and after it."""
+        wrote = [home / f"w{n}" for n in range(4)]
+        until = [(at.stat().st_size if at.exists() else 0) + more for at in wrote]
+        end = time.monotonic() + 50
+        while not all(at.exists() and at.stat().st_size >= size for at, size in zip(wrote, until)):
+            assert time.monotonic() < end, "the writers do not write"
+            time.sleep(0.01)
+
     try:
+        each_writes(11)
         first = CliRunner().invoke(cli.main, ["migrate", "names", "--folder"])
-        time.sleep(0.1)
+        each_writes(11)
     finally:
         (home / "stop").touch()
     results = [json.loads(writer.communicate(timeout=60)[0]) for writer in writers]
@@ -365,6 +374,38 @@ def test_what_a_hook_writes_between_the_two_steps_is_kept(home, monkeypatch, tim
         copy = kept[0] / str(home).lstrip("/") / ".coworker" / name
         assert copy.is_file() and str(copy) in said
     assert backup.is_snapshot(kept[0])
+
+
+@pytest.mark.parametrize("links", ["the disk has hard links", "it has none"])
+def test_what_comes_into_the_new_folder_meanwhile_is_not_overwritten(home, monkeypatch, links):
+    """~/.ww is in use while what a hook wrote is moved in, so a name that was free can be taken a moment later."""
+    monkeypatch.setattr(folder_move, "_swap", no_call)
+    if links == "it has none":
+        monkeypatch.setattr(folder_move.os, "link", lambda *_, **__: no_call())
+    fill(home)
+    a_hook_comes_between(home, monkeypatch)
+    ours, listdir = home / ".ww", os.listdir
+
+    def then_somebody_writes(at="."):
+        names = listdir(at)
+        if Path(at) == ours and (home / ".coworker").is_dir() and not (home / ".coworker").is_symlink():
+            for name in ("new/deep/other", "new/deep/file"):
+                (ours / name).parent.mkdir(parents=True, exist_ok=True)
+                (ours / name).write_text("theirs")
+        if Path(at) == ours / "analytics":
+            (ours / "analytics/b.db").write_text("theirs")
+        if Path(at) == ours / "analytics/live":
+            (ours / "analytics/live/s2.json").write_text("theirs")
+        return names
+    monkeypatch.setattr(folder_move.os, "listdir", then_somebody_writes)
+    names("--folder")
+    assert os.readlink(home / ".coworker") == ".ww"
+    for name in ("new/deep/other", "new/deep/file", "analytics/b.db", "analytics/live/s2.json"):
+        assert (ours / name).read_text() == "theirs", name
+    assert not (ours / "new/new").exists() and not (ours / "analytics/b.db-wal").exists()
+    copies = [p for p in (ours / "backups").rglob("*") if p.is_file()]
+    for name in ("new/deep/file", "analytics/b.db", "analytics/b.db-wal", "analytics/live/s2.json"):
+        assert [p.read_text() for p in copies if str(p).endswith(f".coworker/{name}")] == ["new"], name
 
 
 def test_a_backup_of_the_move_can_be_restored(home, monkeypatch):

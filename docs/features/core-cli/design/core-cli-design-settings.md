@@ -45,11 +45,12 @@ The sections, with the settings a project's file may also set in bold:
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
 | `output` | `language`: the language of the text a model writes for the user, such as `English` or `Simplified Chinese`; empty by default, which means the language of the user's messages |
 | `ask` | `seats`, **`teams`**, **`team`**, `off`: which models `ww ask` knows by a short name, which of them have which role, and which are never asked |
+| `statusline` | `github`: whether the status bar asks GitHub for the pull request of the branch |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
-**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`). Who needs to know whether a secret is missing or only cannot be read asks `settings.secret_or_why`, which gives the reason; the dashboard closes then (web-dashboard DSGN-A).
+**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret; it gets no input. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`). Who needs to know whether a secret is missing or only cannot be read asks `settings.secret_or_why`, which gives the reason; the dashboard closes then (web-dashboard DSGN-A).
 
-**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link; one that leads nowhere is not followed.
+**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each setting in a file whose value was not used, with what it takes; the value itself is not repeated, because it can be a key in the wrong place; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A change that opens or sends something is asked about first; without a terminal it needs `--yes` ([DSGN-W](core-cli-design-settings-page.md#dsgn-w)). A settings file that is a link stays a link; one that leads nowhere is not followed.
 
 **A change does not get lost.** Whoever changes the user's file holds a lock from reading it to writing it (`settings.py`, `alone`). The lock lies beside the file that all links lead to, so two names of one file have one lock. A command waits 30 seconds for it and says so, as for the project catalog; a page waits 2 seconds and is refused. A caller can hand over the value that it saw, and is refused when the setting has another one by now. Before each change but the very first, the file is copied under the label `config`; the last 20 copies stay, and `ww restore config` brings the last one back under the same lock. A refused change, and one that changes nothing, make no copy. `to_default` takes a setting out of the file. For `llm.fallback`, `hooks.sdd_scope`, `hooks.notify` and `memory.feature_notes` it writes the default instead, because an older `ww` asks their older place when the file does not name them.
 
@@ -73,6 +74,7 @@ The sections, with the settings a project's file may also set in bold:
 | `memory.capture` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) DSGN-A |
 | `hooks.peers` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-J |
 | `hooks.rules_file` | [feature-system design](../../feature-system/design/feature-system-design-standing-rules.md) DSGN-L |
+| `statusline.github` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.md#dsgn-e) DSGN-E |
 | `profile`, `check.tests_checkout`, the plugin options, the tracker's places | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G, DSGN-C, DSGN-E |
 
 ## Open Questions
@@ -94,5 +96,7 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.8.0 | 2026-12-28 | DSGN-K: `llm.timeout`, and a number out of its range is refused |
 | 0.9.0 | 2026-12-28 | DSGN-K: the section `ask`, and settings that are put together by name (cicidi/walter-worker#272) |
 | 0.9.1 | 2026-12-28 | DSGN-K: a secret that is set and cannot be read has a reason (from IMPL-U of cicidi/walter-worker#302) |
-| 0.9.2 | 2026-12-28 | The introduction names the part on the settings page |
-| 0.10.0 | 2026-12-28 | DSGN-K: the lock, the copy before a change, the value that was seen, and back to the default; `memory.skill_threshold` has limits (core-cli IMPL-W, cicidi/walter-worker#302) |
+| 0.10.0 | 2026-12-28 | DSGN-K: `statusline.github` (claude-status-bar PRD-P) |
+| 0.10.1 | 2026-12-28 | The introduction names the part on the settings page |
+| 0.11.0 | 2026-12-28 | DSGN-K: the lock, the copy before a change, the value that was seen, and back to the default; `memory.skill_threshold` has limits (core-cli IMPL-W, cicidi/walter-worker#302) |
+| 0.12.0 | 2026-12-28 | DSGN-K: `ww config set` asks before some changes, `--yes`; a remark does not repeat the value; the command of a secret gets no input (core-cli IMPL-X) |

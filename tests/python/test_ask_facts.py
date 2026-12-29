@@ -15,7 +15,7 @@ def test_the_facts_hold_every_field(world):  # TST-BY
     names = ["astra", "deepseek/deepseek-v4-pro", "glm"]
     assert world.ask(*names).code == 1
     facts = world.facts()
-    assert list(facts) == ["started", "ended", "pid", "replaced", "seats"]
+    assert list(facts) == ["call", "started", "ended", "pid", "replaced", "seats"]
     assert all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", facts[k]) for k in ("started", "ended")) and facts["ended"] >= facts["started"]
     assert facts["pid"] == os.getpid() and facts["replaced"] == []
     good, failed, unasked = facts["seats"]

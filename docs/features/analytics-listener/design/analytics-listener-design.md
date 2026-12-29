@@ -67,11 +67,13 @@ A prompt or tool record whose payload has no session id goes to `sessions/_unatt
 
 ### DSGN-C — Import into the database
 
-The database is `$WW_ANALYTICS_DB` if set, else `~/.ww/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. SQLite does not wait for the lock when several processes turn on write-ahead logging in a new database at once, so that step is tried again for up to 5 seconds. This implements PRD-E. The main tables are `sessions`, `session_relations` (how two sessions relate, [web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-sessions.md), DSGN-EF), `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md), DSGN-CX), `skills`, `knowledge`, and `session_summaries`.
+The database is `$WW_ANALYTICS_DB` if set, else `~/.ww/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. SQLite does not wait for the lock when several processes turn on write-ahead logging in a new database at once, so that step is tried again for up to 5 seconds. This implements PRD-E. The main tables are `sessions`, `session_relations` (how two sessions relate, [web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-sessions.md), DSGN-EF), `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md), DSGN-CX), `skills`, `knowledge`, `session_summaries`, and `asks` (the models that sessions asked with `ww ask`, one row for each asked seat).
 
 The `ww analytics` commands run the importers. Only `repair` takes an option.
 
 One damaged line does not make a whole session fail to import. A line of a transcript that is not a JSON object is left out, and a byte or half an emoji that does not form a character is stored as a replacement sign; every other line is imported. The same holds for the records of the hooks and for the entries of `opencode.db`. An OpenCode session that still cannot be stored is left out as a whole, `once` names it, and the next import tries it again; the other sessions are stored.
+
+The records of asked models, `~/.ww/analytics/asks/*.json`, are taken in by `once` and `import-session` at their end, and by the commands `ww session asked` and `ww session asked-note`. How is in [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md), DSGN-AF. `repair` leaves the table as it is.
 
 The importers look for the files where the programs keep them: the transcripts under `CLAUDE_CONFIG_DIR` when it is set, and `opencode.db` under `XDG_DATA_HOME` when that is set. The paths below are the usual ones.
 
@@ -121,6 +123,8 @@ This implements PRD-F. The detector's positive case and its negative cases are t
 Prompts, tool inputs, tool results up to 10,000 characters, assistant text, working folders, file paths, and branch names are stored in plain text. Nothing is redacted, which does not meet PRD-G (QUES-A). Nothing is sent off the machine. Messages are stored whole; tool results are cut at 10,000 characters, since the full output stays in the transcript (ARD-F).
 
 Raw session directories are deleted by the curator of the [memory platform](../../memory-platform/design/memory-platform-design.md) feature (its DSGN-D). It deletes a directory when the directory's session id is in the database, the directory is older than 30 days, the weekly curator run is due, and mem0 is available (`curator.py:95-109`, `cli_memory.py:462-479`). An id in the database does not mean this directory was imported. `once` puts the id there from the transcript and skips the hook directory (`auto_import.py:319-345`), so the tool results and durations in `tools.jsonl` are deleted after 30 days without ever reaching the database (QUES-K). Since PR #22 the Stop hook puts every session's id there after its first reply.
+
+The file of an asked model's call is removed by the import 48 hours after the call began, once its seats have ended and are stored. It holds no text and no answer (walter-worker-swarm PRD-BE).
 
 The database, `index.jsonl`, and the traces are never pruned. `_unattributed/` is not pruned either, because no import stores it (DSGN-B). There is no delete command, and uninstall keeps `~/.ww/analytics/`. This implements PRD-H, except for the data loss in QUES-K.
 
@@ -287,3 +291,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.27.1 | 2026-12-28 | Further Notes: what the OpenCode plugin does (cicidi/walter-worker#273) |
 | 0.27.2 | 2026-12-28 | DSGN-C: the first opening of a new database by several processes waits instead of failing |
 | 0.27.3 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |
+| 0.28.0 | 2026-12-28 | DSGN-C, DSGN-E: the records of asked models (cicidi/walter-worker#277) |

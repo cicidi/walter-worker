@@ -9,7 +9,7 @@ Run it before a release, and after an update of one of the three tools:
 Nothing leaves the machine and nothing is paid: the tools are led to a service that this script starts, with an invented
 key, in a home folder of their own that is removed at the end. One call of each seat is the unchanged `ww ask`; for it the
 service stands in for the whole internet, as a proxy with a certificate that only this call trusts (needs `openssl`).
-It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ and TST-HV of walter-worker-swarm.
+It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ, TST-HV and a part of TST-DM of walter-worker-swarm.
 """
 from __future__ import annotations
 
@@ -339,6 +339,21 @@ class Trial:
     def no_request_elsewhere(self) -> None:
         self.say(not self.listener.requests, "the address in the user's settings got no request", [r["path"] for r in self.listener.requests])
 
+    def the_session_of_a_command(self) -> None:
+        """TST-DM: Codex names its session to the commands that the model runs, and `ww ask` finds its caller by that."""
+        said = self.place.top / "outside/environment"
+        self.service.requests.clear()
+        self.service.wishes = [("exec", {"input": f"text(await tools.exec_command({{cmd:'env > {said}'}}))"}), ("exec_command", {"cmd": f"env > {said}"})]
+        provider = f'model_providers.trial={{name="trial",base_url="{self.service.address}/v1",wire_api="responses",env_key="WW_TRIAL_KEY"}}'
+        done = subprocess.run(["codex", "exec", "--json", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
+                               "--dangerously-bypass-approvals-and-sandbox", "-m", read(SEAT["codex"]).model,
+                               "-c", provider, "-c", 'model_provider="trial"', "Hello"], env={**os.environ, "WW_TRIAL_KEY": "invented"},
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120, check=False)
+        thread = re.search(r'"thread_id":\s*"([^"]+)"', done.stdout)
+        env = dict(line.split("=", 1) for line in said.read_text().splitlines() if "=" in line) if said.exists() else {}
+        found = {name: env.get(name) for name in ("CODEX_SESSION_ID", "CODEX_THREAD_ID")}
+        self.say(bool(thread) and set(found.values()) == {thread[1]}, "a command that Codex runs knows the session", found if env else done.stdout[-300:] + done.stderr[-300:])
+
     def the_command_itself(self, trust: dict[str, str]) -> None:
         """TST-HV: `ww ask` as a user starts it. Every address it asks for is this service."""
         self.service.requests.clear()
@@ -497,6 +512,8 @@ def main() -> int:
             trial.nothing_comes_along()
             trial.one_request_as_written(empty)
             trial.the_command_itself(trust)
+            if trial.name == "codex":
+                trial.the_session_of_a_command()
             wrong += trial.wrong
     finally:
         os.environ.clear()

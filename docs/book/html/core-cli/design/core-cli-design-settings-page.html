@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="core-cli--design-one-settings-file-and-its-page">Core CLI — Design: one settings file and its page</h2>
-<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings-page.html">PRD part on one settings file and its page</a>, except for the secrets, which have a <a href="core-cli-design-secrets.html">part of their own</a>. Built are the page that shows every setting (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>; it changes nothing yet, and the Flags page still stands beside it) and the safe change of the file (<a class="id-ref" href="#DSGN-V">DSGN-V</a> without what a damaged file means for the hooks, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>). For the rest, until the tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan</a> are done, <a href="core-cli-design-settings.html">DSGN-K</a> and <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard DSGN-EE</a> say what holds.</p>
+<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings-page.html">PRD part on one settings file and its page</a>, except for the secrets, which have a <a href="core-cli-design-secrets.html">part of their own</a>. Built are the page that shows every setting (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>), the safe change of the file (<a class="id-ref" href="#DSGN-V">DSGN-V</a> without what a damaged file means for the hooks, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>), and changing on the page (<a class="id-ref" href="#DSGN-W">DSGN-W</a> and <a class="id-ref" href="#DSGN-X">DSGN-X</a>, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>). For the rest, until the tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan</a> are done, <a href="core-cli-design-settings.html">DSGN-K</a> says what holds.</p>
 <p>Clauses go on from the part on shipped skills, which ends at <a class="id-ref" href="core-cli-design-skills.html#DSGN-P">DSGN-P</a>. DSGN-Q to DSGN-S are left out, because these documents cite clauses of other features by those letters.</p>
 <p>What is said about today&#x27;s code was read at commit <code>9a14b2d1</code> and compared with <code>master</code> at <code>931e1dc2</code>. <strong>Tried</strong> means tried on 2026-12-28 in a home folder made for it, with invented values; the record is <code>../raw/research/2026-12-28-settings-secrets-trial.md</code>. A review of the first draft is in <code>../raw/review/2026-12-28-opus-302/</code>, with an answer to each point.</p>
 <p>The first version is smaller than the first draft. What was left out stands in <a href="#dsgn-ac">DSGN-AC</a>.</p>
@@ -296,7 +296,7 @@
 </tr>
 <tr>
 <td>The copy before a change</td>
-<td>One copy under the label <code>config</code>, at most 20 of them, as for every label (<code>backup.py</code>, <code>KEEP_PER_LABEL</code>). <code>ww restore config</code> brings the last one back, under the same lock; the page names the command.</td>
+<td>One copy under the label <code>config</code>, at most 20 of them, as for every label (<code>backup.py</code>, <code>KEEP_PER_LABEL</code>). It gets its name only when it is whole, so a full disk leaves no half copy. <code>ww restore config</code> brings the last one back, under the same lock, and only when it holds a JSON object; the page names the command.</td>
 </tr>
 </tbody></table></div>
 <p><strong>A file that cannot be read.</strong> Today a damaged file gives every setting its default, and the defaults let walter-worker ask a model. A user who had switched <code>memory.capture</code> off would have it back because of a missing comma, and one who reaches Claude only through the company&#x27;s own address (<code>llm.keep_claude_env</code>) would have texts sent past it (both tried). A link that leads nowhere has the same effect and is not even mentioned (tried). So there is one rule. While the file is there and cannot be read, or its name leads nowhere (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-AA">ARD-AA</a>):</p>
@@ -321,9 +321,18 @@
 <li>when a change takes effect, if not at once;</li>
 <li>the projects in which something else holds, as on the Flags page.</li>
 </ul>
+<p><strong>What is not shown.</strong> A key can stand in the wrong field. So of any value only what can be no key is shown, and &quot;set, not shown&quot; stands for the rest (<code>settings_page.py</code>, <code>_safe</code>):</p>
+<ul>
+<li>of an address the scheme, the host and the port, and an … for a path; nothing of one with an <code>@</code> in it, or that is written in another way;</li>
+<li>a repository only as <code>owner/name</code>;</li>
+<li>an entry of the seats and teams only when it is one;</li>
+<li>nothing that has one of the usual forms of a key (<code>redact.py</code>), or 24 letters and digits in a row.</li>
+</ul>
+<p>A key that looks like an ordinary word, typed as the name of a model, is shown: nothing tells it apart. What is wrong in a file is said with the name of the setting and what it takes, not with the value. A value that is not shown is not in the field either, and a change that would write &quot;set, not shown&quot; back is refused.</p>
+<p><strong>After a change</strong> the row says &quot;Saved.&quot;, and when it counts only later, from when; for a setting that needs a restart, that the running dashboard keeps the value from before. A changed row stays in sight, also when the filter no longer fits it. What was typed and not saved stays when another row is changed. When that setting was changed elsewhere while somebody typed, the save is refused as <code>changed</code>.</p>
 <p><strong>Seats and teams.</strong> <code>ask.seats</code> and <code>ask.teams</code> are put together name by name (<a href="core-cli-design-settings.html">DSGN-K</a>): the names that come with walter-worker, and the user&#x27;s. The page shows both and says which are the user&#x27;s. A change writes only the user&#x27;s own names into the file. If it wrote what is shown, the shipped seats would stand in the file with today&#x27;s models, and an update could no longer change them. A shipped name that the user changes becomes one of the user&#x27;s own, and &quot;back to the default&quot; takes it out of the file.</p>
 <p><strong>When the page cannot change it.</strong> The control is off and a sentence says who decides: &quot;The variable WW_NOTIFY decides this. Take it out of your shell to change it here.&quot; The same holds for a variable under <code>env</code> in Claude Code&#x27;s <code>settings.json</code> and for the level of <a href="#dsgn-x">DSGN-X</a>: &quot;Only in the terminal: <code>ww config set dashboard.projects_root &lt;folder&gt;</code>&quot;. On another machine every control is off, with one sentence at the top: &quot;Settings are changed on the machine itself.&quot; A project&#x27;s value does not lock the machine&#x27;s; it is named beside it.</p>
-<p><strong>Before a dangerous change</strong> the page says in one sentence what follows and offers two buttons, the change by its name (&quot;Send content to DeepSeek&quot;) and &quot;Leave it&quot;. The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error <code>confirm</code>), so no page can forget it. <code>ww config set</code> asks at a terminal, and without one it needs <code>--yes</code>.</p>
+<p><strong>Before a dangerous change</strong> the page says in one sentence what follows and offers two buttons, the change by its name (&quot;Send content to DeepSeek&quot;) and &quot;Leave it&quot;. The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error <code>confirm</code>), so no page can forget it. <code>ww config set</code> asks at a terminal, and without one it needs <code>--yes</code>. The rules stand in <code>settings_ask.py</code>. Each compares what every setting of the machine was with what it would be, so it does not matter whether a change comes from a value or from &quot;back to the default&quot;, under which an older place can count again. Variables and projects are left out, because they can be gone tomorrow.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Change</th>
 <th>What the sentence says</th>
@@ -349,7 +358,7 @@
 <td>What a session said is sent to the model when it ends, and a handoff goes to your tracker.</td>
 </tr>
 <tr>
-<td><code>tracker.type</code>, <code>tracker.project</code></td>
+<td><code>tracker.type</code>, <code>tracker.project</code>, when the place changes and is not this machine</td>
 <td>Handoffs and tickets go to this repository. <code>ww</code> checks that it is private, not whose it is.</td>
 </tr>
 <tr>
@@ -361,7 +370,7 @@
 <td>The memory library reports its use to its maker.</td>
 </tr>
 <tr>
-<td><code>llm.base_url</code>, <code>memory.qdrant_url</code></td>
+<td><code>llm.base_url</code>, <code>memory.qdrant_url</code>, to a new address</td>
 <td>Content is sent to this address, and for the first the key too.</td>
 </tr>
 <tr>
@@ -539,6 +548,14 @@
 <td>walter-worker in OpenCode</td>
 <td><code>opencode.enabled</code></td>
 <td>off</td>
+<td>M</td>
+<td></td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>Pull request of the branch in the status line</td>
+<td><code>statusline.github</code></td>
+<td>on</td>
 <td>M</td>
 <td></td>
 </tr>
@@ -737,7 +754,7 @@
 </tbody></table></div>
 <h4 id="DSGN-X"><a id="dsgn-x"></a><a class="id-ref" href="#DSGN-X">DSGN-X</a></h4>
 <p><strong>Who may change what.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AP">PRD-AP</a>.</p>
-<p>The dashboard has two protections today. A request that changes something needs the header <code>X-Coworker-Dashboard</code>, which a page of another site cannot send. Without a password the server answers only to local names, and beyond the machine a password is required (<a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html">web-dashboard ARD-N</a>). Both held in the trial: a request without the header got 403, one under a foreign name 403, and the question that a browser asks before it sends the header 405. A request with the header and a foreign <code>Origin</code> was accepted, because a browser cannot get that far. The change checks <code>Origin</code> as well: when it is there, it must name the server itself.</p>
+<p>The dashboard has two protections today. A request that changes something needs the header <code>X-Coworker-Dashboard</code>, which a page of another site cannot send. Without a password the server answers only to local names, and beyond the machine a password is required (<a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html">web-dashboard ARD-N</a>). Both held in the trial: a request without the header got 403, one under a foreign name 403, and the question that a browser asks before it sends the header 405. A request with the header and a foreign <code>Origin</code> was accepted, because a browser cannot get that far. The change of a setting checks <code>Origin</code> as well: when it is there, it must be the scheme, the host and the port that the request itself was sent to. So a page of another server on this machine is refused, and one in a sandbox, whose <code>Origin</code> is <code>null</code>. The pages of the dashboard may stand in no frame of another site (<code>Content-Security-Policy: frame-ancestors &#x27;self&#x27;</code>), because a click that is led to a switch there would come from the page itself.</p>
 <p>From another machine the page shows the settings and changes nothing, also with the password. On the machine itself every setting has one of two levels (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-U">ARD-U</a>):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Level</th>
@@ -770,11 +787,11 @@
 </tr></thead><tbody>
 <tr>
 <td><code>GET /api/v2/settings</code></td>
-<td><code>file</code>, <code>problems</code>, <code>can_change</code> (false on another machine), <code>groups</code>, <code>settings</code> and <code>pr_mode</code>. A setting has <code>name</code>, <code>title</code>, <code>what</code>, <code>group</code>, <code>kind</code>, <code>choices</code>, <code>value</code>, <code>default</code>, <code>off</code>, <code>differs</code>, <code>source</code>, <code>locked</code> (a sentence, or empty), <code>who</code> (<code>machine</code>, <code>terminal</code> or <code>shown</code>), <code>counts_from</code>, <code>asks</code>, <code>overrides</code> and <code>command</code>, and in <code>says</code> and <code>default_says</code> the words for the value and the default, so that both pages use the same. <code>ask.seats</code> and <code>ask.teams</code> have <code>names</code>, each with whether it is the user&#x27;s own. A secret has <code>kept</code> (<code>none</code>, <code>variable</code>, <code>path</code>, <code>command</code>, <code>hash</code>, <code>text</code>) and <code>there</code> (whether it leads to a value) in place of <code>value</code>. Neither the name of a variable that somebody wrote into the file nor the command is in the answer, because a key can stand there by mistake. An address is given without a name, a password and what follows a question mark.</td>
+<td><code>file</code>, <code>problems</code>, <code>can_change</code> (false on another machine), <code>groups</code>, <code>settings</code> and <code>pr_mode</code>. A setting has <code>name</code>, <code>title</code>, <code>what</code>, <code>group</code>, <code>kind</code>, <code>choices</code>, <code>value</code>, <code>default</code>, <code>off</code>, <code>differs</code>, <code>source</code>, <code>locked</code> (a sentence, or empty), <code>who</code> (<code>machine</code>, <code>terminal</code> or <code>shown</code>), <code>counts_from</code>, <code>asks</code>, <code>overrides</code> and <code>command</code>, and in <code>says</code> and <code>default_says</code> the words for the value and the default, so that both pages use the same. <code>ask.seats</code> and <code>ask.teams</code> have <code>names</code>, each with whether it is the user&#x27;s own. A secret has <code>kept</code> (<code>none</code>, <code>variable</code>, <code>path</code>, <code>command</code>, <code>hash</code>, <code>text</code>) and <code>there</code> in place of <code>value</code>: whether its variable leads to a value, and for a command nothing. No command runs to draw the page, because everybody who can open it would start one. Neither the name of a variable that somebody wrote into the file nor the command is in the answer, because a key can stand there by mistake. <code>hidden</code> says that a value is not shown (<a class="id-ref" href="#DSGN-W">DSGN-W</a>), <code>resets</code> that the file sets it, <code>own</code> holds the user&#x27;s own seats or teams, <code>offers</code> the skills that can be added, and <code>note</code> what makes the setting count for nothing now.</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/settings/{name}</code> with <code>value</code>, <code>was</code>, <code>confirmed</code></td>
-<td>The same as <code>GET</code>, as it stands after the change, and <code>said</code>, a sentence for the user. <code>value</code> left out goes back to the default.</td>
+<td>The same as <code>GET</code>, as it stands after the change, and <code>said</code>, a sentence for the user. The three are sent as JSON; <code>was</code> must be there. <code>value</code> left out goes back to the default. An error has <code>error</code> and <code>message</code>, and <code>confirm</code> also <code>yes</code>, the name of the button. A setting of level T is refused before anything looks at its value.</td>
 </tr>
 </tbody></table></div>
 <div class="table-wrap"><table><thead><tr>
@@ -792,7 +809,7 @@
 <tr>
 <td><code>level</code></td>
 <td>403</td>
-<td>the setting may not be changed from here</td>
+<td>the setting may not be changed from here, or the request does not come from this machine and the dashboard&#x27;s own page</td>
 <td>shows where it can be</td>
 </tr>
 <tr>
@@ -991,6 +1008,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-W">DSGN-W</a> and <a class="id-ref" href="#DSGN-X">DSGN-X</a> as built by <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>: when a change counts was tried and three rows corrected, what the answer holds, and what of a secret&#x27;s reference is not told; the PR mode is <code>auto</code> by default</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-V">DSGN-V</a>, <a class="id-ref" href="#DSGN-W">DSGN-W</a> and <a class="id-ref" href="#DSGN-X">DSGN-X</a> as built by <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>, and after the review of the page that shows: what is not shown, no command of a secret runs for the page, what a change says, how the question is found, <code>Origin</code> and frames, the fields of the interface</td>
 </tr>
 </tbody></table></div>
       </div>

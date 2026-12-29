@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Claude Status Bar — Design
 
-How walter-worker meets the [PRD](../prd/claude-status-bar-prd.md). Decisions are in the [decision history](../decision-history/claude-status-bar-decision-history.md). DSGN-A was core-cli DSGN-J until 2026-12-26.
+How walter-worker meets the [PRD](../prd/claude-status-bar-prd.md). The items about the branch are in a [part of their own](claude-status-bar-design-branch-state.md). Decisions are in the [decision history](../decision-history/claude-status-bar-decision-history.md). DSGN-A was core-cli DSGN-J until 2026-12-26.
 
 ## Problem Statement
 
@@ -35,7 +35,7 @@ ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-
 
 Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. After a backup of `settings.json`, `ww statusline on` sets that setting to `~/.ww/bin/ww statusline draw`, drawn again every 5 seconds (`refreshInterval`). An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. With `--dry-run`, `on` and `off` say what would change and change nothing. `off` removes the setting again, but only when it is this one. `on` changes nothing when `~/.ww/bin/ww` is not there. This meets PRD-D and PRD-E.
 
-`draw` (`src/ww/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds, and none of them writes to the repository: a refreshed index could make a commit fail that is made at the same moment. A control character in a name or a commit title is shown as a space. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
+`draw` (`src/ww/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing itself; a process beside it asks GitHub about the branch (DSGN-E). All calls of git together take at most two seconds, and none of them writes to the repository: a refreshed index could make a commit fail that is made at the same moment. A control character in a name or a commit title is shown as a space. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
 
 For a session whose model a router put in Claude's place, two figures differ from what Claude Code reports (PRD-C). The cost is worked out from the tokens in the transcript and the price of each model, each reply counted once although the transcript repeats its tokens on several lines, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
 
@@ -55,7 +55,7 @@ Each item is a sign and a name in one color, and its value in another. The numbe
 |---|---|
 | 1 | 📁 project path teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 👑 Agent Lead `true` yellow 220, bold, or `false` silver 250; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
 | 2 | 🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api |
-| 3 | 🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
+| 3 | 🌿 branch mint 121; 📡 remote and 🐙 github as in [DSGN-D](claude-status-bar-design-branch-state.md#dsgn-d) and [DSGN-E](claude-status-bar-design-branch-state.md#dsgn-e); 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; before them the number of changed files silver 250; 💬 last_commit coral 209, its time gray 243 |
 | 4 | 🪪 session name and session ID silver 250, with six spaces between; 📂 folder orange 172, only when the session works in a folder below the project path; 🧰 walter-worker gold 214, its day gray 243 |
 
 | Value | Calm | Yellow 220 | Red 131 |
@@ -96,6 +96,8 @@ Both were given the same input on 2026-12-26, in a temporary home folder. The fo
 | Which items the bar shows | 人决定 | the owner's script, ARD-A |
 | Whether an install may switch it on | AI 查完人决定 | ARD-B |
 | Whether nothing of the script is lost | AI 查 | DSGN-C |
+| With which branch a branch is compared | AI 查完人决定 | ARD-F |
+| What the lines of local_change count against | AI 查完人决定 | ARD-G |
 
 ## Testing Decisions
 
@@ -122,6 +124,7 @@ The prices of routed models are a table that someone has to maintain.
 | Risk | Mitigation |
 |---|---|
 | Claude Code changes the document it hands over | A missing figure is shown as `?` or left out; the bar never fails |
+| `gh` hangs, asks something or is not logged in | The bar does not wait for it; the process beside it ends after 20 seconds, and the item says how old it is |
 
 ## Open Questions
 
@@ -147,3 +150,4 @@ None. What to improve is ui QUES-A.
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-28 | DSGN-A: Agent Lead (PRD-H) |
 | 0.8.0 | 2026-12-28 | `ww statusline on` and `off` take `--dry-run` |
+| 0.9.0 | 2026-12-28 | DSGN-D and DSGN-E, in a part of their own: the state of the branch |

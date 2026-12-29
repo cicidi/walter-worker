@@ -85,7 +85,7 @@ Verify: two processes with 300 changes each lose none in ten runs, also when one
 
 ## IMPL-X Changing on the page
 
-Status: todo
+Status: done 2026-12-28
 
 `POST /api/v2/settings/{name}` with its errors, the two levels, the check of `Origin`, and the question before a dangerous change, in the function that both pages use ([DSGN-X](../design/core-cli-design-settings-page.md#dsgn-x)). The Flags page goes; its address and its name in the terminal lead to Settings. Until IMPL-Y the switches of `flags.json` are changed where they are.
 
@@ -210,3 +210,4 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 | 0.2.1 | 2026-12-28 | The test plan of IMPL-V, IMPL-W and IMPL-X is written |
 | 0.2.2 | 2026-12-28 | IMPL-Y: a file that comes from another machine with its list |
 | 0.3.0 | 2026-12-28 | IMPL-V and IMPL-W are done |
+| 0.4.0 | 2026-12-28 | IMPL-X is done |

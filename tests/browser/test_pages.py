@@ -42,6 +42,7 @@ def row(scope, text):
 
 
 def cells(line):
+    expect(line).to_be_visible()  # a table can come after its page, and all_inner_texts takes what is there
     return [c.strip().lstrip("▸").strip() for c in line.locator("td").all_inner_texts()]
 
 

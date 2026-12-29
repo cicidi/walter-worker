@@ -116,12 +116,16 @@
 <td><code>seats</code>, <strong><code>teams</code></strong>, <strong><code>team</code></strong>, <code>off</code>: which models <code>ww ask</code> knows by a short name, which of them have which role, and which are never asked</td>
 </tr>
 <tr>
+<td><code>statusline</code></td>
+<td><code>github</code>: whether the status bar asks GitHub for the pull request of the branch</td>
+</tr>
+<tr>
 <td><code>check</code></td>
 <td><code>tests_checkout</code>: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>); empty by default</td>
 </tr>
 </tbody></table></div>
-<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>). Who needs to know whether a secret is missing or only cannot be read asks <code>settings.secret_or_why</code>, which gives the reason; the dashboard closes then (web-dashboard <a class="id-ref" href="core-cli-design.html#DSGN-A">DSGN-A</a>).</p>
-<p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link; one that leads nowhere is not followed.</p>
+<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret; it gets no input. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>). Who needs to know whether a secret is missing or only cannot be read asks <code>settings.secret_or_why</code>, which gives the reason; the dashboard closes then (web-dashboard <a class="id-ref" href="core-cli-design.html#DSGN-A">DSGN-A</a>).</p>
+<p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each setting in a file whose value was not used, with what it takes; the value itself is not repeated, because it can be a key in the wrong place; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is. A change that opens or sends something is asked about first; without a terminal it needs <code>--yes</code> (<a href="core-cli-design-settings-page.html#dsgn-w">DSGN-W</a>). A settings file that is a link stays a link; one that leads nowhere is not followed.</p>
 <p><strong>A change does not get lost.</strong> Whoever changes the user&#x27;s file holds a lock from reading it to writing it (<code>settings.py</code>, <code>alone</code>). The lock lies beside the file that all links lead to, so two names of one file have one lock. A command waits 30 seconds for it and says so, as for the project catalog; a page waits 2 seconds and is refused. A caller can hand over the value that it saw, and is refused when the setting has another one by now. Before each change but the very first, the file is copied under the label <code>config</code>; the last 20 copies stay, and <code>ww restore config</code> brings the last one back under the same lock. A refused change, and one that changes nothing, make no copy. <code>to_default</code> takes a setting out of the file. For <code>llm.fallback</code>, <code>hooks.sdd_scope</code>, <code>hooks.notify</code> and <code>memory.feature_notes</code> it writes the default instead, because an older <code>ww</code> asks their older place when the file does not name them.</p>
 <p><strong>Forms.</strong> A setting can stand in its section or under its dotted name, <code>{&quot;hooks.notify&quot;: false}</code>; <code>config set</code> replaces either form. A list may be written as text with commas between the names. <code>ask.seats</code> and <code>ask.teams</code> are JSON objects; <code>config set</code> checks what is in them and replaces the whole object in the user&#x27;s file.</p>
 <p><strong>Put together by name.</strong> <code>ask.seats</code> and <code>ask.teams</code> are the only settings for which the first place does not win as a whole. Each name in them is looked up by itself, in the order above, so the names that come with walter-worker stay when the user adds one.</p>
@@ -156,6 +160,10 @@
 <tr>
 <td><code>hooks.rules_file</code></td>
 <td><a href="../../feature-system/design/feature-system-design-standing-rules.html">feature-system design</a> <a class="id-ref" href="core-cli-design-skills.html#DSGN-L">DSGN-L</a></td>
+</tr>
+<tr>
+<td><code>statusline.github</code></td>
+<td><a href="../../ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.html#dsgn-e">claude-status-bar design</a> <a class="id-ref" href="core-cli-design.html#DSGN-E">DSGN-E</a></td>
 </tr>
 <tr>
 <td><code>profile</code>, <code>check.tests_checkout</code>, the plugin options, the tracker&#x27;s places</td>
@@ -226,14 +234,24 @@
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: a secret that is set and cannot be read has a reason (from <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-U">IMPL-U</a> of cicidi/walter-worker#302)</td>
 </tr>
 <tr>
-<td>0.9.2</td>
+<td>0.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>statusline.github</code> (claude-status-bar <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a>)</td>
+</tr>
+<tr>
+<td>0.10.1</td>
 <td>2026-12-28</td>
 <td>The introduction names the part on the settings page</td>
 </tr>
 <tr>
-<td>0.10.0</td>
+<td>0.11.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: the lock, the copy before a change, the value that was seen, and back to the default; <code>memory.skill_threshold</code> has limits (core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>, cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>ww config set</code> asks before some changes, <code>--yes</code>; a remark does not repeat the value; the command of a secret gets no input (core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

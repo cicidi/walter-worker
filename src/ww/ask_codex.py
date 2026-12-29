@@ -7,6 +7,7 @@ import os
 import re
 from pathlib import Path
 
+from . import asks
 from .ask_run import Done
 from .ask_tool import INSTRUCTION, Answer, Failed, Tool, events, on_this_machine
 from .seats import Seat
@@ -61,7 +62,7 @@ class Codex(Tool):
         done = self.question("login", "status")
         if done.code:
             if "not logged in" in (done.out + done.err).lower():
-                raise Refused(f"Codex has no login; `{self.login_with}` makes one")
+                raise Refused(f"Codex has no login; `{self.login_with}` makes one", asks.NOT_LOGGED_IN)
             raise self.unexpected(done, "login", "status")
 
     @property

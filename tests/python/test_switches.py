@@ -64,7 +64,7 @@ def put(name, value):
 
 
 ON_OFF = {"hooks.feature_gate": True, "memory.feature_notes": True, "memory.capture": True, "hooks.auto_handoff": True,
-          "hooks.peers": True, "hooks.notify": True}
+          "hooks.peers": True, "hooks.notify": True, "statusline.github": True}
 
 
 def test_with_nothing_set_each_switch_shows_its_default(home):
