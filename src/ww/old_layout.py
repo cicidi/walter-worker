@@ -379,16 +379,16 @@ def _migrate(dry_run: bool) -> Report:
     except OSError as error:  # shutil.Error too
         raise NoBackup(error.strerror or type(error).__name__) from None
     if done:
-        why = ""
         try:
             if new:
                 _add_projects(new)
                 report.written += [] if was_there else [catalog]
+            stay = [item.entry for item in projects if item.kind == "left"]
+            if why := _take_away(registry, data, {**held, "projects": stay} if stay else None):
+                report.items.append(Item(REGISTRY, "left", [why]))
         except OSError as error:
-            why = f"{catalog} could not be written: {error.strerror}"
-        stay = [item.entry for item in projects if item.kind == "left"]
-        if why := why or _take_away(registry, data, {**held, "projects": stay} if stay else None):
-            report.items.append(Item(REGISTRY, "left", [why]))
+            for item in done:
+                item.kind, item.notes = "left", [f"{catalog} could not be written: {error.strerror}"]
     for item in ready:
         target = item.source.parent.with_name(f"{item.source.parent.name}.yaml")
         try:

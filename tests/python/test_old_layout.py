@@ -510,6 +510,19 @@ def test_without_a_backup_nothing_is_changed(ours, monkeypatch):
     assert after == before and "No space left" in said and "Nothing was changed" in said
 
 
+def test_a_file_that_cannot_be_written_is_not_called_added(ours, monkeypatch):
+    registry, record = _registry(ours, {"name": "a", "local_path": "/a"}), _feature(ours, "one")
+
+    def full(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(old_layout, "_write_atomic", full)
+    monkeypatch.setattr(old_layout, "_create", full)
+    said = _ww("migrate", code=1)
+    assert "Added" not in said and said.count("could not be written: No space left on device") == 2
+    assert registry.exists() and record.exists()
+
+
 # ── the way back (TST-FX) ───────────────────────────────────────────────────
 
 
