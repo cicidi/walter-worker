@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import ask_places
+from . import ask_places, asks
 from .ask_run import Done, Programs
 from .model_list import Models
 from .redact import redact_for_review
@@ -26,7 +26,11 @@ LONGEST_NAME = 100
 
 
 class Failed(Exception):
-    """The seat has no answer; the message is the reason."""
+    """The seat has no answer; the message is the reason, and `phrase` the words that the record keeps (PRD-BH)."""
+
+    def __init__(self, why: str, phrase: str = asks.NO_ANSWER) -> None:
+        super().__init__(why)
+        self.phrase = phrase
 
 
 def words(text: str) -> str:
@@ -122,7 +126,7 @@ class Tool:
         try:
             done = self.programs.run(argv, env, self.folder(), CHECK_SECONDS)
         except OSError as exc:
-            raise Refused(f"{self.title} could not be started: {exc}") from exc
+            raise Refused(f"{self.title} could not be started: {exc}", asks.TOOL_MISSING) from exc
         if done.code is None:
             raise Refused(f"{self.title} did not answer within {CHECK_SECONDS} seconds and was stopped")
         return done
@@ -172,7 +176,7 @@ class Tool:
             argv, env = self.command(seat)
             done = self.programs.run(argv, env, self.folder(), minutes * MINUTE, as_text(text))
             if done.code is None:
-                raise Failed(f"no answer within {minutes} minute{'s' * (minutes != 1)}, so it was stopped")
+                raise Failed(f"no answer within {minutes} minute{'s' * (minutes != 1)}, so it was stopped", asks.TIME_WAS_UP)
             try:
                 answer = self.answer(done)
             except (AttributeError, KeyError, TypeError) as exc:
@@ -183,7 +187,7 @@ class Tool:
                 raise Failed(f"{self.title} gave an empty answer and ended with code 0")
             return answer, done.seconds
         except OSError as exc:
-            exc = Failed(f"{self.title} could not be started: {exc}")
+            exc = Failed(f"{self.title} could not be started: {exc}", asks.TOOL_MISSING)
             exc.seconds = round(time.monotonic() - started)
             raise exc from None
         except Failed as exc:

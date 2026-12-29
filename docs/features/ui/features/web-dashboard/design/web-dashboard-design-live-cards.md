@@ -101,6 +101,7 @@ A card is folded unless something opens it. The folded card shows only what is n
 | The terminal's tab, the state and how long the session has been in it, the project or its worktree, the tmux place, and the name, in the order of [ui DSGN-G](../../../design/ui-design.md#dsgn-g--the-order-on-a-card) | shown | shown |
 | The two boxes of DSGN-DC | shown | shown |
 | What the session is doing now, such as "Edit index.py" or "thinking" | shown | shown |
+| The models it asked ([walter-worker-swarm DSGN-AG](../../../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md#dsgn-ag--the-lines-on-the-card)) | those that run, and those that failed within the last hour, at most three, and one line that counts the others; on a card that waits for the user only that line | all of the last 48 hours, at most twelve, and the line that counts the others |
 | Line 1 of the status block: model, effort, context, cost, turns, tool calls | shown | shown |
 | The feature, its files, and its progress (DSGN-CQ) | hidden | shown |
 | Lines 2 and 3 of the status block | hidden | shown |
@@ -151,3 +152,4 @@ When a card opens, its hidden parts grow from no height to their full height and
 | 0.6.1 | 2026-12-27 | The part numbers of the decision history and the plan (03) match their files |
 | 0.6.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-28 | DSGN-DC: a background, a side and a bar for each box, and the line between them (ui ARD-E) |
+| 0.8.0 | 2026-12-28 | DSGN-DD: the models that a session asked (cicidi/walter-worker#277) |

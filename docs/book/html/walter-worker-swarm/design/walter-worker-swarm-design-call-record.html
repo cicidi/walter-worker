@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — Design: the record of asked models · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-design-call-record.html" aria-current="page">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>design</span> / <span>walter-worker Swarm — Design: the record of asked models</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/design/walter-worker-swarm-design-call-record">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — Design: the record of asked models</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/design/walter-worker-swarm-design-call-record.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--design-the-record-of-asked-models">walter-worker Swarm — Design: the record of asked models</h2>
+<p>This is a part of the <a href="walter-worker-swarm-design.html">design</a>. It says how the <a href="../prd/walter-worker-swarm-prd-call-record.html">PRD part on the record</a> is met; the words call, caller, record, labels and card are explained there. It builds on <code>ww ask</code> (<a href="walter-worker-swarm-design-asking-models.html">DSGN-R to DSGN-AB</a>). Open questions stand in the <a href="walter-worker-swarm-design.html#open-questions">design&#x27;s table</a>, <a class="id-ref" href="walter-worker-swarm-design.html#QUES-AD">QUES-AD</a> to <a class="id-ref" href="walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>.</p>
+<p>What is said about the code was read at commit <code>9a14b2d1</code>. <strong>Tried</strong> means that it was tried on 2026-12-28 with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5 and a stand-in for the models&#x27; service; what matters of it stands in <a class="id-ref" href="#DSGN-AD">DSGN-AD</a> and <a class="id-ref" href="#DSGN-AE">DSGN-AE</a>. The review of the first version and the answers to it are in <code>../raw/review/2026-12-28-fable-277/</code>, which git ignores; what was decided from it is <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>.</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p><code>ww ask</code> writes <code>facts.json</code> at the start and at the end of a call, in the folder that the caller names. That is not enough for a card, for four reasons. The dashboard does not know the folder. The file does not say which session asked. While the call runs, a seat that has its answer already looks like one that still works, because the file is not written again until the last seat ends. And a call of which no seat passes the check makes no folder at all, so &quot;switched off&quot; is seen nowhere.</p>
+<p>The hooks, which record everything else about a session, cannot help. They see the command that starts the call and not what becomes of its seats, and they do not record sessions of OpenCode.</p>
+<h3 id="solution">Solution</h3>
+<p><code>ww ask</code> writes a small file of its own for each call into one folder of walter-worker, beside the call and never in its way, and replaces it when a seat ends. The dashboard reads these files. The importer copies them into the analytics database and removes them later. Two commands add to the database what came of an answer and print all of it.</p>
+<h3 id="design">Design</h3>
+<a id="dsgn-ac--the-record-file"></a><h4 id="DSGN-AC"><a id="dsgn-ac"></a><a class="id-ref" href="#DSGN-AC">DSGN-AC</a> — The record file</h4>
+<p>One call is one JSON file, <code>~/.ww/analytics/asks/&lt;call id&gt;.json</code>. The id is the time in UTC and six random hexadecimal characters, so names sort by time and a reader can leave out old files without opening them. The folder can be read only by the user (mode 0700), also when it was there already and open to others, and so can the files (0600).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td><code>call</code></td>
+<td>text</td>
+<td>The id, as in the file&#x27;s name and in <code>facts.json</code></td>
+</tr>
+<tr>
+<td><code>agent</code>, <code>session</code></td>
+<td>text or null</td>
+<td>The caller&#x27;s tool and session id (<a class="id-ref" href="#DSGN-AD">DSGN-AD</a>); both null without a caller</td>
+</tr>
+<tr>
+<td><code>role</code>, <code>team</code>, <code>about</code></td>
+<td>text or null</td>
+<td>The labels</td>
+</tr>
+<tr>
+<td><code>characters</code></td>
+<td>number</td>
+<td>The size of the text as it was sent, after keys were replaced</td>
+</tr>
+<tr>
+<td><code>started</code></td>
+<td>time in UTC</td>
+<td>When the check had ended</td>
+</tr>
+<tr>
+<td><code>seats</code></td>
+<td>list</td>
+<td>One object for each seat, in the order of the command line</td>
+</tr>
+</tbody></table></div>
+<p>A seat has <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model_asked</code>, <code>model_answered</code>, <code>level</code>, <code>state</code> (<code>running</code>, <code>done</code>, <code>failed</code>), <code>reason</code>, <code>ended</code>, <code>found</code>, <code>seconds</code>, <code>tokens_in</code> and <code>tokens_out</code>. <code>found</code> is written only by the import (<a class="id-ref" href="#DSGN-AE">DSGN-AE</a>). What <code>facts.json</code> calls &quot;unknown&quot; is null here. Readers ignore fields that they do not know.</p>
+<p>The whole record is written each time: when the check has ended and the folder for the answers is taken, or no seat is good; when a seat ends; and when the call is ended from outside. It is written in a draft beside it, whose name begins with a dot, and put in its place in one step. A draft whose writing failed is removed, and readers skip names with a dot. A call that Codex&#x27;s sandbox stopped writes nothing.</p>
+<p>The reason is one of the phrases of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>. The places in the code that refuse or fail a seat know which of them applies, so they say it beside the sentence, as a second value of the refusal or the failure. Nothing is guessed from the sentence. A failure without such a value is <code>no complete answer</code>, and in the check <code>not ready</code>. So the sentence of a service never reaches the record. The name of the model that answered and the tokens do come from the service, and are cleaned as <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> says before they are kept; most of that is done for <code>facts.json</code> already. This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>.</p>
+<p><code>facts.json</code> gets the field <code>call</code>. The labels are cleaned as <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> says; none of them can end the call.</p>
+<a id="dsgn-ad--the-caller"></a><h4 id="DSGN-AD"><a id="dsgn-ad"></a><a class="id-ref" href="#DSGN-AD">DSGN-AD</a> — The caller</h4>
+<p><code>ww ask</code> reads the session from its environment, where the tools put it. The first tool in this table that left a mark is the caller&#x27;s. Its id is taken from the second column, and when that is missing there is no caller; the next row is not tried then.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Tool</th>
+<th>The id</th>
+<th>A mark is one of</th>
+<th>A command of a started agent has</th>
+</tr></thead><tbody>
+<tr>
+<td>Codex</td>
+<td><code>CODEX_SESSION_ID</code>, else <code>CODEX_THREAD_ID</code></td>
+<td>These two and <code>CODEX_TOOL_CALL_ID</code></td>
+<td>The main session&#x27;s id in the first and its own in the second (tried)</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td><code>WW_OPENCODE_SESSION</code>, which walter-worker&#x27;s plugin sets</td>
+<td>This one, <code>OPENCODE_PID</code>, and <code>OPENCODE</code> with the value 1</td>
+<td>The main session&#x27;s id, because the plugin looks it up</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>CLAUDE_CODE_SESSION_ID</code></td>
+<td>The same</td>
+<td>The main session&#x27;s id (seen in a real session)</td>
+</tr>
+</tbody></table></div>
+<p>What the trial of 2026-12-28 saw in the environment of a command:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Tool</th>
+<th>Command of</th>
+<th>Seen</th>
+</tr></thead><tbody>
+<tr>
+<td>Codex 0.180.0, <code>codex exec</code></td>
+<td>The main session</td>
+<td><code>CODEX_SESSION_ID</code> and <code>CODEX_THREAD_ID</code> with the same id, <code>CODEX_TOOL_CALL_ID</code>, <code>CODEX_VERSION</code></td>
+</tr>
+<tr>
+<td>Codex 0.180.0</td>
+<td>An agent it started</td>
+<td><code>CODEX_SESSION_ID</code> with the main session&#x27;s id, <code>CODEX_THREAD_ID</code> with its own</td>
+</tr>
+<tr>
+<td>OpenCode 1.19.5, <code>opencode run</code></td>
+<td>The main session</td>
+<td><code>OPENCODE=1</code>, <code>OPENCODE_PID</code>, <code>AGENT=1</code>, and no session id</td>
+</tr>
+<tr>
+<td>OpenCode 1.19.5</td>
+<td>An agent it started</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Claude Code 2.1.349, a real session</td>
+<td>A subagent</td>
+<td><code>CLAUDE_CODE_SESSION_ID</code> with the main session&#x27;s id, and <code>CLAUDE_PID</code>, the main session&#x27;s process</td>
+</tr>
+</tbody></table></div>
+<p>OpenCode&#x27;s plugins are asked for the environment of each command by the hook <code>shell.env</code>, which names the session; what a plugin adds arrives in the command (tried). For an agent the hook names the agent&#x27;s own session, so the plugin uses its function that finds the topmost one. That function exists for the hooks already (walter-worker design, <a class="id-ref" href="walter-worker-swarm-design.html#DSGN-N">DSGN-N</a>) and remembers what it found, so a session is looked up once. When it finds none within its time limit, the plugin sets nothing, and the call has no caller.</p>
+<p>Codex stands first because <code>ww task</code> has the same order for the same reason: a Codex that Claude Code started has the names of both (<code>me()</code> in <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a>). Who is nearer in the chain of processes is not looked up (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>).</p>
+<p>When <code>CLAUDE_PID</code> is set and no process has that number, the id of Claude Code counts as missing. In the same way the marks of OpenCode do not count when <code>OPENCODE_PID</code> is set and no process has that number; then the next row is tried. This is one question to the system and starts no program. A value is used when it holds only letters, digits, <code>-</code> and <code>_</code> and at most 80 of them; otherwise it counts as missing.</p>
+<p>Not tried: the interactive Codex (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AV">IMPL-AV</a> does), a Codex older than 0.180.0, and what a hook of Claude Code has in its environment. This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>.</p>
+<a id="dsgn-ae--when-recording-fails"></a><h4 id="DSGN-AE"><a id="dsgn-ae"></a><a class="id-ref" href="#DSGN-AE">DSGN-AE</a> — When recording fails</h4>
+<p><strong>Beside the call.</strong> One thread of the call does everything that belongs to the record: finding the caller, cleaning, the lock below, and writing. The call only hands it a copy of the state and goes on. The thread catches every error, of whatever kind. Each later end of a seat tries again with the whole record, so a short trouble leaves no gap. When the last writing failed, or still goes on after the last second, the call says so at its end, in one line on the error output. The thread does not keep the program alive: at the end the command waits for it for one second at most. Starting the thread and handing over are guarded in the same way. A signal that ends the call is none of these errors and works as before. One that comes while the command waits in that last second ends the waiting; the exit code stays.</p>
+<p>This is needed because the ends of the seats are taken in one loop of the main thread. An error that left this loop would stop all seats that still run. A model&#x27;s name with half a character pair raises such an error, which is none of the operating system (tried).</p>
+<p><strong>The lock.</strong> For as long as it lives, a call holds the system&#x27;s lock (<code>flock</code>) on an empty file beside its record, <code>&lt;call id&gt;.lock</code>. It takes the lock before the first writing and removes the file after the last one. Right after that it opens the file a second time and asks again. When it gets the lock twice, the lock holds nothing on this file system. When it cannot have the lock, or has it twice, the call is not recorded, and that is said like any other error of the record. The open file belongs to the call and not to the thread, so an end of the thread does not free the lock. The system gives a lock back when its holder ends, for whatever reason, and the started tools do not inherit it, because Python does not hand open files to a started program.</p>
+<p>A record with a running seat was <strong>broken off</strong> when nobody holds its lock or the file is gone. The reader then reads the record once more, because the call may have written its end in the meantime. If a seat is still running, it is broken off.</p>
+<ul>
+<li>Tried on Linux on 2026-12-28, 20 times: the lock was held while the call ran and free right after KILL, while three started programs still ran. A look at the lock took about a thousandth of a millisecond.</li>
+<li>macOS has the same call with the same rule. It was not tried there: no Mac was at hand when <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> was built.</li>
+<li>The number of a process is not used, so neither a new process with an old number nor a corrected clock can mislead a reader, and <code>ps</code> is not started.</li>
+</ul>
+<p><strong>Who writes.</strong> Only the call and the import write a record. The page, the terminal and the command show a broken-off seat without writing. They look with a shared lock, which two readers can have at once. The import takes the lock for itself, reads the record again, and writes <code>failed</code>, <code>broken off</code> and <code>found</code>, the present time. When it does not get the lock, it leaves the record to the next import. The call has the lock before its record can be seen, so a reader never stands in its way.</p>
+<p>One bad file costs only itself, in the dashboard, the import and the commands. Only plain files are looked at, whose name holds a real date. A record counts as a whole or not at all: its numbers are whole, not negative, and not larger than the database can hold, its times are times, and everything else is text, which is cleaned when it is read. This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a> and the last part of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>.</p>
+<a id="dsgn-af--the-table-and-the-import"></a><h4 id="DSGN-AF"><a id="dsgn-af"></a><a class="id-ref" href="#DSGN-AF">DSGN-AF</a> — The table and the import</h4>
+<p>The database gets one table, <code>asks</code>, with one row for each asked seat. Its key is <code>call</code> and <code>seat</code>. It has the fields of <a class="id-ref" href="#DSGN-AC">DSGN-AC</a>, and three more that only <a class="id-ref" href="#DSGN-AH">DSGN-AH</a> writes: <code>points</code>, <code>accepted</code> (numbers) and <code>chosen</code> (yes or no), all empty at first. It has indexes on <code>session</code> and <code>started</code>. <code>session</code> does not refer to the table <code>sessions</code>, because a call is often imported before its session is; <code>session_relations</code> leaves the reference out for the same reason (web-dashboard, DSGN-EF).</p>
+<p>One function takes in all record files. It is called by the import after a reply, by the import of all sessions, and at the end of a session, so it needs no job of its own. For each file it first closes what was broken off (<a class="id-ref" href="#DSGN-AE">DSGN-AE</a>) and then stores the seats. A row is brought up to date only while it is <code>running</code>, so an import that read an older state cannot undo a newer one. A row that says <code>running</code> and has no file any more becomes <code>broken off</code>, with the present time as <code>found</code>. Whether the file is there is asked for this one row at that moment, not taken from the list made at the beginning; a call that began in between has a row and is not on the list. The three added values are never touched.</p>
+<p>It removes the file of a call that began more than 48 hours ago when all its seats have ended and are stored, and with it the lock file. A draft, a lock file without a record, and a record that cannot be read go when their name is older than 48 hours. This is the time that the Live page looks back (<code>RECENT_S</code> in <code>live.py</code>), so a file is there as long as a card can need it.</p>
+<p><code>ww analytics repair</code> builds sessions again from their transcripts and deletes rows of sessions that never were. It does not touch <code>asks</code>, because no transcript could bring the rows back. This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a>.</p>
+<a id="dsgn-ag--the-lines-on-the-card"></a><h4 id="DSGN-AG"><a id="dsgn-ag"></a><a class="id-ref" href="#DSGN-AG">DSGN-AG</a> — The lines on the card</h4>
+<p>The function that gives the dashboard its sessions, <code>live_sessions</code>, adds <code>asks</code> to each session: what its card says folded and open. Each of the two has the seats with a line of their own (<code>own</code>) and the text of the last line (<code>last</code>). A seat has <code>tool</code>, <code>model</code>, <code>role</code>, <code>state</code>, <code>reason</code>, <code>started</code> and <code>seconds</code>. So a card gets at most 15 seats, however many its session asked. All of it comes from the files alone. A file whose name is older than 48 hours is skipped without a look at it; the import alone cares for it. A file is read again only when its number in the file system (inode), its time or its size changed. Time and size alone are not enough, because two writings can follow each other within one step of the clock. The hook that runs at every message asks for the short form of the sessions (<code>quick</code>), which leaves <code>asks</code> out.</p>
+<p>A broken-off seat that no import has closed yet has no <code>found</code>. The page takes the moment at which it first saw it so, and keeps that in its memory. After a restart of the dashboard the hour of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a> begins again, until an import has written the time.</p>
+<p>Which seats get a line, their order, and the numbers of the last line are found in one place for both surfaces, <code>card</code> in <a href="../../../../../src/ww/asks.py"><code>src/ww/asks.py</code></a>. How a state is written and what is cut first stands once for the terminal and once for the page, as for the other lines of a card. The label <code>about</code> is not among the fields, so it cannot be shown by mistake. All texts are cleaned like the other texts of a card (terminal-dashboard DSGN-ED).</p>
+<ul>
+<li><strong>Place.</strong> The lines are part of line 5 of the order on a card (ui <a class="id-ref" href="walter-worker-swarm-design.html#DSGN-G">DSGN-G</a>): after what the session does now, before the status block. In the terminal the keys of a question stand below the whole text of the card, so there each line above them pushes them down. This is why a waiting folded card has one line.</li>
+<li><strong>Clock.</strong> The page and the terminal redraw a card only when something on it changed. A running time would change each second, so it is moved like the clock of the state and does not count as a change. In the terminal the lines are a part of the card of their own for this.</li>
+<li><strong>Color.</strong> Running, done and failed take the colors that the states &quot;working&quot;, &quot;ready&quot; and an error have in <a href="../../../../../src/ww/look.py"><code>src/ww/look.py</code></a>. No color is added.</li>
+<li><strong>Samples.</strong> The sample page of the web (<code>/dashboard/#/look</code>) and <code>ww dashboard look</code> get one session with one asked model and one that waits with four, one of them failed.</li>
+</ul>
+<p>No other part of the dashboard uses <code>asks</code>. An asked model makes no card: the calls of Claude Code run in a folder that the Live page leaves out (<code>_own_call</code> in <code>live.py</code>), and those of Codex and OpenCode run without the hooks and the plugin that would write a session down. The Live page for OpenCode (cicidi/walter-worker#273, R4) must keep it so. This implements <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>.</p>
+<a id="dsgn-ah--adding-and-reading"></a><h4 id="DSGN-AH"><a id="dsgn-ah"></a><a class="id-ref" href="#DSGN-AH">DSGN-AH</a> — Adding and reading</h4>
+<p><code>ww session asked</code> and <code>ww session asked-note</code> (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a>) stand beside <code>ww session relate</code>, which also says something about stored sessions. Both take in the record files first. They work on the database and wait for it like every other command; only <code>ww ask</code> must not. Exit codes: 0; 1 when the database cannot be read or written; 2 for a refusal.</p>
+<p>Both write, so neither works where walter-worker&#x27;s folder may not be written, as in Codex&#x27;s sandbox (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a>).</p>
+<p>The commands are thin. Behind them stand two functions that a program calls: one gives the rows of a session or all rows, as in <code>--json</code>; the other sets <code>points</code>, <code>accepted</code> and <code>chosen</code> for a call and a seat and raises a refusal with its reason.</p>
+<h5 id="what-model-team-will-use">What <code>model-team</code> will use</h5>
+<p>cicidi/walter-worker#279 needs four things of this record, and each follows from the clauses above. Nothing else is built for it now.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Need of #279</th>
+<th>What is there</th>
+</tr></thead><tbody>
+<tr>
+<td>Role, team and subject go into the record</td>
+<td>The three labels, as arguments of the function behind <code>ww ask</code> too</td>
+</tr>
+<tr>
+<td>Its commands add what came of a run</td>
+<td>The function behind <code>ww session asked-note</code></td>
+</tr>
+<tr>
+<td>Several calls belong to one run</td>
+<td>Each call gives back its id, and <code>facts.json</code> has it. #279 keeps the ids in the folder of its run</td>
+</tr>
+<tr>
+<td>It must know the calling tool, to compare it with the team&#x27;s main model</td>
+<td>The function of <a class="id-ref" href="#DSGN-AD">DSGN-AD</a></td>
+</tr>
+</tbody></table></div>
+<p>A field for the run itself is not added, because #279 has not said yet what a run is called. A later field breaks no reader.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>As in the <a href="../prd/walter-worker-swarm-prd-call-record.html#out-of-scope">PRD</a>.</p>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<ul>
+<li><strong>The dashboard reads <code>facts.json</code></strong>, and the record only names its folder. Rejected: the caller may delete the folder, a call without a good seat has none, and the file would have to be written at each seat&#x27;s end anyway.</li>
+<li><strong>A record in the folder of the session</strong>, <code>~/.ww/analytics/sessions/&lt;id&gt;/</code>, as the issue proposed. Rejected: sessions of OpenCode and calls without a session have no such folder, the dashboard would have to look into the folder of each session, and that folder is deleted by rules for something else.</li>
+<li><strong><code>ww ask</code> writes into the database.</strong> Rejected: opening it can wait up to 5 seconds for a lock (<code>WAL_PATIENCE</code> in <code>db.py</code>), and a broken database would stand in the way of a call.</li>
+<li><strong>The hooks write the record.</strong> Rejected: see the Problem Statement.</li>
+<li><strong>The full sentence of a failure in the record.</strong> Rejected: a service can repeat a piece of the text in it.</li>
+<li><strong>The chain of parent processes decides which tool called.</strong> Rejected: it needs <code>ps</code>, shows another name for a tool that is a script, says nothing for a command that runs on by itself, and was not tried on macOS; no requirement needs it.</li>
+<li><strong>The number of the process and its start tell whether a call still runs</strong>, as for sessions. Rejected: a corrected clock misleads it, and between the reader&#x27;s look and its writing the call can end; a lock has neither fault.</li>
+<li><strong>A record that is written in the call itself.</strong> Rejected: a disk that hangs would hold the call.</li>
+<li><strong>Added values in the record file.</strong> Rejected: the file is removed after two days, and a value can come later.</li>
+</ul>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>A tool renames its variable, and calls lose their session</td>
+<td>The call is recorded without a caller and is printed by the command. The script that tries the tools before a release checks the variables</td>
+</tr>
+<tr>
+<td>A terminal inherits the variable of a session that started it, for example through a tmux server, and a person&#x27;s call lands on that session&#x27;s card</td>
+<td>When the session&#x27;s process has ended, the id does not count. While it runs, this is accepted: the call is true and only stands in the wrong place, there and in the database</td>
+</tr>
+<tr>
+<td>The page becomes slow with many calls</td>
+<td>Files are read again only when they changed, and are removed after two days when imports run. When none runs, old names are skipped without a look at the files: 10000 names took 1.6 milliseconds in the review&#x27;s trial</td>
+</tr>
+<tr>
+<td>A home folder on a network does not know the lock, or gives it to everybody</td>
+<td>The call says that it is not recorded, and goes on (<a class="id-ref" href="#DSGN-AE">DSGN-AE</a>)</td>
+</tr>
+<tr>
+<td>A terminal inherits the marks of a Codex that has ended, and a session of Claude Code there loses its calls to it</td>
+<td>Accepted: Codex names no process. The calls are recorded and printed, with the wrong session</td>
+</tr>
+<tr>
+<td>The person who reads a killed call as failed does not know that the tool still runs and costs money</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a> says it; <code>ww ask</code> ends its tools in every case but KILL</td>
+</tr>
+<tr>
+<td>Someone reads the table as a score of the models</td>
+<td>Only facts are stored, with the role beside them. The dashboard has no page for it</td>
+</tr>
+<tr>
+<td>The caller writes something private into <code>--about</code></td>
+<td>At most 200 characters, keys are taken out, it is never shown on the dashboard, and the help text says that it is kept (<a class="id-ref" href="walter-worker-swarm-design.html#QUES-AE">QUES-AE</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#DSGN-AC">DSGN-AC</a> to <a class="id-ref" href="#DSGN-AH">DSGN-AH</a> (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>): a thread of its own for the record, a lock in place of the process&#x27;s number, a fixed order of the tools, only the import closes a broken-off call, the size of the text, what the trial saw</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>After the second look by Fable (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>): the lock is tried twice and belongs to the call; a running row asks for its file at that moment; <code>OPENCODE_PID</code>; a signal in the last second</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-AE">DSGN-AE</a> as built: the trouble of the record is said at the end of the call, and only when the last writing failed; the lock was not tried on macOS</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-AG">DSGN-AG</a> as built: the lines are a part of their own in the terminal</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-28</td>
+<td>After the review of the code: <a class="id-ref" href="#DSGN-AC">DSGN-AC</a>, <a class="id-ref" href="#DSGN-AE">DSGN-AE</a>: a bad file costs only itself, the mode of a folder that was there; <a class="id-ref" href="#DSGN-AG">DSGN-AG</a>: a card gets only the lines it shows</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-swarm-design-asking-models.html"><span class="label">Previous</span>walter-worker Swarm — Design: asking other models</a><a class="next" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="label">Next</span>walter-worker Swarm — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

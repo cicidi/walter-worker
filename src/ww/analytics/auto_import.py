@@ -5,7 +5,7 @@ import time
 from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
-from .. import places
+from .. import asks, places
 from . import copies, relations, roster, status_line
 from ..migrate import claude_dir
 from .db import active_minutes, get_db
@@ -813,6 +813,7 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
     if opencode_enabled():
         stats["opencode"] = import_opencode(conn, force=force, verbose=verbose)
 
+    asks.take_in(conn)
     conn.close()
     return stats
 

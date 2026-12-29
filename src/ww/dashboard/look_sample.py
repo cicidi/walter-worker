@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import time
 
+from ..asks import card
 from . import live
 
 MADE = time.time()  # the clocks of the cards go on from here
@@ -48,14 +49,14 @@ def _status(model: str, effort: str, cost: float, minutes: float, *, added: int 
     return {"at": MADE, "model": model, "effort": effort, "cost": cost, "added": added, "removed": removed, "elapsed": minutes * 60_000, "api": api_s * 1000}
 
 
-def _session(sid: str, state: str, seconds: float, *, project: str | None = "shop", folder: str = "shop", feature: str | None = None, **over) -> dict:
+def _session(sid: str, state: str, seconds: float, *, project: str | None = "shop", folder: str = "shop", feature: str | None = None, asks: tuple | list = (), **over) -> dict:
     """`seconds`: how long the state has lasted. The id is as long as a real one, whose first eight signs are shown."""
     known, checkout = BY_NAME.get(feature, {}), FOLDER + folder
     return {"id": f"sample-{sid}", "state": state, "since": MADE - seconds, "last": MADE - seconds, "tmux": None, "name": sid.replace("-", " "),
             "waiting_for": None, "question": None, "ask": None, "ready_for": None, "context": None, "status": None, "reply": None, "prompt": None,
             "tool": None, "detail": None, "background": False, "project": project, "cwd": checkout, "branch": "main", "checkout": checkout,
             "above_checkouts": False, "tab": folder.split("-")[0] if state not in ("unknown", "ended") else None, "place": live.place(project, checkout), "team": None, "agent_name": None, "lead": False, "lead_session": None, "task": None, "prompts": None,
-            "tool_count": None, "active_min": None, "by_script": False, "spec": known.get("spec"),
+            "tool_count": None, "active_min": None, "by_script": False, "asks": card(asks, state, MADE), "spec": known.get("spec"),
             "documents": known.get("documents"), "rules": {"local": 38, "folder": checkout, "url": None}, **over}
 
 
@@ -64,9 +65,16 @@ def _ask(kind: str, question: str = "", answers: tuple = (), **over) -> dict:
             "answers": [{"key": str(i), "label": label, "hint": None, "recommended": "(recommended)" in label} for i, label in enumerate(answers, 1)], **over}
 
 
+def _asked(tool: str, model: str, role: str, state: str, ago: float, seconds: float | None = None, reason: str = "") -> dict:
+    """A model that a session asked with `ww ask`. `ago`: how long ago the call began, in seconds."""
+    return {"call": f"sample-{ago}", "seat": model, "tool": tool, "model": model, "role": role, "state": state, "reason": reason,
+            "started": MADE - ago, "ended": MADE - ago + seconds if seconds else None, "found": None, "seconds": seconds}
+
+
 SESSIONS = [
     _session("invoices-lead", "working", 95, feature="invoices", tmux="shop:0.0", lead=True, team="session-sample-i", prompts=12, tool_count=240, active_min=64,
              tool="Bash", detail="pytest tests/invoices", prompt="Build the invoices. Give the export to a teammate.",
+             asks=[_asked("codex", "gpt-6.3-astra", "critic", "running", 130)],
              reply="The export is with **export**. I am running the tests of the first part now.", context={"tokens": 61_000, "percent": 30},
              status=_status("Opus 5", "high", 0.84, 21, added=310, removed=42, api_s=22)),
     _session("export", "waiting", 30, feature="invoices", tmux="shop:0.1", team="session-sample-i", agent_name="export", lead_session="sample-invoices-lead",
@@ -79,6 +87,8 @@ SESSIONS = [
              context={"tokens": 150_000, "percent": 75}, status=_status("Haiku 5", "low", 0.12, 12, api_s=1)),
     _session("which-colors", "waiting", 140, folder="shop-checkout", branch="feat/checkout", feature="checkout", tmux="desk:1.0", prompts=104, tool_count=1520,
              active_min=410, prompt="What should the pay button look like?", reply="Which color should the pay button have?",
+             asks=[_asked("codex", "gpt-6.3-astra", "critic", "running", 75), _asked("claude", "claude-opus-5-6", "critic", "running", 75),
+                   _asked("opencode", "glm-5.4", "critic", "failed", 75, 4, "not logged in"), _asked("opencode", "deepseek-v4-pro", "", "done", 900, 185)],
              question="Which color should the pay button have?", context={"tokens": 182_000, "percent": 91},
              status=_status("Opus 5", "max", 12.4, 190, added=2400, removed=1800, api_s=940),
              ask=_ask("choice", "Which color should the pay button have?", ("Green (recommended)", "Blue", "The color of the page"), free="4")),

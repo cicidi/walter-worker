@@ -235,7 +235,14 @@ class Value:
 
 
 class Refused(ValueError):
-    """A value that cannot be used; the message says which and why."""
+    """A value that cannot be used; the message says which and why.
+
+    `phrase` says why in a few fixed words, where `ww ask` keeps them of a seat (walter-worker-swarm PRD-BH).
+    """
+
+    def __init__(self, why: str = "", phrase: str = "") -> None:
+        super().__init__(why)
+        self.phrase = phrase
 
 
 class Remark(str):

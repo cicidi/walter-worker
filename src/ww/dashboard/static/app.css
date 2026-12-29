@@ -372,6 +372,17 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color
 .quest-bar > .is-unmarked { background: repeating-linear-gradient(135deg, var(--ocean-500) 0 4px, var(--ocean-700) 4px 8px); }
 .live-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+/* The models the session asked. The state is never cut: first the model gives way, then the role, then the tool. */
+.live-asks { font-size: 0.9rem; color: var(--ink-3); }
+.live-asked { display: flex; white-space: pre; color: var(--ink-2); }
+.live-asked > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.asked-tool { flex: 0 1 auto; }
+.asked-model { flex: 0 10000000000 auto; }
+.asked-role { flex: 0 100000 auto; }
+.asked-state { flex: none; max-width: 100%; font-variant-numeric: tabular-nums; }
+.asked-state[data-state="running"] { color: var(--sky); }
+.asked-state[data-state="failed"] { color: var(--rose); }
+.asked-state[data-state="done"] { color: var(--forest); }
 .live-item [data-live="model"] { white-space: nowrap; }
 .live-item.is-closed, .live-item.is-closed strong { color: var(--ink-3); }
 [data-live="prompts"], [data-live="tool_count"] { display: inline-block; }
