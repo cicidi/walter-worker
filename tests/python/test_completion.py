@@ -99,6 +99,14 @@ def test_a_prompt_and_a_command_that_are_new_are_offered_without_a_restart(typin
     assert offered("migrate") == "migrate the old table" and offered("/new") == "/newest"
 
 
+def test_what_claude_code_wrote_itself_is_never_offered(typing):
+    wrote("here", "[Request interrupted by user]", "2026-12-03T00:00:00.000Z")
+    wrote("here", "[Request interrupted by user for tool use]", "2026-12-03T00:00:01.000Z")
+    assert offered("[R") is None and offered("[Request interrupted by user f") is None
+    wrote("here", "[Release] tag it", "2026-12-01T00:00:00.000Z")
+    assert offered("[R") == "[Release] tag it"
+
+
 def test_the_suggestion_is_the_one_the_card_shows(typing):
     assert offered("run") == SUGGESTED
     typing["suggestion"] = "Run it again"
