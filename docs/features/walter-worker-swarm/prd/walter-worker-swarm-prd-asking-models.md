@@ -194,7 +194,7 @@ The points are checked in this order, and a seat's reason is the first one that 
 **Where a tool's program may lie.** A session could put a program of the same name into a folder that it can write in. So the first program of that name on the PATH is refused, and no later one is taken in its place, when it is found through an entry of the PATH that is no full path, or when the program or the file it links to lies in one of these places:
 
 - a project of the catalog or a worktree of one, whichever folder the command is called from;
-- the calling folder or the checkout it belongs to;
+- the calling folder or the checkout it belongs to. The home folder and the folders above it do not count as a calling folder, because the tools themselves are often installed below the home folder;
 - `/tmp`, and the folder that `TMPDIR` names.
 
 A started tool looks up programs too. As its PATH it gets the folder in which its own program was found and the system's folders `/usr/local/bin`, `/usr/bin` and `/bin`, and nothing else of the caller's PATH. One case stays open: a folder on the PATH in which a session writes and which is in none of these places, such as one of a project that is not in the catalog.
@@ -520,3 +520,4 @@ The second fact names the seats that are not switched off at that moment; those 
 | 0.4.0 | 2026-12-28 | The owner's four answers (ARD-AX): PRD-BC, the rule for Codex, with `--new-folder`; the sandbox is known by two signs, because Codex sets the variable outside it too; a tool's program is not taken from a folder that a session can write in |
 | 0.5.0 | 2026-12-28 | After Fable's look at the rule for Codex: PRD-BC has an allowed form of its own, `--from-codex`, with limits, conditions, the text of the question and what stays open; `--new-folder` is gone; PRD-AP: where a tool's program may lie does not depend on the calling folder; PRD-AV: until the rule is built, Codex asks each time |
 | 0.6.0 | 2026-12-28 | The points that the test plan found open are answered: PRD-AL, PRD-AN to PRD-AR, PRD-AT, PRD-AW; `ask.off` holds for the longer names of a model (PRD-AX); a session cannot choose the folder for temporary files (PRD-BC) |
+| 0.6.1 | 2026-12-28 | PRD-AP: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in `~/.local/bin` |

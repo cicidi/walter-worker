@@ -205,7 +205,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Covers:** PRD-AP
 - **Start.** A program named `codex` writes a marker file at every start, also when it is only asked for its version. A good stand-in program `codex` stands later on the PATH.
 - **Action.** `ww ask --check astra` and `ww ask astra --input q.md --out out`, with the first program found in each of these ways: through the PATH entry `.`, through an empty entry, and through the entry `bin`; in a project of the catalog; in a worktree of one; in the calling folder; in the checkout that the calling folder belongs to; in the folder that `TMPDIR` names; in `/tmp` with `TMPDIR` not set, and with `TMPDIR` naming another folder; as a link in a safe folder that leads to a program in a project; and as a link in a project that leads to a good program. The places that do not depend on the calling folder are also tried from another folder.
-- **Check.** Each time the seat fails the check, and the message says where the refused program lies. The marker file is not there, and the record of the good program later on the PATH is empty. With the first program in a folder outside all of these places, the seat is good.
+- **Check.** Each time the seat fails the check, and the message says where the refused program lies. The marker file is not there, and the record of the good program later on the PATH is empty. With the first program in a folder outside all of these places, the seat is good, also when the command is called from the home folder and the program lies below it.
 - **Runs:** automated, new test in `tests/python/test_ask_check.py`
 - **Result:** not run
 
@@ -646,3 +646,4 @@ Not covered, because walter-worker does nothing there that could be seen: the sa
 |---|---|---|
 | 0.1.0 | 2026-12-28 | TST-BA to TST-DD, written from the PRD part and the decisions alone (ARD-AP, ARD-AT); not reviewed |
 | 0.2.0 | 2026-12-28 | The open points are answered in PRD 0.6.0. TST-BP, TST-BR, TST-BU, TST-CE, TST-CL, TST-CN and TST-CZ ask for more; TST-CR leaves the owner's settings files alone, and TST-CQ shows that part without cost; one session less in TST-CS |
+| 0.2.1 | 2026-12-28 | TST-BR: a call from the home folder (PRD 0.6.1) |

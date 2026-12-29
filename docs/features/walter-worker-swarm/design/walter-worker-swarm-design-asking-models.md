@@ -44,7 +44,7 @@ An adapter offers these two operations. They are all that the command knows of a
 
 Both start their programs with one function of the adapter, `command`. It gives the arguments, the variables and the folder for a seat. Its argument `service` is the address of a test service. `ask` never sets it, and an address that is not on the machine itself is an error. Only `scripts/try_ask_tools.py` sets it (PRD-AO). With it, Claude Code gets `ANTHROPIC_BASE_URL`, Codex a provider of its own by `-c model_providers`, and OpenCode the `baseURL` of the provider in its settings text, each with an invented key. All three ways were tried.
 
-`ww task run` keeps its own way of starting an agent. Only the function that waits for a program and ends it is shared (DSGN-Y).
+`ww task run` keeps its own way of starting an agent. Nothing of it is shared (DSGN-Y).
 
 ### DSGN-S — Seats, teams and switches in the settings
 
@@ -107,7 +107,7 @@ claude -p --safe-mode --setting-sources "" --tools "" --disable-slash-commands -
 | `--no-session-persistence` | No conversation is kept | Tried: no file under `projects` afterwards |
 | All forms of PRD-AO of naming a file or a command | Sent as text, in one request | Tried |
 
-The answer is complete when the last event says so without an error and the model stopped by itself, and not because it reached its longest answer.
+The answer is complete when the last event says so without an error and the model stopped by itself, and not because it reached its longest answer. A level that Claude Code does not know is no error for it: it writes "Unknown --effort value" on the error output and uses its default (tried). The check keeps such a level away, and the adapter takes these words as a failure besides.
 
 `claude_env` of `src/ww/memory/llm.py` is not used here. It takes out four variables, none of them when `llm.keep_claude_env` is on, and it leaves those that lead Claude Code to the Claude of another company's cloud, such as `CLAUDE_CODE_USE_BEDROCK`. The adapter passes on only what DSGN-Y lists, and `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_OAUTH_TOKEN` besides. With `llm.keep_claude_env` on, the seat fails the check (PRD-AP); that setting is the only sign.
 
@@ -217,7 +217,7 @@ A started program gets a PATH made of the folder its program was found in, befor
 
 The text goes to standard input. No argument holds any part of it.
 
-**Stopping.** `_wait` in `src/ww/tasks.py` does this already for one program: at the time limit and at Ctrl-C it ends the whole group. It reads the standard output only. `ww ask` needs the error output too, because the reasons stand there, so `_wait` gets an option for it and stays as it is for `ww task run`. The programs of the check are started and ended the same way. With several programs in threads, Ctrl-C, TERM and HUP, the signal of a closed terminal, reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that has made a group or a session of its own is found by the list of processes: before anything is ended, the command reads which process started which, and ends all that come from its own programs. Only one whose starter has already ended is not found. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
+**Stopping.** `src/ww/ask_run.py` starts and ends every program of `ww ask` and `ww models`, those of the check too. `_wait` in `src/ww/tasks.py` does something like it for the one program of `ww task run`, but it reads the standard output only and knows no threads; it stays as it is. With several programs in threads, Ctrl-C, TERM and HUP, the signal of a closed terminal, reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that has made a group or a session of its own is found by the list of processes: the command stops its own programs, reads which process started which, stops what it found, and looks again until nothing new is there; then it ends them all. Stopped first, none can start another one in between. Only one whose starter has already ended is not found. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
 
 **Keys.** `src/ww/redact.py` gets a second function beside `redact`, with the same patterns and the three gentler rules of PRD-AQ. It gives the text back together with the line and the kind of each place. `redact` itself does not change. The new function was tried in a draft: it takes out all 43 secrets of `tests/python/test_redact.py`, leaves its 18 ordinary texts, and changes one place in the 93 documents under `docs/features`, where `redact` changes seven. It runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.
 
@@ -313,3 +313,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.4.0 | 2026-12-28 | DSGN-AB: the rule for Codex, tried with 0.180.0 (ARD-AX); DSGN-Z: Codex sets its variable outside the sandbox too, so a second sign is needed |
 | 0.5.0 | 2026-12-28 | Follows PRD 0.5.0. DSGN-AB: the allowed form, the record, the conditions, more trials (forms of the line, variables of a trusted project); DSGN-Y: which program is started, and the PATH it gets |
 | 0.5.1 | 2026-12-28 | Follows PRD 0.6.0: how a program with a session of its own is ended, and the folder for temporary files in the record |
+| 0.5.2 | 2026-12-28 | DSGN-Y: `ww ask` ends its programs with a function of its own, and `_wait` stays as it is; DSGN-U: what Claude Code says of a level it does not know |
