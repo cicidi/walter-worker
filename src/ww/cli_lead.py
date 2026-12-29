@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import sys
 from pathlib import Path
 
 import click
@@ -23,6 +24,10 @@ def _live() -> list[dict]:
     return lead.live_now()
 
 
+def _in_terminal() -> bool:
+    return sys.stdin.isatty()
+
+
 def _choose(inside: list[Path]) -> Path:
     """Ask which checkout of a folder that only holds checkouts the lead works in: a lead has one (PRD-H)."""
     from . import lead
@@ -30,8 +35,9 @@ def _choose(inside: list[Path]) -> Path:
     click.echo("This folder holds checkouts and is none itself. A lead works in one checkout: "
                "type its number, or pass --checkout <folder>.", err=True)
     for number, at in enumerate(inside, 1):
-        state = "ready" if not lead.missing(at) else "not ready"
-        click.echo(f"  {number}. {at.name}  [{lead.feature_of(at)['feature'] or 'no feature'}]  {state}", err=True)
+        feature = lead.feature_of(at)["feature"]
+        state = "not ready" if lead.missing(at) else "ready, spec not complete" if lead.unwritten(at, feature) else "ready"
+        click.echo(f"  {number}. {at.name}  [{feature or 'no feature'}]  {state}", err=True)
     return inside[click.prompt("Which one", type=click.IntRange(1, len(inside)), err=True) - 1]
 
 
@@ -130,7 +136,8 @@ def register_lead(main_group: click.Group) -> None:
         lacks = lead.missing(root)
         if lacks:
             raise click.ClickException(f"A lead cannot hand out work in {root}:\n  - " + "\n  - ".join(lacks))
-        if shut := lead.gate(root, lead.feature_of(root)["feature"]):
+        feature = lead.feature_of(root)["feature"]
+        if shut := lead.gate(root, feature):
             raise click.ClickException(shut)
         if not replace and (other := lead.running_lead(_live(), root, os.environ.get("CLAUDE_CODE_SESSION_ID", ""))):
             raise click.ClickException(
@@ -141,6 +148,11 @@ def register_lead(main_group: click.Group) -> None:
             raise click.ClickException(
                 "This shell is not inside tmux, so the teammates would get no panes of their own. "
                 "Run it in a tmux window, or pass --no-panes to keep the teammates inside the lead.")
+        if absent := lead.unwritten(root, feature):
+            click.echo(f"The spec of {feature} is not complete: docs/features/{feature}/ lacks {', '.join(absent)}. "
+                       "Better talk the spec through before a lead hands out work. This is a hint: a lead can start without it.", err=True)
+            if not only_print and _in_terminal():
+                click.confirm("Start the lead now", default=True, abort=True, err=True)
         project = lead.project_at(root, _catalog())
         argv = lead.start_argv(root, panes=not no_panes, checked=not no_task_hook, project=project)
         if not no_panes:
