@@ -1,0 +1,41 @@
+[1;2m[38;5;255m[48;5;238m› [0m[38;5;255m[48;5;238mcase:wfiles
+[39m[48;5;22m    [2m   [0m[38;5;189m[48;5;22mqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+[2m[39m[49m    + Show details
+[0m
+■ Conversation interrupted - use /feedback if something went wrong
+
+[38;5;255m[48;5;238m
+[1;2m› [0m[38;5;255m[48;5;238mcase:wctx
+
+[39m[49m
+[2m• [0;1mEdited[0m /var/tmp/ww-275/other/notes180.txt ([38;5;2m+1[39m [38;5;1m-1[39m)
+[48;5;52m    [2m2 [0m[38;5;1m[48;5;52m-[38;5;189mtwo[39m
+[48;5;22m    [2m2 [0m[38;5;2m[48;5;22m+[38;5;189m2 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+[39m    [2m   [0m[38;5;189m[48;5;22myyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+[2m[39m[49m    + Show details
+[0m
+■ Conversation interrupted - use /feedback if something went wrong
+
+[38;5;255m[48;5;238m
+[1;2m› [0m[38;5;255m[48;5;238mcase:wgap
+
+[39m[49m
+[2m• [0;1mAdded[0m /var/tmp/ww-275/other/w2.txt ([38;5;2m+1[39m [38;5;1m-0[39m)
+[48;5;22m    [2m1 [0m[38;5;2m[48;5;22m+[38;5;189mx
+[39m    [2m   [0m[38;5;189m[48;5;22m
+[39m    [2m   [0m[38;5;189m[48;5;22m
+[2m[39m[49m    + Show details
+[0m
+
+  [1mWould you like to make the following edits?[0m
+
+  Description: [3mApply proposed file edits[0m
+  Destination: [1m/var/tmp/ww-275/other/w2.txt[0m
+
+
+[1;7m› 1. Yes, proceed (y)
+[0m  2. Yes, and don't ask again for these files ([1ma[0m)
+  3. No, and tell Codex what to do differently ([1mesc[0m)
+
+  [2mPress [0;1menter[0;2m to confirm or [0;1mesc[0;2m to cancel
+110 40 1

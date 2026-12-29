@@ -88,6 +88,18 @@ def test_the_approvals_and_the_line_of_codex_0_180_are_read():
     assert reading(screen("line_180"), "Go on?")["kind"] == "text"
 
 
+@pytest.mark.parametrize("name", ["fold_180", "foldgap_180", "foldfiles_180"])
+def test_an_edit_that_codex_0_180_folds_takes_no_answer(name):
+    """It shows three rows of each file. The end of a long line is then left out, and the count of the lines is right all the same."""
+    ask = reading(screen(name))
+    assert ask["flag"] == answers.FOLDED and ask["answers"] == [] and ask["free"] is None and ask["command"] is None
+
+
+def test_an_edit_that_is_shorter_than_the_fold_is_whole():
+    ask = reading(screen("twofiles_180"))
+    assert ask["flag"] is None and re.findall(r"(?m)^ +\d ([+-]\w)", ask["command"]) == ["+a", "+b", "+c"]
+
+
 def test_the_line_of_codex_0_180_is_surely_empty_or_takes_nothing():
     assert reading(screen("fakeline_180"), waiting=False)["free"] == ""  # a reply that draws such a line above changes nothing
     for name in ("typing_180", "shell_180", "newdialog_180", "center_180"):  # center: the Command Center beside the session

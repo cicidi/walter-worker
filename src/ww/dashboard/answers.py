@@ -319,9 +319,12 @@ CODEX_RUNS = re.compile(r"[•◦] .*\([^()]*esc to interrupt\)$")
 CODEX_FILE = re.compile(r"(?:• (?:Added|Edited|Deleted)|  └) (.+) \(\+(\d+) -(\d+)\)$")  # the head of an edit, and of each of its files
 CODEX_LINE = re.compile(r" {4,}\d+ ([+ -])")
 STYLES = {"1": "bold", "2": "dim", "3": "italic"}
+CODEX_MORE = "+ Show details"  # the row below an edit in 0.180.0, which shows only the first rows of each file
+CODEX_FOLD = 3  # so many
 CODEX_ROWS = 3000  # of a pane, from its end; a prompt that begins above them is taken as cut
 FORGED = "it holds a line that looks like a prompt of Codex"
 CODEX_RULE = re.compile(r"─{20,}$")  # since 0.180.0 the line to type on stands between two of them
+FOLDED = "Codex shows only the beginning of the edit"
 TYPED = "a text stands on its line already"
 NO_PANE = "no tmux window shows it now; one that was open before the title was set has to be opened again"
 TWO_PANES = "more than one tmux window shows it"
@@ -452,7 +455,7 @@ def _codex_approval(rows: list[str], styles: list[list[frozenset]], foot: int) -
         said = _codex_said(rows[top:first], CODEX_SAYS[title])
         if title == CODEX_EDIT and said:
             command = _codex_edit(rows[:titles[0]], [row.partition(": ")[2] for row in said if row.startswith("Destination: ")])
-        flag = None if command and said is not None else UNKNOWN
+        flag = UNKNOWN if not command or said is None else FOLDED if title == CODEX_EDIT and _codex_folded(command) else None
     if flag:
         return codex_flagged(flag, seen=title if len(titles) == 1 else "")
     question = " · ".join([*said, title])
@@ -488,6 +491,21 @@ def _codex_edit(above: list[str], files: list[str]) -> str | None:
             or len(named) != len(files) or not all(file == name or file.endswith("/" + name) for file, name in zip(files, named))):
         return None
     return "\n".join([above[top][2:], *(row[2:] for row in above[top + 1:end])])
+
+
+def _codex_folded(edit: str) -> bool:
+    """Whether a part of an edit can be missing: one of its files has as many rows as Codex shows of it at most."""
+    rows = edit.split("\n")
+    if CODEX_MORE not in map(str.strip, rows):
+        return False
+    shown = [0]
+    for row in rows[1:]:
+        if row.startswith("└ "):
+            shown[-1] -= 1  # the empty row before the next file
+            shown.append(0)
+        elif row.strip() != CODEX_MORE:
+            shown[-1] += 1
+    return max(shown) >= CODEX_FOLD
 
 
 # ---- tmux --------------------------------------------------------------------------------------
