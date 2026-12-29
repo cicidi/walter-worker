@@ -133,3 +133,10 @@ def test_the_catalog_of_codex_offers_no_tool(world):
     (catalog,) = world.record("codex")[0]["files"]
     (entry,) = json.loads(catalog)["models"]
     assert (entry["slug"], entry["shell_type"], entry["experimental_supported_tools"]) == ("gpt-6.3-astra", "disabled", [])
+
+
+def test_an_answer_at_another_level_than_the_one_asked_for_is_a_failure(world):
+    world.plan("claude", reply={"stderr": "Warning: Unknown --effort value 'high' — ignoring it and using the default effort. Valid values: low."})
+    assert world.ask("opus").code == 1 and "did not use the level" in world.facts()["seats"][0]["reason"]
+    world.plan("claude", reply={"stderr": "[claude-code:unrecognized_model] the effort of a list"})
+    assert world.ask("opus", out="out2").code == 0

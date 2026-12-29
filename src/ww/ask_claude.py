@@ -75,7 +75,7 @@ class Claude(Tool):
             raise self.no_end(done)
         if (why := last.get("stop_reason")) not in ("end_turn", "stop_sequence"):
             raise Failed(f"the answer is not complete: Claude Code stopped for the reason {why}")
-        if re.search(r"(?i)\beffort\b", done.err):
+        if "Unknown --effort value" in done.err:  # it says so and goes on with the level it has by default
             raise Failed(f"Claude Code did not use the level: {done.err}")
         used = last.get("usage") or {}
         read = [used.get(k) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")]
