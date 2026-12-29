@@ -63,7 +63,8 @@ for (const [name, input, output] of JSON.parse(steps)) {
     continue
   }
   if (name[0] === "&") {
-    hooks[name.slice(1)](input, output).catch(() => {})
+    const ended = (how: string) => () => console.log(how + JSON.stringify(output))
+    hooks[name.slice(1)](input, output).then(ended("went on late: "), ended("stopped late: "))
     continue
   }
   try {
@@ -246,6 +247,17 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   sleep 1
   [ -s "$TEST_TMP/pid" ]
   ! kill -0 "$(cat "$TEST_TMP/pid")"
+}
+
+@test "a call that the user stopped while the script ran does not go on, and the next one does" {
+  _copy
+  # The first script of a session hangs, a later one answers at once.
+  printf '[ -e "%s/pid" ] && exit 0; sleep 300 & echo $! > "%s/pid"; wait\n' "$TEST_TMP" "$TEST_TMP" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
+  _esc() { printf '["event",{"event":{"type":"session.error","properties":{"sessionID":"%s","error":{"name":"%s"}}}}]' "$1" "$2"; }
+  old="$(_tool write '{"filePath":"old.py","content":"x"}' | sed 's/"/"\&/')"
+  _drive "[$old,[\"wait\",1000],$(_esc ses_2 MessageAbortedError),$(_esc ses_1 APIError),[\"wait\",300],[\"sh\",\"kill -0 \$(cat $TEST_TMP/pid) && echo it runs\"],$(_esc ses_1 MessageAbortedError),$(_tool write '{"filePath":"new.py","content":"x"}'),[\"wait\",500],[\"sh\",\"! kill -0 \$(cat $TEST_TMP/pid) 2>/dev/null && echo it is gone\"]]"
+  [[ "$status" = 0 && "$output" == *"it runs"*'stopped late: {"args":{"filePath":"old.py"'*"it is gone" ]]
+  [[ "$output" == *'went on: {"args":{"filePath":"new.py"'* && "$output" != *"went on late"* ]]
 }
 
 @test "the edit gate has the time it gives ww feature activate" {

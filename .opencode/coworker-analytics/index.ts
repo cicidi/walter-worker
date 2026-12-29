@@ -43,6 +43,8 @@ export default {
     // What the scripts said to calls that go on, for each session, until one of its tools has an output. A tool that
     // fails has none.
     const notes = new Map<string, string[]>()
+    // For each session what tells its running calls that the user stopped them. The calls after that get a new one.
+    const stops = new Map<string, AbortController>()
 
     // The session the user talks to: a subagent is a session with a parent. null when OpenCode does not say;
     // it is then asked again the next time.
@@ -64,13 +66,14 @@ export default {
     }
 
     // What on-pre-tool.sh says to a call. An error of ours lets it go on, so only a refusal stops a call.
-    async function judged(tool: string, id: string, args: any): Promise<any> {
+    async function judged(tool: string, id: string, args: any, stop: AbortSignal): Promise<any> {
       try {
         const call = asOurs(tool, args, input.directory)
         if (!call || !isOn()) return {}
         const top = await topOf(id)
         const agent = !top || top === id ? {} : { agent_id: id }
-        const said = await hook("on-pre-tool.sh", { session_id: top ?? id, ...call, cwd: input.directory, ...agent })
+        const payload = { session_id: top ?? id, ...call, cwd: input.directory, ...agent }
+        const said = await hook("on-pre-tool.sh", payload, stop)
         return said.hookSpecificOutput ?? {}
       } catch {
         return {}
@@ -100,7 +103,11 @@ export default {
 
     return {
       async "tool.execute.before"({ tool, sessionID }, { args }) {
-        const said = await judged(tool, sessionID, args)
+        if (!stops.has(sessionID)) stops.set(sessionID, new AbortController())
+        const stop = stops.get(sessionID)!.signal
+        const said = await judged(tool, sessionID, args, stop)
+        // OpenCode calls the tool also when the user stopped the session while the script ran.
+        if (stop.aborted) throw new Error("The user stopped this call.")
         if (said.permissionDecision === "deny") throw new Error(said.permissionDecisionReason)
         if (said.additionalContext) notes.set(sessionID, [...(notes.get(sessionID) ?? []), said.additionalContext])
       },
@@ -144,6 +151,11 @@ export default {
           }
           if (event.type === "session.idle" && !subagents.has(event.properties.sessionID)) {
             toSummarise.add(event.properties.sessionID)
+          }
+          if (event.type === "session.error" && event.properties.error?.name === "MessageAbortedError") {
+            const id = event.properties.sessionID ?? ""
+            stops.get(id)?.abort()
+            stops.delete(id)
           }
           if (event.type === "session.deleted") toSummarise.delete(event.properties.info.id)
         } catch {}
