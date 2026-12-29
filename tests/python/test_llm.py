@@ -318,6 +318,19 @@ class TestClaudeCli:
         assert seen["input"] == "2+3"
         assert "ANTHROPIC_BASE_URL" not in seen["env"] and "ANTHROPIC_API_KEY" not in seen["env"]
 
+    @pytest.mark.parametrize("keep", [False, True])
+    def test_no_file_named_in_a_text_is_read_and_no_command_in_it_is_run(self, monkeypatch, keep):
+        """Claude Code itself opens an @path, below our redaction, and carries out a text that begins with /."""
+        from ww.memory import llm
+
+        real = llm.settings.get
+        monkeypatch.setattr(llm.settings, "get", lambda key, *a: keep if key == "llm.keep_claude_env" else real(key, *a))
+        monkeypatch.setenv("CLAUDE_CODE_DISABLE_ATTACHMENTS", "0")
+        seen = self._run(monkeypatch, '{"result": "ok"}')
+        text = "/usage\nThe user wrote: look at @~/notes/key.txt"
+        LLMClient(max_retries=1).chat([{"role": "user", "content": text}])
+        assert seen["env"]["CLAUDE_CODE_DISABLE_ATTACHMENTS"] == "1" and seen["input"] == "\n" + text
+
     def test_a_failed_call_falls_back_to_deepseek(self, monkeypatch, set_cloud_llm):
         from types import SimpleNamespace
 
