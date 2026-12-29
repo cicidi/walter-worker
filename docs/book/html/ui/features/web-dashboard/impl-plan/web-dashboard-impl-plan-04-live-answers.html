@@ -67,7 +67,7 @@
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #131）</p>
 <p>The live states read the pane of an idle or ready session too, and give <code>ask</code> of kind <code>prompt</code> with its <code>suggestion</code> (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-DK">DSGN-DK</a>); the card shows the suggestion and fills the box with it. The state&#x27;s badge shows the figures of <a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DO">IMPL-DO</a></p>
-<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DR">IMPL-DR</a>, <a class="id-ref" href="#IMPL-EJ">IMPL-EJ</a></p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DR">IMPL-DR</a>, <a class="id-ref" href="#IMPL-EJ">IMPL-EJ</a>, <a class="id-ref" href="#IMPL-EK">IMPL-EK</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-FF">TST-FF</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-FG">TST-FG</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-FH">TST-FH</a> pass, and the change is deployed on port 8099.</p>
 <a id="impl-dr--workings-figure"></a><h3 id="IMPL-DR"><a id="impl-dr"></a><a class="id-ref" href="#IMPL-DR">IMPL-DR</a> — Working&#x27;s figure</h3>
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #136）</p>
@@ -79,8 +79,14 @@
 <p><strong>状态：</strong> 已完成 2026-12-28（commits <code>cc0ab640</code>, <code>8ad5aa80</code>, <code>a9891b1f</code>）</p>
 <p>The rules of the terminal dashboard move from <code>tui/hints.py</code> to <code>dashboard/completion.py</code>, which loads without Textual. A new request gives the page the completed text (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-DK">DSGN-DK</a>). The page draws the rest over the line and takes the keys (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-DG">DSGN-DG</a>). Issue cicidi/walter-worker#271.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DP">IMPL-DP</a></p>
-<p><strong>挡住：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EK">IMPL-EK</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HO">TST-HO</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HP">TST-HP</a> pass, and <a href="../../../../../../../tests/tui/test_typing.py"><code>tests/tui/test_typing.py</code></a> passes unchanged.</p>
+<a id="impl-ek--answer-a-session-of-codex"></a><h3 id="IMPL-EK"><a id="impl-ek"></a><a class="id-ref" href="#IMPL-EK">IMPL-EK</a> — Answer a session of Codex</h3>
+<p><strong>状态：</strong> 已完成 2026-12-28（commits <code>47824c19</code>, <code>7bffdf9f</code>, <code>a727a80f</code>, <code>a45c3486</code>, <code>78c94339</code>, <code>a36348e8</code>）</p>
+<p><code>answers.py</code> gets a reader for the screen of Codex, and <code>live.py</code> finds the pane by its title (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>). <code>codex_title.py</code> holds the setting for it, which <code>ww setup</code> offers to write. <code>send</code> pastes the answer to a text question, refuses a text with <code>!</code> and looks at the line after Enter. The text of an edit or a command comes from <code>open_calls</code> in <code>analytics/codex.py</code>. <code>answer</code> in <code>live.py</code> holds the lock of the pane (<a class="id-ref" href="../design/web-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a>). The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DP">IMPL-DP</a>, <a class="id-ref" href="#IMPL-EJ">IMPL-EJ</a></p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HQ">TST-HQ</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-answers.html#TST-HR">TST-HR</a> pass, and the cases that <a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a> had before pass unchanged.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -141,6 +147,16 @@
 <td>0.10.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-EJ">IMPL-EJ</a>, done</td>
+</tr>
+<tr>
+<td>0.11.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-EK">IMPL-EK</a>, done</td>
+</tr>
+<tr>
+<td>0.11.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-EK">IMPL-EK</a>: the source of an edit and the lock</td>
 </tr>
 </tbody></table></div>
       </div>

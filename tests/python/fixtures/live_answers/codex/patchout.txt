@@ -1,0 +1,42 @@
+
+[2m╭───────────────────────────────────────╮[0m
+[2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
+[2m│                                       │[0m
+[2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
+[2m│ directory: [0m/home/ada/trial/proj[2m       │[0m
+[2m╰───────────────────────────────────────╯[0m
+
+  [1mTip:[0m [3mNew[0m Build faster with Codex.
+
+[2m[38;5;3m⚠ 1 startup issue · ctrl + t for details[0m
+
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /home/ada/trial/codexhome/hooks.json[39m
+
+
+[1;2m› [0mcase:patchout
+
+
+[2m• [0;1mAdded[0m /home/ada/trial/outside.txt ([38;5;2m+2[39m [38;5;1m-0[39m)
+[48;5;22m    [2m1 [0m[38;5;2m[48;5;22m+[38;2;205;214;244mhello[39m
+    [2m2 [0m[38;5;2m[48;5;22m+[38;2;205;214;244mthere[39m
+[49m
+
+  [1mWould you like to make the following edits?[0m
+
+  Description: [3mApply proposed file edits[0m
+  Destination: [1m/home/ada/trial/outside.txt[0m
+
+[1m[38;5;6m› 1. Yes, proceed (y)[0m
+  2. Yes, and don't ask again for these files ([2ma[0m)
+  3. No, and tell Codex what to do differently ([2mesc[0m)
+
+  [2mPress enter to confirm or esc to cancel
+
+
+
+
+
+
+
+
+120 40 0

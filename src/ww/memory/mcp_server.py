@@ -50,7 +50,7 @@ def search_mem0(query: str, top_k: int = 5, min_score: float = 0.3) -> list[dict
     """Search mem0 vector memory for relevant past lessons and patterns, and Claude Code's own memory."""
     from . import claude_memory
     from .mem0_client import Mem0Client
-    own, unread = claude_memory.find(query, limit=min(top_k, claude_memory.SHOWN))
+    own, unread = claude_memory.find(query, limit=top_k)
     try:
         client = Mem0Client.from_config()
         results = client.search(query=query, top_k=top_k, min_score=min_score)
