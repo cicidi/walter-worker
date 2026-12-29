@@ -111,7 +111,7 @@ The rules of the terminal dashboard move from `tui/hints.py` to `dashboard/compl
 
 **状态：** 已完成 2026-12-28（commits `47824c19`, `7bffdf9f`, `a727a80f`, `a45c3486`, `78c94339`, `a36348e8`）
 
-`answers.py` gets a reader for the screen of Codex, and `live.py` finds the pane by its title (DSGN-EG). `codex_title.py` holds the setting for it, which `ww setup` offers to write. `send` pastes the answer to a text question, refuses a text with `!` and looks at the line after Enter. The text of an edit comes from `open_call` in `analytics/codex.py`. `answer` in `live.py` holds the lock of the pane (DSGN-DH). The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.
+`answers.py` gets a reader for the screen of Codex, and `live.py` finds the pane by its title (DSGN-EG). `codex_title.py` holds the setting for it, which `ww setup` offers to write. `send` pastes the answer to a text question, refuses a text with `!` and looks at the line after Enter. The text of an edit or a command comes from `open_calls` in `analytics/codex.py`. `answer` in `live.py` holds the lock of the pane (DSGN-DH). The empty line names the agent, and the completion offers Codex no command. The line on the page takes the next prompt also when a reply came between two looks at the session. Issue cicidi/walter-worker#275.
 
 **依赖：** IMPL-DP, IMPL-EJ
 

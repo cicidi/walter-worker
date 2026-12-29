@@ -103,9 +103,9 @@
 <p>A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.</p>
 <p>Four things stop an answer before a key is pressed, for Claude Code and for Codex:</p>
 <ul>
-<li><strong>The pane is in copy mode</strong>, where a key scrolls and does not reach the session, or tmux sends its keys to every pane of the window (<code>synchronize-panes</code>). tmux says so in the same call that reads the screen. The card keeps its question, and the answer is refused with the reason.</li>
+<li><strong>The pane is in copy mode</strong>, where a key scrolls and does not reach the session, or tmux sends its keys to every pane of the window (<code>synchronize-panes</code>). tmux says so in the same call that reads the screen. The card keeps its question, and the answer is refused with the reason. The advice is to leave the mode with <code>q</code>, which ends it with the keys of vi and of emacs alike (tried in tmux 3.4 on 2026-12-28) and which a prompt of Codex ignores. Enter must not be named: with the keys of vi it ends the mode, and a second one takes the marked answer.</li>
 <li><strong>Another answer is on its way to this pane.</strong> One answer at a time holds a lock on a file per pane, in <code>~/.ww/analytics/answers/</code>, from the last reading of the screen until the question it answered is gone from it, or for two seconds at most. The page and <code>ww dashboard</code> use the same lock.</li>
-<li><strong>Another answer was given after this one was asked for.</strong> The file holds the time of the last one. So a double click cannot allow the prompt that comes next.</li>
+<li><strong>Another answer was given after this one was asked for.</strong> The file holds the time of the last one. A time that lies in the future or cannot be read stops nothing. So a double click cannot allow the prompt that comes next.</li>
 <li><strong>The text holds a control character</strong> other than a tab or a new line. It could end the paste, and the rest would then press keys.</li>
 </ul>
 <p>For a session of Codex see <a class="id-ref" href="#DSGN-EG">DSGN-EG</a>.</p>
@@ -134,9 +134,9 @@
 <a id="dsgn-eg--a-session-of-codex"></a><h3 id="DSGN-EG"><a class="id-ref" href="#DSGN-EG">DSGN-EG</a> — A session of Codex</h3>
 <p>Codex draws its prompts in another way than Claude Code, so the reader has a part of its own for it (<code>read_codex</code> in <code>answers.py</code>). It gives the same result: a question, its answers, the line of free text, the mark and the flag. The page and the terminal dashboard draw and send that result as they do for Claude Code. This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GF">PRD-GF</a>.</p>
 <h4 id="the-window">The window</h4>
-<p>Codex has no list that tells which window shows a session. The window is found by its title (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DZ">ARD-DZ</a>). With <code>terminal_title = [&quot;thread-id&quot;]</code> under <code>[tui]</code> in its <code>config.toml</code>, Codex writes the session&#x27;s id into the title of its window. tmux keeps that title for each pane. A pane counts for a session only when all of this holds:</p>
+<p>Codex has no list that tells which window shows a session. The window is found by its title (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DZ">ARD-DZ</a>). With <code>terminal_title = [&quot;thread-id&quot;]</code> under <code>[tui]</code> in its <code>config.toml</code>, Codex writes the session&#x27;s id into the title of its window. tmux keeps that title for each pane. In 0.154.0 a sign that turns (<code>⠋</code>, <code>⠙</code> and so on) stands behind it for about 40 ms when a turn begins. A pane counts for a session only when all of this holds:</p>
 <ul>
-<li>Its title is the id and nothing else. Codex writes the first 29 of the 36 characters and three points; both forms are taken. An id that stands inside a longer title does not count.</li>
+<li>Its title is the id and nothing else. Codex writes the first 29 of the 36 characters and three points; both forms are taken, also with that one sign behind them. An id that stands inside a longer title does not count.</li>
 <li>It is the only pane of the tmux server with that title, and no second session shown on the page has the same 29 characters.</li>
 <li>Codex runs in the foreground of that pane, as <code>ps</code> tells it. The background server and <code>codex exec</code> do not count.</li>
 </ul>
@@ -226,7 +226,12 @@
 <li>The rows above the command have the names known here: the environment, the reason, a permission rule.</li>
 <li>It holds no sign that a terminal does not show as it is.</li>
 </ul>
-<p>Every row between the title and the answers is shown, as the question or as the command. So a text that is made to look like a part of the prompt can shift the border between the two, but its rows are still on the card. Codex leaves out signs that steer a terminal or are not seen; its own prompt does not show them either.</p>
+<p>Every row between the title and the answers is shown, as the question or as the command. So a text that is made to look like a part of the prompt can shift the border between the two, but its rows are still on the card. Codex draws no tab, no sign that steers a terminal and none that is not seen: <code>touch</code>, a tab and <code>a.txt</code> stand there as <code>toucha.txt</code>. Its prompt does not name the folder and the shell that a call can ask for either. So the command is looked up among the calls without a result in the session&#x27;s own file (see &quot;When an edit is certain&quot;):</p>
+<ul>
+<li>When one of them fits what is drawn, the card shows it as the model wrote it. A tab stays a tab, and a sign that is not seen is named, such as <code>&lt;U+200D&gt;</code>. The folder and the shell stand before the reason when the call names them.</li>
+<li>When two that differ are drawn alike, the prompt is flagged.</li>
+<li>When none fits, the card shows what is drawn. A tab or such a sign is then not seen, and a folder or a shell is not named. This holds for a command that a program of the model runs (a tool such as <code>exec</code>).</li>
+</ul>
 <p>When one reply asks for two commands, Codex shows the prompts one after the other. The command stands inside its prompt, so the one on the card is the one that is allowed (tried with both versions, three replies each).</p>
 <h4 id="when-an-edit-is-certain">When an edit is certain</h4>
 <p>The prompt of an edit names only its files. The screen cannot say which edit is meant, or whether all of it is there. Seen on 2026-12-28:</p>
@@ -241,10 +246,10 @@
 <li>In the turn that runs, exactly one call has no result.</li>
 <li>That call is an edit: the tool <code>apply_patch</code>, or a shell command that holds a patch.</li>
 <li>The patch names as many files as the prompt, and they fit each other.</li>
-<li>It holds no sign that is not shown as it is, except tabs and new lines.</li>
+<li>It holds no sign that steers a terminal or turns the reading direction. Any other sign that is not seen is named on the card, such as the <code>&lt;U+200D&gt;</code> that joins two emoji.</li>
 </ul>
 <p>The card then shows the call as the model wrote it, whole, however long it is. The text is part of the mark, and the file is read again right before the key. walter-worker keeps the text nowhere (<a class="id-ref" href="#DSGN-DF">DSGN-DF</a>).</p>
-<p>In every other case the card says &quot;it is not certain which edit it asks for&quot;, and the edit is answered in the terminal. So the first of two edits that one reply asks for is always answered there. The second one can be answered from the card once the first has its result. When the first prompt was for the later call, its result is written only after the other call has one too, and both are answered in the terminal.</p>
+<p>In every other case the card says &quot;it is not certain what it asks for&quot;, and the edit is answered in the terminal. So the first of two edits that one reply asks for is always answered there. The second one can be answered from the card once the first has its result. When the first prompt was for the later call, its result is written only after the other call has one too, and both are answered in the terminal.</p>
 <h4 id="the-state">The state</h4>
 <p>Codex tells when it asks for an approval, but nothing when the owner has answered in the terminal. While the approved command runs, the record still says waiting. When the screen then shows &quot;esc to interrupt&quot; above the line, the card says working and takes no answer. A question of Codex&#x27;s own tool <code>request_user_input</code> has no event either. The card says waiting when that was the last tool and the screen shows neither the line nor a running turn. The second approval that one reply needs has no event of its own either: the last one is the end of the first call, which says that the turn runs. So the screen of a working session is read too, and an approval on it makes the card say waiting.</p>
 <h4 id="sending-and-what-is-not-sent">Sending, and what is not sent</h4>
@@ -423,6 +428,11 @@
 <td>0.12.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-EG">DSGN-EG</a>: the text of an edit comes from the session&#x27;s own file of Codex and has to be certain; the second approval of a reply is shown; claims made exact. <a class="id-ref" href="#DSGN-DH">DSGN-DH</a>: one answer at a time, copy mode, control characters (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.12.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-EG">DSGN-EG</a>: a command is shown as the model wrote it, with its folder and shell; signs that are not seen are named; the turning sign in a title. <a class="id-ref" href="#DSGN-DH">DSGN-DH</a>: how to leave copy mode, a damaged lock file (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>
