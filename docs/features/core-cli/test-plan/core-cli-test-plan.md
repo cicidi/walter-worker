@@ -54,7 +54,7 @@ The cases below also have a result.
 | **TST-AW** | PRD-AH | Other keys stay; a file that is not a JSON object stays as it is | `test_claude_adapter.py` `test_sync_mcp_keeps_the_other_keys_of_the_file`, `test_sync_mcp_leaves_an_unreadable_file_untouched` | pass 2026-12-26 |
 | **TST-AX** | PRD-D | In a checkout, after `sync`, a backup folder holds the user's edited copy of a shipped skill, and only the file that differs; a second `sync` makes no backup | `test_claude_adapter.py` `test_sync_copies_an_edited_skill_before_it_replaces_it` | pass 2026-12-26 |
 | **TST-AZ** | PRD-D | A skill `sync` installed is removed, with a backup, when it is dropped, switched off or gone from its source; a personal one, one of another project, one whose source is away, a link, and files the user added stay. Servers in `settings.json` move to `~/.claude.json`, and stay while that file cannot be read | `test_adapter_sync_safety.py`, the six tests that use `sync_home` | pass 2026-12-27 |
-| **TST-BB** | PRD-G | A write that stops half way leaves the catalog, `coworker.yaml` and a feature's record as they were | `tests/python/test_written_whole.py`, all tests | pass 2026-12-28 |
+| **TST-BB** | PRD-G | A write that stops half way leaves the file as it was; links, permissions and group stay; two writers do not meet; what a killed run left is private and is removed | `tests/python/test_written_whole.py`, all tests | pass 2026-12-28 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
