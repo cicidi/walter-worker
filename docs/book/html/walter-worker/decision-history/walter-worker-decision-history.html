@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a></td>
+<td>2026-12-28</td>
+<td>One job runs on a Mac: the test files that failed there because of the tests. It runs after a push to <code>master</code> and not for a pull request. <a class="id-ref" href="#ARD-N">ARD-N</a> holds for the rest: no pull request waits for a Mac.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
 <td>2026-12-28</td>
 <td>A feature is finished only when it works in Claude Code and in Codex, or when its specification names what Codex does not allow. The owner.</td>
@@ -146,6 +151,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-ag"></a>
+<h4 id="ARD-AG"><a class="id-ref" href="#ARD-AG">ARD-AG</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-N">ARD-N</a></p>
+<p>cicidi/walter-worker#299 asks for the job on 2026-12-28. Three Python tests and one shell test file had failed on a Mac. They did not reckon with its login profile, with the time it takes to start a new program, with bash 3.2 or with a system without <code>timeout</code>, and a run on Linux does not show that (#292, #299). That the job runs only after a push was chosen by the AI, so that the reason of <a class="id-ref" href="#ARD-N">ARD-N</a> stays met. The owner has not confirmed that point.</p>
+<p>Rejected: the job on every pull request, because on 2026-12-26 pull requests waited for a free Mac (<a class="id-ref" href="#ARD-N">ARD-N</a>); the whole suite on a Mac, because it took 14 minutes there on 2026-12-28 (run 52367611818).</p>
 <a id="ard-u"></a>
 <h4 id="ARD-U"><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
 <p><strong>Depends on:</strong> none</p>
@@ -299,6 +309,11 @@
 <td>0.15.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-U">ARD-U</a> added</td>
+</tr>
+<tr>
+<td>0.16.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a> added</td>
 </tr>
 </tbody></table></div>
       </div>
