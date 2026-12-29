@@ -15,6 +15,7 @@ the background, redoes each job once. A job that fails three retries is
 dropped with one log line. When it is the model that does not answer, the run
 ends there, and the job is charged with it once a day at most: the hooks run
 several times an hour, and three runs during one outage emptied the queue.
+A run starts no job after RUN_SECONDS; the others wait for the next one.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from typing import Callable
 from . import config, places, settings
 
 MAX_ATTEMPTS = 3
+RUN_SECONDS = 300
 
 
 def queue_dir() -> Path:
@@ -73,7 +75,8 @@ def _capture(payload: dict) -> None:
         return  # switched off while the job waited
     from .memory.capture import capture_session
 
-    result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "")
+    result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "",
+                             project=payload.get("project") or "")
     if result.error:
         raise result.unavailable or RuntimeError(result.error)
 
@@ -125,7 +128,9 @@ def _last_tried(path: Path) -> tuple[int, str]:
 
 
 def retry() -> list[str]:
-    """Redo every waiting job once, the one not tried for longest first. Returns a log line for each done or dropped.
+    """Redo the waiting jobs, each once, the one not tried for longest first, until RUN_SECONDS are over.
+
+    Returns a log line for each done or dropped.
 
     Costs one directory listing when the queue is empty. A second run while one
     is at work returns at once.
@@ -137,13 +142,15 @@ def retry() -> list[str]:
     from .memory.llm import ModelUnavailable
     from .memory.mem0_client import SearchModelMissing, StoreBusy
 
-    lines, busy = [], False
+    lines, busy, end = [], False, time.monotonic() + RUN_SECONDS
     with open(folder / ".lock", "w", encoding="utf-8") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             return []
         for path in jobs:
+            if time.monotonic() >= end:
+                break
             stamp = time.strftime("%Y-%m-%d %H:%M")
             try:
                 job = _read(path)

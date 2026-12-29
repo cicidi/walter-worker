@@ -358,8 +358,11 @@ class LLMClient:
         for attempt in range(self._max_retries):
             try:
                 places.mkdir(places.model_calls())
-                proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
-                                      cwd=places.model_calls(), timeout=self._timeout)
+                try:
+                    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
+                                          cwd=places.model_calls(), timeout=self._timeout)
+                except subprocess.TimeoutExpired:  # its message is the whole command, with the system prompt
+                    raise TimeoutError(f"no answer within {self._timeout} second{'' if self._timeout == 1 else 's'}") from None
                 out = json.loads(proc.stdout or "{}")
                 if proc.returncode != 0 or out.get("is_error") or "result" not in out:
                     raise RuntimeError(f"claude exited {proc.returncode}: {(out.get('result') or proc.stderr)[:300]}")

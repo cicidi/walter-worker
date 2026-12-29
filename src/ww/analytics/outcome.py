@@ -15,7 +15,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .. import language, places
+from .. import language, places, settings
 from ..memory.llm import ModelUnavailable
 from ..migrate import claude_dir
 from ..redact import redact
@@ -199,20 +199,23 @@ def _one(session_id: str, transcript: Path, llm) -> str:
         return f"{session_id}: no summary yet, Haiku did not answer; queued"
 
 
-def generate(session_id: str, llm=None) -> dict:
-    """Ask for a new outcome and overwrite the stored one. On any failure the stored one stays."""
+def generate(session_id: str, llm=None, at_most: int | None = None) -> dict:
+    """Ask for a new outcome and overwrite the stored one. On any failure the stored one stays.
+
+    `at_most`: seconds the model may take, also when llm.timeout allows more; for a caller somebody waits for.
+    """
     with _lock:
         if session_id in _running:
             raise Busy
         _running.add(session_id)
     try:
-        return _generate(session_id, llm)
+        return _generate(session_id, llm, at_most)
     finally:
         with _lock:
             _running.discard(session_id)
 
 
-def _generate(session_id: str, llm) -> dict:
+def _generate(session_id: str, llm, at_most: int | None) -> dict:
     conn = get_db()
     try:
         text = record(conn.execute(f"""SELECT m.type, CASE WHEN m.type = 'user' THEN {PROMPT_TEXT} ELSE m.content END AS content
@@ -228,7 +231,8 @@ def _generate(session_id: str, llm) -> dict:
         if not model_available():
             raise NoKey
 
-        llm = LLMClient(max_retries=1)
+        allowed = settings.get("llm.timeout")
+        llm = LLMClient(timeout=min(allowed, at_most or allowed), max_retries=1)
     try:
         answer = llm.chat([{"role": "system", "content": TASK.replace("{language}", language.for_prompt())}, {"role": "user", "content": text}],
                           max_tokens=4000, response_format={"type": "json_object"})

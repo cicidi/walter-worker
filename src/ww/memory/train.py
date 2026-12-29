@@ -20,6 +20,9 @@ logger = logging.getLogger(__name__)
 # source_session or _sandbox_check rejects them at approval.
 TRAINING_SESSION = "training-pipeline"
 
+#: So many sessions in a row without an answer: the model is away, and each further one would take minutes to say so.
+AWAY_AFTER = 3
+
 
 def run_training_pipeline(
     mem0_client,
@@ -65,6 +68,8 @@ def run_training_pipeline(
         "skills_staged": 0,
         "experiences_stored": 0,
         "queued": 0,
+        "waiting": 0,
+        "stopped": False,
         "errors": [],
     }
 
@@ -80,6 +85,7 @@ def run_training_pipeline(
         return stats
 
     # 2. Process each session
+    keeps, silent = settings.get("memory.capture"), 0  # with memory.capture off the queue drops a session unread
     for session in sessions:
         if limit and stats["sessions_processed"] >= limit:
             break
@@ -88,7 +94,8 @@ def run_training_pipeline(
         if not session_id:
             continue
 
-        if llm_queue.waits("capture", session_id):
+        if keeps and llm_queue.waits("capture", session_id):
+            stats["waiting"] += 1
             continue  # it is done from there; done here too, its lessons would be stored twice
 
         if skip_existing:
@@ -114,28 +121,35 @@ def run_training_pipeline(
         if content_chars < 500:
             continue
 
+        project = session.get("project") or "walter-worker"
         try:
-            result = extract_and_store(
-                mem0_client, llm_client, session_id, transcript_text,
-                project=session.get("project") or "walter-worker",
-            )
+            result = extract_and_store(mem0_client, llm_client, session_id, transcript_text, project=project)
+            silent = 0
             all_lessons.extend(result.lessons)
             all_skill_candidates.extend(result.skill_candidates)
             stats["lessons_extracted"] += result.stats.get("stored", 0)
             stats["skills_identified"] += len(result.skill_candidates)
-        except Exception as exc:
-            # As at the end of a session. With memory.capture off the queue would drop it unread.
-            if isinstance(exc, ModelUnavailable) and exc.retry_later and settings.get("memory.capture"):
-                llm_queue.put("capture", session_id, {"session_id": session_id, "transcript_path": "", "cwd": session.get("cwd") or ""})
+        except ModelUnavailable as exc:
+            silent += 1
+            if exc.retry_later and keeps:  # as at the end of a session
+                llm_queue.put("capture", session_id, {"session_id": session_id, "transcript_path": "", "project": project})
                 stats["queued"] += 1
             else:
-                logger.error("Session %s failed: %s", session_id, exc)
-                stats["errors"].append(f"{session_id}: {exc}")
+                off = "memory.capture off" if exc.retry_later else "a cloud model allowed"
+                why = f"the model gave no answer, and with {off} no session waits in the queue" if exc.__cause__ else exc
+                stats["errors"].append(f"{session_id} was not trained: {why}")
+        except Exception as exc:
+            silent = 0
+            logger.error("Session %s failed: %s", session_id, exc)
+            stats["errors"].append(f"{session_id}: {exc}")
 
         stats["sessions_processed"] += 1
         if stats["sessions_processed"] % 10 == 0:
             logger.info("Training: %d sessions, %d lessons, %d skills",
                         stats["sessions_processed"], stats["lessons_extracted"], stats["skills_identified"])
+        if silent == AWAY_AFTER:
+            stats["stopped"] = True
+            break
 
     # 3. Aggregate: deduplicate and rank
     skill_freq = Counter()
@@ -181,7 +195,7 @@ def run_training_pipeline(
         f"- **Skills identified:** {stats['skills_identified']}",
         f"- **Skills staged:** {stats['skills_staged']}",
         f"- **Experiences stored:** {stats['experiences_stored']}",
-        f"- **Sessions that wait for the model:** {stats['queued']}",
+        f"- **Sessions that wait in the queue:** {stats['queued'] + stats['waiting']}",
         "",
         "## Top Skills",
         "",

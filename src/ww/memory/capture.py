@@ -369,10 +369,11 @@ def process_turn(
 
 
 def capture_session(session_id: str, transcript_path: str, cwd: str = "",
-                    audit_dir: str | None = None) -> SessionEndResult:
+                    audit_dir: str | None = None, project: str = "") -> SessionEndResult:
     """One run of session-end capture, at most run_limit() seconds long. A run that fails leaves one audit line.
 
-    Without a transcript_path the text comes from the database.
+    Without a transcript_path the text comes from the database. `project` is the name to store the lessons
+    under, when the caller knows it.
 
     Raises SearchModelMissing when the search model is still to be fetched, and StoreBusy when another process has
     the store: nothing was tried then.
@@ -401,7 +402,7 @@ def capture_session(session_id: str, transcript_path: str, cwd: str = "",
                     return SessionEndResult(error=message)  # the memory extra is not installed: a choice, no failure
                 return failed(f"the store does not open ({failure_kind(exc.__cause__ or exc)})", message)
             return process_session_end(mem0_client=BriefClient(), llm_client=LLMClient(), session_id=session_id,
-                                       transcript_path=transcript_path, audit_dir=audit_dir, cwd=cwd)
+                                       transcript_path=transcript_path, audit_dir=audit_dir, cwd=cwd, project=project)
     except _TimeUp as exc:
         return failed(failure_kind(exc), f"stopped after {run_limit()} seconds")
 
@@ -414,6 +415,7 @@ def process_session_end(
     db=None,
     audit_dir: str | None = None,
     cwd: str = "",
+    project: str = "",
 ) -> SessionEndResult:
     """Full-transcript reconciliation pass called on session Stop.
 
@@ -475,7 +477,7 @@ def process_session_end(
                     run_id=session_id,
                     metadata={
                         "type": lesson.get("type", "lesson"),
-                        "project": resolve_project((transcript_path and project_cwd(transcript_text)) or cwd),
+                        "project": project or resolve_project(project_cwd(transcript_text) or cwd),
                         "topic": lesson.get("topic", ""),
                         "problem": lesson.get("problem", ""),
                         "provenance": "agent",
