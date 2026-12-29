@@ -23,11 +23,13 @@ quickly: python -m ww.settings <key>.
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shlex
 import subprocess
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -178,8 +180,8 @@ KEYS: tuple[Key, ...] = (
         env="WW_QDRANT_URL", user_only=True),
     Key("memory.telemetry", False, "Whether mem0 may send its usage figures to its maker.",
         env="MEM0_TELEMETRY", user_only=True),
-    Key("memory.skill_threshold", 10, "Tool calls a task needs before it can become a skill candidate.",
-        env="WW_SKILL_THRESHOLD"),
+    Key("memory.skill_threshold", 10, "Tool calls a task needs before it can become a skill candidate, 1 to 1000.",
+        env="WW_SKILL_THRESHOLD", between=(1, 1000)),
     Key("memory.feature_notes", True, "Whether earlier notes of a feature are looked up at session start.",
         old=_marker("memory", "feature-notes", "off")),
     Key("memory.capture", True, "Whether notes are taken from a session when it ends. The text of the session goes to "
@@ -234,6 +236,18 @@ class Value:
 
 class Refused(ValueError):
     """A value that cannot be used; the message says which and why."""
+
+
+class Busy(Refused):
+    """Another program holds the lock of the file."""
+
+
+class Changed(Refused):
+    """The setting no longer has the value that the caller saw."""
+
+
+class Damaged(Refused):
+    """The file cannot be read or written."""
 
 
 class Remark(str):
@@ -499,8 +513,79 @@ def _drop(data: dict, name: str) -> None:
             _drop(data[part], name[len(part) + 1:])
 
 
-def set_user(name: str, raw: Any) -> Any:
+#: Seconds a page waits for another program that holds the file. A command waits config.LOCK_PATIENCE and says so.
+PAGE_PATIENCE = 2
+#: The label of the copy that is made before each change; `ww restore config` brings the last one back.
+COPIES = "config"
+#: An older ww asks the older places of these when the file does not name them, so their default is written.
+WRITTEN_DEFAULT = ("llm.fallback", "hooks.sdd_scope", "hooks.notify", "memory.feature_notes")
+_NOT_SAID = object()
+
+
+@contextmanager
+def alone(patience: float | None = None):
+    """Hold the user's file from reading it to writing it, so that of two programs none drops what the other wrote.
+
+    The lock lies beside the file that all links lead to: two names of one file have one lock.
+    """
+    from . import config
+
+    target = user_file().resolve()
+    try:
+        lock = config.take_lock(target.with_name(f".{target.name}.lock"),
+                                config.LOCK_PATIENCE if patience is None else patience, tell=patience is None)
+    except config.NotTaken as exc:
+        raise (Busy if exc.busy else Damaged)(str(exc)) from None
+    with lock:
+        yield
+
+
+def _held(name: str) -> Any:
+    """What a page shows as the value and a change replaces: of a setting put together by name, the user's own names."""
+    if BY_NAME[name].merged:
+        return _read(user_file(), []).get(name) or {}
+    return get(name, Path.home())  # in the home folder no project's file counts
+
+
+def _change(name: str, edit: Callable[[dict], None], was: Any, patience: float | None) -> None:
+    """Hand the whole file to `edit` and write what it made of it. Nothing is written when that is the same."""
+    from . import backup, config
+
+    file = user_file()
+    if file.is_symlink() and not file.exists():
+        raise Damaged(f"{file} is not changed: it is a link that leads nowhere")
+    with alone(patience):
+        try:
+            data = json.loads(file.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            data = {}
+        except (OSError, ValueError) as exc:
+            raise Damaged(f"{file} is not changed: {exc}") from exc
+        if not isinstance(data, dict):
+            raise Damaged(f"{file} is not changed: it does not hold a JSON object")
+        if was is not _NOT_SAID and _held(name) != was:
+            raise Changed(f"{name} was changed meanwhile, so {file} is not changed. Look at the value that it has now.")
+        before = json.dumps(data, sort_keys=True)
+        edit(data)
+        if json.dumps(data, sort_keys=True) == before:
+            return
+        target = file.resolve()
+        for at in (target, target.parent):  # before the copy: a change that cannot be made leaves none
+            if at.exists() and not os.access(at, os.W_OK):
+                raise Damaged(f"{file} is not changed: {at}: {os.strerror(errno.EACCES)}")
+        try:
+            if target.exists():
+                backup.snapshot([target], COPIES, quiet=True)
+            config.write_whole(target, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+        except OSError as exc:
+            raise Damaged(f"{file} is not changed: {exc}") from exc
+
+
+def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | None = None) -> Any:
     """Write one setting into the user's file and keep the rest of it. Returns the value as it was kept.
+
+    `was` is the value that the caller saw: when the setting has another one by now, it is not written over.
+    `patience` is how many seconds to wait, without a word, for another program that writes the file.
 
     Raises Refused for a value the key cannot take, and for a file that is not a JSON object:
     a file the user can still repair is never replaced.
@@ -508,31 +593,27 @@ def set_user(name: str, raw: Any) -> Any:
     value = _checked(BY_NAME[name], raw)
     if BY_NAME[name].inside:
         BY_NAME[name].inside(value)
-    file = user_file()
-    try:
-        data = json.loads(file.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        data = {}
-    except (OSError, ValueError) as exc:
-        raise Refused(f"{file} is not changed: {exc}") from exc
-    if not isinstance(data, dict):
-        raise Refused(f"{file} is not changed: it does not hold a JSON object")
-    _drop(data, name)
-    at = data
-    *sections, last = name.split(".")
-    for section in sections:
-        at = at.setdefault(section, {})
-        if not isinstance(at, dict):
-            raise Refused(f"{file} is not changed: {section} is not a section in it")
-    at[last] = value
-    from .config import write_whole
 
-    try:
-        places.mkdir(file.parent)
-        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
-    except OSError as exc:
-        raise Refused(f"{file} is not changed: {exc}") from exc
+    def put(data: dict) -> None:
+        _drop(data, name)
+        at = data
+        *sections, last = name.split(".")
+        for section in sections:
+            at = at.setdefault(section, {})
+            if not isinstance(at, dict):
+                raise Damaged(f"{user_file()} is not changed: {section} is not a section in it")
+        at[last] = value
+
+    _change(name, put, was, patience)
     return value
+
+
+def to_default(name: str, *, was: Any = _NOT_SAID, patience: float | None = None) -> Any:
+    """Take one setting out of the user's file. Returns the value it has then: of the tracker, that of the older place."""
+    if name in WRITTEN_DEFAULT:
+        return set_user(name, BY_NAME[name].default, was=was, patience=patience)
+    _change(name, lambda data: _drop(data, name), was, patience)
+    return get(name, Path.home())
 
 
 def shown(value: Value) -> Any:

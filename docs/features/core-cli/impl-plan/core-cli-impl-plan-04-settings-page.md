@@ -74,7 +74,7 @@ Verify: a test compares the names on both pages with `ww config show`; a setting
 
 ## IMPL-W Changing the file safely
 
-Status: todo
+Status: done 2026-12-28
 
 `set_user` takes the lock beside the target of all links, reads again, compares with the value that the caller saw, copies the file and writes with `config.write_whole` ([DSGN-V](../design/core-cli-design-settings-page.md#dsgn-v)). The waiting for a lock becomes one function for the catalog and the settings, with the time as an argument. A setting can be taken out of the file. `memory.skill_threshold` gets its limits.
 

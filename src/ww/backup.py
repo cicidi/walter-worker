@@ -12,6 +12,8 @@ import re
 import shutil
 import tempfile
 import time
+import uuid
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -42,13 +44,14 @@ def _labelled(label: str) -> list[Path]:
     return sorted(d for d in BACKUP_ROOT.glob("*") if d.is_dir() and is_snapshot(d) and d.name[_STAMP_LEN + 1:] == label)
 
 
-def snapshot(paths, label: str, *, trim: bool = True) -> Path:
+def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Path:
     """Copy each existing path into a fresh timestamped backup dir.
 
     Nonexistent paths are skipped silently (snapshot what IS there).
     Returns the backup directory; prints a restore hint. `trim=False` skips
     the pruning of older backups: restore() uses it so that the copy it takes
-    first can never delete the backup it is about to read.
+    first can never delete the backup it is about to read. `quiet` prints
+    nothing, for a caller whose output a program reads.
     """
     label = _safe_label(label or "snapshot")
     found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
@@ -81,13 +84,14 @@ def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     # users to call backup.restore(...) from a Python prompt, and there was no
     # CLI entry point for it at all.
     hint = f"backup: {n} path(s) -> {dest}  (restore: ww restore {dest.name})"
-    print(hint)
+    if not quiet:
+        print(hint)
 
     # Self-maintaining: every snapshot trims what has accumulated, so the
     # directory stays bounded without anyone remembering to run a cleanup.
     # The directory just written is the newest of its label and is kept.
     dropped = prune() if trim else []
-    if dropped:
+    if dropped and not quiet:
         print(f"  pruned {len(dropped)} older backup(s)")
 
     return dest
@@ -237,6 +241,14 @@ def restore(backup_dir) -> list[Path]:
 
     # mirror back: prepend '/' to the path relative to the backup dir
     pairs = [(f, Path("/") / f.relative_to(bd)) for f in bd.rglob("*") if not f.is_dir()]
+    from . import settings
+
+    own = settings.user_file().resolve()  # no change of a setting may fall between the copy below and the old file
+    with settings.alone() if any(orig == own for _, orig in pairs) else nullcontext():
+        return _put_back(bd, pairs, own)
+
+
+def _put_back(bd: Path, pairs: list[tuple[Path, Path]], own: Path) -> list[Path]:
     if any(orig.exists() for _, orig in pairs):
         snapshot([orig for _, orig in pairs], "pre-restore", trim=False)
 
@@ -247,7 +259,12 @@ def restore(backup_dir) -> list[Path]:
                 restored.append(orig)
             continue
         places.mkdir(orig.parent)
-        shutil.copy2(f, orig)
+        if orig == own:  # in one step: a hook that reads half a file would take every default
+            whole = orig.with_name(f".{orig.name}.{uuid.uuid4().hex[:8]}.tmp")
+            shutil.copy2(f, whole)
+            os.replace(whole, orig)
+        else:
+            shutil.copy2(f, orig)
         restored.append(orig)
 
     print(f"restore: {len(restored)} path(s) from {bd}")

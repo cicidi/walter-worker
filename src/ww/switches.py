@@ -168,9 +168,13 @@ def _keep(skill: str, on: bool) -> None:
     if on and skill not in held:
         if f"skill:{skill}" not in flags.skills():
             raise KeyError(skill)
-        settings.set_user(KEPT, [*held, skill])
+        _set(KEPT, [*held, skill], was=held)
     elif not on:
-        settings.set_user(KEPT, [name for name in held if name != skill])
+        _set(KEPT, [name for name in held if name != skill], was=held)
+
+
+def _set(name: str, value, **how) -> None:
+    settings.set_user(name, value, patience=settings.PAGE_PATIENCE, **how)
 
 
 def put(name: str, value: str) -> str:
@@ -179,7 +183,7 @@ def put(name: str, value: str) -> str:
     Raises KeyError for a name that is no switch, and settings.Refused with the reason when nothing was changed.
     """
     if name == CLOUD:
-        settings.set_user(CLOUD, value)
+        _set(CLOUD, value)
         return ""
     if value not in ("true", "false"):
         raise settings.Refused(f"{value!r} is neither true nor false")
@@ -193,7 +197,7 @@ def put(name: str, value: str) -> str:
     if row["locked"]:
         raise settings.Refused(row["locked"])
     if name in ON_OFF:
-        settings.set_user(name, on)
+        _set(name, on)
     elif name == "opencode":
         from .options import set_opencode_enabled
 
