@@ -54,9 +54,9 @@
 <tr>
 <td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
-<td>no service file; a port in an override file; a dashboard that answers 401; one that does not answer; the service files of <code>ww service install</code></td>
-<td>skipped; that port is asked; up; down; port 8099 is found on Linux and macOS</td>
-<td>check: <code>test_dashboard_is_skipped_without_a_unit</code>, <code>test_dashboard_port_comes_from_the_drop_in</code>, <code>test_dashboard_that_asks_for_a_password_is_up</code>, <code>test_dashboard_that_does_not_answer_is_down</code>; service: <code>test_check_reads_the_port_of_the_new_services</code></td>
+<td>no service file; a port in an override file; a dashboard that answers 401; one that does not answer; one that answers 503; the service files of <code>ww service install</code></td>
+<td>skipped; that port is asked; up; down; fails with its reason; port 8099 is found on Linux and macOS</td>
+<td>check: <code>test_a_closed_dashboard_says_why</code>, <code>test_dashboard_is_skipped_without_a_unit</code>, <code>test_dashboard_port_comes_from_the_drop_in</code>, <code>test_dashboard_that_asks_for_a_password_is_up</code>, <code>test_dashboard_that_does_not_answer_is_down</code>; service: <code>test_check_reads_the_port_of_the_new_services</code></td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
@@ -338,6 +338,11 @@
 <td>0.7.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-FR">TST-FR</a> and <a class="id-ref" href="#TST-FS">TST-FS</a> added (cicidi/walter-worker#297)</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AK">TST-AK</a>: a dashboard that is closed (from IMPL-U of cicidi/walter-worker#302)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -442,18 +442,52 @@ def chosen_path(name: str) -> Path | None:
     return Path(os.path.expanduser(found.value)) if found.source != "default" and found.value else None
 
 
+#: How long the command of a secret may take.
+SECRET_SECONDS = 10
+
+
 def secret(name: str) -> str:
     """The secret the setting points at, or "" when there is none. It is read now and kept nowhere."""
-    ref = get(name)
+    return secret_or_why(name)[0]
+
+
+def secret_or_why(name: str) -> tuple[str, str]:
+    """The secret, and when one is set that cannot be read, the reason. Both are "" when none is set.
+
+    The reason never holds the command or what it printed: either can be secret.
+    """
+    values, problems = explain(only=name)
+    ref = values[0].value
     if not ref:
-        return ""
+        return "", _why_unusable(name, problems)
     if "env" in ref:
-        return os.environ.get(ref["env"], "")
+        found = os.environ.get(ref["env"], "")
+        return found, "" if found else f"the environment variable {ref['env']} is not set"
     try:
-        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=10)
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return ""
-    return done.stdout.strip() if done.returncode == 0 else ""
+        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=SECRET_SECONDS)
+    except subprocess.TimeoutExpired:
+        return "", f"its command took longer than {SECRET_SECONDS} seconds"
+    except (OSError, ValueError, IndexError):  # IndexError: the command is empty
+        return "", "its command could not be started, or printed something that is no text"
+    if done.returncode:
+        return "", f"its command ended with exit code {done.returncode}"
+    found = done.stdout.strip()
+    return found, "" if found else "its command printed nothing"
+
+
+def _why_unusable(name: str, problems: list[str]) -> str:
+    """What is wrong with the setting in the user's file. Of a damaged file, only when it can hold this setting."""
+    file = user_file()
+    for problem in problems:
+        if problem.startswith(f"{file}: {name}: "):
+            return problem
+        if problem.startswith(f"{file} is not read: "):
+            try:
+                text = file.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                return problem
+            return problem if name.rsplit(".", 1)[-1] in text else ""
+    return ""
 
 
 def _drop(data: dict, name: str) -> None:
@@ -491,11 +525,13 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    places.mkdir(file.parent)
-    from .options import _write_atomic
+    from .config import write_whole
 
-    # The file may be a link into the user's own dotfiles: write what it points at.
-    _write_atomic(file.resolve(), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    try:
+        places.mkdir(file.parent)
+        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+    except OSError as exc:
+        raise Refused(f"{file} is not changed: {exc}") from exc
     return value
 
 
