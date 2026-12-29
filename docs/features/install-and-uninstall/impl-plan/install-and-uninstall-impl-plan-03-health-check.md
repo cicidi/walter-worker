@@ -95,7 +95,7 @@ Files: `src/ww/cli_check.py`, `.opencode/coworker-analytics/mark.ts` and `index.
 
 Verify: TST-FQ passes.
 
-Status: todo
+Status: done 2026-12-28 (commit `6e647a9a`)
 
 ## Change Log
 
@@ -107,3 +107,4 @@ Status: todo
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.2 | 2026-12-27 | Execution order names IMPL-AF |
 | 0.4.0 | 2026-12-28 | IMPL-AH added (cicidi/walter-worker#285) |
+| 0.4.1 | 2026-12-28 | IMPL-AH done |
