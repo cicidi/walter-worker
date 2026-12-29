@@ -27,19 +27,22 @@ IN_BODY = 0.7  # a word in the text counts this much of one in the note's name o
 _WORD = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]+")
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 _LINK = re.compile(r"\]\([^)]+\.md\)")
-_NO_PLURAL = {"news", "its", "his", "ios"}  # without the s each would be another word
-_PLURAL = re.compile(r"((?<=ia)ses|(?<=[nprt]u)ses|(?<!s)s)$")  # aliases, statuses, files; not process
-_SHORT = re.compile(r"[^aeiou]*[aeiouy][^aeiouwxy]")  # such a word keeps its e: file is not fil, note is not not
+_ODD = {word: word for word in ("news its his ios gas bus lens bias alias atlas canvas focus "  # an s of their own
+                                "setting").split()}  # not a form of set
+_ODD |= {"settings": "setting", "gases": "gas", "buses": "bus", "freed": "fre", "agreed": "agre"}
+_PLURAL = re.compile(r"((?<=[nprt]u)ses|(?<!s)s)$")  # statuses, files; not process
+_SHORT = re.compile(r"[^aeiou]*((?<=[gqs])u)?[aeiouy][^aeiouwxy]")  # such a word keeps its e: file is not fil, quite not quit
+_DOUBLED = re.compile(r"(?<=.[aeiouy])([bdgkmnprtv])\1$")  # stopp(ed); call, pass and add double it themselves
 
 
 def _stem(word: str) -> str:
     """What a word has in common with its plural and with its forms in -ed and -ing; not always a word itself."""
-    if len(word) < 3 or not word.isalpha() or word in _NO_PLURAL:
-        return word
+    if len(word) < 3 or not word.isalpha() or word in _ODD:
+        return _ODD.get(word, word)
     word = _PLURAL.sub("", word)
-    cut = re.sub(r"(ing|(?<!e)ed)$", "", word) if len(word) > 4 else word
+    cut = re.sub(r"(ing|(?<!e)ed)$", "", word)
     if cut != word and re.search("[aeiouy]", cut):  # string has no ending
-        word = cut + "e" if _SHORT.fullmatch(cut) else cut
+        word = cut + "e" if _SHORT.fullmatch(cut) else _DOUBLED.sub(r"\1", cut)
     elif len(word) > 3 and word.endswith("e") and not word.endswith(("ale", "ste")) and not _SHORT.fullmatch(word[:-1]):
         word = word[:-1]  # changed and branches do not tell whether there was an e; locale is not local, paste not past
     return re.sub(r"(?<=[^aeiou])y$", "i", word)  # memory, memori(es)
