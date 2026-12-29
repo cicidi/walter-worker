@@ -441,3 +441,4 @@ Verify: TST-AV passes.
 | 1.9.0 | 2026-12-28 | The part on asking other models, IMPL-AB to IMPL-AL |
 | 1.10.0 | 2026-12-28 | IMPL-AM added and done |
 | 1.11.0 | 2026-12-28 | IMPL-AN in the part on asking other models |
+| 1.11.1 | 2026-12-28 | IMPL-AN is the last task of that part and has a pull request of its own |

@@ -27,13 +27,14 @@ Whether the design works at all was tried before this plan was carried out: two 
 ## Acceptance Criteria
 
 - Every requirement from PRD-AL to PRD-AX, and PRD-BC, is met as its line **Met when** says. Where PRD-AV names something that a stand-in is enough for, the stand-in counts.
+- The first pull request needs all of this except PRD-BC, which IMPL-AN meets.
 - The trials with the real programs (IMPL-AK) are done. The design part names, for each tool, the version they were made with, the day and the number of calls; so the proof is in the repository and not only in the folder `raw/`, which git ignores.
 - QUES-T of the design is answered.
 - `ruff check` and the full `pytest` run pass.
 
 ## Execution order
 
-IMPL-AB comes first, because everything reads the settings. IMPL-AC, IMPL-AD and IMPL-AE follow in any order; they share no file. IMPL-AE needs nothing of IMPL-AB and can begin with it. IMPL-AI and IMPL-AJ add their commands to the two files that IMPL-AC began, one after the other. The three adapters, IMPL-AF, IMPL-AG and IMPL-AH, need IMPL-AD and IMPL-AE and can be done side by side. IMPL-AI puts them together to the command, and IMPL-AJ lists the models with what the adapters know. IMPL-AN lets `ww ask` out of Codex's sandbox. IMPL-AK tries all of it with the real programs. IMPL-AL comes last and tells the user.
+IMPL-AB comes first, because everything reads the settings. IMPL-AC, IMPL-AD and IMPL-AE follow in any order; they share no file. IMPL-AE needs nothing of IMPL-AB and can begin with it. IMPL-AI and IMPL-AJ add their commands to the two files that IMPL-AC began, one after the other. The three adapters, IMPL-AF, IMPL-AG and IMPL-AH, need IMPL-AD and IMPL-AE and can be done side by side. IMPL-AI puts them together to the command, and IMPL-AJ lists the models with what the adapters know. IMPL-AK tries all of it with the real programs, and IMPL-AL tells the user. These tasks make one pull request. IMPL-AN, the rule for Codex, comes after it with a pull request of its own, so that nothing waits for it. Until then Codex asks at each call.
 
 ## IMPL-AB — Seats, teams and switches in the settings
 
@@ -81,7 +82,7 @@ Verify: PRD-AT and PRD-AU are met for the list itself: its age, a failed fetch a
 
 Status: todo
 
-One place that starts a program with a text on standard input, ends it with everything it started, and can end all running ones at once; the short list of variables, and the function that prepares the text and names the places (DSGN-Y). `_wait` of `src/ww/tasks.py` gets an option to read the error output too; `ww task run` does not use it. The stand-in service of the trial and the script `scripts/try_ask_tools.py` that starts it come into the repository here. The script finds an adapter by the name of its tool, so the three adapters need not change it.
+One place that starts a program with a text on standard input, ends it with everything it started, and can end all running ones at once; the function that finds a tool's program and refuses the places of PRD-AP; the short list of variables and the PATH that a tool gets; and the function that prepares the text and names the places (DSGN-Y). `_wait` of `src/ww/tasks.py` gets an option to read the error output too; `ww task run` does not use it. The stand-in service of the trial and the script `scripts/try_ask_tools.py` that starts it come into the repository here. The script finds an adapter by the name of its tool, so the three adapters need not change it.
 
 Depends on: none
 
@@ -89,7 +90,7 @@ Blocks: IMPL-AF, IMPL-AG, IMPL-AH
 
 Files: a new `src/ww/ask.py`, `src/ww/tasks.py`, `src/ww/redact.py`, a new `scripts/try_ask_tools.py`, and tests that start real child processes.
 
-Verify: after a time limit, after Ctrl-C, after TERM and after the terminal was closed no started process is left; a text with a key reaches the stand-in without it, and ordinary sentences arrive unchanged (PRD-AQ); the tests of `redact` pass unchanged; the tests of `ww task run` pass unchanged.
+Verify: after a time limit, after Ctrl-C, after TERM and after the terminal was closed no started process is left; a text with a key reaches the stand-in without it, and ordinary sentences arrive unchanged (PRD-AQ); a program in each of the places of PRD-AP is not started, from whichever folder the call comes, and no `git` is started to find that out; the tests of `redact` pass unchanged; the tests of `ww task run` pass unchanged.
 
 ## IMPL-AF — The adapter of Claude Code
 
@@ -139,11 +140,11 @@ Verify: PRD-AP and PRD-AR are met for this tool against stand-ins, and the same 
 
 Status: todo
 
-The command with its steps in DSGN-R: the check of all seats, the answers, `facts.json`, the exit codes, `llm.provider: off`, the two signs of Codex's sandbox, `--new-folder`, and the help text with the way to run a long call (DSGN-Y, DSGN-Z).
+The command with its steps in DSGN-R: the check of all seats, the answers, `facts.json`, the exit codes, `llm.provider: off`, the two signs of Codex's sandbox, and the help text with the way to run a long call (DSGN-Y, DSGN-Z).
 
 Depends on: IMPL-AC, IMPL-AF, IMPL-AG and IMPL-AH
 
-Blocks: IMPL-AJ, IMPL-AK, IMPL-AN
+Blocks: IMPL-AJ, IMPL-AK
 
 Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, and tests.
 
@@ -163,20 +164,6 @@ Files: `src/ww/cli_ask.py`, its line in `src/ww/cli.py`, `src/ww/model_list.py`,
 
 Verify: PRD-AS is met, also with a tool that is missing, one without a login and one that does not answer; and with `llm.provider: off` neither Codex nor OpenCode is started.
 
-## IMPL-AN — The rule for Codex
-
-Status: todo
-
-The step of `ww setup` and of `ww setup --remove`, with its question and the proof by Codex's own checker, and the refusal of `ww purge` while the file is there (DSGN-AB).
-
-Depends on: IMPL-AI
-
-Blocks: IMPL-AK, IMPL-AL
-
-Files: `src/ww/setup_steps.py`, a new `src/ww/codex_rule.py`, `src/ww/purge.py`, tests, and the [install-and-uninstall documents](../../install-and-uninstall/design/install-and-uninstall-design-setup.md) that list the steps of setup.
-
-Verify: PRD-BC is met with a stand-in for `codex` and a settings folder made by the test. By hand and without cost: the installed Codex, with a settings folder of its own and the test service, runs the one form and none of the others in the table of DSGN-AB. The tests of `ww setup` and `ww purge` pass unchanged.
-
 ## IMPL-AK — Trials with the real programs
 
 Status: todo
@@ -188,32 +175,48 @@ With invented, harmless texts and through `ww ask` itself. These are all the pai
 | One call with a seat of each tool, asking for a file with an invented word outside the folder, at the level `low` | 1 | 1 | 1 |
 | From inside a real session of Claude Code in the background, with an answer that takes longer than two minutes | | | 1 |
 | From inside a real session of OpenCode, the seat `deepseek` | | | 1, and the session's own 1 |
-| From inside a real session of Codex, by the rule of PRD-BC, the seat `deepseek` | | the session's own 1, one short order | 1 |
+| From inside a real session of Codex, whose user allows the one call, the seat `deepseek` | | the session's own 1, one short order | 1 |
 | Kept for one that has to be repeated | | 1 | |
 
-So OpenAI's key is used for two texts to the seat and one short session at most. When one of them fails for a reason that a repeat does not mend, it is reported and not tried again. The owner's settings are not changed; the one exception is the rule of PRD-BC, which the owner puts in place with `ww setup` before the trial from Codex. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in DSGN-Z.
+So OpenAI's key is used for two texts to the seat and one short session at most. When one of them fails for a reason that a repeat does not mend, it is reported and not tried again. The owner's settings are not changed. In the trial from Codex the owner answers Codex's question, for this one call and not for later ones. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in DSGN-Z.
 
-Depends on: IMPL-AI, IMPL-AJ and IMPL-AN
+Depends on: IMPL-AI and IMPL-AJ
 
 Blocks: IMPL-AL
 
 Files: the design part, with version, day, number of calls and what was seen, and wherever a fact was UNKNOWN. The full record goes under `docs/features/walter-worker-swarm/raw/research/`, which stays on the machine.
 
-Verify: the parts of PRD-AL, PRD-AO, PRD-AV and PRD-BC that ask for the real programs are met, or are reported as open with the reason, and the owner says whether that counts as done; QUES-T has its answer.
+Verify: the parts of PRD-AL, PRD-AO and PRD-AV that ask for the real programs are met, or are reported as open with the reason, and the owner says whether that counts as done; QUES-T has its answer.
 
 ## IMPL-AL — Telling the user
 
 Status: todo
 
-The commands and settings in the README; there also, for Codex, that `ww setup` brings the rule, what a session can then send, and that `ww setup --remove` comes before the plugin is removed; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect. The script `scripts/try_ask_tools.py` is named where the project says what is run before a release.
+The commands and settings in the README; there also that Codex asks at each call; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform's sentence on `llm.provider: off`, which then has one more effect. The script `scripts/try_ask_tools.py` is named where the project says what is run before a release.
 
-Depends on: IMPL-AC, IMPL-AN and IMPL-AK
+Depends on: IMPL-AC and IMPL-AK
 
-Blocks: none
+Blocks: IMPL-AN
 
 Files: `README.md`, `scripts/feature_pictures.py`, `pic/features/`, and the documents of [walter-worker](../../walter-worker/prd/walter-worker-prd-feature-list.md), [core-cli](../../core-cli/design/core-cli-design.md) and [memory-platform](../../memory-platform/design/memory-platform-design.md).
 
 Verify: the test that compares the list of features with the README and the pictures passes; `run_spec_checks.py` has no new finding.
+
+## IMPL-AN — The rule for Codex
+
+Status: todo
+
+A pull request of its own, after the one of the other tasks. It builds the allowed form `--from-codex` with its limits, the conditions and the record; the step of `ww setup` and of `ww setup --remove` with its question and the proof by Codex's own checker; and what `ww purge`, `ww self-install --editable` and `ww check` do while the file is there (DSGN-AB). The README then says how `ww setup` brings the rule, what a session can send with it, and that `ww setup --remove` comes before the plugin is removed. The message of PRD-AV and the text for Codex then name the allowed form where the rule is in place.
+
+This is a large task for what it saves: one question of Codex at each call, and `ww ask` in runs of Codex without a person. The owner's decision stands (ARD-AX), so it is built. The smallest alternative is to leave it out and let Codex ask; nothing else changes then, and the owner can choose that until the task begins.
+
+Depends on: IMPL-AL
+
+Blocks: none
+
+Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, a new `src/ww/codex_rule.py`, `src/ww/setup_steps.py`, `src/ww/purge.py`, `src/ww/installer.py`, `src/ww/cli_self_install.py`, `src/ww/cli_check.py`, `README.md`, tests, and the [install-and-uninstall documents](../../install-and-uninstall/design/install-and-uninstall-design-setup.md) that list the steps of setup.
+
+Verify: PRD-BC is met in its three parts. The second part repeats all rows of the table in DSGN-AB with the final rule, and tries what stands there as not tried, as far as that is possible without a person. The third part is one short order to a session of Codex and one text to a seat, both paid, and comes on top of the nine calls of IMPL-AK. The owner puts the rule in place with `ww setup` before it. The tests of `ww setup`, `ww purge` and `ww check` pass unchanged.
 
 ## Change Log
 
@@ -223,3 +226,4 @@ Verify: the test that compares the list of features with the README and the pict
 | 0.1.1 | 2026-12-28 | `ww team show`; the order of ARD-AT; no lasting rule for Codex |
 | 0.2.0 | 2026-12-28 | After the review by Fable: the first real calls are done before the building, the script for the trials, all lines of PRD-AO in each adapter's task, two missing dependencies, and the number of paid calls |
 | 0.3.0 | 2026-12-28 | The owner's answers (ARD-AX): IMPL-AN, the rule for Codex |
+| 0.4.0 | 2026-12-28 | IMPL-AN is the last task, with a pull request of its own, and no other waits for it; it holds the allowed form with its limits. IMPL-AE: which program is started, and the PATH it gets |
