@@ -67,6 +67,7 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-AG** | When the model's answer at the end of a session is cut off, the lessons that arrived whole are kept. |
 | **PRD-AH** | A session of a feature starts with up to five notes about it: only what the user said, dated, with a warning that a note can be out of date. One setting turns this off. |
 | **PRD-AI** | Looking at a note does not count as using it: the dashboard, the curator, the check for copies and the pick of notes for a feature leave its use count alone. |
+| **PRD-AJ** | `memory search`, `memory query` and the memory MCP server also search the notes that Claude Code keeps by itself, as they are at that moment, and name the file of each. They never change them. |
 
 PRD-M to PRD-S, which say in full what PRD-G asks for, are in the part [the knowledge commands](memory-platform-prd-session-knowledge.md).
 
@@ -97,3 +98,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.12.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.13.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.14.0 | 2026-12-27 | PRD-AC: the language is a setting (ARD-Y) |
+| 0.15.0 | 2026-12-28 | PRD-AJ: Claude Code's own memory is searched too (ARD-Z) |

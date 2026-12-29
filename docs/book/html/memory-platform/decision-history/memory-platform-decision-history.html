@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
+<td>2026-12-28</td>
+<td>Claude Code&#x27;s own memory is read at each search, by words, and is not copied into walter-worker&#x27;s store.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
 <td>2026-12-27</td>
 <td>Text a model writes for the user is in the language of <code>output.language</code>; when that is empty, in the language of the user&#x27;s messages. This replaces the fixed language of <a class="id-ref" href="#ARD-T">ARD-T</a>; the short English name of a skill stays.</td>
@@ -121,6 +126,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-Z"><a id="ard-z"></a><a class="id-ref" href="#ARD-Z">ARD-Z</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The issue list of 2026-12-27 (ww-m03) asked to import Claude&#x27;s own memory. The owner said on 2026-12-28 that a search of the memory shall search it along (session <code>d3d1a316</code>). A copy would go out of date when Claude changes or deletes a note, and would show the same note twice.</p>
+<p>Both ways to search were tried on 2026-12-28 on the 123 notes of the owner&#x27;s machine, with 22 questions that sessions had asked before and 6 made up for the trial. By words, and for questions in English, a note that answers the question scored 0.27 or more, and a question about an apple pie scored 0. By meaning, with the local model BGE-small, notes that had nothing to do with the question scored 0.6 to 0.7 and so could not be told from an answer, and each search took about 3 seconds more to compute the vectors. A Chinese question about an English note was found badly both ways. The limit of 0.25 comes from this trial.</p>
+<p>Rejected: importing the notes into mem0. Rejected: the search by meaning. Rejected: a <code>--mode</code> of its own, which nobody asked for.</p>
 <h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
 <p><strong>Depends on:</strong> none</p>
 <p>The prompts for the outcome summary, the handoff, the skill drafts and the description of a picture named Chinese, so every user got Chinese text, also one who works in English. The issue list of 2026-12-27 (ww-n06) asked for one setting that every prompt uses, and for a test that no prompt names a language. An empty setting follows the user&#x27;s messages, so an installation needs no setup. The owner&#x27;s own reason in <a class="id-ref" href="#ARD-T">ARD-T</a> still holds: with <code>output.language</code> set to <code>Simplified Chinese</code>, the drafts are in Chinese as before. Rejected: the language of the system&#x27;s locale, because it is English on many machines whose user writes Chinese. Evidence: <code>new-issues-2026-12-27.md</code>, issue ww-n06; <a href="../../../../../tests/python/test_language.py"><code>tests/python/test_language.py</code></a>.</p>
