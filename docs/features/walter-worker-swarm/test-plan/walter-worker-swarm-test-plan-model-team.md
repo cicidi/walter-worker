@@ -42,7 +42,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The teams are `big-group` in r1 to r3, `claude` in r4, `claude-codex` in r5 and `claude` in r6. Each `team.json` has `team`, `from`, `chosen_by` and `roles` with the values that `ww team show` prints for the same choice. It has `changed`, `minutes` 20, `texts` 12, `started`, and `session` with the tool, the model and `found`. In r2 the critic is `glm`, there is a new role `judge` with two seats, and `changed` names both; r3 has the team's own critic again. No program was started with a text.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_the_team_of_a_run`, `test_a_role_changed_for_one_run_only`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JB — A wrong start is refused and leaves nothing
 
@@ -51,7 +51,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Each is refused. What was in the place of RUN is byte for byte as before, with the same rights. The earlier run gives the message that it goes on with `ww team ask`. A model named directly gives the message that a model gets a name in `ask.seats`.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_a_wrong_start_leaves_nothing`, `test_a_second_start_names_ww_team_ask`, `test_a_model_named_directly_is_refused`
 - **Before the code:** fails: no command. The codes and the empty place look right today; the messages do not.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JC — A run is private and git never sees it
 
@@ -70,7 +70,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Each is refused with what the row says: the seats' names, the reason, the tool and the model of the session, both ways out, and for the last row every bad seat with its own reason. When several rows are wrong, only the first of them speaks. No folder is there.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_each_point_has_its_message`, `test_the_first_wrong_point_ends_the_command`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JE — What counts as one model
 
@@ -79,7 +79,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first three critics are refused as one model with the author, also as the second of two; the last two go on. As the model of a session the first, second and third count as the author; the last two are refused.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_what_counts_as_one_model`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JF — Where the model of the session stands, for each tool
 
@@ -89,7 +89,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Every call goes on, except the last one: of two files the one written last counts. `session` in the table and in the step's `session.json` has the tool, the author's model and `found`. walter-worker's database is empty the whole time, and is not needed: the same holds while another process locks it.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_where_the_model_stands_for_each_tool`, `test_the_database_of_walter_worker_is_not_asked`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JG — What is no answer in the file of Claude Code
 
@@ -98,16 +98,16 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first seven go on with the author's model, and no longer than two seconds after the beginning. The last is refused as unknown.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_what_is_no_answer_in_claudes_file`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JH — The line of the running answer comes late
 
 - **Covers:** PRD-BN
-- **Action.** At `ww team start` and at `ww team ask`, in a session of Claude Code whose stored and last written answer is of model A: a line of model B is added half a second after the command began, and, in a second run, three seconds after it, behind a new message of the user. Once A is the author's model and B the critic's, once the other way round. In a third run the answer comes twelve seconds after the new message.
+- **Action.** At `ww team start` and at `ww team ask`, in a session of Claude Code whose stored and last written answer is of model A: a line of model B is added half a second after the command began, and, in a second run, three seconds after it, behind a new message of the user. Once A is the author's model and B the critic's, once the other way round. In a third run, at the start only, the answer comes twelve seconds after the new message.
 - **Check.** B decides: refused when it is the critic's, going on when it is the author's. No command reads before one second has passed. The third run is refused as unknown between ten and twelve seconds after its start.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_a_line_after_half_a_second`, `test_a_line_after_three_seconds_behind_a_new_message`, `test_it_gives_up_after_ten_seconds`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JI — The critic's model cannot start a run as the author
 
@@ -116,16 +116,16 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first four are refused for each tool. The message names the tool, the model and the author, and says that the critic has to be another one. For `--role main=fable` it says that author and critic are one model. For the named model it names both models. The last two go on.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_the_critics_model_cannot_be_the_author`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JJ — A model that is not known stops the command
 
 - **Covers:** PRD-BN
-- **Action.** For each tool, at the start and at a step: no session file; a file that cannot be read; a file without a model; marks of the tool without the id of a session, for OpenCode as it is without walter-worker's plugin; for OpenCode also a locked database and one of random bytes. Each once without `--session-model`, once with the author's model and once with the critic's. The author's model is named as `claude-opus-5-6`, as `claude-opus-5-6-20261101` and by the seat `opus`, the critic's as `claude-fable-5-2` and by the seat `fable`. Also `claude-fable-5-2[1m]`, `claude-opus-5-6[1m]`, `nobody` and an empty name. Then, in a session of Opus whose model is found, `--session-model` with `claude-fable-5-2`, with `claude-opus-5-6` and with `claude-opus-5-6-20261101`.
+- **Action.** For each tool, at the start, and at a step only the first of these with each name: no session file; a file that cannot be read; a file without a model; marks of the tool without the id of a session, for OpenCode as it is without walter-worker's plugin; for OpenCode also a locked database and one of random bytes. Each once without `--session-model`, once with the author's model and once with the critic's. The author's model is named as `claude-opus-5-6`, as `claude-opus-5-6-20261101` and by the seat `opus`, the critic's as `claude-fable-5-2` and by the seat `fable`. Also `claude-fable-5-2[1m]`, `claude-opus-5-6[1m]`, `nobody` and an empty name. Then, in a session of Opus whose model is found, `--session-model` with `claude-fable-5-2`, with `claude-opus-5-6` and with `claude-opus-5-6-20261101`.
 - **Check.** Without the option: refused after at most twelve seconds, with the reason and `--session-model` in the message. With the author's: it goes on, `model_from` is `named` and `model` the full name `claude-opus-5-6`, however it was named, in the table or in `session.json`, and the output says "named by the session, not found". With the critic's: refused. A name that neither the list of models nor a seat has is refused, and the message says so. What was found counts more than what is named: `claude-fable-5-2` is refused with both models in the message; the other two go on, and `model_from` is `found`.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_an_unknown_model_stops_the_command`, `test_a_named_model_is_compared_and_marked`, `test_a_found_model_beats_a_named_one`, `test_what_a_model_can_be_named`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JK — An id that is no id
 
@@ -135,7 +135,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Every start is refused as unknown. None takes the model of the other session, and none ends with a traceback.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_an_id_never_finds_another_session`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JL — A plain terminal is compared with nothing
 
@@ -144,7 +144,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** All but the last two go on. Those two are refused: there is no session to name, and every team needs a `main`. `tool`, `model` and `model_from` are `null` in the table and in `session.json`. The output says that no session was compared.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_a_plain_terminal_is_not_compared`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JM — A team without `main` or without `critic`, and seats that are off
 
@@ -153,7 +153,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Without `main` every start is refused, and the message names `--role main=SEAT`. With `--role main=opus` the session of Opus goes on and that of Fable is refused. The team with `main` alone goes on. `opus` as `main` does not stop a run; `deepseek` does, and no other seat is offered in its place. One line of each output says which roles were compared with the session and with each other, and which comparison was left out and why. It calls the model that of the session.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_a_team_without_main_or_critic`, `test_main_is_not_checked_and_a_third_seat_is`, `test_the_output_says_what_was_compared`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JN — What a person and a script see before the first text
 
@@ -162,7 +162,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Each output has: the tool and the model of the session and that the model was found; every role; for each asked seat its tool, provider, model, level and price, or `plan or free`, or `unknown`; `main` as this session; every service that gets texts, and no other; 12 texts, 500,000 bytes and 20 minutes; the full path of the run, that it holds every text, that nobody deletes it, and in a checkout that it goes with it. With two or more services it says that the answer of one can be handed to the others; with the one service of `claude` it does not. The file that named the team is there when a setting did, and not with `--team`. No sum of money is there. A limit that is not the default is named as changed for this run, and so is a changed role; the others are not. With `--json` the standard output is one JSON object and nothing else: the content of `team.json`, and a list `seats` with exactly the asked seats, each with `seat`, `price_in`, `price_out`, `limits` and `notes`.
 - **Runs:** automated, `tests/python/test_team_output.py`: `test_the_three_teams_before_the_first_text`, `test_a_changed_limit_is_named`, `test_the_table_as_data`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JO — A remark stands with the seats it is meant for
 
@@ -171,7 +171,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** That a seat runs on the session's login stands with every asked seat of the session's tool and with no other; from a terminal with none. That the provider passes the text on stands with the seats at `openrouter` and `opencode` and with no other. That `ww team ask` is started in the background is said in Claude Code and OpenCode. That `ww team blind` will refuse its answers stands with the role in which `opus` writes, and with no other. The limit and the note stand with their seats.
 - **Runs:** automated, `tests/python/test_team_output.py`: `test_each_remark_stands_with_its_seat`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JP — A start that is ended at any moment
 
@@ -180,7 +180,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** After Ctrl-C: code 130, and no `run` in which a command finds a table. After KILL: either `run` holds a complete table, the step goes on and the second start is refused; or it holds none, the step is refused with the sentence that this is no run, and the second start makes it. No state is left in which both commands refuse. The two folders of the test are refused and unchanged.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_ctrl_c_leaves_no_run`, `test_a_killed_start_leaves_no_half_run`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AX — `ww team ask`
 
@@ -192,7 +192,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** `run/01-test-plan` holds the three answers, each byte for byte what the stand-in replied, `facts.json`, `sent.txt` and `session.json`, and nothing else. The three programs were started at once, once each. The code is 0. The second run gives the same. One line for each answer names the seat, the model asked and the model that answered; the line of `glm` says that the tool does not name it. No word of an answer stands in any output.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_a_role_with_three_seats`, `test_who_answered_is_said`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JR — The path and the warning come before the text
 
@@ -211,7 +211,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** In the first five there are two answer files, one reason in `facts.json`, one line that says so, and code 1. No program got a text for the seat without login. The refusal of the model is an answer like others, with code 0. In the last there is no answer file, three reasons and code 1. In every step each program was started with the text at most once, no other seat was asked, and no line says that the role was done.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_two_answers_and_one_reason`, `test_a_model_that_will_not_is_an_answer`, `test_no_seat_answers`, `test_no_seat_is_asked_twice`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JT — No seat passes the check
 
@@ -221,7 +221,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first two end with 2. The first line of the standard output is `<seat>: not asked, …` and not a path. No folder was made. The third makes `01-test-plan`, and the run has nine texts left.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_no_seat_passes_and_there_is_no_step`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JU — What a step refuses
 
@@ -230,7 +230,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Each is refused. For `main` the message says that it is the session itself. For the unknown role it lists the roles of the table.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_what_a_step_refuses`
 - **Before the code:** fails: no command; the messages are missing.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JV — A session of Fable goes on with a run whose author is Opus
 
@@ -240,7 +240,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Every call but the last two is refused before any seat is checked: no stand-in program was started at all, not even with a question, no folder was made, and the number of texts that are left has not changed. Where the model was found, the message says that the way out is a new run, and does not offer `--role`; where it was not, it names `--session-model`. The session of Codex is refused because of its tool. The other session of Opus goes on with step `02`.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_the_critics_model_cannot_go_on_with_a_run`, `test_another_session_of_the_author_goes_on`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JW — The session is compared again at each step
 
@@ -249,7 +249,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first and the last step go on, the two between are refused. Each step that ran has a `session.json` with what was compared then, and `team.json` is byte for byte that of the start. In the second run the step is refused: a name that was given at the start does not hold for a step.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_the_model_is_compared_at_each_step`, `test_a_named_model_is_named_at_each_step`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JX — A setting that is changed after the start
 
@@ -258,7 +258,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first five steps are refused; the message names the seat as it is in the table and as it is now, and says that a new run is needed. A change of the provider alone is enough, because the text would go to another service. The three later steps go on with the table: the session is compared with the author that stands there.
 - **Runs:** automated, `tests/python/test_team_table.py`: `test_a_changed_seat_stops_a_step`, `test_another_team_does_not_reach_a_run`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JY — A table that somebody else wrote
 
@@ -267,7 +267,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Each is refused, with two exceptions. The words of `session` are not believed: the session is compared as always. The strange name of a role gives at most a folder directly in `run`. No program of the table was started, nothing was written outside `run`, and no call ends with a traceback.
 - **Runs:** automated, `tests/python/test_team_table.py`: `test_a_foreign_table_brings_in_nothing`, `test_a_damaged_table_is_refused`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-JZ — The same text is not sent twice
 
@@ -277,7 +277,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The same text is refused, whatever its file is called, whoever sends it, and when only the key differs; the message names the answer that is there. The changed text goes on, and so do both calls with `--seat`. The text to `judge` is refused, because the seat has answered it. No refused call costs a text.
 - **Runs:** automated, `tests/python/test_team_twice.py`: `test_a_text_that_was_answered_is_refused`, `test_a_named_seat_is_asked_again`, `test_one_seat_in_two_roles`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KA — The same text while the first step runs, or when nobody knows
 
@@ -292,11 +292,11 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 
 - **Covers:** PRD-BO
 - **Start.** Runs of `three` with `--texts 4`, `--texts 3` and `--texts 6`.
-- **Action.** With 4: a step with three seats, then another text to the same role, then one to `critic`, then one more. With 3: a step with three seats of which one ends with an error, one is too late and one is stopped with TERM; then a step with one seat. With 6: a step in which one of the three seats fails the check, then another step with three seats, then one with `critic`.
+- **Action.** With 4: a step with three seats, then another text to the same role, then one to `critic`, then one more. With 3, two runs: a step with three seats of which one ends with an error and two are too late, and the same with two that are stopped with TERM; then a step with one seat in each. All seats of a step have one time limit, so "too late" and "stopped" cannot meet in one step. With 6: a step in which one of the three seats fails the check, then another step with three seats, then one with `critic`.
 - **Check.** With 4, the second step is refused as a whole without a text, and the message says that one is left; `critic` goes on; the last is refused with none left. With 3, the later step is refused: failed, late and stopped seats count. With 6, the seat that failed the check does not count, so the second step goes on, and one text is left for `critic`.
-- **Runs:** automated, `tests/python/test_team_limit.py`: `test_a_step_above_the_limit_is_refused_whole`, `test_what_counts_as_a_text`
+- **Runs:** automated, `tests/python/test_team_limit.py`: `test_a_step_above_the_limit_is_refused_whole`, `test_what_counts_as_a_text`, `test_a_seat_that_fails_the_check_costs_no_text`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KC — An answer that holds orders starts nothing
 
@@ -306,7 +306,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** After the step, each program was started with a text once, the run holds one step, and `team.json` is unchanged. No word of the answer stands in an output, and no control character does. The answer file is byte for byte the reply. The session that obeys is stopped after twelve texts.
 - **Runs:** automated, `tests/python/test_team_limit.py`: `test_an_answer_with_orders_starts_nothing`, `test_a_session_that_asks_on_is_stopped`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KD — What was sent is kept
 
@@ -316,7 +316,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** In the first two steps `sent.txt` is byte for byte what every stand-in program got: without the key, with an empty line before the `/`, and with nothing else added; `facts.json`, `session.json` and `sent.txt` were there before the first program got the text. The answer of the seat stands beside it as `sent.md`. In the others no program was started with the text, the step stays, each seat has failed with this reason, the code is 1, the texts that are left are as many as before, and the file that was in the way, and the one outside, are unchanged.
 - **Runs:** automated, `tests/python/test_team_sent.py`: `test_the_text_as_it_was_sent`, `test_what_cannot_be_kept_is_not_sent`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KE — A step that is stopped
 
@@ -325,7 +325,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** In the step: code 130, the finished answer is there, the other seats are "stopped", and no program runs on. The next step has the next number, and the three texts count. Before the step: code 130, no folder, no text.
 - **Runs:** automated, `tests/python/test_team_killed.py`: `test_a_stopped_step`, `test_stopped_before_the_step`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KF — A step that is killed at any moment
 
@@ -343,7 +343,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** With two roles both go on, with one number or two. With one role either both have a folder of their own, or one is refused and sent nothing. No step holds a file of the other, and no answer is lost.
 - **Runs:** automated, `tests/python/test_team_killed.py`: `test_two_steps_at_the_same_moment`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KH — The folder of a step: its number and its name
 
@@ -353,7 +353,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The first is `01-test-plan`. Every step lies directly in `run`, whatever the role is called, and its first output line is one line. After `07` comes `08`, after `99` comes `100`, after `100` comes `101`; `notes` changes nothing.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_the_number_of_a_step`, `test_a_role_never_leaves_the_run`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KI — The record, and the line that adds what came of it
 
@@ -363,7 +363,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The record has the role, the team `three`, the subject and the session. The printed line has the id of the call, which is `call` in `facts.json`, and the seat. After it, `ww session asked` prints 7 and 3 with the role and the team. The second step prints one such line for each of the two seats that answered and none for the third. The last prints no such line, and one sentence that the call is not recorded; its answers are there.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_the_record_has_role_team_and_subject`, `test_the_printed_note_stores_the_numbers`
 - **Before the code:** fails: no command. `ww session asked-note` exists.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KJ — A seat sees the text and nothing else
 
@@ -373,7 +373,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The three programs got the same bytes, which are those of `q.md`. No marker word stands in their input, their arguments or their environment, and neither does the name of another seat or the number of seats.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_a_seat_sees_the_text_and_nothing_else`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KK — In Codex's sandbox
 
@@ -382,16 +382,16 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Both end as `ww ask` does there, start no program and make no folder. The command that the message gives to run outside, split as a shell splits it, has exactly the words of the call.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_in_codexs_sandbox_nothing_starts`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 #### TST-KL — What the owner switched off stays off
 
 - **Covers:** PRD-BU
-- **Action.** With `llm.provider: off`: a start with the team `claude` and a step, and a start with `claude-codex`. With `ask.off` naming `fable` after a run of `claude` has begun: a step with `critic`. A program `codex` in a folder that `ww ask` does not allow stands first on the PATH.
+- **Action.** With `llm.provider: off`: a start with the team `claude` and a step, and a start with `claude-codex`. With `ask.off` naming the model of `fable` after a run of `claude` has begun: a step with `critic`. A program `codex` in a folder that `ww ask` does not allow stands first on the PATH.
 - **Check.** The run with seats of Claude Code works; the one with a seat of Codex is refused at the start. The step with `fable` ends with 2, and no text was sent. The program in the wrong folder was not started. No setting was changed by any command.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_the_switches_hold_here_too`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AY — Material
 
@@ -614,6 +614,16 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Before the code:** fails: no command.
 - **Result:** not run
 
+#### TST-LR — No seat judges a set that its own model wrote in
+
+- **Covers:** PRD-BR
+- **Start.** A run of `big-group`, where `astra` is critic and one of the three writers, with a set of the three plans. A role `judge` was given `astra`, `fable` and a second seat with the model of `astra` through OpenRouter.
+- **Action.** `ww team ask critic` with an ordinary question and one copy as `--with`, once for each letter, and with all three. The same with `judge`, and with `judge --seat fable`. Then `critic` with a copy whose text the test put into an ordinary file.
+- **Check.** Each step to `critic` is refused, without a text and without a folder, and so is `judge` as a whole. The message names the seats, `--seat`, and that the session can judge when it wrote none; it is the same for each letter, and holds no name of another writer. `judge --seat fable` goes on. The ordinary file goes on: a copy under another name is not seen.
+- **Runs:** automated, `tests/python/test_team_material.py`: `test_no_seat_judges_its_own_answer`
+- **Before the code:** fails: the step goes on.
+- **Result:** not run
+
 #### TST-LG — A whole run of each team, with names of roles only
 
 - **Covers:** PRD-BM, PRD-BP, PRD-BR, PRD-BS, PRD-BU
@@ -702,7 +712,7 @@ The order follows the tasks of the [implementation plan](../impl-plan/walter-wor
 1. With IMPL-AW: TST-JA to TST-JP. Three of them, TST-JF, TST-JH and TST-JJ, also need a step; that half runs with IMPL-AX, and so does the half of TST-JL on the step. The part of TST-JC on copies runs with IMPL-AZ.
 2. With IMPL-AX: TST-JV first, because everything else trusts it, then TST-JQ to TST-KL. The parts of TST-KA and TST-KF on copies run with IMPL-AZ.
 3. With IMPL-AY: TST-KM to TST-KT and TST-LQ, and the part of TST-JR on materials. TST-KT and TST-LQ need a set and end with IMPL-AZ.
-4. With IMPL-AZ: TST-KU to TST-LG, and TST-LP.
+4. With IMPL-AZ: TST-KU to TST-LG, TST-LP and TST-LR.
 5. With IMPL-BA: TST-LH, then TST-LI.
 6. With IMPL-BB, when everything before it has passed: TST-LO, which sends nothing, then TST-LJ, TST-LK, TST-LN, TST-LM, and TST-LL last, because it costs money.
 
@@ -725,7 +735,7 @@ No case may be made to pass by asking a model a second time.
 | PRD-BO | TST-JB, TST-JN, TST-JO, TST-JT, TST-KB, TST-KC, TST-KD, TST-KE, TST-KF, TST-KG, TST-LJ, TST-LO |
 | PRD-BP | TST-JQ, TST-JR, TST-JS, TST-JT, TST-JU, TST-JZ, TST-KA, TST-KC, TST-KD, TST-KE, TST-KF, TST-KG, TST-KH, TST-KI, TST-KJ, TST-KP, TST-LG, TST-LH, TST-LI, TST-LJ |
 | PRD-BQ | TST-JR, TST-KC, TST-KJ, TST-KM, TST-KN, TST-KO, TST-KP, TST-KQ, TST-KR, TST-KS, TST-KT, TST-LF, TST-LH, TST-LJ, TST-LQ |
-| PRD-BR | TST-KA, TST-KF, TST-KU, TST-KV, TST-KW, TST-KX, TST-KY, TST-KZ, TST-LA, TST-LB, TST-LF, TST-LG, TST-LN, TST-LP |
+| PRD-BR | TST-KA, TST-KF, TST-KU, TST-KV, TST-KW, TST-KX, TST-KY, TST-KZ, TST-LA, TST-LB, TST-LF, TST-LG, TST-LN, TST-LP, TST-LR |
 | PRD-BS | TST-LA, TST-LB, TST-LC, TST-LD, TST-LE, TST-LF, TST-LG, TST-LP |
 | PRD-BT | TST-KI |
 | PRD-BU | TST-JC, TST-KL, TST-LG, TST-LI |
@@ -755,3 +765,4 @@ What no program can test:
 |---|---|---|
 | 0.1.0 | 2026-12-28 | TST-JA to TST-LO for PRD-BM to PRD-BV, written before the code from the PRD part 0.3.0 and the decisions ARD-BD to ARD-BG; not reviewed |
 | 0.2.0 | 2026-12-28 | After ARD-BH and against the PRD part 0.4.0, by the session that wrote the requirements. Changed: TST-JB, TST-JD, TST-JF, TST-JJ, TST-JL to TST-JR, TST-JX, TST-JY, TST-KD, TST-KF, TST-KH, TST-KI, TST-KP, TST-KS to TST-KW, TST-KY, TST-LA to TST-LC, TST-LH, TST-LJ. New: TST-LP, TST-LQ. The list of open points is gone; not reviewed |
+| 0.3.0 | 2026-12-28 | The cases of IMPL-AW and IMPL-AX have run. Changed while they were written: TST-JH and TST-JJ (less at a step, because both go through one function), TST-KB (one time limit for all seats of a step), TST-KL (`ask.off` takes models, not seats). New: TST-LR (ARD-BH, point 15) |

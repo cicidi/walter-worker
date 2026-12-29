@@ -48,7 +48,7 @@ cicidi/the-super-lab#133 can write its text against the PRD part from now on, an
 
 ## IMPL-AW — `ww team start`
 
-Status: todo
+Status: done 2026-12-28 (90b405ad)
 
 The table, its checks and its output (DSGN-AJ, DSGN-AK). The documents fit master at `2f330f47`; when it has moved on, they are compared with it first. `asks.caller` is split, so that the tool is known also without an id. The model of the running answer is read by `model_now`, with a stand-in file for each tool in the form that PRD-BN gives. The comparison of the session with the author is written as one function, because IMPL-AX and IMPL-AZ call it again. The resolving of `--session-model` belongs to it. `scripts/try_ask_tools.py` gets the trial of DSGN-AK, so that it is repeated before each release.
 
@@ -56,13 +56,13 @@ Depends on: IMPL-AP
 
 Blocks: IMPL-AX
 
-Files: a new `src/ww/team_run.py`, a new `src/ww/analytics/model_now.py`, `src/ww/cli_ask.py`, `src/ww/asks.py`, `scripts/try_ask_tools.py`, and tests. Documents: PRD-AW, which says that walter-worker gives the names of roles no meaning; DSGN-AA.
+Files: a new `src/ww/team_run.py` (the table), `team_session.py` (the comparison), `team_lines.py` (the output) and `cli_team.py`, a new `src/ww/analytics/model_now.py`, `src/ww/cli_ask.py`, `src/ww/asks.py`, `scripts/try_ask_tools.py`, and tests. Documents: PRD-AW, which says that walter-worker gives the names of roles no meaning; DSGN-AA.
 
 Verify: PRD-BM without the parts on a changed setting and a table written by hand, PRD-BN without the comparison after the start, and PRD-BO without the count of texts are met. Cases: TST-JA, TST-JB, TST-JC, TST-JD, TST-JE, TST-JF, TST-JG, TST-JH, TST-JI, TST-JJ, TST-JK, TST-JL, TST-JM, TST-JN, TST-JO, TST-JP. Of TST-JC only the start; of TST-JF, TST-JH, TST-JJ and TST-JL the half without a step; of TST-JP the part without `ww team ask`.
 
 ## IMPL-AX — `ww team ask`
 
-Status: todo
+Status: done 2026-12-28 (af49cd36)
 
 A step with its folder, `sent.txt`, the labels, the limit of texts, the comparison of the table with the settings and with the session, the refusal of a text that was answered already or is being answered, and the closing lines (DSGN-AL). For this `asks.py` gets the function that says whether a call still lives. `Call.ask` runs a function of the caller once the folder is taken.
 
@@ -70,7 +70,7 @@ Depends on: IMPL-AW
 
 Blocks: IMPL-AY
 
-Files: `src/ww/team_run.py`, `src/ww/ask.py`, `src/ww/asks.py`, `src/ww/cli_ask.py`, and tests. Documents: DSGN-R (the new argument). `Record` in `asks.py` says whether the call was recorded, for the closing lines.
+Files: a new `src/ww/team_step.py`, `src/ww/team_run.py`, `src/ww/ask.py`, `src/ww/asks.py`, `src/ww/cli_ask.py`, `src/ww/cli_team.py`, and tests. Documents: DSGN-R (the new arguments). `Record` in `asks.py` says whether the call was recorded, for the closing lines.
 
 Verify: PRD-BP and PRD-BT are met, and what IMPL-AW left open of PRD-BM, PRD-BN and PRD-BO. The printed command of PRD-BT is tried with the real `ww session asked-note`. A test stops the command in the check, while asking and after the last answer. Cases: TST-JV first, then TST-JQ, TST-JR, TST-JS, TST-JT, TST-JU, TST-JW, TST-JX, TST-JY, TST-JZ, TST-KA, TST-KB, TST-KC, TST-KD, TST-KE, TST-KF, TST-KG, TST-KH, TST-KI, TST-KJ, TST-KK, TST-KL, and the halves on a step that IMPL-AW left. Of TST-JR the part on materials waits for IMPL-AY; of TST-JC, TST-KA and TST-KF the part on copies waits for IMPL-AZ.
 
@@ -92,7 +92,7 @@ Verify: PRD-BQ is met except for blind copies. Among the tests are a material th
 
 Status: todo
 
-The copies, the names, the choice and its way into the record (DSGN-AN), and blind copies as material.
+The copies, the names, the choice and its way into the record (DSGN-AN), and blind copies as material, also that a seat gets none of a set that its model wrote in.
 
 Depends on: IMPL-AY and IMPL-AS
 
@@ -100,7 +100,7 @@ Blocks: IMPL-BA
 
 Files: a new `src/ww/blind.py`, `src/ww/cli_ask.py`, and tests.
 
-Verify: PRD-BR, PRD-BS and the rest of PRD-BQ are met. The rule for names is run once over the 32 test plans of this repository at commit `0265b517`, with the five seats that come with walter-worker. The number of places, and what is replaced, are compared with a count that a second, plain search for the same names makes; the draft found 1110 places in 30 of them, with the list of models of 2026-12-28. An automated test holds that `free`, `image`, `reasoning`, `auto`, `step`, `command`, `text`, `model`, `default`, `low`, `medium`, `open`, `cost`, `pass`, `coding`, `research`, `vision` and `banana` stay, also with a seat whose model has such a word as a part of its name. Cases: TST-KU, TST-KV, TST-KW, TST-KX, TST-KY, TST-KZ, TST-LA, TST-LB, TST-LC, TST-LD, TST-LE, TST-LF, TST-LG, TST-LP, and what TST-JC, TST-KA, TST-KF, TST-KT and TST-LQ left for this task.
+Verify: PRD-BR, PRD-BS and the rest of PRD-BQ are met. The rule for names is run once over the 32 test plans of this repository at commit `0265b517`, with the five seats that come with walter-worker. The number of places, and what is replaced, are compared with a count that a second, plain search for the same names makes; the draft found 1110 places in 30 of them, with the list of models of 2026-12-28. An automated test holds that `free`, `image`, `reasoning`, `auto`, `step`, `command`, `text`, `model`, `default`, `low`, `medium`, `open`, `cost`, `pass`, `coding`, `research`, `vision` and `banana` stay, also with a seat whose model has such a word as a part of its name. Cases: TST-KU, TST-KV, TST-KW, TST-KX, TST-KY, TST-KZ, TST-LA, TST-LB, TST-LC, TST-LD, TST-LE, TST-LF, TST-LG, TST-LP, TST-LR, and what TST-JC, TST-KA, TST-KF, TST-KT and TST-LQ left for this task.
 
 ## IMPL-BA — Telling the user
 
@@ -149,3 +149,4 @@ Verify: the acceptance list of cicidi/walter-worker#279 is met point by point, w
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BF): the tasks as the requirements now stand, a check of the names that can fail, seats of the trial in a settings file, and what cicidi/walter-worker#272 and cicidi/walter-worker#277 have built |
 | 0.3.0 | 2026-12-28 | After the second look (ARD-BG): the running answer's model in IMPL-AW, whether a call lives in IMPL-AX |
 | 0.4.0 | 2026-12-28 | Each task names its cases; cicidi/walter-worker#277 is on master, so the first task can begin; the trials are those of the test plan, ten texts at most; what ARD-BH added |
+| 0.5.0 | 2026-12-28 | IMPL-AW and IMPL-AX are built, with the files as they are; IMPL-AZ has TST-LR |

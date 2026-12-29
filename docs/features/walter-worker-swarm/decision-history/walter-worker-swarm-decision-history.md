@@ -83,7 +83,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ### ARD-BH — What the test plan of a team of models had left open
 
-**Status.** Points 1 to 8 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, the others by the session that wrote the documents, under the lead's rule to take the simpler way. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AJ, QUES-AL).
+**Status.** Points 1 to 8 and 15 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, the others by the session that wrote the documents, under the lead's rule to take the simpler way. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AJ, QUES-AL).
 
 **Depends on:** ARD-BG, ARD-BF, ARD-BE
 
@@ -101,6 +101,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 12. **When a choice cannot be kept, no name is printed and the code is 1. A letter counts only as it is printed.**
 13. **When a call has no record, the step says so in place of the command for its note.**
 14. **Refused are:** a missing folder above RUN, a role with one seat twice or with a name that a team could not have, and steps of two runs in one set. `--input -` works as in `ww ask`, and a reader that closes the output does not end a step. The folder's name in a material's name is not cut. With `--json` the sentences for a person are left out, and the help says so.
+15. **No seat judges a set that its own model wrote in.** Reason: point 2 keeps only the session from it, and in `big-group` `astra` is critic and writer. The lead decided that a copy which the seat's model wrote is refused, without the letter in the message. That every copy of such a set is refused was added when it was written down, because a refusal of one copy alone would name its writer. **Rejected:** a remark.
 
 <a id="ard-bg"></a>
 
@@ -803,3 +804,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.27.0 | 2026-12-28 | ARD-BF: what the review by Fable changed in a team of models; a line in ARD-BE |
 | 0.28.0 | 2026-12-28 | ARD-BG: the model of the running answer, after the second look; a line in ARD-BF |
 | 0.29.0 | 2026-12-28 | ARD-BH: what the test plan of a team of models had left open; a line in ARD-AT, ARD-BF and ARD-BG |
+| 0.29.1 | 2026-12-28 | ARD-BH, point 15: no seat judges a set that its own model wrote in |
