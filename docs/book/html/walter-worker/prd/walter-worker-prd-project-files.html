@@ -90,7 +90,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
-<td>A session of Claude Code is given the text of <code>AGENTS.local.md</code> when it starts, is resumed or cleared, and after its conversation was shortened. A subagent, a helper that a session starts, and a teammate get it too, once. Codex and OpenCode get it as today, and a helper of Codex as well (R4) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>).</td>
+<td>A session of Claude Code is given the text of <code>AGENTS.local.md</code> when it starts, is resumed or cleared, and after its conversation was shortened. A subagent, a helper that a session starts, and a teammate get it too, once. Codex and OpenCode get it with the start message, and a helper of Codex as well (R4) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
@@ -102,7 +102,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></strong></td>
-<td>When <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is hidden, or the private context cannot be handed over, somebody is told: at the start of a session, by the edit gate without locking anybody out, and in <code>ww check</code> (R7). A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that takes in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> hides nothing and gives no notice (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-W">DSGN-W</a>).</td>
+<td>When <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is hidden, or the private context cannot be handed over, somebody is told: at the start of a session, by the edit gate without locking anybody out, and in <code>ww check</code> (R7). The user is told once for each change, not in every session. A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that takes in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> hides nothing and gives no notice (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-W">DSGN-W</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AK"><a id="prd-ak"></a><a class="id-ref" href="#PRD-AK">PRD-AK</a></strong></td>
@@ -110,7 +110,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></strong></td>
-<td>What becomes of a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> depends on whose project it is. In a personal project <code>ww upgrade</code> moves it to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>. The user says once which kind a project is; until then nothing is done (R9) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
+<td>What becomes of a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> depends on whose project it is. In a personal project <code>ww upgrade</code> moves it to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>; walter-worker makes no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> there, and where one stands, Codex and OpenCode are told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too. The user says once which kind a project is; until then nothing is done (R9) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></strong></td>
@@ -143,7 +143,6 @@
 <li><code>AGENTS.override.md</code>. Only Codex reads it, and it replaces the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside it (<a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">documentation</a>).</li>
 <li>Moving a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder of a project. The user does that, and until then the shared file stays (<a class="id-ref" href="#PRD-AL">PRD-AL</a>).</li>
 <li>A hand-over in Cursor. It reads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and the sentence there tells it to open <code>AGENTS.local.md</code>.</li>
-<li>Codex and OpenCode reading a company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> beside an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>: as today, they read only the second.</li>
 <li>Bringing two files with different texts together. A person does that.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
@@ -169,6 +168,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>After a review: <a class="id-ref" href="#PRD-AE">PRD-AE</a>, <a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AH">PRD-AH</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="#PRD-AL">PRD-AL</a>, <a class="id-ref" href="#PRD-AN">PRD-AN</a> and <a class="id-ref" href="#PRD-AO">PRD-AO</a> changed, <a class="id-ref" href="#PRD-AR">PRD-AR</a> added; personal and company projects (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AA">ARD-AA</a> to <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AF">ARD-AF</a>)</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="#PRD-AL">PRD-AL</a>: once for each change; Codex and OpenCode in a company project (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AH">ARD-AH</a>, <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AI">ARD-AI</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

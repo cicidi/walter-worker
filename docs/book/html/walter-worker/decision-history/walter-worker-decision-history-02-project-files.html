@@ -40,6 +40,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AI">ARD-AI</a></td>
+<td>2026-12-28</td>
+<td>walter-worker makes no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a company project. Where one stands, Codex and OpenCode are told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and the user is told. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AH">ARD-AH</a></td>
+<td>2026-12-28</td>
+<td>A state that the user knows and leaves is told, and an edit refused for it, once for each change. After that only <code>ww check</code> names it. The lead; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AF">ARD-AF</a></td>
 <td>2026-12-28</td>
 <td>In a personal project <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> becomes <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. In a company project it stays and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>. The owner. The user says which kind a project is, and it is never guessed.</td>
@@ -96,6 +106,17 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<p>The identifier ARD-AG is not used here, because the branch <code>fix/299-bats-macos</code> holds one that is not merged yet.</p>
+<a id="ard-ai"></a>
+<h4 id="ARD-AI"><a class="id-ref" href="#ARD-AI">ARD-AI</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AF">ARD-AF</a></p>
+<p>The lines of <a class="id-ref" href="#ARD-AF">ARD-AF</a> invite an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside a company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. In trials Codex 0.180.0 and OpenCode 1.19.5 then read only the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, so the company&#x27;s rules were gone for both and nobody was told. The start message reaches both agents and changes no file of the company.</p>
+<p>Not decided: a line in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that names <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It would also help an agent without walter-worker, and it changes one more file of the company (<a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a>).</p>
+<a id="ard-ah"></a>
+<h4 id="ARD-AH"><a class="id-ref" href="#ARD-AH">ARD-AH</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AE">ARD-AE</a></p>
+<p>This changes how often <a class="id-ref" href="#ARD-AE">ARD-AE</a> speaks. Two files with text of their own, or a company that has not merged the lines, can stay so for ever, and rightly. A refused edit in every session would then be a price without a use. What counts as a change is which files or which setting are the cause, not the text in them.</p>
+<p>The sentence for the model stays in each session. It stops nobody, and without it a new session does not know that there are rules it was not given. Rejected: an answer &quot;I know this one&quot; that the user gives, because the record does the same without a question.</p>
 <a id="ard-af"></a>
 <h4 id="ARD-AF"><a class="id-ref" href="#ARD-AF">ARD-AF</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a>, <a class="id-ref" href="#ARD-AB">ARD-AB</a></p>
@@ -108,6 +129,7 @@
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a>, <a class="id-ref" href="#ARD-W">ARD-W</a></p>
 <p>The review of 2026-12-28 showed that a session loses the shared rules without a word when a Claude file comes back, when an old private file is left in another worktree or in the folder of the worktrees, and when a session starts in a subfolder with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> of its own. The first version of the design told it only to somebody who ran <code>ww check</code>. The issue itself asks that a failed hand-over is seen.</p>
 <p>The edit gate refuses once and not for good: the refusal reaches the model whatever else failed, and a second refusal would lock out a session that can do nothing about the cause. Rejected: refusing every edit until the file is gone. Rejected: a card on the Live page beside the status line, because one place that works without the plugin is enough.</p>
+<p><strong>后来的修改。</strong> It speaks once for each change and not in every session (<a href="#ard-ah">ARD-AH</a>).</p>
 <a id="ard-ad"></a>
 <h4 id="ARD-AD"><a class="id-ref" href="#ARD-AD">ARD-AD</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a>, <a class="id-ref" href="#ARD-Z">ARD-Z</a></p>
@@ -180,6 +202,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>After a review: <a class="id-ref" href="#ARD-AA">ARD-AA</a> to <a class="id-ref" href="#ARD-AE">ARD-AE</a> of the lead, <a class="id-ref" href="#ARD-X">ARD-X</a> and <a class="id-ref" href="#ARD-Y">ARD-Y</a> replaced, <a class="id-ref" href="#ARD-Z">ARD-Z</a> changed in part; <a class="id-ref" href="#ARD-AF">ARD-AF</a> of the owner</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AH">ARD-AH</a> and <a class="id-ref" href="#ARD-AI">ARD-AI</a> of the lead; <a class="id-ref" href="#ARD-AE">ARD-AE</a> changed in part</td>
 </tr>
 </tbody></table></div>
       </div>

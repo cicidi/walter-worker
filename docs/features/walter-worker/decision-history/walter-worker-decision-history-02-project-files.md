@@ -15,6 +15,8 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AI | 2026-12-28 | walter-worker makes no `AGENTS.md` in a company project. Where one stands, Codex and OpenCode are told to read `CLAUDE.md` too, and the user is told. The lead; the owner has not confirmed it yet. |
+| ARD-AH | 2026-12-28 | A state that the user knows and leaves is told, and an edit refused for it, once for each change. After that only `ww check` names it. The lead; the owner has not confirmed it yet. |
 | ARD-AF | 2026-12-28 | In a personal project `CLAUDE.md` becomes `AGENTS.md`. In a company project it stays and gets lines that lead to `AGENTS.md` and `AGENTS.local.md`. The owner. The user says which kind a project is, and it is never guessed. |
 | ARD-AE | 2026-12-28 | Whenever `AGENTS.md` is hidden or the private context cannot be handed over, somebody is told. The lead; the owner has not confirmed it yet. |
 | ARD-AD | 2026-12-28 | The private files in the folders above are handed over too, as a second text. The lead; the owner has not confirmed it yet. |
@@ -28,6 +30,28 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 | ARD-V | 2026-12-28 | A project's shared rules are in `AGENTS.md` and its private context in `AGENTS.local.md`. No `CLAUDE.md` and no `CLAUDE.local.md` stays, and both are migrated automatically. The owner. It replaces ARD-S. |
 
 ## Evidence Appendix
+
+The identifier ARD-AG is not used here, because the branch `fix/299-bats-macos` holds one that is not merged yet.
+
+<a id="ard-ai"></a>
+
+### ARD-AI
+
+**Depends on:** ARD-AF
+
+The lines of ARD-AF invite an `AGENTS.md` beside a company's `CLAUDE.md`. In trials Codex 0.180.0 and OpenCode 1.19.5 then read only the `AGENTS.md`, so the company's rules were gone for both and nobody was told. The start message reaches both agents and changes no file of the company.
+
+Not decided: a line in `AGENTS.md` that names `CLAUDE.md`. It would also help an agent without walter-worker, and it changes one more file of the company (QUES-O).
+
+<a id="ard-ah"></a>
+
+### ARD-AH
+
+**Depends on:** ARD-AE
+
+This changes how often ARD-AE speaks. Two files with text of their own, or a company that has not merged the lines, can stay so for ever, and rightly. A refused edit in every session would then be a price without a use. What counts as a change is which files or which setting are the cause, not the text in them.
+
+The sentence for the model stays in each session. It stops nobody, and without it a new session does not know that there are rules it was not given. Rejected: an answer "I know this one" that the user gives, because the record does the same without a question.
 
 <a id="ard-af"></a>
 
@@ -52,6 +76,8 @@ The owner, in a session on 2026-12-28, in answer to QUES-K: 「对于我的个�
 The review of 2026-12-28 showed that a session loses the shared rules without a word when a Claude file comes back, when an old private file is left in another worktree or in the folder of the worktrees, and when a session starts in a subfolder with a `CLAUDE.md` of its own. The first version of the design told it only to somebody who ran `ww check`. The issue itself asks that a failed hand-over is seen.
 
 The edit gate refuses once and not for good: the refusal reaches the model whatever else failed, and a second refusal would lock out a session that can do nothing about the cause. Rejected: refusing every edit until the file is gone. Rejected: a card on the Live page beside the status line, because one place that works without the plugin is enough.
+
+**后来的修改。** It speaks once for each change and not in every session ([ARD-AH](#ard-ah)).
 
 <a id="ard-ad"></a>
 
@@ -173,3 +199,4 @@ Rejected: `AGENTS.override.md` for the private text, because Codex reads it in p
 |---|---|---|
 | 0.1.0 | 2026-12-28 | ARD-V to ARD-Z (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | After a review: ARD-AA to ARD-AE of the lead, ARD-X and ARD-Y replaced, ARD-Z changed in part; ARD-AF of the owner |
+| 0.3.0 | 2026-12-28 | ARD-AH and ARD-AI of the lead; ARD-AE changed in part |

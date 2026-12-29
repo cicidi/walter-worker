@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="walter-worker--test-plan-the-projects-two-files">walter-worker — Test Plan: the project&#x27;s two files</h2>
 <p>This is a part of the <a href="walter-worker-test-plan.html">test plan</a>. It tests the <a href="../prd/walter-worker-prd-project-files.html">PRD part on the project&#x27;s two files</a> and the <a href="../design/walter-worker-design-project-files.html">design part</a>, in the order of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> (cicidi/walter-worker#286). Identifiers continue from the parent; the last one used was <a class="id-ref" href="walter-worker-test-plan.html#TST-AH">TST-AH</a>.</p>
-<p>No case has been run, because no code is written yet. The cases follow the design as it stood at commit <code>e6caf567</code>. The tasks <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a> wait for the owner&#x27;s answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a> of the <a href="../design/walter-worker-design.html#open-questions">parent design</a>. Their cases are written for the recommended answer, and <a href="#if-ques-n-is-answered-otherwise">the last section</a> says which ones change with another answer.</p>
+<p>No case has been run, because no code is written yet. The cases follow version 0.3.0 of the design part. The tasks <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a> wait for the owner&#x27;s answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-N">QUES-N</a> of the <a href="../design/walter-worker-design.html#open-questions">parent design</a>. Their cases are written for the recommended answer, and <a href="#if-ques-n-is-answered-otherwise">the last section</a> says which ones change with another answer.</p>
 <h3 id="words-and-test-files">Words and test files</h3>
 <p>*Private file*, *shared file*, *hand-over*, *hidden* and *kind* mean what they mean in the design part. Four more words are used here:</p>
 <ul>
@@ -193,7 +193,7 @@
 <td id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AF">PRD-AF</a></td>
 <td>only an old private file is there: in Claude Code, in Codex, in OpenCode. Then a folder has both names with different texts</td>
-<td>for Claude Code the entries print nothing, because it reads that file itself. Codex and OpenCode get the old text in the start message. With both names, both texts reach the agent, and the start says one line with both paths and which file was changed last</td>
+<td>for Claude Code the entries print nothing, because it reads that file itself. Codex and OpenCode get the old text in the start message, that of the files above too. With both names, both texts reach the agent, and the start says one line with both paths and which file was changed last</td>
 <td>context: &quot;an old file is left to Claude Code&quot;; start: &quot;Codex gets an old private file as before&quot;, &quot;two private files with different texts are told with both paths&quot;</td>
 <td>fails</td>
 <td>not run</td>
@@ -201,26 +201,26 @@
 <tr>
 <td id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td>the script ran and handed a file over; it ran and found nothing to hand over; it did not run</td>
-<td>the mark is in the session&#x27;s folder in the first two and missing in the third</td>
-<td>context: &quot;the mark is left also when there is nothing to hand over&quot;</td>
+<td>the script ran and handed a file over; it ran and found nothing to hand over; it did not run. In Codex <code>on-session-start.sh</code> ran and the new entries did not, because the user has not approved them</td>
+<td>the mark is in the session&#x27;s folder in the first two and missing in the third. In Codex it is there</td>
+<td>context: &quot;the mark is left also when there is nothing to hand over&quot;; start: &quot;in Codex the start message leaves the mark&quot;</td>
 <td>fails</td>
 <td>not run</td>
 </tr>
 <tr>
 <td id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td>a session without the mark, in a catalog checkout with a private file; its first and its second edit; two edits at the same moment; a session with the mark; an edit of the private file itself</td>
-<td>the first edit is refused once and the refusal names the private files to read. The second goes through. Of two edits at once at least one is refused, and the next try of each goes through. With the mark nothing is refused. An edit of the private file is never refused</td>
-<td>gate: <code>test_a_missing_hand_over_refuses_the_first_edit_once</code>, <code>test_two_edits_at_once_lock_nobody_out</code>, <code>test_the_private_file_can_always_be_edited</code></td>
+<td>a session without the mark, in a catalog checkout with a private file; its first and its second edit; two edits at the same moment; a session with the mark; an edit of the private file itself; the same without a private file; a second session in the same state; a session of OpenCode</td>
+<td>the first edit is refused once and the refusal names the private files to read. The second goes through. Without a private file, in the second session and in OpenCode nothing is refused. Of two edits at once at least one is refused, and the next try of each goes through. With the mark nothing is refused. An edit of the private file is never refused</td>
+<td>gate: <code>test_a_missing_hand_over_refuses_the_first_edit_once</code>, <code>test_two_edits_at_once_lock_nobody_out</code>, <code>test_the_same_state_is_refused_once_for_all_sessions</code>, <code>test_opencode_is_never_refused_for_a_mark</code>, <code>test_the_private_file_can_always_be_edited</code></td>
 <td>fails</td>
 <td>not run</td>
 </tr>
 <tr>
 <td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td>the status line of a session that has a private file of the new name and no mark; of one with the mark</td>
-<td>the first says &quot;private context not loaded&quot;; the second says nothing about it</td>
+<td>the status line of a session that has a private file of the new name and no mark; of one with the mark; of one that has only a file of the old name and no mark</td>
+<td>the first says &quot;private context not loaded&quot;; the other two say nothing about it</td>
 <td><a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a>: <code>test_the_status_line_says_when_the_private_context_was_not_loaded</code></td>
 <td>fails</td>
 <td>not run</td>
@@ -312,7 +312,7 @@
 <td id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AM">PRD-AM</a></td>
 <td>a new project in git without a private file: <code>ww init</code>, <code>ww feature activate</code>, a change of the standing rules, <code>ww feature start</code>, which makes a worktree. Then <code>ww memory refresh</code> and the autoworker&#x27;s block, in a home folder without a private file</td>
-<td>each place has an <code>AGENTS.local.md</code>, and there is no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no <code>CLAUDE.local.md</code> anywhere. <code>git status --porcelain</code> shows nothing, in the checkout and in the worktree. The entry in <code>info/exclude</code> is there before the file: a write that is stopped in between leaves the entry and no file</td>
+<td>each place has an <code>AGENTS.local.md</code>, and there is no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no <code>CLAUDE.local.md</code> anywhere. <code>git status --porcelain</code> shows nothing, in the checkout and in the worktree, so <code>.gitignore</code> is not changed either. The entry in <code>info/exclude</code> is there before the file: a write that is stopped in between leaves the entry and no file</td>
 <td><a href="../../../../../tests/python/test_init_command.py"><code>tests/python/test_init_command.py</code></a>, <code>test_claude_adapter.py</code>, <code>test_feature_worktree.py</code>, <code>test_rules.py</code>, <code>test_inject.py</code>: in each <code>test_a_new_private_file_gets_the_new_name</code>; files: <code>test_git_ignores_the_name_before_the_file_is_made</code></td>
 <td>fails</td>
 <td>not run</td>
@@ -358,26 +358,26 @@
 <tr>
 <td id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td>a folder with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and one of these: a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with text of its own; a <code>.claude/CLAUDE.md</code>; a <code>CLAUDE.local.md</code> beside it, in the folder that holds the worktrees, or in the home folder; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in the subfolder where the session starts. Then: a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code>, alone and with an old private file beside it; only <code>~/.claude/CLAUDE.md</code>; nothing else</td>
-<td><code>hidden_by</code> names the file in each of the first group, with its path. It names nothing in the second group</td>
-<td>files: <code>test_hidden_by_names_each_file_that_hides</code>, <code>test_a_claude_file_that_takes_agents_in_hides_nothing</code>, <code>test_the_users_own_file_hides_nothing</code></td>
+<td>a folder with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and one of these: a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with text of its own; a <code>.claude/CLAUDE.md</code>; a <code>CLAUDE.local.md</code> beside it, in the folder that holds the worktrees, or in the home folder; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in the subfolder where the session starts. Then: a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code>, alone and with an old private file beside it; only <code>~/.claude/CLAUDE.md</code>; nothing else; each file of the first group with the setting &quot;Project instructions&quot; on <code>claude-md-and-agents-md</code>. Last, the setting on <code>claude-md</code> and on <code>managed-only</code> with no such file</td>
+<td><code>hidden_by</code> names the file in each of the first group, with its path. It names nothing in the second group. Last it names the setting</td>
+<td>files: <code>test_hidden_by_names_each_file_that_hides</code>, <code>test_a_claude_file_that_takes_agents_in_hides_nothing</code>, <code>test_the_users_own_file_hides_nothing</code>, <code>test_with_the_setting_for_both_nothing_hides</code></td>
 <td>fails</td>
 <td>not run</td>
 </tr>
 <tr>
 <td id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td>the start of a session in a catalog project whose <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is hidden; the same folder outside the catalog; a company project in its final form</td>
-<td>the user gets one line with the reason and the way out. The model gets one sentence that names the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and says to read it before anything is changed. Outside the catalog and in the company project nothing is said</td>
-<td>start: &quot;a hidden AGENTS.md is told to the user and to the model&quot;, &quot;outside the catalog a hidden AGENTS.md is not told&quot;, &quot;a CLAUDE.md that takes AGENTS.md in gives no notice&quot;</td>
+<td>the start of a session in a catalog project whose <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is hidden; the same folder outside the catalog; a company project in its final form; the same start in Codex; a second session with nothing changed, one after the text of the hiding file changed, and one after another file hides it too</td>
+<td>the user gets one line with the reason and the way out. The model gets one sentence that names the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and says to read it before anything is changed. Outside the catalog, in the company project and in Codex nothing is said. The second and the third session give the sentence to the model and no line to the user; the last gives the line again</td>
+<td>start: &quot;a hidden AGENTS.md is told to the user and to the model&quot;, &quot;outside the catalog a hidden AGENTS.md is not told&quot;, &quot;a CLAUDE.md that takes AGENTS.md in gives no notice&quot;, &quot;the user is told once for each change&quot;</td>
 <td>fails</td>
 <td>not run</td>
 </tr>
 <tr>
 <td id="TST-BK"><a id="tst-bk"></a><a class="id-ref" href="#TST-BK">TST-BK</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td>a session in a catalog project where <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> was hidden at the start: its first and second edit. A project with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and no Claude file: an edit that would make <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code>, by an edit tool or a patch of Codex; one that makes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> holding the line <code>@AGENTS.md</code>; the same edits in a project without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and outside the catalog</td>
-<td>the first edit is refused once with the sentence of <a class="id-ref" href="#TST-BJ">TST-BJ</a>, and the second goes through. Making one of the three files is refused, and the refusal names the right file. The one with <code>@AGENTS.md</code> is let through, and so are all of them in a project without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and outside the catalog</td>
+<td>a session in a catalog project where <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> was hidden at the start: its first and second edit; the first edit of the next session with nothing changed. A project with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and no Claude file: an edit that would make <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code>, by an edit tool or a patch of Codex, at the top and a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder; one that makes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> holding the line <code>@AGENTS.md</code>; the same edits in a project without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, outside the catalog, and with the setting <code>claude-md-and-agents-md</code></td>
+<td>the first edit is refused once with the sentence of <a class="id-ref" href="#TST-BJ">TST-BJ</a>, and the second goes through. In the next session nothing is refused. Making one of the three files is refused, and the refusal names the right file. The one with <code>@AGENTS.md</code> is let through, and so are all of them in the last three</td>
 <td>gate: <code>test_a_hidden_agents_file_refuses_the_first_edit_once</code>, <code>test_a_new_claude_file_is_refused_beside_agents</code>, <code>test_a_claude_file_that_takes_agents_in_may_be_made</code>, <code>test_without_agents_a_claude_file_may_be_made</code></td>
 <td>fails</td>
 <td>not run</td>
@@ -385,7 +385,7 @@
 <tr>
 <td id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td><code>ww check</code> on a prepared machine with one project for each finding: a file that hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a second checkout and in the folder above; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder; a stand-in <code>claude</code> that reports version 2.1.280, alone and beside a newer one; the setting &quot;Project instructions&quot; on <code>claude-md</code> and on <code>managed-only</code>; a private file that git tracks, and one that it does not ignore; two private files with different texts; an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <code>AGENTS.local.md</code>; a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> lacks the two lines; a project without a kind; the plugin off, <code>disableAllHooks</code> set, an installed plugin without the entries. Then a clean project, and a machine with only <code>~/.claude/CLAUDE.md</code></td>
+<td><code>ww check</code> on a prepared machine with one project for each finding: a file that hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a second checkout and in the folder above; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder; a stand-in <code>claude</code> that reports version 2.1.280, alone and beside a newer one; the setting &quot;Project instructions&quot; on <code>claude-md</code> and on <code>managed-only</code>; a private file that git tracks, and one that it does not ignore; two private files with different texts; an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <code>AGENTS.local.md</code>; a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> lacks the two lines, and one with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>; a state that the user was already told at a start; a project without a kind; the plugin off, <code>disableAllHooks</code> set, an installed plugin without the entries. Then a clean project, and a machine with only <code>~/.claude/CLAUDE.md</code></td>
 <td>each finding is named with its path and what to do; with two versions the older one counts. The setting <code>claude-md-and-agents-md</code> is recommended and not set. No file on the machine has changed. The clean project and the user&#x27;s own file give no finding</td>
 <td>check: the tests whose name begins with <code>test_project_files_</code>, one for each finding, and <code>test_project_files_changes_nothing</code></td>
 <td>fails</td>
@@ -459,9 +459,9 @@
 <tr>
 <td id="TST-BS"><a id="tst-bs"></a><a class="id-ref" href="#TST-BS">TST-BS</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AN">PRD-AN</a></td>
-<td>a prepared machine where one thing is old, in turn: a running session of Claude Code without the mark; a running session of Codex without it; the installed plugin of Claude Code, and that of Codex, without <code>on-private-context.sh</code>; the checkout whose plugin OpenCode loads; a list of sessions that cannot be read. Then nothing is old</td>
+<td>a prepared machine where one thing is old, in turn: a running session of Claude Code without the mark; a running session of Codex with a folder and without it; the installed plugin of Claude Code, and that of Codex, without <code>on-private-context.sh</code>; the checkout whose plugin OpenCode loads; the plugin of Claude Code switched off, and <code>disableAllHooks</code> set; a list of sessions that cannot be read. Then nothing is old, while a session of Codex without a folder and one of OpenCode run</td>
 <td>in each case no file is moved, and the report names what is old and what the user does about it. With nothing old the files are moved</td>
-<td>upgrade: <code>test_one_older_session_stops_the_whole_run</code>, <code>test_an_older_plugin_stops_the_whole_run</code>, <code>test_an_older_opencode_checkout_stops_the_whole_run</code>, <code>test_an_unreadable_list_of_sessions_moves_nothing</code></td>
+<td>upgrade: <code>test_one_older_session_stops_the_whole_run</code>, <code>test_an_older_plugin_stops_the_whole_run</code>, <code>test_an_older_opencode_checkout_stops_the_whole_run</code>, <code>test_an_unreadable_list_of_sessions_moves_nothing</code>, <code>test_a_hand_over_that_is_off_stops_the_whole_run</code>, <code>test_codex_without_hooks_and_opencode_stop_nothing</code></td>
 <td>fails</td>
 <td>not run</td>
 </tr>
@@ -533,8 +533,8 @@
 <tr>
 <td id="TST-BZ"><a id="tst-bz"></a><a class="id-ref" href="#TST-BZ">TST-BZ</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AL">PRD-AL</a></td>
-<td>a catalog project with a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>: without a kind; with a kind that is neither word; with <code>--yes</code>; with no terminal; at a terminal with the answer <code>personal</code>; after <code>ww project edit --kind company</code>; after an older <code>ww</code> wrote the catalog and dropped the field; a project without a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a></td>
-<td>in the first four there is no branch, and the report names the project and the command that sets the kind. At the terminal the question comes once for the project, with its team and owners beside it, and the answer is in the catalog. The command sets it. After the field was dropped the question comes again. The last project is not asked</td>
+<td>a catalog project with a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>: without a kind; with a kind that is neither word; with <code>--yes</code>; with no terminal; at a terminal with the answer <code>personal</code>; after <code>ww project edit --kind company</code>; after an older <code>ww</code> wrote the catalog and dropped the field; a project without a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, whose <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> names the old private file, and one whose does not</td>
+<td>in the first four there is no branch, and the report names the project and the command that sets the kind. At the terminal the question comes once for the project, with its team and owners beside it, and the answer is in the catalog. The command sets it. After the field was dropped the question comes again. Of the last two projects the first is asked and the second is not</td>
 <td>shared: <code>test_without_an_answer_nothing_is_done</code>, <code>test_yes_is_no_answer</code>, <code>test_the_kind_is_asked_once_and_kept</code>, <code>test_a_dropped_kind_is_asked_again</code></td>
 <td>fails</td>
 <td>not run</td>
@@ -542,8 +542,8 @@
 <tr>
 <td id="TST-CA"><a id="tst-ca"></a><a class="id-ref" href="#TST-CA">TST-CA</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a></td>
-<td>a personal project whose default branch has, in turn: a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with text and no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that holds only <code>@AGENTS.md</code>; both with text of their own; a link under either name; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that git does not track. In the first two, an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> or a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that names <code>CLAUDE.local.md</code></td>
-<td>one commit that renames the file; one that removes it; no commit, and the project is named, in the last three. The same commit names <code>AGENTS.local.md</code> in the lines that named the old private file, and every other line is the same bytes</td>
+<td>a personal project whose default branch has, in turn: a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with text and no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that holds only <code>@AGENTS.md</code>; both with text of their own; a link under either name; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that git does not track; no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that names <code>CLAUDE.local.md</code>. In the first two, an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> or a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that names <code>CLAUDE.local.md</code></td>
+<td>one commit that renames the file; one that removes it; no commit, and the project is named, in the next three; one that changes only those lines, in the last. The same commit names <code>AGENTS.local.md</code> in the lines that named the old private file, and every other line is the same bytes</td>
 <td>shared: <code>test_each_row_of_a_personal_project</code>, <code>test_the_commit_names_the_new_private_file</code></td>
 <td>fails</td>
 <td>not run</td>
@@ -551,8 +551,8 @@
 <tr>
 <td id="TST-CB"><a id="tst-cb"></a><a class="id-ref" href="#TST-CB">TST-CB</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AP">PRD-AP</a></td>
-<td>a personal project that could be moved, with one obstacle in turn: an old private file in another worktree; one in the folder that holds the worktrees, which is not above the main checkout; one in a subfolder; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder; a <code>.claude/CLAUDE.md</code>; a stand-in <code>claude</code> of version 2.1.280; the setting on <code>claude-md</code>, and on <code>managed-only</code>; the plugin of Claude Code that reads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> switched off</td>
-<td>there is no commit in any of them, and the report names the obstacle with its path. Without an obstacle the commit is made, and the report says what other people of the project will notice</td>
+<td>a personal project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> could be moved, with one obstacle in turn: an old private file in another worktree; one in the folder that holds the worktrees, which is not above the main checkout; one in a subfolder; a tracked <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder, in the commit the branch starts from and in another checkout; a tracked <code>.claude/CLAUDE.md</code>; a stand-in <code>claude</code> of version 2.1.280; the setting on <code>claude-md</code>, and on <code>managed-only</code>; the plugin of Claude Code that reads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> switched off</td>
+<td>there is no commit in any of them, and the report names the obstacle with its path. Without an obstacle, also with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder that git does not track, the commit is made, and the report says what other people of the project will notice</td>
 <td>shared: <code>test_each_obstacle_stops_the_commit</code>, once for each; <code>test_the_report_says_what_others_notice</code></td>
 <td>fails</td>
 <td>not run</td>
@@ -569,9 +569,9 @@
 <tr>
 <td id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a></td>
-<td>a personal and a company project, each cloned from a bare repository. The user&#x27;s checkout is on another branch, with a changed file, a staged file, an untracked file and one stash. Then: a branch <code>chore/agents-md</code> is already there; a commit hook that refuses; a repository without a remote; a run that is stopped after the temporary worktree was made</td>
-<td>the checkout is the same before and after: its branch, its commit, its index, <code>git status --porcelain</code> and <code>git stash list</code>, and <code>git stash</code> still works. The new branch starts at the remote&#x27;s default branch as last fetched, not at the checkout&#x27;s commit. It has no upstream, and the bare repository has no new branch or commit. <code>git worktree list</code> shows no temporary worktree. The branch that was there is left and named. After the hook&#x27;s refusal there is no branch and no worktree, and the report shows what the hook said. Without a remote the branch starts at the branch that is checked out. The next run names what a stopped one left</td>
-<td>shared: <code>test_the_users_checkout_is_untouched</code>, <code>test_the_branch_starts_at_the_default_branch_and_follows_none</code>, <code>test_nothing_is_pushed</code>, <code>test_a_branch_of_that_name_is_left_alone</code>, <code>test_a_refusing_hook_leaves_nothing</code>, <code>test_a_stopped_run_is_named_by_the_next</code></td>
+<td>a personal and a company project, each cloned from a bare repository. The user&#x27;s checkout is on another branch, with a changed file, a staged file, an untracked file and one stash. Then: a branch <code>chore/agents-md</code> is already there; a commit hook that refuses; a repository without a remote; one whose remote&#x27;s default branch git has no record of; one whose record names a branch that is gone; one with two remotes, without and with <code>checkout.defaultRemote</code>; a run that is stopped after the temporary worktree was made</td>
+<td>the checkout is the same before and after: its branch, its commit, its index, <code>git status --porcelain</code> and <code>git stash list</code>, and <code>git stash</code> still works. The new branch starts at the remote&#x27;s default branch as last fetched, not at the checkout&#x27;s commit. It has no upstream, and the bare repository has no new branch or commit. <code>git worktree list</code> shows no temporary worktree. The branch that was there is left and named. After the hook&#x27;s refusal there is no branch and no worktree, and the report shows what the hook said and how to make the change by hand. Where the default branch cannot be told there is no commit, and the report names the project with the command that helps; with <code>checkout.defaultRemote</code> the branch starts at that remote&#x27;s. The report gives the commit the branch starts from, with its date. The repository&#x27;s <code>post-checkout</code> hook did not run. Without a remote the branch starts at the branch that is checked out. The next run names what a stopped one left</td>
+<td>shared: <code>test_the_users_checkout_is_untouched</code>, <code>test_the_branch_starts_at_the_default_branch_and_follows_none</code>, <code>test_nothing_is_pushed</code>, <code>test_a_branch_of_that_name_is_left_alone</code>, <code>test_a_refusing_hook_leaves_nothing</code>, <code>test_without_a_known_default_branch_there_is_no_commit</code>, <code>test_a_stopped_run_is_named_by_the_next</code></td>
 <td>fails</td>
 <td>not run</td>
 </tr>
@@ -600,6 +600,15 @@
 <td>at the top and in the subagent each of the three words is in the request once. From the subfolder the request holds the word of <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with its sentence, and the private word by the hand-over. With the old private file nothing is missing, and no notice about a hidden file is given</td>
 <td>bench: <code>company</code>, <code>company-subagent</code>, <code>company-subfolder</code>, <code>company-old-private</code></td>
 <td>fails</td>
+<td>not run</td>
+</tr>
+<tr>
+<td id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
+<td>a company project with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, each with a word of its own: a start in Codex and one in OpenCode; the same with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that names <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>; a company project without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, in Codex, after <code>ww upgrade</code>; a company project in its final form, in Claude Code from a subfolder</td>
+<td>Codex and OpenCode are told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> before anything is changed, and the user is told once. With the line in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> the program says nothing. <code>ww upgrade</code> made no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and Codex is told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> as today. No commit changes an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of a company project. From the subfolder the model is told the path of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and the user gets no line</td>
+<td>start: &quot;in a company project Codex and OpenCode are told to read CLAUDE.md&quot;, &quot;in a subfolder of a company project Claude Code is told the path of AGENTS.md&quot;; shared: <code>test_no_agents_file_is_made_or_changed_in_a_company_project</code></td>
+<td>without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in Codex: passes; the rest: fails</td>
 <td>not run</td>
 </tr>
 </tbody></table></div>
@@ -641,43 +650,52 @@
 <td>not run</td>
 </tr>
 </tbody></table></div>
-<h3 id="where-the-design-is-silent">Where the design is silent</h3>
-<p>In eight places the design does not say what happens. Seven cases below take one reading each, so that the test can be written, and one waits. When the author decides otherwise, the case changes with the design.</p>
+<h3 id="where-the-design-was-silent">Where the design was silent</h3>
+<p>The first version of this plan named eight places where the design did not say what happens. Version 0.3.0 of the design settles all of them:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Case</th>
-<th>The reading it takes</th>
+<th>What holds now</th>
+<th>Design</th>
 </tr></thead><tbody>
 <tr>
-<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-BS">TST-BS</a></td>
-<td>In Codex the mark is left by <code>on-session-start.sh</code>, because that script hands the text over there, and Codex does not run a new entry before the user approved it. A session of OpenCode keeps no folder: it is never refused for a missing mark and never counts as older</td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-BS">TST-BS</a></td>
+<td>In Codex <code>on-session-start.sh</code> leaves the mark. A session of OpenCode has none, is never refused for it and never counts as older</td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-AU">TST-AU</a></td>
 <td>The first edit is refused only when there is a private file to read</td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-AV">TST-AV</a></td>
-<td>The status line speaks only when a private file of the new name is there. A session from before the change has no mark and still has its text, from Claude Code itself</td>
+<td>The status line speaks only when a private file of the new name is there</td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-BI">TST-BI</a></td>
-<td>No reading is taken here. With the user&#x27;s setting on <code>claude-md-and-agents-md</code> Claude Code reads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> beside any Claude file, and the design does not say whether <code>hidden_by</code> knows that. If it does not, the notices go on after the user took the recommended way out. A case is added when the design says which</td>
+<td><code>hidden_by</code> reads the setting: with <code>claude-md-and-agents-md</code> nothing hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-BK">TST-BK</a></td>
-<td>Making a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder is refused like one at the top, because a session that starts there loses the rules of the top</td>
+<td>Making a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder is refused like one at the top</td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-W">DSGN-W</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-CB">TST-CB</a></td>
 <td>A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder counts when git tracks it, in the commit the branch starts from or in any checkout</td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-CD">TST-CD</a></td>
-<td>When the remote&#x27;s default branch cannot be told, there is no commit and the report names the project. This happens in a repository made with <code>git init</code> and <code>git remote add</code>, after the remote renamed its default branch, and with two remotes</td>
+<td>When the remote&#x27;s default branch cannot be told, there is no commit, and the report says what to do</td>
+<td><a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#TST-BD">TST-BD</a></td>
-<td>Ten sessions for each file. The design says &quot;several&quot;</td>
+<td>Ten sessions for each file</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -702,9 +720,9 @@
 </tr>
 <tr>
 <td>3</td>
-<td>before <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> is merged</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a></td>
 <td><a class="id-ref" href="#TST-BC">TST-BC</a>, <a class="id-ref" href="#TST-BD">TST-BD</a></td>
-<td>both pass. They need only the hand-over, so they are run here and not left for <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a>: every commit on <code>master</code> is a version that other users get, and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> gives them the command that moves files</td>
+<td>both pass, before <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a> is merged. They need only the hand-over, so they are run here: every commit on <code>master</code> is a version that other users get, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a> gives new files the new name, and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> gives them the command that moves files</td>
 </tr>
 <tr>
 <td>4</td>
@@ -721,7 +739,7 @@
 <tr>
 <td>6</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a></td>
-<td><a class="id-ref" href="#TST-BZ">TST-BZ</a> to <a class="id-ref" href="#TST-CG">TST-CG</a></td>
+<td><a class="id-ref" href="#TST-BZ">TST-BZ</a> to <a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CK">TST-CK</a></td>
 <td>all pass</td>
 </tr>
 <tr>
@@ -774,6 +792,7 @@
 <td><a class="id-ref" href="#TST-BV">TST-BV</a> changes, and <a class="id-ref" href="#TST-BN">TST-BN</a> to <a class="id-ref" href="#TST-BS">TST-BS</a> are run from the place that moves them</td>
 </tr>
 </tbody></table></div>
+<p>If the owner says yes to <a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a>, <a class="id-ref" href="#TST-CK">TST-CK</a> changes: the commit then adds the one line to the company&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -801,7 +820,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-CK">TST-CK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AK">PRD-AK</a></td>
@@ -809,7 +828,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AL">PRD-AL</a></td>
-<td><a class="id-ref" href="#TST-BZ">TST-BZ</a>, <a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CB">TST-CB</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CF">TST-CF</a>, <a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CI">TST-CI</a>, <a class="id-ref" href="#TST-CJ">TST-CJ</a></td>
+<td><a class="id-ref" href="#TST-BZ">TST-BZ</a>, <a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CB">TST-CB</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CF">TST-CF</a>, <a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CI">TST-CI</a>, <a class="id-ref" href="#TST-CJ">TST-CJ</a>, <a class="id-ref" href="#TST-CK">TST-CK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AM">PRD-AM</a></td>
@@ -847,6 +866,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>First version: <a class="id-ref" href="#TST-AI">TST-AI</a> to <a class="id-ref" href="#TST-CJ">TST-CJ</a>, none run (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>Follows design 0.3.0, by the author of the design: 14 cases changed, <a class="id-ref" href="#TST-CK">TST-CK</a> added, the eight open places settled</td>
 </tr>
 </tbody></table></div>
       </div>

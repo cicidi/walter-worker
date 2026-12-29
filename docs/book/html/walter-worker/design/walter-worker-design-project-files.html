@@ -32,8 +32,8 @@
       
       <div class="doc-body">
         <h2 id="walter-worker--design-the-projects-two-files">walter-worker — Design: the project&#x27;s two files</h2>
-<p>This is a part of the <a href="walter-worker-design.html">parent design</a>. It meets the <a href="../prd/walter-worker-prd-project-files.html">PRD part on the project&#x27;s two files</a>. The open questions <a class="id-ref" href="walter-worker-design.html#QUES-K">QUES-K</a> to <a class="id-ref" href="walter-worker-design.html#QUES-N">QUES-N</a> are in the <a href="walter-worker-design.html#open-questions">parent design</a>. Nothing of it is built yet; until the tasks of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> are done, <a href="walter-worker-design-other-agents.html">DSGN-M</a> says what holds.</p>
-<p>Line numbers of the program are those of commit <code>90652b2f</code>. A review found 23 points in the first version. The lead decided those that change the design, and the owner has not confirmed these decisions yet (<a class="id-ref" href="walter-worker-design.html#QUES-N">QUES-N</a>). The rule for personal and company projects is the owner&#x27;s (<a class="id-ref" href="walter-worker-design.html#QUES-K">QUES-K</a>).</p>
+<p>This is a part of the <a href="walter-worker-design.html">parent design</a>. It meets the <a href="../prd/walter-worker-prd-project-files.html">PRD part on the project&#x27;s two files</a>. The open questions <a class="id-ref" href="walter-worker-design.html#QUES-K">QUES-K</a> to <a class="id-ref" href="walter-worker-design.html#QUES-O">QUES-O</a> are in the <a href="walter-worker-design.html#open-questions">parent design</a>. Nothing of it is built yet; until the tasks of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> are done, <a href="walter-worker-design-other-agents.html">DSGN-M</a> says what holds.</p>
+<p>Line numbers of the program are those of commit <code>02bca9b0</code>. A review found 23 points in the first version. The lead decided those that change the design, and the owner has not confirmed these decisions yet (<a class="id-ref" href="walter-worker-design.html#QUES-N">QUES-N</a>). The rule for personal and company projects is the owner&#x27;s (<a class="id-ref" href="walter-worker-design.html#QUES-K">QUES-K</a>).</p>
 <h3 id="problem-statement">Problem Statement</h3>
 <p>walter-worker writes a person&#x27;s private context to <code>CLAUDE.local.md</code> and finds the feature of a checkout there. Only Claude Code reads that name by itself. The new name <code>AGENTS.local.md</code> is read by no agent by itself, so everything that is read and handed over today by the agent has to be done by walter-worker.</p>
 <p>The old names also get in the way of the new ones. Claude Code reads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> by itself only when it finds no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code> in the working folder or a folder above it (<a href="https://code.claude.com/docs/en/memory.md#agents-md">documentation</a>). One forgotten private file in a parent folder is enough to lose the shared rules, and Claude Code does not say so.</p>
@@ -72,8 +72,8 @@
 <td><a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, only in a company project (<a class="id-ref" href="#DSGN-U">DSGN-U</a>)</td>
 <td>the company&#x27;s rules, and the lines that lead to the other two</td>
 <td>by itself</td>
-<td>when there is no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>: the start message says to read it</td>
-<td>when there is no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>: by itself</td>
+<td>the start message says to read it</td>
+<td>without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> by itself, otherwise the start message says to read it</td>
 <td>not looked at</td>
 </tr>
 </tbody></table></div>
@@ -217,7 +217,7 @@
 <li>The hand-over says in its own first sentence what the text is and that the user expects it to be followed (<a class="id-ref" href="#DSGN-R">DSGN-R</a>). Any sentence can be sent. Claude Code&#x27;s documentation advises facts, not commands, so it does not copy the words above.</li>
 <li>The sentence in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> (<a class="id-ref" href="#DSGN-P">DSGN-P</a>) says the same, and <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> does stand under those words.</li>
 </ul>
-<p><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a> asks a real model before the owner&#x27;s files are moved: a rule that is followed from <code>CLAUDE.local.md</code> has to be followed from <code>AGENTS.local.md</code> too. If it is not, the move stops and the owner decides.</p>
+<p><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a> asks a real model before any version is released that gives a private file the new name or moves one: a rule that is followed from <code>CLAUDE.local.md</code> has to be followed from <code>AGENTS.local.md</code> too. If it is not, the work stops and the owner decides.</p>
 <a id="dsgn-r"></a>
 <a id="dsgn-r--the-hand-over"></a><h4 id="DSGN-R"><a class="id-ref" href="#DSGN-R">DSGN-R</a> — The hand-over</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AI">PRD-AI</a> and <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a>.</p>
@@ -236,38 +236,39 @@
 </tr>
 <tr>
 <td>Codex</td>
-<td>in the message of <code>on-session-start.sh</code>, as today; the two entries say nothing</td>
+<td>both texts in the message of <code>on-session-start.sh</code>, which today holds the first alone; the two entries say nothing</td>
 <td>the two entries, with <code>additionalContextLimit</code> set as in <a class="id-ref" href="walter-worker-design-other-agents.html#DSGN-M">DSGN-M</a></td>
 </tr>
 <tr>
 <td>OpenCode</td>
-<td>in the message of <code>on-session-start.sh</code>, as today</td>
+<td>both texts in the message of <code>on-session-start.sh</code>, which today holds the first alone</td>
 <td>none, as <a class="id-ref" href="walter-worker-design-other-agents.html#DSGN-N">DSGN-N</a> says</td>
 </tr>
 </tbody></table></div>
 <p>Codex keeps its present way because it skips a new or changed hook until the user has approved it with <code>/hooks</code> (<a href="https://learn.chatgpt.com/docs/hooks">documentation</a>). Moving its text into a new entry would take the private context away until then. Its helpers get the text once the user has approved the new entries, and <code>ww upgrade</code> says so.</p>
-<p><strong>What is said.</strong> Each text begins with one sentence: whose rules these are, that the user expects them to be followed in this project as they would be from the agent&#x27;s own private file, and the path. The first text adds that it counts where another private file says something else. The second says that a feature named there belongs to other work, as the start message does today (<code>on-session-start.sh:204</code>). Each has to say its rank itself, because the order of the two is not fixed. A line at the end marks where the text stops. Nothing in it changes from call to call, such as a time or an identifier. The documentation says that a teammate is given the text again only when it no longer holds the copy; equal texts keep that true however Claude Code compares them.</p>
+<p><strong>What is said.</strong> Each text begins with one sentence: whose rules these are, that the user expects them to be followed in this project as they would be from the agent&#x27;s own private file, and the path. The first text adds that it counts where another private file says something else. The second says that a feature named there belongs to other work, as the start message does today (<code>on-session-start.sh:204</code>). For a file in a subfolder where the session started it says instead that it counts for that subfolder. Each has to say its rank itself, because the order of the two is not fixed. A line at the end marks where the text stops. Nothing in it changes from call to call, such as a time or an identifier. The documentation says that a teammate is given the text again only when it no longer holds the copy; equal texts keep that true however Claude Code compares them.</p>
 <p><strong>Too long.</strong> Each of the two ends after 9,500 characters. In the second the nearest file is taken first, and the ones above it share what is left. The next line says how many characters are missing and in which files. When a text has a line that takes in another file (<code>@path</code>), one sentence says that this file is not included and can be read.</p>
 <p><strong>Old and new names.</strong> Claude Code reads an old private file by itself, so the entries leave it out there; Codex and OpenCode get its text. When a folder has both names with different texts, both reach the agent, and the start says so in one line, with both paths and which of the two was changed last.</p>
 <p><strong>Outside the catalog.</strong> Otherwise walter-worker tells a model nothing outside catalog projects (<a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-V</a>). The hand-over is the exception: the files are the user&#x27;s own, and Claude Code read the old ones everywhere.</p>
-<p><strong>When it does not take place.</strong> The script leaves a mark in the session&#x27;s own folder under <code>~/.ww/analytics/sessions/</code>, also when there was nothing to hand over. A missing mark means that it did not run or did not finish. Somebody is told in each case:</p>
+<p><strong>When it does not take place.</strong> Who hands the text over leaves a mark in the session&#x27;s own folder under <code>~/.ww/analytics/sessions/</code>, also when there was nothing to hand over. In Claude Code that is the new script. In Codex it is <code>on-session-start.sh</code>, because Codex does not run the new entries before the user has approved them. There a missing mark means that the text was not handed over. A session of OpenCode has no such folder (<a class="id-ref" href="walter-worker-design-other-agents.html#DSGN-N">DSGN-N</a>): it is never refused for a missing mark. That its plugin is loaded is seen by the plugin&#x27;s own mark, which <code>ww check</code> reads. Somebody is told in each case:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>What went wrong</th>
 <th>Who is told, and by what</th>
 </tr></thead><tbody>
 <tr>
-<td>the script failed or was skipped, and the other hooks run</td>
-<td>the model, by the edit gate: the first edit of the session is refused once, with the paths to read. The next try goes through, so nobody is locked out. The user, by one line of the script when it can still say it</td>
+<td>the text was not handed over, the other hooks run, and there is a private file to read</td>
+<td>the model, by the edit gate: the first edit is refused once, with the paths to read. The next try goes through, so nobody is locked out. The user, by one line of the script when it can still say it. How often is in <a class="id-ref" href="#DSGN-W">DSGN-W</a></td>
 </tr>
 <tr>
-<td>the plugin is off or was not built</td>
-<td>the user, by the status line of walter-worker, which the settings run and not the plugin: &quot;private context not loaded&quot;</td>
+<td>the same, or the plugin is off or was not built</td>
+<td>the user, by the status line of walter-worker: &quot;private context not loaded&quot;. The settings run it and not the plugin, on a machine where <code>ww setup</code> put it in</td>
 </tr>
 <tr>
 <td>all hooks are switched off (<code>disableAllHooks</code>)</td>
 <td>the user, by <code>ww check</code> (<a class="id-ref" href="#DSGN-W">DSGN-W</a>). Claude Code switches off the status line with the hooks (<a href="https://code.claude.com/docs/en/statusline.md">documentation</a>), so nothing can speak in the session; only the sentence in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is left</td>
 </tr>
 </tbody></table></div>
+<p>The status line speaks only when a private file with the new name is there and the mark is missing. A session from before the change has no mark either, but its file has the old name, and Claude Code read that one itself.</p>
 <a id="dsgn-s"></a>
 <a id="dsgn-s--one-place-for-the-names"></a><h4 id="DSGN-S"><a class="id-ref" href="#DSGN-S">DSGN-S</a> — One place for the names</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AF">PRD-AF</a> and <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AQ">PRD-AQ</a>. The names stand today in 40 files under <code>src/</code>. All of them, with the hooks, the plugins, the skills, the tests and the documents, are in the list <a href="walter-worker-design-project-files-places.html">every place that names the project files</a>, with file, line and task.</p>
@@ -290,7 +291,7 @@
 <tr>
 <td><code>hidden_by</code></td>
 <td>a folder</td>
-<td>the files in it and above it that hide <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code> hides nothing, and then no other file beside it does</td>
+<td>the files in it and above it that hide <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code> hides nothing, and then no other file beside it does. It also reads the user&#x27;s setting &quot;Project instructions&quot;: with <code>claude-md-and-agents-md</code> it names no file, because none hides anything then; with <code>claude-md</code> or <code>managed-only</code> it names the setting</td>
 </tr>
 <tr>
 <td><code>move_private</code></td>
@@ -354,7 +355,7 @@
 <td>nothing is changed; the report gives the reason</td>
 </tr>
 </tbody></table></div>
-<p><strong>Ignoring.</strong> The rule is the same for each file, also for one in a folder above, which can lie in another repository than the checkout: the program finds the repository around the file and asks that one. Unless it ignores the new name already, the name goes into its own list of ignored files, <code>info/exclude</code> in the git folder. That list is not committed, and it holds for all worktrees of the repository. The shared <code>.gitignore</code> is not changed. In a trial with a repository whose <code>.gitignore</code> had only the old name, the moved file showed up in <code>git status</code>, so it could have been committed; with the entry it did not, in the original and in a new worktree. Then the program asks git again (<code>git check-ignore -q</code>; with <code>-v</code> the command also succeeds when a rule takes the name *out*). Such a rule in a <code>.gitignore</code> counts more than the list, and then nothing is moved. In a new project <code>ww init</code> also puts the name into <code>.gitignore</code>, as it does today, except in a company project (<a class="id-ref" href="#DSGN-U">DSGN-U</a>).</p>
+<p><strong>Ignoring.</strong> The rule is the same for each file, also for one in a folder above, which can lie in another repository than the checkout: the program finds the repository around the file and asks that one. Unless it ignores the new name already, the name goes into its own list of ignored files, <code>info/exclude</code> in the git folder. That list is not committed, and it holds for all worktrees of the repository. The shared <code>.gitignore</code> is not changed. In a trial with a repository whose <code>.gitignore</code> had only the old name, the moved file showed up in <code>git status</code>, so it could have been committed; with the entry it did not, in the original and in a new worktree. Then the program asks git again (<code>git check-ignore -q</code>; with <code>-v</code> the command also succeeds when a rule takes the name *out*). Such a rule in a <code>.gitignore</code> counts more than the list, and then nothing is moved. <code>ww init</code> uses the same list and no longer writes the name into <code>.gitignore</code>: a project&#x27;s kind may not be known yet, and the file can be a company&#x27;s (<a class="id-ref" href="#DSGN-U">DSGN-U</a>).</p>
 <p><strong>The report</strong> has four parts: what was moved, each as old path and new path; what was left and why; what the user should look at; and what is still to be done, such as a branch to merge (<a class="id-ref" href="#DSGN-U">DSGN-U</a>) or the approval in Codex. To look at are each <code>@path</code> line of a moved private file, each line of a shared file that still names an old one, and the lines of <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code> that name an old one. Those two are the user&#x27;s own and are only read. The exit code is 1 when an error is in the report, otherwise 0.</p>
 <a id="dsgn-u"></a>
 <a id="dsgn-u--the-shared-file-a-personal-project-and-a-company-project"></a><h4 id="DSGN-U"><a class="id-ref" href="#DSGN-U">DSGN-U</a> — The shared file: a personal project and a company project</h4>
@@ -376,9 +377,28 @@
 <td>nothing happens. The project goes on as today</td>
 </tr>
 </tbody></table></div>
-<p><strong>How the kind is known.</strong> The catalog, <code>~/.ww/project.yaml</code>, has no such field today: an entry has a name, a path, a repository, a team, owners and facts about running it (<code>models.py:93-106</code>). It gets the field <code>kind</code>. The user answers once: <code>ww upgrade</code> asks at a terminal for each project that has a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no kind, and <code>ww project edit &lt;name&gt; --kind personal</code> or <code>company</code> sets or changes it. <code>--yes</code> is no answer, and neither is a run without a terminal; then the report names the project and the command. walter-worker never guesses, and a team, an address or an owner in the catalog is shown beside the question but decides nothing. The skill research of the-super-lab takes a topic for work unless the user says it is personal (<code>skills/research/SOURCES.md</code> there). This rule is stricter: without an answer not even the harmless change is made. A value that is neither of the two counts as no answer. An older <code>ww</code> drops fields it does not know when it writes the catalog (core-cli QUES-T), and then the question comes again.</p>
-<p><strong>One commit on a branch of its own.</strong> Both changes are made in the same way, and the working folder of the user is not touched (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ab">ARD-AB</a>). The program makes the local branch <code>chore/agents-md</code> from the remote&#x27;s default branch as it was last fetched, or from the branch that is checked out when there is no remote. It works in a temporary worktree, makes one commit there and removes the worktree. The branch follows no remote branch, so a bare <code>git push</code> cannot send it to the default branch. Nothing is pushed. A project that is not in git has no branch to look at; there the program makes a copy and changes the file.</p>
-<p>The report gives the name of the branch, <code>git show &lt;branch&gt;</code> to look at it, and <code>git branch -D &lt;branch&gt;</code> to throw it away. From there it goes the way of every change, a pull request where the project has them. The repository&#x27;s own commit hooks run. When one refuses, the branch and the worktree are removed again and the report shows what the hook said. A branch of that name that is already there is left alone and named.</p>
+<p><strong>How the kind is known.</strong> The catalog, <code>~/.ww/project.yaml</code>, has no such field today: an entry has a name, a path, a repository, a team, owners and facts about running it (<code>models.py:93-106</code>). It gets the field <code>kind</code>. The user answers once: <code>ww upgrade</code> asks at a terminal for each project that has no kind and either a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> or an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that names the old private file, and <code>ww project edit &lt;name&gt; --kind personal</code> or <code>company</code> sets or changes it. <code>--yes</code> is no answer, and neither is a run without a terminal; then the report names the project and the command. walter-worker never guesses, and a team, an address or an owner in the catalog is shown beside the question but decides nothing. The skill research of the-super-lab takes a topic for work unless the user says it is personal (<code>skills/research/SOURCES.md</code> there). This rule is stricter: without an answer not even the harmless change is made. A value that is neither of the two counts as no answer. An older <code>ww</code> drops fields it does not know when it writes the catalog (core-cli QUES-T), and then the question comes again.</p>
+<p><strong>One commit on a branch of its own.</strong> Both changes are made in the same way, and the working folder of the user is not touched (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ab">ARD-AB</a>). The program makes the local branch <code>chore/agents-md</code> from the remote&#x27;s default branch as it was last fetched, or from the branch that is checked out when there is no remote. It works in a temporary worktree outside the project, into which it takes only the files that change (<code>git worktree add --no-checkout</code>), makes one commit there and removes the worktree. The branch follows no remote branch, so a bare <code>git push</code> cannot send it to the default branch. Nothing is pushed. A project that is not in git has no branch to look at; there the program makes a copy and changes the file.</p>
+<p><strong>When the default branch cannot be told,</strong> there is no commit, and the report names the project with what to do. The program never falls back to the checked-out branch when there is a remote, because that branch can hold unfinished work of a feature.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Why it cannot be told</th>
+<th>What the report says to do</th>
+</tr></thead><tbody>
+<tr>
+<td>git has no record of it, as in a repository made with <code>git init</code> and <code>git remote add</code></td>
+<td><code>git remote set-head origin -a</code>, which asks the remote</td>
+</tr>
+<tr>
+<td>the record names a branch that is gone, because the remote renamed its default branch</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>there are several remotes, and git&#x27;s setting <code>checkout.defaultRemote</code> names none</td>
+<td>set it to the remote that counts</td>
+</tr>
+</tbody></table></div>
+<p>In a trial the first two cases were seen as described, and the command named the new branch in the second.</p>
+<p>The report gives the name of the branch, the commit it starts from with its date, because the last fetch can be old, <code>git show &lt;branch&gt;</code> to look at it, and <code>git branch -D &lt;branch&gt;</code> to throw it away. From there it goes the way of every change, a pull request where the project has them. The repository&#x27;s own commit hooks run. When one refuses, the branch and the worktree are removed again. The report shows what the hook said and how to make the change by hand, because a hook that asks for a ticket number would refuse every time. A branch of that name that is already there is left alone and named.</p>
 <p>In trials the user&#x27;s checkout, on another branch with unfinished work, was unchanged afterwards and <code>git stash</code> worked. Merging the branch into one that had changed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> put that change into <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
 <p><strong>A personal project.</strong></p>
 <div class="table-wrap"><table><thead><tr>
@@ -398,6 +418,10 @@
 <td>there is no commit; the report names the project</td>
 </tr>
 <tr>
+<td>no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that names the old private file</td>
+<td>only changes those lines, as below</td>
+</tr>
+<tr>
 <td>a link under either name</td>
 <td>there is no commit; the report names it</td>
 </tr>
@@ -407,10 +431,10 @@
 </tr>
 </tbody></table></div>
 <p>The same commit gives the private file its new name in the lines of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that name the old one (<a class="id-ref" href="#DSGN-P">DSGN-P</a>). Other lines stay as they are.</p>
-<p>The commit is made only when no session of the user would lose the rules by it. All of this has to hold; otherwise there is none, and the report names each obstacle:</p>
+<p>A commit that takes <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> away is made only when no session of the user would lose the rules by it. All of this has to hold; otherwise there is none, and the report names each obstacle:</p>
 <ul>
 <li>No checkout of the repository, no subfolder in one and no folder above one still has an old private file. The other checkouts get the change through git, and there an old private file would hide <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. The folder that holds the worktrees is above them and not above the main checkout, so looking at one checkout is not enough.</li>
-<li>The repository has no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder and no <code>.claude/CLAUDE.md</code>. A session that starts in such a subfolder reads the shared rules and the subfolder&#x27;s today. In a trial with the top file moved alone it got only those of the subfolder. The user moves these files.</li>
+<li>Git tracks no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder and no <code>.claude/CLAUDE.md</code>, neither in the commit the branch starts from nor in any checkout. One that git does not track, such as in a folder of installed packages, does not count. A session that starts in such a subfolder reads the shared rules and the subfolder&#x27;s today. In a trial with the top file moved alone it got only those of the subfolder. The user moves these files.</li>
 <li>Claude Code is not installed, or is version 2.1.281 or later. Version 2.1.277 brought the reading of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; before 2.1.281 some sessions still did not, for example with telemetry off (<a href="https://code.claude.com/docs/en/memory.md#when-agents-md-support-is-unavailable">documentation</a>). When several are installed, the oldest one that is found counts.</li>
 <li>The user&#x27;s setting &quot;Project instructions&quot; is not <code>claude-md</code> or <code>managed-only</code>, and the plugin of Claude Code that reads the file is not switched off.</li>
 </ul>
@@ -457,7 +481,13 @@
 </tbody></table></div>
 <p>So the private file has no <code>@</code> line: the hand-over brings it, and the sentence leads to it where there is no hand-over. For a colleague who has neither file the lines say nothing wrong.</p>
 <p><code>/init</code> does not make a new file there. Its text tells the model to suggest improvements to a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that exists. Whether a model would drop the lines then is UNKNOWN; <code>ww check</code> names a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> has lost them.</p>
-<p>In a company project <code>AGENTS.local.md</code> is ignored through <code>info/exclude</code> alone, and <code>ww init</code> leaves the company&#x27;s <code>.gitignore</code> as it is. The private files themselves are moved as everywhere (<a class="id-ref" href="#DSGN-T">DSGN-T</a>). The obstacles above do not matter here, because <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is read in any case.</p>
+<p><strong>A company project that has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</strong> Codex and OpenCode read that file and then no longer the <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> beside it, as trials showed. The company&#x27;s rules are lost for both without a word. So <code>ww upgrade</code> never makes an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a company project. Where one stands (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ai">ARD-AI</a>):</p>
+<ul>
+<li>the start message tells a session of Codex or OpenCode to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> before it changes anything. Today Codex is told so only when there is no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> (<code>on-session-start.sh:259</code>);</li>
+<li>the user is told as in <a class="id-ref" href="#DSGN-W">DSGN-W</a>, and <code>ww check</code> names the project.</li>
+</ul>
+<p>One line in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> would do the same without walter-worker: &quot;The rules of this project are in <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in this folder. Read it too.&quot; In a trial all three agents had the line in their first request. Codex and OpenCode did not get the text of <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> by it, so it depends on the model opening the file; Claude Code got each of the two files once. With the line there, the program says nothing more. It is a change of one more file of the company, so whether the commit adds it is the owner&#x27;s choice (<a class="id-ref" href="walter-worker-design.html#QUES-O">QUES-O</a>). Until then it does not.</p>
+<p>The private file is ignored through <code>info/exclude</code>, as everywhere, and the company&#x27;s <code>.gitignore</code> stays as it is. The private files themselves are moved as everywhere (<a class="id-ref" href="#DSGN-T">DSGN-T</a>). The obstacles above do not matter here, because <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is read in any case.</p>
 <a id="dsgn-v"></a>
 <a id="dsgn-v--older-sessions-and-programs-a-stopped-run-and-the-way-back"></a><h4 id="DSGN-V"><a class="id-ref" href="#DSGN-V">DSGN-V</a> — Older sessions and programs, a stopped run, and the way back</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a> and <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a>.</p>
@@ -469,8 +499,13 @@
 <th>What the user does</th>
 </tr></thead><tbody>
 <tr>
-<td>a running session of Claude Code or Codex</td>
-<td>the mark of the hand-over is missing in its folder. Which sessions run is the list of the Live page</td>
+<td>a running session of Claude Code</td>
+<td>it has no mark of the hand-over (<a class="id-ref" href="#DSGN-R">DSGN-R</a>). Which sessions run is the list of the Live page</td>
+<td>end it, or resume it</td>
+</tr>
+<tr>
+<td>a running session of Codex</td>
+<td>it has a folder and no mark in it. Without a folder none of walter-worker&#x27;s hooks ran in it, for example because the user has not approved them: then no gate can stop it, and it never got the private text</td>
 <td>end it, or resume it</td>
 </tr>
 <tr>
@@ -479,11 +514,17 @@
 <td>update the plugin</td>
 </tr>
 <tr>
+<td>the hand-over in Claude Code</td>
+<td>the plugin is off or <code>disableAllHooks</code> is set, so that nobody would get the text under the new name</td>
+<td>switch it on</td>
+</tr>
+<tr>
 <td>the checkout whose plugin OpenCode loads</td>
 <td>the same, in the folder that OpenCode&#x27;s settings name. <code>ww check</code> knows that folder, and by the plugin&#x27;s mark whether it is loaded (<code>cli_check.py:316,332</code>)</td>
 <td>pull that checkout</td>
 </tr>
 </tbody></table></div>
+<p>A session of OpenCode itself never counts as old: it has no folder, and it runs the scripts of that checkout, which are new as soon as the checkout is.</p>
 <p>A plugin counts although no session of it runs, because one could start tomorrow. When the list of sessions cannot be read, nothing is moved and the report says what could not be read. Where Codex keeps an installed plugin is UNKNOWN here; <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> finds it out. Until the program can read it, it takes a Codex that has walter-worker&#x27;s hooks for old and says so.</p>
 <p>What this does not see is a <code>ww</code> that somebody starts from another old checkout, and an editor with the old file open. Either can write a new <code>CLAUDE.local.md</code> after the move. Then both names are there with different texts: both are read, nothing is lost, and the next start of a session says so (<a class="id-ref" href="#DSGN-R">DSGN-R</a>). A process that ran on, such as an open <code>ww dashboard</code>, shows no feature for a moved checkout until it is started again; the service of the web dashboard is restarted after each build (<code>installer.py:390</code>).</p>
 <p><strong>A stopped run.</strong> Each step can be repeated. The entry for git comes first, so the text is never open to a commit. The copy comes before the file is touched. The new name is a second name for the same file (a hard link), so there is never half a file under it, and it is never given over another file. The old name goes after that. A run stopped in between leaves two names with the same bytes, and the next run removes the old one. On a disk without hard links the text is written to a temporary file first, and that gets the name. The work on a shared file leaves at most a branch or a temporary worktree; the next run names them.</p>
@@ -500,18 +541,20 @@
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a>.</p>
 <p>A file that hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> can come back after the move in several ways. Claude Code&#x27;s <code>/init</code> tells the model to create a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. A colleague commits one, or a branch brings one: in the reviewer&#x27;s trial such a merge ended without a message and with both files. So three places look for it (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ae">ARD-AE</a>).</p>
 <p><strong>A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code> hides nothing.</strong> That is the state of a company project (<a class="id-ref" href="#DSGN-U">DSGN-U</a>), and none of the three says anything there. Before the lines are merged such a project can have an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that Claude Code does not read, and then the notice is right.</p>
-<p><strong>The start of a session.</strong> In a catalog project the start script asks <code>hidden_by</code> for the working folder. When an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> there or above is hidden, the user gets one line with the reason and the way out. The model gets one sentence: which <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> was not loaded, and that it should be read before anything is changed. Codex is told today in the same way about a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<p><strong>The start of a session.</strong> In a catalog project the start script of a Claude Code session asks <code>hidden_by</code> for the working folder; Codex and OpenCode read <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> whatever lies beside it. When an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> there or above is hidden, the user gets one line with the reason and the way out, which is <code>ww upgrade</code> or the setting <code>claude-md-and-agents-md</code>. The model gets one sentence: which <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> was not loaded, and that it should be read before anything is changed. Codex is told today in the same way about a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</p>
+<p>In a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> has the two lines, a Claude Code session that starts in a subfolder does not get <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> (table in <a class="id-ref" href="#DSGN-U">DSGN-U</a>). There the model gets the same sentence with the path of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; the user gets no line, because nothing is wrong.</p>
 <p><strong>The edit gate.</strong> It does two things, and only in catalog projects, as with its other checks:</p>
 <ul>
-<li>When <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> was hidden at the start, the first edit of the session is refused once with the same sentence, like a missing hand-over (<a class="id-ref" href="#DSGN-R">DSGN-R</a>). The next try goes through.</li>
-<li>An edit that would make a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code> is refused when the project has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and none of the three. The refusal names the right file. A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code> is let through. The user can make any of them by hand.</li>
+<li>When <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> was hidden at the start of a Claude Code session, its first edit is refused once with the same sentence, like a missing hand-over (<a class="id-ref" href="#DSGN-R">DSGN-R</a>). The next try goes through.</li>
+<li>An edit that would make a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code>, at the top or in a subfolder, is refused when the project has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and none of the three at its top. With the setting <code>claude-md-and-agents-md</code> it is not. The refusal names the right file. A <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with the line <code>@AGENTS.md</code> is let through. The user can make any of them by hand.</li>
 </ul>
+<p><strong>Once for each change.</strong> Some of these states last, and rightly: two files that both have text of their own, or a company that has not merged the lines. So the user&#x27;s line and the refused edit come once for each change, not in every session (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ah">ARD-AH</a>). The program keeps, for each checkout, what it has told: which <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, hidden by which files or setting, or which private files were not handed over. The record is a file in <code>~/.ww/status/</code>, where the start script already keeps when it last spoke about <code>ww setup</code> (<code>on-session-start.sh:144</code>). When that list changes, it speaks again; an edit of the text in the files is no change. When the state is gone, the record goes too. After that <code>ww check</code> goes on naming the state, and so does the status line where it has something to say. The one sentence for the model stays in every session, because each new session needs it to find the rules, and it stops nobody.</p>
 <p>The gate sees the edits that an agent makes with its own tools. A file that a command makes in another way is found at the next start.</p>
 <p><strong><code>ww check</code></strong> gets a check named <code>project files</code>. It changes nothing. For each catalog project it reports, with the path and what to do:</p>
 <ul>
 <li>what hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>: a file that <code>hidden_by</code> finds in any checkout or above it, a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in a subfolder, a Claude Code older than 2.1.281, or the setting &quot;Project instructions&quot; on <code>claude-md</code> or <code>managed-only</code>, which also stopped <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in a trial. <code>~/.claude/CLAUDE.md</code> does not count;</li>
 <li>a private file that git tracks or does not ignore, and two private files with different texts;</li>
-<li>an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <code>AGENTS.local.md</code>, and a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> lacks the two lines;</li>
+<li>an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <code>AGENTS.local.md</code>, a company project whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> lacks the two lines, and one with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>;</li>
 <li>a project whose kind is not answered (<a class="id-ref" href="#DSGN-U">DSGN-U</a>);</li>
 <li>a hand-over that cannot take place: the plugin is off, <code>disableAllHooks</code> is set, or the installed version has no entry for it.</li>
 </ul>
@@ -565,7 +608,12 @@
 <tr>
 <td>Whether a model follows a handed-over rule as strictly</td>
 <td>AI 查完人决定</td>
-<td>UNKNOWN: <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a></td>
+<td>UNKNOWN: <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a></td>
+</tr>
+<tr>
+<td>A line in a company&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></td>
+<td>人决定</td>
+<td><a class="id-ref" href="walter-worker-design.html#QUES-O">QUES-O</a>, tried in <a class="id-ref" href="#DSGN-U">DSGN-U</a></td>
 </tr>
 <tr>
 <td>One command, a commit on a branch, the folders above</td>
@@ -579,7 +627,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="test-strategy">Test Strategy</h3>
-<p>Each task of the plan names what has to be shown. The test plan is written with the code. The trials of <a class="id-ref" href="#DSGN-Q">DSGN-Q</a> can be repeated without an account: a server on the own machine that keeps the requests is enough. A real session of Claude Code and of Codex is needed once, for the first goal of the PRD part.</p>
+<p>The cases are in the <a href="../test-plan/walter-worker-test-plan-project-files.html">test plan</a>, written before the code; each task of the plan is done when its cases pass. The trials of <a class="id-ref" href="#DSGN-Q">DSGN-Q</a> can be repeated without an account: a server on the own machine that keeps the requests is enough. Real sessions of Claude Code and of Codex are needed for <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a>, before any private file gets the new name.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>The ways to give Claude Code both files are in <a class="id-ref" href="#DSGN-Q">DSGN-Q</a>. The other rejected options are in the <a href="../decision-history/walter-worker-decision-history-02-project-files.html">decision history</a>.</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -588,7 +636,8 @@
 <li>The private text no longer stands under Claude Code&#x27;s words that such instructions override its defaults (<a class="id-ref" href="#DSGN-Q">DSGN-Q</a>).</li>
 <li>A checkout&#x27;s private text over 9,500 characters is no longer read whole by Claude Code, and the files above share as much again.</li>
 <li><code>@path</code> lines in a private file are no longer filled in for Claude Code.</li>
-<li>A company project keeps two shared files. As today, Codex and OpenCode read only its <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> when there is one. In Claude Code a session that starts in a subfolder gets <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> only when the model follows the sentence.</li>
+<li>A company project keeps two shared files. With an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> there, Codex and OpenCode have the company&#x27;s rules only when the model follows the start message. In Claude Code a session that starts in a subfolder gets <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> only when the model follows the sentence of the start script.</li>
+<li>A helper that did not get the text is not noticed: the mark is one for the session.</li>
 <li>One session that nobody ends keeps the whole machine waiting. Everything goes on working under the old names meanwhile.</li>
 </ul>
 <h3 id="risks-and-mitigations">Risks and Mitigations</h3>
@@ -598,7 +647,7 @@
 </tr></thead><tbody>
 <tr>
 <td>A model follows a handed-over rule less strictly</td>
-<td>The two sentences of <a class="id-ref" href="#DSGN-Q">DSGN-Q</a>; <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a> asks a real model before the owner&#x27;s files are moved</td>
+<td>The two sentences of <a class="id-ref" href="#DSGN-Q">DSGN-Q</a>; <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a> asks a real model before a version with the new name is released</td>
 </tr>
 <tr>
 <td>All hooks are off, and nothing in the session can say so</td>
@@ -634,6 +683,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>After a review with 23 points: one mover, the shared file on a local branch, the folders above are handed over, the machine waits for older programs, nothing is hidden in silence (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AA">ARD-AA</a> to <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AE">ARD-AE</a>); <code>--undo</code> is gone. Personal and company projects (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AF">ARD-AF</a>)</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>After a second look with nine points: a default branch that cannot be told, who leaves the mark, <code>hidden_by</code> and the setting, once for each change (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AH">ARD-AH</a>), a company&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AI">ARD-AI</a>, <a class="id-ref" href="walter-worker-design.html#QUES-O">QUES-O</a>), a real model before the release (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a>); <code>ww init</code> leaves <code>.gitignore</code> alone</td>
 </tr>
 </tbody></table></div>
       </div>

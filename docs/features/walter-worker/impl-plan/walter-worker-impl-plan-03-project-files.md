@@ -17,7 +17,7 @@ This is a part of the [implementation plan](walter-worker-impl-plan.md). It buil
 - Reading the new names is merged before anything writes them, and everything that tells about a hidden file before anything is moved.
 - Only `ww upgrade` moves a file or makes a commit in a project. No task runs it on a real project before IMPL-AD.
 - A test uses a home folder of its own.
-- Each task changes its documents and tests in the same pull request. The test plan gets its cases with the code.
+- Each task changes its documents and tests in the same pull request. Its cases stand in the [test plan](../test-plan/walter-worker-test-plan-project-files.md) already; the tests are written before the code and the results come with it.
 - What is built for Claude Code is built for Codex too, or the design says why not.
 
 ## Acceptance Criteria
@@ -26,7 +26,7 @@ The acceptance criteria of the issue hold, with three changes: R5 (the files abo
 
 ## What has to wait
 
-Two branches touch the same files and are not merged. This was read with `git diff origin/master...<branch>` on 2026-12-28, when `master` was at `90652b2f`.
+Two branches touch the same files and are not merged. This was read with `git diff origin/master...<branch>` on 2026-12-28, when `master` was at `90652b2f`; `02bca9b0` changed none of these files.
 
 | Branch | Shared files | Waits for it |
 |---|---|---|
@@ -39,7 +39,7 @@ IMPL-Z and IMPL-AB also wait for the owner's answer to QUES-N.
 
 ## Execution order
 
-IMPL-W is first and alone, IMPL-X follows. Then IMPL-Y and IMPL-AA can run at the same time. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
+IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Y waits for its answer, and with it everything that gives a private file the new name; IMPL-AA does not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
 
 ## IMPL-W — Everything reads both names
 
@@ -58,10 +58,10 @@ Verify: for each reader one case with only the new file, one with only the old o
 
 Status: todo
 
-The script with its two texts, the entries for the start of a session and of a helper, the mark, the line in the status line, and the one refusal of the edit gate (DSGN-R). The mark comes with this task and not with IMPL-W: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened.
+The script with its two texts, the entries for the start of a session and of a helper, the mark, which `on-session-start.sh` leaves in Codex, the line in the status line, and the one refusal of the edit gate with its record of what was told (DSGN-R, DSGN-W). The mark comes with this task and not with IMPL-W: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened.
 
 **Depends on:** IMPL-W
-**Blocks:** IMPL-Y, IMPL-AA
+**Blocks:** IMPL-Y, IMPL-AA, IMPL-AF
 
 Files: `hooks/hooks.json`, `src/ww/analytics/hooks/on-private-context.sh`, `src/ww/analytics/hooks/on-session-start.sh`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/analytics/draw_status.py`
 
@@ -70,7 +70,19 @@ Verify: with the stand-in server of DSGN-Q and the hooks from the installed plug
 - a word of the checkout's file and one of a file above are each in the request once: at the start, after `/compact`, in a session that starts in a subfolder, in one in a worktree inside the checkout, in a subagent, and in a teammate of both kinds, there also after five messages.
 - With the old file alone a word is there once. A tracked file is not handed over. A text of 12,000 characters arrives cut, with the note, and the message of `on-session-start.sh` arrives whole beside it. Two runs in the same state give the same bytes.
 - In Codex: the text once, also after it shortened its conversation. The hooks the user approved before, the edit gate among them, still run without a new approval; if they do not, the new entries go into a file of their own. A helper has the text after the approval.
-- With a script that fails, the first edit is refused once and the second goes through; with the plugin off, the status line says it.
+- With a script that fails, the first edit is refused once and the second goes through, and a second session in the same state is not refused; with the plugin off, the status line says it.
+- A session of Codex whose new entries are not approved, and one of OpenCode, are never refused for a missing mark.
+
+## IMPL-AF — A real model follows the handed-over rules
+
+Status: todo
+
+Real sessions with a login, of Claude Code and of Codex, on an invented project, by hand (TST-BC, TST-BD). The question is whether a rule is followed, not only repeated. A rule that a model would not follow by itself stands once in `CLAUDE.local.md` and once in `AGENTS.local.md`, with ten sessions for each. If the second is followed less often, the work stops here and the owner decides (DSGN-Q). It comes now and not at the end, because every commit on `master` is a version that other users get, and from IMPL-Y on such a version uses the new name.
+
+**Depends on:** IMPL-X
+**Blocks:** IMPL-Y
+
+Verify: TST-BC and TST-BD pass, and both numbers of TST-BD stand in its result.
 
 ## IMPL-Y — New private files get the new name
 
@@ -78,7 +90,7 @@ Status: todo
 
 `private_file_for_writing` with the ignoring (DSGN-S "Writing", DSGN-T "Ignoring"). The writers use it: `ww init`, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes. When a new file is made while an older session runs, the command says that this session has to be resumed to see it.
 
-**Depends on:** IMPL-W, IMPL-X
+**Depends on:** IMPL-W, IMPL-X, IMPL-AF
 **Blocks:** IMPL-Z
 
 Files: the rows of the list that name IMPL-Y, `src/ww/project_files.py`
@@ -96,38 +108,39 @@ Status: todo
 
 Files: `src/ww/cli.py`, `src/ww/marker_migration.py`, `src/ww/project_files.py`, `src/ww/analytics/hooks/on-session-start.sh`, the uninstaller
 
-Verify: on a prepared catalog with two worktrees, a file in the folder above, one in a subfolder and one in the home folder, every file is where DSGN-T says; every row of its table; a file above that lies in another repository does not show in that one's `git status`; `--dry-run` and a second run change nothing; a run stopped after each step is finished by the next one and no line is missing; one older session, one old plugin of each agent and one old checkout of OpenCode each stop the whole run and are named; `ww restore project-files` brings the old bytes back; the copies can be read by the user only.
+Verify: on a prepared catalog with two worktrees, a file in the folder above, one in a subfolder and one in the home folder, every file is where DSGN-T says; every row of its table; a file above that lies in another repository does not show in that one's `git status`; `--dry-run` and a second run change nothing; a run stopped after each step is finished by the next one and no line is missing; one older session, one old plugin of each agent one old checkout of OpenCode, and a hand-over that is switched off in Claude Code each stop the whole run and are named; a session of Codex without a folder and one of OpenCode do not; `ww restore project-files` brings the old bytes back; the copies can be read by the user only.
 
 ## IMPL-AA — Nothing is hidden in silence
 
 Status: todo
 
-The notice at the start of a session, the two refusals of the edit gate, and the check `project files` (DSGN-W).
+The notice at the start of a session, the two refusals of the edit gate, the record of what was told, and the check `project files` (DSGN-W). It uses the same record as IMPL-X.
 
 **Depends on:** IMPL-W, IMPL-X
 **Blocks:** IMPL-Z, IMPL-AB
 
 Files: `src/ww/analytics/hooks/on-session-start.sh`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`
 
-Verify: each obstacle of DSGN-W in a prepared folder is named with its path, in all three places where it can be; the first edit is refused once and the second goes through; making a `CLAUDE.md` is refused in a project with only an `AGENTS.md`, and allowed with the line `@AGENTS.md`; a `CLAUDE.md` with that line gives no notice anywhere; `~/.claude/CLAUDE.md` is no finding; nothing is written.
+Verify: each obstacle of DSGN-W in a prepared folder is named with its path, in all three places where it can be; the first edit is refused once and the second goes through; the next session is neither told nor refused, until another file hides `AGENTS.md`; with the setting `claude-md-and-agents-md` nothing is told; making a `CLAUDE.md` is refused in a project with only an `AGENTS.md`, and allowed with the line `@AGENTS.md`; a `CLAUDE.md` with that line gives no notice anywhere; `~/.claude/CLAUDE.md` is no finding; nothing is written.
 
 ## IMPL-AB — The shared file, by the kind of the project
 
 Status: todo
 
-The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's.
+The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's, and the start message names a company's `CLAUDE.md` to Codex and OpenCode. The line of QUES-O is added only when the owner has said yes.
 
 **Depends on:** IMPL-Z, IMPL-AA
 **Blocks:** IMPL-AC
 
-Files: `src/ww/models.py`, `src/ww/cli.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`
+Files: `src/ww/models.py`, `src/ww/cli.py`, `src/ww/cli_check.py`, `src/ww/project_files.py`, `src/ww/analytics/hooks/on-session-start.sh`
 
 Verify:
 
 - No kind, a kind that is neither of the two, `--yes`, and a run without a terminal: no branch, and the project is named.
 - Personal: every row of the table of DSGN-U, and each obstacle stops it, among them an old private file in another worktree and in the folder of the worktrees.
 - Company: the commit only adds the lines, a second run adds none, the text of `CLAUDE.md` before them is the same byte for byte, and `.gitignore` is untouched. In a session each of the three files arrives once.
-- Both: the user's checkout, with unfinished work on another branch, is the same before and after; the branch has no upstream; nothing is pushed; a commit hook that refuses leaves neither a branch nor a worktree.
+- Company with an `AGENTS.md`: Codex and OpenCode are told to read `CLAUDE.md`; without one, none is made.
+- Both: a default branch that cannot be told gives no commit and the project is named; the user's checkout, with unfinished work on another branch, is the same before and after; the branch has no upstream; nothing is pushed; a commit hook that refuses leaves neither a branch nor a worktree.
 
 ## IMPL-AC — The words
 
@@ -146,9 +159,7 @@ Verify: a search finds the old names only in the module, the move, company proje
 
 Status: todo
 
-First real sessions of Claude Code and of Codex on an invented project, by hand. The question is whether a rule is followed, not only repeated. A rule that a model would not follow by itself stands once in `CLAUDE.local.md` and once in `AGENTS.local.md`, with several tries each. If the second is followed less often, the work stops here and the owner decides (DSGN-Q).
-
-Then `ww upgrade --dry-run` on the owner's machine. The owner reads the list, says the kind of each project and whether the real run follows.
+First the real sessions of IMPL-AF once more, with the finished program. Then `ww upgrade --dry-run` on the owner's machine. The owner reads the list, says the kind of each project and whether the real run follows.
 
 **Depends on:** IMPL-AC
 **Blocks:** IMPL-AE
@@ -174,3 +185,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 |---|---|---|
 | 0.1.0 | 2026-12-28 | IMPL-W to IMPL-AD (cicidi/walter-worker#286) |
 | 0.2.0 | 2026-12-28 | After a review: one mover (IMPL-Y, IMPL-Z), notices before moves (IMPL-X, IMPL-AA), the kind of a project (IMPL-AB), this repository last (IMPL-AE); cicidi/walter-worker#285 is merged |
+| 0.3.0 | 2026-12-28 | IMPL-AF: a real model is asked before a version with the new name; the test plan is there; IMPL-X, IMPL-Z, IMPL-AA and IMPL-AB follow design 0.3.0 |

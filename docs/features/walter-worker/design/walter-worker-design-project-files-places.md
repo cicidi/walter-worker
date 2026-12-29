@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # walter-worker — Design: every place that names the project files
 
-This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its line numbers are those of commit `90652b2f`. It was made with `git grep -nE "CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md"`; when a task begins, the same command gives the lines of that day. "Private file" means `CLAUDE.local.md` and "shared file" means `CLAUDE.md`. It finds what is written in this repository. What it cannot find: the user's own `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, older skills in the user's folder that write a `CLAUDE.md`, and Claude Code's `/init` and `/import` (DSGN-T and DSGN-W deal with them). The pages under `docs/book/html` are built from the documents. The last column names the task of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) that changes the place.
+This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its line numbers are those of commit `02bca9b0`. It was made with `git grep -nE "CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md"`; when a task begins, the same command gives the lines of that day. "Private file" means `CLAUDE.local.md` and "shared file" means `CLAUDE.md`. It finds what is written in this repository. What it cannot find: the user's own `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, older skills in the user's folder that write a `CLAUDE.md`, and Claude Code's `/init` and `/import` (DSGN-T and DSGN-W deal with them). The pages under `docs/book/html` are built from the documents. The last column names the task of the [plan](../impl-plan/walter-worker-impl-plan-03-project-files.md) that changes the place.
 
 ## The program, `src/ww/`
 
@@ -32,7 +32,7 @@ This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its
 | `analytics/import_data.py:58` | reads the feature of an imported session; comment in 54 | IMPL-W |
 | `autoworker/engine.py:127` | writes the block of past mistakes into the private file of the home folder; texts in 120, 130, 251 | IMPL-Y |
 | `cli.py:290` | `ww init` reads and writes the private file; messages and comments in 296, 307, 310, 314 | IMPL-Y |
-| `cli.py:316,328` | `ww init` puts it into `.gitignore` | IMPL-Y |
+| `cli.py:316,328` | `ww init` puts it into `.gitignore`; from then on into the repository's `info/exclude` | IMPL-Y |
 | `cli.py:330,331,332` | `ww init` prints the command that makes the two shared files | IMPL-AC |
 | `cli.py:361` | takes a folder with a private file for a project (`ww state-update`); comment in 344 | IMPL-W |
 | `cli.py:1507` | removes a feature from the private file, by way of `adapters/claude.py`; comment in 1485 | IMPL-Y |
@@ -54,7 +54,7 @@ This list belongs to [DSGN-S](walter-worker-design-project-files.md#dsgn-s). Its
 | `memory/validate.py:125` | tells a model not to read the private file | IMPL-AC |
 | `purge.py:173` | takes our blocks out of every private file; comments in 11, 44, 161. What the uninstaller says (PRD-AR) is IMPL-Z | IMPL-W |
 | `rules.py:4,164`, `settings.py:174` | comments; the help of a setting | IMPL-AC |
-| `tasks.py:237` | the text of a task handed to an agent | IMPL-AC |
+| `tasks.py:249` | the text of a task handed to an agent | IMPL-AC |
 | `templates/global_claude_md.py:156,160,169` | the template for the user's own file names a project's files; line 175 names `~/.claude/CLAUDE.md` and stays | IMPL-AC |
 | `templates/local_claude_md.py:44,83` | comments | IMPL-AC |
 | `templates/project_claude_md.py:7,32,39,57,67` | the template of a project's shared rules | IMPL-AC |
@@ -147,7 +147,7 @@ Specifications that state the current state, without decision histories, change 
 - `tests/python/test_spec_progress.py:141,151,165,191,193`
 - `tests/python/test_state_update.py:62,69,79,83`
 - `tests/python/test_task_gate.py:74,140`
-- `tests/python/test_tasks.py:228`
+- `tests/python/test_tasks.py:292`
 - `tests/python/test_templates.py:55,65,66,94,99,110`
 - `tests/python/test_tracker.py:110,115,126,132,134,139,146,148,230,307,339,356,378,381,401`
 - `tests/python/test_tst_n_no_claude_md_writes.py:1,3,7,8,37,41,75,92,95`
@@ -162,5 +162,6 @@ Specifications that state the current state, without decision histories, change 
 
 | Version | Date | Description |
 |---|---|---|
-| 0.1.0 | 2026-12-28 | The list at `90652b2f` (cicidi/walter-worker#286) |
-| 0.2.0 | 2026-12-28 | Lines of `90652b2f`; what a search cannot find; the tasks of the changed plan |
+| 0.1.0 | 2026-12-28 | The list at `02bca9b0` (cicidi/walter-worker#286) |
+| 0.2.0 | 2026-12-28 | Lines of `02bca9b0`; what a search cannot find; the tasks of the changed plan |
+| 0.2.1 | 2026-12-28 | Lines of `02bca9b0`; `ww init` leaves `.gitignore` alone |
