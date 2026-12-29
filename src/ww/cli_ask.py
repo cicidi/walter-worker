@@ -1,6 +1,7 @@
 """`ww ask`, `ww models` and `ww team show`: asking other models (walter-worker-swarm PRD-AL to PRD-AX)."""
 from __future__ import annotations
 
+import contextlib
 import json
 import shlex
 import sys
@@ -21,12 +22,15 @@ def _json(data: object) -> None:
     click.echo(json.dumps(data, indent=2, ensure_ascii=False))
 
 
-def _say(line: str) -> None:
-    click.echo(line)
+def _say(line: str, err: bool = False) -> None:
+    """Print a line of a running call. Neither a letter that cannot be printed nor a reader that is gone may end it."""
+    coding = (sys.stderr if err else sys.stdout).encoding or "utf-8"
+    with contextlib.suppress(OSError):
+        click.echo(line.encode(coding, "replace").decode(coding), err=err)
 
 
 def _say_aside(line: str) -> None:
-    click.echo(line, err=True)
+    _say(line, err=True)
 
 
 def _read(file: str) -> str:
@@ -54,7 +58,7 @@ def register_ask(main_group: click.Group) -> None:
     @click.argument("seats", nargs=-1, required=True, metavar="SEAT...")
     @click.option("--input", "file", metavar="FILE", help="The text, in UTF-8. - reads it from the standard input.")
     @click.option("--out", metavar="FOLDER", help="Where the answers and facts.json go. It is made when it is missing.")
-    @click.option("--minutes", type=click.IntRange(min=1), default=20, show_default=True, help="The time limit for each seat.")
+    @click.option("--minutes", type=click.IntRange(1, 1440), default=20, show_default=True, help="The time limit for each seat, at most a day.")
     @click.option("--check", is_flag=True, help="Only check the seats: write nothing and send nothing.")
     @click.option("--json", "as_json", is_flag=True, help="With --check: print JSON for a program to read.")
     def ask_(seats: tuple[str, ...], file: str | None, out: str | None, minutes: int, check: bool, as_json: bool):

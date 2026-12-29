@@ -6,6 +6,8 @@ import os
 import re
 import time
 
+import pytest
+
 
 def test_the_facts_hold_every_field(world):  # TST-BY
     world.plan("codex", reply={"model": "gpt-6.3-astra", "tokens": [100, 900, 50, 200]})
@@ -62,3 +64,51 @@ def test_the_facts_while_the_seats_are_asked_and_after_a_kill(world):  # TST-BZ
     assert after["pid"] == call.pid and not os.path.exists(f"/proc/{call.pid}")
     assert (world.work / "out/opus.md").read_text() == "OK"
     assert [r["facts"] for r in world.record(asked=None) if "facts" in r] == [True, True]
+
+
+# ── What the service says of itself never costs an answer (TST-DK) ──────────
+
+SAID = {
+    "a broken pair of characters": ({"model": "gpt-\ud800-x"}, "gpt- -x"),
+    "a word for the terminal": ({"model": "gpt\x1b[31m-x\n\x07y"}, "gpt-x y"),
+    "a text without end": ({"model": "x" * 5000}, "x" * 97 + "..."),
+    "no text": ({"model": ["a"]}, "unknown"),
+}
+
+
+@pytest.mark.parametrize("what", SAID)
+def test_the_model_that_answered_is_cleaned_and_cut(world, what):
+    """Another name than the asked one is a failure, and a name that is none is unknown."""
+    reply, name = SAID[what]
+    world.plan("codex", reply=reply)
+    said = world.ask("opus", "astra")
+    opus, astra = world.facts()["seats"]
+    assert world.facts()["ended"] and opus["ok"] and astra["model_answered"] == name
+    assert said.code == (0 if name == "unknown" else 1) and astra["ok"] is (name == "unknown")
+    assert len(max(said.out.splitlines(), key=len)) < 400 and "\x1b" not in said.out + said.err
+
+
+@pytest.mark.parametrize("tool, seat", {"claude": "opus", "codex": "astra", "opencode": "deepseek"}.items())
+@pytest.mark.parametrize("tokens", [["11", "x", [1], {}], [-1, 0, -7, 0], [10 ** 300, 0, 10 ** 300, 0], [1.5, 0, 2.5, 0]])
+def test_numbers_that_are_none_are_unknown(world, tool, seat, tokens):
+    world.plan(tool, reply={"tokens": tokens})
+    if tokens[0] == "11":  # the stand-in adds them up itself, so it says them as they are
+        world.plan(tool, reply={"tokens": ["11", "", "7", ""]})
+    assert world.ask(seat).code == 0
+    (facts,) = world.facts()["seats"]
+    assert facts["ok"] and (facts["tokens_in"], facts["tokens_out"]) == ("unknown", "unknown")
+
+
+def test_a_seat_whose_name_is_not_utf_8_is_refused_before_anything_is_sent(world):
+    call = world.start("ask", "opus", os.fsdecode(b"deepseek/deepseek-\xff"), "--input", "q.md", "--out", "out")
+    err = call.communicate(timeout=30)[1]
+    assert call.returncode == 2 and "Traceback" not in err and len(err.splitlines()) == 1
+    assert world.record(asked=None) == [] and not (world.work / "out").exists()
+
+
+def test_a_folder_whose_name_is_not_utf_8_costs_no_answer(world):
+    out = os.fsdecode(b"out-\xff")
+    call = world.start("ask", "opus", "astra", "--input", "q.md", "--out", out)
+    err = call.communicate(timeout=30)[1]
+    assert call.returncode == 0 and "Traceback" not in err
+    assert world.facts(out)["ended"] and all(seat["ok"] for seat in world.facts(out)["seats"])

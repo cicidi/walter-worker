@@ -9,8 +9,7 @@ import time
 
 import pytest
 
-from ask_world import real_list
-from ww import ask_run, ask_tool
+from ww import ask, ask_run, ask_tool
 
 TOOLS = {"claude": "opus", "codex": "astra", "opencode": "deepseek"}
 
@@ -96,6 +95,14 @@ def test_each_way_a_seat_fails(world, tool, what):
     assert sorted(p.name for p in (world.work / "out").iterdir()) == ["facts.json"]
 
 
+@pytest.mark.parametrize("parts", [["claude-fable-5-2", "claude-opus-5-6"], ["claude-opus-5-6", "claude-fable-5-2"]])
+def test_an_answer_of_which_a_part_is_of_another_model(world, parts):
+    """Claude Code names the model at each part; not only the last one counts."""
+    world.plan("claude", reply={"pieces": ["one", "two"], "models": parts})
+    assert world.ask("opus").code == 1
+    assert "claude-fable-5-2" in seats_of(world)["opus"]["reason"] and not (world.work / "out/opus.md").exists()
+
+
 @pytest.mark.parametrize("tool", TOOLS)
 def test_a_program_that_is_gone_after_the_check(world, tool, monkeypatch):
     real = ask_tool.Tool.ask
@@ -173,6 +180,39 @@ def test_a_time_limit_leaves_nothing_running(world, stubborn, monkeypatch, args,
     assert running(world) == []
 
 
+@pytest.mark.parametrize("minutes", ["0", "1441", "99999999999999999999"])
+def test_a_time_limit_that_makes_no_sense(world, minutes):
+    said = world.ask("opus", "--minutes", minutes)
+    assert said.code == 2 and "--minutes" in said.err and "1440" in said.err and world.record("claude", asked=None) == []
+
+
+#: Starts a helper that keeps the output open, in the group of the tool or in a session of its own, and lets the tool end.
+LEFT_BEHIND = """
+import subprocess
+subprocess.Popen([sys.executable, "-S", "-c", "import os,time; open({file!r} + str(os.getpid()), 'w').close(); time.sleep(600)"], start_new_session={own})
+until = time.time() + 20
+while not os.listdir({file!r}) and time.time() < until: time.sleep(0.02)
+"""
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+@pytest.mark.parametrize("own", [False, True])
+def test_a_program_that_is_left_behind_costs_no_answer_and_is_ended(world, stubborn, monkeypatch, tool, own):
+    monkeypatch.setattr(ask_tool, "MINUTE", 10)
+    world.plan(tool, reply={"do": LEFT_BEHIND.format(file=str(world.top / "pids") + "/", own=own)})
+    started = time.monotonic()
+    assert world.ask(TOOLS[tool], "--minutes", "1").code == 0, seats_of(world)
+    assert time.monotonic() - started < 9 and (world.work / f"out/{TOOLS[tool]}.md").read_text() == "OK"
+    assert len(list((world.top / "pids").iterdir())) == 1 and running(world) == []
+
+
+def test_a_question_of_the_check_leaves_nothing_behind_either(world, stubborn):
+    left = LEFT_BEHIND.format(file=str(world.top / "pids") + "/", own=True)
+    world.plan("codex", hang="login status", hang_do=left + "end('Logged in', 0, sys.stderr)")
+    assert world.ask("astra").code == 0
+    assert len(list((world.top / "pids").iterdir())) == 1 and running(world) == []
+
+
 def test_a_question_of_the_check_has_a_time_limit_too(world, stubborn, monkeypatch):
     monkeypatch.setattr(ask_tool, "CHECK_SECONDS", 2)
     world.plan("codex", hang="login status", hang_do=stubborn)
@@ -184,14 +224,10 @@ def test_a_question_of_the_check_has_a_time_limit_too(world, stubborn, monkeypat
 
 
 @pytest.mark.parametrize("how", ["ctrl-c", "term", "terminal"])
-@pytest.mark.parametrize("when", ["check", "asking", "--check", "refresh"])
-def test_a_call_that_is_ended_from_outside_leaves_nothing_running(world, stubborn, list_service, how, when):
+@pytest.mark.parametrize("when", ["check", "asking", "--check"])
+def test_a_call_that_is_ended_from_outside_leaves_nothing_running(world, stubborn, how, when):
     if when == "asking":
         world.plan("codex", reply={"do": stubborn})
-    elif when == "refresh":  # OpenCode renews its list before the seats are checked
-        world.plan("opencode", hang="--refresh", hang_do=stubborn)
-        world.models(real_list(), days=8)
-        list_service(real_list())
     else:
         world.plan("codex", hang="login status", hang_do=stubborn)
     args = ["ask", "opus", "astra", "--input", "q.md", "--out", "out", *(["--check"] if when == "--check" else [])]
@@ -238,6 +274,75 @@ def test_a_second_signal_while_cleaning_up_changes_nothing(world):
             os.kill(os.getpid(), signal.SIGINT)
             raise
     assert signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
+
+
+def with_a_signal(real, before=False):
+    def then(*args, **more):
+        if before:
+            os.kill(os.getpid(), signal.SIGTERM)
+        result = real(*args, **more)
+        os.kill(os.getpid(), signal.SIGTERM)
+        return result
+    return then
+
+
+@pytest.mark.parametrize("where", ["the folder is taken", "a line is printed", "the facts are written", "after the facts"])
+def test_the_facts_are_complete_wherever_the_signal_comes(world, monkeypatch, where):
+    """From the moment that facts.json is there it gets its `ended`, and a seat without an answer its reason."""
+    world.plan("opencode", login=[])
+    if where == "the folder is taken":
+        monkeypatch.setattr(ask.os, "link", with_a_signal(os.link))
+    elif where == "a line is printed":
+        monkeypatch.setattr("ww.cli_ask._say", with_a_signal(lambda line: None))
+    elif where == "the facts are written":
+        monkeypatch.setattr(ask.os, "replace", with_a_signal(os.replace, before=True))
+    else:
+        monkeypatch.setattr(ask, "replace_facts", with_a_signal(ask.replace_facts))
+    assert world.ask("opus", "deepseek").code == 130
+    monkeypatch.undo()
+    facts = json.loads((world.work / "out/facts.json").read_text())
+    assert facts["ended"] and all(seat["ok"] is not None and (seat["ok"] or seat["reason"]) for seat in facts["seats"])
+    assert sorted(p.name for p in (world.work / "out").iterdir()) == sorted(["facts.json", *[s["file"] for s in facts["seats"] if s["ok"]]])
+
+
+def test_a_signal_while_another_call_has_the_folder_leaves_its_facts_alone(world, monkeypatch):
+    def taken(*args):
+        (world.work / "out/facts.json").write_text('{"pid": 1}')
+        os.kill(os.getpid(), signal.SIGTERM)
+        raise FileExistsError
+
+    monkeypatch.setattr(ask.os, "link", taken)
+    assert world.ask("opus").code == 130 and world.facts() == {"pid": 1}
+
+
+def test_an_output_that_nobody_reads_any_more_costs_no_answer(world):
+    world.plan("opencode", login=[])
+    call = world.start("ask", "opus", "deepseek", "astra", "--input", "q.md", "--out", "out")
+    call.stdout.close()
+    err = call.stderr.read()
+    call.wait(timeout=30)
+    assert "Traceback" not in err and world.facts()["ended"]
+    assert [seat["ok"] for seat in world.facts()["seats"]] == [True, False, True]
+
+
+def test_a_signal_right_after_a_program_was_started(world, monkeypatch):
+    """The program is ended too, although its number was not yet written down."""
+    real, started = ask_run.subprocess.Popen, []
+
+    def then_a_signal(*args, **more):
+        child = real(*args, **more)
+        if args[0][0] == "/bin/sleep":
+            started.append(child)
+            os.kill(os.getpid(), signal.SIGTERM)
+        return child
+
+    monkeypatch.setattr(ask_run.subprocess, "Popen", then_a_signal)
+    try:
+        with pytest.raises(ask_run.Ended), ask_run.ended_from_outside():
+            ask_run.Programs().run(["/bin/sleep", "600"], dict(os.environ), world.top, 30)
+        assert started[0].wait(timeout=5) == -signal.SIGKILL
+    finally:
+        started[0].kill()
 
 
 def test_a_signal_while_the_seats_are_being_started(world, stubborn, monkeypatch):

@@ -5,7 +5,7 @@ import json
 import re
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -22,18 +22,11 @@ INSTRUCTION = "Answer the text you are given. You have no tools and see no files
 CHECK_SECONDS = 60
 MINUTE = 60
 LONGEST_REASON = 300
+LONGEST_NAME = 100
 
 
 class Failed(Exception):
     """The seat has no answer; the message is the reason."""
-
-
-@dataclass
-class Answer:
-    text: str
-    model: str = ""  # "": the tool does not say which model answered
-    tokens_in: int | None = None
-    tokens_out: int | None = None
 
 
 def words(text: str) -> str:
@@ -45,6 +38,27 @@ def words(text: str) -> str:
 def reason(text: str) -> str:
     said = words(text)
     return said if len(said) <= LONGEST_REASON else said[:LONGEST_REASON - 3] + "..."
+
+
+@dataclass
+class Answer:
+    text: str
+    model: str = ""  # "": the tool does not say which model answered
+    tokens_in: int | None = None
+    tokens_out: int | None = None
+
+    def __post_init__(self) -> None:
+        """The name is a word of the service, and it is printed and kept: one short line, or nothing when it is no text."""
+        said = words(self.model) if isinstance(self.model, str) else ""
+        self.model = said if len(said) <= LONGEST_NAME else said[:LONGEST_NAME - 3] + "..."
+
+
+def count(*said: object) -> int | None:
+    """The sum of these numbers of tokens, or None when the service said none, or something that is no such number."""
+    held = [n for n in said if n is not None]
+    if not held or not all(type(n) is int and 0 <= n < 10 ** 12 for n in held):
+        return None
+    return sum(held)
 
 
 def events(done: Done) -> Iterator[dict]:
@@ -92,16 +106,16 @@ class Tool:
     def environment(self, seat: Seat | None = None) -> dict[str, str]:
         return ask_places.environment(self.program, self.folder(), self.also)
 
-    def question(self, *args: str) -> Done:
+    def question(self, *args: str, env: dict[str, str] | None = None) -> Done:
         """Ask the program itself. Raises Refused when it does not answer in time or cannot be started."""
         with self._lock:
             if args not in self._said:
-                self._said[args] = self._ask([str(self.program), *args])
+                self._said[args] = self._ask([str(self.program), *args], env or self.environment())
         return self._said[args]
 
-    def _ask(self, argv: list[str]) -> Done:
+    def _ask(self, argv: list[str], env: dict[str, str]) -> Done:
         try:
-            done = self.programs.run(argv, self.environment(), self.folder(), CHECK_SECONDS)
+            done = self.programs.run(argv, env, self.folder(), CHECK_SECONDS)
         except OSError as exc:
             raise Refused(f"{self.title} could not be started: {exc}") from exc
         if done.code is None:
@@ -112,8 +126,13 @@ class Tool:
         said = words(done.err or done.out)
         return Refused(f"`{self.name} {' '.join(args)}` ended with code {done.code}" + (f": {said}" if said else ""))
 
+    @staticmethod
+    def first_of(folders: Iterable[Path], names: Iterable[str]) -> Path | None:
+        """The first of these files that is there, in any of the folders."""
+        return next((folder / name for folder in folders for name in names if (folder / name).exists()), None)
+
     def login(self, provider: str) -> None:
-        """Raises Refused when there is no login at this provider."""
+        """Raises Refused when there is no login at this provider, or when settings are in force that a call cannot keep out."""
         raise NotImplementedError
 
     def offers(self, provider: str) -> dict[str, list[str]] | None:

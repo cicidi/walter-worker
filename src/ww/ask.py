@@ -14,8 +14,8 @@ from pathlib import Path
 
 from . import seats, teams
 from .ask_check import SANDBOX, Checked, Checker, about_list, list_for
-from .ask_run import Ended, Programs, Stopped
-from .ask_tool import Failed, reason
+from .ask_run import Ended, Programs, Stopped, held_back
+from .ask_tool import Failed, count, reason
 from .redact import redact_for_review
 from .seats import Seat
 from .settings import Refused
@@ -80,8 +80,8 @@ def save_answer(folder: Path, name: str, text: str) -> None:
         draft.unlink(missing_ok=True)
 
 
-def _json(facts: dict) -> str:
-    return json.dumps(facts, indent=2, ensure_ascii=False) + "\n"
+def _json(facts: dict) -> bytes:
+    return (json.dumps(facts, indent=2, ensure_ascii=False) + "\n").encode("utf-8", "replace")
 
 
 def take_folder(folder: Path, facts: dict) -> None:
@@ -90,13 +90,13 @@ def take_folder(folder: Path, facts: dict) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         draft = folder / f".{FACTS}.{os.getpid()}"
         try:
-            draft.write_text(_json(facts), encoding="utf-8")
+            draft.write_bytes(_json(facts))
             try:
                 os.link(draft, folder / FACTS)
             except FileExistsError:
                 raise Refused(f"another call has the folder {folder}") from None
             except OSError:
-                with open(folder / FACTS, "x", encoding="utf-8") as file:
+                with open(folder / FACTS, "xb") as file:
                     file.write(_json(facts))
         finally:
             draft.unlink(missing_ok=True)
@@ -109,7 +109,7 @@ def take_folder(folder: Path, facts: dict) -> None:
 def replace_facts(folder: Path, facts: dict) -> None:
     draft = folder / f".{FACTS}.{os.getpid()}"
     try:
-        draft.write_text(_json(facts), encoding="utf-8")
+        draft.write_bytes(_json(facts))
         os.replace(draft, folder / FACTS)
     finally:
         draft.unlink(missing_ok=True)
@@ -148,7 +148,6 @@ class Call:
             self.err(line)
         checker = Checker(self.off, self.provider, models, self.programs, scratch)
         self.sandboxed = checker.sandboxed
-        checker.let_opencode_refresh()
         with ThreadPoolExecutor(len(self.seats)) as pool:
             return checker, self.programs.results(pool, [pool.submit(checker.check, seat) for seat in self.seats])
 
@@ -186,31 +185,45 @@ class Call:
             good = [c for c in checked if not c.reason]
             text, places = redact_for_review(text)
             facts = {"started": _now(), "ended": None, "pid": os.getpid(), "replaced": places, "seats": [_first_facts(c) for c in checked]}
-            if good:
-                take_folder(folder, facts)
-            for c in checked:
-                if c.reason:
-                    self.out(f"{c.seat.name}: not asked, {c.reason}")
-                for line in c.limits + c.notes:
-                    self.err(f"{c.seat.name}: {line}")
             if not good:
+                self._say_not_asked(checked)
                 return 2
+            taken = False
             try:
+                with held_back():
+                    take_folder(folder, facts)
+                    taken = True
+                self._say_not_asked(checked)
                 self.say_places(places, self.err)
                 self._send(checker, checked, facts, text, folder, minutes)
-                code = 0 if all(f["ok"] for f in facts["seats"]) else 1
-            except Ended:
-                code = ENDED
-                for f in facts["seats"]:
-                    if f["ok"] is None:
-                        f |= {"ok": False, "reason": STOPPED}
+                return self._finish(folder, facts)
+            except BaseException as exc:
+                # Whatever ends the call: from the moment that facts.json is there it gets its end.
+                if taken:
+                    self._finish(folder, facts)
+                if not taken or not isinstance(exc, Ended):
+                    raise
+                return ENDED
+
+    def _say_not_asked(self, checked: list[Checked]) -> None:
+        for c in checked:
+            if c.reason:
+                self.out(f"{c.seat.name}: not asked, {c.reason}")
+            for line in c.limits + c.notes:
+                self.err(f"{c.seat.name}: {line}")
+
+    def _finish(self, folder: Path, facts: dict) -> int:
+        """Write the last facts.json. The exit code."""
+        for f in facts["seats"]:
+            if f["ok"] is None:
+                f |= {"ok": False, "reason": STOPPED}
         facts["ended"] = _now()
         try:
             replace_facts(folder, facts)
         except OSError as exc:
             self.err(f"{folder / FACTS} could not be saved: {exc}")
-            return code or 1
-        return code
+            return 1
+        return 0 if all(f["ok"] for f in facts["seats"]) else 1
 
     def _send(self, checker: Checker, checked: list[Checked], facts: dict, text: str, folder: Path, minutes: int) -> None:
         """Stage 3: every good seat in a thread of its own; each answer is written when it arrives."""
@@ -221,7 +234,7 @@ class Call:
             seat_facts |= {"model_answered": "unknown", "tokens_in": "unknown", "tokens_out": "unknown"}
             try:
                 answer, seat_facts["seconds"] = tool.ask(c.seat, text, minutes)
-                seat_facts |= {"model_answered": answer.model or "unknown", "tokens_in": _known(answer.tokens_in), "tokens_out": _known(answer.tokens_out)}
+                seat_facts |= {"model_answered": answer.model or "unknown", "tokens_in": _known(count(answer.tokens_in)), "tokens_out": _known(count(answer.tokens_out))}
                 if answer.model and not is_same_model(c.seat.model, answer.model):
                     raise Failed(f"{answer.model} answered, and {c.seat.model} was asked")
                 with writing:

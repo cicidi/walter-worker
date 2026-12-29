@@ -149,8 +149,8 @@ def test_when_the_list_is_fetched(world, list_service, monkeypatch, command, ope
         args = [*command, *(["astra", "--input", "q.md"] if command[0] == "ask" else []), *(["--out", "out"] if command == ["ask"] else [])]
         assert world.ww(*args).code == 0
         assert len(list_service.requests) == fetched, age
-        refreshed = [s for s in world.record("opencode", asked=None) if "--refresh" in s["args"]]
-        assert len(refreshed) == (1 if fetched and opencode else 0)
+        # OpenCode has a new home folder at every call and so fetches its own list there; nothing of the user's is renewed.
+        assert all("--refresh" in s["args"] for s in world.record("opencode", asked=None) if s["args"][:1] == ["models"])
 
 
 def test_a_refresh_at_once_sends_nothing_about_the_user(world, list_service, monkeypatch):

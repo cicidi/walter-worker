@@ -57,15 +57,6 @@ class Checker:
         self.no_model = [f"{entry!r} in ask.off fits no model of the list; it stays in force, but may be a typing error"
                          for entry in off if listed and seats.fits_nothing(entry, listed)]
 
-    def let_opencode_refresh(self) -> None:
-        """OpenCode keeps a list of its own; when ours is new, it gets the new models too (PRD-AT)."""
-        tool = self.tools["opencode"]
-        if self.models.refreshed and self.provider != "off" and tool.program:
-            try:
-                tool.refresh()
-            except Refused:
-                pass  # its result does not matter for our list
-
     def check(self, seat: Seat) -> Checked:
         """The first point that fails is the reason. The seat of the result has its level settled."""
         seat = seats.settle(seat, self.models.has)
