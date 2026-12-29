@@ -303,21 +303,11 @@ def _unfinished(path: Path) -> Path:
     return path.with_name(f".{path.name}.tmp")
 
 
-def _put(path: Path, text: str, like: Path) -> None:
-    """Write a file in one step, readable by nobody who may not read `like`.
-
-    Where `like` is another file, `path` is new: FileExistsError when there is one, also one that came a moment ago.
-    """
-    tmp, mode = _unfinished(path), like.stat().st_mode & 0o777
-    try:
-        tmp.unlink(missing_ok=True)
-        with open(tmp, "x", encoding="utf-8") as out:
-            out.write(text)
-        os.chmod(tmp, mode if like == path else mode & tmp.stat().st_mode | 0o600)
-        (os.replace if like == path else os.link)(tmp, path)
-    finally:
-        with suppress(OSError):
-            tmp.unlink()
+def _put(path: Path, text: str, like: Path | None = None) -> None:
+    """config.write_whole, for one run at a time."""
+    path = path.resolve()
+    _unfinished(path).unlink(missing_ok=True)
+    config.write_whole(path, text, like, _unfinished(path))
 
 
 def _add_projects(new: list[ProjectEntry]) -> None:
@@ -325,7 +315,7 @@ def _add_projects(new: list[ProjectEntry]) -> None:
     path = (places.folder() / "project.yaml").resolve()  # it may be a link into the user's own dotfiles
     held = (yaml.safe_load(path.read_bytes()) if path.exists() else None) or {}
     held["projects"] = [*(held.get("projects") or []), *(project.model_dump(exclude_none=True) for project in new)]
-    _put(path, _text(held), like=path if path.exists() else _registry())
+    _put(path, _text(held), like=None if path.exists() else _registry())
 
 
 def _take_away(path: Path, data: bytes, rest: dict | None = None) -> str:
@@ -334,7 +324,7 @@ def _take_away(path: Path, data: bytes, rest: dict | None = None) -> str:
         if path.read_bytes() != data:
             return f"{path} was changed a moment ago and stays. Run ww migrate again"
         if rest:
-            _put(path, _text(rest), like=path)
+            _put(path, _text(rest))
         else:
             path.unlink()
     except OSError as error:

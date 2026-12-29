@@ -1,10 +1,14 @@
 from __future__ import annotations
+import errno
 import fcntl
 import logging
+import os
 import re
+import shutil
 import sys
 import time
-from contextlib import contextmanager
+import uuid
+from contextlib import contextmanager, suppress
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -103,11 +107,39 @@ def merged_config() -> CoworkerConfig:
     return merged
 
 
+def write_whole(path: Path, text: str, like: Path | None = None, tmp: Path | None = None) -> None:
+    """Write a file in one step: when that fails, what stood there is as it was. A link stays one, and the mode stays.
+
+    With `like` the file has to be new: FileExistsError when there is one, also one that came a moment ago, and nobody
+    may read it who may not read `like`. `tmp` is where it is written first; only a caller that nobody else can be
+    beside gives a name of its own, to clear away what a killed run left.
+    """
+    path = path.resolve()  # it may be a link into the user's own dotfiles
+    if not like and path.exists() and not os.access(path, os.W_OK):
+        raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
+    tmp = tmp or path.with_name(f".{path.name}.{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        with open(tmp, "x", encoding="utf-8") as out:
+            out.write(text)
+        if like:
+            os.chmod(tmp, like.stat().st_mode & tmp.stat().st_mode & 0o777 | 0o600)
+            os.link(tmp, path)
+        else:
+            if path.exists():
+                shutil.copymode(path, tmp)
+            os.replace(tmp, path)
+    finally:
+        with suppress(OSError):
+            tmp.unlink()
+
+
+def _yaml(data: Any) -> str:
+    return yaml.dump(data, default_flow_style=False, allow_unicode=True)
+
+
 def save_config(config: CoworkerConfig, path: Path) -> None:
     places.mkdir(path.parent)
-    data = config.model_dump(exclude_none=True)
-    with open(path, "w") as f:
-        yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
+    write_whole(path, _yaml(config.model_dump(exclude_none=True)))
 
 
 # ── Skill Discovery ──────────────────────────────────────────────────────────
@@ -316,8 +348,10 @@ def save_project_catalog(catalog: ProjectCatalog) -> None:
     places.mkdir(GLOBAL_DIR)
     data = catalog.model_dump(exclude_none=True)
     data["projects"] += catalog.wrong
-    with open(PROJECT_CATALOG_PATH, "w") as f:
-        yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
+    try:
+        write_whole(PROJECT_CATALOG_PATH, _yaml(data))
+    except OSError as error:
+        raise CatalogError(f"{PROJECT_CATALOG_PATH} cannot be written and stays as it was: {error.strerror}") from None
 
 
 # ── Feature (global) ──────────────────────────────────────────────────────
@@ -384,10 +418,7 @@ def load_feature(name: str) -> FeatureConfig | None:
 
 
 def save_feature(config: FeatureConfig) -> None:
-    path = _safe_feature_path(config.name)
-    data = config.model_dump(exclude_none=True)
-    with open(path, "w") as f:
-        yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
+    write_whole(_safe_feature_path(config.name), _yaml(config.model_dump(exclude_none=True)))
 
 
 def feature_path(name: str) -> Path:
