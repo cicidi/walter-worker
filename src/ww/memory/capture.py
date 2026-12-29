@@ -54,6 +54,25 @@ def _read_transcript(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
+def as_text(messages: list[dict]) -> str:
+    """The stored messages of a session as the model reads them, each without its keys and passwords."""
+    return "\n".join(f"[{m.get('role', '?')}] {redact(m.get('content') or '')}" for m in messages)
+
+
+def _stored_text(session_id: str) -> str:
+    """The text of a session from the database: a past session's transcript can be gone, and OpenCode keeps none."""
+    from ..analytics.db import get_db, get_transcript
+
+    conn = get_db()
+    try:
+        messages = get_transcript(conn, session_id)
+    finally:
+        conn.close()
+    if not messages:
+        raise LookupError(f"no messages of {session_id} are stored")
+    return as_text(messages)
+
+
 def project_cwd(transcript_text: str) -> str:
     """The cwd a session transcript records, or empty when it names none."""
     for line in (transcript_text or "").splitlines():
@@ -80,6 +99,11 @@ def resolve_project(cwd: str = "") -> str:
 RUN_LIMIT_SECONDS = 600
 
 
+def run_limit() -> int:
+    """RUN_LIMIT_SECONDS, and more when llm.timeout is raised: each of the model's three tries may take that long."""
+    return RUN_LIMIT_SECONDS + 3 * max(0, settings.get("llm.timeout") - settings.BY_NAME["llm.timeout"].default)
+
+
 class _TimeUp(BaseException):
     """The run hit its limit. No Exception, because the retries of the model client catch every one of those."""
 
@@ -90,7 +114,7 @@ def _time_limit():
         raise _TimeUp
 
     before = signal.signal(signal.SIGALRM, stop)
-    signal.alarm(RUN_LIMIT_SECONDS)
+    signal.alarm(run_limit())
     try:
         yield
     finally:
@@ -345,8 +369,11 @@ def process_turn(
 
 
 def capture_session(session_id: str, transcript_path: str, cwd: str = "",
-                    audit_dir: str | None = None) -> SessionEndResult:
-    """One run of session-end capture, at most RUN_LIMIT_SECONDS long. A run that fails leaves one audit line.
+                    audit_dir: str | None = None, project: str = "") -> SessionEndResult:
+    """One run of session-end capture, at most run_limit() seconds long. A run that fails leaves one audit line.
+
+    Without a transcript_path the text comes from the database. `project` is the name to store the lessons
+    under, when the caller knows it.
 
     Raises SearchModelMissing when the search model is still to be fetched, and StoreBusy when another process has
     the store: nothing was tried then.
@@ -375,9 +402,9 @@ def capture_session(session_id: str, transcript_path: str, cwd: str = "",
                     return SessionEndResult(error=message)  # the memory extra is not installed: a choice, no failure
                 return failed(f"the store does not open ({failure_kind(exc.__cause__ or exc)})", message)
             return process_session_end(mem0_client=BriefClient(), llm_client=LLMClient(), session_id=session_id,
-                                       transcript_path=transcript_path, audit_dir=audit_dir, cwd=cwd)
+                                       transcript_path=transcript_path, audit_dir=audit_dir, cwd=cwd, project=project)
     except _TimeUp as exc:
-        return failed(failure_kind(exc), f"stopped after {RUN_LIMIT_SECONDS} seconds")
+        return failed(failure_kind(exc), f"stopped after {run_limit()} seconds")
 
 
 def process_session_end(
@@ -388,6 +415,7 @@ def process_session_end(
     db=None,
     audit_dir: str | None = None,
     cwd: str = "",
+    project: str = "",
 ) -> SessionEndResult:
     """Full-transcript reconciliation pass called on session Stop.
 
@@ -405,7 +433,7 @@ def process_session_end(
 
     # Read transcript
     try:
-        transcript_text = _read_transcript(Path(transcript_path))
+        transcript_text = _read_transcript(Path(transcript_path)) if transcript_path else _stored_text(session_id)
     except Exception as exc:
         logger.error("Failed to read transcript: %s", exc)
         if audit_path:
@@ -449,7 +477,7 @@ def process_session_end(
                     run_id=session_id,
                     metadata={
                         "type": lesson.get("type", "lesson"),
-                        "project": resolve_project(project_cwd(transcript_text) or cwd),
+                        "project": project or resolve_project(project_cwd(transcript_text) or cwd),
                         "topic": lesson.get("topic", ""),
                         "problem": lesson.get("problem", ""),
                         "provenance": "agent",

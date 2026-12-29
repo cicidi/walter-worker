@@ -68,7 +68,7 @@ The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pr
 
 The old summary is not kept; the owner chose to overwrite it (ARD-H). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.
 
-Each press costs one model call. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.
+Each press costs one model call. The model gets the seconds of `llm.timeout`, but 300 at most, so that a high setting does not hold the request for an hour. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.
 
 The function behind the command, `summarize_session`, also stores any knowledge cards the model returns. Regenerate does not (QUES-M).
 
@@ -188,3 +188,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.16.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.17.0 | 2026-12-28 | DSGN-I: the command of a Codex session |
 | 0.18.0 | 2026-12-27 | DSGN-G: the notes are shown; the language is a setting |
+| 0.19.0 | 2026-12-28 | DSGN-H: a request waits for the model five minutes at most (cicidi/walter-worker#301) |

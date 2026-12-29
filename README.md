@@ -213,7 +213,8 @@ needed. A cloud model is used only when `cloud_llm` names one, and then only wit
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `GEMINI_API_KEY`). When no allowed model answers, the job waits in
 `~/.ww/llm-queue/` and runs again at a later session end
-(`ww llm-queue retry`).
+(`ww llm-queue retry`). An answer may take 120 seconds; on a slow network
+`ww config set llm.timeout 300` allows more.
 
 `ww config set llm.provider off` forbids every cloud model through an API, whatever
 `llm.fallback` says. Claude itself is still asked.
