@@ -1,4 +1,5 @@
 import sqlite3
+import time
 from pathlib import Path
 
 from .. import places, settings
@@ -200,12 +201,29 @@ CREATE INDEX IF NOT EXISTS idx_gq_session ON graph_queries(session_id);
 """
 
 
+#: How long the switch to WAL is tried, in seconds; the time SQLite itself waits for any other lock.
+WAL_PATIENCE = 5
+
+
+def _use_wal(conn: sqlite3.Connection) -> None:
+    """Switch to WAL. When several processes open a new database at once, SQLite answers "locked" here without waiting."""
+    end = time.monotonic() + WAL_PATIENCE
+    while True:
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as error:
+            if "locked" not in str(error) or time.monotonic() > end:
+                raise
+        time.sleep(0.01)
+
+
 def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     path = Path(db_path) if db_path else _default_db_path()
     places.mkdir(path.parent)
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
+    _use_wal(conn)
     conn.execute("PRAGMA foreign_keys=ON")
     # Idempotently ensure the schema exists so every entrypoint (once/daemon/
     # import/dashboard) works on a fresh DB without an explicit create-db first.
