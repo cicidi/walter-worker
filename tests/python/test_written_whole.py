@@ -29,7 +29,7 @@ def ours(tmp_path, monkeypatch) -> Path:
                         "FEATURES_DIR": folder / "features"}.items():
         monkeypatch.setattr(config, name, value)
     monkeypatch.setattr(config, "GLOBAL_CONFIG", folder / "coworker.yaml")
-    monkeypatch.setenv("COWORKER_CONFIG", str(folder / "walter-worker.json"))
+    monkeypatch.setenv("WW_CONFIG", str(folder / "walter-worker.json"))
     return folder
 
 
