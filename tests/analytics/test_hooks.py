@@ -865,13 +865,13 @@ def test_codex_is_given_the_private_file_and_claude_is_not(tmp_path):
     local = "Answer in French.\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n"
     told = _told_at_the_start(tmp_path, local, ["AGENTS.md", "CLAUDE.md"], **ROLLOUT)
     assert told.index("Answer in French.") < told.index("Feature: shop")
-    assert "does not load" not in told.replace("which Codex does not load by itself", "")
+    assert "does not load" not in told
     assert "Answer in French." not in _told_at_the_start(tmp_path, transcript_path="/home/u/.claude/projects/x/s1.jsonl")
 
 
 def test_a_long_private_file_is_cut_and_says_so(tmp_path):
     told = _told_at_the_start(tmp_path, "x" * 12000 + "THE END", **ROLLOUT)
-    assert "THE END" not in told and "cut at 12000 characters" in told
+    assert "THE END" not in told and "characters are missing; read the rest in the file" in told
 
 
 def test_codex_is_pointed_to_rules_that_only_claude_loads(tmp_path):
@@ -879,10 +879,12 @@ def test_codex_is_pointed_to_rules_that_only_claude_loads(tmp_path):
     assert "the rules of this project" not in _told_at_the_start(tmp_path)
 
 
-def test_codex_is_not_told_of_a_parents_file_that_it_never_loads(tmp_path):
+def test_codex_is_given_the_files_of_the_parent_folders_too(tmp_path):
+    """DSGN-R: Claude Code reads them by itself, so every agent gets them."""
     (tmp_path / "CLAUDE.local.md").write_text("of the home folder\n")
-    assert "comes from a parent folder" not in _told_at_the_start(tmp_path, **ROLLOUT)
-    assert "comes from a parent folder" in _told_at_the_start(tmp_path)
+    for more in (ROLLOUT, {}):
+        told = _told_at_the_start(tmp_path, **more)
+        assert "comes from a parent folder" in told and ("of the home folder" in told) is bool(more)
 
 
 # ---- walter-worker TST-AH: the start of a session of OpenCode ----
@@ -892,7 +894,7 @@ def test_opencode_is_given_the_private_file_and_nothing_that_does_not_hold_there
     local = "Answer in French.\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n"
     told = _told_at_the_start(tmp_path, local, ["CLAUDE.md"], agent="opencode")
     assert told.index("Answer in French.") < told.index("Feature: shop")
-    assert "which OpenCode does not load by itself" in told and "Codex does not" not in told
+    assert "of the home folder" in told and "Codex does not" not in told
     assert "the rules of this project" not in told, "OpenCode reads CLAUDE.md when there is no AGENTS.md"
     assert "ww handoff write shop" in told and "automatic one" not in told
     ours = tmp_path / ".ww/analytics"
