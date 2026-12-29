@@ -73,6 +73,7 @@ Covers configuration commands, settings file, project catalog, skill import.
 - [Core CLI — Implementation Plan, part 04 (one settings file and its page)](features/core-cli/impl-plan/core-cli-impl-plan-04-settings-page.md)
 - [Core CLI — Test Plan](features/core-cli/test-plan/core-cli-test-plan.md)
 - [Core CLI — Test Plan: the settings file](features/core-cli/test-plan/core-cli-test-plan-settings.md)
+- [Core CLI — Test Plan: the settings page](features/core-cli/test-plan/core-cli-test-plan-settings-page.md)
 - [Core CLI — Test Plan: the shipped skills](features/core-cli/test-plan/core-cli-test-plan-skills.md)
 - [Core CLI — Decision History](features/core-cli/decision-history/core-cli-decision-history.md)
 - [Core CLI — Decision History, part 02 (one settings file and its page)](features/core-cli/decision-history/core-cli-decision-history-02-settings-page.md)

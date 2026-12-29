@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # Core CLI — Implementation Plan, part 04 (one settings file and its page)
 
-This is a part of the [implementation plan](core-cli-impl-plan.md). It builds the design parts on [the file and the page](../design/core-cli-design-settings-page.md) and on [secrets](../design/core-cli-design-secrets.md) (cicidi/walter-worker#302). Identifiers go on from part 03, which ends at IMPL-T. The plan of the project files (cicidi/walter-worker#286, in the feature walter-worker) also has tasks IMPL-W to IMPL-AG. So a commit, a ticket or a message names these here as "core-cli IMPL-W". The test plan is not written yet; until it is, the line `Verify:` of each task says what has to be shown.
+This is a part of the [implementation plan](core-cli-impl-plan.md). It builds the design parts on [the file and the page](../design/core-cli-design-settings-page.md) and on [secrets](../design/core-cli-design-secrets.md) (cicidi/walter-worker#302). Identifiers go on from part 03, which ends at IMPL-T. The plan of the project files (cicidi/walter-worker#286, in the feature walter-worker) also has tasks IMPL-W to IMPL-AG. So a commit, a ticket or a message names these here as "core-cli IMPL-W". The cases of IMPL-V, IMPL-W and IMPL-X are in the [test plan](../test-plan/core-cli-test-plan-settings-page.md). For the later tasks the line `Verify:` says what has to be shown until their cases are written.
 
 ## Global Constraints
 
@@ -206,3 +206,4 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First draft: IMPL-U to IMPL-AE (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review: IMPL-Z is part of IMPL-Y; IMPL-AF and IMPL-AG added; the rule (IMPL-AC) before the cleaning (IMPL-AB), and also for the agents that `ww` starts; what waits for #286; #272 and #301 are merged (ARD-Z, ARD-AA, ARD-AB) |
+| 0.2.1 | 2026-12-28 | The test plan of IMPL-V, IMPL-W and IMPL-X is written |
