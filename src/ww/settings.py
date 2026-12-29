@@ -103,6 +103,8 @@ class Key:
     help: str
     env: str = ""
     choices: tuple[str, ...] = ()
+    #: The smallest and the largest number the setting takes.
+    between: tuple[int, int] | None = None
     secret: bool = False
     #: The project's file may not set it: it decides where data goes, or is this machine's alone.
     user_only: bool = False
@@ -150,6 +152,8 @@ KEYS: tuple[Key, ...] = (
     Key("llm.keep_claude_env", False, "Whether the `claude` that walter-worker starts gets ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, "
         "ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN of the shell. On where Claude is reached only through a company gateway.",
         user_only=True),
+    Key("llm.timeout", 120, "Seconds a model may take for one answer, 1 to 3600. Raise it on a slow network or behind a proxy.",
+        between=(1, 3600), user_only=True),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
         "session content to that service.", choices=("off", "deepseek", "gemini"), user_only=True,
         old=_old_cloud_llm),
@@ -205,6 +209,8 @@ KEYS: tuple[Key, ...] = (
         "at a message when they changed.", user_only=True),
     Key("hooks.rules_file", "rules.yaml", "The standing rules written into CLAUDE.local.md.",
         env="WW_RULES_FILE", user_only=True, in_folder=True),
+    Key("statusline.github", True, "Whether the status bar shows the branch's pull request. `gh` then asks GitHub about the "
+        "branch, at most once a minute.", user_only=True),
     Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="WW_DASHBOARD_USER",
         user_only=True),
     Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
@@ -271,7 +277,9 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
     elif kind is int:
         if isinstance(raw, (int, str)) and not isinstance(raw, bool):
             try:
-                return int(raw)
+                number = int(raw)
+                if key.between is None or key.between[0] <= number <= key.between[1]:
+                    return number
             except ValueError:
                 pass
     elif kind is dict:
@@ -290,6 +298,8 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
         if text.lower() in key.choices:
             return text.lower()
         raise Refused(f"{text!r} is not one of {', '.join(key.choices)}")
+    if key.between:
+        raise Refused(f"{raw!r} is not a whole number from {key.between[0]} to {key.between[1]}")
     raise Refused(f"{raw!r} is not {'a list of names' if kind is list else 'a ' + kind.__name__}")
 
 
@@ -441,18 +451,52 @@ def chosen_path(name: str) -> Path | None:
     return Path(os.path.expanduser(found.value)) if found.source != "default" and found.value else None
 
 
+#: How long the command of a secret may take.
+SECRET_SECONDS = 10
+
+
 def secret(name: str) -> str:
     """The secret the setting points at, or "" when there is none. It is read now and kept nowhere."""
-    ref = get(name)
+    return secret_or_why(name)[0]
+
+
+def secret_or_why(name: str) -> tuple[str, str]:
+    """The secret, and when one is set that cannot be read, the reason. Both are "" when none is set.
+
+    The reason never holds the command or what it printed: either can be secret.
+    """
+    values, problems = explain(only=name)
+    ref = values[0].value
     if not ref:
-        return ""
+        return "", _why_unusable(name, problems)
     if "env" in ref:
-        return os.environ.get(ref["env"], "")
+        found = os.environ.get(ref["env"], "")
+        return found, "" if found else f"the environment variable {ref['env']} is not set"
     try:
-        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=10)
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return ""
-    return done.stdout.strip() if done.returncode == 0 else ""
+        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=SECRET_SECONDS)
+    except subprocess.TimeoutExpired:
+        return "", f"its command took longer than {SECRET_SECONDS} seconds"
+    except (OSError, ValueError, IndexError):  # IndexError: the command is empty
+        return "", "its command could not be started, or printed something that is no text"
+    if done.returncode:
+        return "", f"its command ended with exit code {done.returncode}"
+    found = done.stdout.strip()
+    return found, "" if found else "its command printed nothing"
+
+
+def _why_unusable(name: str, problems: list[str]) -> str:
+    """What is wrong with the setting in the user's file. Of a damaged file, only when it can hold this setting."""
+    file = user_file()
+    for problem in problems:
+        if problem.startswith(f"{file}: {name}: "):
+            return problem
+        if problem.startswith(f"{file} is not read: "):
+            try:
+                text = file.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                return problem
+            return problem if name.rsplit(".", 1)[-1] in text else ""
+    return ""
 
 
 def _drop(data: dict, name: str) -> None:
@@ -490,11 +534,13 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    places.mkdir(file.parent)
-    from .options import _write_atomic
+    from .config import write_whole
 
-    # The file may be a link into the user's own dotfiles: write what it points at.
-    _write_atomic(file.resolve(), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    try:
+        places.mkdir(file.parent)
+        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+    except OSError as exc:
+        raise Refused(f"{file} is not changed: {exc}") from exc
     return value
 
 

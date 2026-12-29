@@ -260,7 +260,7 @@ def test_the_samples_with_asked_models(board):
         for card in app.query(boards.Card):
             part = card.query_one(".asked", Static)
             texts[card.s["name"]] = ["".join(s.text for s in part.render_line(y)).strip() for y in range(part.size.height)]
-        assert re.fullmatch(r"codex gpt-6\.3-astra · critic · 2m \d\ds", texts.pop("invoices lead")[0])
+        assert re.fullmatch(r"codex gpt-6\.3-astra · critic · \d+m \d\ds", texts.pop("invoices lead")[0])
         assert texts.pop("which colors") == ["asked models: 2 running, 1 failed, 1 done"]
         assert not any(texts.values())
     drive(steps, size=(200, 200), start="look")

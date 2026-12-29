@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import time
 
+from ..asks import card
 from . import live
 
 MADE = time.time()  # the clocks of the cards go on from here
@@ -48,14 +49,14 @@ def _status(model: str, effort: str, cost: float, minutes: float, *, added: int 
     return {"at": MADE, "model": model, "effort": effort, "cost": cost, "added": added, "removed": removed, "elapsed": minutes * 60_000, "api": api_s * 1000}
 
 
-def _session(sid: str, state: str, seconds: float, *, project: str | None = "shop", folder: str = "shop", feature: str | None = None, **over) -> dict:
+def _session(sid: str, state: str, seconds: float, *, project: str | None = "shop", folder: str = "shop", feature: str | None = None, asks: tuple | list = (), **over) -> dict:
     """`seconds`: how long the state has lasted. The id is as long as a real one, whose first eight signs are shown."""
     known, checkout = BY_NAME.get(feature, {}), FOLDER + folder
     return {"id": f"sample-{sid}", "state": state, "since": MADE - seconds, "last": MADE - seconds, "tmux": None, "name": sid.replace("-", " "),
             "waiting_for": None, "question": None, "ask": None, "ready_for": None, "context": None, "status": None, "reply": None, "prompt": None,
             "tool": None, "detail": None, "background": False, "project": project, "cwd": checkout, "branch": "main", "checkout": checkout,
             "above_checkouts": False, "tab": folder.split("-")[0] if state not in ("unknown", "ended") else None, "place": live.place(project, checkout), "team": None, "agent_name": None, "lead": False, "lead_session": None, "task": None, "prompts": None,
-            "tool_count": None, "active_min": None, "by_script": False, "asks": [], "spec": known.get("spec"),
+            "tool_count": None, "active_min": None, "by_script": False, "asks": card(asks, state, MADE), "spec": known.get("spec"),
             "documents": known.get("documents"), "rules": {"local": 38, "folder": checkout, "url": None}, **over}
 
 

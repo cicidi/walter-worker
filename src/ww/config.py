@@ -1,7 +1,14 @@
 from __future__ import annotations
+import errno
+import fcntl
+import glob
 import logging
+import os
 import re
 import sys
+import time
+import uuid
+from contextlib import contextmanager, suppress
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -100,11 +107,61 @@ def merged_config() -> CoworkerConfig:
     return merged
 
 
+def write_whole(path: Path, text: str, like: Path | None = None, tmp: Path | None = None, new_mode: int = 0o666) -> None:
+    """Write a file in one step: when that fails, what stood there is as it was. A link stays one, and the mode and the
+    group stay. A new file gets `new_mode`, less what the umask takes.
+
+    With `like` the file has to be new: FileExistsError when there is one, also one that came a moment ago, and nobody
+    may read it who may not read `like`. `tmp` is where it is written first; only a caller that nobody else can be
+    beside gives a name of its own, to clear away what a killed run left. The other names are cleared a minute later.
+    """
+    path = path.resolve()  # it may be a link into the user's own dotfiles
+    if not like and path.exists() and not os.access(path, os.W_OK):
+        raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
+    _clear_unfinished(path)
+    tmp = tmp or path.with_name(f".{path.name}.{uuid.uuid4().hex[:8]}.tmp")
+    model = like or path
+    was = model.stat() if model.exists() else None
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, new_mode if was is None else 0o600)
+    try:
+        with open(fd, "w", encoding="utf-8") as out:
+            if was:  # before the text: a killed run leaves nothing that others may read
+                _same_rights(fd, was, 0o600 if like else 0)
+            out.write(text)
+        if like:
+            os.link(tmp, path)
+        else:
+            os.replace(tmp, path)
+    finally:
+        with suppress(OSError):
+            tmp.unlink()
+
+
+def _same_rights(fd: int, was: os.stat_result, more: int) -> None:
+    mode = was.st_mode & 0o777 | more
+    if os.fstat(fd).st_gid != was.st_gid:
+        try:
+            os.fchown(fd, -1, was.st_gid)
+        except OSError:  # not a group of this user: the one it has now may do what everybody may
+            mode &= 0o707 | (mode & 0o007) << 3
+    os.fchmod(fd, mode)
+
+
+def _clear_unfinished(path: Path) -> None:
+    """Remove what killed runs left. A younger one can belong to another ww that is writing at this moment."""
+    for left in path.parent.glob(f".{glob.escape(path.name)}.{'[0-9a-f]' * 8}.tmp"):
+        with suppress(OSError):
+            if time.time() - left.stat().st_mtime > 60:
+                left.unlink()
+
+
+def _yaml(data: Any) -> str:
+    return yaml.dump(data, default_flow_style=False, allow_unicode=True)
+
+
 def save_config(config: CoworkerConfig, path: Path) -> None:
     places.mkdir(path.parent)
-    data = config.model_dump(exclude_none=True)
-    with open(path, "w") as f:
-        yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
+    write_whole(path, _yaml(config.model_dump(exclude_none=True)))
 
 
 # ── Skill Discovery ──────────────────────────────────────────────────────────
@@ -275,12 +332,48 @@ def load_project_catalog() -> ProjectCatalog:
     return catalog
 
 
+#: How long a command waits for another one that holds the catalog, in seconds.
+LOCK_PATIENCE = 30
+
+
+@contextmanager
+def catalog_alone():
+    """Hold it from reading the catalog to writing it: otherwise the slower of two commands drops what the other wrote."""
+    path = GLOBAL_DIR / ".project.yaml.lock"
+    try:
+        places.mkdir(GLOBAL_DIR)
+        lock = open(path, "a")  # not "w": that would empty a file it is a link to
+    except OSError as error:
+        raise CatalogError(f"{path} cannot be opened: {error.strerror}. Nothing was changed.") from None
+    with lock:
+        _wait_for(lock, path)
+        yield
+
+
+def _wait_for(lock, path: Path) -> None:
+    end, told = time.monotonic() + LOCK_PATIENCE, False
+    while True:
+        try:
+            return fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if time.monotonic() > end:
+                raise CatalogError(f"Another ww still holds {path}. Nothing was changed. Try again later.") from None
+        except OSError as error:
+            raise CatalogError(f"{path} cannot be locked: {error.strerror}. Nothing was changed.") from None
+        if not told:
+            print(f"Waiting for another ww that holds {path} ...", file=sys.stderr)
+            told = True
+        time.sleep(0.1)
+
+
 def save_project_catalog(catalog: ProjectCatalog) -> None:
     places.mkdir(GLOBAL_DIR)
     data = catalog.model_dump(exclude_none=True)
     data["projects"] += catalog.wrong
-    with open(PROJECT_CATALOG_PATH, "w") as f:
-        yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
+    try:
+        write_whole(PROJECT_CATALOG_PATH, _yaml(data))
+    except OSError as error:
+        raise CatalogError(f"{PROJECT_CATALOG_PATH} cannot be written and stays as it was: {error.strerror}") from None
 
 
 # ── Feature (global) ──────────────────────────────────────────────────────
@@ -348,9 +441,10 @@ def load_feature(name: str) -> FeatureConfig | None:
 
 def save_feature(config: FeatureConfig) -> None:
     path = _safe_feature_path(config.name)
-    data = config.model_dump(exclude_none=True)
-    with open(path, "w") as f:
-        yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
+    try:
+        write_whole(path, _yaml(config.model_dump(exclude_none=True)))
+    except OSError as error:
+        raise click.ClickException(f"{path} cannot be written, nothing was changed: {error.strerror}") from None
 
 
 def feature_path(name: str) -> Path:

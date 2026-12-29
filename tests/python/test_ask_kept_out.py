@@ -44,6 +44,7 @@ def test_the_whole_call_of_claude_code(world, monkeypatch):
                     "--no-session-persistence", "--model", "claude-opus-5-6", "--effort", "high", "--system-prompt", SENTENCE,
                     "--settings", '{"switchModelsOnFlag": false}', "--output-format", "stream-json", "--verbose"]
     assert env == {"HOME": str(world.home), "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1", "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1",
+                   "DISABLE_AUTOUPDATER": "1",
                    "ANTHROPIC_BASE_URL": "https://api.anthropic.com"}
 
 
@@ -73,7 +74,8 @@ def test_the_whole_call_of_opencode(world, monkeypatch):
     assert json.loads(env.pop("OPENCODE_CONFIG_CONTENT")) == {"permission": {"*": "deny"}, "agent": {tool.agent: {"mode": "primary", "prompt": SENTENCE}}}
     home = Path(env.pop("HOME"))
     assert home.parent == tool.scratch and [str(p.relative_to(home)) for p in home.rglob("*")] == ["package.json"]
-    assert env == {"OPENCODE_AUTH_CONTENT": "{}", "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1", "OPENCODE_DB": ":memory:"}
+    assert env == {"OPENCODE_AUTH_CONTENT": "{}", "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1", "OPENCODE_DB": ":memory:",
+                   "OPENCODE_DISABLE_AUTOUPDATE": "1"}
 
 
 # ── OpenCode: a home of its own, with only the login it needs ───────────────
@@ -119,6 +121,29 @@ def test_a_list_that_names_other_variables_as_a_login_brings_nothing_back(world,
         env = start["env"]
         assert str(world.home) not in str(env) and env["PATH"].endswith("/usr/local/bin:/usr/bin:/bin") and env["DEEPSEEK_API_KEY"] == "of the caller"
         assert (env["OPENCODE_DB"], env["OPENCODE_DISABLE_PROJECT_CONFIG"]) == (":memory:", "1")
+
+
+def test_a_list_cannot_name_a_variable_that_steers_the_program(world, monkeypatch):
+    """Such a name would lead OpenCode to the user's settings, or load code into it. Its own key is the one exception."""
+    steering = ["XDG_CONFIG_HOME", "XDG_DATA_HOME", "OPENCODE_CONFIG", "OPENCODE_CONFIG_DIR", "OPENCODE_PERMISSION", "NODE_OPTIONS", "BUN_OPTIONS",
+                "LD_PRELOAD", "DYLD_INSERT_LIBRARIES", "GIT_CONFIG_GLOBAL", "npm_config_userconfig", "NPM_CONFIG_REGISTRY"]
+    held = real_list()
+    held["deepseek"]["env"] = [*steering, "OPENCODE_API_KEY", "DEEPSEEK_API_KEY"]
+    world.models(held)
+    for name in (*steering, "OPENCODE_API_KEY", "DEEPSEEK_API_KEY"):
+        monkeypatch.setenv(name, "ZIRBEL" if name in steering else "a key")
+    tool = tool_of(world, "opencode")
+    for env in (tool.command(seats.configured()["deepseek"])[1], tool._surroundings(["deepseek"])):
+        assert not set(steering) & set(env) and "ZIRBEL" not in str(env)
+        assert env["OPENCODE_API_KEY"] == env["DEEPSEEK_API_KEY"] == "a key"
+
+
+def test_no_tool_updates_itself_in_a_call(world):
+    """What a program leaves running is ended, and an update must not be cut in the middle."""
+    assert world.ask("opus", "deepseek").code == 0
+    for tool, name in (("claude", "DISABLE_AUTOUPDATER"), ("opencode", "OPENCODE_DISABLE_AUTOUPDATE")):
+        starts = world.record(tool, asked=None)
+        assert len(starts) >= 2 and all(start["env"][name] == "1" for start in starts)
 
 
 def test_the_login_that_the_caller_names_in_a_variable_or_in_another_folder(world, monkeypatch):

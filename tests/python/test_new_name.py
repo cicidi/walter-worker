@@ -907,8 +907,11 @@ def test_a_module_that_is_not_there_is_named_as_it_was_asked_for():
 
 def test_the_older_package_is_one_file():
     """A branch from before the rename adds its new files here; they belong in src/ww."""
-    tracked = subprocess.run(["git", "ls-files", "src/coworker"], cwd=ROOT, capture_output=True, text=True, check=True)
-    assert tracked.stdout.split() == ["src/coworker/__init__.py"]
+    if (ROOT / ".git").exists():
+        files = subprocess.run(["git", "ls-files", "src/coworker"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    else:  # a copy that `git archive` made holds the tracked files and what Python wrote
+        files = [str(p.relative_to(ROOT)) for p in (ROOT / "src/coworker").rglob("*") if p.is_file() and p.suffix != ".pyc"]
+    assert files == ["src/coworker/__init__.py"]
 
 
 def test_the_wheel_has_both_packages(tmp_path):

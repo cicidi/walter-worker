@@ -57,6 +57,11 @@ class Answer:
         self.model = said if len(said) <= LONGEST_NAME else said[:LONGEST_NAME - 3] + "..."
 
 
+def as_text(text: str) -> str:
+    """A first line with / would be carried out as a command of the tool; after an empty line it is text."""
+    return "\n" + text if text.startswith("/") else text
+
+
 def count(*said: object) -> int | None:
     """The sum of these numbers of tokens, or None when the service said none, or something that is no such number."""
     held = [n for n in said if n is not None]
@@ -169,8 +174,7 @@ class Tool:
         started = time.monotonic()
         try:
             argv, env = self.command(seat)
-            # A first line with / would be carried out as a command of the tool.
-            done = self.programs.run(argv, env, self.folder(), minutes * MINUTE, "\n" + text if text.startswith("/") else text)
+            done = self.programs.run(argv, env, self.folder(), minutes * MINUTE, as_text(text))
             if done.code is None:
                 raise Failed(f"no answer within {minutes} minute{'s' * (minutes != 1)}, so it was stopped", asks.TIME_WAS_UP)
             try:

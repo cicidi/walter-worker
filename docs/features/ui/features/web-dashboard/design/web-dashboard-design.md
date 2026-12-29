@@ -31,7 +31,9 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 ### DSGN-A — Starting the server
 
-`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `WW_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.ww/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `WW_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
+`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `WW_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.ww/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the setting `dashboard.password` is set (core-cli DSGN-K), in the environment variable `WW_DASHBOARD_PASSWORD` or in the settings file. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403, and so does a request that did not come in on the loopback address, whatever name it gives: a program in the network can write `localhost` into its request. This implements PRD-A.
+
+A password that is set and leads to no value closes the dashboard: every request gets 503. This is the case when its variable is not set, when its command fails, prints nothing or takes longer than ten seconds, when it stands in the settings file as text, and when that file is damaged and names a password. The value is read again for each request, so the dashboard opens by itself when the password can be read again. Requests that come during a read wait for that one, so many requests without a login cannot use up the server's threads with a slow command. The server starts in this state too, and says why. The answer to a request from the machine itself holds the reason, and `ww check` repeats it; a request from the network is told only to run `ww check` there. The reason names the variable or the file and never the command or what it printed.
 
 This clause covers PRD-FT, PRD-GD.
 
@@ -79,6 +81,7 @@ All read endpoints are `GET` under `/api/`. Today's page reads mainly the endpoi
 | `/api/v2/projects/graph` | Projects | Which project of the catalog is upstream of which (DSGN-DT) |
 | `/api/v2/skills/order` | Tools and skills | Which skill has to run before which, from the skill-order file (DSGN-DT) |
 | `/api/v2/memory-roi` (mine), `/api/v2/memories?q=&project=&type=&state=` (mine) | Memory | What the memory work stores and whether it is used; the stored lessons |
+| `/api/v2/memory/own?q=&project=&type=&limit=` (mine) | Memory | The notes of Claude Code's own memory ([DSGN-EM](web-dashboard-design-usage-pages.md#dsgn-em)) |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
 | `/api/v2/health` (mine) | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
@@ -95,6 +98,8 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 | Text the user pasted, shown without the marks Claude Code puts around it | yes |
 | A skill without a request, or a setting such as `/model` | no; Insights counts commands on their own |
 | The summary after a compaction, notices of finished tasks, output of local commands | no |
+| Claude Code's note that a turn was stopped, such as `[Request interrupted by user]`, when it is the whole message | no; typed text that begins with a bracket, or that quotes the note, is a prompt |
+| A message of another Claude session, which Claude Code opens with `Another Claude session sent a message:` | no |
 | A model's name as the very first message, such as `deepseek` | no; the owner's launcher `claude-proxy` hands its own argument on to `claude`. On 2026-12-14 this was the opening of 67 sessions |
 
 In an opened session's timeline the messages that are not prompts carry the mark "system", the user's words the mark "you", and Claude's words the mark "agent".
@@ -230,7 +235,7 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 | the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FM, PRD-FN, PRD-FQ to PRD-FY, PRD-GA, PRD-GB, PRD-GD | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EE | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV, ARD-DW |
 | [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW, PRD-GC, PRD-GE, PRD-GF | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL, DSGN-EF, DSGN-EG | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM, ARD-DX to ARD-DZ |
 | [session history](web-dashboard-design-session-history.md), with [an opened session](web-dashboard-design-session-page.md) and [search](web-dashboard-design-session-search.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA, PRD-EX to PRD-FF, PRD-FZ | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
-| [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FL, PRD-FO, PRD-FP | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
+| [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FL, PRD-FO, PRD-FP, PRD-GM | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU, DSGN-EM | ARD-CM, ARD-CS, ARD-DG |
 | the sub-feature [terminal-dashboard](../../terminal-dashboard/design/terminal-dashboard-design.md) | PRD-EB to PRD-EK | DSGN-EA to DSGN-ED | ARD-DQ to ARD-DU |
 
 ### Sub-problem ownership (子问题归属)
@@ -260,7 +265,7 @@ A server-rendered page per view was rejected in favor of one static page over a 
 
 ## Drawbacks
 
-The interface has 48 endpoints in two families: 33 under `/api/v2/` and 15 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
+The interface has 49 endpoints in two families: 34 under `/api/v2/` and 15 older ones beside them (ARD-DL). The page reads everything through the server, so nothing works when the server is stopped.
 
 ## Risks and Mitigations
 
@@ -281,7 +286,7 @@ The page Flags shows the flags of `flags.py`, and besides them every switch that
 
 | Switch | Kept in | Its command |
 |---|---|---|
-| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.ww/walter-worker.json` | `ww config set` |
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`), the pull request in the status bar (`statusline.github`) | `~/.ww/walter-worker.json` | `ww config set` |
 | The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `ww config set` |
 | The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `ww config set` |
 | OpenCode | `opencode.enabled` in `~/.ww/coworker.yaml` | `setup/opencode-cursor.sh` |
@@ -421,5 +426,10 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.49.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.50.0 | 2026-12-27 | DSGN-C: the notes endpoint; DSGN-E: active time is counted one way |
 | 0.51.0 | 2026-12-28 | DSGN-C: the endpoint that completes a typed text; DSGN-DW places PRD-GE and ARD-DX |
-| 0.52.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
-| 0.52.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
+| 0.52.0 | 2026-12-28 | DSGN-C: the note of a stopped turn and a message of another session are no prompts |
+| 0.53.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
+| 0.53.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
+| 0.54.0 | 2026-12-28 | DSGN-C: the endpoint of Claude Code's own memory; DSGN-DW places PRD-GM and DSGN-EM |
+| 0.55.0 | 2026-12-28 | DSGN-A: 503 while the password cannot be read; the start asks the setting; without a password only the loopback address answers (from IMPL-U of cicidi/walter-worker#302) |
+| 0.55.1 | 2026-12-28 | DSGN-A after a review: one read of the password at a time |
+| 0.56.0 | 2026-12-28 | DSGN-EE: the switch `statusline.github` |

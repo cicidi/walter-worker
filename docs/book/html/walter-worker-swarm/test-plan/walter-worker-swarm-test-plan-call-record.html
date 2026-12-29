@@ -337,6 +337,16 @@
 <li><strong>Before the code:</strong> fails: there is no command.</li>
 <li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
+<a id="tst-ex--a-bad-file-and-an-end-that-is-written-meanwhile"></a><h5 id="TST-EX"><a id="tst-ex"></a><a class="id-ref" href="#TST-EX">TST-EX</a> — A bad file, and an end that is written meanwhile</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
+<li><strong>Start.</strong> Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder or a pipe with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.</li>
+<li><strong>Action.</strong> The dashboard, the import and <code>ww session asked</code> read the folder. A call is made with a folder that is open to others.</li>
+<li><strong>Check.</strong> Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_bad_files.py"><code>tests/python/test_asks_bad_files.py</code></a></li>
+<li><strong>Before the code:</strong> 32 of its 41 tests fail. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
 <a id="impl-as--ww-session-asked-note"></a><h4 id="IMPL-AS"><a id="impl-as"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AS">IMPL-AS</a> — <code>ww session asked-note</code></h4>
 <a id="tst-ef--adding-what-came-of-an-answer"></a><h5 id="TST-EF"><a id="tst-ef"></a><a class="id-ref" href="#TST-EF">TST-EF</a> — Adding what came of an answer</h5>
 <ul>
@@ -375,7 +385,7 @@
 <li><strong>Start.</strong> Two sessions with a card, one of them waiting for the owner. Calls of the first session, one with an <code>--about</code> that holds a marker word; a call without a caller; a call of a session that has no card; and, by the clock of the test, a call of the first session that began 49 hours ago.</li>
 <li><strong>Action.</strong> The test asks for what the page gets, once with these records and once with an empty folder of records. In a second run it starts a call with a held stand-in and asks again two seconds after the stand-in was started with the text, and two seconds after it let the stand-in end. In a third run no seat passes the check.</li>
 <li><strong>Check.</strong> Only the first session has asked seats, and only those of the calls younger than 48 hours. The marker word of <code>--about</code> is nowhere in what the page gets. No session was added for an asked model. The state of each session and the number of waiting sessions are the same with and without the records. In the second run the seat is there as running at the first asking and as done at the other. In the third run the failed seats are there two seconds after the call ended. With the 8 seconds of <a class="id-ref" href="#TST-EJ">TST-EJ</a> this keeps the 10 seconds of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>.</li>
-<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_live_asks.py"><code>tests/python/test_live_asks.py</code></a>: <code>test_the_seats_stand_with_their_caller</code>, <code>test_about_never_reaches_the_page</code>, <code>test_the_record_changes_no_state</code>, <code>test_a_seat_is_there_within_two_seconds</code>, <code>test_a_call_that_no_seat_passes_is_there</code>, <code>test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so</code>, <code>test_a_file_is_read_again_only_when_it_is_another_one</code>, <code>test_a_file_that_is_no_record_costs_only_itself</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_live_asks.py"><code>tests/python/test_live_asks.py</code></a>: <code>test_the_seats_stand_with_their_caller</code>, <code>test_about_never_reaches_the_page</code>, <code>test_the_record_changes_no_state</code>, <code>test_a_seat_is_there_within_two_seconds</code>, <code>test_a_call_that_no_seat_passes_is_there</code>, <code>test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so</code>, <code>test_a_file_is_read_again_only_when_it_is_another_one</code>, <code>test_a_card_gets_only_what_it_shows</code></li>
 <li><strong>Before the code:</strong> fails: a session has no asked seats.</li>
 <li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
@@ -537,15 +547,15 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></td>
-<td><a class="id-ref" href="#TST-DL">TST-DL</a>, <a class="id-ref" href="#TST-EA">TST-EA</a>, <a class="id-ref" href="#TST-EB">TST-EB</a>, <a class="id-ref" href="#TST-EC">TST-EC</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-EV">TST-EV</a></td>
+<td><a class="id-ref" href="#TST-DL">TST-DL</a>, <a class="id-ref" href="#TST-EA">TST-EA</a>, <a class="id-ref" href="#TST-EB">TST-EB</a>, <a class="id-ref" href="#TST-EC">TST-EC</a>, <a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-EV">TST-EV</a>, <a class="id-ref" href="#TST-EX">TST-EX</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></td>
-<td><a class="id-ref" href="#TST-DI">TST-DI</a>, <a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a>, <a class="id-ref" href="#TST-DR">TST-DR</a>, <a class="id-ref" href="#TST-DS">TST-DS</a></td>
+<td><a class="id-ref" href="#TST-DI">TST-DI</a>, <a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a>, <a class="id-ref" href="#TST-DR">TST-DR</a>, <a class="id-ref" href="#TST-DS">TST-DS</a>, <a class="id-ref" href="#TST-EX">TST-EX</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></td>
-<td><a class="id-ref" href="#TST-DV">TST-DV</a>, <a class="id-ref" href="#TST-DX">TST-DX</a>, <a class="id-ref" href="#TST-DY">TST-DY</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a>, <a class="id-ref" href="#TST-EB">TST-EB</a></td>
+<td><a class="id-ref" href="#TST-DV">TST-DV</a>, <a class="id-ref" href="#TST-DX">TST-DX</a>, <a class="id-ref" href="#TST-DY">TST-DY</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a>, <a class="id-ref" href="#TST-EB">TST-EB</a>, <a class="id-ref" href="#TST-EX">TST-EX</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a></td>
@@ -592,6 +602,11 @@
 <td>0.4.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-EI">TST-EI</a> to <a class="id-ref" href="#TST-EP">TST-EP</a>: run and passed; <a class="id-ref" href="#TST-EI">TST-EI</a> has four more tests; the file of <a class="id-ref" href="#TST-EN">TST-EN</a> and <a class="id-ref" href="#TST-EO">TST-EO</a> has another name, because pytest takes no two test files of one name</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td>After the review of the code: <a class="id-ref" href="#TST-EX">TST-EX</a> is new; <a class="id-ref" href="#TST-EI">TST-EI</a>: a card gets only what it shows; <a class="id-ref" href="#TST-EG">TST-EG</a>: a number that is too large; the samples of <a class="id-ref" href="#TST-EM">TST-EM</a> and <a class="id-ref" href="#TST-EP">TST-EP</a> do not depend on how long the run takes</td>
 </tr>
 </tbody></table></div>
       </div>

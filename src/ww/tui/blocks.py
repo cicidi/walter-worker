@@ -239,6 +239,7 @@ class SearchBar:
 @dataclass
 class Lessons:
     store: dict | None
+    own: dict
 
 
 # ── Charts ───────────────────────────────────────────────────────────────────

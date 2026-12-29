@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Design: the data of an older install · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-old-data.html">Install and Uninstall — PRD: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design-old-data.html" aria-current="page">Install and Uninstall — Design: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-05-old-data.html">Install and Uninstall — Implementation Plan, part 05 (the data of an older install)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-old-data.html">Install and Uninstall — Test Plan: the data of an older install</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>design</span> / <span>Install and Uninstall — Design: the data of an older install</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/design/install-and-uninstall-design-old-data">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Design: the data of an older install</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/design/install-and-uninstall-design-old-data.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--design-the-data-of-an-older-install">Install and Uninstall — Design: the data of an older install</h2>
+<p>This is a part of the <a href="install-and-uninstall-design.html">install and uninstall design</a>. It meets the <a href="../prd/install-and-uninstall-prd-old-data.html">PRD part on the data of an older install</a>. The catalog is the list of projects in <code>~/.ww/project.yaml</code>. A feature&#x27;s record is the file that holds its fields: today <code>features/&lt;name&gt;.yaml</code>, in the older install <code>features/&lt;name&gt;/feature.yaml</code>. <code>~/.ww</code> stands for the folder in use, which can still be <code>~/.coworker</code>.</p>
+<h3 id="design">Design</h3>
+<a id="dsgn-w-what-the-old-files-look-like-and-how-that-is-known"></a><h4 id="DSGN-W"><a id="dsgn-w"></a><a class="id-ref" href="#DSGN-W">DSGN-W</a> What the old files look like, and how that is known</h4>
+<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BF">PRD-BF</a>. Everything known about the old layout comes from <a href="https://github.com/cicidi/walter-worker/issues/300">cicidi/walter-worker#300</a>, whose author saw it on one machine:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Old file</th>
+<th>What the issue says</th>
+</tr></thead><tbody>
+<tr>
+<td><code>project-registry.yaml</code></td>
+<td>the projects; <code>ww project add</code> and <code>ww project edit</code> were enough to enter them again by hand</td>
+</tr>
+<tr>
+<td><code>features/&lt;name&gt;/feature.yaml</code></td>
+<td>the fields of one feature; a small script could write today&#x27;s record from it</td>
+</tr>
+<tr>
+<td><code>features/&lt;name&gt;/context.md</code>, <code>sources.json</code></td>
+<td>belong to the feature; their content is not described</td>
+</tr>
+<tr>
+<td>entries under <code>projects:</code></td>
+<td>objects such as <code>{name: ...}</code>, not plain strings</td>
+</tr>
+</tbody></table></div>
+<p>The program that wrote these files is not in this repository. On 2026-12-28 the text <code>project-registry</code> and the text <code>sources.json</code> were searched with <code>git log --all -S</code> in every branch, and neither was ever in a commit. The oldest catalog in the history is already <code>project.yaml</code>, and the oldest records are already flat files (<code>2a9e69ea</code>). <a href="../../../../../src/ww/backup.py"><code>src/ww/backup.py</code></a> names another edition of the program, &quot;the intuit port&quot;. That the old layout comes from it is an inference.</p>
+<p>So the names of the fields are UNKNOWN (<a class="id-ref" href="install-and-uninstall-design.html#QUES-P">QUES-P</a>), and the conversion takes today&#x27;s names and is careful with the rest:</p>
+<ul>
+<li>A field with today&#x27;s name is taken over. A field without a value counts as not given, and a date becomes the text it was typed as.</li>
+<li>A project&#x27;s <code>path</code> is taken as <code>local_path</code> when there is no <code>local_path</code>, and the output says so. A plain string in a list of projects is taken as a name.</li>
+<li>Any other field of a project has no place in the catalog. It is named in the output, and its value stays in the backup. A feature&#x27;s record keeps fields it does not know (feature-system design), so nothing is dropped there except inside a list entry, and that is named too.</li>
+<li><code>context.md</code> and <code>sources.json</code> are linked and never read, so their form does not matter.</li>
+</ul>
+<a id="dsgn-x-what-ww-migrate-does"></a><h4 id="DSGN-X"><a id="dsgn-x"></a><a class="id-ref" href="#DSGN-X">DSGN-X</a> What <code>ww migrate</code> does</h4>
+<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BF">PRD-BF</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BG">PRD-BG</a> and <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BH">PRD-BH</a> (<a href="../../../../../src/ww/old_layout.py"><code>src/ww/old_layout.py</code></a>; the command is in <a href="../../../../../src/ww/cli_migrate.py"><code>src/ww/cli_migrate.py</code></a>). <code>ww migrate</code> without a subcommand converts, and <code>ww migrate --dry-run</code> prints the same lines and writes nothing, not even a lock file.</p>
+<ol>
+<li>It reads the old and the new files and decides about each entry on its own (table below).</li>
+<li>It copies the old files it will change, and <code>project.yaml</code>, into one new folder <code>~/.ww/backups/&lt;time&gt;-old-layout/</code>. When that fails, nothing is changed.</li>
+<li>It writes <code>project.yaml</code> in one step, through a temporary file that is renamed, and then takes the finished entries out of the registry. A registry with nothing left in it is removed.</li>
+<li>For each feature it creates <code>features/&lt;name&gt;.yaml</code>, and only then removes the old <code>feature.yaml</code>. The creation fails when a file of that name has appeared meanwhile. <code>context.md</code>, <code>sources.json</code> and everything else stay in the folder, and the record links to them there. A folder that is empty afterwards is removed.</li>
+</ol>
+<div class="table-wrap"><table><thead><tr>
+<th>The old entry</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>is not in today&#x27;s files</td>
+<td>it is added</td>
+</tr>
+<tr>
+<td>is in today&#x27;s files, and they hold everything it says</td>
+<td>it counts as done</td>
+</tr>
+<tr>
+<td>is in today&#x27;s files with other content (a field that the old file does not give is no difference; <code>false</code>, <code>0</code> and an empty text are something it gives)</td>
+<td>today&#x27;s entry stays as it is; the fields that differ are named; the old entry is in the backup</td>
+</tr>
+<tr>
+<td>has the name of an entry of today that cannot be read</td>
+<td>it stays, because today&#x27;s file has to be corrected first</td>
+</tr>
+<tr>
+<td>stands twice in the registry with different content</td>
+<td>both stay, because nothing says which one is right; two equal ones count as one</td>
+</tr>
+<tr>
+<td>cannot be read, has no name, or misses a field that today&#x27;s form needs</td>
+<td>it stays, with the reason</td>
+</tr>
+<tr>
+<td>has a name that today&#x27;s program does not take</td>
+<td>it stays. For a feature that is a folder name with anything but small letters, digits and single dashes, so <code>Shop</code> stays beside <code>shop</code>. For a project it is a name with a slash, <code>.</code>, <code>..</code>, <code>~</code>, a leading dash or an invisible character. Projects that differ only in case are two projects</td>
+</tr>
+<tr>
+<td>is a link in place of the registry, the feature&#x27;s folder or its <code>feature.yaml</code></td>
+<td>it stays, because removing the old file would change something outside <code>~/.ww</code></td>
+</tr>
+</tbody></table></div>
+<p>&quot;Stays&quot; means: in its old place, named in the output with the reason, and the exit status is 1. The user corrects it and runs the command again. In the registry only the entries that stay are left. Its comments are then only in the backup, and the same holds for the comments of <code>project.yaml</code>, as after every <code>ww project add</code>.</p>
+<p><strong>Names.</strong> The folder&#x27;s name is the feature&#x27;s name. When <code>feature.yaml</code> gives another one, the output says so; the text in it never becomes part of a path.</p>
+<p><strong>Damaged files.</strong> A registry that is no YAML, or has no list under <code>projects:</code>, stays as a whole, and the features are converted all the same. A key that stands twice in one place is an error, because YAML would drop the first one in silence. An empty registry holds nothing and goes to the backup. An empty <code>feature.yaml</code> stays, because the feature had content once. A message about a damaged file gives the line and the kind of error, never the text of the file, which can hold a password.</p>
+<p><strong>Paths.</strong> <code>~</code> at the start of a project&#x27;s path is written out. A reference document that lies in the feature&#x27;s folder gets its full path, because the record moves out of that folder. A path that leads nowhere is carried over as it is and named.</p>
+<p><strong>Interrupted.</strong> The old entry goes last, so at any moment it is in the old place, in the new one, or in both. The next run finds it in both, sees that today&#x27;s file holds all of it, and takes the old one away. An old file that changed after it was read is not removed. What a killed run left half written is cleared away by the next one.</p>
+<p><strong>Who may read the new files.</strong> They get the mode that other commands give their files, but less where the old file allowed less.</p>
+<p><strong>Another <code>ww</code> at the same time.</strong> <code>ww project add</code>, <code>edit</code> and <code>remove</code> and this command hold one lock (<code>~/.ww/.project.yaml.lock</code>) from reading the catalog to writing it. Without it, a command that had read the catalog before the conversion would write it back without the new entries. How long they wait is in <a href="../../core-cli/design/core-cli-design.html">core-cli DSGN-E</a>. A program from before this change does not know the lock.</p>
+<p><strong>The way back.</strong> <code>ww restore &lt;folder of the backup&gt;</code> puts back the old files and <code>project.yaml</code>. It deletes nothing, so the records that were written new stay; the output names them. Each run that changes something has a backup folder of its own, and no copy is written over an older one (<a href="../../core-cli/design/core-cli-design.html">core-cli DSGN-H</a>). These backups are never cleared away, because a value that differs from today&#x27;s is only there.</p>
+<a id="dsgn-y-what-ww-check-says"></a><h4 id="DSGN-Y"><a id="dsgn-y"></a><a class="id-ref" href="#DSGN-Y">DSGN-Y</a> What <code>ww check</code> says</h4>
+<p>This implements <a class="id-ref" href="../prd/install-and-uninstall-prd-old-data.html#PRD-BE">PRD-BE</a>. The quick check <code>old data</code> fails while an old layout is there, because the user then misses projects or features. It names each of the two and <code>ww migrate</code>, and it is skipped when there is neither. It looks only for names of files and reads none. A folder below <code>features/</code> without a <code>feature.yaml</code> is no old layout, because that is how a converted feature looks.</p>
+<a id="dsgn-z-ownership-of-sub-problems"></a><h4 id="DSGN-Z"><a id="dsgn-z"></a><a class="id-ref" href="#DSGN-Z">DSGN-Z</a> Ownership of sub-problems</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>The fields of the old files</td>
+<td>AI 查完人决定</td>
+<td>UNKNOWN: <a class="id-ref" href="install-and-uninstall-design.html#QUES-P">QUES-P</a></td>
+</tr>
+<tr>
+<td>Which side counts when both have an entry</td>
+<td>AI 查</td>
+<td>Today&#x27;s, because it is what the user has worked with since the update. Decided by the agent that built this, not by the owner (cicidi/walter-worker#300)</td>
+</tr>
+<tr>
+<td>Whether an update converts without being asked</td>
+<td>AI 查</td>
+<td>No. The folder is moved only on request too (<a href="../../walter-worker/design/walter-worker-design.html">walter-worker DSGN-L</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<ul>
+<li><strong>Leave the old files in place and compare on each run.</strong> A project that the user removes from the catalog would come back at the next run, and <code>ww check</code> could not tell a converted machine from one that is not.</li>
+<li><strong>Add missing fields of an old entry to today&#x27;s entry.</strong> Nothing tells an empty field from one that the user emptied on purpose.</li>
+<li><strong>Convert through a link.</strong> The old file behind the link would have to go, or every run would find it again.</li>
+</ul>
+<h3 id="open-questions">Open Questions</h3>
+<p>The feature has one table of open questions, in the <a href="install-and-uninstall-design.html#open-questions">entry file</a>. <a class="id-ref" href="install-and-uninstall-design.html#QUES-P">QUES-P</a> there is about this part.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#DSGN-W">DSGN-W</a> to <a class="id-ref" href="#DSGN-Z">DSGN-Z</a> (cicidi/walter-worker#300)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-X">DSGN-X</a> after a review: values such as <code>false</code>, backups that stay, the wait for the lock, the mode of new files, what a killed run leaves</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-design-health-check.html"><span class="label">Previous</span>Install and Uninstall — Design: the health check</a><a class="next" href="install-and-uninstall-design-setup.html"><span class="label">Next</span>Install and Uninstall — Design: setup of the terminal</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

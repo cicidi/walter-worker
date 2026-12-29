@@ -300,6 +300,16 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Before the code:** fails: there is no command.
 - **Result:** pass 2026-12-28
 
+#### TST-EX — A bad file, and an end that is written meanwhile
+
+- **Covers:** PRD-BH, PRD-BI, PRD-BJ
+- **Start.** Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder or a pipe with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.
+- **Action.** The dashboard, the import and `ww session asked` read the folder. A call is made with a folder that is open to others.
+- **Check.** Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700.
+- **Runs:** automated, `tests/python/test_asks_bad_files.py`
+- **Before the code:** 32 of its 41 tests fail. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.
+- **Result:** pass 2026-12-28
+
 ### IMPL-AS — `ww session asked-note`
 
 #### TST-EF — Adding what came of an answer
@@ -340,7 +350,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** Two sessions with a card, one of them waiting for the owner. Calls of the first session, one with an `--about` that holds a marker word; a call without a caller; a call of a session that has no card; and, by the clock of the test, a call of the first session that began 49 hours ago.
 - **Action.** The test asks for what the page gets, once with these records and once with an empty folder of records. In a second run it starts a call with a held stand-in and asks again two seconds after the stand-in was started with the text, and two seconds after it let the stand-in end. In a third run no seat passes the check.
 - **Check.** Only the first session has asked seats, and only those of the calls younger than 48 hours. The marker word of `--about` is nowhere in what the page gets. No session was added for an asked model. The state of each session and the number of waiting sessions are the same with and without the records. In the second run the seat is there as running at the first asking and as done at the other. In the third run the failed seats are there two seconds after the call ended. With the 8 seconds of TST-EJ this keeps the 10 seconds of PRD-BG.
-- **Runs:** automated, `tests/python/test_live_asks.py`: `test_the_seats_stand_with_their_caller`, `test_about_never_reaches_the_page`, `test_the_record_changes_no_state`, `test_a_seat_is_there_within_two_seconds`, `test_a_call_that_no_seat_passes_is_there`, `test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so`, `test_a_file_is_read_again_only_when_it_is_another_one`, `test_a_file_that_is_no_record_costs_only_itself`
+- **Runs:** automated, `tests/python/test_live_asks.py`: `test_the_seats_stand_with_their_caller`, `test_about_never_reaches_the_page`, `test_the_record_changes_no_state`, `test_a_seat_is_there_within_two_seconds`, `test_a_call_that_no_seat_passes_is_there`, `test_a_broken_off_seat_keeps_the_moment_it_was_first_seen_so`, `test_a_file_is_read_again_only_when_it_is_another_one`, `test_a_card_gets_only_what_it_shows`
 - **Before the code:** fails: a session has no asked seats.
 - **Result:** pass 2026-12-28
 
@@ -496,9 +506,9 @@ A point that a case writes down without judging it never fails the case. No case
 | PRD-BE | TST-DE, TST-DJ, TST-DK, TST-DW |
 | PRD-BF | TST-DM, TST-DN, TST-DO, TST-DU, TST-EQ, TST-ER, TST-ET |
 | PRD-BG | TST-EI, TST-EJ, TST-EK, TST-EL, TST-EM, TST-EN, TST-EO, TST-EP, TST-EQ, TST-ER, TST-ES, TST-ET, TST-EU |
-| PRD-BH | TST-DL, TST-EA, TST-EB, TST-EC, TST-ES, TST-EV |
-| PRD-BI | TST-DI, TST-DP, TST-DQ, TST-DR, TST-DS |
-| PRD-BJ | TST-DV, TST-DX, TST-DY, TST-DZ, TST-EB |
+| PRD-BH | TST-DL, TST-EA, TST-EB, TST-EC, TST-ES, TST-EV, TST-EX |
+| PRD-BI | TST-DI, TST-DP, TST-DQ, TST-DR, TST-DS, TST-EX |
+| PRD-BJ | TST-DV, TST-DX, TST-DY, TST-DZ, TST-EB, TST-EX |
 | PRD-BK | TST-EF, TST-EG, TST-EH, TST-ER |
 | PRD-BL | TST-ED, TST-EE, TST-EH, TST-EQ, TST-ER |
 
@@ -524,3 +534,4 @@ Not covered by a program, because no program can show it here:
 | 0.2.0 | 2026-12-28 | The answers of ARD-BC: TST-DK, TST-DN, TST-DP, TST-DQ, TST-DZ, TST-EE and TST-EG say more; the open points are closed |
 | 0.3.0 | 2026-12-28 | TST-DE to TST-EH without TST-DT and TST-DU: run and passed; the reference run is in the same home folder; TST-EG: the name of a test |
 | 0.4.0 | 2026-12-28 | TST-EI to TST-EP: run and passed; TST-EI has four more tests; the file of TST-EN and TST-EO has another name, because pytest takes no two test files of one name |
+| 0.5.0 | 2026-12-28 | After the review of the code: TST-EX is new; TST-EI: a card gets only what it shows; TST-EG: a number that is too large; the samples of TST-EM and TST-EP do not depend on how long the run takes |

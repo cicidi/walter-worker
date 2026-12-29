@@ -16,7 +16,7 @@
 | **Features** | A piece of work has a name, a worktree, a branch and documents. A new session is told what they are, the latest decisions and the last handoff. | <a href="pic/features/feature.png"><img src="pic/features/feature.png" alt="Features" width="320"></a> |
 | **Edit gate** | Claude cannot change a file in a checkout that has no feature, and is told how to give it one. | <a href="pic/features/edit-gate.png"><img src="pic/features/edit-gate.png" alt="Edit gate" width="320"></a> |
 | **Standing rules** | Sentences every session has to follow, each with a switch. A changed switch reaches every checkout at once. | <a href="pic/features/standing-rules.png"><img src="pic/features/standing-rules.png" alt="Standing rules" width="320"></a> |
-| **Claude status bar** | Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code, and whether the session is an agent lead. | <a href="pic/features/status-bar.png"><img src="pic/features/status-bar.png" alt="Claude status bar" width="320"></a> |
+| **Claude status bar** | Project, feature, model, context, cost, branch, its pull request with its checks, and PR mode under the prompt of Claude Code, and whether the session is an agent lead. | <a href="pic/features/status-bar.png"><img src="pic/features/status-bar.png" alt="Claude status bar" width="320"></a> |
 | **Live page** | Every running session on one page in the browser: what it does, which ones wait for you, and buttons to answer them. | <a href="pic/features/live-page.png"><img src="pic/features/live-page.png" alt="Live page" width="320"></a> |
 | **Recorded sessions and their use** | Prompts, tool calls, tokens and cost of every session, recorded on this machine: when you work, what fails, what it costs. | <a href="pic/features/overview.png"><img src="pic/features/overview.png" alt="Recorded sessions and their use" width="320"></a> |
 | **Session history and search** | Find an earlier session by the words said in it, and get the command that resumes it. | <a href="pic/features/session-history.png"><img src="pic/features/session-history.png" alt="Session history and search" width="320"></a> |
@@ -133,9 +133,12 @@ ww tmux open          # makes or enters the tmux session of the checkout you are
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update
-sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- update
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- uninstall
 ```
+
+Without a network, uninstall with the script on your machine (this path works with `~/.ww` too):
+`sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall`. A clone with changes of your own is kept.
 
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
 A skill name you already have is skipped, never replaced.
@@ -178,6 +181,9 @@ ww config get llm.fallback
 ```
 
 A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
+A dashboard password that is set and gives no value closes the dashboard: it answers 503 and says why. The service of
+`ww service install` does not get the variables of your shell, so there the password needs a `command`, or a variable
+in a file of yours in `~/.config/systemd/user/walter-worker-dashboard.service.d/`.
 An environment variable wins over the file; the older places (the plugin options, marker
 files) still work when the file says nothing.
 
@@ -202,6 +208,19 @@ this command moves the folder; an update never does. It has been run on Linux an
 - **Projects:** a project's `.ww/` is read first and its `.coworker/` after it. Neither is ever moved.
 - **New machines** get `~/.ww/`, and `~/.coworker` as a link to it for programs that know the older name.
 
+### Projects and features of an older install
+
+An older install kept its projects in `project-registry.yaml` and each feature in a folder of its own,
+`features/<name>/feature.yaml`. `ww check` says when such files are there, because nothing reads them any more.
+
+```bash
+ww migrate --dry-run        # what the next line would do; changes nothing
+ww migrate                  # adds them to today's files, after a copy to backups/
+```
+
+What today's files already say is never overwritten, and an entry that cannot be converted stays where it is and is
+named with the reason. `context.md` and `sources.json` stay in the feature's folder, and the feature links to them.
+
 **Moving from the old `setup/install.sh`:** while that install is on the machine, the
 plugin stays off and every new session says how to remove it (`bash setup/uninstall.sh`
 from the plugin's folder; the message gives the full path).
@@ -214,7 +233,8 @@ needed. A cloud model is used only when `cloud_llm` names one, and then only wit
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `GEMINI_API_KEY`). When no allowed model answers, the job waits in
 `~/.ww/llm-queue/` and runs again at a later session end
-(`ww llm-queue retry`).
+(`ww llm-queue retry`). An answer may take 120 seconds; on a slow network
+`ww config set llm.timeout 300` allows more.
 
 `ww config set llm.provider off` forbids every cloud model through an API, whatever
 `llm.fallback` says. Claude itself is still asked. `ww ask` then sends nothing to Codex and OpenCode.

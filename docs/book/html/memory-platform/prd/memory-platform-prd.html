@@ -115,7 +115,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
-<td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret in a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and <code>ww memory validate</code>, are not covered.</td>
+<td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret in a form the patterns do not know can be missed. A file or a command that the text names is sent as text, not opened or run. What Claude Code itself sends, and the auto-worker and <code>ww memory validate</code>, are not covered.</td>
 </tr>
 <tr>
 <td><strong id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></strong></td>
@@ -139,7 +139,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
-<td>When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day.</td>
+<td>When Haiku fails and no cloud model may stand in, memory notes, also those of <code>ww memory train</code>, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times; a model that does not answer counts once a day.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
@@ -264,6 +264,16 @@
 <td>0.15.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AJ">PRD-AJ</a>: Claude Code&#x27;s own memory is searched too (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-Z">ARD-Z</a>)</td>
+</tr>
+<tr>
+<td>0.16.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-AB">PRD-AB</a>: the notes of <code>ww memory train</code> wait too</td>
+</tr>
+<tr>
+<td>0.17.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-L">PRD-L</a>: a file or a command that a text names stays text</td>
 </tr>
 </tbody></table></div>
       </div>

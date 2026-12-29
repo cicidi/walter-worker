@@ -19,6 +19,8 @@ from .settings import Refused
 #: Where an organization puts settings. OpenCode places them above everything that a call can give it.
 MANAGED = (Path("/etc/opencode"), Path("/Library/Application Support/opencode"), Path("/Library/Managed Preferences"))
 _PLIST = "ai.opencode.managed.plist"
+#: Variables that steer a program instead of holding a login. The list of models is fetched, and must not name one of them.
+_STEERS = re.compile(r"(?i)(OPENCODE|XDG|NODE|BUN|LD|DYLD|GIT|NPM_CONFIG)_(?!API_KEY$)|(HOME|PATH)$")
 
 
 class OpenCode(Tool):
@@ -60,10 +62,11 @@ class OpenCode(Tool):
         home.mkdir(exist_ok=True)
         (home / "package.json").write_text("{}")  # npm looks for settings upwards from here, and stops at this file
         logins, file = self._logins
-        keys = {key: os.environ[key] for p in providers for key in self.models.login.get(p, []) if key in os.environ}
+        keys = {key: os.environ[key] for p in providers for key in self.models.login.get(p, [])
+                if key in os.environ and not _STEERS.match(key)}
         # The names of the keys come from the fetched list, so everything else stands above them.
         env = {**keys, **super().environment(), "HOME": str(home), "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
-               "OPENCODE_DB": ":memory:"}
+               "OPENCODE_DB": ":memory:", "OPENCODE_DISABLE_AUTOUPDATE": "1"}
         env.pop("OPENCODE_AUTH_CONTENT", None)
         if not self._company() and any(self._is_renewed(p) for p in providers):
             data.mkdir(parents=True, exist_ok=True)

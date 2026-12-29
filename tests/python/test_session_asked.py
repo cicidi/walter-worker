@@ -135,8 +135,8 @@ def test_a_broken_off_seat_takes_a_note(world):
 @pytest.mark.parametrize("args", [
     ["20200101T000000Z-aaaaaa", "astra", "--points", "3"], ["LAST SIX", "astra", "--points", "3"], ["CALL", "fable", "--points", "3"],
     ["CALL", "opus", "--points", "3"], ["CALL", "glm", "--points", "3"], ["CALL", "astra", "--points", "-1"],
-    ["CALL", "astra", "--points", "4", "--accepted", "5"], ["CALL", "astra", "--accepted", "6"], ["CALL", "astra", "--points", "1"], ["CALL", "astra"],
-], ids=["unknown call", "a part of the id", "another seat", "running", "failed", "negative", "more accepted", "accepted alone", "points alone", "no option"])
+    ["CALL", "astra", "--points", "4", "--accepted", "5"], ["CALL", "astra", "--points", str(10**20)], ["CALL", "astra", "--accepted", "6"], ["CALL", "astra", "--points", "1"], ["CALL", "astra"],
+], ids=["unknown call", "a part of the id", "another seat", "running", "failed", "negative", "more accepted", "too large", "accepted alone", "points alone", "no option"])
 def test_each_refusal_stores_nothing(world, args):
     record = world.keep(1, ("done", "not logged in", "running"))
     call = record["call"]

@@ -19,7 +19,7 @@ from test_installer import FAKE_UV
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "setup" / "opencode-cursor.sh"
-WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/ww/installer.py",
+WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "setup/opencode-cursor.sh", "src/ww/installer.py",
             "src/ww/places.py", "src/ww/analytics/hooks/places.sh", "src/ww/__init__.py", "skills", ".opencode")
 
 
@@ -249,6 +249,149 @@ def test_install_update_uninstall_tst_p(env):
     assert cfg["options"]["tracker_repo"] == "me/tracker"
     assert cfg["opencode"] == {"enabled": False}
     assert "Kept the rest of" in r.stdout
+
+
+def test_the_commands_of_the_readme_work_with_both_folder_names(env):
+    """TST-FS: each line of the README as a user pastes it; only `curl` is a stand-in, which gives the script of this checkout."""
+    lines = [line.split("`")[1] if "`" in line else line
+             for line in (REPO / "README.md").read_text().splitlines() if "/setup/opencode-cursor.sh" in line]
+    assert [line.split()[-1] for line in lines] == ["install", "update", "uninstall", "uninstall"]
+    curl = env.fakebin / "curl"
+    curl.write_text(f"#!/bin/sh\nexec cat '{SCRIPT}'\n")
+    curl.chmod(0o755)
+
+    def paste(line):
+        r = subprocess.run(["sh", "-c", line], env=env.env, capture_output=True, text=True, start_new_session=True, timeout=120)
+        assert r.returncode == 0, line + r.stdout + r.stderr
+
+    paste(lines[0])
+    write(env.ww / "skills" / "brand-new" / "SKILL.md", "---\nname: brand-new\n---\n")
+    write(env.ww / "src" / "ww" / "__init__.py", "VERSION = 'v2'\n")
+    commit_and_push(env.ww, "a new skill")
+    paste(lines[1])
+    clone = env.src / "walter-worker"
+    head = subprocess.run(["git", "-C", str(clone), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    assert json.loads((env.cw / "build.json").read_text())["commit"] == head
+    assert links(env.oc_skills)["brand-new"] == str(clone / "skills" / "brand-new")
+    paste(lines[2])
+    assert not env.src.exists()
+    paste(lines[0])
+    curl.unlink()  # no network
+    paste(lines[3])
+    assert not env.src.exists()
+
+
+def _own(clone: Path, what: str, tmp: Path) -> str:
+    """Puts something of the user's own into the clone; gives the words that name it."""
+    if what == "changed":
+        write(clone / "pyproject.toml", "mine")
+        return "pyproject.toml"
+    if what == "new":
+        write(clone / "my notes" / "a.txt", "mine")
+        return "my notes/"
+    if what == "ignored":
+        write(clone / ".git" / "info" / "exclude", "CLAUDE.local.md\n")
+        write(clone / "CLAUDE.local.md", "mine")
+        return "CLAUDE.local.md"
+    if what == "hidden by the settings":
+        git("config", "status.showUntrackedFiles", "no", cwd=clone)
+        write(clone / "a.txt", "mine")
+        return "a.txt"
+    if what in ("commit", "commit on a branch", "commit without a branch"):
+        if what != "commit":
+            git("switch", "-q", *(["-c", "mine"] if what == "commit on a branch" else ["--detach"]), cwd=clone)
+        git("commit", "-q", "--allow-empty", "-m", "my commit", cwd=clone)
+        if what == "commit on a branch":
+            git("switch", "-q", "master", cwd=clone)
+        return "my commit"
+    if what == "stash":
+        write(clone / "pyproject.toml", "mine")
+        git("stash", "push", "-q", "-m", "my stash", cwd=clone)
+        return "my stash"
+    if what == "worktree":
+        git("worktree", "add", "-q", "--detach", str(tmp / "second tree"), cwd=clone)
+        return "second tree"
+    if what == "commit in the reflog":
+        git("commit", "-q", "--allow-empty", "-m", "my lost commit", cwd=clone)
+        git("reset", "-q", "--hard", "HEAD~1", cwd=clone)
+        return "my lost commit"
+    if what == "commit of a missing worktree":
+        git("worktree", "add", "-q", "--detach", str(tmp / "missing"), cwd=clone)
+        git("commit", "-q", "--allow-empty", "-m", "my tree commit", cwd=tmp / "missing")
+        shutil.rmtree(tmp / "missing")
+        return "my tree commit"
+    if what in ("skip-worktree", "assume-unchanged"):
+        git("update-index", f"--{what}", "pyproject.toml", cwd=clone)
+        write(clone / "pyproject.toml", "mine")
+        return "pyproject.toml"
+    if what == "hook":
+        write(clone / ".git" / "hooks" / "pre-push", "mine")
+        return "hooks/pre-push"
+    (clone / ".git" / "HEAD").write_text("broken")
+    return "git cannot read it"
+
+
+OWN = ["changed", "new", "ignored", "hidden by the settings", "commit", "commit on a branch", "commit without a branch",
+       "stash", "worktree", "commit in the reflog", "commit of a missing worktree", "skip-worktree", "assume-unchanged",
+       "hook", "unreadable"]
+
+
+@pytest.mark.parametrize("env", ["moved"], indirect=True)
+@pytest.mark.parametrize("name", ["walter-worker", "the-super-lab"])
+def test_uninstall_keeps_a_clone_with_own_work(env, name):
+    write(env.tsl / "pyproject.toml", "")  # both have a file to change
+    commit_and_push(env.tsl, "a file")
+    for what in OWN:
+        assert run(env, "install", "--cloud-llm", "off").returncode == 0
+        clone = env.src / name
+        named = _own(clone, what, env.tmp)
+        before = {f: f.read_bytes() for f in clone.rglob("*") if f.is_file() and ".git" not in f.parts}
+        r = run(env, "uninstall")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert named in r.stdout and f'rm -rf "{clone}"' in r.stdout, (what, r.stdout)
+        assert before == {f: f.read_bytes() for f in clone.rglob("*") if f.is_file() and ".git" not in f.parts}, what
+        assert [f.name for f in env.src.iterdir()] == [name], what   # the other clone went
+        assert links(env.oc_skills) == {} and env.plugin not in env.oc_config.read_text()
+        shutil.rmtree(clone)
+        shutil.rmtree(env.tmp / "second tree", ignore_errors=True)
+
+
+def test_uninstall_removes_a_clone_with_only_what_its_use_leaves(env):
+    assert run(env, "install", "--cloud-llm", "off").returncode == 0
+    clone = env.src / "walter-worker"
+    git("checkout", "-q", "--detach", cwd=env.ww)
+    git("commit", "-q", "--allow-empty", "-m", "a release on no branch", cwd=env.ww)
+    git("tag", "v1", cwd=env.ww)
+    git("push", "-q", "origin", "v1", cwd=env.ww)
+    git("fetch", "-q", "--tags", cwd=clone)
+    shutil.copy(REPO / ".gitignore", clone / ".git" / "info" / "exclude")
+    for left in ("build/lib/a.py", "src/walter_worker.egg-info/PKG-INFO", "src/ww/__pycache__/a.pyc",
+                 ".opencode/coworker-analytics/node_modules/a/index.js"):
+        write(clone / left, "x")
+    git("worktree", "add", "-q", "--detach", str(env.tmp / "gone"), cwd=clone)
+    shutil.rmtree(env.tmp / "gone")
+    r = run(env, "uninstall")
+    assert r.returncode == 0 and not env.src.exists(), r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("env", ["moved"], indirect=True)
+def test_uninstall_touches_nothing_but_its_clones(env):
+    """Something else in src/, and folders that the user put elsewhere and linked."""
+    assert run(env, "install", "--cloud-llm", "off").returncode == 0
+    write(env.src / "my-tool" / "a.txt", "mine")
+    elsewhere = env.tmp / "elsewhere"
+    (env.src / "the-super-lab").rename(elsewhere)
+    (env.src / "the-super-lab").symlink_to(elsewhere)
+    r = run(env, "uninstall")
+    assert r.returncode == 0 and "my-tool" in r.stdout
+    assert [f.name for f in env.src.iterdir()] == ["my-tool"] and (elsewhere / "skills" / "alpha").is_dir()
+    shutil.rmtree(env.src)
+    assert run(env, "install", "--cloud-llm", "off").returncode == 0
+    far = env.tmp / "far"
+    env.src.rename(far)
+    env.src.symlink_to(far)
+    assert run(env, "uninstall").returncode == 0
+    assert not os.path.lexists(env.src) and (far / "walter-worker" / ".git").is_dir()
 
 
 def test_the_uninstall_works_with_a_build_that_has_no_package_ww(env):

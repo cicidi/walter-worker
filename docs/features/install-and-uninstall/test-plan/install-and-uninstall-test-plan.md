@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case names the requirement it covers and how it runs: an automated test, a CI job, or by hand with the steps. The tasks that make them pass are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md). "A clean machine" means a fresh user account, or a container, with `uv` installed, no `~/.ww/` and no walter-worker plugin.
 
-TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md). TST-AY to TST-BF are in the part [setup of the terminal](install-and-uninstall-test-plan-setup.md).
+TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md). TST-AY to TST-BF are in the part [setup of the terminal](install-and-uninstall-test-plan-setup.md). TST-FT to TST-FY are in the part [the data of an older install](install-and-uninstall-test-plan-old-data.md).
 
 ## Test Cases
 
@@ -43,6 +43,7 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 | TST-BI | PRD-AZ | the marketplace file | every plugin of the-super-lab names `master` | by hand: read `.claude-plugin/marketplace.json` | pass 2026-12-26 |
 | TST-BJ | PRD-BA | a build and installed plugins, one of them installed for a project and for the user, and one from another marketplace | the commit, the build and each plugin of walter-worker with the user's version; when there is no build, the output says so | `test_cli.py` `test_the_versions_to_compare_two_machines` | pass 2026-12-26 |
 | TST-FO | PRD-K | an opencode `config.json` that is a link to a file with permissions 640 | `install` leaves the old text in `~/.ww/backups/`, replaces the file the link names in one step, and keeps the link and the permissions | `tests/python/test_opencode_cursor_script.py` `test_opencode_config_is_copied_first_and_replaced_in_one_step` | pass 2026-12-26 |
+| TST-FZ | PRD-F | a clone with a changed file, a new one, an ignored one, a commit that is not pushed, on another branch too, one in the reflog or of a missing worktree, a stash, a hook, a file that git does not watch, a second worktree; one that git cannot read; something else in `src/`; a folder that is a link; and a clone with only what Python and Node.js leave and a tag from origin | `uninstall` keeps the clone, names what is in it and the command that deletes it; the other clone, the links and the plugin entry go; what a link leads to stays; the last clone goes | `tests/python/test_opencode_cursor_script.py` `test_uninstall_*` | pass 2026-12-28 |
 
 ## Test Execution Order
 
@@ -64,7 +65,7 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | PRD-C | TST-E, TST-I, TST-Q |
 | PRD-D | TST-A, TST-P |
 | PRD-E | TST-K, TST-P |
-| PRD-F | TST-L, TST-P |
+| PRD-F | TST-L, TST-P, TST-FZ |
 | PRD-G | TST-M |
 | PRD-H | TST-E, TST-F, TST-G, TST-H |
 | PRD-I | TST-I, TST-J |
@@ -109,3 +110,6 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | 0.19.0 | 2026-12-27 | TST-J: a line in a comment or a code block, and a folder below the checkout |
 | 0.20.0 | 2026-12-28 | TST-S: a session of Codex (cicidi/walter-worker#251) |
 | 0.21.0 | 2026-12-28 | TST-U: `--dry-run` |
+| 0.22.0 | 2026-12-28 | Part on the data of an older install added: TST-FT to TST-FY |
+| 0.23.0 | 2026-12-28 | TST-FZ added |
+| 0.23.1 | 2026-12-28 | TST-FZ: the cases of a review; passes |

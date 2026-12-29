@@ -468,3 +468,20 @@ def test_config_show_works_in_a_folder_that_was_deleted(home, monkeypatch):
     monkeypatch.chdir(gone)
     gone.rmdir()
     assert settings.explain()[1] == []
+
+
+@pytest.mark.parametrize("value", ["0", "-5", "3601", "2.5", "true", "soon"])
+def test_a_time_for_the_model_that_cannot_be_is_refused(home, value):
+    """A wait of no time fails every call, and one of weeks ends capture with an error of the timer."""
+    done = CliRunner().invoke(main, ["config", "set", "llm.timeout", "--", value])
+    assert done.exit_code == 1 and "is not a whole number from 1 to 3600" in done.output, done.output
+    assert not settings.user_file().exists()
+    file = write(home / ".ww/walter-worker.json", {"llm": {"timeout": json.loads(value) if value != "soon" else value}})
+    values, problems = settings.explain(only="llm.timeout")
+    assert values[0].value == 120 and problems[0].startswith(f"{file}: llm.timeout: ")
+
+
+@pytest.mark.parametrize("value", [1, 300, 3600])
+def test_the_time_for_the_model_is_kept(home, value):
+    assert CliRunner().invoke(main, ["config", "set", "llm.timeout", str(value)]).exit_code == 0
+    assert settings.get("llm.timeout") == value
