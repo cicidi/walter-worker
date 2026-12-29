@@ -59,15 +59,24 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF and PRD-BC. Each check is a funct
 
 **Claude state.** `~/.claude.json` is where Claude Code keeps its own state. When `CLAUDE_CONFIG_DIR` is set, the file is inside that folder. An earlier `ww sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
 
-**OpenCode plugin.** The check compares the times at which two files were last written. One is OpenCode's list of prompts, `prompt-history.jsonl` in `~/.local/state/opencode/` (or under `XDG_STATE_HOME`). OpenCode writes it at each prompt and, once it exists, at each start of its screen. The check asks for its time and does not open it. The other is the mark, `~/.ww/status/opencode-plugin`. The plugin writes it when it is loaded, and after that when OpenCode reports any event, at most once a minute. Its only content is OpenCode's version. The check fails when the list is more than ten minutes newer than the mark, or when there is no mark. Where the plugin is not in its place, the message gives the command that installs it. The plugin leaves the mark while the support is off too; otherwise what was done before somebody turned it on would look like work without the plugin.
+**OpenCode plugin.** The check compares the times at which two files were last written. One is OpenCode's list of prompts, `prompt-history.jsonl` in `~/.local/state/opencode/` (or under `XDG_STATE_HOME`). OpenCode writes it at each prompt and, once it exists, at each start of its screen. The check asks for its time and does not open it. The other is the mark, `~/.ww/status/opencode-plugin`. The plugin writes it when it is loaded, and after that when OpenCode reports any event, at most once a minute. Its only content is OpenCode's version. It is written as a new file and then renamed, so what stood there is replaced and never written into. The check fails when the list is more than ten minutes newer than the mark, or when there is no mark. The plugin leaves the mark while the support is off too; otherwise what was done before somebody turned it on would look like work without the plugin.
 
-The check is skipped when it cannot be sure. That is so when one of the two times lies in the future, because the clock was ahead. It is also so when the installed plugin has no `mark.ts`, the file that writes the mark, or when OpenCode was last used less than seven days after that file came to the machine. An OpenCode that was already open then still runs the older plugin, which leaves no mark.
+Where the plugin is, the check takes from the entry in OpenCode's settings: `config.json`, `opencode.json` or `opencode.jsonc` in `~/.config/opencode/` (or under `XDG_CONFIG_HOME`). It searches their text for that one path and keeps nothing else, because the files can hold keys. The advice follows from it: install it when there is no entry or its folder is gone, start OpenCode again and run the script's `update` when it is the clone of that script, and update the checkout when it is another one, because the script would replace its entry. The message also names the folder of OpenCode's log. OpenCode 1.19.5 writes there when a plugin fails at its start, and writes nothing when the plugin's file cannot be read or is gone (tried).
+
+The check is skipped when it cannot be sure. That is so when one of the two times lies in the future, because the clock was ahead. It is so when OpenCode was not used since `coworker.yaml` last changed, or when that file is damaged and does not say whether the support is on. It is also so when the installed plugin has no `mark.ts`, the file that writes the mark, or when OpenCode was last used less than seven days after that file came to the machine. An OpenCode that was already open then still runs the older plugin, which leaves no mark.
 
 Two other sources were rejected. `opencode.db` also holds conversations and logins, and its time changes with commands such as `opencode models` too (tried with 1.19.5). `analytics.db` gets the sessions of OpenCode only when somebody runs `ww analytics once`.
 
-Some cases stay unseen: a session without the screen, such as `opencode run`, does not write the list. `XDG_STATE_HOME` does not reach the services of DSGN-G, so with it only a check by hand finds the list. A second OpenCode that has the plugin hides one that lacks it. A plugin that is loaded but whose hooks OpenCode no longer calls leaves its mark.
+Some cases stay unseen: a session without the screen, such as `opencode run`, does not write the list. `XDG_STATE_HOME` does not reach the services of DSGN-G, so with it only a check by hand finds the list. The lead of the work, not the owner, decided that `opencode run` stays uncovered. A second OpenCode that has the plugin hides one that lacks it. A plugin that is loaded but whose hooks OpenCode no longer calls leaves its mark.
 
-Two cases fail wrongly. One is a screen that has been open since before the first plugin with a mark, for more than seven days; a new start ends it. The other is `opencode attach` to an OpenCode on another machine, whose plugin leaves its mark there.
+These cases fail wrongly:
+
+- A screen has been open since before the first plugin with a mark, for more than seven days. A new start ends it.
+- The screen is `opencode attach` to an OpenCode on another machine, whose plugin leaves its mark there.
+- The clock is set back by more than ten minutes right after a prompt, and nothing is typed after that. The next prompt or start ends it.
+- The plugin cannot write its mark: the disk is full, or the folder `status` is read-only. `ww check` cannot write its own result then either.
+- A folder stands where the mark belongs. The message says so and says to delete it.
+- The plugin is registered in another place, such as the settings of one project or a file named by `OPENCODE_CONFIG`. It leaves its mark as well, but without one there are no seven days for it, and the message wrongly says that it is not installed.
 
 **Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/ww/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
 
@@ -102,6 +111,7 @@ This implements PRD-AM. `ww service install` creates it (DSGN-G, ARD-S, ARD-Y). 
 |---|---|---|
 | Whether Claude Code displays `systemMessage` at session start | AI 查 | QUES-G |
 | Whether the user hears of a stopped check outside a catalog project | 人决定 | QUES-M: yes, decided 2026-12-26 |
+| Whether sessions of `opencode run` are covered | AI 查 | No. Their times are only in `opencode.db`, beside the logins. Decided by the lead session, not by the owner (cicidi/walter-worker#285) |
 | Whether an OpenCode installation is checked | 人决定 | Its plugin is (cicidi/walter-worker#285) |
 | Whether a Cursor installation is checked | 人决定 | UNKNOWN: the research and PR #52 speak only of Claude Code |
 
@@ -126,3 +136,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.5.2 | 2026-12-27 | DSGN-Q: says plainly which command was never run, and that a missing result is what keeps the session start silent |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-28 | DSGN-N, DSGN-O, DSGN-R: the quick check `opencode plugin` (cicidi/walter-worker#285) |
+| 0.7.1 | 2026-12-28 | DSGN-O, DSGN-R after a review: how the mark is written, where the plugin is, the advice, what fails wrongly |

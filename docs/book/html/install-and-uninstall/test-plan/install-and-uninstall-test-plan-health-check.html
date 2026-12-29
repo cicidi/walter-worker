@@ -190,9 +190,9 @@
 <tr>
 <td id="TST-FQ"><a id="tst-fq"></a><a class="id-ref" href="#TST-FQ">TST-FQ</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-BC">PRD-BC</a></td>
-<td>OpenCode was used with the plugin; after its mark; without any mark; with a damaged mark; started for the first time; with a session older than the update; with a clock that was ahead; not installed, or its support off</td>
-<td>pass; fail; fail; the mark&#x27;s time counts and its text does not; skipped in all other cases. The mark holds only the version, and nothing stops when it cannot be written</td>
-<td>check: the tests whose name begins with <code>test_opencode_plugin_</code>; <code>opencode-rules.bats</code>: the two tests about a mark; by hand with OpenCode 1.19.5: loaded, a wrong path, a plugin that throws, <code>--pure</code>, support off</td>
+<td>OpenCode was used with the plugin; after its mark; without any mark; with a damaged mark; started for the first time; with a session older than the update; with a clock that was ahead; OpenCode not installed, or its support off; the plugin not installed, or in another checkout; a file, link, pipe or folder in the place of the mark; a damaged <code>coworker.yaml</code></td>
+<td>pass; fail; fail; the mark&#x27;s time counts and its text does not; skipped in the next cases; the install command, or the advice to update that checkout; replaced, and a folder is named; skipped. The mark holds only the version, and nothing stops when it cannot be written</td>
+<td>check: the tests whose name begins with <code>test_opencode_plugin_</code>; <code>opencode-rules.bats</code>: the three tests about a mark; by hand with OpenCode 1.19.5: loaded, a wrong path, a plugin that throws, <code>--pure</code>, support off</td>
 <td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
@@ -308,6 +308,11 @@
 <td>0.6.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-FQ">TST-FQ</a> passes</td>
+</tr>
+<tr>
+<td>0.6.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-FQ">TST-FQ</a>: the cases of a review; passes</td>
 </tr>
 </tbody></table></div>
       </div>
