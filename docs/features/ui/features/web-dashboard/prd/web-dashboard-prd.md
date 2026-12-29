@@ -65,7 +65,7 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 | **PRD-FY** | The Data health page shows the last 30 days next to all time. |
 | **PRD-GA** | Every total counts all sessions, including those a script ran. A filter "Only mine" leaves those out, and it applies to all pages with filters (ARD-DW). |
 | **PRD-GB** | The switches of walter-worker stand on one page: those of features that cost money, send content out, or interrupt the user, and every switch that exists already. |
-| **PRD-GD** | Beyond this machine the dashboard is open only with a password. When one is set, every request needs it, and an address that guesses wrong too often has to wait. |
+| **PRD-GD** | Beyond this machine the dashboard is open only with a password. When one is set, every request needs it, and an address that guesses wrong too often has to wait. When one is set and cannot be read, the dashboard shows nothing but the reason. |
 
 ## Out of Scope
 
@@ -101,3 +101,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.20 | 2026-12-26 | PRD-GD, the password, added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
 | 0.21 | 2026-12-26 | PRD-FQ and PRD-FY follow PRD-GA: a script's sessions are left out only on the Live board and with "Only mine" |
 | 0.21.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.22.0 | 2026-12-28 | PRD-GD: a password that cannot be read closes the dashboard (from IMPL-U of cicidi/walter-worker#302) |
