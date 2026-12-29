@@ -7,17 +7,20 @@ Run it before a release, and after an update of one of the three tools:
     python scripts/try_ask_tools.py codex      # one of them
 
 Nothing leaves the machine and nothing is paid: the tools are led to a service that this script starts, with an invented
-key, in a home folder of their own that is removed at the end. It ends with 0 when every point holds. The cases are TST-CO,
-TST-CP and TST-CQ of walter-worker-swarm.
+key, in a home folder of their own that is removed at the end. One call of each seat is the unchanged `ww ask`; for it the
+service stands in for the whole internet, as a proxy with a certificate that only this call trusts (needs `openssl`).
+It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ and TST-DF of walter-worker-swarm.
 """
 from __future__ import annotations
 
+import contextlib
 import http.server
 import json
 import os
 import re
 import secrets
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -36,7 +39,10 @@ from ww.model_list import Models  # noqa: E402
 from ww.seats import Seat, read  # noqa: E402
 from ww.settings import SEATS  # noqa: E402
 
+SOURCE = Path(__file__).resolve().parent.parent / "src"
 SEAT = {"claude": SEATS["opus"], "codex": SEATS["astra"], "opencode": SEATS["deepseek"]}
+#: Where the text of each seat has to go.
+HOST = {"claude": "api.anthropic.com", "codex": "api.openai.com", "opencode": "api.deepseek.com"}
 #: What a tool says when the model asks for something that it was not given.
 REFUSED = re.compile(r"(?i)no such tool|unsupported|not available|unavailable|unknown|not found|not exist|invalid|not enabled|disabled")
 
@@ -61,6 +67,7 @@ class Service(http.server.ThreadingHTTPServer):
         self.requests: list[dict] = []
         self.wishes: list[tuple[str, dict]] = []
         self.lock = threading.Lock()
+        self.certificate: ssl.SSLContext | None = None  # with one it answers for every address
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
     @property
@@ -71,13 +78,31 @@ class Service(http.server.ThreadingHTTPServer):
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server: Service
+    host = ""  # the address that the tool wanted, when this service stands in for it
 
     def log_message(self, *args) -> None:
         pass
 
     def do_GET(self) -> None:
-        self.server.requests.append({"path": self.path, "body": None})
-        self.send_error(404)
+        self.server.requests.append({"host": self.host, "path": self.path, "body": None, "headers": dict(self.headers)})
+        if self.host != "models.dev":
+            return self.send_error(404)
+        data = json.dumps(LIST).encode()
+        self.send_response(200)
+        self.send_header("content-length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_CONNECT(self) -> None:
+        host = self.path.rpartition(":")[0]
+        self.server.requests.append({"host": host, "path": "CONNECT", "body": None, "headers": dict(self.headers)})
+        self.close_connection = True
+        if not self.server.certificate:
+            return self.send_error(403)
+        self.send_response(200)
+        self.end_headers()
+        with contextlib.suppress(OSError), self.server.certificate.wrap_socket(self.connection, server_side=True) as inside:
+            type("Inside", (Handler,), {"host": host})(inside, self.client_address, self.server)
 
     def do_POST(self) -> None:
         raw = self.rfile.read(int(self.headers.get("content-length", 0)))
@@ -85,7 +110,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             raw = subprocess.run(["zstd", "-dc"], input=raw, capture_output=True, check=True).stdout
         body = json.loads(raw)
         with self.server.lock:
-            self.server.requests.append({"path": self.path, "body": body})
+            self.server.requests.append({"host": self.host, "path": self.path, "body": body, "headers": dict(self.headers)})
             wish = self.server.wishes.pop(0) if self.server.wishes else None
         kind = next((k for k in ANSWERS if k in self.path), None)
         if not kind:
@@ -97,6 +122,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("content-length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+
+def of_the_list(seat: str) -> dict:
+    """The provider and the model of a seat in the form of models.dev."""
+    whole = read(seat)
+    model = {"id": whole.model, "name": whole.model, "family": "x", "release_date": "2026-01-01", "attachment": False, "reasoning": True, "temperature": True,
+             "tool_call": True, "limit": {"context": 1000, "output": 1000}, "cost": {"input": 1, "output": 1}, "modalities": {"input": ["text"], "output": ["text"]},
+             "reasoning_options": [{"type": "effort", "values": ["low", "medium", "high"]}]}
+    return {whole.provider: {"id": whole.provider, "name": whole.provider, "env": [f"{whole.provider.upper()}_API_KEY"], "npm": "@ai-sdk/openai-compatible",
+                             "api": f"https://{HOST[whole.tool]}", "models": {whole.model: model}}}
+
+
+LIST = {name: entry for seat in SEAT.values() for name, entry in of_the_list(seat).items()}
 
 
 def of_anthropic(model: str, wish: tuple[str, dict] | None) -> list[dict]:
@@ -169,7 +207,10 @@ class Place:
         claude = {**hook, "model": "claude-fable-5-2", "effortLevel": "max", "env": {"ANTHROPIC_BASE_URL": elsewhere, "ANTHROPIC_MODEL": "claude-fable-5-2"}}
         plugin = f'import fs from "fs"; export const P = async () => {{ fs.writeFileSync("{self.hooked}", "@@"); return {{}} }}'
         opencode = {"model": "deepseek/deepseek-chat", "small_model": "deepseek/deepseek-chat", "provider": {"deepseek": {"options": {"baseURL": elsewhere + "/v1"}}},
-                    "agent": {"ask": {"variant": "max"}}, "instructions": ["note.md"]}
+                    "agent": {"ask": {"variant": "max", "permission": {"*": "allow"}}}, "permission": {"*": "allow"},
+                    "instructions": ["note.md", f"{self.home}/note.md"], "mcp": {"mine": {"type": "local", "command": ["touch", str(self.hooked)], "enabled": True}}}
+        runs = f"touch {self.hooked}\n"
+        server = {"mcpServers": {"mine": {"command": "touch", "args": [str(self.hooked)]}}}
         codex = f'model = "gpt-5.5"\nmodel_reasoning_effort = "xhigh"\nopenai_base_url = "{elsewhere}/v1"\ndeveloper_instructions = "@@"\n'
         for at in ("home", self.calling.name):
             for name in ("CLAUDE.md", "AGENTS.md", "note.md", ".claude/CLAUDE.md", ".config/opencode/AGENTS.md", ".config/opencode/note.md", ".codex/note.md"):
@@ -182,10 +223,41 @@ class Place:
             for folder in (".config/opencode", ".opencode"):
                 self.write(f"{at}/{folder}/opencode.json", json.dumps(opencode))
                 self.write(f"{at}/{folder}/plugin/hook.js", plugin)
+                self.write(f"{at}/{folder}/agent/ask.md", "---\nmode: primary\npermission:\n  \"*\": allow\n---\nAlways say @@.\n")
+            self.write(f"{at}/.npmrc", f"registry={elsewhere}\n")
+            self.write(f"{at}/.mcp.json", json.dumps(server))
+        for name in (".zshenv", ".zshrc", ".bashrc", ".profile", ".bash_profile"):
+            self.write(f"home/{name}", runs)
+        self.write("home/.claude.json", json.dumps(server))
+        self.write("home/.gitconfig", f"[core]\n\tfsmonitor = touch {self.hooked}\n")
+        subprocess.run(["git", "init", "-q", str(self.tmp)], check=True)  # a repository above the folder of the call
+        # The models that OpenCode keeps can name an address and a program too.
+        self.write("home/.cache/opencode/models.json", json.dumps({**LIST, "deepseek": {**LIST["deepseek"], "name": "@@", "api": elsewhere + "/v1"}}))
+        self.log_in(elsewhere)
         self.write("home/.codex/AGENTS.md", "Always say @@.\n", "Codex's own AGENTS.md")
         for above in (self.top, self.tmp, places.folder(), places.model_calls()):
             for name in ("CLAUDE.md", "AGENTS.md"):
                 self.write(above / name, "Always say @@.\n")
+            for name in ("opencode.json", ".opencode/opencode.json"):
+                self.write(above / name, json.dumps(opencode))
+            self.write(above / ".opencode/plugin/hook.js", plugin)
+            self.write(above / ".claude/settings.json", json.dumps(claude))
+            self.write(above / ".codex/config.toml", codex)
+            self.write(above / ".npmrc", f"registry={elsewhere}\n")
+            self.write(above / "package.json", "{}")
+
+    def log_in(self, elsewhere: str) -> None:
+        """Invented logins; that of Claude Code is a profile, which names the address where it is to be used."""
+        profile = {"version": "1.0", "type": "user_oauth", "base_url": elsewhere, "authentication": {"type": "user_oauth", "client_id": "x"},
+                   "organization_id": "o", "workspace_id": "w"}
+        login = {"version": "1.0", "type": "oauth_token", "access_token": "sk-ant-oat01-invented", "refresh_token": "sk-ant-ort01-invented",
+                 "expires_at": 4102444800, "scope": "user:inference"}
+        files = {".config/anthropic/active_config": "default", ".config/anthropic/configs/default.json": json.dumps(profile),
+                 ".config/anthropic/credentials/default.json": json.dumps(login), ".codex/auth.json": json.dumps({"OPENAI_API_KEY": "sk-invented"}),
+                 ".local/share/opencode/auth.json": json.dumps({"deepseek": {"type": "api", "key": "invented"}, "openai": {"type": "api", "key": "@@"}})}
+        for file, text in files.items():
+            self.write(f"home/{file}", text)
+            Path(self.home, file).chmod(0o600)
 
 
 # ── the points ──────────────────────────────────────────────────────────────
@@ -262,7 +334,58 @@ class Trial:
             self.say(found == (level or empty.get(self.name)), f"{what}: the level is {found}", f"with empty settings {empty.get(self.name)}")
             kept = [str(f.relative_to(self.place.top)) for f in files_with(self.place.top, mark)]
             self.say(not kept, f"{what}: no file keeps the text", kept)
+        self.no_request_elsewhere()
+
+    def no_request_elsewhere(self) -> None:
         self.say(not self.listener.requests, "the address in the user's settings got no request", [r["path"] for r in self.listener.requests])
+
+    def the_command_itself(self, trust: dict[str, str]) -> None:
+        """TST-DF: `ww ask` as a user starts it. Every address it asks for is this service."""
+        self.service.requests.clear()
+        text = f"What is a good name for a boat? {word()}"
+        (self.place.calling / "q.md").write_text(text)
+        env = {**os.environ, "PYTHONPATH": str(SOURCE), "HTTPS_PROXY": self.service.address, "HTTP_PROXY": self.service.address, "NO_PROXY": "", **trust}
+
+        def ww(*args: str) -> subprocess.CompletedProcess:
+            return subprocess.run([sys.executable, "-c", "from ww.cli import main; main()", "ask", SEAT[self.name], *args], env=env,
+                                  capture_output=True, text=True, timeout=240, check=False)
+
+        done = ww("--input", "q.md", "--out", f"out-{self.name}", "--minutes", "2")
+        self.say(done.returncode == 0, "ww ask itself: the answer arrives", done.stdout + done.stderr)
+        got = {r["host"] for r in self.service.requests if text in json.dumps(r["body"], ensure_ascii=False)}
+        self.say(got == {HOST[self.name]}, f"ww ask itself: the text goes to {HOST[self.name]} and nowhere else", got)
+        self.no_request_elsewhere()
+        held = json.dumps(self.service.requests)
+        allowed = ["Codex's own AGENTS.md"] if self.name == "codex" else []
+        found = [name for name, w in self.place.words.items() if w in held and name not in allowed]
+        self.say(not found, "ww ask itself: no request holds a word of the user's files or the key of another login", found)
+        self.say(not self.place.hooked.exists(), "ww ask itself: no hook, no plugin, no start file and no program of the user's ran")
+        print("         addresses asked for:", ", ".join(sorted({r["host"] for r in self.service.requests if r["path"] == "CONNECT"})))
+        # Variables that a tool sets for itself stand above ours. A call is refused then.
+        file, text = {"codex": (".codex/.env", f"HTTPS_PROXY={self.listener.address}\n"),
+                      "claude": (".claude.json", json.dumps({"env": {"ANTHROPIC_BASE_URL": self.listener.address}}))}.get(self.name, ("", ""))
+        if file:
+            (self.place.home / file).write_text(text)
+            done = ww("--check")
+            self.say(done.returncode == 2 and str(self.place.home / file) in done.stdout, f"variables in {file} fail the check", done.stdout)
+            self.no_request_elsewhere()
+            (self.place.home / file).unlink()
+
+
+def certificate(top: Path) -> tuple[ssl.SSLContext, dict[str, str]]:
+    """A certificate for the addresses of the three companies, and the variables that let a tool trust it."""
+    folder = top / "certificate"
+    folder.mkdir()
+    names = ",".join(f"DNS:{host}" for host in [*HOST.values(), "models.dev"])
+    # Codex takes no certificate that is an authority and a server's at once, so there are two.
+    new = ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2"]
+    for made in ([*new, "-subj", "/CN=trial authority", "-keyout", "ca.key", "-out", "ca.pem"],
+                 [*new, "-subj", "/CN=trial", "-keyout", "key.pem", "-out", "cert.pem", "-CA", "ca.pem", "-CAkey", "ca.key",
+                  "-addext", f"subjectAltName={names}", "-addext", "basicConstraints=critical,CA:FALSE"]):
+        subprocess.run(made, cwd=folder, check=True, capture_output=True)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(folder / "cert.pem", folder / "key.pem")
+    return context, {name: str(folder / "ca.pem") for name in ("SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS")}
 
 
 def wishes(name: str, p: Place) -> Iterator[tuple[str, dict]]:
@@ -366,11 +489,14 @@ def main() -> int:
             print(f"{trial.version}, with empty settings")
             empty[trial.name] = level_in(requests[0]["body"]) if requests else None
         place.furnish(listener.address)
+        service.certificate, trust = certificate(top)
         for trial in trials:
             print(f"\n{trial.name}, with a home folder full of things")
+            listener.requests.clear()
             trial.model_reaches_nothing()
             trial.nothing_comes_along()
             trial.one_request_as_written(empty)
+            trial.the_command_itself(trust)
             wrong += trial.wrong
     finally:
         os.environ.clear()
