@@ -300,7 +300,7 @@ What each hook does outside the catalog:
 | PreToolUse (`on-pre-tool.sh`, `feature_gate.py`) | records the call; refuses nothing, adds no note, logs no edit, never runs `ww feature activate` | an edit or commit in a checkout without a feature is refused (SDD ARD-DB) |
 | UserPromptSubmit (`on-user-prompt.sh`, `on-correction.py`) | records the prompt; a correction trace is written under `~/.ww/analytics/traces/` and nothing is printed | the trace line is printed, so the model sees it |
 | PostToolUse, Stop, Notification | record into `~/.ww/` only; Stop imports the chat and runs the weekly memory curation; Notification shows a desktop alert (off with `~/.ww/notify-off` or `WW_NOTIFY=0`) | the same |
-| SessionEnd (`on-session-end.sh`) | detached: imports the chat, memory capture and session summary through Haiku (`claude -p --safe-mode --no-session-persistence`, run in the temp folder) | also the automatic handoff, which needs the edit log that only catalog projects write |
+| SessionEnd (`on-session-end.sh`) | detached: imports the chat, memory capture and session summary through Haiku (`claude -p --safe-mode --no-session-persistence`, run in `~/.ww/model-calls`; no file that a text names is opened) | also the automatic handoff, which needs the edit log that only catalog projects write |
 
 What the plugin touches, and what it does not:
 
@@ -439,3 +439,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.49.0 | 2026-12-28 | Part on the data of an older install added: DSGN-W to DSGN-Z; QUES-P (cicidi/walter-worker#300) |
 | 0.50.0 | 2026-12-28 | DSGN-G: `uninstall` keeps a clone with the user's own work |
 | 0.50.1 | 2026-12-28 | DSGN-G after a review: what else keeps a clone, and what is deleted without a word |
+| 0.50.2 | 2026-12-28 | The table of the hooks: where the model is asked, and that it opens no file |

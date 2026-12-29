@@ -153,6 +153,7 @@
 <ul>
 <li>The older version reads and writes the same file after the move, and a skill, OpenCode and the cloud model that were off are off for both, also after &quot;back to the default&quot; and after the start hook of the older plugin has run.</li>
 <li>A <code>ww-config.json</code> written by hand beside a <code>walter-worker.json</code> with <code>memory.capture</code> off: it stays off before and after the first change.</li>
+<li>A <code>ww-config.json</code> with <code>taken_over</code>, brought from another machine, beside a <code>walter-worker.json</code>, a <code>flags.json</code> and a <code>notify-off</code> of this one: what this machine said otherwise is named before the first change, and a copy of it is there after it.</li>
 <li>A tracker line and an option that differ: the same tracker counts before and after.</li>
 <li>A move that is stopped after each of its steps is finished by the next change and makes no second copy.</li>
 <li><code>ww config undo-move</code> gives the older files back byte for byte, except a server that was added to <code>coworker.yaml</code> meanwhile, which stays; the next change with the new program is refused; <code>ww restore config-move</code> refuses.</li>
@@ -213,6 +214,11 @@
 <td>0.2.1</td>
 <td>2026-12-28</td>
 <td>The test plan of <a class="id-ref" href="#IMPL-V">IMPL-V</a>, <a class="id-ref" href="#IMPL-W">IMPL-W</a> and <a class="id-ref" href="#IMPL-X">IMPL-X</a> is written</td>
+</tr>
+<tr>
+<td>0.2.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a>: a file that comes from another machine with its list</td>
 </tr>
 </tbody></table></div>
       </div>

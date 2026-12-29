@@ -202,7 +202,15 @@
 <p><strong>The options of the plugin.</strong> Claude Code keeps them in its own <code>settings.json</code> under <code>pluginConfigs</code> (<a href="https://code.claude.com/docs/en/plugins-reference">its documentation</a>). <code>ww</code> cannot make the two places one, so it gives one up. The move takes the values over once, and from then on the new program does not ask them. The options leave the plugin&#x27;s manifest last of all (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-T">ARD-T</a>, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AE">IMPL-AE</a>). Until then the page says beside <code>llm.fallback</code> and the tracker that the option in Claude Code no longer counts. An option that is gone from the manifest and still stands in Claude Code&#x27;s file still reached the hook (tried), so the hook must not trust the manifest to end this.</p>
 <h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a></h4>
 <p><strong>Taking over, and the programs that are not updated.</strong> This implements <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AS">PRD-AS</a> and <a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AT">PRD-AT</a>.</p>
-<p>*The sign.* <code>taken_over</code> in <code>ww-config.json</code> lists the older places by name: <code>walter-worker.json</code>, <code>flags.json</code>, <code>coworker.yaml</code>, <code>plugin options</code>, <code>notify-off</code>, <code>feature-notes/off</code>. An older place counts until its name is there. That the file exists says nothing: the user may have written it by hand or brought it from another machine. In such a file the list is missing, so everything older still counts below it, <code>walter-worker.json</code> included, and the next change takes it over. A later version that takes over one more place adds its name.</p>
+<p>*The sign.* <code>taken_over</code> in <code>ww-config.json</code> lists the older places by name: <code>walter-worker.json</code>, <code>flags.json</code>, <code>coworker.yaml</code>, <code>plugin options</code>, <code>notify-off</code>, <code>feature-notes/off</code>. An older place counts until its name is there. That the file exists says nothing: the user may have written it by hand. In such a file the list is missing, so everything older still counts below it, <code>walter-worker.json</code> included, and the next change takes it over. A later version that takes over one more place adds its name.</p>
+<p>*A file from another machine.* A <code>ww-config.json</code> that is copied from a machine that has moved brings the list of that machine along. So the older places of this machine no longer count, although nobody took them over:</p>
+<ul>
+<li>What stood only there is lost without a word. A skill that was switched off here runs again, and notes are taken again although <code>memory.capture</code> was off in this machine&#x27;s <code>walter-worker.json</code>.</li>
+<li><code>walter-worker.json</code> is still a file of its own here. That looks like a move that stopped after step 4 below, so the page and <code>ww check</code> name the settings that differ, and the user says which value counts.</li>
+<li>For <code>flags.json</code> and <code>opencode.enabled</code>, <code>ww check</code> has the line for an old copy that differs. But the next change writes the old copies over them, and step 1 makes no copy first, because the list is there.</li>
+<li>Nobody names an option of the plugin, <code>sdd_scope</code>, <code>notify-off</code> or <code>feature-notes/off</code>.</li>
+</ul>
+<p>Nothing is deleted before the first change. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-Y">IMPL-Y</a> has to settle this. At least the older places must be copied before the first write, also when the list is there, and what they say otherwise must be named. The other direction does no harm: a file from a machine that has not moved has no list.</p>
 <p>*When.* Reading changes nothing. The first change moves everything at once: a change on the page, <code>ww config set</code>, <code>ww flag</code>, or <code>ww config move</code>, which does only that. The start of a session does not move anything, because it runs in many sessions at once and nobody reads what it says. With <code>WW_CONFIG</code> nothing is moved; the file that it names is written as it is.</p>
 <p>*How.* Under the lock of <a href="#dsgn-v">DSGN-V</a>, in this order:</p>
 <ol>
@@ -313,6 +321,7 @@
 <li>when a change takes effect, if not at once;</li>
 <li>the projects in which something else holds, as on the Flags page.</li>
 </ul>
+<p><strong>Seats and teams.</strong> <code>ask.seats</code> and <code>ask.teams</code> are put together name by name (<a href="core-cli-design-settings.html">DSGN-K</a>): the names that come with walter-worker, and the user&#x27;s. The page shows both and says which are the user&#x27;s. A change writes only the user&#x27;s own names into the file. If it wrote what is shown, the shipped seats would stand in the file with today&#x27;s models, and an update could no longer change them. A shipped name that the user changes becomes one of the user&#x27;s own, and &quot;back to the default&quot; takes it out of the file.</p>
 <p><strong>When the page cannot change it.</strong> The control is off and a sentence says who decides: &quot;The variable WW_NOTIFY decides this. Take it out of your shell to change it here.&quot; The same holds for a variable under <code>env</code> in Claude Code&#x27;s <code>settings.json</code> and for the level of <a href="#dsgn-x">DSGN-X</a>: &quot;Only in the terminal: <code>ww config set dashboard.projects_root &lt;folder&gt;</code>&quot;. On another machine every control is off, with one sentence at the top: &quot;Settings are changed on the machine itself.&quot; A project&#x27;s value does not lock the machine&#x27;s; it is named beside it.</p>
 <p><strong>Before a dangerous change</strong> the page says in one sentence what follows and offers two buttons, the change by its name (&quot;Send content to DeepSeek&quot;) and &quot;Leave it&quot;. The terminal does the same. The question belongs to the setting, and the function that writes refuses without the answer (error <code>confirm</code>), so no page can forget it. <code>ww config set</code> asks at a terminal, and without one it needs <code>--yes</code>.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -434,7 +443,7 @@
 <td>Key of the stand-in</td>
 <td><code>llm.auth</code></td>
 <td>the service&#x27;s variable</td>
-<td>M</td>
+<td>T</td>
 <td></td>
 </tr>
 <tr>
@@ -964,6 +973,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>After a review with 22 points: <code>taken_over</code>, what counts is gathered, <code>ww config undo-move</code>, the default for older programs (<a class="id-ref" href="#DSGN-U">DSGN-U</a>); a file that cannot be read asks no model (<a class="id-ref" href="#DSGN-V">DSGN-V</a>); no changes from other machines, more questions (<a class="id-ref" href="#DSGN-W">DSGN-W</a>, <a class="id-ref" href="#DSGN-X">DSGN-X</a>); <a class="id-ref" href="#DSGN-AC">DSGN-AC</a> added</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td>Three corrections before the build: <code>llm.auth</code> is level T like every secret, and seats and teams are written by the user&#x27;s own names only (<a class="id-ref" href="#DSGN-W">DSGN-W</a>); a file from another machine that has moved brings its list along (<a class="id-ref" href="#DSGN-U">DSGN-U</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

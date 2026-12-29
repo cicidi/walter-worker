@@ -15,6 +15,8 @@ from .settings import Refused
 
 #: The text goes to Anthropic itself. Without this, the profile of Anthropic's own command line could name another address.
 SERVICE = "https://api.anthropic.com"
+#: Otherwise Claude Code opens each file that a text names as @path and sends it. memory/llm.py uses it too.
+NO_FILES = {"CLAUDE_CODE_DISABLE_ATTACHMENTS": "1"}
 #: Where an organization puts settings that nobody can switch off.
 MANAGED = Path("/Library/Application Support/ClaudeCode" if sys.platform == "darwin" else "/etc/claude-code")
 
@@ -72,7 +74,7 @@ class Claude(Tool):
         return [f"The settings and hooks of your organization ({there[0]}) stay in force in Claude Code"] if there else []
 
     def command(self, seat: Seat, service: str = "") -> tuple[list[str], dict[str, str]]:
-        env = {**self.environment(seat), "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1", "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1",
+        env = {**self.environment(seat), **NO_FILES, "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1",
                "ANTHROPIC_BASE_URL": SERVICE}
         if service:
             env |= {"ANTHROPIC_BASE_URL": on_this_machine(service), "ANTHROPIC_API_KEY": "invented"}
