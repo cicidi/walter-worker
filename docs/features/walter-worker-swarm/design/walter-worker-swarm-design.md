@@ -445,10 +445,10 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | QUES-AF | Are calls from a plain terminal, without a session, recorded too? | Decided by the lead session, 2026-12-28: yes, on no card, only in the command's output (PRD-BF) | Owner | no |
 | QUES-AG | Does the owner overturn a detail of ARD-BA, ARD-BB or ARD-BC, or an answer to QUES-AD to QUES-AF? | They stand until then | Owner | no |
 | QUES-AH | Is a run limited to twelve texts when nobody says otherwise? | Decided for the lead session, 2026-12-28: yes. It is enough for the six texts of `big-group` and a second round (PRD-BO). Recommended: keep it | Owner | no |
-| QUES-AI | Does a run stop at its start when the session runs another model than the team's main one, and not only another tool? | Decided for the lead session, 2026-12-28: yes, because the critic could be the author's own model (PRD-BN). All three teams that come with walter-worker have `main` = `opus`, so a session with Fable is refused with each. A model that cannot be read stops it too, until `--session-model` names it (ARD-BG). Recommended: keep it, and add a team with `main` = `fable` and another critic to your own settings | Owner | no |
+| QUES-AI | Does a run stop at its start when the session runs another model than the team's main one, and not only another tool? | Decided for the lead session, 2026-12-28: yes, because the critic could be the author's own model (PRD-BN). All three teams that come with walter-worker have `main` = `opus`, so a session with Fable is refused with each. A model that cannot be read stops it too, until `--session-model` names it (ARD-BG). The same comparison stands before the blind copies and the choice (ARD-BH). Recommended: keep it, and add a team with `main` = `fable` and another critic to your own settings | Owner | no |
 | QUES-AJ | May names in the copies for a judge become `[name 1]`, `[name 2]`, also where the text speaks about these programs? | Decided for the lead session, 2026-12-28: yes; the original stays as it is (PRD-BR). A text that says much about a program still tells who it is. Recommended: keep it | Owner | no |
 | QUES-AK | Does Codex go on asking at each `ww team start`, `ask` and `reveal`? | Decided for the lead session, 2026-12-28: yes. The rule of PRD-BC gets no second form, so a run of Codex without a person cannot use a team. Recommended: keep it until it is a nuisance | Owner | no |
-| QUES-AL | Does the owner overturn another detail of ARD-BD to ARD-BG? | They stand until then | Owner | no |
+| QUES-AL | Does the owner overturn another detail of ARD-BD to ARD-BH? | They stand until then | Owner | no |
 
 QUES-A to QUES-I were talked through on 2026-12-25 in the feature's map in the tracker, cicidi/agent-job-tracker#102. Each question, and each further one that came up in the talk, had an issue of its own (#103 to #109, #113 to #118, #123, #124), and every one of those issues is closed. No question is marked blocking, so the gate of DSGN-H lets this feature's own plan be worked.
 
@@ -592,3 +592,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 3.3.0 | 2026-12-28 | The part on a team of models, DSGN-AI to DSGN-AO; QUES-AH to QUES-AL (cicidi/walter-worker#279) |
 | 3.3.1 | 2026-12-28 | QUES-AI, QUES-AJ and QUES-AL after the review by Fable (ARD-BF) |
 | 3.3.2 | 2026-12-28 | QUES-AI and QUES-AL after the second look (ARD-BG) |
+| 3.3.3 | 2026-12-28 | QUES-AI and QUES-AL after the test plan (ARD-BH) |

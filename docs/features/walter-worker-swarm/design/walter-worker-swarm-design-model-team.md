@@ -11,7 +11,7 @@ last_verified: 2026-12-28
 
 This is a part of the [design](walter-worker-swarm-design.md). It says how the [PRD part on a team of models](../prd/walter-worker-swarm-prd-model-team.md) is met; the words session, run, table, step, material, author and critic are explained there. It builds on `ww ask` ([DSGN-R to DSGN-AB](walter-worker-swarm-design-asking-models.md)) and on the record of calls ([DSGN-AC to DSGN-AH](walter-worker-swarm-design-call-record.md)). Open questions stand in the [design's table](walter-worker-swarm-design.md#open-questions), QUES-AH to QUES-AL.
 
-What is said about the code was read at commit `ba3ebc3b`, where `ww ask` and the record are built up to the lines on the card. **Tried** means that it was tried on 2026-12-28 with stand-ins or a draft, without a model.
+What is said about the code was read at commit `0265b517`, which holds master at `2f330f47`: `ww ask` and the record are built up to the lines on the card. **Tried** means that it was tried on 2026-12-28 with stand-ins or a draft, without a model.
 
 ## Problem Statement
 
@@ -79,16 +79,16 @@ A trial called the function behind `ww ask` from another program with the three 
   01-critic/            a step: what ww ask writes, sent.txt and session.json
   02-test-plan/
   blind-1/A.md, B.md    copies without names
-  blind-1.json          which is whose, and the choice
+  blind-1.json          the key: which is whose, the session, and the choice
 ```
 
 The text has the ending `.txt` because every answer is `<seat>.md`, and a seat may be called `sent`. `save_answer` never writes over a file, so that seat would fail after it was paid for.
 
 The folder is the only state. There is no list of steps and no field "current step": the steps are the folders whose names begin with a number, and `facts.json` of each has the id of its call. So a run can be gone on with after any end, and nothing has to be repaired.
 
-`team.json` holds the fields of PRD-BM. After the check the folder is made with mode 0700 under another name beside its place, filled, and put there in one step. So a start that is ended leaves no run without a table. RUN must not exist, because an empty folder keeps the mode it had, for example 775 (tried).
+`team.json` holds the fields of PRD-BM. After the check the folder is made with mode 0700, then `.gitignore` is written, and `team.json` last, by `save_answer`. So `team.json` says that the run is complete, and of two starts at one moment the second finds it there and is refused. A folder that a killed start left has mode 0700 and holds at most `.gitignore` and a draft whose name begins with a dot; only such a folder is used again. An empty folder with another mode is refused, because it would keep that mode, for example 775 (tried).
 
-`ww team ask` reads the seats of the role from `team.json` as names and as facts, looks each name up in `seats.configured`, and compares tool, provider, model and level. Only when they are equal does it call `ww ask` with the names. It does not use `seats.named`: that takes a model for a seat of its own name, so there would be nothing to compare with, and a table that came with a repository could name any model at any provider. For the same reason `--role` takes names of seats only. The two limits are checked like the options. So the table can only narrow what the settings allow and never widen it. The function behind `ww ask` keeps taking names and needs no second way in.
+`ww team ask` reads the seats of the role from `team.json` as names and as facts, looks each name up in `seats.configured`, and compares tool, provider, model and level. The provider counts because `ww team start` named the services that get the texts. Only when they are equal does it call `ww ask` with the names. It does not use `seats.named`: that takes a model for a seat of its own name, so there would be nothing to compare with, and a table that came with a repository could name any model at any provider. For the same reason `--role` takes names of seats only. The two limits are checked like the options. So the table can only narrow what the settings allow and never widen it. The function behind `ww ask` keeps taking names and needs no second way in.
 
 This implements PRD-BM.
 
@@ -97,8 +97,8 @@ This implements PRD-BM.
 The order is that of PRD-BN: what needs no program comes first. The wait for the session's model begins with the start of the command.
 
 - **One model.** `switched_off` in `seats.py` is asked whether an entry with the model's name alone, of one seat, would hold for the other, in both directions. Tried: `gpt-6.3-astra` through Codex and `openrouter/openai/gpt-6.3-astra` through OpenCode are one model; so are `claude-opus-5-6` and the same with a date; `claude-opus-5-6` and `claude-fable-5-2` are two. Before the question a `.` between two digits becomes a `-` on both sides, so `anthropic/claude-opus-5.6` at OpenRouter is `claude-opus-5-6` too, and `gpt-6-astra` is still not `gpt-6.3-astra` (tried). `ask.off` keeps its own rule.
-- **The session's tool.** `asks.caller` gives tool and id together, or neither. Here the tool counts alone too: a session of OpenCode without the plugin has marks and no id. So the first half of `caller`, which finds the tool, becomes a function of its own that also says when no tool left a mark. `caller` calls it, and the record stays as it is.
-- **The session's model** is read by one new function in `analytics`, `model_now`, for the tool and the id. It is not taken from the table `replies`: the import that fills it runs when an answer has ended, so in the first answer of a session there is no row, and after a change of the model the row is that of the answer before. The function opens the tool's own file or database for reading only and writes nothing, so a locked database of walter-worker stops no run. It uses what the import uses: `CLAUDE_PROJECTS`, `OPCODE_DB`, `_entry` and `model_name` of `auto_import.py`, and `file_of` of `codex.py`. It does not start the import itself, which reads the whole session with its subagents and writes into the database. When a session of Claude Code has files in two folders, the newest counts.
+- **The session's tool.** `asks.caller` gives tool and id together, or neither. Here the tool counts alone too: a session of OpenCode without the plugin has marks and no id. So the first half of `caller`, which finds the tool, becomes a function of its own that also says when no tool left a mark. For Claude Code, which `caller` takes when no other tool is found, it asks for `CLAUDE_CODE_SESSION_ID` or `CLAUDECODE`, and that the process of `CLAUDE_PID` lives when that is given. `caller` calls it, and the record stays as it is.
+- **The session's model** is read by one new function in `analytics`, `model_now`, for the tool and the id. It is not taken from the table `replies`: the import that fills it runs when an answer has ended, so in the first answer of a session there is no row, and after a change of the model the row is that of the answer before. The function opens the tool's own file or database for reading only and writes nothing, so a locked database of walter-worker stops no run. It uses what the import uses: `CLAUDE_PROJECTS`, `OPCODE_DB`, `_entry` and `model_name` of `auto_import.py`, and `file_of` of `codex.py`. It does not start the import itself, which reads the whole session with its subagents and writes into the database. When a session of Claude Code has files in two folders, the one written last counts: after the wait of a second that is the one with the running answer.
 - **Whether the running answer is on disk** was tried on 2026-12-28 with the real tools, a home folder of their own and a service on this machine in the place of the model. A script that the "model" started looked at 0, 0.1, 0.5 and 2 seconds:
 
   | Tool | The running answer | After a change of the model |
@@ -110,8 +110,11 @@ The order is that of PRD-BN: what needs no program comes first. The wait for the
 
   So the wait of one second is needed for Claude Code, and it is ten times what was seen. In the first answer of a session nothing rests on it, because without an answer the function goes on looking and then says "not known". When the model was changed and the line takes longer than a second, the old model is compared; the file alone cannot show this for a command in the background, whose call has its result at once. A command that the user types with `!` in Claude Code has no answer after it and needs `--session-model`.
 - **A subagent** has the id of its main session. `CLAUDE_CODE_CHILD_SESSION` does not tell the two apart: Claude Code sets it for every command that it starts (<https://code.claude.com/docs/en/env-vars>, read on 2026-12-28), so a rule on it would switch this comparison off for good.
-- **At a step** the same function runs again, with the author of the table. It needs no program and no network.
+- **At a step, at `ww team blind` and at `ww team reveal`** the same function runs again, with the author and the critics of the table. It needs no program and no network. The last two also compare the session's model with the model asked and the model that answered of each seat that wrote one of the answers.
+- **`--session-model`** is looked up first among the seats of `seats.configured`, then among the ids of the list of models, once more without the date at its end (`seats.DATE`). What is found is a full id, and it goes through the same comparison. A name that is not found is refused, because the comparison would let every unknown writing pass that is not `main`'s.
 - **The seats** are checked together by `Call.only_check`, each once, also when it has several roles.
+
+Every team needs a `main`: without it there is nothing to compare the session with, and any model could go on.
 
 Why the model and not only the tool, as the issue has it: with the default team `claude`, a session that the owner opened with Fable would get Fable as its critic, and the tool would be the same.
 
@@ -121,15 +124,17 @@ This implements PRD-BN.
 
 `ww team ask` does these things in this order:
 
-1. Read the table and the role, compare the seats with the settings (DSGN-AJ), compare the session with the author (DSGN-AK), and count the texts of the run, with every seat that this step names. A seat of an earlier step was asked when its `ok` in `facts.json` is not `false`, or when `model_answered` is not `null` ([PRD-AR](../prd/walter-worker-swarm-prd-asking-models.md)). Folders without a readable `facts.json` count nothing.
-2. Put the text together (DSGN-AM), look for a step with the same `sent.txt` in which a seat of this one has an answer file, or which has no end and whose call still lives or is not known to be over (DSGN-AN), and print where the text goes.
+1. Read the table and the role, compare the seats with the settings (DSGN-AJ), compare the session with the author (DSGN-AK), and count the texts of the run, with every seat that this step names. A seat of an earlier step was asked when its `ok` in `facts.json` is not `false`, or when `model_answered` is not `null` ([PRD-AR](../prd/walter-worker-swarm-prd-asking-models.md)). Folders without a readable `facts.json` or without `sent.txt` count nothing.
+2. Put the text together (DSGN-AM), look for a step with the same `sent.txt` in which a seat of this one has an answer file, or which has no end and whose call still lives or is not known to be over (DSGN-AN). The role of that step does not matter, and seats that `--seat` names are left out of this. Then print where the text goes.
 3. Call the function behind `ww ask` with the names, the text, the folder of the step, the minutes of the table and the three labels.
-4. When the folder is taken: save `sent.txt` and `session.json`, then print the path and the sentence on material.
-5. Print the closing lines: model asked and model answered of each answer, and the command for its note.
+4. When the folder is taken: save `session.json` and then `sent.txt`, then print the path and the sentence on material.
+5. Print the closing lines: model asked and model answered of each answer, and the command for its note, or that the call is not recorded. `Record` in `asks.py` knows that; today it only prints it.
 
 `Call.ask` gets two things for this. The cleaning of a text becomes a function of its own in `ask.py`, which takes the parts and the way to join them; `Call.ask` takes its result or a plain text. And a function of the caller is run once, after `take_folder` and before the first program gets the text. For `ww team ask` it does what point 4 says. When it raises an `OSError`, no program is started, and each open seat gets this reason in `facts.json`, with `model_answered` left at `null`, so that nothing is counted. In the record the reason is the phrase "answer not saved", so its closed list stays as it is.
 
-`sent.txt` and `session.json` are written like an answer, by `save_answer`, which never goes over a file. It comes after `facts.json`, so only the call that has the folder writes it.
+Both are written like an answer, by `save_answer`, which never goes over a file. They come after `facts.json`, so only the call that has the folder writes them. `sent.txt` is the text after `as_text` of `ask_tool.py`, which puts an empty line before a `/` for all three tools, so it is what each program gets. Its place as the last file is what tells a step that sent something from one that was killed before.
+
+A reader that closed the output ends nothing: `_say` in `cli_ask.py` leaves out what cannot be written. `ww team ask` prints through it.
 
 Two steps that start together can get the same number. With one role, `take_folder` gives the folder to one of them and refuses the other (PRD-AL), which can be started again. With two roles both go on, as `03-critic` and `03-test-plan`. Nothing rests on the number but the order for a reader.
 
@@ -159,7 +164,9 @@ The mark is the beginning of a SHA-256 sum over the text, the names and all mate
 
 The keys are taken out of the text and of each material alone, and only then the parts are joined. The mark is worked out over what is sent. The joined text does not go through the rules again. Otherwise the rule for a name with a value takes the first signs of the line that follows: with a material that ends with `password:`, `API_KEY=`, `token is`, `Authorization: Bearer` or `密码：`, the line END was damaged in each case, and with the parts cleaned alone it was whole (tried with twelve endings). A material's own name is cleaned as a label is. A place that was replaced is reported with the name of its part and the line in it, on the error output and in `replaced` of `facts.json`; `ww ask` itself has one part and does not name it.
 
-**Links.** The real path of a material, and of the file of `--input`, is compared with the path as it was given, put behind the real path of the current folder when it is relative. Where they differ, the file is refused with its real path.
+**Links.** The path of a material, or of `--input`, has a beginning and a rest. The beginning is the longest of these that it lies below: the folder of the run, the current folder as the shell writes it (`PWD`) or as the system does, and its first part behind `/`. It is resolved on its own; the rest is put behind it, and the result has to be the real path of the whole. Where they differ, there is a link in the rest, and the file is refused with its real path. So `/tmp` on macOS and a project that is reached through a link do no harm. The file is opened once, by its real path and without following a link at its end, and what was read is what is sent.
+
+**Files that are never sent.** The path is compared by the file itself (`os.path.samefile`) with every `blind-N.json` of the run and with `secrets` in `places.folder()`, or by the real path with everything below it when that is a folder. For `.env` the name of the real path counts, and the name as it was given. walter-worker itself has no file `secrets`; it is refused because a person may keep keys there.
 
 **Private facts.** Every seat of a role gets the same text, and a step can go only to seats of the table. So the services that can ever see something of a run are those that `ww team start` named. Inside the run nothing keeps a fact with one service: an answer can repeat its text, and no rule finds that. The way to keep something from a service is a run without it, or `ask.off`.
 
@@ -167,21 +174,21 @@ This implements PRD-BQ.
 
 ### DSGN-AN — Blind copies
 
-The names are looked for all at once, the longest first, so that `gpt-6.3-astra` is one name and not two. The number of a name is given at its first appearance, in the order of the letters.
+The names are looked for all at once, the longest first, so that `gpt-6.3-astra` is one name and not two. Before the replacing, the names that were found are put in an order by chance (`secrets`), and that gives the numbers.
 
-Why numbers and not one mark for all: the texts that are judged speak about these programs. Of the 30 test plans in this repository, 29 hold a name that PRD-BR replaces, 907 places in all, and one holds 545 places with 21 different names in 96,780 characters (tried with a draft of the rule at commit `9b140323`, with the five seats that come with walter-worker). With one mark for all, "[name] is missing, [name] answers" would say nothing any more.
+Why numbers and not one mark for all: the texts that are judged speak about these programs. Of the 32 test plans in this repository, 30 hold a name that PRD-BR replaces, 1110 places in all, and one holds 549 places with 22 different names in 97,123 characters (tried with a draft of the rule at commit `0265b517`, with the five seats that come with walter-worker). With one mark for all, "[name] is missing, [name] answers" would say nothing any more.
 
-**No rule for the words in a model's name.** The first version replaced each word of three letters or more in such a name. In the list of models 362 of 941 such words are ordinary ones, `free`, `text`, `model` and `command` among them (counted by the review of this part, <https://models.dev/api.json>, 2026-12-28), so a seat such as `command-r` would have made a plan unreadable. The fixed list has the families instead. A family that is missing there stays in the copies until somebody adds it, and `ww team blind` shows what it replaced.
+**No rule for the words in a model's name.** The first version replaced each word of three letters or more in such a name. In the list of models 362 of 941 such words are ordinary ones, `free`, `text`, `model` and `command` among them (counted by the review of this part, <https://models.dev/api.json>, 2026-12-28), so a seat such as `command-r` would have made a plan unreadable. The fixed list has the families instead. A family that is missing there stays in the copies until somebody adds it, and `ww team blind` shows what it replaced. Whole names are replaced always, also when they are one ordinary word: the name of a seat can stand in a plan that was given a material called `01-critic glm`. They are taken from the table and from `seats.configured`. The whole list of models is not used: among its ids are `auto`, `free`, `small`, `large`, `fast` and `summarize`, which stand 52 times in the 32 test plans as ordinary words (tried at `0265b517`).
 
 `Z.AI` and `Zhipu` are in the fixed list because the provider's name in the list of models is "Z.AI Coding Plan", which a model does not call itself. The names for a model come from the list of models: `claude-opus-5-6` is called "Claude Opus 5.6" there, `gpt-6.3-astra` "GPT-6.3 Astra" (<https://models.dev/api.json>, 2026-12-28). When the list is missing, the rest of PRD-BR still holds.
 
-The blind folder is made under another name and put in its place in one step, after the file that says whose is whose. So a command that is ended in between leaves no copies without a way back.
+First the folder `blind-N` with the copies is made, under the first number that has neither a folder nor a key, and then the key is written by `save_answer`. A folder without a key is passed over by every command and stays, because walter-worker deletes nothing in a run. It names nobody.
 
 **A step that was killed.** `ww ask` writes `facts.json` at the beginning and at the end only, so after KILL it says nothing about a seat, and the finished answers lie beside it (tried: two seats, KILL after the first answer). An answer file is written in one step and only for the model that was asked, so a file that is there is an answer. Whether the call still lives is seen from the lock of its record: `asks` gets a public function that says yes, no or not known for the id of a call. With no record the answer is "not known", because a call goes on when its record cannot be written. The record also has the model that answered; without it `ww team reveal` prints "unknown".
 
 **One set for the same answers.** The sets of a run are few, so the command reads every `blind-N.json` and compares the paths of the answers.
 
-`blind-1.json` holds for each letter the step, the seat and the file, then `chosen` and the time of the choice. `ww team reveal` writes the choice there first, and then calls `asks.note` for each seat, after the import that `ww session asked-note` makes too, with the id of the call from `facts.json`. A call without a record is refused there, and that counts as not stored.
+`blind-1.json` holds for each letter the step, the seat and the file, and `session` for the copying. The choice is a file of its own beside it, `blind-1.chosen.json`, with the letter, the time and `session`; `save_answer` writes it once and never over another, so of two choices at one moment one is kept. It counts as a part of the key where files are refused as material. `ww team reveal` writes the choice there first, and then calls `asks.note` for each seat, after the import that `ww session asked-note` makes too, with the id of the call from `facts.json`. A call without a record is refused there, and that counts as not stored.
 
 This implements PRD-BR and PRD-BS.
 
@@ -195,13 +202,13 @@ This implements PRD-BR and PRD-BS.
 | What a critic, a writer or a judge is told, and which documents each one gets | Sends exactly that, and keeps it in `sent.txt` |
 | That the writer of a test plan gets no design | Nothing. `sent.txt` lets it be checked |
 | That a writer whose text will be judged does not name itself | Replaces the names that are there all the same |
-| Who judges: the session, or a seat or subagent that gets only the copies | Nothing |
+| Who judges: the session, or a seat or subagent that gets only the copies | Refuses a session whose model wrote one of the answers |
 | Whether there is another round, and after which document the work stops | Counts the texts and stops at the limit |
 | How a judge weighs the plans, and what happens with refused points | Copies without names, the names after the choice |
 | How many points were raised and accepted | Stores the two numbers |
 | Asks the owner when a command refuses | Refuses with the reason and the ways out |
 
-`main` and `critic` are the only names of roles that the program knows, for one comparison. A skill that calls its critic something else loses that check; `ww team start` does not guess.
+`main` and `critic` are the only names of roles that the program knows, for one comparison. Every team has to have a `main`. A skill that calls its critic something else loses that check; `ww team start` does not guess.
 
 **Called from the tools.** Nothing here is different from DSGN-Z. The variables that a tool leaves, the two signs of Codex's sandbox and the message for it are those of `ww ask`. `ww team blind` needs neither the network nor walter-worker's folder for writing, so Codex may let it run inside the sandbox when the run lies in the project. This is an inference: the sandbox does not start on the machine of the trials (DSGN-Z). `ww team reveal` writes into the database, so in Codex it needs the user's yes like `ww session asked-note`.
 
@@ -215,6 +222,7 @@ As in the [PRD](../prd/walter-worker-swarm-prd-model-team.md#out-of-scope).
 - **A command that carries out all rounds.** Rejected: after each document the work stops for the owner (cicidi/the-super-lab#133, R10), the author's answers come from the session, and a loop is the way in which money is spent unseen.
 - **Models that answer each other directly**, for a number of turns. Rejected: no requirement asks for it, and no seat remembers a turn.
 - **`--role` with a meaning in `ww ask`**, so that no `ww team ask` is needed. Rejected: there it is a label that is compared with nothing (PRD-BD), and the rule for Codex allows a closed list of options.
+- **The whole list of models as names that are replaced.** Rejected: see DSGN-AN.
 - **Models named directly in `--role`.** Rejected: a table that holds one cannot be told from a table that somebody else wrote (DSGN-AJ). A seat in the settings costs one line.
 - **A line that says which service a material came from**, printed before the sending. Rejected: `ww team start` has said that answers can go from one service to the others, and at the moment of sending nobody can stop it any more.
 - **Checksums of the copies and their originals**, so that a later change is seen. Rejected: whoever can change the files can change the sums beside them.
@@ -244,3 +252,4 @@ As in the [PRD](../prd/walter-worker-swarm-prd-model-team.md#out-of-scope).
 | 0.1.0 | 2026-12-28 | First version: DSGN-AI to DSGN-AO (cicidi/walter-worker#279) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BF), and compared with the code of cicidi/walter-worker#277 at `ba3ebc3b`: parts are cleaned alone, two changes of `Call.ask`, killed steps, one blind set, no rule for words in names |
 | 0.3.0 | 2026-12-28 | After the second look (ARD-BG): `model_now` reads the running answer, tried with the three tools; `session.json`; the same text while a step runs |
+| 0.4.0 | 2026-12-28 | What the test plan had left open (ARD-BH), and compared with master at `2f330f47`: the last file as the mark of a complete run, step and set; links and files that are never sent; the session at `ww team blind` and `ww team reveal`; `--session-model`; names and numbers in the copies |

@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BH | 2026-12-28 | The lead session, after the test plan: a run needs a `main`, the provider counts, a session whose model wrote an answer does not judge, and key files are never sent. With these, all that the test plan had left open is settled in the appendix. It changes points 6, 9, 11 and 12 of ARD-BF and adds to ARD-BG. |
 | ARD-BG | 2026-12-28 | The lead session, after the second look: the session's model is read from the tool's own file at each comparison, and an unknown model stops the command until the session names it. Four smaller points are in the appendix. It changes points 1, 2, 6 and 10 of ARD-BF. |
 | ARD-BF | 2026-12-28 | After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session's rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of ARD-BE. |
 | ARD-BE | 2026-12-28 | Decided for the lead session: ten details of a team of models, listed in the appendix (design QUES-AH to QUES-AL). It answers what ARD-BB, point 9, left to cicidi/walter-worker#279. |
@@ -78,6 +79,29 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+<a id="ard-bh"></a>
+
+### ARD-BH — What the test plan of a team of models had left open
+
+**Status.** Points 1 to 8 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, the others by the session that wrote the documents, under the lead's rule to take the simpler way. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AJ, QUES-AL).
+
+**Depends on:** ARD-BG, ARD-BF, ARD-BE
+
+1. **A seat whose provider changed since the start stops the step.** Reason: the text would go to a service that nobody named.
+2. **`ww team blind` and `ww team reveal` compare the session as a step does, and refuse a session whose model wrote one of the answers.** Reason: nobody judges their own work. So a team with the author's model among its writers cannot use blind copies, and the start says so. **Rejected:** letting such a session make the copies for another judge, because the program cannot see who judges.
+3. **`--session-model` takes the name of a seat or a full name that the list of models or a seat has, and a team without `main` is refused.** Reason: a writing that the rule does not know, or a team with nothing to compare with, would let every model pass. It is refused in a plain terminal, where there is nothing to name. **Rejected:** comparing with the critics alone.
+4. **In `replaced` a material has its number before its name, and `sent.txt` is byte for byte what each program got.** Reason: a material can be called `text`; and the file is there to show what was sent.
+5. **In the copies the fixed list is replaced, and every name, provider and model of the seats of the table and of the settings. Chance gives out the numbers.** "Catalog" in the lead's sentence is read as the seats of `ask.seats`. Reason: a seat's name can stand in a plan, and an order that can be worked out names the writer. **Rejected:** every id of the list of models, which holds words such as `auto` and `free`; names of one ordinary word only when the fixed list has them, because then a provider's name could stay; numbers by the first place in the copies. "Meta" is left out of the list, because it is an ordinary word too.
+6. **The key of a set, `secrets` in walter-worker's folder, and `.env` files are never sent**, neither as material nor as `--input`, also over a link. Reason: the rules for keys find only the usual forms, and the key would tell the judge the names. A copy under another name is not seen.
+7. **A link counts only in the part of a path that lies in the project.** The beginning, that is the run, the current folder or the first folder behind `/`, is resolved on both sides. Reason: `/tmp` is a link on macOS. A step prints its real path. **Rejected:** no link anywhere.
+8. **A file that is written last says that a run, a step or a set is complete**: `team.json`, `sent.txt` and the key. Without it nothing counts, and it is made again. A start uses a folder again only when it is closed to others and holds nothing else; a set takes the next number. **Rejected:** an existing empty folder that others can open; deleting what is half done.
+9. **The table counts for author and critics**, also when the settings have changed since. Reason: a run is one table.
+10. **Of two session files of one id the one written last counts.** Reason: after the wait it is the one with the running answer. **Rejected:** "unknown" when two files name two models, as the test plan proposed: a session that was gone on with in another folder would have to name its model each time.
+11. **A step that sent nothing costs nothing; `--seat` goes past every step with the same text; that step can be of any role; and texts are compared as they were sent.** Reason: what counts is what a service got.
+12. **When a choice cannot be kept, no name is printed and the code is 1. A letter counts only as it is printed.**
+13. **When a call has no record, the step says so in place of the command for its note.**
+14. **Refused are:** a missing folder above RUN, a role with one seat twice or with a name that a team could not have, and steps of two runs in one set. `--input -` works as in `ww ask`, and a reader that closes the output does not end a step. The folder's name in a material's name is not cut. With `--json` the sentences for a person are left out, and the help says so.
+
 <a id="ard-bg"></a>
 
 ### ARD-BG — The model of the running answer
@@ -92,6 +116,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 4. **In Claude Code the command waits one second, and up to ten for an answer.** Reason: its running answer stood in the file a tenth of a second after the command began, and before that the model of the answer before (DSGN-AK). **Rejected:** reading at once.
 5. **The same text is refused also while a step with it still runs.** A step that ended without an answer does not count, so the text is then paid for again. Reason: a session that sees no answer repeats the command. **Rejected:** a promise that a repeated command never costs.
 6. **The rule for links holds for `--input` too, `replaced` names the part, and a digit may stand behind a name of the fixed list.** Reason: the text of `--input` goes to the same services, a line without its file says nothing, and `GPT5` names a maker.
+
+**后来的修改。** [ARD-BH](#ard-bh) says what `--session-model` takes (point 2), and that a run needs a `main`.
 
 <a id="ard-bf"></a>
 
@@ -114,7 +140,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 11. **Names in blind copies come from a fixed list and from the full names of the seats' models.** Reason: 362 of 941 words in the names of models are ordinary words (DSGN-AN). **Rejected:** a rule for each word, with or without an option that leaves one out.
 12. **A run must be a new folder, and the text that was sent is called `sent.txt`.** Reason: an existing folder can be open to others, and an answer can be called `sent.md`. **Rejected:** changing the mode of a folder that the command did not make.
 
-**后来的修改。** [ARD-BG](#ard-bg) changes point 1 (the model is that of the running answer, and must be known), 2 (`--role main=` allows no other model), 6 (also for `--input`) and 10 (also while a step runs).
+**后来的修改。** [ARD-BG](#ard-bg) changes point 1 (the model is that of the running answer, and must be known), 2 (`--role main=` allows no other model), 6 (also for `--input`) and 10 (also while a step runs). [ARD-BH](#ard-bh) changes point 6 (links outside the project), 9 (a set is complete with its key), 11 (also the names of the seats, and single words) and 12 (a folder that a killed start left).
 
 <a id="ard-be"></a>
 
@@ -306,6 +332,8 @@ The details of the fourth, tried with Codex 0.180.0 on 2026-12-28:
 **Depends on:** ARD-AO, ARD-AP
 
 **Reason.** The owner wants to spare the OpenAI key: every call with it is paid by use. The order of ARD-AP stays, and so does the rule that the author and the critic are different models. Astra had reviewed the PRD part and the decisions before this. cicidi/walter-worker#272 asks that Fable reviews each document, so it reviewed those two as well, without knowing Astra's review, and then the design and the implementation plan. **Rejected:** the team `claude-codex` for this feature, for now.
+
+**Once not followed.** The decision stands. The test plan for cicidi/walter-worker#279 was written by Claude Opus 5.6 on 2026-12-28, because Fable cannot be reached until 2027-01-01. The owner was told.
 
 <a id="ard-as"></a>
 
@@ -774,3 +802,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.26.0 | 2026-12-28 | ARD-BD and ARD-BE: a team of models (cicidi/walter-worker#279) |
 | 0.27.0 | 2026-12-28 | ARD-BF: what the review by Fable changed in a team of models; a line in ARD-BE |
 | 0.28.0 | 2026-12-28 | ARD-BG: the model of the running answer, after the second look; a line in ARD-BF |
+| 0.29.0 | 2026-12-28 | ARD-BH: what the test plan of a team of models had left open; a line in ARD-AT, ARD-BF and ARD-BG |
