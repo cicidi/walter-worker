@@ -13,7 +13,7 @@ import pytest
 from click.testing import CliRunner
 from tmux_server import tmux_server
 
-from ww import backup, config, places, service, setup_steps, tmux_block
+from ww import backup, config, installer, places, service, setup_steps, tmux_block
 from ww import cli_check as cc
 from ww.cli import main
 
@@ -460,6 +460,72 @@ def test_opencode_plugin_names_what_is_in_the_way_of_its_mark(opencode, tmp_path
     (tmp_path / ".coworker/status/opencode-plugin").mkdir(parents=True)
     ok, detail = cc.check_opencode_plugin(tmp_path)
     assert not ok and "status/opencode-plugin is a folder" in detail and "edit gate" not in detail
+
+
+@pytest.fixture
+def two_versions(opencode, tmp_path):
+    """`ww` was built two hours ago from the folder of a Claude Code plugin; OpenCode loads the clone, which is another version."""
+    clone, built_from = _plugin(tmp_path).parents[1], tmp_path / ".claude/plugins/cache/walter-worker/walter-worker/5d5f66bd266e"
+    for source, text in ((clone, "old"), (built_from, "new")):
+        for file in ("pyproject.toml", "src/ww/cli.py"):
+            _write(source / file, text)
+        _write(source / "src/ww/analytics/hooks/feature-gate.sh", text)
+        _write(source / "skills/status/SKILL.md", "same")
+        for file in ("index.ts", "mark.ts"):
+            _write(source / ".opencode/coworker-analytics" / file, "")
+    (clone / ".git").mkdir()
+
+    def build(source=built_from, key=None, **more):
+        _write(places.folder() / "build.json", json.dumps({
+            "build_key": key or installer.build_key(source), "source": str(source), "commit": None, "editable": False,
+            "built_at": datetime.fromtimestamp(time.time() - 7200, timezone.utc).isoformat(), **more}))
+    build()
+    return clone, built_from, build
+
+
+def test_opencode_of_another_version_is_named_with_the_update(opencode, two_versions, tmp_path):
+    clone, built_from, build = two_versions
+    update = "sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update"
+    ok, detail = opencode(3600, 3590)
+    assert not ok and update in detail and "start it again" in detail and "SECRET" not in detail
+    # A clone from before the mark, which is the one that was seen: it is not certain whether the plugin was loaded.
+    ok, detail = opencode(3600, None, installed=None)
+    assert not ok and update in detail and "without walter-worker's plugin" not in detail
+    # The clone was pulled and the build failed: `ww` is the older one.
+    build(clone, key="0" * 64)
+    ok, detail = opencode(3600, 3590)
+    assert not ok and update in detail
+
+
+def test_opencode_of_another_version_and_not_loaded_is_one_message(opencode, two_versions):
+    ok, detail = opencode(3600, 2 * DAY)
+    assert not ok and "edit gate" in detail and "another version" in detail
+    assert detail.count("opencode-cursor.sh update") == 1 and detail.count("start it again") == 1
+
+
+def test_opencode_of_another_version_is_quiet_when_it_does_not_matter(opencode, two_versions, tmp_path):
+    clone, built_from, build = two_versions
+    assert opencode(3 * 3600, 3 * 3600)[0]                      # not used since `ww` was built
+    build(editable=True)
+    assert opencode(3600, 3590)[0]
+    (built_from / ".git").write_text("gitdir: elsewhere")       # a worktree of the user's own
+    build()
+    assert opencode(3600, 3590)[0]
+    (built_from / ".git").unlink()
+    build(tmp_path / "gone", key="0" * 64)                      # nothing to compare with
+    assert opencode(3600, 3590)[0]
+    for damaged in ("", "[]", "{}", '{"build_key": 1, "source": 2, "built_at": 3}'):
+        _write(places.folder() / "build.json", damaged)
+        assert opencode(3600, 3590)[0], damaged
+    (places.folder() / "build.json").unlink()
+    assert opencode(3600, 3590)[0]
+    build()
+    _write(clone / "src/ww/analytics/hooks/feature-gate.sh", "new")  # only the program differs, and OpenCode runs the built one
+    assert opencode(3600, 3590)[0]
+    _write(clone / "skills/another/SKILL.md", "only here")
+    assert not opencode(3600, 3590)[0]
+    _registered(tmp_path, tmp_path / "work/.opencode/coworker-analytics")
+    assert opencode(3600, 3590)[0]                              # OpenCode does not load the clone
 
 
 def test_opencode_plugin_is_skipped_when_coworker_yaml_is_damaged(opencode, tmp_path):

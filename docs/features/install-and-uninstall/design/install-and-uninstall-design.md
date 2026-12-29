@@ -188,8 +188,10 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 | Action | The one step |
 |---|---|
 | Install | `curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh \| sh -s -- install` (add `--personal` for personal skills; `--tracker-repo` and `--cloud-llm` answer the two questions without a terminal) |
-| Update | `sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh update` |
-| Uninstall | `sh ~/.ww/src/walter-worker/setup/opencode-cursor.sh uninstall` |
+| Update | `curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh \| sh -s -- update` |
+| Uninstall | `curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh \| sh -s -- uninstall` |
+
+The three commands are the same on every machine, because the script finds the folder itself. `install` also prints the two others with the path of the clone.
 
 **Services** (ARD-S): `ww service install`, `restart` and `remove` manage the dashboard and the scheduled `ww check`; `ww service status` shows whether each is installed and running. With `--dry-run`, `install` names each file it would write, as new, changed or the same, and `remove` each file it would delete; neither writes a file or calls systemd or launchd. When systemd cannot be reached, as over some ssh sessions, `remove` still deletes the files, then says that the services keep running until the user logs out or restarts, and exits 1; `ww purge` reports the same. On Linux they are a systemd user unit and a systemd timer (`walter-worker-dashboard.service`, `walter-worker-check.service` and `.timer` in `~/.config/systemd/user/`); on macOS they are LaunchAgents (`com.walter-worker.dashboard`, `com.walter-worker.check` in `~/Library/LaunchAgents/`). Both run `~/.ww/bin/ww`: the dashboard on `127.0.0.1:8099`, restarted when it fails, and `ww check` every 30 minutes, as the hand-made cron line did. Logs go to `~/.ww/logs/`. The services get the `PATH`, `WW_QDRANT_URL`, `CLAUDE_CONFIG_DIR` and `XDG_DATA_HOME` of the shell that ran `install`, and no secret. One kind of entry is left out of that `PATH`: a folder directly inside a folder named `rm-guard`. A shell of a Claude Code session has `~/.claude/rm-guard/<hash>` first on its `PATH`; it holds one program, a stand-in for `rm` that guards an agent's shell commands (its own first lines say so; read on 2026-12-25). An install run from such a session wrote that folder into the units, so the stand-in came before the real `rm` for the dashboard, the checks and the test run (`src/ww/service.py` `_path_for_services`, `tests/python/test_service.py`). `install` names a hand-made `coworker-dashboard.service` or `ww check` cron line it finds, so that the user can remove it. `restart` does nothing when no service is installed. A rebuild restarts the dashboard.
 
@@ -429,5 +431,6 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.43.0 | 2026-12-28 | DSGN-C, DSGN-G: installing for Codex, whose sessions leave the two options as they are (cicidi/walter-worker#251) |
 | 0.44.0 | 2026-12-28 | DSGN-G: `ww service install` and `remove` take `--dry-run` |
 | 0.45.0 | 2026-12-28 | DSGN-G: what the opencode plugin does; QUES-C answered for opencode (cicidi/walter-worker#273) |
-| 0.46.0 | 2026-12-28 | DSGN-D: a session of `memory train` waits in the queue too (memory-platform DSGN-J) |
-| 0.47.0 | 2026-12-28 | DSGN-D: at the end of a session the queue runs last and starts no job after five minutes; how long the hook can take (cicidi/walter-worker#301) |
+| 0.46.0 | 2026-12-28 | DSGN-G: `update` and `uninstall` as one command for `~/.ww` and `~/.coworker` (cicidi/walter-worker#297) |
+| 0.47.0 | 2026-12-28 | DSGN-D: a session of `memory train` waits in the queue too (memory-platform DSGN-J) |
+| 0.48.0 | 2026-12-28 | DSGN-D: at the end of a session the queue runs last and starts no job after five minutes; how long the hook can take (cicidi/walter-worker#301) |
