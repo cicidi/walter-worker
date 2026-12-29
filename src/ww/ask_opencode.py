@@ -59,9 +59,11 @@ class OpenCode(Tool):
         home.mkdir(exist_ok=True)
         (home / "package.json").write_text("{}")  # npm looks for settings upwards from here, and stops at this file
         logins, file = self._logins
-        env = {**super().environment(), "HOME": str(home), "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
+        keys = {key: os.environ[key] for p in providers for key in self.models.login.get(p, []) if key in os.environ}
+        # The names of the keys come from the fetched list, so everything else stands above them.
+        env = {**keys, **super().environment(), "HOME": str(home), "OPENCODE_DISABLE_CLAUDE_CODE": "1", "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
                "OPENCODE_DB": ":memory:"}
-        env |= {key: os.environ[key] for p in providers for key in self.models.login.get(p, []) if key in os.environ}
+        env.pop("OPENCODE_AUTH_CONTENT", None)
         if not self._company() and any(self._is_renewed(p) for p in providers):
             data.mkdir(parents=True, exist_ok=True)
             with contextlib.suppress(FileExistsError):
