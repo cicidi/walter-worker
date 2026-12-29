@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from textual.widgets import Button, Input
 
+from ww import codex_title
 from ww.dashboard import answers, live
 
 from test_tui import drive_live, press, seen, type_in, until
@@ -26,7 +27,7 @@ class Tmux:
 
     def __call__(self, *args, data=None):
         if args[0] == "capture-pane":
-            return subprocess.CompletedProcess(args, 0, (SCREENS / f"{self.name}.txt").read_bytes(), b"")
+            return subprocess.CompletedProcess(args, 0, (SCREENS / f"{self.name}.txt").read_bytes().rstrip() + b" one\n", b"")
         self.sent.append(data.decode() if data else args[-1] if args[0] == "send-keys" else "")
         if self.sent == ["3"]:
             self.name = "interrupted"
@@ -39,12 +40,13 @@ class Tmux:
 @pytest.fixture
 def codex(board, monkeypatch):
     """One waiting session of Codex in pane %9. Each test names its screen."""
-    def of(name: str | None) -> Tmux:
+    def of(name: str | None, titled: bool = True, state: str = "waiting") -> Tmux:
         tmux = Tmux(name)
         monkeypatch.setattr(answers, "_tmux", tmux)
         monkeypatch.setattr(live, "_codex_panes", lambda sids: {"one": {"tmux": "cx", "pane": "%9"}} if name else {})
         monkeypatch.setattr(live, "process_runs", lambda folder: True)
-        board.live.put("one", "waiting", agent="codex")
+        monkeypatch.setattr(codex_title, "is_set", lambda: titled)
+        board.live.put("one", state, agent="codex")
         del board.live.alive["one"]  # Claude Code's list does not have it
         return tmux
     return of
@@ -92,3 +94,13 @@ def test_what_takes_no_answer_says_why(codex, name, why):
         assert not app.screen.query(".ask").first().query(Button) and not app.screen.query(".ask").first().query(Input)
     drive_live(steps)
     assert not tmux.sent
+
+
+@pytest.mark.parametrize("state", ["waiting", "idle"])
+def test_without_the_title_the_card_says_what_to_add(codex, state):
+    codex(None, titled=False, state=state)
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: 'add terminal_title = ["thread-id"] under [tui]' in " ".join(seen(app).split()))
+        assert not app.screen.query(".ask").first().query(Button) and not app.screen.query(".ask").first().query(Input)
+    drive_live(steps)

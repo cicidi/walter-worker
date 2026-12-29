@@ -16,12 +16,14 @@ from pathlib import Path
 import pytest
 from test_live_answers import HEADER, client
 
+from ww import codex_title
 from ww.dashboard import answers, live
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers" / "codex"
 RUN, EDIT = "Would you like to run the following command?", "Would you like to make the following edits?"
 REASON = "Reason: Do you want to allow this test command?"
 NO = "No, and tell Codex what to do differently"
+SID, OTHER = "01a2bf31-2058-7993-adf5-dd86abfaf9c8", "01a2bf31-385f-7f92-8e26-8055ceb23034"
 FOLDER = "/var/tmp/ww-275/other"
 
 
@@ -73,8 +75,8 @@ def test_an_approval_is_read_with_its_command_and_answers(name, question, comman
     assert ask["free"] == str(len(labels))  # "No", then what Codex should do instead
 
 
-def test_the_approvals_of_codex_0_180_are_read_and_its_line_is_not():
-    """The line stands between two rules there, and /new or its Command Center puts another session behind it without a word."""
+def test_the_approvals_and_the_line_of_codex_0_180_are_read():
+    """The line stands between two rules there."""
     assert reading(screen("cmd_180"))["command"] == reading(screen("cmd"))["command"]
     edit = reading(screen("edit_180"))
     assert edit["flag"] is None and edit["command"].startswith("Added /var/tmp/ww-275/outside.txt (+2 -0)\n  1 +hello\n  2 +there")
@@ -82,8 +84,27 @@ def test_the_approvals_of_codex_0_180_are_read_and_its_line_is_not():
     assert edit["flag"] is removal["flag"] is None
     assert edit["command"].startswith("Edited /var/tmp/ww-275/other/notes180.txt (+1 -1)\n  2 -two\n  2 +2")
     assert removal["command"].startswith("Deleted /var/tmp/ww-275/other/gone180.txt (+0 -1)\n  1 -bye")
-    assert reading(screen("line_180"), waiting=False) is None
-    assert reading(screen("line_180"), "Go on?")["flag"] == answers.UNKNOWN
+    assert reading(screen("line_180"), waiting=False)["kind"] == "prompt"
+    assert reading(screen("line_180"), "Go on?")["kind"] == "text"
+
+
+def test_the_line_of_codex_0_180_is_surely_empty_or_takes_nothing():
+    assert reading(screen("fakeline_180"), waiting=False)["free"] == ""  # a reply that draws such a line above changes nothing
+    for name in ("typing_180", "shell_180", "newdialog_180", "center_180"):  # center: the Command Center beside the session
+        assert reading(screen(name), waiting=False) is None
+        ask = reading(screen(name), "Go on?")
+        assert ask["flag"] == (answers.TYPED if name == "typing_180" else answers.UNKNOWN) and ask["answers"] == []
+    assert reading(screen("busy_180")) is None and reading(screen("busy_180"), "Go on?") is None  # the turn runs
+
+
+@pytest.mark.parametrize("change", [
+    lambda text: text.replace("›\x1b[0m \x1b[2mAsk", "›\x1b[0m \x1b[2mask"),
+    lambda text: text.replace("anything\x1b[0m", "anything\x1b[0m\n  a second row"),
+    lambda text: text.replace("Ask Codex", "\x1b[0mAsk Codex"),  # typed by the owner: not dim
+])
+def test_a_line_between_rules_that_is_drawn_otherwise_takes_nothing(change):
+    text = screen("line_180")
+    assert change(text) != text and reading(change(text), waiting=False) is None
 
 
 def test_a_long_command_and_a_long_answer_are_read_whole():
@@ -248,12 +269,12 @@ def test_the_line_is_seen_on_a_tinted_background():
 
 
 class Machine:
-    """A home with records of Codex sessions, and what ps and tmux say. One pane, %9, on terminal pts/7."""
+    """A home with records of Codex sessions, and what ps and tmux say. Pane %9 is on terminal pts/9, and so on."""
 
     def __init__(self, home: Path):
         self.home, self.sent, self.next = home, [], []
-        self.shown, self.terminal, self.panes = raw("cmd"), "pts/7", "50\tcx\t0.0\t%9\t/dev/pts/7\n"
-        self.command = "codex"
+        self.shown, self.titles = raw("cmd"), {"%9": SID}  # what each pane has as its title
+        self.programs = {"%9": "Sl+  codex"}
         self.started = subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getpid())], capture_output=True, text=True,
                                       env={**os.environ, "LC_ALL": "C"}).stdout.strip()
 
@@ -271,12 +292,18 @@ class Machine:
 
     def run(self, *command: str) -> str:
         if command[0] == "ps":
-            return f"   50     1 {self.terminal} 01:00 zsh\n{os.getpid()}    50 {self.terminal} 01:00 {self.command}\n"
-        return self.panes if command[1] == "list-panes" else ""
+            return "?        Ss   /c/bin/codex app-server --listen unix://\n" + "".join(
+                f"pts/{pane[1:]}    Ss   zsh\npts/{pane[1:]}    {program}\n" for pane, program in self.programs.items())
+        if command[1] != "list-panes":
+            return ""
+        if "title" in command[-1]:
+            return "".join(f"{pane}\t{title}\n" for pane, title in self.titles.items())
+        return "".join(f"{50 + int(pane[1:])}\tcx{pane[1:]}\t0.0\t{pane}\t/dev/pts/{pane[1:]}\n" for pane in self.titles)
 
     def tmux(self, *args, data=None):
         if args[0] == "capture-pane":
-            return subprocess.CompletedProcess(args, 0, self.shown.encode(), b"")
+            pane = args[args.index("-t") + 1]
+            return subprocess.CompletedProcess(args, 0, f"{self.shown.rstrip()} {self.titles[pane]}\n".encode(), b"")
         self.sent.append((args, data))
         if args[0] == "send-keys" and self.next:
             self.shown = self.next.pop(0)
@@ -298,92 +325,112 @@ def machine(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "running", lambda now: ({}, True))  # Claude Code runs nothing
     monkeypatch.setattr(answers, "_tmux", found.tmux)
     monkeypatch.setattr(answers.time, "sleep", lambda s: None)
+    (tmp_path / "codex").mkdir()
+    (tmp_path / "codex" / "config.toml").write_text(f"[tui]\n{codex_title.LINE}\n")
     return found
 
 
-def shown(sid: str = "s1") -> dict:
+def shown(sid: str = SID) -> dict:
     return next(s for s in client().get("/api/v2/sessions/live").json()["sessions"] if s["id"] == sid)
 
 
-def post(body: dict, sid: str = "s1", **kwargs):
+def post(body: dict, sid: str = SID, **kwargs):
     return client(**kwargs).post(f"/api/v2/sessions/{sid}/answer", json=body, headers=HEADER)
 
 
-def test_the_pane_of_a_session_is_found_from_the_process_its_start_wrote_down(machine):
-    machine.session("s1")
+@pytest.mark.parametrize("title", [SID, SID[:29] + "..."])
+def test_the_pane_of_a_session_is_the_one_with_its_id_as_the_title(machine, title):
+    machine.session(SID, tmux="of another window")  # what the hooks see in a server of all windows
+    machine.titles = {"%8": "zsh", "%9": title}
     session = shown()
-    assert (session["agent"], session["state"], session["tmux"]) == ("codex", "waiting", "cx")
+    assert (session["agent"], session["state"], session["tmux"]) == ("codex", "waiting", "cx9")
     assert session["ask"]["command"] == "touch probe.txt && echo SECRET_TOKEN=abc123"
 
 
-@pytest.mark.parametrize("why", ["no tmux", "another terminal"])
-def test_a_session_outside_tmux_says_answer_in_the_terminal(machine, why):
-    """R5. The second runs below a pane with a terminal of its own, as a `codex exec` that a session started."""
-    machine.session("s1", tmux="")
-    if why == "no tmux":
-        machine.panes = ""
-    else:
-        machine.panes = machine.panes.replace("pts/7", "pts/8")
-    ask = shown()["ask"]
-    assert ask["flag"] == answers.NO_PANE and ask["answers"] == [] and ask["free"] is None
-    assert post({"mark": ask["mark"], "key": "1"}).status_code == 409 and machine.sent == []
+def says_only(machine, flag: str, sid: str = SID) -> None:
+    """The card says why, offers nothing and takes nothing."""
+    session = shown(sid)
+    ask = session["ask"]
+    assert ask["flag"] == flag and ask["answers"] == [] and ask["free"] is None and ask["command"] is None
+    assert session["tmux"] is None or flag == answers.TWO_PANES
+    for body in ({"key": "1"}, {"text": "go on"}):
+        assert post({"mark": ask["mark"], **body}, sid).status_code == 409 and machine.sent == []
 
 
-def test_a_session_in_the_background_server_of_codex_says_so(machine):
-    """Codex 0.180.0 runs the hooks of all sessions in one server. It keeps the terminal and the tmux name of the window that started it."""
-    machine.command = "/c/packages/app-server-daemon/releases/0.180.0/bin/codex app-server --listen unix:// --managed-daemon"
-    for sid in ("s1", "s2"):
-        machine.session(sid)
-        session = shown(sid)
-        assert session["ask"]["flag"] == answers.SERVER and session["ask"]["answers"] == [] and session["ask"]["free"] is None
-        assert session["tmux"] is None  # the name written down is that of another window
-        assert post({"mark": session["ask"]["mark"], "key": "1"}, sid).status_code == 409 and machine.sent == []
-    machine.session("s1", state="idle")
+@pytest.mark.parametrize("titles", [{}, {"%9": "zsh"}, {"%9": OTHER}, {"%9": SID[:28] + "..."}, {"%9": SID[:29]}, {"%9": f"see {SID}"}, {"%9": f"{SID} | proj"}])
+def test_a_session_that_no_window_names_exactly_takes_no_answer(machine, titles):
+    """Also when the id stands in a longer title: the name of a session, its first prompt, can hold any text."""
+    machine.session(SID, tmux="cx")
+    machine.titles = titles
+    says_only(machine, answers.NO_PANE)
+
+
+@pytest.mark.parametrize("program", ["Ss+  zsh", "Tl   codex", "Sl   codex", "Sl+  vim codex", "Sl+  codex app-server --listen unix://", "Sl+  codex exec hello"])
+def test_a_title_counts_only_where_codex_runs_in_the_foreground(machine, program):
+    """Any program can set a title, and it stays when a program is stopped or killed."""
+    machine.session(SID)
+    machine.programs = {"%9": program}
+    says_only(machine, answers.NO_PANE)
+
+
+def test_two_windows_with_the_title_take_no_answer(machine):
+    """Two windows can show one session. A title that somebody copied looks the same."""
+    machine.session(SID)
+    machine.titles, machine.programs = {"%8": SID, "%9": SID}, {"%8": "Sl+  codex", "%9": "Sl+  codex"}
+    says_only(machine, answers.TWO_PANES)
+    machine.programs = {"%9": "Sl+  codex"}  # the other one is no Codex: it is still not sure which title is right
+    says_only(machine, answers.TWO_PANES)
+
+
+def test_two_ids_that_codex_shortens_alike_take_no_answer(machine):
+    like = SID[:29] + "0000000"
+    machine.session(SID)
+    machine.session(like)
+    machine.titles = {"%9": SID[:29] + "..."}
+    says_only(machine, answers.NO_PANE)
+    machine.titles = {"%9": like}
+    says_only(machine, answers.NO_PANE)
+    assert shown(like)["ask"]["answers"]
+
+
+@pytest.mark.parametrize("state", ["waiting", "idle"])
+@pytest.mark.parametrize("config", ["", "[tui]\n", '[tui]\nterminal_title = ["project"]\n', "[broken", None])
+def test_without_the_setting_the_card_says_what_to_add_and_where(machine, config, state):
+    machine.session(SID, state=state)
+    machine.titles = {"%9": "proj"}
+    file = machine.home / "codex" / "config.toml"
+    file.unlink() if config is None else file.write_text(config)
+    says_only(machine, answers.UNTITLED)
+    assert codex_title.LINE in answers.UNTITLED and "[tui]" in answers.UNTITLED and "config.toml" in answers.UNTITLED
+
+
+def test_an_idle_session_that_no_window_shows_has_nothing_to_say(machine):
+    machine.session(SID, state="idle")
+    machine.titles = {}
     assert shown()["ask"] is None
 
 
-def test_an_idle_session_outside_tmux_has_nothing_to_say(machine):
-    machine.session("s1", state="idle")
-    machine.panes = ""
-    assert shown()["ask"] is None
-
-
-def test_of_two_sessions_in_one_process_only_the_newest_has_the_pane(machine):
-    """After /new the first session's record still names the process, but the screen is that of the second."""
-    machine.session("s1", state="idle", at=time.time() - 60)
-    machine.session("s2", state="idle", at=time.time())
-    machine.shown = raw("idle")
-    assert shown("s1")["ask"] is None and shown("s2")["ask"]["kind"] == "prompt"
-    assert post({"mark": shown("s2")["ask"]["mark"], "text": "go on"}, "s1").status_code == 409 and machine.sent == []
-
-
-def test_a_session_that_was_left_for_a_new_one_gets_nothing(machine):
-    """Until its first prompt the new conversation has no record, and its empty line looks like that of the old one."""
-    left = re.search(r"codex resume (\S{36})", raw("left")).group(1)
-    machine.session(left, state="idle", question=QUESTION)
-    machine.shown = raw("text")
-    mark = shown(left)["ask"]["mark"]
-    machine.shown = raw("left")
-    ask = shown(left)["ask"]
-    assert ask["flag"] == answers.LEFT and ask["answers"] == [] and ask["free"] is None
-    assert post({"mark": mark, "key": "B"}, left).status_code == 409 and machine.sent == []
-    machine.session(left, state="idle")
-    assert shown(left)["ask"] is None  # nor does it take a new prompt
-    assert reading(screen("left"), QUESTION)["kind"] == "text"  # for another session the row means nothing
-    rows = screen("left").replace(f"resume {left}", f"resume, then select my name ({left[:20]}\n{left[20:]})")
-    assert answers.read_codex_screen(rows, None, False, left) is None  # a session with a name, in a narrow pane
-    back = rows[:rows.index("\x1b[1m›\x1b[0m \x1b[2mAsk")] + "\x1b[1;2m› \x1b[0mthe prompt of the session taken up again\n\n" + "\x1b[1m›\x1b[0m \x1b[2mAsk Codex to do anything\x1b[0m\n"
-    assert answers.read_codex_screen(back, None, False, left)["kind"] == "prompt"
+def test_the_window_of_another_session_gets_nothing(machine):
+    """Two sessions wait in two windows. After /new or a change in the Command Center a window has another title."""
+    machine.session(SID)
+    machine.session(OTHER)
+    machine.titles, machine.programs = {"%8": OTHER, "%9": SID}, {"%8": "Sl+  codex", "%9": "Sl+  codex"}
+    mark = shown()["ask"]["mark"]
+    assert post({"mark": mark, "key": "1"}).status_code == 200
+    assert [args[2] for args, _ in machine.sent] == ["%9"]
+    machine.sent.clear()
+    machine.titles["%9"] = "01a2bf31-85b8-7aa3-b488-b74f0..."
+    assert post({"mark": mark, "key": "1"}).status_code == 409 and machine.sent == []
 
 
 def test_a_command_that_was_allowed_shows_the_session_at_work(machine):
-    machine.session("s1")
+    machine.session(SID)
     machine.shown = raw("busy")
     assert (shown()["state"], shown()["ask"]) == ("working", None)
 
 
 def test_a_question_of_codexs_own_tool_is_said_to_wait(machine):
-    machine.session("s1", state="working", tool="request_user_input")
+    machine.session(SID, state="working", tool="request_user_input")
     machine.shown = raw("ask")
     session = shown()
     assert session["state"] == "waiting" and session["ask"]["flag"] == answers.UNKNOWN
@@ -395,7 +442,7 @@ def test_a_question_of_codexs_own_tool_is_said_to_wait(machine):
 
 
 def test_an_approval_is_answered_only_while_its_command_is_the_one_seen(machine):
-    machine.session("s1")
+    machine.session(SID)
     mark = shown()["ask"]["mark"]
     machine.shown = raw("noreason")
     assert post({"mark": mark, "key": "1"}).status_code == 409 and machine.sent == []
@@ -406,7 +453,7 @@ def test_an_approval_is_answered_only_while_its_command_is_the_one_seen(machine)
 
 @pytest.mark.parametrize("then", ["lines", "idle", "busy", "title", "typing", "ask"])
 def test_the_pane_is_read_once_more_right_before_the_key(machine, monkeypatch, then):
-    machine.session("s1")
+    machine.session(SID)
     mark, whole = shown()["ask"]["mark"], live.live_sessions
 
     def and_then_it_changes(now=None):
@@ -418,9 +465,37 @@ def test_the_pane_is_read_once_more_right_before_the_key(machine, monkeypatch, t
     assert late.status_code == 409 and "another question" in late.json()["detail"] and machine.sent == []
 
 
+def test_the_title_is_read_with_the_screen_right_before_the_key(machine, monkeypatch):
+    machine.session(SID)
+    mark, panes = shown()["ask"]["mark"], live._codex_panes
+
+    def and_then_the_window_changes(sids):
+        found = panes(sids)
+        if len(calls) == 1:  # the second look at the titles is the last one before the pane is read
+            machine.titles["%9"] = OTHER
+        calls.append(sids)
+        return found
+    calls = []
+    monkeypatch.setattr(live, "_codex_panes", and_then_the_window_changes)
+    assert post({"mark": mark, "key": "1"}).status_code == 409 and len(calls) == 2 and machine.sent == []
+
+
+def test_no_text_and_no_enter_go_to_a_window_that_changed(machine, monkeypatch):
+    ask = {**reading(screen("cmd")), "session": SID}
+    sent = answers._keys
+    monkeypatch.setattr(answers, "_keys", lambda pane, *keys, **how: sent(pane, *keys, **how) and not machine.titles.update({"%9": OTHER}))
+    machine.next = [raw("interrupted")]
+    assert "not sent" in answers.send("%9", ask, None, "use a temp folder") and machine.keys() == ["3"]
+    machine.sent.clear()
+    machine.titles, machine.shown = {"%9": SID}, raw("idle")
+    monkeypatch.setattr(answers, "_paste", lambda pane, text: not machine.titles.update({"%9": OTHER}))
+    assert "Enter was not pressed" in answers.send("%9", {**reading(screen("idle"), waiting=False), "session": SID}, None, "go on")
+    assert machine.keys() == []
+
+
 @pytest.mark.parametrize("name", ["title", "long", "small", "cutoptions", "grant", "ask", "blankreason"])
 def test_no_answer_is_taken_for_a_flagged_prompt(machine, name):
-    machine.session("s1")
+    machine.session(SID)
     machine.shown = raw(name)
     ask = shown()["ask"]
     for body in ({"key": "1"}, {"text": "no"}):
@@ -431,7 +506,7 @@ def test_no_answer_is_taken_for_a_flagged_prompt(machine, name):
 
 @pytest.mark.parametrize("name", ["cmd", "patchout"])
 def test_another_machine_gets_neither_the_command_nor_a_mark_and_may_not_answer(machine, monkeypatch, name):
-    machine.session("s1")
+    machine.session(SID)
     machine.shown = raw(name)
     mark = shown()["ask"]["mark"]
     monkeypatch.setenv("WW_DASHBOARD_PASSWORD", "pw")
@@ -441,12 +516,12 @@ def test_another_machine_gets_neither_the_command_nor_a_mark_and_may_not_answer(
     assert ask["command"] is None and ask["mark"] is None and ask["question"]
     assert ask["answers"][1]["label"] == "Yes, and don't ask again …"  # the rest names the command
     assert not re.search("SECRET_TOKEN|touch probe|hello", answer.text)
-    refused = far.post("/api/v2/sessions/s1/answer", json={"mark": mark, "key": "1"}, headers=HEADER, auth=("coworker", "pw"))
+    refused = far.post(f"/api/v2/sessions/{SID}/answer", json={"mark": mark, "key": "1"}, headers=HEADER, auth=("coworker", "pw"))
     assert refused.status_code == 403 and machine.sent == []
 
 
 def test_the_command_is_kept_nowhere(machine, caplog):
-    machine.session("s1")
+    machine.session(SID)
     caplog.set_level("DEBUG")
     ask = shown()["ask"]
     assert "SECRET_TOKEN" in ask["command"]
@@ -458,7 +533,7 @@ def test_the_command_is_kept_nowhere(machine, caplog):
 
 
 def test_a_refusal_with_a_text_goes_to_the_line_it_leaves(machine):
-    machine.session("s1")
+    machine.session(SID)
     machine.next = [raw("interrupted")]
     assert post({"mark": shown()["ask"]["mark"], "text": "use a temp folder"}).status_code == 200
     assert machine.keys() == ["3", "use a temp folder", "Enter"]
@@ -468,20 +543,20 @@ def test_a_refusal_with_a_text_goes_to_the_line_it_leaves(machine):
 def test_the_text_of_a_refusal_goes_to_no_other_screen(machine, then):
     """After the key of "No" the next approval may be up, where Enter would take its marked answer: Yes."""
     machine.next = [raw(then)]
-    assert "not sent" in answers.send("%9", reading(screen("cmd")), None, "use a temp folder")
+    assert "not sent" in answers.send("%9", {**reading(screen("cmd")), "session": SID}, None, "use a temp folder")
     assert machine.keys() == ["3"]
 
 
-@pytest.mark.parametrize("then", ["cmd", "ask", "title"])
+@pytest.mark.parametrize("then", ["cmd", "ask", "title", "newdialog_180", "center_180"])
 def test_enter_is_not_pressed_when_a_prompt_came_after_the_text(machine, monkeypatch, then):
     monkeypatch.setattr(answers, "_paste", lambda pane, text: setattr(machine, "shown", raw(then)) or True)
-    assert "Enter was not pressed" in answers.send("%9", reading(screen("idle"), waiting=False), None, "go on")
+    assert "Enter was not pressed" in answers.send("%9", {**reading(screen("idle"), waiting=False), "session": SID}, None, "go on")
     assert machine.keys() == []
 
 
 def test_a_text_question_and_an_idle_session_get_their_text_as_one_paste(machine):
     """Codex takes an Enter right after typed letters for a new line, so the letter of an answer is pasted too."""
-    machine.session("s1", state="idle", question=QUESTION)
+    machine.session(SID, state="idle", question=QUESTION)
     machine.shown = raw("text")
     ask = shown()["ask"]
     assert ask["kind"] == "text" and post({"mark": ask["mark"], "key": "B"}).status_code == 200
@@ -489,7 +564,7 @@ def test_a_text_question_and_an_idle_session_get_their_text_as_one_paste(machine
     assert "-p" in machine.sent[1][0]
     assert post({"mark": ask["mark"], "key": "C"}).status_code == 409
     machine.sent.clear()
-    machine.session("s1", state="idle")
+    machine.session(SID, state="idle")
     machine.shown = raw("idle")
     assert post({"mark": shown()["ask"]["mark"], "text": 'say "hi" $(id)\nand why'}).status_code == 200
     assert machine.keys() == ['say "hi" $(id)\nand why', "Enter"]
@@ -499,7 +574,7 @@ def test_a_text_question_and_an_idle_session_get_their_text_as_one_paste(machine
 @pytest.mark.parametrize("name", ["cmd", "idle"])
 def test_a_text_that_codex_would_run_as_a_command_is_refused(machine, name, text):
     """A line that begins with ! is a shell command in Codex, run without a question, also when it was pasted."""
-    machine.session("s1", state="waiting" if name == "cmd" else "idle")
+    machine.session(SID, state="waiting" if name == "cmd" else "idle")
     machine.shown = raw(name)
     refused = post({"mark": shown()["ask"]["mark"], "text": text})
     assert refused.status_code == 409 and "!" in refused.json()["detail"] and machine.sent == []
@@ -508,7 +583,7 @@ def test_a_text_that_codex_would_run_as_a_command_is_refused(machine, name, text
 def test_a_text_that_stays_on_the_line_is_said_not_to_be_sent(machine):
     """Seen with a text that ends in a word with @: Enter took a file from the list that had opened."""
     machine.shown, machine.next = raw("idle"), [raw("typing")]
-    assert "was not sent" in answers.send("%9", reading(screen("idle"), waiting=False), None, "look at @notes")
+    assert "was not sent" in answers.send("%9", {**reading(screen("idle"), waiting=False), "session": SID}, None, "look at @notes")
 
 
 def test_the_result_has_the_parts_the_page_and_the_terminal_dashboard_draw(machine):

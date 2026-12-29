@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import time
 
 import pytest
 
@@ -14,6 +15,7 @@ pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import expect  # noqa: E402
 
 from test_pages import ANSWER_SCREENS, go  # noqa: E402
+from ww import codex_title  # noqa: E402
 from ww.dashboard import answers, live  # noqa: E402
 
 
@@ -23,7 +25,7 @@ class Tmux:
 
     def __call__(self, *args, data=None):
         if args[0] == "capture-pane":
-            return subprocess.CompletedProcess(args, 0, (ANSWER_SCREENS / "codex" / f"{self.name}.txt").read_bytes(), b"")
+            return subprocess.CompletedProcess(args, 0, (ANSWER_SCREENS / "codex" / f"{self.name}.txt").read_bytes().rstrip() + b" cx-1\n", b"")
         self.sent.append(data.decode() if data else args[-1])
         self.name = self.after.get(args[-1], self.name)
         return subprocess.CompletedProcess(args, 0, b"", b"")
@@ -33,10 +35,11 @@ class Tmux:
 def tmux(board, monkeypatch):
     """One waiting session of Codex, in pane %9 while `panes` has it."""
     tmux = Tmux()
-    tmux.panes = {"cx-1": {"tmux": "cx", "pane": "%9"}}
+    tmux.panes, tmux.titled = {"cx-1": {"tmux": "cx", "pane": "%9"}}, True
     monkeypatch.setattr(answers, "_tmux", tmux)
     monkeypatch.setattr(live, "_codex_panes", lambda sids: tmux.panes)
     monkeypatch.setattr(live, "process_runs", lambda folder: True)
+    monkeypatch.setattr(codex_title, "is_set", lambda: tmux.titled)
     board.live.put("cx-1", "waiting", agent="codex")
     del board.live.alive["cx-1"]  # Claude Code's list does not have it
     return tmux
@@ -79,6 +82,32 @@ def test_what_takes_no_answer_says_why(page, board, tmux, name, why):
     box = ask_box(page, board)
     expect(box).to_contain_text(f"answer in the terminal: {why}")
     expect(box.locator("button, input, pre, .live-answer")).to_have_count(0)
+
+
+@pytest.mark.parametrize("state", ["waiting", "idle"])
+def test_without_the_title_the_card_says_what_to_add(page, board, tmux, state):
+    tmux.panes, tmux.titled = {}, False
+    board.live.put("cx-1", state, agent="codex")
+    del board.live.alive["cx-1"]
+    box = ask_box(page, board)
+    expect(box).to_contain_text('add terminal_title = ["thread-id"] under [tui] in ~/.codex/config.toml')
+    expect(box.locator("button, input, pre")).to_have_count(0)
+
+
+def test_the_line_takes_the_next_prompt_after_a_quick_reply(page, board, tmux):
+    """The session worked and was done between two looks of the page, and its line reads as before."""
+    def idle(ago):
+        board.live.put("cx-1", "idle", agent="codex", since=int(time.time()) - ago)
+        del board.live.alive["cx-1"]
+    tmux.name = "line_180"
+    idle(60)
+    line = ask_box(page, board).locator(".live-free")
+    line.fill("one")
+    line.press("Enter")
+    expect(line).to_be_disabled()
+    idle(2)
+    expect(line).to_be_enabled()
+    expect(line).to_have_value("")
 
 
 def test_another_machine_sees_no_command_of_codex(page, board, tmux):

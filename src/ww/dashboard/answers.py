@@ -26,6 +26,8 @@ import re
 import subprocess
 import time
 
+from .. import codex_title
+
 TEXT_LIMIT = 2000  # characters of free text
 RULE = re.compile(r"^\s*─{8,}\s*$")  # the line above a dialog and around the prompt
 TOP = re.compile(r"^\s*─{8,}(?: \S.* ─+)?\s*$")  # the line above the prompt: a teammate's or a named session's has its name in it
@@ -319,11 +321,12 @@ CODEX_LINE = re.compile(r" {4,}\d+ ([+ -])")
 STYLES = {"1": "bold", "2": "dim", "3": "italic"}
 CODEX_ROWS = 3000  # of a pane, from its end; a prompt that begins above them is taken as cut
 FORGED = "it holds a line that looks like a prompt of Codex"
-CODEX_LEFT = "To continue this session, run codex resume"  # the row /new, /clear and /fork leave, with the session's id
-LEFT = "another conversation is open in its window"
+CODEX_RULE = re.compile(r"─{20,}$")  # since 0.180.0 the line to type on stands between two of them
 TYPED = "a text stands on its line already"
-NO_PANE = "it was not found in a tmux pane"
-SERVER = "Codex runs it in its background server, which does not tell its window"
+NO_PANE = "no tmux window shows it now; one that was open before the title was set has to be opened again"
+TWO_PANES = "more than one tmux window shows it"
+UNTITLED = (f"its window is not known. To answer here, add {codex_title.LINE} under [tui] in ~/.codex/config.toml, "
+            "or let ww setup do it, and open Codex again")
 
 
 def _styled(screen: str) -> tuple[list[str], list[list[frozenset]]]:
@@ -370,31 +373,25 @@ def _drawn(row: str, style: list[frozenset]) -> set[frozenset]:
 
 
 def _codex_line(rows: list[str], styles: list[list[frozenset]]) -> tuple[int, bool] | None:
-    """The row of the line to type on, and whether it is empty. None when the screen does not end with it."""
-    at = next((i for i in range(len(rows) - 1, -1, -1) if rows[i] and rows[i][0] != " "), None)
+    """The row where the line to type on begins, and whether it is empty. None when the screen does not end with it."""
+    left = [i for i in range(len(rows)) if rows[i] and rows[i][0] != " "][-3:]
+    ruled = len(left) == 3 and CODEX_RULE.match(rows[left[2]]) and rows[left[0]] == rows[left[2]]
+    at = left[1] if ruled else left[-1] if left else None
     if at is None or rows[at][0] != "›" or styles[at][0] != {"bold"}:  # a sent prompt has it dim, a dialog's answer in color
         return None
-    return at, rows[at] == CODEX_EMPTY and _drawn(rows[at][1:], styles[at][1:]) == {frozenset({"dim"})}
+    if not ruled and CODEX_OPTION.match(rows[at]) and any(CODEX_OPTION.match(row) for row in (rows[at - 1], *rows[at + 1:at + 2])):
+        return None  # the marked answer of a dialog: Enter would take it
+    empty = rows[at] == CODEX_EMPTY and _drawn(rows[at][1:], styles[at][1:]) == {frozenset({"dim"})}
+    return (left[0], empty and left[2] - at == 1) if ruled else (at, empty)
 
 
-def _codex_left(rows: list[str], styles: list[list[frozenset]], sid: str) -> bool:
-    """Whether the owner left this session for a new one. That one has no record before its first prompt is sent."""
-    at = next((i for i in range(len(rows) - 1, -1, -1) if rows[i].startswith(CODEX_LEFT)), None)
-    if at is None or any(row.startswith("›") and "dim" in style[0] for row, style in zip(rows[at:], styles[at:])):
-        return False
-    named = re.search(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", "".join(rows[at:at + 5]).replace(" ", ""))
-    return bool(named) and named.group() == sid
-
-
-def read_codex_screen(screen: str, question: str | None, waiting: bool, sid: str = "") -> dict | None:
+def read_codex_screen(screen: str, question: str | None, waiting: bool) -> dict | None:
     """What a session of Codex waits on, from its screen. None when it asks nothing: a turn runs, or it is idle and its line is not empty.
 
     A session that waits and whose screen is not surely read gets a flag and no answers.
     """
     rows, styles = _styled(screen)
     last = next((i for i in range(len(rows) - 1, -1, -1) if rows[i]), None)
-    if _codex_left(rows, styles, sid):
-        return codex_flagged(LEFT, question) if waiting else None
     if last is not None and rows[last] == CODEX_FOOT:
         return _codex_approval(rows, styles, last)
     line = _codex_line(rows, styles)
@@ -409,9 +406,9 @@ def read_codex_screen(screen: str, question: str | None, waiting: bool, sid: str
     return codex_flagged(TYPED if line else UNKNOWN, question) if waiting else None
 
 
-def codex_flagged(flag: str, question: str | None = None, seen: str = "") -> dict:
-    """What a waiting session of Codex shows that takes no answer from here, with the reason."""
-    kind, question = ("text", question) if question else ("permission", seen or "Codex waits for you")
+def codex_flagged(flag: str, question: str | None = None, seen: str = "", waiting: bool = True) -> dict:
+    """What a session of Codex shows that takes no answer from here, with the reason."""
+    kind, question = ("text", question) if question else ("permission", seen or "Codex waits for you") if waiting else ("prompt", "")
     return {"kind": kind, "question": question, "answers": [], "free": None, "command": None,
             "flag": flag, "mark": mark(kind, question, [], flag), "agent": "codex"}
 
@@ -504,16 +501,21 @@ def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess 
         return None
 
 
-def screen(pane: str) -> tuple[str, int | None, int | None] | None:
+def screen(pane: str, codex: str | None = None) -> tuple[str, int | None, int | None] | None:
     """A pane's text now, earlier lines first, with its colors; its width and height. None when tmux cannot read it.
 
-    One call to tmux gives all three, so the size is that of the text.
+    One call to tmux gives all three, so the size is that of the text. For a session of Codex it gives the title too:
+    a pane that does not show this session at this moment cannot be read.
     """
     done = _tmux("capture-pane", "-p", "-e", "-S", "-", "-t", pane, ";",
-                 "display-message", "-p", "-t", pane, "#{pane_width} #{pane_height} #{alternate_on}")
+                 "display-message", "-p", "-t", pane, "#{pane_width} #{pane_height} #{alternate_on}" + (" #{pane_title}" if codex else ""))
     if not done or done.returncode != 0:
         return None
     *lines, size = _rows(done.stdout.decode("utf-8", "replace"))
+    if codex:
+        size, title = " ".join(size.split(" ")[:3]), " ".join(size.split(" ")[3:])
+        if title not in codex_title.titles(codex):
+            return None
     if not re.fullmatch(r"\d+ \d+ [01]", size):
         return None
     width, height, second = map(int, size.split())
@@ -541,8 +543,9 @@ def read(pane: str, question: str | None) -> dict | None:
 
 def read_codex(pane: str, question: str | None, waiting: bool, sid: str) -> dict | None:
     """What the session of Codex in a pane waits on, as `read` for Claude Code."""
-    found = screen(pane)
-    return read_codex_screen(found[0], question, waiting, sid) if found else codex_flagged(NO_PANE, question) if waiting else None
+    found = screen(pane, sid)
+    ask = read_codex_screen(found[0], question, waiting) if found else codex_flagged(NO_PANE, question) if waiting else None
+    return ask and {**ask, "session": sid}
 
 
 def _keys(pane: str, *keys: str, literal: bool = True) -> bool:
@@ -566,7 +569,7 @@ def _takes_text(pane: str, ask: dict, empty: bool = True) -> bool:
     "Type something else" opens a line in the dialog itself, whose footer then says "enter to submit". "No" closes a
     permission prompt and leaves the session at its prompt line. Anything else on the screen is no such line.
     """
-    found = screen(pane)
+    found = screen(pane, ask.get("session"))
     if found is None:
         return False
     if ask.get("agent") == "codex":
@@ -594,11 +597,11 @@ def _opens(pane: str, ask: dict) -> bool:
     return False
 
 
-def _codex_kept(pane: str) -> str:
+def _codex_kept(pane: str, sid: str) -> str:
     """What to say when the text still stands on the line after Enter, which took something from a list that had opened."""
     for _ in range(10):
         time.sleep(0.1)
-        found = screen(pane)
+        found = screen(pane, sid)
         line = found and _codex_line(*_styled(found[0]))
         if not line or line[1]:
             return ""
@@ -631,7 +634,7 @@ def send(pane: str, ask: dict, key: str | None, text: str | None) -> str:
             return "The text was put into the pane, but Enter was not pressed: the pane shows something else by now."
         if not _keys(pane, "Enter", literal=False):
             return "tmux could not reach the session's pane."
-        return _codex_kept(pane) if codex else ""
+        return _codex_kept(pane, ask["session"]) if codex else ""
     if key not in keys:
         return "The question has no such answer."
     if not _keys(pane, key):

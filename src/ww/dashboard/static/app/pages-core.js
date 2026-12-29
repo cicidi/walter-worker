@@ -937,6 +937,12 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
         if (button.disabled) el.dataset.sign = ""; // a prompt was sent, and the session is ready for the next one
         else suggest(button, s.ask.suggestion);
       }
+      const sent = el.querySelector(".live-free:disabled");
+      if (sent && s.ask?.kind === "prompt" && el.dataset.since !== String(s.since)) { // it was done before this look at it
+        sent.value = "";
+        el.dataset.sign = "";
+      }
+      el.dataset.since = s.since;
       const sign = s.ask ? JSON.stringify([s.ask.mark, data.can_send, data.can_send ? null : s.ask.suggestion, s.ask.question, s.ask.answers]) : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
