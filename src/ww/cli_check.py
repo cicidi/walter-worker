@@ -487,6 +487,19 @@ def check_old_names(home: Path) -> Result:
     return True, "these are still in use, and a later version ends them:" + "".join(f"\n    {line}" for line in said)
 
 
+# ── the data of an older install (DSGN-Y) ────────────────────────────────────
+
+
+def check_old_data(home: Path) -> Result:
+    """Projects and features in the older form, which nothing reads. Without them this check does not apply."""
+    from . import old_layout
+    found = old_layout.found()
+    if not found:
+        return None
+    return False, (f"{' and '.join(found)} in {_shown(places.folder(), home)} came from an older install and are not read. "
+                   "To convert them: ww migrate; to see first what it does: ww migrate --dry-run")
+
+
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
@@ -495,6 +508,7 @@ QUICK = {
     "tmux": check_tmux,
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
+    "old data": check_old_data,
 }
 
 
