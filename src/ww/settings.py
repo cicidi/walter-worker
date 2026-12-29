@@ -491,11 +491,13 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    places.mkdir(file.parent)
-    from .options import _write_atomic
+    from .config import write_whole
 
-    # The file may be a link into the user's own dotfiles: write what it points at.
-    _write_atomic(file.resolve(), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    try:
+        places.mkdir(file.parent)
+        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+    except OSError as exc:
+        raise Refused(f"{file} is not changed: {exc}") from exc
     return value
 
 
