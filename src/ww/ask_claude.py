@@ -43,6 +43,9 @@ class Claude(Tool):
             if isinstance(held, dict) and held.get("env"):
                 raise Refused(f"Claude Code sets the variables under `env` in {file} above ours, and they could lead the text to another service")
 
+    def environment(self, seat: Seat | None = None) -> dict[str, str]:
+        return {**super().environment(seat), "DISABLE_AUTOUPDATER": "1"}  # what is left running is ended, and an update must not be cut
+
     def login(self, provider: str) -> None:
         self._refuse_other_settings()
         if settings.get("llm.keep_claude_env"):
