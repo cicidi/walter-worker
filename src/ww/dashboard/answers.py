@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import time
+import unicodedata
 
 from .. import codex_title
 from ..analytics import codex as codex_files
@@ -32,7 +33,7 @@ from ..analytics import codex as codex_files
 TEXT_LIMIT = 2000  # characters of free text
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\ud800-\udfff]")  # in a text they could end the paste and press keys
 # Why a pane takes no key now, by the word `_look` gets from tmux.
-HELD = {"copy": "the pane is in copy mode, where a key scrolls. Leave that mode first (Enter, then q)",
+HELD = {"copy": "the pane is in copy mode, where a key scrolls. Leave that mode first (q)",
         "sync": "synchronize-panes is on there, so the key would go to every pane of the window"}
 RULE = re.compile(r"^\s*─{8,}\s*$")  # the line above a dialog and around the prompt
 TOP = re.compile(r"^\s*─{8,}(?: \S.* ─+)?\s*$")  # the line above the prompt: a teammate's or a named session's has its name in it
@@ -320,13 +321,14 @@ CODEX_OPTION = re.compile(r"[› ] (\d{1,2})\. (\S.*)$")
 CODEX_KEY = re.compile(r" \((?:esc|[a-z])\)$")  # the letter that gives the same answer
 CODEX_CUT = re.compile(r"  \[… \d+ lines?\]")
 CODEX_SAYS = {CODEX_RUN: re.compile(r"  (?:Environment|Reason|Permission rule): "), CODEX_EDIT: re.compile(r"  (?:Description|Destination): ")}
+CODEX_BLANK = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")  # not seen, though Unicode calls them letters or marks
 CODEX_RUNS = re.compile(r"[•◦] .*\([^()]*esc to interrupt\)$")
 CODEX_FILE = re.compile(r"(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$")  # in a patch; a line of a file has a sign before it
 STYLES = {"1": "bold", "2": "dim", "3": "italic"}
 CODEX_ROWS = 3000  # of a pane, from its end; a prompt that begins above them is taken as cut
 FORGED = "it holds a line that looks like a prompt of Codex"
 CODEX_RULE = re.compile(r"─{20,}$")  # since 0.180.0 the line to type on stands between two of them
-UNSURE = "it is not certain which edit it asks for"
+UNSURE = "it is not certain what it asks for"
 TYPED = "a text stands on its line already"
 NO_PANE = "no tmux window shows it now; one that was open before the title was set has to be opened again"
 TWO_PANES = "more than one tmux window shows it"
@@ -455,9 +457,12 @@ def _codex_approval(rows: list[str], styles: list[list[frozenset]], foot: int, s
             command = box and "\n".join([rows[box][4:], *(row[2:] for row in rows[box + 1:first])]).rstrip("\n")
             top, first = (top, box or first)
         said = _codex_said(rows[top:first], CODEX_SAYS[title])
+        if title == CODEX_RUN:
+            command, where = _codex_command(sid, command) if command else (None, [])
+            said = [*where, *said] if said is not None and box else None
         if title == CODEX_EDIT and said:
             command = _codex_edit(sid, [row.partition(": ")[2] for row in said if row.startswith("Destination: ")])
-        flag = UNKNOWN if said is None or not command and title == CODEX_RUN else None if command else UNSURE
+        flag = UNKNOWN if said is None else None if command else UNSURE
     if flag:
         return codex_flagged(flag, seen=title if len(titles) == 1 else "")
     question = " · ".join([*said, title])
@@ -479,18 +484,42 @@ def _codex_said(rows: list[str], known: re.Pattern) -> list[str] | None:
     return said
 
 
+def _codex_shown(text: str) -> str:
+    """A text of the model with a name in the place of each sign that is not seen."""
+    return "".join(f"<U+{ord(c):04X}>" if c not in "\n\t" and (unicodedata.category(c)[0] == "C" or CODEX_BLANK.match(c)) else c for c in text)
+
+
+def _codex_command(sid: str, drawn: str) -> tuple[str | None, list[str]]:
+    """The command of a prompt as the model wrote it, and the folder and the shell the call names. None for one of two that are drawn alike.
+
+    Codex draws no tab and no sign that is not seen. A command that is not in the session's own file stays as it is drawn.
+    """
+    def bare(text: str) -> str:
+        return "".join(c for c in text if not c.isspace() and unicodedata.category(c)[0] != "C")
+
+    found = {(call["text"], str(call.get("workdir") or ""), str(call.get("shell") or ""))
+             for call in codex_files.open_calls(sid) if isinstance(call["text"], str) and bare(call["text"]) == bare(drawn)}
+    if not found:
+        return drawn, []
+    if len(found) > 1:
+        return None, []
+    text, folder, shell = found.pop()
+    return _codex_shown(text), [f"{name}: {_codex_shown(value)}" for name, value in (("Folder", folder), ("Shell", shell)) if value]
+
+
 def _codex_edit(sid: str, files: list[str]) -> str | None:
     """The edit an approval asks for, as the model gave it. None when it is not certain that it is this one.
 
     The prompt names only the files. Codex draws the edit above it, but there it can be cut, scrolled away or be another
     one of the same files. So the text is taken from the session's own file, while one call and no other has no result.
     """
-    text = codex_files.open_call(sid) or ""
+    calls = codex_files.open_calls(sid)
+    text = calls[0]["text"] if len(calls) == 1 and isinstance(calls[0]["text"], str) else ""
     named = CODEX_FILE.findall(text)
     same = [[file == name or file.endswith("/" + name) for name in named] for file in files]
     if len(named) != len(files) or not all(map(any, same)) or not all(map(any, zip(*same))) or UNSEEN.search(re.sub(r"[\n\t]", "", text)):
         return None
-    return text
+    return _codex_shown(text)
 
 
 # ---- tmux --------------------------------------------------------------------------------------

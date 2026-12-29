@@ -18,9 +18,12 @@ SECTION = "[tui]  # added by walter-worker\n"  # when the file has none
 SHOWN = 29  # characters of an id that Codex 0.154.0 and 0.180.0 write into a title, and then three points
 
 
+TURNS = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"  # Codex 0.154.0 shows one of them behind the id when a turn begins
+
+
 def titles(sid: str) -> set[str]:
     """What the title of a window is while it shows this session."""
-    return {sid, sid[:SHOWN] + "..."}
+    return {name + end for name in (sid, sid[:SHOWN] + "...") for end in ("", *(f" {sign}" for sign in TURNS))}
 
 
 def config() -> Path:

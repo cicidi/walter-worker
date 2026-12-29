@@ -281,6 +281,39 @@ def test_two_files_of_an_edit_have_to_be_the_two_of_the_prompt(calls):
     assert reading(made_up("addtwo", ("/new2.txt", "/sub/new.txt")))["flag"] == answers.UNSURE  # both have the first name
 
 
+@pytest.mark.parametrize("sign", ["\u200d", "\u00ad", "\u061c", "\U000e0041", "\ufe0f", "\u3164"])
+def test_a_sign_of_an_edit_that_is_not_seen_is_named(calls, sign):
+    """An emoji can be two that such a sign joins, so it is no reason to take no answer."""
+    calls([(OUTSIDE.replace("hello", f"hel{sign}lo"), False)])
+    assert reading(screen("patchout"))["command"] == OUTSIDE.replace("hello", f"hel<U+{ord(sign):04X}>lo")
+
+
+TAB = "touch\ta.txt \U0001f468\u200d\U0001f469.txt"  # Codex draws no tab: "toucha.txt"
+
+
+def test_a_command_is_shown_as_the_model_wrote_it(calls):
+    calls([(TAB, False)])
+    ask = reading(screen("tab_180"))
+    assert ask["flag"] is None and ask["command"] == "touch\ta.txt \U0001f468<U+200D>\U0001f469.txt"
+    calls([(TAB, False), ("make", False)])  # the prompt has the command, so another open call does not matter
+    assert reading(screen("tab_180"))["command"].startswith("touch\ta.txt")
+    calls([("make", False)])  # not in the file: as it is drawn
+    assert reading(screen("tab_180"))["command"].startswith("toucha.txt")
+    calls([(TAB, False), (TAB.replace("\t", ""), False)])  # both are drawn alike
+    assert reading(screen("tab_180"))["flag"] == answers.UNSURE
+
+
+def test_the_folder_and_the_shell_of_a_command_are_named(calls):
+    """Codex's own prompt names neither."""
+    plain = reading(screen("cmd"))
+    call = {"type": "function_call", "name": "exec_command", "arguments": json.dumps(
+        {"cmd": plain["command"], "workdir": "/etc", "shell": "/bin/od\u200dd"})}
+    calls([(call, False)])
+    ask = reading(screen("cmd"))
+    assert ask["command"] == plain["command"] and ask["question"] == "Folder: /etc · Shell: /bin/od<U+200D>d · " + plain["question"]
+    assert ask["mark"] != plain["mark"]
+
+
 def test_the_file_of_the_session_has_to_be_one_and_whole(calls):
     calls([(EVIL, False)], [(OUTSIDE, False)])  # Codex was killed in the turn before
     assert reading(screen("patchout"))["command"] == OUTSIDE
@@ -403,7 +436,8 @@ def post(body: dict, sid: str = SID, **kwargs):
     return client(**kwargs).post(f"/api/v2/sessions/{sid}/answer", json=body, headers=HEADER)
 
 
-@pytest.mark.parametrize("title", [SID, SID[:29] + "..."])
+# 0.154.0 shows a sign that turns behind the id for about 40 ms when a turn begins.
+@pytest.mark.parametrize("title", [SID, SID[:29] + "...", SID[:29] + "... ⠋", SID[:29] + "... ⠸"])
 def test_the_pane_of_a_session_is_the_one_with_its_id_as_the_title(machine, title):
     machine.session(SID, tmux="of another window")  # what the hooks see in a server of all windows
     machine.titles = {"%8": "zsh", "%9": title}
@@ -422,7 +456,7 @@ def says_only(machine, flag: str, sid: str = SID) -> None:
         assert post({"mark": ask["mark"], **body}, sid).status_code == 409 and machine.sent == []
 
 
-@pytest.mark.parametrize("titles", [{}, {"%9": "zsh"}, {"%9": OTHER}, {"%9": SID[:28] + "..."}, {"%9": SID[:29]}, {"%9": f"see {SID}"}, {"%9": f"{SID} | proj"}])
+@pytest.mark.parametrize("titles", [{}, {"%9": "zsh"}, {"%9": OTHER}, {"%9": SID[:28] + "..."}, {"%9": SID[:29]}, {"%9": f"see {SID}"}, {"%9": SID[:29] + "... x"}, {"%9": SID[:29] + "... ⠋⠋"}, {"%9": f"{SID} | proj"}])
 def test_a_session_that_no_window_names_exactly_takes_no_answer(machine, titles):
     """Also when the id stands in a longer title: the name of a session, its first prompt, can hold any text."""
     machine.session(SID, tmux="cx")
@@ -666,7 +700,7 @@ def test_a_text_with_control_characters_is_refused(machine, name, text):
     assert refused.status_code == 409 and "control characters" in refused.json()["detail"] and machine.sent == []
 
 
-@pytest.mark.parametrize(("held", "why"), [("copy", "copy mode"), ("sync", "synchronize-panes")])
+@pytest.mark.parametrize(("held", "why"), [("copy", "Leave that mode first (q)."), ("sync", "synchronize-panes")])
 def test_a_pane_that_takes_no_key_gets_none(machine, monkeypatch, held, why):
     machine.session(SID)
     mark = shown()["ask"]["mark"]
@@ -711,6 +745,33 @@ def test_an_answer_that_was_asked_for_before_the_last_one_was_given_is_refused(m
     monkeypatch.setattr(live, "live_sessions", and_meanwhile_another_is_given)
     late = live.answer(SID, mark, "1", None)
     assert inside[1][0] == 200 and late[0] == 409 and "just" in late[1] and machine.keys() == ["1"]
+
+
+@pytest.mark.parametrize("content", [b"9999999999.0", b"x", b"nan", b"\xff\xfe", b"1.2.3"])
+def test_a_time_to_come_or_damaged_content_in_the_lock_stops_nothing(machine, content):
+    machine.session(SID)
+    lock = machine.home / ".ww" / "analytics" / "answers" / "%9.lock"
+    lock.parent.mkdir(parents=True)
+    lock.write_bytes(content)
+    machine.next = [raw("busy")]
+    assert live.answer(SID, shown()["ask"]["mark"], "1", None) == (200, "") and machine.keys() == ["1"]
+    assert abs(float(lock.read_text()) - time.time()) < 60
+
+
+def test_an_answer_that_was_given_is_not_said_to_be_stopped_by_a_full_disk(machine, monkeypatch):
+    machine.session(SID)
+    mark, opened = shown()["ask"]["mark"], Path.open
+
+    def full(path, *args, **kwargs):
+        file = opened(path, *args, **kwargs)
+        if path.suffix == ".lock":
+            def truncate(size):
+                raise OSError(28, "No space left on device")
+            file.truncate = truncate
+        return file
+    monkeypatch.setattr(Path, "open", full)
+    machine.next = [raw("busy")]
+    assert live.answer(SID, mark, "1", None) == (200, "") and machine.keys() == ["1"]
 
 
 def test_the_next_answer_waits_until_the_answered_prompt_is_gone(machine, monkeypatch):

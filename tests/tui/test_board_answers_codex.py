@@ -5,6 +5,7 @@ screens captured from Codex, through the real reading and the real sending; only
 """
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -60,6 +61,17 @@ def test_an_approval_is_shown_and_allowed(codex):
         assert "touch probe.txt && echo SECRET_TOKEN=abc123" in seen(app) and "1. Yes, proceed" in seen(app)
         press(app, "1. Yes, proceed")
         await until(pilot, lambda: tmux.keys() == ["1"])
+    drive_live(steps)
+
+
+def test_a_tab_in_a_command_is_seen(codex, monkeypatch):
+    codex("tab_180")
+    call = {"text": "touch\ta.txt \U0001f468\u200d\U0001f469.txt"}
+    monkeypatch.setattr(answers.codex_files, "open_calls", lambda sid: [call])
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: len(app.screen.query("Button.answer")) == 3)
+        assert re.search(r"touch\s+a\.txt", seen(app)) and "toucha" not in seen(app)
     drive_live(steps)
 
 

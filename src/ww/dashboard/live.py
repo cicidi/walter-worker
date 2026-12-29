@@ -851,12 +851,17 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
         return _ask(sid, agent, entry, session["state"], session["question"]) or {}
 
     file = places.folder() / "analytics" / "answers" / f"{pane}.lock"
+    stopped = None
     try:
         places.mkdir(file.parent)
         with file.open("a+") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             lock.seek(0)
-            if float(lock.read() or 0) > now:  # when the last answer was given: after this one was asked for
+            try:
+                last = float(lock.read() or 0)  # when the last answer was given
+            except ValueError:
+                last = 0
+            if now < last <= time.time():  # after this one was asked for
                 return 409, "Another answer was just given to this session. Nothing was sent."
             now_asked = ask["mark"] == seen and look()
             if not now_asked or now_asked["mark"] != seen:
@@ -873,5 +878,6 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
     except BlockingIOError:
         return 409, "Another answer is just being given to this session. Nothing was sent."
     except OSError as error:
-        return 409, f"Nothing was sent: {file} cannot be locked ({error})."
+        if stopped is None:  # else only the time of the answer could not be written down
+            return 409, f"Nothing was sent: {file} cannot be locked ({error})."
     return (409 if stopped else 200), stopped

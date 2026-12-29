@@ -37,12 +37,13 @@ def file_of(sid: str) -> Path | None:
     return next((folder() / "sessions").glob(f"*/*/*/rollout-*-{sid}.jsonl"), None)
 
 
-def open_call(sid: str) -> str | None:
-    """The text of the one command or edit in the turn that runs which has no result yet. None when there is another
-    open call beside it, or when it is not certain: an approval can only be about an open call."""
+def open_calls(sid: str) -> list[dict]:
+    """The calls in the turn that runs which have no result yet, each with its `text` when it is a command or an edit.
+
+    An approval can only be about one of them. None are given when the session's file is not certain."""
     files, calls = list((folder() / "sessions").glob(f"*/*/*/rollout-*-{sid}.jsonl")), {}
     if len(files) != 1:
-        return None
+        return []
     try:
         with files[0].open(encoding="utf-8") as lines:
             for line in lines:
@@ -57,11 +58,8 @@ def open_call(sid: str) -> str | None:
                 elif sort.endswith("_call") and payload.get("call_id"):
                     calls[payload["call_id"]] = payload
     except (OSError, ValueError, LookupError, TypeError, AttributeError):
-        return None
-    if len(calls) != 1:
-        return None
-    name, given = _call(*calls.values())
-    return given.get({"Edit": "patch", "Bash": "command"}.get(name))
+        return []
+    return [{**given, "text": given.get({"Edit": "patch", "Bash": "command"}.get(name))} for name, given in map(_call, calls.values())]
 
 
 def about(file: Path) -> dict:
