@@ -181,6 +181,9 @@ ww config get llm.fallback
 ```
 
 A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
+A dashboard password that is set and gives no value closes the dashboard: it answers 503 and says why. The service of
+`ww service install` does not get the variables of your shell, so there the password needs a `command`, or a variable
+in a file of yours in `~/.config/systemd/user/walter-worker-dashboard.service.d/`.
 An environment variable wins over the file; the older places (the plugin options, marker
 files) still work when the file says nothing.
 
