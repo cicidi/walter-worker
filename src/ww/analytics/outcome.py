@@ -228,7 +228,7 @@ def _generate(session_id: str, llm) -> dict:
         if not model_available():
             raise NoKey
 
-        llm = LLMClient(timeout=120, max_retries=1)
+        llm = LLMClient(max_retries=1)
     try:
         answer = llm.chat([{"role": "system", "content": TASK.replace("{language}", language.for_prompt())}, {"role": "user", "content": text}],
                           max_tokens=4000, response_format={"type": "json_object"})

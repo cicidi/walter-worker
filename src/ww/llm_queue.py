@@ -6,7 +6,8 @@ payload needed to redo it, the failed attempts so far and when it was made.
 Three kinds can wait: memory extraction (`capture`), the session summary
 (`summary`) and the handoff (`handoff`). A capture also waits here for the
 search model, for as long as its download takes (memory/search_model.py), and for the lesson store while another
-process has it open. Interactive callers (the dashboard
+process has it open. `ww memory train` leaves a session here whose model gave no answer, as a capture without a
+transcript: its text is read from the database. Interactive callers (the dashboard
 button, `knowledge`) are told the model is not available instead.
 
 `ww llm-queue retry`, which the SessionStart and SessionEnd hooks run in
@@ -55,6 +56,10 @@ def put(kind: str, key: str, payload: dict) -> Path:
         _write(path, {"kind": kind, "payload": payload, "attempts": 0,
                       "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
     return path
+
+
+def waits(kind: str, key: str) -> bool:
+    return _path(kind, key).exists()
 
 
 def count() -> int:

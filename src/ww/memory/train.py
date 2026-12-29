@@ -12,9 +12,7 @@ import logging
 from collections import Counter
 from datetime import datetime, timezone
 
-from .. import language, places
-
-from ww.redact import redact
+from .. import language, llm_queue, places, settings
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +52,9 @@ def run_training_pipeline(
         Stats dict with sessions_processed, lessons_extracted, skills_staged, etc.
     """
     from ww.memory.pending import stage_skill
+    from ww.memory.capture import as_text
     from ww.memory.engine import extract_and_store
+    from ww.memory.llm import ModelUnavailable
     from ww.analytics.db import list_all_sessions as db_list_sessions
     from ww.analytics.db import get_transcript as db_get_transcript
 
@@ -64,6 +64,7 @@ def run_training_pipeline(
         "skills_identified": 0,
         "skills_staged": 0,
         "experiences_stored": 0,
+        "queued": 0,
         "errors": [],
     }
 
@@ -87,6 +88,9 @@ def run_training_pipeline(
         if not session_id:
             continue
 
+        if llm_queue.waits("capture", session_id):
+            continue  # it is done from there; done here too, its lessons would be stored twice
+
         if skip_existing:
             try:
                 existing = mem0_client.search(query=".", filters={"source_session": session_id}, top_k=1)
@@ -103,9 +107,7 @@ def run_training_pipeline(
         if not transcript:
             continue
 
-        transcript_text = "\n".join(
-            f"[{m.get('role', '?')}] {redact(m.get('content') or '')}" for m in transcript
-        )
+        transcript_text = as_text(transcript)
 
         # Skip sessions with too little content to extract meaningful lessons
         content_chars = sum(len(m.get("content", "") or "") for m in transcript)
@@ -122,8 +124,13 @@ def run_training_pipeline(
             stats["lessons_extracted"] += result.stats.get("stored", 0)
             stats["skills_identified"] += len(result.skill_candidates)
         except Exception as exc:
-            logger.error("Session %s failed: %s", session_id, exc)
-            stats["errors"].append(f"{session_id}: {exc}")
+            # As at the end of a session. With memory.capture off the queue would drop it unread.
+            if isinstance(exc, ModelUnavailable) and exc.retry_later and settings.get("memory.capture"):
+                llm_queue.put("capture", session_id, {"session_id": session_id, "transcript_path": "", "cwd": session.get("cwd") or ""})
+                stats["queued"] += 1
+            else:
+                logger.error("Session %s failed: %s", session_id, exc)
+                stats["errors"].append(f"{session_id}: {exc}")
 
         stats["sessions_processed"] += 1
         if stats["sessions_processed"] % 10 == 0:
@@ -174,6 +181,7 @@ def run_training_pipeline(
         f"- **Skills identified:** {stats['skills_identified']}",
         f"- **Skills staged:** {stats['skills_staged']}",
         f"- **Experiences stored:** {stats['experiences_stored']}",
+        f"- **Sessions that wait for the model:** {stats['queued']}",
         "",
         "## Top Skills",
         "",

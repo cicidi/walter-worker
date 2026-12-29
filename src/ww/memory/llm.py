@@ -150,7 +150,7 @@ class LLMClient:
         model: str | None = None,
         base_url: str | None = None,
         api_key: str | None = None,
-        timeout: int = 120,
+        timeout: int | None = None,
         max_retries: int = 3,
         fallback: bool | tuple[str, ...] = True,
     ):
@@ -163,7 +163,7 @@ class LLMClient:
                 "base_url": base_url or "https://api.deepseek.com",
                 "api_key": api_key or os.environ.get("DEEPSEEK_API_KEY", ""),
             }
-        self._timeout = timeout
+        self._timeout = timeout or settings.get("llm.timeout")
         self._max_retries = max_retries
         # True: the cloud model `cloud_llm` allows may stand in for the primary.
         # False: the text may go to the primary only. A tuple of provider names

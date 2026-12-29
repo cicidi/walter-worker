@@ -724,6 +724,9 @@ def register_memory_commands(main_group: click.Group) -> None:
             f"[green]Training complete: {stats['sessions_processed']} sessions, "
             f"{stats['lessons_extracted']} lessons[/green]"
         )
+        if waiting := stats.get("queued"):
+            console.print(f"{waiting} session{' waits' if waiting == 1 else 's wait'} for the model; "
+                          "retried at the next session start or end.")
         if stats["errors"]:
             console.print(f"[yellow]{len(stats['errors'])} errors[/yellow]")
 
