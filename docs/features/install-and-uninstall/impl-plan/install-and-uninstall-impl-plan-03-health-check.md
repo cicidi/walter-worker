@@ -23,7 +23,7 @@ The tasks are done, and the automated cases of the [test plan part](../test-plan
 
 ## Execution order
 
-IMPL-X came first. IMPL-Y, IMPL-Z and IMPL-AA each change what it built. IMPL-AF came last and depends on nothing.
+IMPL-X came first. IMPL-Y, IMPL-Z and IMPL-AA each change what it built. IMPL-AF and IMPL-AH came later and depend on nothing.
 
 ## IMPL-X The command, its results and the session-start report
 
@@ -85,6 +85,18 @@ Verify: TST-FN and TST-FO pass.
 
 Status: done 2026-12-26 (PR #197)
 
+## IMPL-AH — The check of the plugin in OpenCode
+
+The plugin leaves a mark, and `ww check` compares it with OpenCode's last use (DSGN-O, PRD-BC).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/ww/cli_check.py`, `.opencode/coworker-analytics/mark.ts` and `index.ts`
+
+Verify: TST-FQ passes.
+
+Status: done 2026-12-28 (commit `6e647a9a`)
+
 ## Change Log
 
 | Version | Date | Change |
@@ -94,3 +106,5 @@ Status: done 2026-12-26 (PR #197)
 | 0.3 | 2026-12-26 | IMPL-AF done |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.2 | 2026-12-27 | Execution order names IMPL-AF |
+| 0.4.0 | 2026-12-28 | IMPL-AH added (cicidi/walter-worker#285) |
+| 0.4.1 | 2026-12-28 | IMPL-AH done |
