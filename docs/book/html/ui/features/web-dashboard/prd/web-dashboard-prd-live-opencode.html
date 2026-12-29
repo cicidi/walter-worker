@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="web-dashboard--prd-sessions-of-opencode-on-the-live-page">Web Dashboard — PRD: sessions of OpenCode on the Live page</h2>
 <p>This is a part of the <a href="web-dashboard-prd-live-sessions.html">live sessions PRD</a>. It holds what the Live page and the terminal dashboard do for a session of OpenCode, an open source agent that works with the models of many makers. It is requirement R4 of cicidi/walter-worker#273.</p>
-<p>The behavior is in the <a href="../design/web-dashboard-design-live-opencode.html">design part</a>, and the decision is <a href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ard-ea">ARD-EA</a>. Nothing of it is built yet: the <a href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html">plan</a> starts when cicidi/walter-worker#275 is merged.</p>
+<p>The behavior is in the <a href="../design/web-dashboard-design-live-opencode.html">design part</a>, and the decisions are <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EA">ARD-EA</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a> in the <a href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ard-ea">decision history</a>. Nothing of it is built yet: the <a href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html">plan</a> starts when cicidi/walter-worker#275 is merged.</p>
 <h3 id="overview">Overview</h3>
 <p>The Live page shows the running sessions of Claude Code and Codex. A session of OpenCode is missing there, so the owner has to look for its window to learn whether it works or waits. The owner wants every agent to show up in the same places.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
@@ -57,7 +57,7 @@
 <h3 id="user-stories">User Stories</h3>
 <ul>
 <li>As the owner, I see on one page that a session of OpenCode waits for a permission, so that it does not stand still for an hour.</li>
-<li>As the owner, I read the whole command or edit on the card and allow or reject it there, so that I need not find its window.</li>
+<li>As the owner, I read the whole command or edit on the card and allow or refuse it there, so that I need not find its window.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -78,23 +78,24 @@
 </tr>
 <tr>
 <td><strong id="PRD-GJ"><a id="prd-gj"></a><a class="id-ref" href="#PRD-GJ">PRD-GJ</a></strong></td>
-<td>A waiting session of OpenCode is answered from its card: a permission, a question with one choice, a reply that ended with a question, and a new prompt when it is idle. The answer goes to the one request the card showed. When that request is no longer open, nothing is sent and the card says so.</td>
+<td>A permission that a session of OpenCode in a tmux window asks for is answered from its card with &quot;Allow once&quot; or &quot;Reject&quot;. The answer goes to the one request the card showed. When that request is no longer open, nothing is sent and the card says so. Everything else a session waits for is shown, and the card says &quot;answer in the terminal&quot;.</td>
 </tr>
 <tr>
 <td><strong id="PRD-GK"><a id="prd-gk"></a><a class="id-ref" href="#PRD-GK">PRD-GK</a></strong></td>
-<td>The card shows all of what a permission allows. When that is not certain, the card gives the reason and says &quot;answer in the terminal&quot;.</td>
+<td>The card shows all of what &quot;Allow once&quot; lets through, and before the press what a rejection takes with it. When the card cannot show all of it, or does not know the kind of request or the version of OpenCode, it gives the reason and says &quot;answer in the terminal&quot;.</td>
 </tr>
 <tr>
 <td><strong id="PRD-GL"><a id="prd-gl"></a><a class="id-ref" href="#PRD-GL">PRD-GL</a></strong></td>
-<td>The card costs OpenCode nothing: no call waits for it, and no failure of it stops the work. While support for OpenCode is off, no card is written and no answer is taken.</td>
+<td>The card costs OpenCode nothing: no call waits for it, and no failure of it stops the work or switches off the edit gate or the PR mode. While support for OpenCode is off, no card is written and no answer is taken.</td>
 </tr>
 </tbody></table></div>
-<p><a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-DG">PRD-DG</a> (only this machine), <a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a> (typed text is kept nowhere) and <a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a> (no answer for a moment after another question) of the <a href="web-dashboard-prd-live-answers.html">answers PRD</a> hold for OpenCode too.</p>
-<p>The issue asks for the card alone and leaves the answers out, &quot;as for Codex&quot;. <a class="id-ref" href="#PRD-GJ">PRD-GJ</a> and <a class="id-ref" href="#PRD-GK">PRD-GK</a> go further: Codex is answered from its card since cicidi/walter-worker#275, and a trial showed that an answer can be sent to exactly one request of OpenCode. They wait for the owner&#x27;s yes (<a href="../design/web-dashboard-design.html#open-questions">QUES-CX</a>). Without it, a waiting card says &quot;answer in the terminal&quot;, and the other requirements stay as they are.</p>
+<p><a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-DG">PRD-DG</a> (only this machine) and <a class="id-ref" href="web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a> (no answer for a moment after another question) of the <a href="web-dashboard-prd-live-answers.html">answers PRD</a> hold for OpenCode too.</p>
+<p>The issue asked for the card alone. The owner added the answers on 2026-12-28: allow or refuse, and no more (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>).</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
-<li>&quot;Allow always&quot; on the card (<a href="../design/web-dashboard-design.html#open-questions">QUES-CY</a>).</li>
-<li>A question with several parts or several choices. It is answered in the terminal, as for Claude Code.</li>
+<li>A new prompt, an answer to a question of the agent, and any other text from the card (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>).</li>
+<li>&quot;Allow always&quot; (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>).</li>
+<li>An answer to a session outside tmux (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>).</li>
 <li>How full the context is, the cost, and the other figures of the status line.</li>
 <li>A desktop alert when a session of OpenCode waits. The issue does not ask for it.</li>
 </ul>
@@ -116,6 +117,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td>Created with <a class="id-ref" href="#PRD-GG">PRD-GG</a> to <a class="id-ref" href="#PRD-GL">PRD-GL</a> (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-GJ">PRD-GJ</a>, <a class="id-ref" href="#PRD-GK">PRD-GK</a>, <a class="id-ref" href="#PRD-GL">PRD-GL</a>: allow and refuse only, in a tmux window only, and what a failure must not touch (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

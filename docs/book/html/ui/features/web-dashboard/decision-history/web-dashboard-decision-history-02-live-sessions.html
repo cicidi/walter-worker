@@ -41,6 +41,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-EC">ARD-EC</a></td>
+<td>2026-12-28</td>
+<td>A session of OpenCode is answered from its card only when it runs in a tmux window. The lead; the owner can widen it.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-EB">ARD-EB</a></td>
+<td>2026-12-28</td>
+<td>A waiting session of OpenCode is answered from its card with allow or refuse, and with nothing else. The owner.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-EA">ARD-EA</a></td>
 <td>2026-12-28</td>
 <td>A session of OpenCode has a card on the Live page and in <code>ww dashboard</code>, like one of Claude Code or Codex.</td>
@@ -102,10 +112,19 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-EC"><a id="ard-ec"></a><a class="id-ref" href="#ARD-EC">ARD-EC</a></h4>
+<p>A review on 2026-12-28 tried what a model can do with the way of the answer. A command that OpenCode ran without asking opened the socket and allowed the request that was open beside it. In a tmux window the model could do that before, by sending the key to its own pane; outside tmux it could not. The lead therefore keeps the answers to sessions in a tmux window, so that nothing new is opened.</p>
+<p>Rejected: answers outside tmux; a check of the calling process as protection, because a detached program is not recognized (<a href="../design/web-dashboard-design-live-opencode.html">DSGN-EL</a>). Evidence: the review, points 1 and 20; the trials named in the design part.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-EB">ARD-EB</a> (allow or refuse from the card).</p>
+<h4 id="ARD-EB"><a id="ard-eb"></a><a class="id-ref" href="#ARD-EB">ARD-EB</a></h4>
+<p>The issue left the answers out, &quot;as for Codex&quot;, when Codex was not answered either. A trial showed that a reply can go to exactly one request (<a class="id-ref" href="../design/web-dashboard-design.html#QUES-CX">QUES-CX</a>). The owner was asked whether a waiting session of OpenCode may be answered from its card with allow or refuse, and said yes on 2026-12-28, in the lead&#x27;s session.</p>
+<p>The lead reads the yes as it was asked: no new prompt, no typed reply, no &quot;Allow always&quot;. This also takes out two traps the trials found: a prompt with one more field switches the asking off for the session, and a prompt without its agent runs with <code>build</code> in a session that was in <code>plan</code>.</p>
+<p>Rejected: the cards of Claude Code and Codex as the measure, which take text too. Evidence: the owner&#x27;s answer, as the lead passed it on; the review of 2026-12-28, points 3 and 13.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-EA">ARD-EA</a> (the card), <a class="id-ref" href="web-dashboard-decision-history-04-live-answers.html#ARD-DD">ARD-DD</a> (only this machine), <a class="id-ref" href="web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a> (the command of a permission prompt).</p>
 <a id="ard-ea"></a>
 <h4 id="ARD-EA"><a class="id-ref" href="#ARD-EA">ARD-EA</a></h4>
 <p>The owner decided in cicidi/walter-worker#273 that OpenCode gets what Codex got, the Live page among it. Requirement R4 of cicidi/walter-worker#273 asks for the card: the states working, waiting, idle and ended, one card for a session with its subagents, and none for a background call of walter-worker.</p>
-<p>The issue leaves out answering such a session from the card. Its table names that rule, &quot;show instead of answer&quot;, as the agent&#x27;s. The trials of 2026-12-28 showed a sure way to answer. Whether it is built is for the owner to decide (<a class="id-ref" href="../design/web-dashboard-design.html#QUES-CX">QUES-CX</a> in the <a href="../design/web-dashboard-design.html#open-questions">entry design</a>).</p>
+<p>The issue leaves out answering such a session from the card. Its table names that rule, &quot;show instead of answer&quot;, as the agent&#x27;s. The answers were decided after it (<a class="id-ref" href="#ARD-EB">ARD-EB</a>).</p>
 <p>Chosen by the agent: the plugin inside OpenCode writes the state record, because OpenCode&#x27;s database does not tell that a session waits. How it does so is in the <a href="../design/web-dashboard-design-live-opencode.html">design part on OpenCode</a>. Rejected: reading the database or the screen. Evidence: the issue, read on 2026-12-28; the trials named in the design part.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-J">ARD-J</a> (each session shows a live state), <a class="id-ref" href="#ARD-CC">ARD-CC</a> (the states), walter-worker/<a class="id-ref" href="../../../../walter-worker/decision-history/walter-worker-decision-history.html#ARD-T">ARD-T</a> (OpenCode).</p>
 <h4 id="ARD-CQ"><a id="ard-cq"></a><a class="id-ref" href="#ARD-CQ">ARD-CQ</a></h4>
@@ -213,6 +232,11 @@
 <td>0.11.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-EA">ARD-EA</a>: a session of OpenCode has a card (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.12.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-EB">ARD-EB</a> and <a class="id-ref" href="#ARD-EC">ARD-EC</a>: allow or refuse from the card, in a tmux window (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

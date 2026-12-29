@@ -17,6 +17,8 @@ This document holds the owner's decisions since 2026-12-12 about the board of ru
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-EC | 2026-12-28 | A session of OpenCode is answered from its card only when it runs in a tmux window. The lead; the owner can widen it. |
+| ARD-EB | 2026-12-28 | A waiting session of OpenCode is answered from its card with allow or refuse, and with nothing else. The owner. |
 | ARD-EA | 2026-12-28 | A session of OpenCode has a card on the Live page and in `ww dashboard`, like one of Claude Code or Codex. |
 | ARD-CQ | 2026-12-14 | Of the rule files only the `CLAUDE.local.md` of the checkout is counted and shown. |
 | ARD-CN | 2026-12-14 | The dashboard shows the figures of the status line in real time. Where its cost and the database's differ, the status line's is shown. |
@@ -32,13 +34,31 @@ This document holds the owner's decisions since 2026-12-12 about the board of ru
 
 ## Evidence Appendix
 
+### ARD-EC
+
+A review on 2026-12-28 tried what a model can do with the way of the answer. A command that OpenCode ran without asking opened the socket and allowed the request that was open beside it. In a tmux window the model could do that before, by sending the key to its own pane; outside tmux it could not. The lead therefore keeps the answers to sessions in a tmux window, so that nothing new is opened.
+
+Rejected: answers outside tmux; a check of the calling process as protection, because a detached program is not recognized ([DSGN-EL](../design/web-dashboard-design-live-opencode.md)). Evidence: the review, points 1 and 20; the trials named in the design part.
+
+**Depends on:** ARD-EB (allow or refuse from the card).
+
+### ARD-EB
+
+The issue left the answers out, "as for Codex", when Codex was not answered either. A trial showed that a reply can go to exactly one request (QUES-CX). The owner was asked whether a waiting session of OpenCode may be answered from its card with allow or refuse, and said yes on 2026-12-28, in the lead's session.
+
+The lead reads the yes as it was asked: no new prompt, no typed reply, no "Allow always". This also takes out two traps the trials found: a prompt with one more field switches the asking off for the session, and a prompt without its agent runs with `build` in a session that was in `plan`.
+
+Rejected: the cards of Claude Code and Codex as the measure, which take text too. Evidence: the owner's answer, as the lead passed it on; the review of 2026-12-28, points 3 and 13.
+
+**Depends on:** ARD-EA (the card), ARD-DD (only this machine), ARD-DM (the command of a permission prompt).
+
 <a id="ard-ea"></a>
 
 ### ARD-EA
 
 The owner decided in cicidi/walter-worker#273 that OpenCode gets what Codex got, the Live page among it. Requirement R4 of cicidi/walter-worker#273 asks for the card: the states working, waiting, idle and ended, one card for a session with its subagents, and none for a background call of walter-worker.
 
-The issue leaves out answering such a session from the card. Its table names that rule, "show instead of answer", as the agent's. The trials of 2026-12-28 showed a sure way to answer. Whether it is built is for the owner to decide (QUES-CX in the [entry design](../design/web-dashboard-design.md#open-questions)).
+The issue leaves out answering such a session from the card. Its table names that rule, "show instead of answer", as the agent's. The answers were decided after it (ARD-EB).
 
 Chosen by the agent: the plugin inside OpenCode writes the state record, because OpenCode's database does not tell that a session waits. How it does so is in the [design part on OpenCode](../design/web-dashboard-design-live-opencode.md). Rejected: reading the database or the screen. Evidence: the issue, read on 2026-12-28; the trials named in the design part.
 
@@ -131,3 +151,4 @@ Rejected: showing only what the database records, which lacks the tmux session n
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.10.2 | 2026-12-27 | The part numbers of live cards (03), live answers (04) and ARD-DB (04) match their files |
 | 0.11.0 | 2026-12-28 | ARD-EA: a session of OpenCode has a card (cicidi/walter-worker#273) |
+| 0.12.0 | 2026-12-28 | ARD-EB and ARD-EC: allow or refuse from the card, in a tmux window (cicidi/walter-worker#273) |

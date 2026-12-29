@@ -428,7 +428,7 @@
 <td><a href="web-dashboard-design-live-opencode.html">sessions of OpenCode</a>, on the Live page</td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GG">PRD-GG</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GL">PRD-GL</a></td>
 <td><a class="id-ref" href="web-dashboard-design-live-opencode.html#DSGN-EH">DSGN-EH</a> to <a class="id-ref" href="web-dashboard-design-live-opencode.html#DSGN-EL">DSGN-EL</a></td>
-<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EA">ARD-EA</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EA">ARD-EA</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a></td>
 </tr>
 <tr>
 <td>the sub-feature <a href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></td>
@@ -827,21 +827,21 @@
 <tr>
 <td id="QUES-CX"><a id="ques-cx"></a><a class="id-ref" href="#QUES-CX">QUES-CX</a></td>
 <td>cicidi/walter-worker#273 says that a waiting session of OpenCode is shown and not answered, as for Codex at that time. Since then Codex is answered from its card (cicidi/walter-worker#275), and a trial showed that an answer can reach exactly one request of OpenCode. Shall the card answer?</td>
-<td><strong>Recommendation:</strong> yes, as in the <a href="web-dashboard-design-live-opencode.html">part on OpenCode</a>, <a class="id-ref" href="web-dashboard-design-live-opencode.html#DSGN-EJ">DSGN-EJ</a> and <a class="id-ref" href="web-dashboard-design-live-opencode.html#DSGN-EK">DSGN-EK</a>. No screen is read, so it is surer than for the other two agents. If the answer is no, <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html#IMPL-EM">IMPL-EM</a> and <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html#IMPL-EN">IMPL-EN</a> are dropped, and the card says &quot;answer in the terminal&quot;.</td>
+<td>Answered by the owner on 2026-12-28: yes, with allow or refuse (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>).</td>
 <td>cicidi</td>
-<td>yes: <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html#IMPL-EM">IMPL-EM</a> and <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html#IMPL-EN">IMPL-EN</a></td>
+<td>no</td>
 </tr>
 <tr>
 <td id="QUES-CY"><a id="ques-cy"></a><a class="id-ref" href="#QUES-CY">QUES-CY</a></td>
 <td>Shall the card of an OpenCode session offer &quot;Allow always&quot;?</td>
-<td><strong>Recommendation:</strong> no, only &quot;Allow once&quot; and &quot;Reject&quot;. In OpenCode it holds for every session of the process until it ends, and for an edit it allows every file.</td>
+<td>No (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>). The owner was asked about allow or refuse. In OpenCode &quot;always&quot; holds for every session of the process until it ends, and for an edit it allows every file.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CZ"><a id="ques-cz"></a><a class="id-ref" href="#QUES-CZ">QUES-CZ</a></td>
 <td>A session of OpenCode that was left with <code>/new</code> runs on without a window. Shall its card stay?</td>
-<td><strong>Recommendation:</strong> it stays while the session works or waits. At rest it is written as ended when another session of the window gets a prompt; otherwise each <code>/new</code> leaves one more idle card (<a class="id-ref" href="web-dashboard-design-live-opencode.html#DSGN-EI">DSGN-EI</a>).</td>
+<td>Settled as recommended: it stays while the session works or waits. At rest it is written as ended when another session of the window gets a prompt; otherwise each <code>/new</code> leaves one more idle card (<a class="id-ref" href="web-dashboard-design-live-opencode.html#DSGN-EI">DSGN-EI</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -1182,6 +1182,11 @@
 <td>0.53.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places the part on sessions of OpenCode; <a class="id-ref" href="#QUES-CX">QUES-CX</a>, <a class="id-ref" href="#QUES-CY">QUES-CY</a> and <a class="id-ref" href="#QUES-CZ">QUES-CZ</a> (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.53.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-CX">QUES-CX</a>, <a class="id-ref" href="#QUES-CY">QUES-CY</a> and <a class="id-ref" href="#QUES-CZ">QUES-CZ</a> answered; <a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a> and <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a></td>
 </tr>
 </tbody></table></div>
       </div>
