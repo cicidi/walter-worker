@@ -193,7 +193,7 @@
 </tr>
 </tbody></table></div>
 <p>Each event replaces a small state record for the session: the state, the time the state began, the time of the last event, the tmux session name, and the folder. The page shows the state, how long the session has been in it, and the tmux session name, so the user can tell which terminal to go to.</p>
-<p>The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say &quot;working&quot; for ever. A record whose last event is older than a limit is shown as &quot;unknown&quot; with its age; the limit, and how often the page asks for fresh states, were open then and have since been answered (<a class="id-ref" href="web-dashboard-design.html#QUES-O">QUES-O</a>). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show &quot;waiting&quot;. This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state. A Codex session fires them and shows one (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics listener</a> <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>). When it waits, its screen is read too, because Codex tells nothing of an approval that was answered in the terminal (<a href="web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a>).</p>
+<p>The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say &quot;working&quot; for ever. A record whose last event is older than a limit is shown as &quot;unknown&quot; with its age; the limit, and how often the page asks for fresh states, were open then and have since been answered (<a class="id-ref" href="web-dashboard-design.html#QUES-O">QUES-O</a>). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show &quot;waiting&quot;. This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook; walter-worker&#x27;s plugin inside OpenCode writes its record instead (<a href="web-dashboard-design-live-opencode.html#dsgn-eh">DSGN-EH</a>). A Codex session fires them and shows one (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics listener</a> <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>). When it waits, its screen is read too, because Codex tells nothing of an approval that was answered in the terminal (<a href="web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a>).</p>
 <p>The existing <code>closed_at</code> value must not be used as the state. The <code>Stop</code> script writes the <code>closed</code> time at the end of every turn, not at the end of the session (<code>analytics/hooks/on-stop.sh</code>), so a running session already has one; session <code>b433a4a3</code> had a <code>closed_at</code> of 2026-12-13T01:59:57Z while it was still in use.</p>
 <p>Writing the state record follows the rule the existing hook scripts state for themselves: a hook never fails and never prints, so it cannot get in the way of the session.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
@@ -316,6 +316,11 @@
 <td>0.6.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: the waiting state of a Codex session is checked against its screen (<a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>)</td>
+</tr>
+<tr>
+<td>0.6.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: a session of OpenCode shows its state (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

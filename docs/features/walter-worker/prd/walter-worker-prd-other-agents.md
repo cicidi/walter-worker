@@ -44,7 +44,7 @@ The two checks before a change, for a feature and for the pull request mode, hol
 ## Out of Scope
 
 - A lead that runs in Codex or OpenCode: only Claude Code leads a team for now. The owner decided it in cicidi/walter-worker#251 and cicidi/walter-worker#273.
-- OpenCode on the Live page: a later step of cicidi/walter-worker#273, specified in the [web dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd-live-opencode.md).
+- OpenCode on the Live page: specified and built in the [web dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd-live-opencode.md) (cicidi/walter-worker#273).
 - OpenCode in the rule of PRD-AD: what it supports is said in each area.
 - Rules for all projects of a user, which Codex reads from the user's own `~/.codex/AGENTS.md`.
 
@@ -65,3 +65,4 @@ The two checks before a change, for a feature and for the pull request mode, hol
 | 0.2.0 | 2026-12-28 | PRD-AB, PRD-AC: OpenCode (cicidi/walter-worker#273) |
 | 0.3.0 | 2026-12-28 | PRD-AD: a feature is finished when it works in both agents, the owner's rule, with its decision and its clause (cicidi/walter-worker#275) |
 | 0.3.1 | 2026-12-28 | Where OpenCode on the Live page is specified |
+| 0.3.2 | 2026-12-28 | It is built |

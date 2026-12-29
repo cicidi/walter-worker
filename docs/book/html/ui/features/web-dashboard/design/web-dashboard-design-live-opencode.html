@@ -32,9 +32,9 @@
       
       <div class="doc-body">
         <h2 id="web-dashboard--design-sessions-of-opencode-on-the-live-page">Web Dashboard — Design: sessions of OpenCode on the Live page</h2>
-<p>A part of the <a href="web-dashboard-design.html">web dashboard design</a>. This is a part of the <a href="web-dashboard-design-live-sessions.html">live sessions design</a>. It meets the <a href="../prd/web-dashboard-prd-live-opencode.html">PRD part on OpenCode</a>. It is a proposal: nothing of it is built, and the code waits for cicidi/walter-worker#275, which changes the same files.</p>
+<p>A part of the <a href="web-dashboard-design.html">web dashboard design</a>. This is a part of the <a href="web-dashboard-design-live-sessions.html">live sessions design</a>. It meets the <a href="../prd/web-dashboard-prd-live-opencode.html">PRD part on OpenCode</a>. It is built. The plugin&#x27;s part is in <code>.opencode/coworker-analytics/live.ts</code> and <code>door.ts</code>, the script in <a href="../../../../../../../src/ww/analytics/hooks/on-opencode.sh"><code>src/ww/analytics/hooks/on-opencode.sh</code></a>, and the dashboard&#x27;s part in <a href="../../../../../../../src/ww/dashboard/opencode_asks.py"><code>src/ww/dashboard/opencode_asks.py</code></a>.</p>
 <h3 id="problem-statement">Problem Statement</h3>
-<p>A session of OpenCode writes no state record, so the Live page does not know it. Its hooks were kept from writing one, because its messages and tool calls come from its own database (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a> <a class="id-ref" href="web-dashboard-design.html#QUES-S">QUES-S</a>). That database does not tell whether a session waits for a permission.</p>
+<p>Before this, a session of OpenCode wrote no state record, so the Live page did not know it. Its hooks were kept from writing one, because its messages and tool calls come from its own database (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a> <a class="id-ref" href="web-dashboard-design.html#QUES-S">QUES-S</a>). That database does not tell whether a session waits for a permission.</p>
 <h3 id="solution">Solution</h3>
 <p>The plugin of walter-worker runs inside OpenCode and hears of every event there (<a href="../../../../walter-worker/design/walter-worker-design-other-agents.html">walter-worker DSGN-N</a>). It writes the same state record as the other agents. When OpenCode runs in a tmux window, the plugin also opens a <strong>door</strong>: a Unix socket, which is a file through which programs of one machine talk to each other. Through the door the dashboard asks which permission a session waits for, and sends &quot;allow once&quot; or &quot;reject&quot;. The screen is not read and no key is pressed.</p>
 <h3 id="terms">Terms</h3>
@@ -68,7 +68,8 @@
 </tr>
 </tbody></table></div>
 <h3 id="design">Design</h3>
-<a id="dsgn-eh--the-state-of-a-session"></a><h4 id="DSGN-EH"><a id="dsgn-eh"></a><a class="id-ref" href="#DSGN-EH">DSGN-EH</a> — The state of a session</h4>
+<a id="dsgn-eh"></a>
+<a id="dsgn-eh--the-state-of-a-session"></a><h4 id="DSGN-EH"><a class="id-ref" href="#DSGN-EH">DSGN-EH</a> — The state of a session</h4>
 <p>This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GG">PRD-GG</a> and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GL">PRD-GL</a>. The plugin hands each event to a small script, which writes the record with <code>record_state</code> of <code>common.sh</code>, the function the other agents use. So the record has the same fields and the page reads it in the same way.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Event in OpenCode 1.19.5</th>
@@ -102,7 +103,7 @@
 </tr>
 <tr>
 <td><code>session.idle</code> or <code>session.status</code> with <code>idle</code>, for the main session</td>
-<td>idle, ready, or waiting when the reply ended with a question (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CD">DSGN-CD</a>)</td>
+<td>idle, ready, or waiting when the reply ended with a question (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CD">DSGN-CD</a>). Both come at the end of a turn; the second changes nothing</td>
 <td>The end of the reply</td>
 </tr>
 <tr>
@@ -111,9 +112,9 @@
 <td>Nothing</td>
 </tr>
 </tbody></table></div>
-<p>The answer in the terminal and the answer from the card give the same event, so the record is right after both. After Esc, OpenCode sends <code>permission.replied</code> with <code>reject</code> and then <code>session.idle</code>. When it is closed in the middle of a request, only <code>session.idle</code> comes, which ends all open requests of that session.</p>
+<p>The answer in the terminal and the answer from the card give the same event, so the record is right after both. After Esc, OpenCode sends <code>permission.replied</code> with <code>reject</code> and then <code>session.idle</code>. When it is closed in the middle of a request, only <code>session.idle</code> comes. A request can also go away without any event of its own, when its call is interrupted. So the idle, the error and the deletion of a session end its open requests and its kept calls, for a subagent as well.</p>
 <p>A message alone does not mean that a turn runs: another plugin can add one with <code>noReply</code>, and then no <code>session.status</code> follows. So only <code>session.status</code> sets the state to working at the start of a turn.</p>
-<p>The scripts of one OpenCode run one after another in the order of the events, and OpenCode waits for none of them. One run took about 13 ms on 2026-12-28 (ten runs in 0.13 s on the owner&#x27;s machine). A script is stopped after 5 seconds. While scripts wait, a new tool call of a session takes the place of its older one, so the row stays short; a count can then be too low. While support for OpenCode is off, no script is started. When the plugin finds that it was switched off, it writes ended once for each session it had written.</p>
+<p>The scripts of one OpenCode run one after another in the order of the events, and OpenCode waits for none of them. One run took about 14 ms on 2026-12-28 (ten runs on the owner&#x27;s machine). A script is stopped after 5 seconds. While scripts wait, a new tool call of a session takes the place of its older one, so the row stays short; a count can then be too low. While support for OpenCode is off, no script is started. When the plugin finds that it was switched off, it writes ended once for each session it had written.</p>
 <p><code>on-session-start.sh</code> runs only at the first request to the model, when the session already works. For OpenCode it therefore does not set the state to idle.</p>
 <p>The numbers of prompts and tool calls are those of the database plus those since the last turn ended. The database takes in OpenCode&#x27;s sessions at the next import, so the numbers can be too low until then.</p>
 <a id="dsgn-ei--which-sessions-have-a-card-and-when-it-ends"></a><h4 id="DSGN-EI"><a id="dsgn-ei"></a><a class="id-ref" href="#DSGN-EI">DSGN-EI</a> — Which sessions have a card, and when it ends</h4>
@@ -127,7 +128,7 @@
 </ul>
 <p><strong>How the start is known.</strong> The plugin reads <code>process.argv</code>. In a window the plugin runs in a second thread, whose <code>argv</code> ends in <code>/tui/worker.js</code>. This was so for <code>opencode</code>, <code>opencode -c</code>, <code>opencode &lt;folder&gt;</code> and <code>opencode --port</code>. Otherwise the first word tells <code>serve</code>, <code>web</code> or <code>acp</code>. Everything else, <code>run</code> included, gets no card and no door. With an option before the word, such as <code>--log-level ERROR serve</code>, there is no card either.</p>
 <p><strong>Two known limits.</strong> When the user goes to another session through the list and types nothing, the cards show the picture before the switch, because no event comes. With <code>serve</code> and <code>web</code> an idle session keeps its card until the process ends or 48 hours have passed (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CA">ARD-CA</a>).</p>
-<p><strong>The end.</strong> The record of the process is written at each prompt, in the form Codex uses: its number and its start time. The page looks whether that process still runs. When it does not, the card says ended. This one rule covers <code>/exit</code>, a closed window and <code>kill -9</code>. No event is needed for it, and <code>kill -9</code> sends none.</p>
+<p><strong>The end.</strong> The record of the process is written at each prompt, and with the first record of a session, in the form Codex uses: its number and its start time. The page looks whether that process still runs. When it does not, the card says ended, also when the last event came a moment before. This one rule covers <code>/exit</code>, a closed window and <code>kill -9</code>. No event is needed for it, and <code>kill -9</code> sends none.</p>
 <p>The record of the process goes into <code>~/.ww/analytics/sessions/&lt;id&gt;/process</code>. That folder gets no <code>session.yaml</code>, so the importer passes it over and no session is counted twice.</p>
 <a id="dsgn-ej--the-door"></a><h4 id="DSGN-EJ"><a id="dsgn-ej"></a><a class="id-ref" href="#DSGN-EJ">DSGN-EJ</a> — The door</h4>
 <p>This covers the way of an answer for <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GJ">PRD-GJ</a>, and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GL">PRD-GL</a>.</p>
@@ -139,7 +140,7 @@
 </ul>
 <p><strong>The folder.</strong> The socket stands in <code>~/.ww/opencode/</code>. The plugin makes the folder when it is missing. It then checks that it is a real folder and no link, that it belongs to this user, sets its rights to 0700 and reads them back. A folder that was there before keeps its rights otherwise. The socket gets the rights 0600 after it was opened. Its name is the number of the process and a random part. Sockets of this user whose process no longer runs are removed when a plugin starts.</p>
 <p>When <code>listen</code> fails, for whatever reason, there is no door, and no other folder is tried. One reason is the length of the path. It may have 107 bytes on Linux and 103 on macOS, and one Chinese character takes three of them.</p>
-<p><strong>What the dashboard checks.</strong> The state record holds the name of the socket and no path. The dashboard takes the name only when it has the form above with the number of the recorded process. It looks for the socket in that folder alone and checks folder and socket in the same way, without following a link. On Linux it also asks the system which process is behind the socket (<code>SO_PEERCRED</code>), and it must be the recorded one.</p>
+<p><strong>What the dashboard checks.</strong> The state record holds the name of the socket and no path. When there is no door, it holds the reason in that place, and the card shows it. The dashboard takes the name only when it has the form above with the number of the recorded process. It looks for the socket in that folder alone and checks folder and socket in the same way, without following a link. On Linux it also asks the system which process is behind the socket (<code>SO_PEERCRED</code>), and it must be the recorded one.</p>
 <p><strong>What is said.</strong> One connection carries one line of JSON and one line back. Each line carries the number of its form.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Asked</th>
@@ -147,7 +148,7 @@
 </tr></thead><tbody>
 <tr>
 <td>Which requests are open in this main session and its subagents?</td>
-<td>The requests as OpenCode sent them, in their order, each with the tool of its call; for a <code>bash</code> call also its arguments</td>
+<td>The requests as OpenCode sent them, in their order, each with the tool of its call; for a <code>bash</code> call also its arguments, and for a subagent&#x27;s request the subagent&#x27;s name</td>
 </tr>
 <tr>
 <td>Reply to the request with this id in this main session: <code>once</code> or <code>reject</code></td>
@@ -155,11 +156,12 @@
 </tr>
 </tbody></table></div>
 <p>Nothing else is taken: no <code>always</code>, no text, no prompt, no other field. A line of more than 4 kB, a line that is no JSON, an unknown field, an unknown form and a request of another session are refused with a reason. A connection ends after 2 seconds, and at most 8 are open at a time. The switch <code>opencode.enabled</code> is read for each line, so an answer is refused as soon as the support is off.</p>
-<p><strong>How the plugin replies.</strong> It keeps the open requests from the events <code>permission.asked</code> and <code>permission.replied</code>; the first carries the whole request. For a reply it builds the body itself and uses the client&#x27;s named call for it (<code>postSessionIdPermissionsPermissionId</code>), with the session and the id of the request. It says &quot;done&quot; only when OpenCode answered <code>true</code>. An answer with the status 200 is not enough, because OpenCode answers a path it does not know with its web page and 200. No port is opened and no login is needed.</p>
+<p><strong>How the plugin replies.</strong> It keeps the open requests from the events <code>permission.asked</code> and <code>permission.replied</code>; the first carries the whole request. For a reply it builds the body itself and uses the client&#x27;s named call for it (<code>postSessionIdPermissionsPermissionId</code>), with the session and the id of the request. OpenCode checks only that the session exists, and then goes by the id of the request alone (source, <code>handlers/session.ts</code>). That the request belongs to the card&#x27;s sessions is therefore checked by the plugin itself, before the call. It says &quot;done&quot; only when OpenCode answered <code>true</code>. An answer with the status 200 is not enough, because OpenCode answers a path it does not know with its web page and 200. No port is opened and no login is needed.</p>
 <p>An id is used once. OpenCode takes a request off its list before it goes on, and a second or a late answer gets <code>404</code>. What OpenCode writes into a request does not change under its id, so the card and the answer speak of the same command or edit. Only the arguments of a <code>bash</code> call could still be changed, by another plugin. They are part of the mark, and the dashboard asks the door again right before it sends the answer, as <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a> does with the screen.</p>
-<p><strong>A failure stays in here.</strong> When a plugin throws while it is loaded, OpenCode leaves the whole plugin out and says so only in its log. The edit gate and the PR mode would then be gone. So the state and the door stand in a file of their own, <code>live.ts</code>. <code>index.ts</code> loads it with <code>import()</code> after its own hooks are set up, catches every error, and goes on without it. Each callback of <code>live.ts</code> catches its own errors too, because an error in a timer ended <code>opencode run</code> when it was tried. The plugin also works when the state script is missing.</p>
-<p><strong>Two versions of walter-worker.</strong> After an update a running OpenCode keeps the old plugin, while the scripts and the dashboard are new. A record without a door and a form the dashboard does not know both mean &quot;answer in the terminal&quot;.</p>
-<a id="dsgn-ek--what-the-card-shows-and-sends"></a><h4 id="DSGN-EK"><a id="dsgn-ek"></a><a class="id-ref" href="#DSGN-EK">DSGN-EK</a> — What the card shows and sends</h4>
+<p><strong>A failure stays in here.</strong> When a plugin throws while it is loaded, OpenCode leaves the whole plugin out and says so only in its log. The edit gate and the PR mode would then be gone. So the state and the door stand in files of their own, <code>live.ts</code> and <code>door.ts</code>, which it loads. <code>index.ts</code> loads it with <code>import()</code> after its own hooks are set up, catches every error, and goes on without it. It does not wait for it, because a file that never finishes loading would hold up the plugin and with it the start of OpenCode. What happens before it is loaded is left out. The question about the version is not waited for either. Each callback of <code>live.ts</code> catches its own errors too, because an error in a timer ended <code>opencode run</code> when it was tried. The plugin also works when the state script is missing.</p>
+<p><strong>Two versions of walter-worker.</strong> After an update a running OpenCode keeps the old plugin, while the scripts and the dashboard are new. It has to be started again before its card takes answers. A record without a door and a form the dashboard does not know both mean &quot;answer in the terminal&quot;.</p>
+<a id="dsgn-ek"></a>
+<a id="dsgn-ek--what-the-card-shows-and-sends"></a><h4 id="DSGN-EK"><a class="id-ref" href="#DSGN-EK">DSGN-EK</a> — What the card shows and sends</h4>
 <p>This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GJ">PRD-GJ</a> and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GK">PRD-GK</a>. The dashboard turns what the door says into the question, the answers, the command, the flag and the mark that the cards already use (<a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>), and adds the id of the request. So the web page and the terminal dashboard draw it as for the other agents. The mark is made from the id and all of the content.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Tool of the call</th>
@@ -188,21 +190,21 @@
 </tr>
 </tbody></table></div>
 <p>The answers are &quot;Allow once&quot; and &quot;Reject&quot;.</p>
-<p><strong>The folder of a command.</strong> OpenCode&#x27;s request does not name it, and its window does not show it at that moment. <code>rm -r *</code> means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each <code>bash</code> call, from <code>tool.execute.before</code> until the call ends. The card shows the folder from them.</p>
+<p><strong>The folder of a command.</strong> It stands in the first line, above the command, and so do folders outside the project. The question says how many lines name folders, because a command can hold such a line itself. OpenCode&#x27;s request does not name the folder, and its window does not show it at that moment. <code>rm -r *</code> means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each <code>bash</code> call, from <code>tool.execute.before</code> until the call ends. The card shows the folder from them.</p>
 <p><strong>Several requests.</strong> The card shows the first one and how many follow. A subagent&#x27;s request names the subagent.</p>
 <p><strong>A rejection.</strong> OpenCode also rejects the other open requests with the same session id, and ends the turn of that session. The main session and each subagent have ids of their own. So the button says it before it is pressed, for example: &quot;Reject, with 2 more requests of this session; its turn ends&quot;. The count is of the requests with that same id.</p>
 <p><strong>In the terminal only.</strong> The card says &quot;answer in the terminal&quot; and why. This holds for:</p>
 <ul>
-<li>every session without a door: outside tmux, in <code>serve</code>, <code>web</code> or <code>acp</code>, with a version of OpenCode that was not tried, or when the door does not answer within one second;</li>
+<li>every session without a door: outside tmux, in <code>serve</code>, <code>web</code> or <code>acp</code>, with a version of OpenCode that was not tried, in a tmux server that the dashboard does not see (<code>tmux -L</code>), or when the door does not answer within one second;</li>
 <li>a question of the agent, whose text the card shows, and a reply that ended with a question;</li>
 <li>every other request: <code>doom_loop</code>, which asks whether a call may be repeated once more; the tools of MCP servers; reading, searching, the web, subagents and skills;</li>
 <li><code>external_directory</code> for a tool other than <code>bash</code>. When edits are allowed and only the folder is asked for, a <code>write</code> goes through with it, and the request names the path and not the content;</li>
 <li>a request with a field that is not known here. Known are <code>id</code>, <code>sessionID</code>, <code>permission</code>, <code>patterns</code>, <code>metadata</code>, <code>always</code> and <code>tool</code>. In <code>metadata</code> they are, in the order of the table: <code>filepath</code>, <code>diff</code>; these and <code>files</code>; <code>command</code>; <code>command</code>, <code>directories</code>, <code>patterns</code>. The arguments known for <code>bash</code> are <code>command</code>, <code>description</code>, <code>workdir</code> and <code>timeout</code>;</li>
-<li>a <code>bash</code> request whose call is not known, or whose command is not that of the call;</li>
+<li>a request whose call is not known, whatever its name, because the table goes by the tool of the call; and a <code>bash</code> request whose command is not that of the call;</li>
 <li>a patch where <code>files</code> is missing or has another number of entries than <code>patterns</code>, or an entry has an unknown kind;</li>
 <li>a patch that adds a file where one stands, or moves one onto another. OpenCode replaces that file and shows nothing of what is lost;</li>
 <li>a sign that is not shown as it is: the list <code>UNSEEN</code> in <code>answers.py</code> without the new line and the tab, which are drawn. So a request that holds Windows line ends is answered in the terminal;</li>
-<li>more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and the card says how many rows there are when they do not all fit.</li>
+<li>more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and from 30 rows on the card says how many there are.</li>
 </ul>
 <p>When the record says waiting on a permission and the door has no open request, the card says working: the answer was given a moment ago.</p>
 <p>An idle session has no line to type on. Its next prompt is typed in its window.</p>
@@ -221,8 +223,8 @@
 <th>What happened</th>
 </tr></thead><tbody>
 <tr>
-<td>Reply with the named call: a wrong session, a wrong id, the same id twice</td>
-<td><code>404</code> each time, and nothing happened. A right one gave <code>true</code></td>
+<td>Reply with the named call: a session that does not exist, a wrong id, the same id twice</td>
+<td><code>404</code> each time, and nothing happened. A right one gave <code>true</code>. With another session that exists the reply goes through (source; not tried)</td>
 </tr>
 <tr>
 <td>Answer after the user had answered in the window</td>
@@ -380,6 +382,8 @@
 <li><strong>Reading the state from <code>opencode.db</code>.</strong> Rejected: a request is kept in memory only (source, <code>permission/index.ts</code>).</li>
 <li><strong><code>dispose</code> of the plugin as the end of a session.</strong> Rejected: it does not run after <code>kill -9</code>, and the check of the process covers all cases.</li>
 </ul>
+<h3 id="test-plan">Test plan</h3>
+<p>The cases are <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IA">TST-IA</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IZ">TST-IZ</a> in the <a href="../test-plan/web-dashboard-test-plan-live-opencode.html">test plan part</a>.</p>
 <h3 id="open-questions">Open Questions</h3>
 <p>None. <a class="id-ref" href="web-dashboard-design.html#QUES-CX">QUES-CX</a>, <a class="id-ref" href="web-dashboard-design.html#QUES-CY">QUES-CY</a> and <a class="id-ref" href="web-dashboard-design.html#QUES-CZ">QUES-CZ</a> in the <a href="web-dashboard-design.html#open-questions">entry design</a> are answered.</p>
 <h3 id="reversibility">Reversibility</h3>
@@ -399,6 +403,16 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>After the owner&#x27;s answer and a review: allow and refuse only, a door in a tmux window only, the kinds of request by name, a file of its own that cannot take the edit gate with it (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td>After the second review: requests that go away without an event, the plugin&#x27;s own check of the session, no wait for <code>live.ts</code>, the reason in the record, a tmux server that is not seen, no answer without a known call; the test plan</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>It is built. The door stands in <code>door.ts</code>; it names the subagent; the process is recorded with the first record too; folders stand above the command; rows are counted from 30 on; a killed session has ended at the next look also right after an event</td>
 </tr>
 </tbody></table></div>
       </div>

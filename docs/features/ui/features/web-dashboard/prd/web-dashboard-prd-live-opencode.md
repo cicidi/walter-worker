@@ -11,11 +11,11 @@ last_verified: 2026-12-28
 
 This is a part of the [live sessions PRD](web-dashboard-prd-live-sessions.md). It holds what the Live page and the terminal dashboard do for a session of OpenCode, an open source agent that works with the models of many makers. It is requirement R4 of cicidi/walter-worker#273.
 
-The behavior is in the [design part](../design/web-dashboard-design-live-opencode.md), and the decisions are ARD-EA to ARD-EC in the [decision history](../decision-history/web-dashboard-decision-history-02-live-sessions.md#ard-ea). Nothing of it is built yet: the [plan](../impl-plan/web-dashboard-impl-plan-08-live-opencode.md) starts when cicidi/walter-worker#275 is merged.
+The behavior is in the [design part](../design/web-dashboard-design-live-opencode.md), and the decisions are ARD-EA to ARD-EC in the [decision history](../decision-history/web-dashboard-decision-history-02-live-sessions.md#ard-ea). It is built by the [plan](../impl-plan/web-dashboard-impl-plan-08-live-opencode.md) and tested by the [test plan part](../test-plan/web-dashboard-test-plan-live-opencode.md).
 
 ## Overview
 
-The Live page shows the running sessions of Claude Code and Codex. A session of OpenCode is missing there, so the owner has to look for its window to learn whether it works or waits. The owner wants every agent to show up in the same places.
+Before this, the Live page showed the running sessions of Claude Code and Codex only. The owner had to look for the window of an OpenCode session to learn whether it works or waits. The owner wants every agent to show up in the same places.
 
 ## Goals and Success Metrics
 
@@ -67,3 +67,4 @@ The issue asked for the card alone. The owner added the answers on 2026-12-28: a
 |---|---|---|
 | 0.1.0 | 2026-12-28 | Created with PRD-GG to PRD-GL (cicidi/walter-worker#273) |
 | 0.2.0 | 2026-12-28 | PRD-GJ, PRD-GK, PRD-GL: allow and refuse only, in a tmux window only, and what a failure must not touch (ARD-EB, ARD-EC) |
+| 0.2.1 | 2026-12-28 | It is built; the test plan |

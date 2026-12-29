@@ -141,7 +141,9 @@ A skill name you already have is skipped, never replaced.
 
 A session of OpenCode gets your private `CLAUDE.local.md`, the feature with its last handoff, the edit gate and
 the PR mode, as one of Codex does. To switch the mode, type the command `/pr-mode`; `pr-mode` as a message does
-nothing there. The Live page does not show OpenCode yet.
+nothing there. The Live page and `ww dashboard` show its sessions too. When OpenCode runs in a tmux window, a
+permission it asks for is allowed or rejected from the card; this was tried with OpenCode 1.19.5, and with any other
+version the card says to answer in the terminal. A window that was open before an update has to be started again.
 
 ### What it leaves alone
 

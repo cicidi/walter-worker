@@ -34,30 +34,30 @@
         <h2 id="web-dashboard--implementation-plan-part-08-sessions-of-opencode-on-the-live-page">Web Dashboard — Implementation Plan, part 08 (sessions of OpenCode on the Live page)</h2>
 <p>This is a part of the <a href="web-dashboard-impl-plan-02-live-sessions.html">implementation plan</a>. It builds the <a href="../design/web-dashboard-design-live-opencode.html">design part on OpenCode</a>. Issue cicidi/walter-worker#273.</p>
 <h3 id="global-constraints">Global Constraints</h3>
-<p>The work starts when cicidi/walter-worker#275 is merged, because that rewrites the same parts of <a href="../../../../../../../src/ww/dashboard/live.py"><code>src/ww/dashboard/live.py</code></a> and <code>answers.py</code>. The cases go into the test plan before the code is written. No test uses the user&#x27;s OpenCode, its settings or its login: each has a home folder of its own, and a stand-in for the model service. Nothing may delay or stop OpenCode, and no failure of the new code may switch off the edit gate or the PR mode.</p>
+<p>The work starts when cicidi/walter-worker#275 is merged, because that rewrites the same parts of <a href="../../../../../../../src/ww/dashboard/live.py"><code>src/ww/dashboard/live.py</code></a> and <code>answers.py</code>. The cases <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IA">TST-IA</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IZ">TST-IZ</a> of the <a href="../test-plan/web-dashboard-test-plan-live-opencode.html">test plan part</a> are written before the code. No test uses the user&#x27;s OpenCode, its settings or its login: each has a home folder of its own, and a stand-in for the model service. Nothing may delay or stop OpenCode, and no failure of the new code may switch off the edit gate or the PR mode.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>In a real OpenCode the card goes through working, waiting, idle and ended, on the web page and in <code>ww dashboard</code>. A session with subagents has one card. After <code>kill -9</code> the card says ended at the next look. A background call of walter-worker makes no card. A command and an edit are allowed and refused from the card, and each case under &quot;In the terminal only&quot; of <a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EK">DSGN-EK</a> sends nothing.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-EL">IMPL-EL</a> shows the card and is useful alone. <a class="id-ref" href="#IMPL-EM">IMPL-EM</a> and <a class="id-ref" href="#IMPL-EN">IMPL-EN</a> go into one pull request, so that no door is open that no card uses.</p>
 <a id="impl-el--the-state-record-and-the-card"></a><h3 id="IMPL-EL"><a id="impl-el"></a><a class="id-ref" href="#IMPL-EL">IMPL-EL</a> — The state record and the card</h3>
-<p><strong>状态：</strong> 未开始</p>
+<p><strong>状态：</strong> 已完成 2026-12-28（分支 <code>feat/273-opencode-live</code>，未合并）</p>
 <p>A new file <code>live.ts</code> in the plugin gets the events and hands them to a new script beside the other hooks; <code>index.ts</code> loads it so that its errors stay in it (<a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EJ">DSGN-EJ</a>, &quot;A failure stays in here&quot;). <code>record_state</code> no longer leaves OpenCode out (<a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EH">DSGN-EH</a>). The script also writes the record of the process. The plugin keeps the rules for subagents, the kinds of start and sessions that were left (<a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EI">DSGN-EI</a>). <code>live.py</code> checks the process of an OpenCode session as it does for Codex. The page and <code>ww dashboard</code> show the mark <code>OpenCode</code>, and a waiting card says &quot;answer in the terminal&quot;.</p>
 <p>These texts change with the code: analytics-listener <a class="id-ref" href="../design/web-dashboard-design.html#QUES-S">QUES-S</a> and the test in <a href="../../../../../../../tests/hooks/opencode-record.bats"><code>tests/hooks/opencode-record.bats</code></a> that a session leaves no folder; DSGN-N of walter-worker, &quot;Nothing recorded&quot;; the third limit in <a class="id-ref" href="../design/web-dashboard-design-live-sessions.html#DSGN-J">DSGN-J</a>; the line on OpenCode in <a href="../../../../../../../README.md"><code>README.md</code></a>; and the design of the terminal dashboard.</p>
 <p><strong>依赖：</strong> cicidi/walter-worker#275</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EM">IMPL-EM</a></p>
-<p><strong>完成标准：</strong> The first four sentences of the acceptance criteria, tried by hand in a real OpenCode 1.19.5 and covered by tests with recorded events. With a <code>live.ts</code> that throws at load, that has a syntax error, or that is missing, an edit without a feature and a <code>gh pr create</code> in the PR mode <code>ask</code> are still refused. The tests for Claude Code and Codex pass unchanged.</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IA">TST-IA</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IK">TST-IK</a> pass. The first four sentences of the acceptance criteria, tried by hand in a real OpenCode 1.19.5 and covered by tests with recorded events. With a <code>live.ts</code> that throws at load, that has a syntax error, or that is missing, an edit without a feature and a <code>gh pr create</code> in the PR mode <code>ask</code> are still refused. The tests for Claude Code and Codex pass unchanged.</p>
 <a id="impl-em--the-door"></a><h3 id="IMPL-EM"><a id="impl-em"></a><a class="id-ref" href="#IMPL-EM">IMPL-EM</a> — The door</h3>
-<p><strong>状态：</strong> 未开始</p>
-<p><code>live.ts</code> opens the socket under the conditions of <a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EJ">DSGN-EJ</a>, gives out the open requests, and passes on <code>once</code> and <code>reject</code>. It keeps the arguments of <code>bash</code> calls, and removes sockets of processes that are gone. The state record holds the name of the socket.</p>
+<p><strong>状态：</strong> 已完成 2026-12-28（分支 <code>feat/273-opencode-live</code>，未合并）</p>
+<p>A file <code>door.ts</code>, which <code>live.ts</code> loads, opens the socket under the conditions of <a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EJ">DSGN-EJ</a>, gives out the open requests, and passes on <code>once</code> and <code>reject</code>. It keeps the arguments of <code>bash</code> calls, and removes sockets of processes that are gone. The state record holds the name of the socket.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-EL">IMPL-EL</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EN">IMPL-EN</a></p>
-<p><strong>完成标准：</strong> In a real OpenCode, an answer reaches the request with its id, and a wrong, used or late id changes nothing. There is no door outside tmux, in <code>serve</code>, with an unknown version, or with a folder that is a link or belongs to another user. <code>always</code>, a text, an extra field, a line that is too long and a line that is no JSON are refused. The edit gate and the PR mode still refuse when the door throws.</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IL">TST-IL</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IR">TST-IR</a> pass. In a real OpenCode, an answer reaches the request with its id, and a wrong, used or late id changes nothing. There is no door outside tmux, in <code>serve</code>, with an unknown version, or with a folder that is a link or belongs to another user. <code>always</code>, a text, an extra field, a line that is too long and a line that is no JSON are refused. The edit gate and the PR mode still refuse when the door throws.</p>
 <a id="impl-en--answer-from-the-card"></a><h3 id="IMPL-EN"><a id="impl-en"></a><a class="id-ref" href="#IMPL-EN">IMPL-EN</a> — Answer from the card</h3>
-<p><strong>状态：</strong> 未开始</p>
+<p><strong>状态：</strong> 已完成 2026-12-28（分支 <code>feat/273-opencode-live</code>，未合并）</p>
 <p>A new module checks the socket, asks the door, and gives the question, the answers, the command, the mark, the flag and the id in the form of <code>answers.py</code> (<a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EK">DSGN-EK</a>). <code>answer</code> in <code>live.py</code> finds the pane from the recorded process and sends the id in place of a key. The page and <code>ww dashboard</code> say on the button what a rejection takes with it. The sentence &quot;Sessions of OpenCode are not answered&quot; in the answers PRD changes.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-EM">IMPL-EM</a></p>
 <p><strong>挡住：</strong> 无</p>
-<p><strong>完成标准：</strong> Each row of the table in <a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EK">DSGN-EK</a> is allowed and refused from the web page and from <code>ww dashboard</code> in a real OpenCode. Each case under &quot;In the terminal only&quot; sends nothing. Another machine gets neither the command nor the mark.</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IS">TST-IS</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IZ">TST-IZ</a> pass. Each row of the table in <a class="id-ref" href="../design/web-dashboard-design-live-opencode.html#DSGN-EK">DSGN-EK</a> is allowed and refused from the web page and from <code>ww dashboard</code> in a real OpenCode. Each case under &quot;In the terminal only&quot; sends nothing. Another machine gets neither the command nor the mark.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -73,6 +73,16 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>Allow and refuse only, in a tmux window; a file of its own for the new code; <a class="id-ref" href="#IMPL-EM">IMPL-EM</a> and <a class="id-ref" href="#IMPL-EN">IMPL-EN</a> in one pull request (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td>The cases <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IA">TST-IA</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IZ">TST-IZ</a> in the acceptance of each task</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-EL">IMPL-EL</a> to <a class="id-ref" href="#IMPL-EN">IMPL-EN</a> are built; the door stands in a file of its own</td>
 </tr>
 </tbody></table></div>
       </div>

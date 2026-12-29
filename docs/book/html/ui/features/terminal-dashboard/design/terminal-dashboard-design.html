@@ -168,7 +168,7 @@
 <p>What was said last stands in two boxes, as on the web (<a href="../../web-dashboard/design/web-dashboard-design-live-cards.html">web-dashboard DSGN-DC</a>), with the same colors, sides and italics. A terminal has no shadow, so the background, the bar and the line do that work. The bar is half a cell wide: <code>▌</code> at the left of Claude&#x27;s box, <code>▐</code> at the right of the user&#x27;s. A box is as wide as its longest row and leaves at least a tenth of the card free, never less than two cells. Widths are counted in cells, because a Chinese character takes two. The boxes have no empty rows, so a card is one row higher than without them, the line, apart from words that wrap anew. Where the terminal&#x27;s font has no Chinese italics, the other signs still tell the two apart. This implements ui <a class="id-ref" href="../../../prd/ui-prd.html#PRD-K">PRD-K</a>.</p>
 <p>A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of <a href="../../web-dashboard/design/web-dashboard-design-live-answers.html">live answers</a>, DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.</p>
 <p>A permission prompt shows its whole command, as the web&#x27;s card does. A prompt whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the previous question does not allow a command. The card of a session that runs in the project&#x27;s folder of checkouts stands first in its project.</p>
-<p>A session of Codex is answered in the same way (<a href="../../web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a>); the empty line names the agent.</p>
+<p>A session of Codex is answered in the same way (<a href="../../web-dashboard/design/web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a>); the empty line names the agent. A permission of OpenCode has the answers &quot;Allow once&quot; and &quot;Reject&quot; and no line to type on (<a href="../../web-dashboard/design/web-dashboard-design-live-opencode.html#dsgn-ek">DSGN-EK</a>).</p>
 <p>A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.</p>
 <p>A question can change while someone types. The text then does not go into the line of the new question, where Enter would send it. A window says that the session has moved on, shows the text, and takes the keys, so that the letters typed next do not run as commands. In the next line of that session the up arrow takes the text back. The title of the terminal window says how many sessions wait. This implements <a class="id-ref" href="../prd/terminal-dashboard-prd.html#PRD-EF">PRD-EF</a>.</p>
 <a id="dsgn-ed--text-from-a-session-cannot-steer-the-terminal"></a><h4 id="DSGN-ED"><a id="dsgn-ed"></a><a class="id-ref" href="#DSGN-ED">DSGN-ED</a> — Text from a session cannot steer the terminal</h4>
@@ -384,6 +384,11 @@
 <td>0.14.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-EB">DSGN-EB</a> and <a class="id-ref" href="#DSGN-EC">DSGN-EC</a>: the line of a Codex session (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.14.3</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-EC">DSGN-EC</a>: the answers of an OpenCode session (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

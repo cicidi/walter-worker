@@ -108,7 +108,7 @@ A card whose session waits has the answers as buttons and a line to type in. An 
 
 A permission prompt shows its whole command, as the web's card does. A prompt whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the previous question does not allow a command. The card of a session that runs in the project's folder of checkouts stands first in its project.
 
-A session of Codex is answered in the same way ([DSGN-EG](../../web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)); the empty line names the agent.
+A session of Codex is answered in the same way ([DSGN-EG](../../web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)); the empty line names the agent. A permission of OpenCode has the answers "Allow once" and "Reject" and no line to type on ([DSGN-EK](../../web-dashboard/design/web-dashboard-design-live-opencode.md#dsgn-ek)).
 
 A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.
 
@@ -202,3 +202,4 @@ Removing the folder `src/ww/tui`, `cli_tui.py`, its tests, and the package from 
 | 0.14.0 | 2026-12-28 | DSGN-EC: the two boxes of what was said last (ui ARD-E) |
 | 0.14.1 | 2026-12-28 | DSGN-EB: the rules stand in a module that the web page uses too (cicidi/walter-worker#271) |
 | 0.14.2 | 2026-12-28 | DSGN-EB and DSGN-EC: the line of a Codex session (cicidi/walter-worker#275) |
+| 0.14.3 | 2026-12-28 | DSGN-EC: the answers of an OpenCode session (cicidi/walter-worker#273) |

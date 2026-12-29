@@ -122,7 +122,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>A session that does not run in tmux cannot be answered from the page; the card shows the question only. A dialog whose answers have no numbers, such as Claude Code&#x27;s question whether to trust a folder, and a question that takes several answers at once, are answered in the terminal. Sessions of OpenCode are not answered (cicidi/walter-worker#273).</p>
+<p>A session that does not run in tmux cannot be answered from the page; the card shows the question only. A dialog whose answers have no numbers, such as Claude Code&#x27;s question whether to trust a folder, and a question that takes several answers at once, are answered in the terminal. For a session of OpenCode, only a permission is answered, in the way of <a href="web-dashboard-prd-live-opencode.html">PRD-GJ</a>.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
 <li><strong>Limits:</strong> the sessions run in tmux on the machine of the dashboard; Claude Code draws its dialogs with numbered answers, as measured on version 2.1.348 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DB">ARD-DB</a>). Codex draws its prompts as measured on versions 0.154.0 and 0.180.0, and its settings hold the line that puts the session&#x27;s id into the title of its window (<a href="../design/web-dashboard-design-live-answers.html#dsgn-eg">DSGN-EG</a>).</li>
@@ -191,6 +191,11 @@
 <td>0.10.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-GF">PRD-GF</a>: a session of Codex is answered too (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.10.1</td>
+<td>2026-12-28</td>
+<td>Out of Scope: a permission of OpenCode is answered (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

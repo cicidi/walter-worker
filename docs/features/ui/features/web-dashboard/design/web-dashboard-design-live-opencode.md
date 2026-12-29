@@ -9,11 +9,11 @@ last_verified: 2026-12-28
 
 # Web Dashboard — Design: sessions of OpenCode on the Live page
 
-A part of the [web dashboard design](web-dashboard-design.md). This is a part of the [live sessions design](web-dashboard-design-live-sessions.md). It meets the [PRD part on OpenCode](../prd/web-dashboard-prd-live-opencode.md). It is a proposal: nothing of it is built, and the code waits for cicidi/walter-worker#275, which changes the same files.
+A part of the [web dashboard design](web-dashboard-design.md). This is a part of the [live sessions design](web-dashboard-design-live-sessions.md). It meets the [PRD part on OpenCode](../prd/web-dashboard-prd-live-opencode.md). It is built. The plugin's part is in `.opencode/coworker-analytics/live.ts` and `door.ts`, the script in `src/ww/analytics/hooks/on-opencode.sh`, and the dashboard's part in `src/ww/dashboard/opencode_asks.py`.
 
 ## Problem Statement
 
-A session of OpenCode writes no state record, so the Live page does not know it. Its hooks were kept from writing one, because its messages and tool calls come from its own database ([analytics-listener](../../../../analytics-listener/design/analytics-listener-design.md) QUES-S). That database does not tell whether a session waits for a permission.
+Before this, a session of OpenCode wrote no state record, so the Live page did not know it. Its hooks were kept from writing one, because its messages and tool calls come from its own database ([analytics-listener](../../../../analytics-listener/design/analytics-listener-design.md) QUES-S). That database does not tell whether a session waits for a permission.
 
 ## Solution
 
@@ -32,6 +32,8 @@ The plugin of walter-worker runs inside OpenCode and hears of every event there 
 
 ## Design
 
+<a id="dsgn-eh"></a>
+
 ### DSGN-EH — The state of a session
 
 This covers PRD-GG and PRD-GL. The plugin hands each event to a small script, which writes the record with `record_state` of `common.sh`, the function the other agents use. So the record has the same fields and the page reads it in the same way.
@@ -43,14 +45,14 @@ This covers PRD-GG and PRD-GL. The plugin hands each event to a small script, wh
 | `tool.execute.before`, for the main session or a subagent | working | The tool and what the call is for: the path, the pattern, the address or the description, never the command |
 | `permission.asked`, `question.asked` | waiting | The tool that asks; for a question its text |
 | `permission.replied`, `question.replied`, `question.rejected` | working when nothing else is open in the card's sessions, otherwise waiting | Nothing |
-| `session.idle` or `session.status` with `idle`, for the main session | idle, ready, or waiting when the reply ended with a question (DSGN-CC, DSGN-CD) | The end of the reply |
+| `session.idle` or `session.status` with `idle`, for the main session | idle, ready, or waiting when the reply ended with a question (DSGN-CC, DSGN-CD). Both come at the end of a turn; the second changes nothing | The end of the reply |
 | `session.deleted` | ended | Nothing |
 
-The answer in the terminal and the answer from the card give the same event, so the record is right after both. After Esc, OpenCode sends `permission.replied` with `reject` and then `session.idle`. When it is closed in the middle of a request, only `session.idle` comes, which ends all open requests of that session.
+The answer in the terminal and the answer from the card give the same event, so the record is right after both. After Esc, OpenCode sends `permission.replied` with `reject` and then `session.idle`. When it is closed in the middle of a request, only `session.idle` comes. A request can also go away without any event of its own, when its call is interrupted. So the idle, the error and the deletion of a session end its open requests and its kept calls, for a subagent as well.
 
 A message alone does not mean that a turn runs: another plugin can add one with `noReply`, and then no `session.status` follows. So only `session.status` sets the state to working at the start of a turn.
 
-The scripts of one OpenCode run one after another in the order of the events, and OpenCode waits for none of them. One run took about 13 ms on 2026-12-28 (ten runs in 0.13 s on the owner's machine). A script is stopped after 5 seconds. While scripts wait, a new tool call of a session takes the place of its older one, so the row stays short; a count can then be too low. While support for OpenCode is off, no script is started. When the plugin finds that it was switched off, it writes ended once for each session it had written.
+The scripts of one OpenCode run one after another in the order of the events, and OpenCode waits for none of them. One run took about 14 ms on 2026-12-28 (ten runs on the owner's machine). A script is stopped after 5 seconds. While scripts wait, a new tool call of a session takes the place of its older one, so the row stays short; a count can then be too low. While support for OpenCode is off, no script is started. When the plugin finds that it was switched off, it writes ended once for each session it had written.
 
 `on-session-start.sh` runs only at the first request to the model, when the session already works. For OpenCode it therefore does not set the state to idle.
 
@@ -70,7 +72,7 @@ This covers PRD-GH and PRD-GI.
 
 **Two known limits.** When the user goes to another session through the list and types nothing, the cards show the picture before the switch, because no event comes. With `serve` and `web` an idle session keeps its card until the process ends or 48 hours have passed (ARD-CA).
 
-**The end.** The record of the process is written at each prompt, in the form Codex uses: its number and its start time. The page looks whether that process still runs. When it does not, the card says ended. This one rule covers `/exit`, a closed window and `kill -9`. No event is needed for it, and `kill -9` sends none.
+**The end.** The record of the process is written at each prompt, and with the first record of a session, in the form Codex uses: its number and its start time. The page looks whether that process still runs. When it does not, the card says ended, also when the last event came a moment before. This one rule covers `/exit`, a closed window and `kill -9`. No event is needed for it, and `kill -9` sends none.
 
 The record of the process goes into `~/.ww/analytics/sessions/<id>/process`. That folder gets no `session.yaml`, so the importer passes it over and no session is counted twice.
 
@@ -88,24 +90,26 @@ This covers the way of an answer for PRD-GJ, and PRD-GL.
 
 When `listen` fails, for whatever reason, there is no door, and no other folder is tried. One reason is the length of the path. It may have 107 bytes on Linux and 103 on macOS, and one Chinese character takes three of them.
 
-**What the dashboard checks.** The state record holds the name of the socket and no path. The dashboard takes the name only when it has the form above with the number of the recorded process. It looks for the socket in that folder alone and checks folder and socket in the same way, without following a link. On Linux it also asks the system which process is behind the socket (`SO_PEERCRED`), and it must be the recorded one.
+**What the dashboard checks.** The state record holds the name of the socket and no path. When there is no door, it holds the reason in that place, and the card shows it. The dashboard takes the name only when it has the form above with the number of the recorded process. It looks for the socket in that folder alone and checks folder and socket in the same way, without following a link. On Linux it also asks the system which process is behind the socket (`SO_PEERCRED`), and it must be the recorded one.
 
 **What is said.** One connection carries one line of JSON and one line back. Each line carries the number of its form.
 
 | Asked | Answered |
 |---|---|
-| Which requests are open in this main session and its subagents? | The requests as OpenCode sent them, in their order, each with the tool of its call; for a `bash` call also its arguments |
+| Which requests are open in this main session and its subagents? | The requests as OpenCode sent them, in their order, each with the tool of its call; for a `bash` call also its arguments, and for a subagent's request the subagent's name |
 | Reply to the request with this id in this main session: `once` or `reject` | Done, or why not |
 
 Nothing else is taken: no `always`, no text, no prompt, no other field. A line of more than 4 kB, a line that is no JSON, an unknown field, an unknown form and a request of another session are refused with a reason. A connection ends after 2 seconds, and at most 8 are open at a time. The switch `opencode.enabled` is read for each line, so an answer is refused as soon as the support is off.
 
-**How the plugin replies.** It keeps the open requests from the events `permission.asked` and `permission.replied`; the first carries the whole request. For a reply it builds the body itself and uses the client's named call for it (`postSessionIdPermissionsPermissionId`), with the session and the id of the request. It says "done" only when OpenCode answered `true`. An answer with the status 200 is not enough, because OpenCode answers a path it does not know with its web page and 200. No port is opened and no login is needed.
+**How the plugin replies.** It keeps the open requests from the events `permission.asked` and `permission.replied`; the first carries the whole request. For a reply it builds the body itself and uses the client's named call for it (`postSessionIdPermissionsPermissionId`), with the session and the id of the request. OpenCode checks only that the session exists, and then goes by the id of the request alone (source, `handlers/session.ts`). That the request belongs to the card's sessions is therefore checked by the plugin itself, before the call. It says "done" only when OpenCode answered `true`. An answer with the status 200 is not enough, because OpenCode answers a path it does not know with its web page and 200. No port is opened and no login is needed.
 
 An id is used once. OpenCode takes a request off its list before it goes on, and a second or a late answer gets `404`. What OpenCode writes into a request does not change under its id, so the card and the answer speak of the same command or edit. Only the arguments of a `bash` call could still be changed, by another plugin. They are part of the mark, and the dashboard asks the door again right before it sends the answer, as DSGN-DH does with the screen.
 
-**A failure stays in here.** When a plugin throws while it is loaded, OpenCode leaves the whole plugin out and says so only in its log. The edit gate and the PR mode would then be gone. So the state and the door stand in a file of their own, `live.ts`. `index.ts` loads it with `import()` after its own hooks are set up, catches every error, and goes on without it. Each callback of `live.ts` catches its own errors too, because an error in a timer ended `opencode run` when it was tried. The plugin also works when the state script is missing.
+**A failure stays in here.** When a plugin throws while it is loaded, OpenCode leaves the whole plugin out and says so only in its log. The edit gate and the PR mode would then be gone. So the state and the door stand in files of their own, `live.ts` and `door.ts`, which it loads. `index.ts` loads it with `import()` after its own hooks are set up, catches every error, and goes on without it. It does not wait for it, because a file that never finishes loading would hold up the plugin and with it the start of OpenCode. What happens before it is loaded is left out. The question about the version is not waited for either. Each callback of `live.ts` catches its own errors too, because an error in a timer ended `opencode run` when it was tried. The plugin also works when the state script is missing.
 
-**Two versions of walter-worker.** After an update a running OpenCode keeps the old plugin, while the scripts and the dashboard are new. A record without a door and a form the dashboard does not know both mean "answer in the terminal".
+**Two versions of walter-worker.** After an update a running OpenCode keeps the old plugin, while the scripts and the dashboard are new. It has to be started again before its card takes answers. A record without a door and a form the dashboard does not know both mean "answer in the terminal".
+
+<a id="dsgn-ek"></a>
 
 ### DSGN-EK — What the card shows and sends
 
@@ -120,7 +124,7 @@ This covers PRD-GJ and PRD-GK. The dashboard turns what the door says into the q
 
 The answers are "Allow once" and "Reject".
 
-**The folder of a command.** OpenCode's request does not name it, and its window does not show it at that moment. `rm -r *` means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each `bash` call, from `tool.execute.before` until the call ends. The card shows the folder from them.
+**The folder of a command.** It stands in the first line, above the command, and so do folders outside the project. The question says how many lines name folders, because a command can hold such a line itself. OpenCode's request does not name the folder, and its window does not show it at that moment. `rm -r *` means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each `bash` call, from `tool.execute.before` until the call ends. The card shows the folder from them.
 
 **Several requests.** The card shows the first one and how many follow. A subagent's request names the subagent.
 
@@ -128,16 +132,16 @@ The answers are "Allow once" and "Reject".
 
 **In the terminal only.** The card says "answer in the terminal" and why. This holds for:
 
-- every session without a door: outside tmux, in `serve`, `web` or `acp`, with a version of OpenCode that was not tried, or when the door does not answer within one second;
+- every session without a door: outside tmux, in `serve`, `web` or `acp`, with a version of OpenCode that was not tried, in a tmux server that the dashboard does not see (`tmux -L`), or when the door does not answer within one second;
 - a question of the agent, whose text the card shows, and a reply that ended with a question;
 - every other request: `doom_loop`, which asks whether a call may be repeated once more; the tools of MCP servers; reading, searching, the web, subagents and skills;
 - `external_directory` for a tool other than `bash`. When edits are allowed and only the folder is asked for, a `write` goes through with it, and the request names the path and not the content;
 - a request with a field that is not known here. Known are `id`, `sessionID`, `permission`, `patterns`, `metadata`, `always` and `tool`. In `metadata` they are, in the order of the table: `filepath`, `diff`; these and `files`; `command`; `command`, `directories`, `patterns`. The arguments known for `bash` are `command`, `description`, `workdir` and `timeout`;
-- a `bash` request whose call is not known, or whose command is not that of the call;
+- a request whose call is not known, whatever its name, because the table goes by the tool of the call; and a `bash` request whose command is not that of the call;
 - a patch where `files` is missing or has another number of entries than `patterns`, or an entry has an unknown kind;
 - a patch that adds a file where one stands, or moves one onto another. OpenCode replaces that file and shows nothing of what is lost;
 - a sign that is not shown as it is: the list `UNSEEN` in `answers.py` without the new line and the tab, which are drawn. So a request that holds Windows line ends is answered in the terminal;
-- more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and the card says how many rows there are when they do not all fit.
+- more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and from 30 rows on the card says how many there are.
 
 When the record says waiting on a permission and the door has no open request, the card says working: the answer was given a moment ago.
 
@@ -165,7 +169,7 @@ All of it on 2026-12-28 with OpenCode 1.19.5 in tmux on Linux, with a home folde
 
 | Case | What happened |
 |---|---|
-| Reply with the named call: a wrong session, a wrong id, the same id twice | `404` each time, and nothing happened. A right one gave `true` |
+| Reply with the named call: a session that does not exist, a wrong id, the same id twice | `404` each time, and nothing happened. A right one gave `true`. With another session that exists the reply goes through (source; not tried) |
 | Answer after the user had answered in the window | `404` |
 | Three requests at once, the second answered first | Only the second file was written; the window went on showing the first |
 | Reject with two open | Both were rejected, and the turn ended |
@@ -218,6 +222,10 @@ All of it on 2026-12-28 with OpenCode 1.19.5 in tmux on Linux, with a home folde
 - **Reading the state from `opencode.db`.** Rejected: a request is kept in memory only (source, `permission/index.ts`).
 - **`dispose` of the plugin as the end of a session.** Rejected: it does not run after `kill -9`, and the check of the process covers all cases.
 
+## Test plan
+
+The cases are TST-IA to TST-IZ in the [test plan part](../test-plan/web-dashboard-test-plan-live-opencode.md).
+
 ## Open Questions
 
 None. QUES-CX, QUES-CY and QUES-CZ in the [entry design](web-dashboard-design.md#open-questions) are answered.
@@ -232,3 +240,5 @@ The state records and the sockets can be deleted; the plugin writes them anew. A
 |---|---|---|
 | 0.1.0 | 2026-12-28 | Created with DSGN-EH to DSGN-EL and QUES-CX to QUES-CZ (cicidi/walter-worker#273) |
 | 0.2.0 | 2026-12-28 | After the owner's answer and a review: allow and refuse only, a door in a tmux window only, the kinds of request by name, a file of its own that cannot take the edit gate with it (ARD-EB, ARD-EC) |
+| 0.2.1 | 2026-12-28 | After the second review: requests that go away without an event, the plugin's own check of the session, no wait for `live.ts`, the reason in the record, a tmux server that is not seen, no answer without a known call; the test plan |
+| 0.3.0 | 2026-12-28 | It is built. The door stands in `door.ts`; it names the subagent; the process is recorded with the first record too; folders stand above the command; rows are counted from 30 on; a killed session has ended at the next look also right after an event |

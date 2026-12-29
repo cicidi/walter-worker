@@ -33,9 +33,9 @@
       <div class="doc-body">
         <h2 id="web-dashboard--prd-sessions-of-opencode-on-the-live-page">Web Dashboard — PRD: sessions of OpenCode on the Live page</h2>
 <p>This is a part of the <a href="web-dashboard-prd-live-sessions.html">live sessions PRD</a>. It holds what the Live page and the terminal dashboard do for a session of OpenCode, an open source agent that works with the models of many makers. It is requirement R4 of cicidi/walter-worker#273.</p>
-<p>The behavior is in the <a href="../design/web-dashboard-design-live-opencode.html">design part</a>, and the decisions are <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EA">ARD-EA</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a> in the <a href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ard-ea">decision history</a>. Nothing of it is built yet: the <a href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html">plan</a> starts when cicidi/walter-worker#275 is merged.</p>
+<p>The behavior is in the <a href="../design/web-dashboard-design-live-opencode.html">design part</a>, and the decisions are <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EA">ARD-EA</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a> in the <a href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ard-ea">decision history</a>. It is built by the <a href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html">plan</a> and tested by the <a href="../test-plan/web-dashboard-test-plan-live-opencode.html">test plan part</a>.</p>
 <h3 id="overview">Overview</h3>
-<p>The Live page shows the running sessions of Claude Code and Codex. A session of OpenCode is missing there, so the owner has to look for its window to learn whether it works or waits. The owner wants every agent to show up in the same places.</p>
+<p>Before this, the Live page showed the running sessions of Claude Code and Codex only. The owner had to look for the window of an OpenCode session to learn whether it works or waits. The owner wants every agent to show up in the same places.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -122,6 +122,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-GJ">PRD-GJ</a>, <a class="id-ref" href="#PRD-GK">PRD-GK</a>, <a class="id-ref" href="#PRD-GL">PRD-GL</a>: allow and refuse only, in a tmux window only, and what a failure must not touch (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td>It is built; the test plan</td>
 </tr>
 </tbody></table></div>
       </div>
