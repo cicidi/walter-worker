@@ -111,6 +111,7 @@ This implements PRD-O and PRD-P, and PRD-Y and PRD-Z of the [feature list](../pr
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
 | `seed_dashboard.py` | Fills the analytics database it is given with invented sessions | See below | None |
 | `feature_pictures.py` | Draws the pictures of the feature list: it runs the real program in a temporary home folder with invented data and photographs it | Writes `pic/features/`; the temporary folder is deleted at the end | None; by hand, for a new or changed feature |
+| `try_ask_tools.py` | Starts the installed Claude Code, Codex and OpenCode the way `ww ask` does and leads them to a service on this machine, to see what comes along with a text and what a model can reach ([walter-worker-swarm PRD-AO](../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.md)). Ends with 1 when a point does not hold | A temporary home folder, deleted at the end | None; by hand, before a release and after an update of one of the three tools |
 | `bridge_to_obsidian.py` | Writes the analytics database as notes for the program Obsidian | Under `~/obsidian/coworker-brain/wiki/` it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy | None |
 
 Five more files were removed on 2026-12-26, because they no longer fitted the repository (QUES-E): the decision extractor and the gap filler, which wrote to `docs/<name>/` instead of `docs/features/<name>/`, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit `08b78233`. No script sends anything to a model now.
@@ -176,3 +177,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.9.0 | 2026-12-27 | DSGN-J: `feature_pictures.py` (IMPL-T) |
+| 0.10.0 | 2026-12-28 | DSGN-J: `try_ask_tools.py` (cicidi/walter-worker#272) |
