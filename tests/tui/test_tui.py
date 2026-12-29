@@ -334,13 +334,15 @@ def test_a_switch_writes_the_rule(board):
 
 def test_the_flags_page_has_every_switch(board):
     """web-dashboard TST-HK, in the terminal: the settings, the cloud model, and no switch for the PR mode."""
-    from ww import settings
+    from ww import flags, settings, switches
 
     async def steps(app, pilot):
-        assert "Switched on 8 of 11" in flat(app)
+        every = [*flags.listing(), *switches.listing()["switches"]]
+        on, total = sum(switch["on"] for switch in every), len(every)
+        assert f"Switched on {on} of {total}" in flat(app) and all(switch["name"] in flat(app) for switch in every)
         next(s for s in app.screen.query(Switch) if s.value).toggle()  # the first of them, hooks.feature_gate
         await settle(app, pilot)
-        assert settings.get("hooks.feature_gate") is False and "Switched on 7 of 11" in flat(app)
+        assert settings.get("hooks.feature_gate") is False and f"Switched on {on - 1} of {total}" in flat(app)
         press(app, "Choose deepseek")
         await until(pilot, lambda: "Now: deepseek" in flat(app))
         assert settings.get("llm.fallback") == "deepseek"

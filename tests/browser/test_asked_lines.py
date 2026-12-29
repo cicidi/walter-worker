@@ -146,12 +146,15 @@ def test_a_role_is_shown_as_text(narrow):
     assert not re.search("\x1b|xhigh|471[12]|seat-", text)
 
 
-def test_the_state_is_never_cut_on_the_page(narrow):
+def test_the_state_is_never_cut_on_the_page(page, narrow):
     right = narrow.bounding_box()["x"] + narrow.bounding_box()["width"]
     for state, color in {"running": look.STATE["working"], "done": look.STATE["ready"], "failed": look.CHIP["failed"]}.items():
         for el in narrow.locator(f'.asked-state[data-state="{state}"]').all():
             assert el.evaluate("(el) => el.scrollWidth <= el.clientWidth") and el.bounding_box()["x"] + el.bounding_box()["width"] <= right
             assert painted(el) == look.PALETTE[color]
     failed = narrow.locator(".live-asked", has_text="mmm")
-    wide = {part: failed.locator(f".asked-{part}").evaluate("(el) => [el.clientWidth, el.scrollWidth]") for part in ("tool", "model", "role")}
-    assert wide["model"][0] < 10 and wide["role"][0] < wide["role"][1] and wide["tool"][0] == wide["tool"][1]  # the model is cut first, then the role
+    for spacing in ("0", "0.5px"):  # each machine has its own font; in a wide one even the tool gives way in this window
+        page.add_style_tag(content=f".live-asked {{ letter-spacing: {spacing} }}")
+        (tool, whole), (model, _), (role, all_of_it), (state, needed) = failed.evaluate("(el) => [...el.children].map((part) => [part.clientWidth, part.scrollWidth])")
+        assert state == needed and model == 0 and role < all_of_it  # the model is cut first, then the role
+        assert tool == whole or role == 0  # and the tool only when nothing is left of the role
