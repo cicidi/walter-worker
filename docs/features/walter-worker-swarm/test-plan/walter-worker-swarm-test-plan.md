@@ -11,6 +11,8 @@ last_verified: 2026-12-26
 
 Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as designed in the [design](../design/walter-worker-swarm-design.md). A case is automated, a field test, or done by hand; the design's Testing Decisions explain the three. A field test starts real Claude Code sessions in a tmux server of its own and costs tokens.
 
+The cases for `ww ask`, `ww models` and `ww team show`, TST-BA to TST-DD, are a part: [asking other models](walter-worker-swarm-test-plan-asking-models.md).
+
 ## Test Cases
 
 ### Automated
@@ -165,6 +167,8 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-AJ | TST-AY |
 | PRD-AK | TST-AZ |
 
+PRD-AL to PRD-AX and PRD-BC are traced in the [part on asking other models](walter-worker-swarm-test-plan-asking-models.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -200,3 +204,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 1.17.0 | 2026-12-27 | TST-AX added: the quick list |
 | 1.18.0 | 2026-12-28 | TST-AY and TST-AZ added: tasks for Claude Code and Codex |
 | 1.19.0 | 2026-12-28 | TST-AV covers PRD-BA and PRD-BB and runs the merge command; TST-AW: what its run does not show since ARD-AW |
+| 1.20.0 | 2026-12-28 | A part for asking other models is linked: TST-BA to TST-DD, for PRD-AL to PRD-AX and PRD-BC |

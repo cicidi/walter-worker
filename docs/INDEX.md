@@ -195,6 +195,7 @@ Covers the lead of a feature, teams of sessions.
 - [walter-worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
 - [walter-worker Swarm — Implementation Plan, part 02 (asking other models)](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan-02-asking-models.md)
 - [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
+- [walter-worker Swarm — Test Plan: asking other models](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-asking-models.md)
 - [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
 
 ## 9. Unattended runs: autoworker
