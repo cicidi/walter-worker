@@ -30,6 +30,7 @@ from . import backup, places
 from .memory.cli_memory import register_memory_commands
 from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
+from .cli_ask import register_ask
 from .cli_autoworker import register_autoworker
 from .cli_check import register_check
 from .cli_config import register_config
@@ -1770,6 +1771,7 @@ register_knowledge_commands(main)
 # own: `run --loop` and `find-issues run` are only entered when typed, and
 # `run --loop` spawns agent sessions that modify the repository for up to
 # --max-hours (default 12), so the first run is worth watching.
+register_ask(main)
 register_autoworker(main)
 register_check(main)
 register_options(main)
