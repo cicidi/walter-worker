@@ -337,10 +337,9 @@ def codex_step() -> Step | None:
     if not path.parent.is_dir():
         return None
     try:
-        text = path.read_text(encoding="utf-8") if path.exists() else ""
         if codex_title.is_set():
             return _in_place(name)
-        added = codex_title.with_line(text)
+        added = codex_title.with_line(codex_title.read())
     except (OSError, ValueError) as error:
         return Step(name, f"{path} cannot be read ({error}). To answer Codex from the Live page, put this under [tui] there: {codex_title.LINE}")
     if added is None:
@@ -352,8 +351,11 @@ def codex_step() -> Step | None:
             click.echo("Codex is left as it is.")
             return True
         try:
+            added = codex_title.with_line(codex_title.read())  # again: it may have changed while setup asked
+            if added is None:
+                raise ValueError("it changed meanwhile")
             codex_title.write(added)
-        except OSError as error:
+        except (OSError, ValueError) as error:
             click.echo(f"{path} was not changed: {error}")
             return False
         click.echo(f"{path} has the line. Windows of Codex that are open now need to be opened again.")
@@ -419,7 +421,7 @@ def remove_steps(home: Path) -> list[Step]:
 
     def codex(ask: Ask) -> bool:
         try:
-            codex_title.write(codex_title.config().read_text(encoding="utf-8").replace(codex_title.OURS, ""))
+            codex_title.write(codex_title.without_line(codex_title.read()))
         except (OSError, ValueError) as error:
             click.echo(f"{codex_title.config()} was not changed: {error}")
             return False
@@ -427,7 +429,8 @@ def remove_steps(home: Path) -> list[Step]:
         return True
 
     try:
-        ours = codex_title.OURS in codex_title.config().read_text(encoding="utf-8")
+        text = codex_title.read()
+        ours = codex_title.without_line(text) != text
     except (OSError, ValueError):
         ours = False
     if ours:

@@ -408,23 +408,42 @@ def codex(machine, monkeypatch):
 
 
 @pytest.mark.parametrize("before", [None, "", 'model = "x"\n', '[tui]\ntheme = "a"\n\n[tui.more]\nn = 1\n', '[tui.more]\nn = 1\n',
-                                    'model = "x"  # [tui]\n[tui] # mine', "a = '''\nb'''\n[features]\nx = true"])
+                                    'model = "x"  # [tui]\n[tui] # mine', "a = '''\nb'''\n[features]\nx = true",
+                                    'model = "x"\r\n\r\n[features]\r\nx = true\r\n', '[tui]\r\ntheme = "a"\r\n'])
 def test_the_line_for_codex_is_written_after_a_yes_and_taken_out_again(machine, codex, before):
     if before is not None:
-        codex.write_text(before)
+        codex.write_bytes(before.encode())
     shown = machine.run(answers="n\n")
-    assert LINE in shown.output and (codex.read_text() if codex.exists() else None) == before
+    assert LINE in shown.output and (codex.read_bytes().decode() if codex.exists() else None) == before
     machine.run("--yes")
-    assert (codex.read_text() if codex.exists() else None) == before  # --yes is not a yes to this
+    assert (codex.read_bytes().decode() if codex.exists() else None) == before  # --yes is not a yes to this
     machine.run(answers="y\n")
     old, new = tomllib.loads(before or ""), tomllib.loads(codex.read_text())
     assert new.pop("tui") == {**old.pop("tui", {}), "terminal_title": ["thread-id"]} and new == old
-    kept = [p.read_text() for p in (machine.home / ".ww" / "backups").rglob("config.toml")]
+    kept = [p.read_bytes().decode() for p in (machine.home / ".ww" / "backups").rglob("config.toml")]
     assert before is None or before in kept
-    after = codex.read_text()
-    assert "Codex:         in place" in machine.run(answers="").output and codex.read_text() == after
+    after = codex.read_bytes()
+    assert after.count(b"\r\n") in (0, after.count(b"\n"))  # one kind of line end
+    assert "Codex:         in place" in machine.run(answers="").output and codex.read_bytes() == after
     machine.run("--remove", answers="y\n")
-    assert LINE not in codex.read_text() and tomllib.loads(codex.read_text()).get("tui", {}) == tomllib.loads(before or "").get("tui", {})
+    left = codex.read_bytes().decode()
+    assert left == (before or "") or left == before + "\n"  # the last line has an end now
+
+
+def test_what_the_user_wrote_below_the_line_stays_with_its_section(machine, codex):
+    machine.run(answers="y\n")
+    codex.write_text(codex.read_text() + 'theme = "a"\n')
+    machine.run("--remove", answers="y\n")
+    assert tomllib.loads(codex.read_text()) == {"tui": {"theme": "a"}}
+
+
+@pytest.mark.parametrize(("meanwhile", "written"), [('[features]\nx = true\n', True), ('[tui]\nterminal_title = ["project"]\n', False), ("[broken", False)])
+def test_what_came_into_the_file_while_setup_asked_is_kept(machine, codex, capsys, meanwhile, written):
+    codex.write_text('model = "x"\n')
+    step = setup_steps.codex_step()
+    assert step.act(lambda question: bool(codex.write_text('model = "x"\n' + meanwhile))) is written
+    assert codex.read_text().startswith('model = "x"\n' + meanwhile) and (LINE in codex.read_text()) is written
+    assert written or "was not changed" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("before", ['[tui]\nterminal_title = ["project"]\n', "tui.terminal_title = []\n", 'tui = { theme = "a" }\n', "tui.theme = 'a'\n", "[broken"])

@@ -14,6 +14,7 @@ from .tmux_block import write_atomic
 
 LINE = 'terminal_title = ["thread-id"]'
 OURS = LINE + "  # walter-worker: the Live page finds the window of a session by this\n"
+SECTION = "[tui]  # added by walter-worker\n"  # when the file has none
 SHOWN = 29  # characters of an id that Codex 0.154.0 and 0.180.0 write into a title, and then three points
 
 
@@ -39,19 +40,34 @@ def is_set() -> bool:
         return False
 
 
+def read() -> str:
+    """The file as it is, with its own line ends; "" when there is none."""
+    path = config()
+    return path.read_bytes().decode("utf-8") if path.exists() else ""
+
+
 def with_line(text: str) -> str | None:
     """The file with the line in it. None when the user has a title of their own there, or the line has no sure place."""
     before = tomllib.loads(text)
     if _title(text) is not None:
         return None
-    added = re.sub(r"(?m)^[ \t]*\[tui\][ \t]*(#.*)?(\n|\Z)", lambda m: m[0].rstrip("\n") + "\n" + OURS, text, count=1)
-    if added == text:
-        added = text.rstrip("\n") + ("\n\n" if text.strip() else "") + "[tui]\n" + OURS
+    end = "\r\n" if "\r\n" in text else "\n"
+    ours, section = OURS.replace("\n", end), SECTION.replace("\n", end)
+    whole = text if not text or text.endswith("\n") else text + end
+    added = re.sub(r"(?m)^[ \t]*\[tui\][ \t]*(#.*)?\r?\n", lambda m: m[0] + ours, whole, count=1)
+    if added == whole:
+        added = whole + (end if whole else "") + section + ours
     try:
         after = tomllib.loads(added)
     except ValueError:
         return None
     return added if after == {**before, "tui": {**before.get("tui", {}), "terminal_title": ["thread-id"]}} else None
+
+
+def without_line(text: str) -> str:
+    """The file without our line, and without the section when that is ours too and holds nothing else."""
+    ours, section = (re.escape(part[:-1]) + r"\r?\n" for part in (OURS, SECTION))
+    return re.sub(ours, "", re.sub(rf"(?:^\r?\n)?^{section}{ours}(?=\s*(?:\[|\Z))", "", text, flags=re.M))
 
 
 def write(text: str) -> None:
