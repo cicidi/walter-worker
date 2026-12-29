@@ -23,7 +23,7 @@ Each page counts by one rule and draws the result. The parts hold the detail.
 
 | Part | Holds |
 |---|---|
-| [pages](web-dashboard-design-usage-pages.md) | Tools and skills, Memory, Evolution, the knowledge graph, and whether asking memory helps: DSGN-CO, DSGN-CT to DSGN-CW |
+| [pages](web-dashboard-design-usage-pages.md) | Tools and skills, Memory, Evolution, the knowledge graph, whether asking memory helps, and Claude Code's own memory: DSGN-CO, DSGN-CT to DSGN-CW, DSGN-EM |
 | [graphs](web-dashboard-design-usage-periods.md) | Usage by period, the graph of projects and the graph of skill order: DSGN-DS to DSGN-DU |
 
 ## User Stories
@@ -79,3 +79,4 @@ The pages only read. Removing one changes no stored data.
 | 0.1 | 2026-12-26 | Created as the entry of the sub-feature (ARD-DO); the open questions came from the analytics-dashboard design |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.3.0 | 2026-12-28 | DSGN-EM is in the part on the pages |

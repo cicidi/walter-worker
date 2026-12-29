@@ -139,6 +139,8 @@ jobs:
     if: github.event_name == 'push'
     runs-on: macos-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -149,6 +151,16 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: brew install tmux bats-core
       - run: pip install -e ".[test]"
+      # As in the job `test`: without tmux or the plugins the tmux tests fail here.
+      - name: Fetch the tmux plugins
+        run: |
+          python - <<'EOF'
+          import os, sys
+          from pathlib import Path
+          from ww.setup_steps import PLUGINS, fetch_plugin
+          wrong = [f"{name}: {said}" for name in PLUGINS if (said := fetch_plugin(Path(os.environ["RUNNER_TEMP"]), name))]
+          sys.exit("\n".join(wrong) or None)
+          EOF
       # Where an installed Claude Code can stand. The profile of a login shell
       # puts this folder first, and no test may run what is there.
       - run: |
@@ -156,5 +168,8 @@ jobs:
           sudo chmod 755 /usr/local/bin/claude
       # -rs names the reason of each skipped test.
       - run: python -m pytest tests/python/test_tmux_sessions.py tests/python/test_setup.py tests/python/test_new_name.py -q -rs
+        env:
+          WW_TMUX_TESTS: required
+          WW_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.ww/tmux/plugins
       - if: ${{ !cancelled() }}
         run: bats tests/hooks/opencode-rules.bats

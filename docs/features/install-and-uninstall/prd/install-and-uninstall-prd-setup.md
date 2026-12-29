@@ -39,6 +39,7 @@ A Claude Code plugin cannot install a system program and must not change a user'
 | **PRD-AS** | The plugins are fetched at a fixed commit, which is checked after the download. |
 | **PRD-AT** | `ww setup --remove` takes out what setup put in, and leaves tmux itself, the saved tmux sessions and everything that belongs to the user. |
 | **PRD-AU** | `ww check` reports when tmux, a plugin or the block in `~/.tmux.conf` is missing, and when nothing is being saved. |
+| **PRD-BB** | Where Codex is used, setup offers the setting by which the Live page finds the window of a session. It is written only after a yes to that question (web-dashboard ARD-DZ). |
 
 
 ## Out of Scope
@@ -56,3 +57,4 @@ The same as in the [entry file](install-and-uninstall-prd.md#resources-needed), 
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.2.0 | 2026-12-28 | PRD-BB: the setting of Codex (cicidi/walter-worker#275) |

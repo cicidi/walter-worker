@@ -1,0 +1,42 @@
+
+[2m╭───────────────────────────────────────╮[0m
+[2m│ >_ [0;1mOpenAI Codex[0;2m (v0.154.0)            │[0m
+[2m│                                       │[0m
+[2m│ model:     [0mgpt-5.4[2m   [0m[38;5;6m/model[2m[39m to change │[0m
+[2m│ directory: [0m/home/ada/trial/proj[2m       │[0m
+[2m╰───────────────────────────────────────╯[0m
+
+  [1mTip:[0m [3mNew[0m Build faster with Codex.
+
+[2m[38;5;3m⚠ 1 startup issue · ctrl + t for details[0m
+
+[38;5;3m⚠ clamping Interrupt hook timeout to 3s in /home/ada/trial/codexhome/hooks.json[39m
+
+
+[1;2m› [0mcase:sleep
+
+
+[38;5;2m✔ [39mYou [1mapproved[0m codex to run [2msleep 12; touch slept.txt[0;1m this time[0m
+
+• [1mRunning[0m [38;2;137;180;250msleep[38;2;205;214;244m 12[38;2;148;226;213m;[38;2;205;214;244m [38;2;137;180;250mtouch[38;2;205;214;244m slept.txt[39m
+
+• [2mWorking[0m [2m(2s • esc to interrupt)[0m
+
+
+[1m›[0m [2mAsk Codex to do anything[0m
+
+  [38;2;246;226;183mgpt-5.4 default[2m[39m · [0m[38;2;171;223;167m/home/ada/trial/proj[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+120 40 0
