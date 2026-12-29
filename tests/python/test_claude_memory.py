@@ -159,6 +159,32 @@ def test_a_failed_store_still_shows_it_and_is_still_a_failure(ask):
     assert result.exit_code == 1 and "refund-window.md" in result.output and "the store is gone" in result.output
 
 
+@pytest.fixture
+def no_store(ask, monkeypatch):
+    from ww.memory.mem0_client import Mem0Client, SearchModelMissing
+
+    def missing(cls):
+        raise SearchModelMissing("the model is not on this machine yet")
+
+    monkeypatch.setattr(Mem0Client, "from_config", classmethod(missing))
+    return ask[1]
+
+
+def test_a_missing_store_is_a_notice_when_a_note_was_found(no_store):
+    result = no_store("search", "refund window")
+    assert result.exit_code == 0, result.output
+    assert "refund-window.md" in result.output and "Error" not in result.output
+    assert "Only Claude's own memory was searched: the model is not on this machine yet" in result.output
+
+
+def test_a_missing_store_is_a_failure_when_nothing_was_found(no_store, own):
+    result = no_store("search", "apple pie")
+    assert result.exit_code == 1 and "mem0 unavailable: the model is not on this machine yet" in result.output
+    (own[0] / "projects" / SHOP / "memory" / "gone.md").symlink_to("nowhere.md")
+    result = no_store("search", "apple pie")
+    assert result.exit_code == 1 and "gone.md" in result.output, "a file that could not be read is no match"
+
+
 def test_the_server_answers_with_it(ask):
     from ww.memory.mcp_server import handle_request
 
