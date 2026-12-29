@@ -456,7 +456,11 @@
 </tr>
 <tr>
 <td>A session of Codex that was led astray, for example by a text it read, sends a private file to a model without a question</td>
-<td>The owner accepted this (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). The rule allows one form of one command and writes only into a new temporary folder (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). <code>ask.off</code>, <code>llm.provider</code> and the rules for keys still hold, and <code>ww setup --remove</code> takes the rule out</td>
+<td>The owner accepted this for what a session has read (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). The allowed form takes only files of the catalog&#x27;s projects and of the temporary folder, and only seats (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>). <code>ask.off</code>, <code>llm.provider</code> and the rules for keys still hold, and <code>ww setup --remove</code> takes the rule out</td>
+</tr>
+<tr>
+<td>A session of Codex uses the rule to run a program of its own outside the sandbox</td>
+<td>No rule with an editable build or with settings inside a project, and the tools start only from the paths the user saw (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). A session that was started in the home folder can still change walter-worker itself; the question of setup warns of it</td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -617,7 +621,7 @@
 <tr>
 <td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
 <td>May <code>ww ask</code> run outside Codex&#x27;s sandbox for good, by a rule in Codex&#x27;s settings?</td>
-<td>Answered by the owner, 2026-12-28: yes, without a question each time, against the recommendation (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). <code>ww setup</code> writes the rule (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>, <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>)</td>
+<td>Answered by the owner, 2026-12-28: yes, without a question each time, against the recommendation (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). <code>ww setup</code> writes the rule (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>, <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). It is built last, and until then Codex asks (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a>)</td>
 <td>Owner</td>
 <td>no</td>
 </tr>
@@ -1134,6 +1138,11 @@
 <td>1.26.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-W">QUES-W</a> and <a class="id-ref" href="#QUES-X">QUES-X</a> answered by the owner (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>), so no question blocks; the risk of the rule for Codex</td>
+</tr>
+<tr>
+<td>1.27.0</td>
+<td>2026-12-28</td>
+<td>The risks of the rule for Codex after Fable&#x27;s look; <a class="id-ref" href="#QUES-V">QUES-V</a>: it is built last</td>
 </tr>
 </tbody></table></div>
       </div>

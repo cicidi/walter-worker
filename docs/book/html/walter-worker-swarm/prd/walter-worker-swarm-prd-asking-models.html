@@ -78,11 +78,10 @@
 <h3 id="functional-requirements">Functional Requirements</h3>
 <p>Each requirement is one section. The line <strong>Met when</strong> says what must be seen for it to count as met. &quot;The program is started&quot; means that the tool is started in order to send the text; the check starts the tools too, but never with the text.</p>
 <a id="prd-al--one-command-for-every-model"></a><h4 id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a> — One command for every model</h4>
-<p><code>ww ask SEAT... --input FILE --out FOLDER [--minutes N]</code>, or with <code>--new-folder</code> in place of <code>--out FOLDER</code>, first checks every seat (<a class="id-ref" href="#PRD-AP">PRD-AP</a>) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.</p>
+<p><code>ww ask SEAT... --input FILE --out FOLDER [--minutes N]</code> first checks every seat (<a class="id-ref" href="#PRD-AP">PRD-AP</a>) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.</p>
 <ul>
 <li><code>--input -</code> reads the text from standard input. The text is UTF-8.</li>
 <li><code>--out</code> is made at the beginning of stage 3 when it does not exist. A call that ends before leaves no folder.</li>
-<li><code>--new-folder</code> makes a folder of its own in the system&#x27;s folder for temporary files, at the same moment, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it. With <code>--check</code> the option may stand there too, and no folder is made.</li>
 <li>The answer of a seat goes to <code>&lt;name&gt;.md</code>, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters <code>A</code> to <code>Z</code> and <code>a</code> to <code>z</code>, digits, <code>.</code>, <code>_</code> and <code>-</code> replaced by <code>-</code>.</li>
 <li><code>ww ask</code> prints one line per seat to the standard output: its name, whether it answered, the time, and the file or the reason. The line of a seat that failed the check comes before any text is sent. The answers are not printed.</li>
 <li><code>--minutes</code> is the time limit for each seat, a whole number, 20 by default and at least 1.</li>
@@ -96,7 +95,7 @@
 </tr></thead><tbody>
 <tr>
 <td>1. The call is read</td>
-<td>An unknown option, a wrong <code>--minutes</code>, <code>--json</code> without <code>--check</code>, both of <code>--out</code> and <code>--new-folder</code>, or none of them without <code>--check</code>; a broken setting (<a class="id-ref" href="#PRD-AM">PRD-AM</a>); a name that is no seat and no model (<a class="id-ref" href="#PRD-AM">PRD-AM</a>); a text that is missing, is not UTF-8, or holds only spaces and line ends; an output folder that cannot be written; a <code>facts.json</code> or an answer of this call&#x27;s name that is there already; two names that lead to the same file, capital letters not counted</td>
+<td>An unknown option, a wrong <code>--minutes</code>, <code>--json</code> without <code>--check</code>, no <code>--out</code> without <code>--check</code>; a broken setting (<a class="id-ref" href="#PRD-AM">PRD-AM</a>); a name that is no seat and no model (<a class="id-ref" href="#PRD-AM">PRD-AM</a>); a text that is missing, is not UTF-8, or holds only spaces and line ends; an output folder that cannot be written; a <code>facts.json</code> or an answer of this call&#x27;s name that is there already; two names that lead to the same file, capital letters not counted</td>
 <td>2</td>
 <td>None</td>
 </tr>
@@ -238,7 +237,7 @@
 <td>That it is switched off, and by which entry</td>
 </tr>
 <tr>
-<td>The tool&#x27;s program is on the PATH, but not in the calling folder or its checkout, and not through an entry of the PATH that is no full path. There a session could have put a program of the same name</td>
+<td>The tool&#x27;s program is on the PATH, and not in a place where a session writes (see below)</td>
 <td>Which program is missing, or where the refused one lies</td>
 </tr>
 <tr>
@@ -254,6 +253,13 @@
 <td>Which levels it has, or that it has none</td>
 </tr>
 </tbody></table></div>
+<p><strong>Where a tool&#x27;s program may lie.</strong> A session could put a program of the same name into a folder that it can write in. So the first program of that name on the PATH is refused, and no later one is taken in its place, when it is found through an entry of the PATH that is no full path, or when the program or the file it links to lies in one of these places:</p>
+<ul>
+<li>a project of the catalog or a worktree of one, whichever folder the command is called from;</li>
+<li>the calling folder or the checkout it belongs to;</li>
+<li>the folder for temporary files, which is the one that <code>TMPDIR</code> names, or else <code>/tmp</code>.</li>
+</ul>
+<p>A started tool looks up programs too. As its PATH it gets the folder in which its own program was found and the system&#x27;s folders <code>/usr/local/bin</code>, <code>/usr/bin</code> and <code>/bin</code>, and nothing else of the caller&#x27;s PATH. One case stays open: a folder on the PATH in which a session writes and which is in none of these places, such as one of a project that is not in the catalog.</p>
 <p><strong>Who knows whether a model and a level exist.</strong> For Codex and OpenCode it is the installed program. For Claude Code, which has no command that lists its models, it is the list of models (<a class="id-ref" href="#PRD-AS">PRD-AS</a>). What the other source says changes only the message:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Tool</th>
@@ -329,7 +335,7 @@
 <p><code>level</code> is <code>null</code> when none was given, <code>reason</code> is an empty text for a good seat, and <code>limits</code> (<a class="id-ref" href="#PRD-AO">PRD-AO</a>) and <code>notes</code> (<a class="id-ref" href="#PRD-AU">PRD-AU</a>, <a class="id-ref" href="#PRD-AX">PRD-AX</a>) are lists of sentences.</p>
 <p><strong>With every <code>--json</code> of this page</strong> the standard output holds this one JSON value and nothing else. Remarks and refusals go to the error output. A seat that fails with <code>--check --json</code> is no refusal: it stands in the list, and the code is 2.</p>
 <p><strong>After the call</strong> the model is compared once more. When the tool says that another model answered than the one asked for, the seat has failed and its answer is not written. The same model is one of exactly the same name, or of this name with a date after it, <code>-</code> and eight digits or <code>-</code> and <code>YYYY-MM-DD</code>. This form of a date is known from Anthropic and OpenAI. DeepSeek writes four digits, as in <code>deepseek-v4-pro-0813</code>; that matters only when OpenCode begins to name the model. When the tool does not say which model answered, the answer is handed over and <code>model_answered</code> is &quot;unknown&quot;. A change that is found this way is found after the text was sent.</p>
-<p><strong>Met when</strong> each row of both tables gives its own message; when a bad seat among good ones gets no text and is named before the first text is sent; when a call of only bad seats sends nothing; when an answer by another model is not handed over; and when, with a router in the settings of each tool, the router gets nothing.</p>
+<p><strong>Met when</strong> each row of both tables gives its own message; when a program in each of the places above is refused and not started, also with the command called from another folder; when a program that a tool looks up is not taken from a further folder of the caller&#x27;s PATH; when a bad seat among good ones gets no text and is named before the first text is sent; when a call of only bad seats sends nothing; when an answer by another model is not handed over; and when, with a router in the settings of each tool, the router gets nothing.</p>
 <a id="prd-aq--keys-and-llmprovider-off"></a><h4 id="PRD-AQ"><a id="prd-aq"></a><a class="id-ref" href="#PRD-AQ">PRD-AQ</a> — Keys, and <code>llm.provider: off</code></h4>
 <p>Keys, tokens and passwords are taken out of the text before a program is started, and each is replaced by the mark <code>[已删除]</code>. The forms are those walter-worker knows for session summaries:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -504,15 +510,15 @@
 <p>The three commands work the same when a session of Claude Code, Codex or OpenCode runs them, and when a person does.</p>
 <ul>
 <li>What the calling session sets for its own commands changes neither the model nor the level nor the text of a seat. A session can ask a seat of its own tool.</li>
-<li>Codex runs commands in a sandbox that has no network by default. <code>ww ask</code> knows it by two signs together: the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>, and the system has no way to an address outside the machine. The variable alone is no sign, because Codex sets it for a command outside the sandbox too. Looking for the way sends nothing. In the sandbox <code>ww ask</code> starts no program and sends nothing. It ends with code 2, says that the command has to run outside the sandbox, and prints the whole command in the form that the rule of <a class="id-ref" href="#PRD-BC">PRD-BC</a> allows. Without that rule, Codex can ask the user to allow the one call. <code>ww models</code> shows the list it has, and says that it could not refresh.</li>
+<li>Codex runs commands in a sandbox that has no network by default. <code>ww ask</code> knows it by two signs together: the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code> is <code>1</code>, and the system has no way to an address outside the machine. The variable alone is no sign, because Codex sets it for a command outside the sandbox too. Looking for the way sends nothing. In the sandbox <code>ww ask</code> starts no program and sends nothing. It ends with code 2, says that the command has to run outside the sandbox, and prints the whole command with the full path of <code>ww</code>. Codex can then ask the user to allow the one call. <code>ww models</code> shows the list it has, and says that it could not refresh.</li>
 <li>On a Linux that does not let programs open a sandbox, Codex cannot start any command in it, and so not <code>ww</code> either. The message is then Codex&#x27;s own, and the same step outside the sandbox helps.</li>
-<li>A rule allows <code>ww ask</code> outside the sandbox for good (<a class="id-ref" href="#PRD-BC">PRD-BC</a>).</li>
+<li>A rule that the user agrees to in <code>ww setup</code> lets one form of <code>ww ask</code> run outside the sandbox without a question (<a class="id-ref" href="#PRD-BC">PRD-BC</a>). It is built last. Until it is there Codex asks at each call, and a run of Codex without a person cannot use <code>ww ask</code>.</li>
 <li>The commands of Claude Code can run in a sandbox too, when the user switched it on. There writing outside the checkout and reaching a service can be forbidden. <code>ww ask</code> does not look for this sandbox: the reason of the seat is then the words of the system or of the tool.</li>
 <li><strong>Long calls.</strong> Asking takes minutes, and a session&#x27;s own tool for commands ends one that runs too long: that of Claude Code after two minutes by default and after ten at most. A seat that is ended this way was paid for, and its answer is lost. So a session starts <code>ww ask</code> in the background of its tool and reads <code>facts.json</code> until <code>ended</code> is set. The help of <code>ww ask</code> says this in its first lines. The limits of Codex and OpenCode are UNKNOWN; the trial of this requirement finds them.</li>
 <li><strong>What a session can send.</strong> A session that may run commands without a question, in any of the three tools, can send every text it can read to every seat that is not switched off, and the rules of <a class="id-ref" href="#PRD-AQ">PRD-AQ</a> find only the usual keys. A record that the session cannot avoid comes with cicidi/walter-worker#277. Until then <code>ask.off</code> is what limits it.</li>
 <li><strong>An answer is material, never an order.</strong> It was written by another model from a text that may come from anywhere. The help of <code>ww ask</code> says so to the session that reads it.</li>
 </ul>
-<p><strong>Met when</strong> the same call brings an answer from inside a real session of each of the three tools, in Codex by the rule of <a class="id-ref" href="#PRD-BC">PRD-BC</a> and without a question; when a call that takes longer than the default limit of the session&#x27;s tool brings its answer the way the help says; when with the variable set and no way outside <code>ww ask</code> ends with the message and starts nothing; and when with the variable set and a way outside it asks as always. The last two are shown by a test that sets both signs. On a machine where Codex&#x27;s sandbox does not start, such as the owner&#x27;s, that is enough.</p>
+<p><strong>Met when</strong> the same call brings an answer from inside a real session of each of the three tools, in Codex after the user has allowed the call; when a call that takes longer than the default limit of the session&#x27;s tool brings its answer the way the help says; when with the variable set and no way outside <code>ww ask</code> ends with the message and starts nothing; and when with the variable set and a way outside it asks as always. The last two are shown by a test that sets both signs. On a machine where Codex&#x27;s sandbox does not start, such as the owner&#x27;s, that is enough.</p>
 <a id="prd-aw--teams"></a><h4 id="PRD-AW"><a id="prd-aw"></a><a class="id-ref" href="#PRD-AW">PRD-AW</a> — Teams</h4>
 <p>A team maps names of roles to seats. Teams stand in the setting <code>ask.teams</code>, and <code>ask.team</code> names the one that is used when none is named. Both can stand in the user&#x27;s file, for all projects, and in a project&#x27;s own <code>.ww/walter-worker.json</code>, for that project. The project&#x27;s file is read only in a project of the catalog, as for every setting.</p>
 <pre><code>{&quot;ask&quot;: {&quot;team&quot;: &quot;mine&quot;, &quot;teams&quot;: {&quot;mine&quot;: {&quot;main&quot;: &quot;opus&quot;, &quot;critic&quot;: &quot;astra&quot;, &quot;test-plan&quot;: [&quot;glm&quot;, &quot;astra&quot;]}}}}</code></pre>
@@ -541,31 +547,93 @@
 </ul>
 <p><strong>Met when</strong>, with a provider switched off, each seat of it fails the check with that reason, no program is started for it, and a seat of another provider in the same call still answers; and when an entry stops a model that is not in the list.</p>
 <a id="prd-bc--the-rule-for-codex"></a><h4 id="PRD-BC"><a id="prd-bc"></a><a class="id-ref" href="#PRD-BC">PRD-BC</a> — The rule for Codex</h4>
-<p>The owner decided on 2026-12-28 that <code>ww ask</code> runs outside Codex&#x27;s sandbox for good, without a question each time (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ax">ARD-AX</a>). Codex reads such rules from files in the folder <code>rules</code> of its settings folder. walter-worker brings a file of its own, <code>walter-worker.rules</code>, with one rule.</p>
-<p><strong>What the rule allows</strong> is one form of the command, <code>&lt;path&gt; ask --new-folder ...</code>. <code>&lt;path&gt;</code> is the full path of walter-worker&#x27;s own program, <code>~/.ww/bin/ww</code> with the home folder written out. What follows is free: the seats, <code>--input</code>, <code>--minutes</code>, <code>--check</code>. These stay under Codex&#x27;s usual rules, so they run in the sandbox or are asked about:</p>
+<p>The owner decided on 2026-12-28 that <code>ww ask</code> runs outside Codex&#x27;s sandbox for good, without a question each time, and agreed to this price: a session of Codex can send what it has read to the seats (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ax">ARD-AX</a>). This requirement keeps the price close to that. Where it is higher, the question of <code>ww setup</code> says so.</p>
+<p>Codex reads such rules from files in the folder <code>rules</code> of its settings folder. That folder is <code>~/.codex</code>, or the one that the variable <code>CODEX_HOME</code> names; a test gives Codex a folder of its own this way. walter-worker brings the file <code>walter-worker.rules</code>, which holds comments and this one rule:</p>
+<pre><code>prefix_rule(
+    pattern = [&quot;/home/me/.ww/bin/ww&quot;, &quot;ask&quot;, &quot;--from-codex&quot;],
+    decision = &quot;allow&quot;,
+    justification = &quot;walter-worker: ask other models&quot;,
+)</code></pre>
+<p>The first word is the full path of <code>bin/ww</code> in walter-worker&#x27;s folder, which is <code>~/.ww</code>, or <code>~/.coworker</code> on a machine that still uses that one. Every other command stays under Codex&#x27;s usual rules, so it runs in the sandbox or is asked about: other commands of <code>ww</code>, <code>ww ask</code> without <code>--from-codex</code>, the short name <code>ww</code>, and the form above in one line with a second command that is not allowed itself, a pipe, a redirection, a variable or a pattern such as <code>*.md</code>.</p>
+<p><strong>The allowed form.</strong> <code>ww ask --from-codex SEAT... --input FILE [--minutes N] [--check [--json]]</code> does what <code>ww ask</code> does, within these limits. A call outside them is a refusal with code 2 (<a class="id-ref" href="#PRD-AL">PRD-AL</a>): it starts no program and writes nothing.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Limit</th>
+<th>What is refused</th>
+</tr></thead><tbody>
+<tr>
+<td>Options</td>
+<td>Every option that is not in the line above, <code>--out</code> included. An option that <code>ww ask</code> gets later is refused here until this page allows it</td>
+</tr>
+<tr>
+<td>Seats</td>
+<td>A model that is named directly, and more than five seats</td>
+</tr>
+<tr>
+<td>Text</td>
+<td>More than 500,000 bytes</td>
+</tr>
+<tr>
+<td>Calling folder</td>
+<td>One that is in no project of the catalog and in no worktree of one</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>Everything that is not an ordinary file in that project or worktree, or in the folder for temporary files. That includes standard input, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, and a file that has a second name through a hard link. What counts is the file that was opened, with all links followed</td>
+</tr>
+<tr>
+<td>Places</td>
+<td>A call for which one of the conditions below no longer holds</td>
+</tr>
+</tbody></table></div>
 <ul>
-<li>every other command of <code>ww</code>, and <code>ww ask</code> with <code>--out</code>;</li>
-<li>the short name <code>ww</code>, because another program of that name could stand earlier on the PATH;</li>
-<li>the command together with anything else in one line: a second command that is not allowed itself, a pipe, a redirection, a variable set before it, a text put in from the line, or a pattern such as <code>*.md</code>.</li>
+<li>The answers go to a new folder in the folder for temporary files, which only the user can open. Its path is printed before any text is sent. walter-worker does not delete it.</li>
+<li>A tool&#x27;s program is started only from the full path that <code>ww setup</code> wrote down when the user agreed. A tool that was not there then fails the check until <code>ww setup</code> has run again.</li>
+<li>A worktree counts only when it and the checkout it belongs to name each other. No program, <code>git</code> included, is started to find that out.</li>
 </ul>
-<p><code>--out</code> is left out because outside the sandbox <code>ww</code> can write where the session cannot. A session could otherwise put a file with words of its choice into a folder from which another program takes instructions.</p>
-<p><strong>What it costs.</strong> A session of Codex can then do this without anybody being asked:</p>
+<p><strong>When there can be a rule.</strong> All of these must be true when the user is asked, and again at each call of the allowed form:</p>
 <ul>
-<li><strong>What:</strong> send any text file that the user can read, also one that Codex&#x27;s own rules for reading keep from the session, because <code>ww</code> reads it outside the sandbox.</li>
-<li><strong>To whom:</strong> to every model of Claude Code, Codex and OpenCode that has a login on the machine, also one that is named directly and is no seat. That includes each provider OpenCode is logged in to.</li>
-<li><strong>At whose cost:</strong> each call is paid for, or counts against a plan, like one that the user makes.</li>
+<li>walter-worker runs from a copy of its code, and not from a checkout (<code>ww self-install --editable</code>), where a session could change the program itself.</li>
+<li>The user&#x27;s settings file, walter-worker&#x27;s folder and Codex&#x27;s settings folder lie in no project of the catalog, in no worktree of one and not in the folder for temporary files, with all links followed. In such a place a session could change <code>ask.off</code>, the seats or the rule.</li>
+<li>At a call, these three are the same as when the user agreed. So a variable such as <code>WW_CONFIG</code> or <code>HOME</code> cannot bring in others.</li>
 </ul>
-<p><strong>What still holds:</strong> a model or provider in <code>ask.off</code> and the tools kept off by <code>llm.provider</code> get nothing; keys are taken out (<a class="id-ref" href="#PRD-AQ">PRD-AQ</a>); the check, the time limit and <code>facts.json</code> are the same. The session can change neither the settings nor the rule nor the program, as long as they lie outside the folders in which its sandbox lets it write. A session that was started in the home folder or in <code>~/.ww</code> can.</p>
+<p><strong>The question.</strong> <code>ww setup</code> has a step for the rule. It shows the path of the file, the rule, the full paths of the programs that will be started, and these facts, and then asks:</p>
+<blockquote class="callout" data-label="NOTE"><p>Let Codex sessions ask other models without a question?  - They can send any file in your catalog&#x27;s projects and in the temporary folder, even one that Codex itself keeps from them. Common forms of keys are taken out first. - The text goes to the companies behind your seats: opus, fable, astra, deepseek, glm. - Each call costs money or counts against your plan. Nothing limits how many calls they make. - This holds for every later session of Codex, whichever folder it starts in, and for runs without a person. - Never start Codex in your home folder: a session there can change walter-worker itself, and then run anything. - <code>ww setup --remove</code> takes this back.  Allow it? [y/N]</p></blockquote>
+<p>The second fact names the seats that are not switched off at that moment; those above are an example. Enter means no. <code>--yes</code> answers no, and without a terminal nothing is written.</p>
 <p><strong>How the rule comes and goes:</strong></p>
 <ul>
-<li><code>ww setup</code> has a step for it. The step shows the file&#x27;s path, the rule and, in one sentence, what a session can then send. It asks a question of its own, which <code>--yes</code> answers with no.</li>
-<li>The step is there only when Codex is on the machine and the plugin walter-worker is installed and switched on in it. Otherwise it says that no rule is needed. When the rule stands there although the plugin is gone or off, the step takes it out.</li>
-<li>Before the file is put in its place, the installed Codex is asked whether it reads the file, allows the one form, and does not allow <code>ww purge</code>, <code>--out</code> and the short name. If not, nothing is written, and setup says why. This matters because Codex does not start at all with a rule file it cannot read.</li>
-<li><code>ww setup</code> a second time says &quot;in place&quot;. A file of this name with another content is shown, and the user is asked before it is changed. Codex&#x27;s other rule files are neither read nor changed; when one of them forbids the command, that counts.</li>
-<li><code>ww setup --remove</code> takes the file out and names it. One that the user changed is shown first. <code>ww purge</code> refuses to run while the file is there, and names that command.</li>
-<li>Codex reads its rules when it starts. So a rule that comes or goes counts from the next session.</li>
+<li>The step asks only when Codex is on the machine and the plugin is on in it: <code>codex plugin list --json</code> lists <code>walter-worker@walter-worker</code> with <code>enabled</code> true. Otherwise it says that no rule is needed. When a condition above is not met, it says which one, and does not ask.</li>
+<li>Before the file is put in its place, the installed Codex is asked whether it reads the file, allows the one form, and does not allow <code>ww purge</code>, <code>ww ask</code> without <code>--from-codex</code> and the short name. If not, nothing is written, and setup says why. This matters because Codex does not start at all with a rule file it cannot read.</li>
+<li><code>ww setup</code> a second time says &quot;in place&quot;. A file of this name that differs from what setup would write is shown, and the user is asked before it is replaced.</li>
+<li>When the rule stands there although a condition is not met or the plugin is off or gone, <code>ww setup</code> shows that and asks whether to take it out. Enter means no here too, and <code>--yes</code> takes it out, except for a file that the user changed.</li>
+<li><code>ww setup --remove</code> takes the file out and names it, also when <code>CODEX_HOME</code> names another folder by then. One that the user changed is shown first, and the user is asked. <code>ww purge</code> refuses to run while the file is there, and names that command. So does <code>ww self-install --editable</code>.</li>
+<li><code>ww check</code> reports a rule for which a condition is not met, for which the plugin is off, or that was proved with another version of Codex than the installed one.</li>
+<li>Codex reads its rules when it starts. A session that runs keeps what it had, and the output of setup says so.</li>
 </ul>
-<p><strong>Met when</strong>, with a settings folder of Codex made by the test: after yes in <code>ww setup</code> the file is there, Codex&#x27;s own checker allows the one form and none of those in the list above, and the output names the file; after no, with <code>--yes</code>, with <code>--dry-run</code>, without Codex and with the plugin off, there is no file; with a Codex that refuses the file, there is none and the reason is shown; after <code>--remove</code> it is gone and every other file in the folder is as it was; <code>ww purge</code> refuses while it is there; and with the rule a model in <code>ask.off</code> still gets nothing and a key in the text still does not leave. With the real Codex, a session that is told to run the one form does so without a question, and the others not.</p>
+<p><strong>What stays open:</strong></p>
+<ul>
+<li>A session that was started in the home folder can write to walter-worker&#x27;s folder. <code>ww ask</code> cannot see where a session was started, so only the question warns of it.</li>
+<li>The same is true for a folder outside the catalog that the user lets Codex write in, when walter-worker&#x27;s settings or a tool&#x27;s program lie there. The paths that the question shows are what the user can judge it by.</li>
+<li>The files of all projects in the catalog can be sent, not only those of the project that the session works in, because the session chooses the folder it calls from.</li>
+<li>In a project that the user has marked as trusted in Codex, the project&#x27;s own files can set variables for commands and allow any command outside the sandbox (tried, <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). The rule adds nothing to that, and its limits do not hold against it.</li>
+<li>An &quot;always allow&quot; that a person gave Codex for a command of <code>ww</code> earlier stands in Codex&#x27;s own rule file. walter-worker neither reads nor changes that file. When a rule there forbids the command, that counts.</li>
+<li>When walter-worker&#x27;s folder is deleted by hand, the rule stays. What setup wrote down is gone too, so a walter-worker that is installed there later refuses the allowed form until setup has run.</li>
+</ul>
+<p><strong>Met when</strong> all three parts are shown:</p>
+<ol>
+<li><strong>With stand-ins, in the automated tests.</strong></li>
+</ol>
+<ul>
+<li>Each row of the table of limits is refused with code 2, no program is started and no file is written. That includes <code>--out</code> after the allowed form, a link in the project that leads out of it, and a program of the same name placed earlier on the PATH, which is not started.</li>
+<li>A test fails when <code>ww ask</code> has an option that is neither allowed nor refused here by name.</li>
+<li>Each condition, when it is not met, keeps the question from being asked and stops a call that was allowed before.</li>
+<li>The text of the question holds each of the facts above. After yes, the file has the content above. After no, Enter, <code>--yes</code>, <code>--dry-run</code>, without a terminal, without Codex, with the plugin off, and with a Codex that refuses the file, there is none.</li>
+<li>After <code>--remove</code> the file is gone, and every other file of the folder is as it was. <code>ww purge</code> and <code>ww self-install --editable</code> refuse while it is there, and <code>ww check</code> reports each of its cases.</li>
+<li>A model in <code>ask.off</code> still gets nothing, and a key in the text still does not leave.</li>
+</ul>
+<ol start="2">
+<li><strong>With the installed Codex, its settings folder made by the trial, and a service of the trial that asks for the commands.</strong> This costs nothing. Codex&#x27;s own checker allows the one form and none of the others named above, and a session runs the one form without a question and outside the sandbox, and none of the others.</li>
+<li><strong>With one real session</strong>, which gets one short order and brings the answer of one seat without a question.</li>
+</ol>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
 <li>Deciding who does what, and writing, criticizing or judging a document. That is <code>model-team</code>: its program is cicidi/walter-worker#279, and its skill is in the-super-lab (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AS">ARD-AS</a>).</li>
@@ -619,6 +687,11 @@
 <td>0.4.0</td>
 <td>2026-12-28</td>
 <td>The owner&#x27;s four answers (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>): <a class="id-ref" href="#PRD-BC">PRD-BC</a>, the rule for Codex, with <code>--new-folder</code>; the sandbox is known by two signs, because Codex sets the variable outside it too; a tool&#x27;s program is not taken from a folder that a session can write in</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td>After Fable&#x27;s look at the rule for Codex: <a class="id-ref" href="#PRD-BC">PRD-BC</a> has an allowed form of its own, <code>--from-codex</code>, with limits, conditions, the text of the question and what stays open; <code>--new-folder</code> is gone; <a class="id-ref" href="#PRD-AP">PRD-AP</a>: where a tool&#x27;s program may lie does not depend on the calling folder; <a class="id-ref" href="#PRD-AV">PRD-AV</a>: until the rule is built, Codex asks each time</td>
 </tr>
 </tbody></table></div>
       </div>
