@@ -9,6 +9,7 @@ loopback without a password is refused outright.
 from __future__ import annotations
 
 import base64
+import json
 import sys
 import types
 
@@ -87,6 +88,66 @@ def test_with_a_password_any_name_is_answered_after_the_login(client, monkeypatc
     assert client.get("/", headers={"host": "my-desktop.lan:8099", **_basic("coworker", "s3cret")}).status_code == 200
 
 
+def _password_in_file(monkeypatch, tmp_path, text):
+    """A settings file with this text; `text` that is no str is the reference of the password."""
+    file = tmp_path / "walter-worker.json"
+    file.write_text(text if isinstance(text, str) else json.dumps({"dashboard": {"password": text}}))
+    monkeypatch.setenv("WW_CONFIG", str(file))
+
+
+UNREADABLE = [
+    ({"command": "false"}, "exit code 1"), ({"command": "true"}, "printed nothing"),
+    ({"command": "no-such-program-SECRET"}, "could not be started"), ({"command": "echo 'SECRET"}, "could not be started"),
+    ({"command": "sh -c 'sleep 5; echo SECRET'"}, "took longer"), ({"env": "BOARD_PW_NOT_SET"}, "BOARD_PW_NOT_SET is not set"),
+    ('{"dashboard": {"password": "SECRET"}}', "never as text"), ('{"dashboard.password": {"env": "X"},}', "is not read")]
+
+
+@pytest.mark.parametrize("reference, why", UNREADABLE)
+def test_a_password_that_cannot_be_read_closes_the_dashboard(client, monkeypatch, tmp_path, reference, why):
+    from ww import settings
+    monkeypatch.setattr(settings, "SECRET_SECONDS", 0.3, raising=False)
+    _password_in_file(monkeypatch, tmp_path, reference)
+    for path in ("/", "/api/v2/filters", "/docs", "/static/app.js"):
+        for headers in ({"host": "localhost:8099"}, {"host": "evil.example"}, _basic("coworker", ""), _basic("coworker", "None")):
+            r = client.get(path, headers=headers)
+            assert r.status_code == 503 and why in r.text and "SECRET" not in r.text, (path, headers, r.text)
+    r = client.post("/api/evolution/reject/none", headers={"host": "localhost", "X-Coworker-Dashboard": "1"})
+    assert r.status_code == 503
+
+
+def test_a_password_that_cannot_be_read_is_asked_for_again(client, monkeypatch, tmp_path):
+    """The command fails only sometimes: closed while it fails, a login when it works, never open."""
+    _password_in_file(monkeypatch, tmp_path, {"command": f"cat {tmp_path / 'key'}"})
+    assert client.get("/").status_code == 503
+    (tmp_path / "key").write_text("s3cret\n")
+    assert client.get("/").status_code == 401
+    assert client.get("/", headers=_basic("coworker", "s3cret")).status_code == 200
+    (tmp_path / "key").unlink()
+    assert client.get("/", headers=_basic("coworker", "s3cret")).status_code == 503
+
+
+def test_a_password_that_cannot_be_read_gives_the_network_no_reason(monkeypatch, tmp_path):
+    _password_in_file(monkeypatch, tmp_path, {"env": "BOARD_PW_NOT_SET"})
+    r = TestClient(app, base_url="http://192.0.2.7:8099").get("/", headers={"host": "localhost"})
+    assert r.status_code == 503 and "BOARD_PW" not in r.text and "ww check" in r.text
+
+
+@pytest.mark.parametrize("text", [None, "{}", '{"dashboard": {"user": "walter"}}', '{"profile": "work",}'])
+def test_without_a_password_the_loopback_use_stays(client, monkeypatch, tmp_path, text):
+    if text:
+        _password_in_file(monkeypatch, tmp_path, text)
+    assert client.get("/", headers={"host": "localhost:8099"}).status_code == 200
+
+
+def test_without_a_password_the_network_gets_nothing_under_any_name(client):
+    """Host is written by the one who asks; the address the request came in on is not."""
+    for address in ("192.0.2.7", "[2001:db8::7]"):
+        for host in ("localhost:8099", "127.0.0.1", "[::1]", "evil.example"):
+            assert TestClient(app, base_url=f"http://{address}:8099").get("/", headers={"host": host}).status_code == 403
+    for address in ("127.0.0.1", "127.0.1.1", "[::1]"):
+        assert TestClient(app, base_url=f"http://{address}:8099").get("/", headers={"host": "localhost"}).status_code == 200
+
+
 @pytest.fixture
 def fake_uvicorn(monkeypatch):
     ran = {}
@@ -109,6 +170,21 @@ def test_listens_publicly_with_a_password(fake_uvicorn, monkeypatch):
     r = CliRunner().invoke(main, ["analytics", "dashboard", "--host", "0.0.0.0"])
     assert r.exit_code == 0
     assert fake_uvicorn["host"] == "0.0.0.0"
+
+
+def test_the_start_takes_the_password_of_the_settings_file(fake_uvicorn, monkeypatch, tmp_path):
+    _password_in_file(monkeypatch, tmp_path, {"command": "echo s3cret"})
+    r = CliRunner().invoke(main, ["analytics", "dashboard", "--host", "0.0.0.0"])
+    assert r.exit_code == 0 and fake_uvicorn["host"] == "0.0.0.0" and "s3cret" not in r.output
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0"])
+def test_the_start_says_why_the_dashboard_is_closed(fake_uvicorn, monkeypatch, tmp_path, host):
+    """It starts, so it opens by itself when the password can be read, and `ww check` gets the reason."""
+    _password_in_file(monkeypatch, tmp_path, {"env": "BOARD_PW_NOT_SET"})
+    r = CliRunner().invoke(main, ["analytics", "dashboard", "--host", host])
+    assert r.exit_code == 0 and fake_uvicorn["host"] == host
+    assert "closed" in r.output and "BOARD_PW_NOT_SET is not set" in " ".join(r.output.split())
 
 
 # ── Repeated wrong passwords are locked out ──────────────────────────────────

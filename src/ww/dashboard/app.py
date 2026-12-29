@@ -1,6 +1,7 @@
 import base64
 import binascii
 import html
+import ipaddress
 import json
 import logging
 import os
@@ -92,14 +93,25 @@ def _local_host(scope) -> bool:
     return re.sub(r":\d+$", "", host) in LOCAL_HOSTS
 
 
+def _on_loopback(scope) -> bool:
+    """Whether the request came in on the loopback address. Unlike Host, the one who asks does not write this."""
+    address = (scope.get("server") or ("",))[0]
+    try:
+        return ipaddress.ip_address(address).is_loopback
+    except ValueError:
+        return address in LOCAL_HOSTS
+
+
 class BasicAuthMiddleware:
     """HTTP Basic Auth on every request.
 
-    On only when WW_DASHBOARD_PASSWORD is set (user name from
-    WW_DASHBOARD_USER, default "coworker"), so a loopback-only dashboard
-    asks for none; it answers only to LOCAL_HOSTS instead. With a password a
+    On only when the setting dashboard.password is set (user name from
+    dashboard.user, default "coworker"), so a loopback-only dashboard
+    asks for none; it answers only to LOCAL_HOSTS on the loopback address instead. With a password a
     rebound name needs no check: the browser has no login for it. Both are read
     per request, so tests and restarts see the current value. The CLI refuses to listen beyond loopback without a password.
+
+    A password that is set and cannot be read closes the dashboard: 503 for every request, until it can be read.
 
     An address that sends AUTH_FAIL_LIMIT wrong passwords within
     AUTH_FAIL_WINDOW seconds gets 429 until the window passes, whatever it
@@ -111,13 +123,19 @@ class BasicAuthMiddleware:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
-        password = settings.secret("dashboard.password")
         if scope["type"] == "websocket":  # none is offered: a browser lets any site open one to this machine
             return await send({"type": "websocket.close", "code": 1008})
         if scope["type"] != "http":
             return await self.inner(scope, receive, send)
+        # In a thread: the password can come from a command, and a slow one must not stop every other request.
+        password, why = await run_in_threadpool(settings.secret_or_why, "dashboard.password")
+        if why:
+            said = f"its password cannot be read: {why}" if _on_loopback(scope) else "run `ww check` on its machine to see why"
+            await send({"type": "http.response.start", "status": 503,
+                        "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
+            return await send({"type": "http.response.body", "body": f"The dashboard is closed: {said}\n".encode()})
         if not password:
-            if _local_host(scope):
+            if _local_host(scope) and _on_loopback(scope):
                 return await self.inner(scope, receive, send)
             await send({"type": "http.response.start", "status": 403,
                         "headers": [(b"content-type", b"text/plain; charset=utf-8")]})

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import click
 from rich.console import Console
+from rich.markup import escape
 
 from . import places
 
@@ -129,9 +130,13 @@ def register_analytics(main_group: click.Group) -> None:
     def analytics_dashboard(port, host, db):
         """Start the analytics dashboard."""
         import os
+        from . import settings
         # Beyond loopback, a password is mandatory: the dashboard serves
         # sessions and memories and can change memory state.
-        if host not in ("127.0.0.1", "::1", "localhost") and not places.env("WW_DASHBOARD_PASSWORD"):
+        password, why = settings.secret_or_why("dashboard.password")
+        if why:  # it starts all the same: every request is refused until the password can be read
+            console.print(f"[red]The dashboard is closed: its password cannot be read: {escape(why)}[/red]")
+        elif host not in ("127.0.0.1", "::1", "localhost") and not password:
             console.print(
                 f"[red]Refusing to listen on {host} without a password. Set "
                 f"WW_DASHBOARD_PASSWORD (and optionally WW_DASHBOARD_USER, "
@@ -154,7 +159,7 @@ def register_analytics(main_group: click.Group) -> None:
             # offering endpoints that rewrite ~/CLAUDE.local.md and skill state.
             shown = "localhost" if host in ("127.0.0.1", "::1") else host
             console.print(f"[green]Dashboard: http://{shown}:{port}[/green]")
-            if host not in ("127.0.0.1", "::1"):
+            if password and host not in ("127.0.0.1", "::1"):
                 console.print(
                     f"[yellow]Listening on {host} with a password (HTTP Basic Auth). "
                     f"Over plain HTTP the password is visible on untrusted networks.[/yellow]"
