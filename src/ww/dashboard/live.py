@@ -46,6 +46,7 @@ from .. import codex_title, config, places
 from ..analytics import codex, roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
+from ..asks import on_cards
 from ..handoff import _running as process_runs
 from ..lead import CONTAINER, led_project
 from ..migrate import claude_dir
@@ -700,6 +701,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     led = _led(set(folders.values()))
     of_codex = [] if quick else [sid for sid, r in records.items() if r.get("agent") == "codex" and r["state"] in OPEN]
     codex_panes = _codex_panes(of_codex) if of_codex else {}
+    asked = {} if quick else on_cards(now)
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
@@ -798,6 +800,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
+            **({} if quick else {"asks": asked.get(sid, [])}),  # the models it asked with `ww ask` (swarm DSGN-AG)
             **({} if quick else _work(record.get("spec") or edited.get(sid), cwd, _worked(sid))),
         })
     if quick:

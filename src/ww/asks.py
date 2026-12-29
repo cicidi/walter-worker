@@ -274,6 +274,60 @@ def look_at(file: Path) -> dict | None:
     return record
 
 
+_kept: dict[Path, tuple[tuple, dict | None]] = {}  # the records read last, each with the marks its file had then
+_found: dict[tuple[str, str], float] = {}  # when a broken-off seat that no import has closed yet was first seen so
+
+
+def _read_once(file: Path) -> dict | None:
+    """The record in a file, read again only when the file is another one."""
+    try:
+        stat = file.stat()
+    except OSError:
+        return None
+    marks = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
+    if _kept.get(file, ((), None))[0] != marks:
+        _kept[file] = marks, _read(file)
+    return _kept[file][1]
+
+
+def _seconds(text: str | None) -> float | None:
+    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp() if text else None
+
+
+def on_cards(at: float) -> dict[str, list[dict]]:
+    """For each session the seats it asked in the last 48 hours, in the order they stand on its card: running, failed, done, the newest call first."""
+    cards: dict[str, list[dict]] = {}
+    here = [file for file, kind, old in files(datetime.fromtimestamp(at, timezone.utc)) if kind == "record" and not old]
+    for file in reversed(here):
+        record = _read_once(file)
+        gone = bool(record) and bool(_open_seats(record)) and not _lives(file)
+        if gone:
+            record = _read_once(file)  # the call may have written its end in the meantime
+        if not record or not record.get("session"):
+            continue
+        for seat in record["seats"]:
+            state, reason = seat["state"], seat.get("reason")
+            try:
+                started, ended, found = (_seconds(text) for text in (record.get("started"), seat.get("ended"), seat.get("found")))
+            except (ValueError, TypeError):
+                continue
+            if started is None:
+                continue
+            if gone and state == "running":
+                state, reason, found = "failed", BROKEN_OFF, _found.setdefault((record["call"], seat["seat"]), at)
+            cards.setdefault(record["session"], []).append({
+                "call": record["call"], "seat": seat["seat"], **{name: _clean(str(text or "")) for name, text in (
+                    ("tool", seat.get("tool")), ("model", seat.get("model_asked")), ("role", record.get("role")), ("reason", reason))},
+                "state": state, "started": started, "ended": ended, "found": found, "seconds": seat.get("seconds") if isinstance(seat.get("seconds"), int) else None})
+    for file in set(_kept) - set(here):
+        _kept.pop(file, None)
+    calls = {file.stem for file in here}
+    for key in [key for key in _found if key[0] not in calls]:
+        _found.pop(key, None)
+    order = ("running", "failed", "done")
+    return {session: sorted(seats, key=lambda seat: order.index(seat["state"])) for session, seats in cards.items()}
+
+
 def look() -> list[dict]:
     """The records of the last 48 hours, the newest first."""
     found = [look_at(file) for file, kind, old in files() if kind == "record" and not old]
