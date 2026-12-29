@@ -399,7 +399,8 @@ class Card(Vertical, can_focus=True):
                 if ask["kind"] == "prompt" and ask.get("suggestion"):
                     hint, how = f"{ask['suggestion']}  (→ or Tab takes it)", ""
                 else:
-                    hint = {"permission": "No, and tell Claude what to do instead", "prompt": "Send a prompt"}.get(ask["kind"], "Type an answer")
+                    who = "Codex" if self.s.get("agent") == "codex" else "Claude"
+                    hint = {"permission": f"No, and tell {who} what to do instead", "prompt": "Send a prompt"}.get(ask["kind"], "Type an answer")
                     how = "  (→ or Tab takes the dim rest)"
                 line.placeholder = hint + (f"; ↑ takes: {draft['text']}" if draft and draft["mark"] != line.mark else how)
 
@@ -438,7 +439,8 @@ class Card(Vertical, can_focus=True):
             made.append(button)
         if ask["free"] is not None:
             line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT,
-                        suggester=PromptHints(self.app.known, self.s["project"] or "", lambda: (self.s["ask"] or {}).get("suggestion")))
+                        suggester=PromptHints(self.app.known, self.s["project"] or "", lambda: (self.s["ask"] or {}).get("suggestion"),
+                                              self.s.get("agent")))
             line.mark = mark
             made.append(line)
         for control in made:

@@ -411,7 +411,7 @@ def shape(f: Filters) -> dict:
             SELECT {MODEL_SQL} AS model, s.ide, COUNT(*) AS sessions,
                    ROUND(AVG(ss.duration_min), 1) AS avg_minutes,
                    ROUND(AVG(NULLIF(ss.tool_count, 0)), 1) AS avg_tools,
-                   ROUND(AVG(NULLIF(ss.turn_count, 0)), 1) AS avg_turns
+                   ROUND(AVG((SELECT NULLIF(COUNT(*), 0) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL})), 1) AS avg_turns
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1, 2 HAVING sessions >= 2 ORDER BY sessions DESC LIMIT 20""", p)
         longest = _rows(conn, f"""
