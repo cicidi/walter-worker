@@ -24,6 +24,7 @@ This is a part of the [test plan](install-and-uninstall-test-plan.md). Case iden
 | **TST-BE** | PRD-AU | The check fails without a plugin, without the block and without the call in `status-right`; it is skipped where setup never ran | `tests/python/test_cli_check.py` | pass 2026-12-26 |
 | **TST-BF** | PRD-AN, PRD-AT | A fresh session without tmux shows the line once a day; a changed shipped file is copied again; purge stops while the block is there | `tests/hooks/on-session-start.bats`, `tests/python/test_purge.py` | pass 2026-12-26 |
 | **TST-BK** | PRD-AP, PRD-AT | A `status-right` that stops the saving is found, and one that saves is not; after a yes the user's line stays and the running server calls the save once, also when it reads the file twice; after a no nothing changes; `--remove` gives the file back byte for byte | `tests/python/test_tmux_block.py`, from `test_a_status_right_that_stops_the_saving_is_found` on | pass 2026-12-27 |
+| **TST-BL** | PRD-BB, PRD-AP, PRD-AT | Without Codex nothing is said. The line is written after a yes only, not with `--yes` alone; the rest of the file reads as before and a copy is kept. A title of the user's own and a file that cannot be read are left alone. A second run changes nothing; `--remove` leaves the file as it was before, also one with CRLF, and leaves the user's own line. What came into the file while setup asked is kept | `tests/python/test_setup.py`, from `test_the_line_for_codex_is_written_after_a_yes_and_taken_out_again` on | pass 2026-12-28 |
 
 ## Test Execution Order
 
@@ -43,3 +44,5 @@ Every case passes.
 | 0.3 | 2026-12-27 | TST-BB and TST-BD: more than one file, a restore before `--remove`, a file that cannot be read |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.4.0 | 2026-12-27 | TST-BK added: a `status-right` of the user's own |
+| 0.5.0 | 2026-12-28 | TST-BL added: the setting of Codex (cicidi/walter-worker#275) |
+| 0.5.1 | 2026-12-28 | TST-BL: CRLF, a change meanwhile, and what `--remove` leaves (cicidi/walter-worker#275) |

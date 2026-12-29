@@ -28,6 +28,7 @@ import yaml
 
 from .. import places
 from ..analytics.db import get_db
+from ..memory import claude_memory
 from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register, searched_in
 from ..analytics.prompts import PROMPT_SQL
 from .queries_v2 import MODEL_SQL
@@ -329,8 +330,10 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
         entries = mem0_client.list_entries(top_k=100_000)
         store = _store(_own(entries, ran), counted)
         named = {(e.get("metadata") or {}).get("project") for e in entries}
+        unnamed = {name for r in recall["missed"] for name in r["searched_in"]} - named
+        nothing = claude_memory.without_notes(unnamed) if unnamed else set()
         for r in recall["missed"]:  # the question was never really asked: there is nothing under that name
-            r["no_notes"] = [name for name in r["searched_in"] if name not in named]
+            r["no_notes"] = [name for name in r["searched_in"] if name in nothing]
     except Exception as exc:  # mem0 missing, no API key, or the store is locked
         store_error = str(exc)[:200]
 
@@ -353,6 +356,18 @@ def graph_answer(q: str, limit: int = 8) -> list[dict]:
 
     return [{k: r.get(k) for k in ("label", "type", "source_file")}
             for r in query(load_graph(), q[:500], mode="graph", top_k=limit)["results"]]
+
+
+def own_notes(q: str = "", project: str = "", type_: str = "", limit: int = 200, ran: tuple[str, ...] = ()) -> dict:
+    """The notes of Claude Code's own memory (DSGN-EM), as `ww memory search` finds them; without a question all of them."""
+    notes, unread = claude_memory.browse(q[:500], project or None)
+    rows = [n for n in notes if n["session"] not in ran and (not type_ or n["type"] == type_)]
+
+    def counted(key: str) -> list[dict]:
+        return [{"value": value, "count": count} for value, count in Counter(n[key] for n in rows if n[key]).most_common()]
+
+    return {"total": len(rows), "rows": rows[:min(limit, 1000)], "unread": unread,
+            "by_type": counted("type"), "by_project": counted("project")}
 
 
 def memories(q: str = "", project: str = "", type_: str = "", state: str = "", limit: int = 200,

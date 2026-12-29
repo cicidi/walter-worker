@@ -119,7 +119,7 @@ def send(sid: str, seen: str, key: str | None, text: str | None) -> str:
         if len(modes) != 2:
             return "Nothing was sent: tmux could not reach the session's pane."
         if modes[0] != b"0":
-            return "Nothing was sent: the pane is in copy mode, where a key scrolls. Leave that mode first (Enter, then q)."
+            return "Nothing was sent: the pane is in copy mode, where a key scrolls. Leave that mode first (q)."
         if modes[1] != b"0":
             return "Nothing was sent: synchronize-panes is on there, so the key would go to every pane of the window."
     stopped = live.answer(sid, seen, key, text)[1]

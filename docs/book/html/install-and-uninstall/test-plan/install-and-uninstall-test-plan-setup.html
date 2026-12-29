@@ -104,6 +104,13 @@
 <td><a href="../../../../../tests/python/test_tmux_block.py"><code>tests/python/test_tmux_block.py</code></a>, from <code>test_a_status_right_that_stops_the_saving_is_found</code> on</td>
 <td>pass 2026-12-27</td>
 </tr>
+<tr>
+<td><strong id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a></strong></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-BB">PRD-BB</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a></td>
+<td>Without Codex nothing is said. The line is written after a yes only, not with <code>--yes</code> alone; the rest of the file reads as before and a copy is kept. A title of the user&#x27;s own and a file that cannot be read are left alone. A second run changes nothing; <code>--remove</code> leaves the file as it was before, also one with CRLF, and leaves the user&#x27;s own line. What came into the file while setup asked is kept</td>
+<td><a href="../../../../../tests/python/test_setup.py"><code>tests/python/test_setup.py</code></a>, from <code>test_the_line_for_codex_is_written_after_a_yes_and_taken_out_again</code> on</td>
+<td>pass 2026-12-28</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>In the order of the table.</p>
@@ -139,6 +146,16 @@
 <td>0.4.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-BK">TST-BK</a> added: a <code>status-right</code> of the user&#x27;s own</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BL">TST-BL</a> added: the setting of Codex (cicidi/walter-worker#275)</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BL">TST-BL</a>: CRLF, a change meanwhile, and what <code>--remove</code> leaves (cicidi/walter-worker#275)</td>
 </tr>
 </tbody></table></div>
       </div>

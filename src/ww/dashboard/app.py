@@ -574,9 +574,10 @@ def _completed(session_id: str, typed: str) -> str | None:
     line = live.line(session_id)
     if not typed.strip() or not line:
         return None
+    project, suggested, agent = line
     known = completion.Known()
     known.load()  # at each request: the server runs for weeks, and what was written since it started counts too
-    return completion.complete(known, *line, typed)
+    return completion.complete(known, project, suggested, typed, agent)
 
 
 @app.get("/api/v2/sessions/{session_id}/resume")
@@ -636,6 +637,11 @@ def api_v2_memory_roi(mine: bool = False):
 @app.get("/api/v2/memory/graph-answer")
 def api_v2_graph_answer(q: str):
     return _readable(queries_memory_roi.graph_answer, q)
+
+
+@app.get("/api/v2/memory/own")
+def api_v2_own_notes(q: str = "", project: str = "", type: str = "", limit: Limit = 200, mine: bool = False):
+    return queries_memory_roi.own_notes(q=q, project=project, type_=type, limit=limit, ran=_ran(mine))
 
 
 @app.get("/api/v2/memories")

@@ -127,13 +127,17 @@
 <td id="PRD-BC"><a id="prd-bc"></a><a class="id-ref" href="#PRD-BC">PRD-BC</a></td>
 <td>Where OpenCode is installed and its support is on, the check fails when OpenCode was used on its screen without walter-worker&#x27;s plugin. The plugin leaves a mark for this, which holds nothing of a session. It neither delays nor stops OpenCode, also when it cannot be written. The message says that the edit gate and the PR mode are off, and what to do. The check opens no conversation. Of OpenCode&#x27;s settings, which can hold a key, it uses only the place of the plugin. It is skipped when it cannot be sure (cicidi/walter-worker#285).</td>
 </tr>
+<tr>
+<td id="PRD-BD"><a id="prd-bd"></a><a class="id-ref" href="#PRD-BD">PRD-BD</a></td>
+<td>The same check fails when OpenCode was used while its plugin, the hook scripts or the skills were of another version than <code>ww</code>, whichever of the two is the older one. The message gives the one command that brings them together. The check changes nothing itself. It is quiet when <code>ww</code> was built from a checkout of the user&#x27;s own (cicidi/walter-worker#297).</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
 <li>Repairing what a check finds.</li>
 <li>Looking for secrets and import errors in the code. The project&#x27;s CI does that on every pull request.</li>
 <li>The bats suites (tests of the shell hooks) in the scheduled test run.</li>
-<li>Checks of a Cursor installation, and of anything in OpenCode but the plugin of <a class="id-ref" href="#PRD-BC">PRD-BC</a>.</li>
+<li>Checks of a Cursor installation, and of anything in OpenCode but what <a class="id-ref" href="#PRD-BC">PRD-BC</a> and <a class="id-ref" href="#PRD-BD">PRD-BD</a> name.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
@@ -188,6 +192,11 @@
 <td>0.6.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-BC">PRD-BC</a>: the check takes the place of the plugin from OpenCode&#x27;s settings</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-BD">PRD-BD</a>: one version of walter-worker in OpenCode and in <code>ww</code> (cicidi/walter-worker#297)</td>
 </tr>
 </tbody></table></div>
       </div>
