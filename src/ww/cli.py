@@ -13,13 +13,14 @@ from rich.table import Table
 from .config import (
     GLOBAL_DIR, GLOBAL_CONFIG, project_config_here,
     load_global_config, load_project_config, merged_config, load_project_catalog, save_project_catalog, catalog_alone,
-    load_feature, save_feature, SKILL_NAME_RULE, valid_skill_name,
+    load_feature, save_feature, SKILL_NAME_RULE, valid_skill_name, write_whole,
 )
 from .models import (
     ProjectEntry, ProjectRef, FeatureProjectRef, LinkRef, Decision, Named, ReferenceDoc,
     KnowledgePoolEntry, SlackRef,
 )
 from .adapters import ADAPTERS
+from .adapters.claude import _resolve_local_md
 from .constants import STATE_DIR
 from .features.manager import FeatureManager
 from .templates.local_claude_md import (
@@ -288,45 +289,33 @@ def init(is_global, is_project):
         docs_dir.mkdir(parents=True, exist_ok=True)
         console.print("[green]Created docs/ directory[/green]")
 
-        local_md_path = Path.cwd() / "CLAUDE.local.md"
+        local_md_path = _resolve_local_md(Path.cwd())
         existing_local = local_md_path.exists()
 
         # Refresh in place. This used to regenerate from the pristine template
         # and carry over only the feature block, so every other line the user
         # had written — custom rules, a filled-in Active task, notes — was
-        # destroyed by a routine re-run. CLAUDE.local.md is gitignored, so git
+        # destroyed by a routine re-run. The private file is ignored by git, so git
         # could not recover it either, and no backup was taken.
         #
         # update_project_info rewrites just the Project Info section, which is
         # the part init owns, so the rest of the file is left alone.
         if existing_local:
-            old_content = local_md_path.read_text()
+            old_content = local_md_path.read_text(encoding="utf-8")
             local_content = update_project_info(old_content, info)
             if local_content != old_content:
                 backup.snapshot([local_md_path], "init")
-                local_md_path.write_text(local_content)
-                console.print("[green]Updated:[/green] CLAUDE.local.md (project info refreshed)")
+                write_whole(local_md_path, local_content)
+                console.print(f"[green]Updated:[/green] {local_md_path.name} (project info refreshed)")
                 console.print("[dim]Backup of the original taken.[/dim]")
             else:
-                console.print("[dim]CLAUDE.local.md already up to date.[/dim]")
+                console.print(f"[dim]{local_md_path.name} already up to date.[/dim]")
         else:
             local_content = update_project_info(generate_local_claude_md(), info)
-            local_md_path.write_text(local_content)
-            console.print("[green]Created:[/green] CLAUDE.local.md")
-            gitignore_path = Path.cwd() / ".gitignore"
-            entries = ["CLAUDE.local.md", STATE_DIR + "/"]
-            if not gitignore_path.exists():
-                gitignore_path.write_text("\n".join(entries) + "\n")
-            else:
-                existing = gitignore_path.read_text().rstrip("\n")
-                existing_lines = set(existing.splitlines())
-                new_entries = [e for e in entries if e not in existing_lines]
-                if new_entries:
-                    with open(gitignore_path, "a") as f:
-                        if existing:
-                            f.write("\n")
-                        f.write("\n".join(new_entries) + "\n")
-            console.print(f"[dim]Added CLAUDE.local.md, {STATE_DIR}/ to .gitignore[/dim]")
+            write_whole(local_md_path, local_content)
+            console.print(f"[green]Created:[/green] {local_md_path.name}")
+            if project_files.in_git(Path.cwd()) and project_files.ignore(Path.cwd(), f"{STATE_DIR}/"):
+                console.print(f"[dim]git ignores {local_md_path.name} and {STATE_DIR}/ on this machine (info/exclude)[/dim]")
 
         if Path("CLAUDE.md").is_file() and not Path("AGENTS.md").exists():
             console.print("\nCodex, Cursor and OpenCode read AGENTS.md. To give them the rules of CLAUDE.md too, run:\n"
@@ -1486,14 +1475,13 @@ def feature_remove(name, proj_dir, force):
         # read as success to anything scripting it.
         raise click.ClickException(str(e))
 
-    # A feature is global; the CLAUDE.local.md block it wrote is per project.
+    # A feature is global; the block it wrote into a private file is per project.
     # Removing it from the project you happen to be in left the block behind
     # everywhere else, so an agent working in another project was still told it
     # had an active feature that no longer exists anywhere. Sweep the catalog
     # for that block, and the worktrees of its projects, where `feature start`
     # writes it — only that block, matched by name, so a project with a
     # different feature active is untouched.
-    from .adapters.claude import _resolve_local_md
     from .features.worktree import checkouts, left_over, main_checkout
     from .templates.local_claude_md import remove_feature_from_local_md
 
@@ -1508,14 +1496,12 @@ def feature_remove(name, proj_dir, force):
     for other, shown in places.items():
         if not other.exists() or other == pd.resolve():
             continue
-        local_md = _resolve_local_md(other)
-        if not local_md.exists():
-            continue
-        content = local_md.read_text(encoding="utf-8")
-        updated = remove_feature_from_local_md(content, name)
-        if updated != content:
-            backup.snapshot([local_md], "feature-remove")
-            local_md.write_text(updated, encoding="utf-8")
+        texts = {file: file.read_text(encoding="utf-8") for file in project_files.private_files(other)}
+        updated = {file: new for file, text in texts.items() if (new := remove_feature_from_local_md(text, name)) != text}
+        if updated:
+            backup.snapshot(updated, "feature-remove")
+            for file, text in updated.items():
+                write_whole(file, text)
             swept.append(shown)
             had_block.add(other)
 

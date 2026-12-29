@@ -63,7 +63,7 @@ def test_the_block_holds_only_enabled_rules(two_rules):
 
 def test_activating_a_feature_writes_the_enabled_rules(two_rules, tmp_path):
     actions = inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
-    text = (tmp_path / "CLAUDE.local.md").read_text()
+    text = (tmp_path / "AGENTS.local.md").read_text()
     assert "<!-- FEATURE:demo START -->" in text
     assert "Stage explicit paths only." in text
     assert "Write derived content" not in text
@@ -72,9 +72,9 @@ def test_activating_a_feature_writes_the_enabled_rules(two_rules, tmp_path):
 
 def test_activating_twice_keeps_one_block(two_rules, tmp_path):
     inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
-    first = (tmp_path / "CLAUDE.local.md").read_text()
+    first = (tmp_path / "AGENTS.local.md").read_text()
     inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
-    second = (tmp_path / "CLAUDE.local.md").read_text()
+    second = (tmp_path / "AGENTS.local.md").read_text()
     assert second.count(RULES_START) == 1
     assert second[second.index(RULES_START):] == first[first.index(RULES_START):]
 
@@ -83,14 +83,14 @@ def test_switching_every_rule_off_removes_the_block(two_rules, tmp_path):
     inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
     set_enabled("explicit-add", False)
     inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
-    text = (tmp_path / "CLAUDE.local.md").read_text()
+    text = (tmp_path / "AGENTS.local.md").read_text()
     assert RULES_START not in text and "Stage explicit paths only." not in text
     assert "<!-- FEATURE:demo START -->" in text
 
 
 def test_no_rules_file_leaves_the_local_md_without_a_block(tmp_path):
     actions = inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
-    assert RULES_START not in (tmp_path / "CLAUDE.local.md").read_text()
+    assert RULES_START not in (tmp_path / "AGENTS.local.md").read_text()
     assert not any("standing rule" in a for a in actions)
 
 
@@ -157,9 +157,9 @@ def catalog_project(tmp_path, monkeypatch):
 def test_a_switch_is_written_into_the_project_and_its_worktree(two_rules, catalog_project):
     repo, tree = catalog_project
     res = TestClient(app).post("/api/v2/rules/new-file?enabled=true", headers=HEADERS)
-    assert sorted(res.json()["synced"]) == sorted(str(f / "CLAUDE.local.md") for f in (repo, tree))
+    assert sorted(res.json()["synced"]) == sorted(str(f / "AGENTS.local.md") for f in (repo, tree))
     for folder in (repo, tree):
-        text = (folder / "CLAUDE.local.md").read_text()
+        text = (folder / "AGENTS.local.md").read_text()
         assert "Write derived content to a new file." in text
         assert text.count(RULES_START) == 1 and "Active Feature: feat-a" in text
 
@@ -168,9 +168,9 @@ def test_switching_the_last_rule_off_and_on_again_still_reaches_the_folder(two_r
     repo, _ = catalog_project
     client = TestClient(app)
     client.post("/api/v2/rules/explicit-add?enabled=false", headers=HEADERS)
-    assert RULES_START not in (repo / "CLAUDE.local.md").read_text()
+    assert RULES_START not in (repo / "AGENTS.local.md").read_text()
     client.post("/api/v2/rules/explicit-add?enabled=true", headers=HEADERS)
-    assert "Stage explicit paths only." in (repo / "CLAUDE.local.md").read_text()
+    assert "Stage explicit paths only." in (repo / "AGENTS.local.md").read_text()
 
 
 def test_a_folder_without_a_feature_is_left_alone(two_rules, catalog_project, tmp_path):
@@ -311,12 +311,12 @@ def test_a_file_without_the_end_marker_is_left_and_named_by_an_activation(two_ru
 @pytest.mark.parametrize("last", [True, False])
 def test_a_switch_skips_a_file_without_the_end_marker_and_names_it(two_rules, catalog_project, last):
     repo, tree = catalog_project
-    (repo / "CLAUDE.local.md").write_text(OPEN)
+    (repo / "AGENTS.local.md").write_text(OPEN)
     rule = "new-file?enabled=true" if last else "explicit-add?enabled=false"
     body = TestClient(app).post(f"/api/v2/rules/{rule}", headers=HEADERS).json()
-    assert body["synced"] == [str(tree / "CLAUDE.local.md")]
-    assert body["skipped"] == [str(repo / "CLAUDE.local.md")]
-    assert (repo / "CLAUDE.local.md").read_text() == OPEN
+    assert body["synced"] == [str(tree / "AGENTS.local.md")]
+    assert body["skipped"] == [str(repo / "AGENTS.local.md")]
+    assert (repo / "AGENTS.local.md").read_text() == OPEN
 
 
 def test_text_between_a_lone_marker_and_a_whole_block_stays(two_rules, tmp_path):
@@ -331,7 +331,7 @@ def test_a_rule_is_written_as_its_text_stands_every_time(tmp_path):
     save_rules([Rule(id="r", text=text, enabled=True)])
     for _ in range(3):
         inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
-        assert f"- **[habit]** {text}\n" in (tmp_path / "CLAUDE.local.md").read_text()
+        assert f"- **[habit]** {text}\n" in (tmp_path / "AGENTS.local.md").read_text()
 
 
 # ── A wrong rules file stops nothing halfway (TST-BG) ────────────────────────
@@ -391,13 +391,13 @@ def test_a_switch_makes_one_backup_of_all_it_changes(two_rules, catalog_project,
     folders = [*catalog_project, tmp_path / "third"]
     folders[2].mkdir()
     inject_feature(FeatureConfig(name="feat-b"), project_dir=folders[2])
-    (folders[2] / "CLAUDE.local.md").rename(tmp_path / "notes.md")
-    (folders[2] / "CLAUDE.local.md").symlink_to(tmp_path / "notes.md")
-    (folders[0] / "CLAUDE.local.md").chmod(0o600)
+    (folders[2] / "AGENTS.local.md").rename(tmp_path / "notes.md")
+    (folders[2] / "AGENTS.local.md").symlink_to(tmp_path / "notes.md")
+    (folders[0] / "AGENTS.local.md").chmod(0o600)
     catalog = config.load_project_catalog()
     catalog.projects.append(ProjectEntry(name="third", local_path=str(folders[2])))
     config.save_project_catalog(catalog)
-    files = [rules_mod.rules_path(), *(f / "CLAUDE.local.md" for f in folders)]
+    files = [rules_mod.rules_path(), *(f / "AGENTS.local.md" for f in folders)]
     before = [f.read_text() for f in files]
 
     for on in ("true", "false"):  # both in one second: each has a folder of its own
@@ -414,11 +414,11 @@ def test_a_switch_makes_one_backup_of_all_it_changes(two_rules, catalog_project,
 
 def test_a_folder_that_cannot_be_read_stops_the_switch_before_it_changes_anything(two_rules, catalog_project):
     repo, tree = catalog_project
-    (tree / "CLAUDE.local.md").write_bytes(b"<!-- FEATURE:x START -->\xff")
-    before = rules_mod.rules_path().read_text(), (repo / "CLAUDE.local.md").read_text()
+    (tree / "AGENTS.local.md").write_bytes(b"<!-- FEATURE:x START -->\xff")
+    before = rules_mod.rules_path().read_text(), (repo / "AGENTS.local.md").read_text()
     answer = TestClient(app).post("/api/v2/rules/new-file?enabled=true", headers=HEADERS)
-    assert answer.status_code == 409 and str(tree / "CLAUDE.local.md") in answer.json()["detail"]
-    assert (rules_mod.rules_path().read_text(), (repo / "CLAUDE.local.md").read_text()) == before
+    assert answer.status_code == 409 and str(tree / "AGENTS.local.md") in answer.json()["detail"]
+    assert (rules_mod.rules_path().read_text(), (repo / "AGENTS.local.md").read_text()) == before
 
 
 def test_a_folder_that_cannot_be_written_is_named_with_the_way_back(two_rules, catalog_project):
@@ -440,6 +440,17 @@ def test_a_folder_keeps_the_rules_and_the_switches_when_its_feature_ends(two_rul
     repo, _ = catalog_project
     FeatureManager(project_dir=repo).deactivate()
     body = TestClient(app).post("/api/v2/rules/new-file?enabled=true", headers=HEADERS).json()
-    text = (repo / "CLAUDE.local.md").read_text()
-    assert str(repo / "CLAUDE.local.md") in body["synced"]
+    text = (repo / "AGENTS.local.md").read_text()
+    assert str(repo / "AGENTS.local.md") in body["synced"]
     assert "FEATURE:" not in text and "Stage explicit paths only." in text and "Write derived content" in text
+
+
+def test_the_rules_go_into_the_private_file_of_either_name(two_rules, catalog_project):
+    """walter-worker TST-BF: a folder with the old name keeps it, and with both no old rule stays behind."""
+    repo, tree = catalog_project
+    (repo / "AGENTS.local.md").rename(repo / "CLAUDE.local.md")
+    (tree / "CLAUDE.local.md").write_text((tree / "AGENTS.local.md").read_text())
+    TestClient(app).post("/api/v2/rules/explicit-add?enabled=false", headers=HEADERS)
+    for file in (repo / "CLAUDE.local.md", tree / "CLAUDE.local.md", tree / "AGENTS.local.md"):
+        assert RULES_START not in file.read_text() and "Active Feature: feat-a" in file.read_text(), file
+    assert not (repo / "AGENTS.local.md").exists()

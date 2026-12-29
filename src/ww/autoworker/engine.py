@@ -17,7 +17,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import places
+from .. import places, project_files
 from ..memory.llm import claude_env
 
 logger = logging.getLogger(__name__)
@@ -117,17 +117,16 @@ class AutoWorkerAgent:
         self.header = ""  # what this run wrote at its beginning
 
     def _inject_wrong_history(self) -> None:
-        """Inject wrong-history prevention rules into CLAUDE.local.md."""
+        """Inject wrong-history prevention rules into the private file of the home folder."""
         try:
             from ww.memory.wrong_history import extract_rules, inject_into_local_md, build_snapshot
             rules = extract_rules()
             critical = [r for r in rules if r["severity"] == "critical"]
             if critical:
-                import os
-                local_md = os.path.expanduser("~/CLAUDE.local.md")
+                local_md = project_files.private_file_for_writing(Path.home())
                 snapshot = build_snapshot()
                 inject_into_local_md(local_md, snapshot)
-                logger.info("Injected %d critical wrong-history rules into CLAUDE.local.md", len(critical))
+                logger.info("Injected %d critical wrong-history rules into %s", len(critical), local_md)
             else:
                 logger.debug("No critical wrong-history rules to inject")
         except Exception as exc:

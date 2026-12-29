@@ -141,6 +141,11 @@ def leave_mark(sid, part, folder):
             said_before(folder, "private-refused", [])
 
 
+def handed_over(sid):
+    """Whether the session has hooks that know the new name."""
+    return _mark(sid, "own").exists()
+
+
 def not_handed_over(sid, folder):
     """The private files the session was not given: those of each part that left no mark."""
     return [str(file) for part in PARTS if not _mark(sid, part).exists() for file in new_files(part, folder)]

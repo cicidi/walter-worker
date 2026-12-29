@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+from contextlib import suppress
 from pathlib import Path
 
 SHARED = "AGENTS.md"
@@ -22,9 +23,6 @@ OLD_PRIVATE = "CLAUDE.local.md"
 PRIVATE_NAMES = (PRIVATE, OLD_PRIVATE)
 #: A file of one of these names keeps Claude Code from reading AGENTS.md, in its folder and in every one above and below.
 HIDING = (OLD_SHARED, os.path.join(".claude", OLD_SHARED), OLD_PRIVATE)
-
-#: The name a new private file gets.
-NEW = OLD_PRIVATE
 
 #: Claude Code's own plugin that reads AGENTS.md, by both names it has in the settings, and the company's settings.
 _READERS = ("agents-md@builtin", "cc-plugin-agents-md@builtin")
@@ -77,7 +75,7 @@ def feature_text(folder) -> str:
 
 def named(folder) -> str:
     """The path to name in a message: of the private file that is there, else of the one that would be made."""
-    return str(next(iter(private_files(folder)), Path(folder, NEW)))
+    return str(next(iter(private_files(folder)), Path(folder, PRIVATE)))
 
 
 # ── what hides AGENTS.md from Claude Code ───────────────────────────────────
@@ -199,3 +197,72 @@ def is_ours(path) -> bool:
         return os.stat(path).st_uid == os.getuid() and not is_tracked(path)
     except OSError:
         return False
+
+
+# ── writing ─────────────────────────────────────────────────────────────────
+
+
+class NotWritten(OSError):
+    """The private file was not written, because git could take it; the message says why."""
+
+    def __str__(self):
+        return str(self.args[0])
+
+
+def private_file_for_writing(folder) -> Path:
+    """Where to write the user's private text: the new file when it is there, else the old one, else the new one.
+
+    Nothing is moved, and no file is made here. Before the new one is made git is told to ignore it. NotWritten when git
+    tracks the new name or cannot be made to ignore it.
+    """
+    new, old = Path(folder, PRIVATE), Path(folder, OLD_PRIVATE)
+    # A link counts as there, also one whose target is missing: the text goes to where it leads.
+    there = next((path for path in (new, old) if path.is_file() or path.is_symlink()), None)
+    if there == old:
+        with suppress(OSError):  # it was written before without this
+            _ignore(old, needed=not is_tracked(old))
+        return old
+    if in_git(folder):
+        if is_tracked(new):
+            raise NotWritten(f"{new} was not written: git tracks a file of that name, or cannot say. Your private text would "
+                             f"become part of the repository. To see it: git -C {folder} ls-files {PRIVATE}")
+        _ignore(new)
+    return new
+
+
+def _ignore(path: Path, needed: bool = True) -> None:
+    """Make git ignore a private file, and the half of it that a stopped write leaves."""
+    if not needed or not in_git(path.parent):
+        return
+    try:
+        done = ignore(path.parent, path.name, f".{path.name}.*.tmp")
+    except OSError as error:
+        raise NotWritten(f"{path} was not written, because git would not ignore it: {error.filename or error}: {error.strerror}") from None
+    if not done:
+        raise NotWritten(f"{path} was not written: git does not ignore it, because a rule of the project takes it out again. "
+                         f"To see the rule: git -C {path.parent} check-ignore -v --no-index {path.name}")
+
+
+def ignore(folder, *names) -> bool:
+    """Make git ignore these names in every checkout of the repository around the folder; whether it does now.
+
+    By the repository's own list on this machine, so that no file of the project changes. A name with a slash in it
+    counts from the folder.
+    """
+    def ignored(name):
+        said = _git(folder, "check-ignore", "-q", "--", name.replace("*", "x"))
+        return said is not None and said.returncode == 0
+    missing = [name for name in names if not ignored(name)]
+    if not missing:
+        return True
+    said = _git(folder, "rev-parse", "--git-path", "info/exclude", "--show-prefix")
+    if said is None or said.returncode:
+        return False
+    listed, prefix = said.stdout.split("\n")[:2]
+    lines = [f"/{prefix}{name}" if "/" in name else name for name in missing]
+    exclude = Path(folder, listed)
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    with open(exclude, "ab+") as file:  # at the end, whatever another program added in the meantime
+        file.seek(max(0, file.seek(0, os.SEEK_END) - 1))
+        file.write((b"" if file.read(1) in (b"", b"\n") else b"\n") + "".join(f"{line}\n" for line in lines).encode())
+    return all(map(ignored, missing))

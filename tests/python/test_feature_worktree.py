@@ -168,8 +168,8 @@ def test_feature_start_activates_in_the_worktree(repo, temp_features_dir, monkey
     assert result.exit_code == 0, result.output
     assert refreshed == ["demo"]
     wt = repo.parent / "app-worktrees" / "demo"
-    assert "<!-- FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
-    assert not (repo / "CLAUDE.local.md").exists()
+    assert "<!-- FEATURE:demo START -->" in (wt / "AGENTS.local.md").read_text()
+    assert not (repo / "AGENTS.local.md").exists()
     assert not (repo / "docs").exists()
     assert (temp_features_dir / "demo.yaml").exists()
     assert "name: app" in (temp_features_dir / "demo.yaml").read_text()
@@ -179,14 +179,14 @@ def test_feature_start_in_the_nested_layout(nested_repo, temp_features_dir):
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(nested_repo)])
     assert result.exit_code == 0, result.output
     wt = nested_repo.parent / "app-demo"
-    assert "<!-- FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (wt / "AGENTS.local.md").read_text()
     assert "name: app" in (temp_features_dir / "demo.yaml").read_text()
 
 
 def test_feature_start_no_worktree_keeps_the_old_behaviour(repo, temp_features_dir):
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo), "--no-worktree"])
     assert result.exit_code == 0, result.output
-    assert "<!-- FEATURE:demo START -->" in (repo / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (repo / "AGENTS.local.md").read_text()
     assert not (repo.parent / "app-worktrees").exists()
 
 
@@ -195,7 +195,7 @@ def test_feature_start_falls_back_when_git_refuses(repo, temp_features_dir):
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo)])
     assert result.exit_code == 0, result.output
     assert "No worktree" in result.output
-    assert "<!-- FEATURE:demo START -->" in (repo / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (repo / "AGENTS.local.md").read_text()
 
 
 def test_feature_start_rejects_a_bad_name_before_touching_git(repo, temp_features_dir):
@@ -230,7 +230,7 @@ def test_feature_start_records_the_worktree_branch(master_repo, temp_features_di
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(master_repo)])
     assert result.exit_code == 0, result.output
     assert _recorded_branches("demo") == ["feat/demo"]
-    local_md = (master_repo.parent / "app-worktrees" / "demo" / "CLAUDE.local.md").read_text()
+    local_md = (master_repo.parent / "app-worktrees" / "demo" / "AGENTS.local.md").read_text()
     assert "| app | peer | feat/demo |" in local_md
 
 
@@ -247,7 +247,7 @@ def test_feature_start_without_worktree_records_the_checked_out_branch(master_re
     )
     assert result.exit_code == 0, result.output
     assert _recorded_branches("demo") == ["master"]
-    assert "| app | peer | master |" in (master_repo / "CLAUDE.local.md").read_text()
+    assert "| app | peer | master |" in (master_repo / "AGENTS.local.md").read_text()
 
 
 def test_feature_start_outside_git_records_no_branch(tmp_path, temp_features_dir):
@@ -256,7 +256,7 @@ def test_feature_start_outside_git_records_no_branch(tmp_path, temp_features_dir
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(plain)])
     assert result.exit_code == 0, result.output
     assert _recorded_branches("demo") == []
-    assert "| plain | peer | - |" in (plain / "CLAUDE.local.md").read_text()
+    assert "| plain | peer | - |" in (plain / "AGENTS.local.md").read_text()
 
 
 def test_feature_start_given_branch_wins(master_repo, temp_features_dir):
@@ -297,9 +297,9 @@ def test_the_main_issue_is_in_the_block_and_goes_with_the_feature(repo, monkeypa
     assert run(main, ["feature", "edit", "one", "--tracker-issue", "nonsense"]).exit_code != 0
     assert run(main, ["feature", "edit", "one", "--tracker-issue", "me/tracker#7"]).exit_code == 0
     run(main, ["feature", "activate", "one", *at])
-    assert "Tracker issue: me/tracker#7" in (repo / "CLAUDE.local.md").read_text()
+    assert "Tracker issue: me/tracker#7" in (repo / "AGENTS.local.md").read_text()
     run(main, ["feature", "activate", "two", "--create", *at])
-    assert "me/tracker#7" not in (repo / "CLAUDE.local.md").read_text()
+    assert "me/tracker#7" not in (repo / "AGENTS.local.md").read_text()
 
 
 # ── feature remove (feature-system QUES-AA) ──────────────────────────────────
@@ -374,3 +374,25 @@ def test_remove_names_a_worktree_of_another_branch_that_worked_on_the_feature(st
     assert (aside / "CLAUDE.local.md").read_text() == "# notes\n"
     assert f"git -C {repo} worktree remove {aside}" in said and "fix/one" in said
     assert "branch -d fix/one" not in said      # that branch is not the feature's
+
+
+def test_a_new_private_file_gets_the_new_name(repo, temp_features_dir):
+    """walter-worker TST-BE: in the checkout and in the worktree, and git shows neither."""
+    for more in ([], ["--no-worktree"]):
+        result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo), *more])
+        assert result.exit_code == 0, result.output
+    for folder in (repo, repo.parent / "app-worktrees" / "demo"):
+        assert (folder / "AGENTS.local.md").is_file() and not (folder / "CLAUDE.local.md").exists()
+        assert git(folder, "status", "--porcelain", "--untracked-files=all") == ""
+
+
+@pytest.mark.parametrize("names", [["AGENTS.local.md"], ["CLAUDE.local.md"], ["AGENTS.local.md", "CLAUDE.local.md"]])
+def test_the_notes_keep_the_name_they_have(repo, names):
+    """walter-worker TST-BF."""
+    for name in names:
+        (repo / name).write_text(f"# notes of {name}\n")
+    (repo / names[0]).chmod(0o600)
+    path, _ = ensure_worktree(repo, "demo")
+    assert sorted(p.name for p in path.glob("*.local.md")) == names
+    assert all((path / name).read_text() == f"# notes of {name}\n" for name in names)
+    assert (path / names[0]).stat().st_mode & 0o777 == 0o600

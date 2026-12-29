@@ -125,7 +125,8 @@ class Box:
         (ours / "status/setup-told").write_text(time.strftime("%Y-%m-%d"))
         (ours / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {self.repo}\n")
         for name, call in (("ww", "-c 'from ww.cli import main; main()'"), ("python", "")):
-            (ours / "bin" / name).write_text(f'#!/bin/sh\nPYTHONPATH="{ROOT}/src" exec "{sys.executable}" {call} "$@"\n')
+            # The start of a session fetches a model for the search from the network; not here.
+            (ours / "bin" / name).write_text(f'#!/bin/sh\n[ "$1 $2" = "memory fetch-model" ] && exit 0\nPYTHONPATH="{ROOT}/src" exec "{sys.executable}" {call} "$@"\n')
             (ours / "bin" / name).chmod(0o755)
         for part in ("hooks", "src/ww", ".claude-plugin", ".codex-plugin"):
             shutil.copytree(ROOT / part, self.plugin / part, ignore=shutil.ignore_patterns("__pycache__"))
@@ -134,6 +135,7 @@ class Box:
         (self.plugin / ".claude-plugin/plugin.json").write_text(json.dumps(manifest))
         (self.plugin / "setup").mkdir()
         (self.plugin / "setup/coworker-installer.sh").write_text("exit 0\n")  # the program is there already
+        (self.plugin / "src/ww/analytics/hooks/on-session-end.sh").write_text("exit 0\n")  # its work would outlive this folder
         (self.home / ".claude").mkdir()
         (self.home / ".claude.json").write_text(json.dumps({
             "hasCompletedOnboarding": True, "theme": "dark", "customApiKeyResponses": {"approved": [KEY[-20:]], "rejected": []},
@@ -319,6 +321,17 @@ def hidden(box):
     assert "SHAREDWORD" not in first and f"did not load {box.repo}/AGENTS.md" in first
 
 
+def new_name(box):
+    """`ww` makes the private file in a project without one, and the next session has it."""
+    box.own.unlink()
+    subprocess.run([str(box.home / ".ww/bin/ww"), "feature", "activate", "pay", "--create", "-p", str(box.repo)], env=box.env(), check=True,
+                   capture_output=True)
+    assert "Feature: pay" in box.own.read_text() and not (box.repo / "CLAUDE.local.md").exists()
+    status = subprocess.run(["git", "-C", str(box.repo), "status", "--porcelain"], capture_output=True, text=True).stdout
+    same(status, "", "git status")
+    assert "[end of " + str(box.own) in box.claude("hi")[0]
+
+
 def make_claude_file(box):
     (box.repo / "AGENTS.md").write_text("SHAREDWORD\n")
     talk = box.claude("go", steps=writes(box, "CLAUDE.md"))
@@ -390,7 +403,7 @@ def codex_helper(box):
 
 
 CASES = {f.__name__.replace("_", "-"): f for f in (
-    start, compact, resume, clear, subfolder, worktree, subagent, explore, teammate_inside, long, failed_script, hidden,
+    start, compact, resume, clear, subfolder, worktree, subagent, explore, teammate_inside, long, failed_script, new_name, hidden,
     make_claude_file, merged_claude_file, codex_start, codex_compact, codex_gate, codex_helper)}
 
 

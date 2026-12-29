@@ -9,16 +9,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+import click
 import pytest
 from click.testing import CliRunner
 
-from ww import facts, lead, project_files
+from ww import facts, lead, places, project_files
 from ww.analytics import draw_status, import_data
 from ww.analytics.db import get_db
+from ww.adapters import claude
 from ww.analytics.hooks import feature_gate
 from ww.cli import main
-from ww.dashboard import spec_progress
+from ww.dashboard import live, spec_progress
 from ww.features.manager import FeatureManager
+from ww.memory import inject, wrong_history
+from ww.models import FeatureConfig
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "src/ww/project_files.py"
@@ -132,12 +136,11 @@ def test_a_file_that_cannot_be_read_does_not_hide_the_other(repo):
 STAYS = {
     "src/ww/project_files.py": "the module",
     ".opencode/coworker-analytics/index.ts": "looks for both names; it cannot load the module",
-    "src/ww/adapters/claude.py": "a comment about an old fault",
     "src/ww/semantic_merge.py": "a comment about Claude Code's own files",
     "src/ww/marker_migration.py": "ww upgrade, IMPL-Z",
     **dict.fromkeys(["src/ww/cli.py", "src/ww/cli_analytics.py", "src/ww/cli_purge.py", "src/ww/memory/__init__.py",
                      "src/ww/memory/inject.py", "src/ww/memory/validate.py", "src/ww/memory/wrong_history.py",
-                     "src/ww/memory/cli_memory.py", "src/ww/autoworker/engine.py", "src/ww/features/worktree.py",
+                     "src/ww/autoworker/engine.py", "src/ww/features/worktree.py",
                      "src/ww/rules.py", "src/ww/settings.py", "src/ww/templates/global_claude_md.py",
                      "src/ww/templates/local_claude_md.py", "src/ww/templates/project_claude_md.py", "src/ww/tui/pages.py",
                      "src/ww/dashboard/static/app/pages-memory.js", "src/ww/dashboard/static/app/pages-rules.js",
@@ -240,3 +243,162 @@ def test_the_value_counts_only_where_claude_code_reads_it(home, repo, shared):
     assert project_files.hidden_by(repo) == (None, [])
     (repo / ".claude/settings.json").write_text(json.dumps({"enabledPlugins": {"cc-plugin-agents-md@builtin": False}}))
     assert "switched off" in project_files.hidden_by(repo)[1][0]
+
+
+# ── writing (TST-BE to TST-BH) ──────────────────────────────────────────────
+
+
+def status(repo):
+    return subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True).stdout
+
+
+def activate(folder, name="pay"):
+    return claude.inject_feature(FeatureConfig(name=name), project_dir=folder)
+
+
+def exclude(repo):
+    return (repo / ".git/info/exclude").read_text()
+
+
+def test_git_ignores_the_name_before_the_file_is_made(repo, monkeypatch):
+    def stopped(*args, **kwargs):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(claude, "write_whole", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        activate(repo)
+    assert "AGENTS.local.md\n.AGENTS.local.md.*.tmp\n" in exclude(repo) and not (repo / NEW).exists()
+
+
+def test_the_list_of_git_is_added_to_once_and_at_its_end(repo):
+    (repo / ".git/info/exclude").write_bytes(b"*.log")  # no new line at the end
+    activate(repo)
+    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\n"
+    activate(repo, "search")
+    assert exclude(repo) == "*.log\nAGENTS.local.md\n.AGENTS.local.md.*.tmp\n" and status(repo) == ""
+
+
+def test_a_project_that_ignores_the_names_itself_needs_no_entry(repo):
+    (repo / ".gitignore").write_text("*.local.md\n*.tmp\n")
+    before = exclude(repo)
+    activate(repo)
+    assert (repo / NEW).is_file() and exclude(repo) == before
+
+
+def test_a_writer_never_moves_a_file(repo):
+    (repo / OLD).write_text("# Mine\n")
+    (repo / ".git/info/exclude").write_text("CLAUDE.local.md\n")
+    activate(repo)
+    text = (repo / OLD).read_text()
+    assert text.startswith("# Mine\n") and "FEATURE:pay" in text and not (repo / NEW).exists()
+    (repo / f".{OLD}.12345678.tmp").write_text("what a stopped write leaves")
+    assert status(repo) == ""
+
+
+def test_with_both_names_the_new_one_is_written(repo):
+    (repo / NEW).write_text("# New\n")
+    (repo / OLD).write_text(block("search"))
+    activate(repo)
+    assert "FEATURE:pay" in (repo / NEW).read_text() and (repo / OLD).read_text() == block("search")
+    assert feature_gate.feature_of(str(repo)) == "pay"
+    claude.remove_feature(repo)
+    assert feature_gate.feature_of(str(repo)) == "", "the old file does not bring another feature back"
+
+
+def test_a_tracked_name_is_never_written(repo):
+    (repo / NEW).write_text("theirs\n")
+    subprocess.run(["git", "-C", str(repo), "add", "-f", NEW], check=True)
+    before = exclude(repo)
+    with pytest.raises(click.ClickException, match="git tracks a file of that name"):
+        activate(repo)
+    (repo / NEW).unlink()  # it is still in the index
+    with pytest.raises(click.ClickException, match="git tracks a file of that name"):
+        activate(repo)
+    assert not (repo / NEW).exists() and exclude(repo) == before
+
+
+def test_a_rule_that_takes_the_name_out_stops_the_write(repo):
+    (repo / ".gitignore").write_text("*\n!*.md\n")
+    with pytest.raises(click.ClickException, match="a rule of the project takes it out again"):
+        activate(repo)
+    assert not (repo / NEW).exists()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root writes everything")
+def test_a_list_that_cannot_be_written_stops_the_write(repo):
+    (repo / ".git/info/exclude").chmod(0o444)
+    with pytest.raises(click.ClickException, match="info/exclude cannot be written|git would not ignore it"):
+        activate(repo)
+    assert not (repo / NEW).exists()
+
+
+def test_a_folder_outside_git_is_written(home):
+    activate(home / "project")
+    assert "FEATURE:pay" in (home / "project" / NEW).read_text()
+
+
+@pytest.mark.parametrize("name", [NEW, OLD])
+def test_a_link_stays_one_and_its_target_is_written(home, repo, name):
+    notes = home / "dotfiles.md"
+    notes.write_text("# Mine\n")
+    (repo / name).symlink_to(notes)
+    activate(repo)
+    assert (repo / name).is_symlink() and "FEATURE:pay" in notes.read_text() and notes.read_text().startswith("# Mine\n")
+    notes.unlink()  # its target is missing: the text goes there and not into a second file
+    activate(repo)
+    assert notes.is_file() and [n for n in (NEW, OLD) if os.path.lexists(repo / n)] == [name]
+
+
+WRITERS = {
+    "a feature": lambda repo: activate(repo, "search"),
+    "the end of a feature": claude.remove_feature,
+    "the memory": lambda repo: inject.inject_into_local_md(str(repo / NEW), "<!-- MEMORY:x START -->\n<!-- MEMORY:x END -->", "x"),
+    "the past mistakes": lambda repo: wrong_history.inject_into_local_md(str(repo / NEW), "new"),
+    "ww init": lambda repo: CliRunner().invoke(main, ["init", "--project"], input="y\n", catch_exceptions=False),
+}
+
+
+@pytest.mark.parametrize("writer", WRITERS)
+def test_a_full_disk_loses_nothing(repo, monkeypatch, writer):
+    """The file used to be emptied before it was written."""
+    from ww import config
+
+    monkeypatch.chdir(repo)
+    (repo / NEW).write_text(before := "# Mine\n\n## Project Info\n\n- Repo: old\n\n" + block("pay"))
+    real = open
+
+    def full(file, mode="r", *args, **kwargs):
+        stream = real(file, mode, *args, **kwargs)
+        if mode == "x":
+            def write(text):
+                stream.buffer.write(text[:10].encode())
+                raise OSError(28, "No space left on device")
+            stream.write = write
+        return stream
+    monkeypatch.setattr(config, "open", full, raising=False)
+    try:
+        WRITERS[writer](repo)
+    except OSError as error:
+        assert error.errno == 28
+    else:
+        raise AssertionError("nothing was written, so nothing is proved")
+    assert (repo / NEW).read_text() == before
+    assert sorted(p.name for p in repo.iterdir() if p.name.startswith(".AGENTS")) == []
+
+
+@pytest.mark.parametrize("marks, told", [((), True), (("private-own",), False)])
+def test_a_new_file_names_the_session_that_cannot_see_it(repo, monkeypatch, capsys, marks, told):
+    folder = places.folder() / "analytics/sessions/abc-1"
+    places.mkdir(folder)
+    for mark in marks:
+        (folder / mark).touch()
+    (repo / "sub").mkdir()
+    running = [{"id": "abc-1", "name": "tidy", "cwd": str(repo / "sub"), "state": "idle", "agent": "claude-code"},
+               {"id": "abc-2", "name": "elsewhere", "cwd": str(repo.parent), "state": "idle", "agent": "claude-code"},
+               {"id": "abc-3", "name": "over", "cwd": str(repo), "state": "ended", "agent": "claude-code"}]
+    monkeypatch.setattr(live, "live_sessions", lambda quick: {"sessions": running})
+    activate(repo)
+    said = capsys.readouterr().err
+    assert ("The session tidy" in said and "claude --resume abc-1" in said) is told
+    assert "elsewhere" not in said and "over" not in said
+    activate(repo, "search")
+    assert capsys.readouterr().err == "", "the file is there now"

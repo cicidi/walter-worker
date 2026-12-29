@@ -34,13 +34,13 @@ from ww.models import (
 
 def test_resolve_local_md_with_project_dir():
     path = claude._resolve_local_md(Path("/tmp/myproject"))
-    assert path == Path("/tmp/myproject/CLAUDE.local.md")
+    assert path == Path("/tmp/myproject/AGENTS.local.md")
 
 
 def test_resolve_local_md_without_project_dir(monkeypatch):
     monkeypatch.setattr("os.getcwd", lambda: "/fake/cwd")
     path = claude._resolve_local_md(None)
-    assert path == Path("/fake/cwd/CLAUDE.local.md")
+    assert path == Path("/fake/cwd/AGENTS.local.md")
 
 
 # ── _replace_or_append_block ──────────────────────────────────────────────────
@@ -726,14 +726,14 @@ def test_inject_static_context_existing_file(tmp_path):
 
 
 def test_inject_static_context_new_file(tmp_path):
-    """inject_static_context creates CLAUDE.local.md if it doesn't exist, never CLAUDE.md."""
+    """inject_static_context creates AGENTS.local.md if it doesn't exist, never CLAUDE.md."""
     project = tmp_path / "proj"
     project.mkdir()
 
     catalog = ProjectCatalog()
     actions = claude.inject_static_context(catalog, project_dir=project)
-    assert any("injected" in a and "CLAUDE.local.md" in a for a in actions)
-    content = (project / "CLAUDE.local.md").read_text()
+    assert any("injected" in a and "AGENTS.local.md" in a for a in actions)
+    content = (project / "AGENTS.local.md").read_text()
     assert content.startswith(claude.STATIC_START)
     assert content.rstrip().endswith(claude.STATIC_END)
     assert not (project / "CLAUDE.md").exists()
@@ -748,7 +748,7 @@ def test_inject_static_context_leaves_claude_md_alone(tmp_path):
 
     claude.inject_static_context(ProjectCatalog(), project_dir=project)
     assert (project / "CLAUDE.md").read_text() == old
-    assert claude.STATIC_START in (project / "CLAUDE.local.md").read_text()
+    assert claude.STATIC_START in (project / "AGENTS.local.md").read_text()
 
 
 # ── inject_feature ─────────────────────────────────────────────────────────

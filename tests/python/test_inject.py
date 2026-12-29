@@ -360,3 +360,27 @@ class TestFeatureNotesCommand:
 
     def test_unknown_feature_is_an_error(self):
         assert self._run("nope").exit_code != 0
+
+
+@pytest.mark.parametrize("there", [None, "CLAUDE.local.md"])
+def test_a_new_private_file_gets_the_new_name(tmp_path, monkeypatch, there):
+    """walter-worker TST-BE, TST-BF: the blocks of `ww memory refresh` and of the autoworker, in the home folder."""
+    from click.testing import CliRunner
+
+    from ww.autoworker.engine import AutoWorkerAgent
+    from ww.cli import main
+    from ww.memory import mem0_client, wrong_history
+
+    def no_store():  # not the one that may run on this machine
+        raise RuntimeError("no store")
+    monkeypatch.setattr(mem0_client.Mem0Client, "from_config", no_store)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(wrong_history, "extract_rules", lambda *_: [
+        {"severity": "critical", "category": "git", "rule": "Look first", "date": "2026-12-28", "summary": "x"}])
+    if there:
+        (tmp_path / there).write_text("# Mine\n")
+    AutoWorkerAgent(None, None, state_dir=str(tmp_path / "state"))._inject_wrong_history()
+    file = tmp_path / (there or "AGENTS.local.md")
+    assert "Look first" in file.read_text()
+    assert CliRunner().invoke(main, ["memory", "refresh"]).exit_code == 0
+    assert [p.name for p in tmp_path.glob("*.local.md")] == [file.name]
