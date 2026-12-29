@@ -52,7 +52,7 @@ These leave no record, because nothing was asked: a refusal (exit code 2 in stag
 
 Three new options give the labels: `--role`, `--team` and `--about`. Each can be left out. They hold for all seats of the call; a caller that asks two seats in two roles makes two calls. walter-worker does not compare a label with anything: a team that is in no setting is no error. With `--check` the labels change nothing. The form that Codex may run without a question, `ww ask --from-codex` ([PRD-BC](walter-worker-swarm-prd-asking-models.md)), takes the labels too.
 
-A label never stops a call. An empty one counts as left out. In the others, keys are taken out first ([PRD-AQ](walter-worker-swarm-prd-asking-models.md)). Then each line end, each control character and each character that cannot be written as UTF-8 becomes a space, and what is longer than 40 characters (`--role`, `--team`) or 200 (`--about`) is cut. When something was cut, one line on the error output says so.
+A label never stops a call. An empty one counts as left out. In the others, keys are taken out first ([PRD-AQ](walter-worker-swarm-prd-asking-models.md)). Then each line end, each control character and each character that cannot be written as UTF-8 becomes a space, and what is longer than 40 characters (`--role`, `--team`) or 200 (`--about`) is cut. When something was cut, one line on the error output says so; the other changes are not mentioned.
 
 `facts.json` gets one more field, `call`, with the id of the call. The id begins with the time in UTC and ends with six random characters, for example `20261228T141502Z-3fa9c1`.
 
@@ -60,13 +60,13 @@ A label never stops a call. An empty one counts as left out. In the others, keys
 
 ### PRD-BE — What is kept and what is not
 
-Kept for a call: its id, the caller's tool and session id, the labels, the time it began, and the size of the text in characters. Kept for each seat of it: the seat's name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds, the tokens read and written, and for a failed seat the reason as one of the phrases of PRD-BH. A value that the tool does not give is empty, never a guess.
+Kept for a call: its id, the caller's tool and session id, the labels, the time it began, and the size of the text in characters, after the keys were taken out. The empty line that comes before a text with `/` at its beginning is not counted. Kept for each seat of it: the seat's name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds, the tokens read and written, and for a failed seat the reason as one of the phrases of PRD-BH. A value that the tool does not give is empty, never a guess.
 
 Not kept: the text that was sent, the answer, any part of either, the words of a tool or a service about a failure, the names of the input file and the output folder, and the places that were replaced in the text. The text and the answers stay where the caller put them. A session's own history, which its hooks write, has the command `ww ask` with these names like every other command; this part adds nothing to that and takes nothing away.
 
 The words of a failure are left out because a service can repeat a piece of the text in its message. They stand in `facts.json` as before.
 
-Two values come from the service and are checked before they are kept. The name of the model that answered is cut at its first space and after 120 characters, without control characters and characters that cannot be written as UTF-8. The numbers of tokens are kept only when they are whole numbers of 0 or more.
+Two values come from the service and are checked before they are kept. The name of the model that answered is the one in `facts.json`, up to its first space. That one has at most 100 characters and no control character. The numbers of tokens are kept only when they are whole numbers of 0 or more.
 
 The three labels are free texts, and `--about` is the long one. Whatever the caller writes there is kept, except keys in the usual forms, so it names the document and does not describe it.
 
@@ -90,9 +90,9 @@ Only the user of the machine can read the record files. The database is as priva
 
 It is the session at the moment of the call. When a session gets a new id while the call runs, for example because it was cleared, the call stays with the old one.
 
-One tool can start another, and a command then finds the marks of both. The first of Codex, OpenCode and Claude Code that left a mark is the caller's tool, in this order. So when a session of Claude Code runs `codex exec` and that Codex runs `ww ask`, the caller is the session of Codex. In the opposite case, a Claude Code that Codex started, the call belongs to the session of Codex too.
+One tool can start another, and a command then finds the marks of both. The first of Codex, OpenCode and Claude Code that left a mark is the caller's tool, in this order. The marks are the variables that the [design](../design/walter-worker-swarm-design-call-record.md) lists. So when a session of Claude Code runs `codex exec` and that Codex runs `ww ask`, the caller is the session of Codex. In the opposite case, a Claude Code that Codex started, the call belongs to the session of Codex too.
 
-A terminal can inherit the id of a session of Claude Code, for example from a tmux server that the session started. When the process of that session has ended, the id does not count and there is no caller. While it still runs, a call typed there belongs to it; this cannot be told apart.
+A terminal can inherit the id of a session of Claude Code, for example from a tmux server that the session started. When the process of that session has ended, the id does not count and there is no caller. The marks of an OpenCode whose process has ended do not count either. For Codex this cannot be told. While it still runs, a call typed there belongs to it; this cannot be told apart.
 
 A call without a caller is recorded like any other. It stands on no card, and the command of PRD-BL prints it. Several calls of one session at the same time are separate records.
 
@@ -108,9 +108,11 @@ An asked seat stands on the card of its caller: the tool, the model asked, the r
 | Failed | `opencode glm-5.4 · critic · failed: not logged in` |
 | Done | `codex gpt-6.3-astra · critic · done in 3m 05s` |
 
-- **A folded card** has a line for each seat that runs or that failed within the last hour, at most three. What has no line of its own is counted in one last line: more running and failed seats, and those that were done within the last hour, for example `asked models: 1 more running, 5 done`. When there is nothing to count, that line is missing. So a card has at most four lines, and a seat that is done takes no line of its own.
+- **A folded card** has a line for each seat that runs or that failed within the last hour, at most three. What has no line of its own is counted in one last line: more running and failed seats, and those that were done within the last hour, for example `asked models: 1 more running, 5 done`. A seat that failed longer ago is not counted. When there is nothing to count, that line is missing. So a card has at most four lines, and a seat that is done takes no line of its own.
 - **A folded card that waits for the owner** has only the last line, with all of them in numbers: `asked models: 2 running, 1 failed, 5 done`. So the question and its answers stay in sight.
 - **An open card** has a line for each seat of the calls that began within the last 48 hours, also for those that are done, at most twelve, and then the last line.
+- In the last line the numbers stand in the order running, failed, done, and a number that is 0 is left out. `more` stands with a state that has lines of its own on this card, for example `asked models: 1 more running, 1 more failed, 5 done`.
+- A time is written as elsewhere on a card: `40s`, `5m 07s`, `2h 05m`.
 - Running seats come first, then the failed ones, then those that are done; within each group the newest call comes first.
 - The state is never cut. When a line is too short, first the model is cut, then the role, then the tool. When even the state does not fit, its reason is cut and `failed` stays.
 - The hour of a seat that was broken off (PRD-BH) counts from the moment when that was found.
@@ -151,8 +153,8 @@ The tools that a killed call had started run on to their own end ([PRD-AN](walte
 
 ### PRD-BI — Recording never disturbs the call
 
-- Nothing that belongs to the record can end the call, whatever goes wrong there. The call says once on the error output that it is not recorded, and why. The exit code, the answers, `facts.json` and the standard output are those of a call with a record.
-- The call does not wait for the record. It is written beside the call, for the first time when the check has ended and again when a seat ends. Only at the very end, when the answers and `facts.json` are saved, does the command wait for the last writing, for one second at most.
+- Nothing that belongs to the record can end the call, whatever goes wrong there. The call says once on the error output that it is not recorded, and why. The exit code, the answers, `facts.json` and the standard output are the same as without the trouble.
+- The call does not wait for the record. It is written beside the call, for the first time when the check has ended and again when a seat ends. Only at the very end, when the answers and `facts.json` are saved, does the command wait for the last writing, for one second at most. A signal in that second ends the waiting and changes nothing else; the exit code stays that of the finished call.
 - The call never opens the database.
 - Nobody sees half a record.
 - When only a later writing fails, the record keeps its last state, and the call then looks broken off although it was not. `facts.json` has the truth.
@@ -174,8 +176,8 @@ Nothing leaves the machine.
 `ww session asked-note CALL SEAT [--points N] [--accepted N] [--chosen | --not-chosen]` adds to a seat what came of its answer: how many points it raised, how many of them were accepted, and whether its work, such as a test plan, was the one chosen.
 
 - `CALL` is the whole id of the call, as `facts.json` has it. `SEAT` is the name that was asked.
-- At least one of the options is given. A value that is given replaces the one from before, and the others stay.
-- Refused with code 2 and a reason, and nothing is stored: an unknown call or seat, a seat that still runs, a seat that failed for another reason than `broken off`, a number that is negative, and more points accepted than raised. When only one of the two numbers is given, it is compared with the stored one. A seat that was broken off takes a note, because it may have answered (PRD-BI).
+- At least one of the options is given; without any the command is refused. Of `--chosen` and `--not-chosen` together the last one counts, as for an option that is given twice. A value that is given replaces the one from before, and the others stay.
+- Refused with code 2 and a reason, and nothing is stored: no option, an unknown call or seat, a seat that still runs, a seat that failed for another reason than `broken off`, a number that is negative, and more points accepted than raised. When only one of the two numbers is given, it is compared with the stored one. A seat that was broken off takes a note, because it may have answered (PRD-BI).
 - It can be used at any time after the answer, and by anyone, not only by the caller.
 - When the database cannot be written, the command says so and ends with 1.
 
@@ -189,7 +191,7 @@ It has to write into walter-worker's folder in the user's home, and so has the c
 
 `--json` prints a list with one object for each seat. The fields are `call`, `session`, `agent` (`claude-code`, `codex` or `opencode`), `role`, `team`, `about`, `characters`, `seat`, `tool`, `provider`, `model_asked`, `model_answered`, `level`, `started`, `ended`, `found`, `state` (`running`, `done` or `failed`), `reason`, `seconds`, `tokens_in`, `tokens_out`, `points`, `accepted` and `chosen`. `found` is set only for a seat that was broken off. What is not known or was not given is `null`. Times are in UTC in the form `2026-12-28T14:15:02Z`. More fields may come, so a reader ignores those it does not know.
 
-The command first imports the records that are there, so a call that has just ended, or still runs, is printed too. When there is nothing to print, it says so and ends with 0; with `--json` it prints an empty list. A session is unknown when neither the stored sessions nor the stored calls have it; then the command ends with 2, also for a whole id. When the database cannot be read or written, it says so and ends with 1.
+The command first imports the records that are there, so a call that has just ended, or still runs, is printed too. When there is nothing to print, it says so and ends with 0; with `--json` it prints an empty list. A session is unknown when neither the stored sessions nor the stored calls have it; then the command ends with 2, also for a whole id. A beginning of fewer than 8 characters, and one that fits several sessions, are refused with 2 as well. When the database cannot be read or written, it says so and ends with 1.
 
 **Met when** a call from each kind of caller that this machine has, and one from a plain terminal, is printed with its role, model, time, tokens and added values, as text and as data; and when a session that is not stored yet but has a call is found.
 
@@ -205,7 +207,7 @@ The command first imports the records that are there, so a call that has just en
 
 ## Resources Needed
 
-- **Limits.** The Live page shows sessions of OpenCode only after cicidi/walter-worker#273, R4; until then their calls are recorded and printed, and stand on no card. A session of OpenCode is known only with walter-worker's plugin. A session of Codex cannot add or read facts inside its sandbox (PRD-BK).
+- **Limits.** On a machine where no call can be recorded, for example because its file system knows no lock, there are no lines and no rows. The Live page shows sessions of OpenCode only after cicidi/walter-worker#273, R4; until then their calls are recorded and printed, and stand on no card. A session of OpenCode is known only with walter-worker's plugin. A session of Codex cannot add or read facts inside its sandbox (PRD-BK).
 - **Preferences.** No new program, no new service and no new dependency.
 - **Time.** Not given. The code begins when cicidi/walter-worker#272 is merged, and the card waits for cicidi/walter-worker#275.
 - **Resources.** The tests need no model. A few short calls with real models show it once with Claude Code and once with Codex; those of Codex are paid with the OpenAI key ([ARD-AT](../decision-history/walter-worker-swarm-decision-history.md#ard-at)).
@@ -217,3 +219,4 @@ The command first imports the records that are there, so a call that has just en
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: PRD-BD to PRD-BL (cicidi/walter-worker#277) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): labels never refuse a call; what comes from a service is cleaned; the size of the text; a fixed order of the tools; done seats as a number on a folded card; `broken off` is written by the import only, with the time it was found; no call is waited for; from where the commands work |
+| 0.3.0 | 2026-12-28 | After the second look by Fable and the test plan (ARD-BC): the words of the last line and its times, a signal in the last second, the marks of an ended OpenCode, a short session id, the name of the model as in `facts.json` |

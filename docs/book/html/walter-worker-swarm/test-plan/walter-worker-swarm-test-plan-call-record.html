@@ -143,7 +143,7 @@
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></li>
 <li><strong>Action.</strong> One call for each reply of the stand-in. It names its model <code>gpt-x and a whole sentence</code>; with 300 letters; with a control character in it; with half a character pair that cannot be written as UTF-8. It gives the tokens as <code>&quot;12&quot;</code>, as -5, as 1.5, as 0 and as 4096.</li>
-<li><strong>Check.</strong> The record has <code>gpt-x</code> for the first name, 120 letters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.</li>
+<li><strong>Check.</strong> The record has <code>gpt-x</code> for the first name, the name of <code>facts.json</code> with its 100 characters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.</li>
 <li><strong>Runs:</strong> automated, <code>tests/python/test_asks_kept.py</code>: <code>test_a_models_name_from_the_service_is_cut</code>, <code>test_tokens_are_whole_numbers_or_empty</code></li>
 <li><strong>Before the code:</strong> fails: there is no record. The call with the unwritable name ends with a traceback today, a fault that cicidi/walter-worker#272 repairs.</li>
 <li><strong>Result:</strong> not run</li>
@@ -170,7 +170,7 @@
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></li>
 <li><strong>Action.</strong> Calls with the marks of Claude Code and Codex together; of Claude Code and OpenCode with the plugin; of Claude Code and OpenCode without the plugin; of all three. Then a call with the marks of a Claude Code session whose process has ended, and one whose process still runs.</li>
-<li><strong>Check.</strong> The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller.</li>
+<li><strong>Check.</strong> The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller. With the marks of an OpenCode whose process has ended, the session of Claude Code is the caller.</li>
 <li><strong>Runs:</strong> automated, <code>tests/python/test_asks_caller.py</code>: <code>test_the_order_of_the_tools</code>, <code>test_an_ended_session_is_no_caller</code></li>
 <li><strong>Before the code:</strong> fails, as <a class="id-ref" href="#TST-DM">TST-DM</a>.</li>
 <li><strong>Result:</strong> not run</li>
@@ -187,7 +187,7 @@
 <a id="tst-dp--a-record-that-cannot-be-written-disturbs-nothing"></a><h5 id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a> — A record that cannot be written disturbs nothing</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
-<li><strong>Action.</strong> A call with three seats, one of them held until the trouble has happened, and its reference run. The trouble is one of these: the folder of the records is read-only; in its place lies a file; each writing ends with &quot;no space left&quot;; the writing raises an error that is none of the operating system; the lock that tells whether the call lives (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>, point 2) cannot be had; the database is locked by another process for as long as the call runs; the database is a file of random bytes.</li>
+<li><strong>Action.</strong> A call with three seats, one of them held until the trouble has happened, and its reference run. The trouble is one of these: the folder of the records is read-only; in its place lies a file; each writing ends with &quot;no space left&quot;; the writing raises an error that is none of the operating system; the lock that tells whether the call lives (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>, point 2) cannot be had; that lock is given to everybody who asks (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>, point 3); the database is locked by another process for as long as the call runs; the database is a file of random bytes.</li>
 <li><strong>Check.</strong> In each case the exit code, the answer files, <code>facts.json</code> and the standard output are those of the reference run, and the held seat ends with its answer. For the troubles of the record, the error output has exactly one more line, which says that the call is not recorded and why. For the two troubles of the database it has none, and the record file is there.</li>
 <li><strong>Runs:</strong> automated, <code>tests/python/test_asks_never_disturbs.py</code>: <code>test_a_record_that_cannot_be_written_changes_nothing</code>, <code>test_an_error_of_another_kind_stops_no_seat</code>, <code>test_the_call_never_needs_the_database</code></li>
 <li><strong>Before the code:</strong> fails: no line says that the call is not recorded, and the troubles cannot be set up without the code that writes.</li>
@@ -197,7 +197,7 @@
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></li>
 <li><strong>Action.</strong> A call with two seats in which every writing of the record hangs for a minute, and its reference run. The test takes the time at which the last answer file and the finished <code>facts.json</code> are there, and the time at which the command ends.</li>
-<li><strong>Check.</strong> The answers and <code>facts.json</code> are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code.</li>
+<li><strong>Check.</strong> The answers and <code>facts.json</code> are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code, also when the signal TERM comes in that last second.</li>
 <li><strong>Runs:</strong> automated, <code>tests/python/test_asks_never_disturbs.py</code>: <code>test_a_record_that_hangs_holds_nothing_up</code></li>
 <li><strong>Before the code:</strong> fails: the writing that the test makes hang does not exist.</li>
 <li><strong>Result:</strong> not run</li>
@@ -283,9 +283,9 @@
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
 <li><strong>Start.</strong> A call whose seat is held was imported as running. A second call runs beside it and keeps its file.</li>
-<li><strong>Action.</strong> The test ends the first call with KILL and deletes its record file. The import runs.</li>
-<li><strong>Check.</strong> The row of the first call is failed with <code>broken off</code>. The row of the second call still says running.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_import.py</code>: <code>test_a_running_row_without_a_file_is_broken_off</code></li>
+<li><strong>Action.</strong> The test ends the first call with KILL and deletes its record file. The import runs. In a second run a call begins and is stored after the import has made its list of files.</li>
+<li><strong>Check.</strong> The row of the first call is failed with <code>broken off</code>. The row of the second call still says running, and so does that of the call that is not on the list.</li>
+<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_import.py</code>: <code>test_a_running_row_without_a_file_is_broken_off</code>, <code>test_a_call_that_began_after_the_list</code></li>
 <li><strong>Before the code:</strong> fails: there is no import.</li>
 <li><strong>Result:</strong> not run</li>
 </ul>
@@ -331,8 +331,8 @@
 <a id="tst-ee--ww-session-asked-nothing-to-print-an-unknown-session-a-broken-database"></a><h5 id="TST-EE"><a id="tst-ee"></a><a class="id-ref" href="#TST-EE">TST-EE</a> — <code>ww session asked</code>: nothing to print, an unknown session, a broken database</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
-<li><strong>Action.</strong> The command with an empty database and no record. With a session that the database has and that asked nothing. With an id that neither the stored sessions nor the stored calls have, once as 8 characters and once as a whole id. With the id of a session that is not stored yet and has one record file. With a database that cannot be read, and with one that cannot be written.</li>
-<li><strong>Check.</strong> Nothing to print: a sentence that says so and code 0, and <code>[]</code> with <code>--json</code>. The unknown id: code 2 in both forms. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.</li>
+<li><strong>Action.</strong> The command with an empty database and no record. With a session that the database has and that asked nothing. With an id that neither the stored sessions nor the stored calls have, once as 8 characters and once as a whole id. With 7 characters of a stored id, and with 8 that fit two sessions. With the id of a session that is not stored yet and has one record file. With a database that cannot be read, and with one that cannot be written.</li>
+<li><strong>Check.</strong> Nothing to print: a sentence that says so and code 0, and <code>[]</code> with <code>--json</code>. The unknown id: code 2 in both forms, as for the short one and the one that fits two. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.</li>
 <li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_nothing_to_print</code>, <code>test_an_unknown_session_is_refused</code>, <code>test_a_session_that_is_not_stored_yet</code>, <code>test_a_database_that_cannot_be_used</code></li>
 <li><strong>Before the code:</strong> fails: there is no command.</li>
 <li><strong>Result:</strong> not run</li>
@@ -352,7 +352,7 @@
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a></li>
 <li><strong>Start.</strong> <code>astra</code> is done and has 5 points and 2 accepted. <code>glm</code> failed with <code>not logged in</code>. <code>opus</code> still runs.</li>
-<li><strong>Action.</strong> One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; <code>opus</code>; <code>glm</code>; <code>--points -1</code>; <code>--points 4 --accepted 5</code>; <code>--accepted 6</code> alone; <code>--points 1</code> alone; no option at all. Then, with a database that cannot be written, <code>--points 3</code>.</li>
+<li><strong>Action.</strong> One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; <code>opus</code>; <code>glm</code>; <code>--points -1</code>; <code>--points 4 --accepted 5</code>; <code>--accepted 6</code> alone; <code>--points 1</code> alone; no option at all. <code>--chosen --not-chosen</code> together is no refusal: the last one counts. Then, with a database that cannot be written, <code>--points 3</code>.</li>
 <li><strong>Check.</strong> Each of the first ten ends with code 2 and a reason, and the stored values of every seat are those from before. The last ends with code 1 and a sentence that says so.</li>
 <li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_each_refusal_stores_nothing</code>, <code>test_a_note_into_a_database_that_cannot_be_written</code></li>
 <li><strong>Before the code:</strong> fails: there is no command.</li>
@@ -557,80 +557,8 @@
 </tr>
 </tbody></table></div>
 <h3 id="what-the-requirements-left-open">What the requirements left open</h3>
-<p>Where the PRD part does not say what must be seen, a case assumes the safe and simple thing, or writes the point down without judging it. Nobody has answered these points yet.</p>
-<div class="table-wrap"><table><thead><tr>
-<th>Requirement</th>
-<th>What it does not say</th>
-<th>What the case does</th>
-<th>Case</th>
-</tr></thead><tbody>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a></td>
-<td>Whether a line on the error output also follows when only a control character became a space</td>
-<td>Asks for a line only where something was cut</td>
-<td><a class="id-ref" href="#TST-DI">TST-DI</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a></td>
-<td>Whether the empty line that <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> puts before a text that begins with <code>/</code> counts in the size</td>
-<td>Uses a text that does not begin with <code>/</code></td>
-<td><a class="id-ref" href="#TST-DJ">TST-DJ</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></td>
-<td>Which variables are the marks of a tool</td>
-<td>Uses copies of the real tools&#x27; environments</td>
-<td><a class="id-ref" href="#TST-DM">TST-DM</a>, <a class="id-ref" href="#TST-DN">TST-DN</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a></td>
-<td>What a hook of Claude Code has in its environment</td>
-<td>Written down, not judged</td>
-<td><a class="id-ref" href="#TST-EQ">TST-EQ</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></td>
-<td>Whether a seat that failed more than an hour ago is counted in the last line of a folded card</td>
-<td>Assumes that it is not</td>
-<td><a class="id-ref" href="#TST-EK">TST-EK</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a></td>
-<td>The words of the last line when more failed seats are counted, and how a time under a minute or over an hour is written</td>
-<td>Checks the numbers and the words <code>running</code>, <code>failed</code> and <code>done</code>; the exact text only for the examples of the PRD</td>
-<td><a class="id-ref" href="#TST-EK">TST-EK</a>, <a class="id-ref" href="#TST-EJ">TST-EJ</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></td>
-<td>Whether a call that still lives can ever be taken for a broken one, for example in a home folder whose file system gives every asker the lock</td>
-<td>Asks that it is never so on an ordinary file system. The other case is not tested; the review names it</td>
-<td><a class="id-ref" href="#TST-EC">TST-EC</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a></td>
-<td>The exit code when a signal arrives in the last second, after the answers and <code>facts.json</code> are saved</td>
-<td>Not tested</td>
-<td><a class="id-ref" href="#TST-DQ">TST-DQ</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BK">PRD-BK</a></td>
-<td>Whether a command without any of the options, or with <code>--chosen</code> and <code>--not-chosen</code> together, is a refusal</td>
-<td>Asks for code 2 for the first; does not try the second</td>
-<td><a class="id-ref" href="#TST-EG">TST-EG</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></td>
-<td>What a session id of fewer than 8 characters, or one that fits two sessions, gives</td>
-<td>Not tried</td>
-<td><a class="id-ref" href="#TST-ED">TST-ED</a></td>
-</tr>
-<tr>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></td>
-<td>The exact form of a line of text</td>
-<td>Checks that it names role, model, time and tokens; a program reads <code>--json</code></td>
-<td><a class="id-ref" href="#TST-ED">TST-ED</a></td>
-</tr>
-</tbody></table></div>
+<p>The eleven points that version 0.1.0 listed here are answered in <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-bc">ARD-BC</a>, in the PRD part 0.3.0 and in the design. One is still unknown: what a hook of Claude Code has in its environment. <a class="id-ref" href="#TST-EQ">TST-EQ</a> writes it down.</p>
+<p>The exact form of a line of <code>ww session asked</code> stays open on purpose. <a class="id-ref" href="#TST-ED">TST-ED</a> checks what it names; a program reads <code>--json</code>.</p>
 <p>Not covered by a program, because no program can show it here:</p>
 <ul>
 <li>What the real tools put into the environment of a command, and whether the id on a card is the id in the record: <a class="id-ref" href="#TST-DU">TST-DU</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a> and <a class="id-ref" href="#TST-ER">TST-ER</a> show it by hand.</li>
@@ -649,6 +577,11 @@
 <td>0.1.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-DE">TST-DE</a> to <a class="id-ref" href="#TST-EV">TST-EV</a> for <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a>, written before the code from the PRD part 0.2.0 and the decisions <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AZ">ARD-AZ</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BA">ARD-BA</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>; not reviewed</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>The answers of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>: <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DN">TST-DN</a>, <a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a>, <a class="id-ref" href="#TST-EE">TST-EE</a> and <a class="id-ref" href="#TST-EG">TST-EG</a> say more; the open points are closed</td>
 </tr>
 </tbody></table></div>
       </div>

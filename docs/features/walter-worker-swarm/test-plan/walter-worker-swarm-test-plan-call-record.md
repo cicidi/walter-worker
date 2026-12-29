@@ -104,7 +104,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 
 - **Covers:** PRD-BE
 - **Action.** One call for each reply of the stand-in. It names its model `gpt-x and a whole sentence`; with 300 letters; with a control character in it; with half a character pair that cannot be written as UTF-8. It gives the tokens as `"12"`, as -5, as 1.5, as 0 and as 4096.
-- **Check.** The record has `gpt-x` for the first name, 120 letters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.
+- **Check.** The record has `gpt-x` for the first name, the name of `facts.json` with its 100 characters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.
 - **Runs:** automated, `tests/python/test_asks_kept.py`: `test_a_models_name_from_the_service_is_cut`, `test_tokens_are_whole_numbers_or_empty`
 - **Before the code:** fails: there is no record. The call with the unwritable name ends with a traceback today, a fault that cicidi/walter-worker#272 repairs.
 - **Result:** not run
@@ -131,7 +131,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 
 - **Covers:** PRD-BF
 - **Action.** Calls with the marks of Claude Code and Codex together; of Claude Code and OpenCode with the plugin; of Claude Code and OpenCode without the plugin; of all three. Then a call with the marks of a Claude Code session whose process has ended, and one whose process still runs.
-- **Check.** The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller.
+- **Check.** The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller. With the marks of an OpenCode whose process has ended, the session of Claude Code is the caller.
 - **Runs:** automated, `tests/python/test_asks_caller.py`: `test_the_order_of_the_tools`, `test_an_ended_session_is_no_caller`
 - **Before the code:** fails, as TST-DM.
 - **Result:** not run
@@ -148,7 +148,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 #### TST-DP — A record that cannot be written disturbs nothing
 
 - **Covers:** PRD-BI
-- **Action.** A call with three seats, one of them held until the trouble has happened, and its reference run. The trouble is one of these: the folder of the records is read-only; in its place lies a file; each writing ends with "no space left"; the writing raises an error that is none of the operating system; the lock that tells whether the call lives (ARD-BB, point 2) cannot be had; the database is locked by another process for as long as the call runs; the database is a file of random bytes.
+- **Action.** A call with three seats, one of them held until the trouble has happened, and its reference run. The trouble is one of these: the folder of the records is read-only; in its place lies a file; each writing ends with "no space left"; the writing raises an error that is none of the operating system; the lock that tells whether the call lives (ARD-BB, point 2) cannot be had; that lock is given to everybody who asks (ARD-BC, point 3); the database is locked by another process for as long as the call runs; the database is a file of random bytes.
 - **Check.** In each case the exit code, the answer files, `facts.json` and the standard output are those of the reference run, and the held seat ends with its answer. For the troubles of the record, the error output has exactly one more line, which says that the call is not recorded and why. For the two troubles of the database it has none, and the record file is there.
 - **Runs:** automated, `tests/python/test_asks_never_disturbs.py`: `test_a_record_that_cannot_be_written_changes_nothing`, `test_an_error_of_another_kind_stops_no_seat`, `test_the_call_never_needs_the_database`
 - **Before the code:** fails: no line says that the call is not recorded, and the troubles cannot be set up without the code that writes.
@@ -158,7 +158,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 
 - **Covers:** PRD-BI
 - **Action.** A call with two seats in which every writing of the record hangs for a minute, and its reference run. The test takes the time at which the last answer file and the finished `facts.json` are there, and the time at which the command ends.
-- **Check.** The answers and `facts.json` are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code.
+- **Check.** The answers and `facts.json` are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code, also when the signal TERM comes in that last second.
 - **Runs:** automated, `tests/python/test_asks_never_disturbs.py`: `test_a_record_that_hangs_holds_nothing_up`
 - **Before the code:** fails: the writing that the test makes hang does not exist.
 - **Result:** not run
@@ -246,9 +246,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 
 - **Covers:** PRD-BJ
 - **Start.** A call whose seat is held was imported as running. A second call runs beside it and keeps its file.
-- **Action.** The test ends the first call with KILL and deletes its record file. The import runs.
-- **Check.** The row of the first call is failed with `broken off`. The row of the second call still says running.
-- **Runs:** automated, `tests/python/test_asks_import.py`: `test_a_running_row_without_a_file_is_broken_off`
+- **Action.** The test ends the first call with KILL and deletes its record file. The import runs. In a second run a call begins and is stored after the import has made its list of files.
+- **Check.** The row of the first call is failed with `broken off`. The row of the second call still says running, and so does that of the call that is not on the list.
+- **Runs:** automated, `tests/python/test_asks_import.py`: `test_a_running_row_without_a_file_is_broken_off`, `test_a_call_that_began_after_the_list`
 - **Before the code:** fails: there is no import.
 - **Result:** not run
 
@@ -294,8 +294,8 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 #### TST-EE — `ww session asked`: nothing to print, an unknown session, a broken database
 
 - **Covers:** PRD-BL
-- **Action.** The command with an empty database and no record. With a session that the database has and that asked nothing. With an id that neither the stored sessions nor the stored calls have, once as 8 characters and once as a whole id. With the id of a session that is not stored yet and has one record file. With a database that cannot be read, and with one that cannot be written.
-- **Check.** Nothing to print: a sentence that says so and code 0, and `[]` with `--json`. The unknown id: code 2 in both forms. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.
+- **Action.** The command with an empty database and no record. With a session that the database has and that asked nothing. With an id that neither the stored sessions nor the stored calls have, once as 8 characters and once as a whole id. With 7 characters of a stored id, and with 8 that fit two sessions. With the id of a session that is not stored yet and has one record file. With a database that cannot be read, and with one that cannot be written.
+- **Check.** Nothing to print: a sentence that says so and code 0, and `[]` with `--json`. The unknown id: code 2 in both forms, as for the short one and the one that fits two. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_nothing_to_print`, `test_an_unknown_session_is_refused`, `test_a_session_that_is_not_stored_yet`, `test_a_database_that_cannot_be_used`
 - **Before the code:** fails: there is no command.
 - **Result:** not run
@@ -316,7 +316,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 
 - **Covers:** PRD-BK
 - **Start.** `astra` is done and has 5 points and 2 accepted. `glm` failed with `not logged in`. `opus` still runs.
-- **Action.** One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; `opus`; `glm`; `--points -1`; `--points 4 --accepted 5`; `--accepted 6` alone; `--points 1` alone; no option at all. Then, with a database that cannot be written, `--points 3`.
+- **Action.** One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; `opus`; `glm`; `--points -1`; `--points 4 --accepted 5`; `--accepted 6` alone; `--points 1` alone; no option at all. `--chosen --not-chosen` together is no refusal: the last one counts. Then, with a database that cannot be written, `--points 3`.
 - **Check.** Each of the first ten ends with code 2 and a reason, and the stored values of every seat are those from before. The last ends with code 1 and a sentence that says so.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_each_refusal_stores_nothing`, `test_a_note_into_a_database_that_cannot_be_written`
 - **Before the code:** fails: there is no command.
@@ -504,21 +504,9 @@ A point that a case writes down without judging it never fails the case. No case
 
 ## What the requirements left open
 
-Where the PRD part does not say what must be seen, a case assumes the safe and simple thing, or writes the point down without judging it. Nobody has answered these points yet.
+The eleven points that version 0.1.0 listed here are answered in [ARD-BC](../decision-history/walter-worker-swarm-decision-history.md#ard-bc), in the PRD part 0.3.0 and in the design. One is still unknown: what a hook of Claude Code has in its environment. TST-EQ writes it down.
 
-| Requirement | What it does not say | What the case does | Case |
-|---|---|---|---|
-| PRD-BD | Whether a line on the error output also follows when only a control character became a space | Asks for a line only where something was cut | TST-DI |
-| PRD-BE | Whether the empty line that PRD-AO puts before a text that begins with `/` counts in the size | Uses a text that does not begin with `/` | TST-DJ |
-| PRD-BF | Which variables are the marks of a tool | Uses copies of the real tools' environments | TST-DM, TST-DN |
-| PRD-BF | What a hook of Claude Code has in its environment | Written down, not judged | TST-EQ |
-| PRD-BG | Whether a seat that failed more than an hour ago is counted in the last line of a folded card | Assumes that it is not | TST-EK |
-| PRD-BG | The words of the last line when more failed seats are counted, and how a time under a minute or over an hour is written | Checks the numbers and the words `running`, `failed` and `done`; the exact text only for the examples of the PRD | TST-EK, TST-EJ |
-| PRD-BH | Whether a call that still lives can ever be taken for a broken one, for example in a home folder whose file system gives every asker the lock | Asks that it is never so on an ordinary file system. The other case is not tested; the review names it | TST-EC |
-| PRD-BI | The exit code when a signal arrives in the last second, after the answers and `facts.json` are saved | Not tested | TST-DQ |
-| PRD-BK | Whether a command without any of the options, or with `--chosen` and `--not-chosen` together, is a refusal | Asks for code 2 for the first; does not try the second | TST-EG |
-| PRD-BL | What a session id of fewer than 8 characters, or one that fits two sessions, gives | Not tried | TST-ED |
-| PRD-BL | The exact form of a line of text | Checks that it names role, model, time and tokens; a program reads `--json` | TST-ED |
+The exact form of a line of `ww session asked` stays open on purpose. TST-ED checks what it names; a program reads `--json`.
 
 Not covered by a program, because no program can show it here:
 
@@ -533,3 +521,4 @@ Not covered by a program, because no program can show it here:
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-28 | TST-DE to TST-EV for PRD-BD to PRD-BL, written before the code from the PRD part 0.2.0 and the decisions ARD-AZ, ARD-BA and ARD-BB; not reviewed |
+| 0.2.0 | 2026-12-28 | The answers of ARD-BC: TST-DK, TST-DN, TST-DP, TST-DQ, TST-DZ, TST-EE and TST-EG say more; the open points are closed |

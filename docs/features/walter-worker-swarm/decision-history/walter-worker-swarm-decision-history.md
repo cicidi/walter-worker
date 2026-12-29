@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
 | ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
 | ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
 | ARD-AZ | 2026-12-28 | The models that a session asked are lines on its card and get no card of their own. Only facts about a call are kept; no page compares models yet. The owner. |
@@ -72,6 +73,25 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-bc"></a>
+
+### ARD-BC — What the test plan had left open
+
+**Status.** Decided for the lead session of cicidi/walter-worker#277 on 2026-12-28, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design QUES-AG).
+
+**Depends on:** ARD-BA, ARD-BB
+
+1. **On a folded card a seat that failed more than an hour ago is not counted.** Reason: the same hour as for done seats. **Rejected:** counting it for 48 hours, which would keep the line on the card for two days.
+2. **In the last line `more` stands with a state that has lines of its own.** Times are written as elsewhere on a card. **Rejected:** a form of its own for these lines.
+3. **A lock that is given twice counts as no lock.** The call is then not recorded. Reason: otherwise a living call is stored as broken off for good. **Rejected:** accepting this for folders on a network.
+4. **Before a running row without a file is closed, the import asks for that file again.** Reason: a call can begin after the import made its list. **Rejected:** the list alone.
+5. **A signal in the last second ends only the waiting.** Reason: the answers are saved by then. **Rejected:** the exit code of a stopped call.
+6. **The marks of an OpenCode whose process has ended do not count.** For Codex this cannot be told, and it is accepted. **Rejected:** the order of the tools alone.
+7. **The size does not count the empty line that `ww ask` puts before a text with `/`.** Reason: it is not a part of the text.
+8. **A line on the error output follows only when a label was cut.** Reason: a space for a line end loses nothing.
+9. **Without an option `ww session asked-note` is refused; of `--chosen` and `--not-chosen` the last counts.** A session id that is too short or fits several sessions is refused with 2.
+10. **The name of the model that answered is taken as cicidi/walter-worker#272 cuts it for `facts.json`, at 100 characters.** Reason: one rule in place of two. **Rejected:** 120 characters, as version 0.2.0 of the PRD part said.
 
 <a id="ard-bb"></a>
 
@@ -673,3 +693,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.22.0 | 2026-12-28 | ARD-AY: a missing spec is a hint; a line in ARD-AA, ARD-AD and ARD-Q |
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
+| 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
