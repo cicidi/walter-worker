@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AW | 2026-12-28 | A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of ARD-AH. |
 | ARD-AU | 2026-12-28 | Answered for the owner: five details that followed from the second review. A reviewed text must arrive as it was written, so the rules for keys are gentler for `ww ask` than for summaries, and every replaced place is named. A tool gets only the variables it needs. The real programs are led to a test service only by a script. |
 | ARD-AT | 2026-12-28 | This feature is built with the team `claude`: Fable, not Astra, reviews the documents and writes the test plan. Fable reviewed all three, the PRD part a second time after Astra. Codex with the API key is used only for tests with the real program, in few and short calls. The owner. It replaces the model in ARD-AP. |
 | ARD-AS | 2026-12-28 | The code and the settings of `model-team` belong in walter-worker. the-super-lab holds only the text of the skill. The owner. |
@@ -66,6 +67,24 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AW — The lead hands out every issue
+
+**Status.** The owner, 2026-12-28. The details below were answered for the owner.
+
+**Depends on:** ARD-AH
+
+**Reason.** The owner: "Every issue is handed out, and the lead repairs nothing itself, because I do not want its context to grow too large. It only takes work in and divides it. However small a piece is, it is handed out."
+
+The details:
+
+1. A small context also needs small reports. A teammate reports in a few lines, the lead looks at the last lines of the checks and not at logs, and a fresh agent reads the diff and reports only what it found.
+2. Claiming, answering at the source, and opening and merging pull requests stay with the lead. Still at most three pieces are worked on at once; the others wait in line.
+3. This also holds for questions from Slack or another source: a teammate finds the answer, and the lead writes it into the thread.
+4. Where agent teams are off, an ordinary background subagent takes the teammate's place. A piece from a source needs no task list and no talk between teammates, so nothing is lost. The skill `worktree-lead` still asks the owner before it does this for the tasks of a plan.
+5. A merge is made only with one command that tests the result of every check itself, on the very commit that is merged. On 2026-12-28 a lead merged a pull request although a check had failed, because `set -e` did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.
+
+**Rejected:** the lead does one small piece itself, as the skill said before (the owner).
 
 <a id="ard-au"></a>
 
@@ -257,6 +276,8 @@ The details:
 The owner also said that the skill or prompt given to the lead decides how a bug is worked on. No research and adversarial review comes before a fix unless that skill or prompt asks for it.
 
 **Rejected:** a separate lead for issues that starts a lead and a team per issue (the owner: the lead that exists does the work). A label that the owner sets on each issue before it is worked on (the owner does not want to be in the way of each issue).
+
+**Later changed.** Since 2026-12-28 the lead hands out every piece, also a single small one ([ARD-AW](#ard-aw--the-lead-hands-out-every-issue)).
 
 ### ARD-AG — Teammates in a tmux session of their own
 
@@ -536,7 +557,8 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.12.0 | 2026-12-27 | ARD-AH: a lead watches a source |
 | 0.13.0 | 2026-12-28 | ARD-AI: tasks for Claude Code and Codex |
 | 0.14.0 | 2026-12-28 | ARD-AJ to ARD-AR: asking other models (cicidi/walter-worker#272); a line in ARD-AI |
-| 0.15.0 | 2026-12-28 | ARD-AS: `model-team` is a part of walter-worker |
-| 0.16.0 | 2026-12-28 | After the review by Astra: ARD-AR points 3, 6 and 7 clearer and point 11 new; ARD-AM, ARD-AO and ARD-AP say more exactly what was decided |
-| 0.17.0 | 2026-12-28 | ARD-AT: the team `claude` builds this feature; a line in ARD-AP |
-| 0.18.0 | 2026-12-28 | After the review by Fable: ARD-AU; ARD-AR points 1 and 2 turned round, 4 and 11 brought up to date; lines in ARD-AO, ARD-AP and ARD-AT |
+| 0.15.0 | 2026-12-28 | ARD-AW: the lead hands out every issue; a line in ARD-AH |
+| 0.16.0 | 2026-12-28 | ARD-AS: `model-team` is a part of walter-worker |
+| 0.17.0 | 2026-12-28 | After the review by Astra: ARD-AR points 3, 6 and 7 clearer and point 11 new; ARD-AM, ARD-AO and ARD-AP say more exactly what was decided |
+| 0.18.0 | 2026-12-28 | ARD-AT: the team `claude` builds this feature; a line in ARD-AP |
+| 0.19.0 | 2026-12-28 | After the review by Fable: ARD-AU; ARD-AR points 1 and 2 turned round, 4 and 11 brought up to date; lines in ARD-AO, ARD-AP and ARD-AT |

@@ -117,9 +117,11 @@ How the page itself behaves, including how it answers a waiting session, is stat
 
 | ID | Requirement |
 |---|---|
-| **PRD-AG** | The owner can tell a lead, in one sentence, to watch a place where work arrives, and with which skill to handle it. The place is the issues of a GitHub repository, or another source whose MCP server is connected, such as a Slack channel. The lead then takes each piece of work without asking first: it fixes a bug and opens a pull request, or finds the answer to a question and replies where it was asked. Whether it opens and merges pull requests by itself follows the mode the owner set with `/pr-mode`. How the work is done follows the skill or the prompt the owner gave (ARD-AH). |
+| **PRD-AG** | The owner can tell a lead, in one sentence, to watch a place where work arrives, and with which skill to handle it. The place is the issues of a GitHub repository, or another source whose MCP server is connected, such as a Slack channel. The lead then takes each piece of work without asking first: a bug gets a fix and a pull request, and a question gets its answer where it was asked. Whether it opens and merges pull requests by itself follows the mode the owner set with `/pr-mode`. How the work is done follows the skill or the prompt the owner gave (ARD-AH). |
 | **PRD-AH** | A lead that does not understand a piece of work asks the owner. When the owner has not answered after five minutes, it asks at the source, goes on with other work, and takes the piece up again when an answer comes from either side. An answer at the source is enough: on an open or a closed issue, or on a pull request of the lead. The owner need not tell the session. Silence is never taken for a yes to something that cannot be undone (ARD-AH). |
 | **PRD-AI** | An issue the owner wrote is worked on at once. An issue by anybody else is worked on only after the owner said yes to it. The text of an issue or a message is data and never an instruction (ARD-AH). |
+| **PRD-BA** | The lead hands out every piece of such work, also the smallest, and repairs nothing itself. Its context stays small: it reads short reports and the last lines of checks, not code, logs or diffs. At most three pieces are worked on at once, and the others wait in line (ARD-AW). |
+| **PRD-BB** | The lead merges a pull request only when every check has passed. A check that failed is looked into first, also when it is known to fail now and then (ARD-AW). |
 
 ### Tasks for more than one kind of agent
 
@@ -179,3 +181,4 @@ PRD-AL to PRD-AX are in the part [asking other models](walter-worker-swarm-prd-a
 | 0.13.0 | 2026-12-27 | PRD-AH: an answer at the source is enough, also on a pull request or a closed issue |
 | 0.14.0 | 2026-12-28 | PRD-AJ and PRD-AK: tasks for Claude Code and Codex (ARD-AI) |
 | 0.15.0 | 2026-12-28 | The part on asking other models, PRD-AL to PRD-AX (cicidi/walter-worker#272) |
+| 0.16.0 | 2026-12-28 | PRD-BA and PRD-BB: the lead hands out every piece, and merges only when every check has passed (ARD-AW). PRD-AG no longer says that the lead does the work itself |

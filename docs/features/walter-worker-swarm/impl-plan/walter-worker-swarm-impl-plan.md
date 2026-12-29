@@ -365,7 +365,7 @@ The command `ww lead watch`, the skill `lead-watch`, a sentence in the skill `wo
 
 Depends on: IMPL-T and IMPL-V
 
-Blocks: IMPL-Z
+Blocks: IMPL-Z and IMPL-AM
 
 Files: `src/coworker/watch.py`, `src/coworker/cli_lead.py`, `src/coworker/analytics/hooks/task_gate.py`, `skills/lead-watch/SKILL.md`, `skills/worktree-lead/SKILL.md`, and their tests.
 
@@ -399,6 +399,20 @@ Files: `src/ww/tasks.py`, `src/ww/cli_task.py`, `src/ww/analytics/hooks/on-sessi
 
 Verify: TST-AY and TST-AZ pass.
 
+## IMPL-AM — The lead hands out every issue
+
+Status: done 2026-12-28 (branch `feat/lead-watch-hands-out`)
+
+The skill `lead-watch` has every piece done by a teammate and merges only in a command that tests every check; the skill `worktree-lead` no longer says the opposite (design DSGN-P, ARD-AW).
+
+Depends on: IMPL-Y
+
+Blocks: nothing
+
+Files: `skills/lead-watch/SKILL.md`, `skills/worktree-lead/SKILL.md`, `tests/python/test_lead_watch_skill.py`.
+
+Verify: TST-AV passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -425,3 +439,4 @@ Verify: TST-AY and TST-AZ pass.
 | 1.7.0 | 2026-12-27 | IMPL-Z added and done |
 | 1.8.0 | 2026-12-28 | IMPL-AA added and done |
 | 1.9.0 | 2026-12-28 | The part on asking other models, IMPL-AB to IMPL-AL |
+| 1.10.0 | 2026-12-28 | IMPL-AM added and done |
