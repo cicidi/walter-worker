@@ -15,6 +15,7 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AK | 2026-12-28 | A new private file keeps the old name until this machine has been moved. The step that moves the files switches the name, and it names every open session that has to be started again before it asks for the yes. The lead; the owner has not confirmed it yet. |
 | ARD-AJ | 2026-12-28 | In a company project the team's file is `CLAUDE.md` and the user's own is `AGENTS.md`. Each leads to the other, and every agent gets both. The owner. That `AGENTS.md` stays out of git unless the team has committed one, and how each agent gets both, is the lead's reading; the owner has not confirmed it yet. |
 | ~~ARD-AI~~ | 2026-12-28 | ~~walter-worker makes no `AGENTS.md` in a company project. Where one stands, Codex and OpenCode are told to read `CLAUDE.md` too, and the user is told. The lead.~~ Replaced by [ARD-AJ](#ard-aj). |
 | ARD-AH | 2026-12-28 | A state that the user knows and leaves is told, and an edit refused for it, once for each change. After that only `ww check` names it. The lead; the owner has not confirmed it yet. |
@@ -33,6 +34,16 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 ## Evidence Appendix
 
 The identifier ARD-AG is not used here, because the branch `fix/299-bats-macos` holds one that is not merged yet.
+
+<a id="ard-ak"></a>
+
+### ARD-AK
+
+**Depends on:** ARD-V, ARD-AA, ARD-AC
+
+IMPL-Y gave each new private file the new name, and named the older sessions of the same checkout. The review of `c09731f0` showed what that misses: a session that was opened before the update makes a new worktree with the new `ww`, which writes only `AGENTS.local.md` there. The old gate finds no feature in it and refuses each edit, and no warning reaches the session, because it runs in another checkout. That is the state ARD-AC wanted to rule out for the move, and it holds for new files just as well. So there is one switch for the whole machine.
+
+Rejected: writing both names, because the old one hides `AGENTS.md` and two copies drift apart. Rejected: warning every session at each new file, because the warning comes to the terminal of the command and not into the session.
 
 <a id="ard-aj"></a>
 
@@ -216,3 +227,4 @@ Rejected: `AGENTS.override.md` for the private text, because Codex reads it in p
 | 0.2.0 | 2026-12-28 | After a review: ARD-AA to ARD-AE of the lead, ARD-X and ARD-Y replaced, ARD-Z changed in part; ARD-AF of the owner |
 | 0.3.0 | 2026-12-28 | ARD-AH and ARD-AI of the lead; ARD-AE changed in part |
 | 0.4.0 | 2026-12-28 | ARD-AJ of the owner, with the lead's reading, replaces ARD-AI; the owner confirmed ARD-AA, ARD-AB and ARD-AD (QUES-N) |
+| 0.5.0 | 2026-12-28 | ARD-AK of the lead |

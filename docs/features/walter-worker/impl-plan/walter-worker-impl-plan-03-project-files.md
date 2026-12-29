@@ -39,7 +39,7 @@ The owner has answered QUES-N and QUES-O, so no task waits for an answer.
 
 ## Execution order
 
-IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Y waits for its answer, and with it everything that gives a private file the new name; IMPL-AA does not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AG gives every agent both files of a company project; it is the task that makes an `AGENTS.md` there, so none is made before Codex and OpenCode get the `CLAUDE.md` beside it. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
+IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Z waits for its answer, and with it everything that gives a private file the new name; IMPL-Y and IMPL-AA do not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AG gives every agent both files of a company project; it is the task that makes an `AGENTS.md` there, so none is made before Codex and OpenCode get the `CLAUDE.md` beside it. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
 
 ## IMPL-W — Everything reads both names
 
@@ -56,7 +56,7 @@ Verify: for each reader one case with only the new file, one with only the old o
 
 ## IMPL-X — The private files are handed over, and a failure is seen
 
-Status: done 2026-12-28 (16a8b1f3)
+Status: done 2026-12-28 (16a8b1f3, 2aaa7924)
 
 The script with its two texts, the entries for the start of a session and of a helper, the mark, which `on-session-start.sh` leaves in Codex, the line in the status line, and the one refusal of the edit gate with its record of what was told (DSGN-R, DSGN-W). The mark comes with this task and not with IMPL-W: a session that reads the new name but has no hand-over would lose the private text when its conversation is shortened.
 
@@ -77,27 +77,25 @@ Verify: with the stand-in server of DSGN-Q and the hooks from the installed plug
 
 Status: todo
 
-Real sessions with a login, of Claude Code and of Codex, on an invented project, by hand (TST-BC, TST-BD). The question is whether a rule is followed, not only repeated. A rule that a model would not follow by itself stands once in `CLAUDE.local.md` and once in `AGENTS.local.md`, with ten sessions for each. If the second is followed less often, the work stops here and the owner decides (DSGN-Q). It comes now and not at the end, because every commit on `master` is a version that other users get, and from IMPL-Y on such a version uses the new name.
+Real sessions with a login, of Claude Code and of Codex, on an invented project, by hand (TST-BC, TST-BD). The question is whether a rule is followed, not only repeated. A rule that a model would not follow by itself stands once in `CLAUDE.local.md` and once in `AGENTS.local.md`, with ten sessions for each. If the second is followed less often, the work stops here and the owner decides (DSGN-Q). It comes now and not at the end, because every commit on `master` is a version that other users get, and from IMPL-Z on such a version can move their files.
 
 **Depends on:** IMPL-X
-**Blocks:** IMPL-Y
+**Blocks:** IMPL-Z
 
 Verify: TST-BC and TST-BD pass, and both numbers of TST-BD stand in its result.
 
-## IMPL-Y — New private files get the new name
+## IMPL-Y — One way to write private files
 
-Status: done 2026-12-28 (8ce9380b)
+Status: done 2026-12-28 (8ce9380b, 2aaa7924)
 
-`private_file_for_writing` with the ignoring (DSGN-S "Writing", DSGN-T "Ignoring"). The writers use it: `ww init`, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes. When a new file is made while an older session runs, the command says that this session has to be resumed to see it.
+`private_file_for_writing` with the ignoring (DSGN-S "Writing", DSGN-T "Ignoring"). The writers use it: `ww init`, starting, activating and removing a feature, the rules, the catalog block, the notes of a new worktree, the memory block and the block of past mistakes. A new file keeps the old name until the machine is moved (ARD-AK); IMPL-Z makes the switch. So this task gives no file the new name, and it does not have to wait for IMPL-AF any more.
 
-It is written before IMPL-AF was done, because that needs a login. So it is a commit of its own, and it goes to `master` only after IMPL-AF.
-
-**Depends on:** IMPL-W, IMPL-X, IMPL-AF
+**Depends on:** IMPL-W, IMPL-X
 **Blocks:** IMPL-Z
 
 Files: the rows of the list that name IMPL-Y, `src/ww/project_files.py`
 
-Verify: after `ww init`, `ww feature activate` and a change of the rules in a new project there is an `AGENTS.local.md` and no Claude file, and `git status` does not show it, in a new worktree either; with an old file there, the same commands change that file and make no second one; with a tracked `AGENTS.local.md` nothing is written and the message says why.
+Verify: after `ww init`, `ww feature activate` and a change of the rules in a new project there is one private file, and `git status` does not show it, in a new worktree either; with an old file there, the same commands change that file and make no second one; with a tracked `AGENTS.local.md`, or a link to a file that git tracks, nothing is written and the message says why.
 
 ## IMPL-Z — `ww upgrade` moves the private files
 
@@ -105,7 +103,7 @@ Status: todo
 
 `move_private`, all checkouts with their subfolders and the folders above them, the look at older sessions and programs, `--dry-run`, the report, the line at the start of a session, and what the uninstaller says (DSGN-T, DSGN-V). The rewriting of old feature markers, which `ww upgrade` does today, runs first and knows both names.
 
-**Depends on:** IMPL-Y, IMPL-AA
+**Depends on:** IMPL-Y, IMPL-AA, IMPL-AF
 **Blocks:** IMPL-AB, IMPL-AC
 
 Files: `src/ww/cli.py`, `src/ww/marker_migration.py`, `src/ww/project_files.py`, `src/ww/analytics/hooks/on-session-start.sh`, the uninstaller
@@ -114,7 +112,7 @@ Verify: on a prepared catalog with two worktrees, a file in the folder above, on
 
 ## IMPL-AA — Nothing is hidden in silence
 
-Status: done 2026-12-28 (16a8b1f3)
+Status: done 2026-12-28 (16a8b1f3, 2aaa7924)
 
 The notice at the start of a session, the two refusals of the edit gate, the record of what was told, and the check `project files` (DSGN-W). It uses the same record as IMPL-X.
 
@@ -206,3 +204,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.3.0 | 2026-12-28 | IMPL-AF: a real model is asked before a version with the new name; the test plan is there; IMPL-X, IMPL-Z, IMPL-AA and IMPL-AB follow design 0.3.0 |
 | 0.4.0 | 2026-12-28 | IMPL-AG; nothing waits for the owner's answers any more (QUES-N, QUES-O); IMPL-AB without the start message |
 | 0.5.0 | 2026-12-28 | IMPL-W, IMPL-X, IMPL-AA and IMPL-Y are built; IMPL-Y waits for IMPL-AF |
+| 0.6.0 | 2026-12-28 | After the review of `c09731f0`: IMPL-Y gives no file the new name, so IMPL-Z and not IMPL-Y waits for IMPL-AF |

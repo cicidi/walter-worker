@@ -43,7 +43,7 @@ These cases belong to no area:
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
-TST-AI to TST-CN, about `AGENTS.md` and `AGENTS.local.md`, are in the part [the project's two files](walter-worker-test-plan-project-files.md).
+TST-AI to TST-CN and TST-DA to TST-DF, about `AGENTS.md` and `AGENTS.local.md`, are in the part [the project's two files](walter-worker-test-plan-project-files.md).
 
 ## Test Execution Order
 
@@ -71,7 +71,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-AA | TST-AG |
 | PRD-AB, PRD-AC | TST-AH |
 | PRD-AD | none: a rule for documents, checked in the review of each feature |
-| PRD-AE to PRD-AS | TST-AI to TST-CN, in the [part](walter-worker-test-plan-project-files.md#traceability) |
+| PRD-AE to PRD-AS | TST-AI to TST-CN and TST-DA to TST-DF, in the [part](walter-worker-test-plan-project-files.md#traceability) |
 
 ## Change Log
 
@@ -101,3 +101,4 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | 0.17.0 | 2026-12-28 | Part added: the project's two files, TST-AI to TST-CJ, none run |
 | 0.17.1 | 2026-12-28 | The part on the project's two files goes to TST-CK |
 | 0.17.2 | 2026-12-28 | The part on the project's two files goes to TST-CN |
+| 0.17.3 | 2026-12-28 | The part on the project's two files goes to TST-DF |
