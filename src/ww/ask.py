@@ -195,8 +195,15 @@ class Call:
                     self.err(f"{c.seat.name}: {line}")
             if not good:
                 return 2
-            self.say_places(places, self.err)
-            code = self._send(checker, checked, facts, text, folder, minutes)
+            try:
+                self.say_places(places, self.err)
+                self._send(checker, checked, facts, text, folder, minutes)
+                code = 0 if all(f["ok"] for f in facts["seats"]) else 1
+            except Ended:
+                code = ENDED
+                for f in facts["seats"]:
+                    if f["ok"] is None:
+                        f |= {"ok": False, "reason": STOPPED}
         facts["ended"] = _now()
         try:
             replace_facts(folder, facts)
@@ -205,7 +212,7 @@ class Call:
             return code or 1
         return code
 
-    def _send(self, checker: Checker, checked: list[Checked], facts: dict, text: str, folder: Path, minutes: int) -> int:
+    def _send(self, checker: Checker, checked: list[Checked], facts: dict, text: str, folder: Path, minutes: int) -> None:
         """Stage 3: every good seat in a thread of its own; each answer is written when it arrives."""
         writing = threading.Lock()
 
@@ -232,16 +239,12 @@ class Call:
 
         todo = [(c, f) for c, f in zip(checked, facts["seats"]) if not c.reason]
         with ThreadPoolExecutor(len(todo)) as pool:
-            futures = [pool.submit(one, c, f) for c, f in todo]
             try:
-                for future in as_completed(futures):
+                for future in as_completed([pool.submit(one, c, f) for c, f in todo]):
                     say(future.result())
-            except Ended:
-                self.programs.stop()
-                for future in futures:
-                    future.result()
-                return ENDED
-        return 0 if all(f["ok"] for f in facts["seats"]) else 1
+            except BaseException:
+                self.programs.stop()  # then every thread comes to its end, and the pool can be left
+                raise
 
 
 def _known(value: int | None) -> int | str:

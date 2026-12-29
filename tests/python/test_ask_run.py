@@ -230,3 +230,27 @@ def test_a_second_signal_while_cleaning_up_changes_nothing(world):
             os.kill(os.getpid(), signal.SIGINT)
             raise
     assert signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
+
+
+def test_a_signal_while_the_seats_are_being_started(world, stubborn, monkeypatch):
+    """The places of the text are printed after the folder is taken and before the first answer; here the signal comes there, and at the first line."""
+    from ww import ask
+
+    world.plan("codex", reply={"do": stubborn})
+    for n, name in enumerate(("say_places", "_send")):
+        real = getattr(ask.Call, name)
+
+        def then_a_signal(self, *args, real=real, name=name):
+            if name == "say_places":
+                os.kill(os.getpid(), signal.SIGTERM)
+            say, self.out = self.out, lambda line: (say(line), os.kill(os.getpid(), signal.SIGTERM))
+            return real(self, *args)
+
+        monkeypatch.setattr(ask.Call, name, then_a_signal)
+        started = time.monotonic()
+        assert world.ask("opus", "astra", out=f"out{n}").code == 130
+        assert time.monotonic() - started < 20
+        facts = world.facts(f"out{n}")
+        assert facts["ended"] and all(s["ok"] is not None for s in facts["seats"]) and "stopped" in facts["seats"][1]["reason"]
+        monkeypatch.setattr(ask.Call, name, real)
+    assert running(world) == []
