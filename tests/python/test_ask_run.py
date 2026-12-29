@@ -1,0 +1,232 @@
+"""Several seats at once, how a seat fails, and what is left running (walter-worker-swarm PRD-AN; TST-BJ to TST-BL)."""
+from __future__ import annotations
+
+import json
+import os
+import pty
+import signal
+import time
+
+import pytest
+
+from ask_world import real_list
+from ww import ask_run, ask_tool
+
+TOOLS = {"claude": "opus", "codex": "astra", "opencode": "deepseek"}
+
+
+def seats_of(world, out="out"):
+    return {seat["seat"]: seat for seat in world.facts(out)["seats"]}
+
+
+# ── TST-BJ ──────────────────────────────────────────────────────────────────
+
+
+def wait_for(world, *others):
+    """The stand-in answers only when these have the text too."""
+    logs = [str(world.bin / f"{tool}.log") for tool in others]
+    return {"do": f"until = time.time() + 20\nwhile time.time() < until and not all(os.path.exists(f) and '\"asking\": true' in open(f).read() "
+                  f"for f in {logs!r}): time.sleep(0.02)\nif time.time() > until: sys.exit(7)"}
+
+
+def test_all_seats_are_asked_at_the_same_time(world):
+    world.replies(**{tool: wait_for(world, *TOOLS) for tool in TOOLS})
+    said = world.ask(*TOOLS.values())
+    assert said.code == 0 and sorted(p.name for p in (world.work / "out").iterdir()) == ["astra.md", "deepseek.md", "facts.json", "opus.md"]
+
+
+def test_a_seat_that_fails_the_check_stops_no_other(world):
+    world.plan("opencode", login=[])
+    world.replies(**{tool: wait_for(world, "claude", "codex") for tool in ("claude", "codex")})
+    call = world.start("ask", *TOOLS.values(), "--input", "q.md", "--out", "out")
+    first = call.stdout.readline()
+    said = first + call.communicate(timeout=30)[0]
+    assert first.startswith("deepseek: not asked, ") and "no login" in first and len(said.splitlines()) == 3
+    assert call.returncode == 1 and world.record("opencode") == []
+    assert sorted(p.name for p in (world.work / "out").iterdir()) == ["astra.md", "facts.json", "opus.md"]
+
+
+def test_a_seat_that_fails_later_is_not_tried_again(world):
+    world.plan("opencode", reply={"error": "Insufficient balance"})
+    said = world.ask(*TOOLS.values())
+    assert said.code == 1 and len(world.record("opencode")) == 1
+    assert "Insufficient balance" in seats_of(world)["deepseek"]["reason"]
+    assert sorted(p.name for p in (world.work / "out").iterdir()) == ["astra.md", "facts.json", "opus.md"]
+
+
+def test_a_call_of_only_broken_seats_leaves_nothing(world):
+    world.plan("claude", login=False)
+    world.plan("codex", login=False)
+    world.plan("opencode", login=[])
+    said = world.ask(*TOOLS.values())
+    assert said.code == 2 and world.record() == [] and not (world.work / "out").exists()
+    assert [line.split(":")[0] for line in said.out.splitlines()] == list(TOOLS.values())
+
+
+# ── TST-BK ──────────────────────────────────────────────────────────────────
+
+FAILURES = {
+    "refused login": ({"pieces": [], "error": "Invalid API key"}, ["Invalid API key"]),
+    "full account": ({"error": "You have hit your usage limit"}, ["You have hit your usage limit"]),
+    "no answer": ({"pieces": []}, ["empty", "code 0"]),
+    "only spaces": ({"pieces": [" \n", "\t\n"]}, ["empty", "code 0"]),
+    "code 3": ({"pieces": ["good text"], "code": 3}, ["code 3"]),
+    "no end": ({"pieces": ["good text"], "end": False}, ["code 0"]),
+    "cut off": ({"pieces": ["a part"], "cut": True}, ["not complete"]),
+    "error last": ({"pieces": ["good text"], "error": "stream closed"}, ["stream closed"]),
+}
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+@pytest.mark.parametrize("what", FAILURES)
+def test_each_way_a_seat_fails(world, tool, what):
+    reply, words = FAILURES[what]
+    world.plan(tool, reply=reply)
+    said, seat = world.ask(TOOLS[tool]), seats_of(world)[TOOLS[tool]]
+    assert said.code == 1 and seat["ok"] is False and seat["file"] is None
+    assert all(word in seat["reason"] for word in words), seat["reason"]
+    assert sorted(p.name for p in (world.work / "out").iterdir()) == ["facts.json"]
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_program_that_is_gone_after_the_check(world, tool, monkeypatch):
+    real = ask_tool.Tool.ask
+
+    def gone(self, *args):
+        self.program.unlink()
+        return real(self, *args)
+
+    monkeypatch.setattr(ask_tool.Tool, "ask", gone)
+    assert world.ask(TOOLS[tool]).code == 1
+    assert "No such file" in seats_of(world)[TOOLS[tool]]["reason"]
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_an_error_that_the_tool_gets_over_and_an_answer_in_pieces(world, tool):
+    world.plan(tool, reply={"over": "connection reset", "pieces": ["one, ", "two, ", "three\n"]})
+    assert world.ask(TOOLS[tool]).code == 0
+    assert (world.work / f"out/{TOOLS[tool]}.md").read_text() == "one, two, three\n"
+    assert seats_of(world)[TOOLS[tool]]["ok"] is True
+
+
+# ── TST-BL ──────────────────────────────────────────────────────────────────
+
+#: Starts a child that ignores TERM, which starts one in a session of its own; each writes its number.
+STUBBORN = """
+import subprocess
+inner = "import os,signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); open({file!r} + str(os.getpid()), 'w').close(); time.sleep(600)"
+outer = "import subprocess,sys;" + inner.replace("time.sleep(600)", "subprocess.Popen([sys.executable, '-S', '-c', sys.argv[1]], start_new_session=True); time.sleep(600)")
+subprocess.Popen([sys.executable, "-S", "-c", outer, inner])
+open({file!r} + str(os.getpid()), "w").close()
+time.sleep(600)
+"""
+
+
+def running(world):
+    """The processes that wrote their number and are still there after a moment."""
+    until = time.time() + 5
+    while (left := [int(p.name) for p in (world.top / "pids").iterdir() if alive(int(p.name))]) and time.time() < until:
+        time.sleep(0.02)
+    return left
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+
+@pytest.fixture
+def stubborn(world):
+    (world.top / "pids").mkdir()
+    yield STUBBORN.format(file=str(world.top / "pids") + "/")
+    for pid in running(world):
+        os.kill(pid, signal.SIGKILL)
+        pytest.fail(f"the process {pid} was left running")
+
+
+def wait_until(what, seconds=20):
+    until = time.time() + seconds
+    while not what():
+        assert time.time() < until, "it did not come to that"
+        time.sleep(0.02)
+
+
+@pytest.mark.parametrize("args, minute, minutes", [([], 0.15, 20), (["--minutes", "1"], 2.5, 1)])
+def test_a_time_limit_leaves_nothing_running(world, stubborn, monkeypatch, args, minute, minutes):
+    monkeypatch.setattr(ask_tool, "MINUTE", minute)
+    world.plan("codex", reply={"do": stubborn})
+    assert world.ask("opus", "astra", *args).code == 1
+    seat = seats_of(world)["astra"]
+    assert f"{minutes} minute" in seat["reason"] and "stopped" in seat["reason"] and seat["seconds"] in (2, 3, 4)
+    assert (world.work / "out/opus.md").read_text() == "OK" and len(list((world.top / "pids").iterdir())) == 3
+    assert running(world) == []
+
+
+def test_a_question_of_the_check_has_a_time_limit_too(world, stubborn, monkeypatch):
+    monkeypatch.setattr(ask_tool, "CHECK_SECONDS", 2)
+    world.plan("codex", hang="login status", hang_do=stubborn)
+    said = world.ask("opus", "astra")
+    assert said.code == 1 and "did not answer within 2 seconds" in seats_of(world)["astra"]["reason"] and world.record("codex") == []
+    assert (world.work / "out/opus.md").exists() and running(world) == []
+    monkeypatch.undo()
+    assert ask_tool.CHECK_SECONDS == 60 and ask_tool.MINUTE == 60
+
+
+@pytest.mark.parametrize("how", ["ctrl-c", "term", "terminal"])
+@pytest.mark.parametrize("when", ["check", "asking", "--check", "refresh"])
+def test_a_call_that_is_ended_from_outside_leaves_nothing_running(world, stubborn, list_service, how, when):
+    if when == "asking":
+        world.plan("codex", reply={"do": stubborn})
+    elif when == "refresh":  # OpenCode renews its list before the seats are checked
+        world.plan("opencode", hang="--refresh", hang_do=stubborn)
+        world.models(real_list(), days=8)
+        list_service(real_list())
+    else:
+        world.plan("codex", hang="login status", hang_do=stubborn)
+    args = ["ask", "opus", "astra", "--input", "q.md", "--out", "out", *(["--check"] if when == "--check" else [])]
+    if how == "terminal":
+        leader, follower = pty.openpty()
+
+        def own_terminal():
+            os.setsid()
+            import fcntl
+            import termios
+
+            fcntl.ioctl(follower, termios.TIOCSCTTY, 0)
+
+        call = world.start(*args, preexec_fn=own_terminal, pass_fds=[follower])
+        os.close(follower)
+    else:
+        call = world.start(*args)
+    wait_until(lambda: len(list((world.top / "pids").iterdir())) == 3)
+    if when == "asking":
+        wait_until((world.work / "out/opus.md").exists)
+    if how == "terminal":
+        os.close(leader)
+    else:
+        call.send_signal({"ctrl-c": signal.SIGINT, "term": signal.SIGTERM}[how])
+    out, err = call.communicate(timeout=20)
+    assert call.returncode == 130, err
+    assert "Traceback" not in err and running(world) == []
+    if when != "asking":
+        assert not (world.work / "out").exists()
+        return
+    facts = json.loads((world.work / "out/facts.json").read_text())
+    opus, astra = facts["seats"]
+    assert facts["ended"] and opus["ok"] and (world.work / "out/opus.md").read_text() == "OK"
+    assert astra["ok"] is False and "stopped" in astra["reason"] and astra["file"] is None
+    assert list(world.tmp.iterdir()) == []
+
+
+def test_a_second_signal_while_cleaning_up_changes_nothing(world):
+    with pytest.raises(ask_run.Ended), ask_run.ended_from_outside():
+        try:
+            os.kill(os.getpid(), signal.SIGTERM)
+        except ask_run.Ended:
+            os.kill(os.getpid(), signal.SIGTERM)
+            os.kill(os.getpid(), signal.SIGINT)
+            raise
+    assert signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
