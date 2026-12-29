@@ -368,7 +368,7 @@ def test_a_full_disk_loses_nothing(repo, monkeypatch, writer):
 
     def full(file, mode="r", *args, **kwargs):
         stream = real(file, mode, *args, **kwargs)
-        if mode == "x":
+        if isinstance(file, int):  # write_whole opened the temporary file itself
             def write(text):
                 stream.buffer.write(text[:10].encode())
                 raise OSError(28, "No space left on device")

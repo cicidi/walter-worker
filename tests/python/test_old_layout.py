@@ -15,7 +15,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from ww import backup, cli_check, config, old_layout
+from ww import backup, cli_check, config, old_layout, places
 from ww.cli import main
 
 as_a_user = pytest.mark.skipif(os.geteuid() == 0, reason="root may read every file")
@@ -168,11 +168,11 @@ def test_without_an_old_layout_nothing_is_written(ours):
 def test_a_home_without_our_folder_stays_without(ours):
     shutil.rmtree(ours)
     _ww("migrate")
-    assert not ours.exists() and not (ours.parent / ".coworker").exists()
+    assert not ours.exists() and not (ours.parent / places.OLD_FOLDER).exists()
 
 
 def test_the_older_folder_is_converted_too(ours, monkeypatch):
-    old = ours.parent / ".coworker"
+    old = ours.parent / places.OLD_FOLDER
     ours.rename(old)
     for name, value in {"GLOBAL_DIR": old, "PROJECT_CATALOG_PATH": old / "project.yaml", "FEATURES_DIR": old / "features"}.items():
         monkeypatch.setattr(config, name, value)

@@ -113,7 +113,7 @@
 </tr>
 <tr>
 <td><strong>Claude status bar</strong></td>
-<td>Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code, and whether the session is an agent lead.</td>
+<td>Project, feature, model, context, cost, branch, its pull request with its checks, and PR mode under the prompt of Claude Code, and whether the session is an agent lead.</td>
 <td><a href="../../ui/features/claude-status-bar/prd/claude-status-bar-prd.html">claude-status-bar</a></td>
 <td><a href="../../../../../pic/features/status-bar.png">status-bar</a></td>
 </tr>
@@ -161,7 +161,7 @@
 </tr>
 <tr>
 <td><strong>Ask another model</strong></td>
-<td>One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file.</td>
+<td>One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (<code>ww session asked</code>, <code>ww session asked-note</code>).</td>
 <td><a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.html">walter-worker-swarm</a></td>
 <td><a href="../../../../../pic/features/ask.png">ask</a></td>
 </tr>
@@ -210,6 +210,16 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td>Ask another model (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.3.1</td>
+<td>2026-12-28</td>
+<td>Claude status bar: the pull request and its checks (cicidi/walter-worker#305)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td>Ask another model: the record of what was asked (cicidi/walter-worker#277)</td>
 </tr>
 </tbody></table></div>
       </div>

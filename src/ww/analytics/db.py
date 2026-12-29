@@ -187,6 +187,38 @@ CREATE TABLE IF NOT EXISTS session_relations (
     PRIMARY KEY (session_id, other_id, kind)
 );
 
+-- The models that sessions asked with `ww ask`, one row for each asked seat (walter-worker-swarm DSGN-AF). `session` does not
+-- refer to the table sessions: a call is often stored before its session is. The last three are noted later by a command.
+CREATE TABLE IF NOT EXISTS asks (
+    call            TEXT NOT NULL,
+    session         TEXT,
+    agent           TEXT,
+    role            TEXT,
+    team            TEXT,
+    about           TEXT,
+    characters      INTEGER,  -- of the text that was sent
+    seat            TEXT NOT NULL,
+    tool            TEXT,
+    provider        TEXT,
+    model_asked     TEXT,
+    model_answered  TEXT,
+    level           TEXT,
+    started         TEXT,
+    ended           TEXT,
+    found           TEXT,  -- when a call that was broken off was found to be; its end is not known
+    state           TEXT NOT NULL,  -- running, done or failed
+    reason          TEXT,
+    seconds         INTEGER,
+    tokens_in       INTEGER,
+    tokens_out      INTEGER,
+    points          INTEGER,
+    accepted        INTEGER,
+    chosen          INTEGER,
+    PRIMARY KEY (call, seat)
+);
+CREATE INDEX IF NOT EXISTS idx_asks_session ON asks(session);
+CREATE INDEX IF NOT EXISTS idx_asks_started ON asks(started);
+
 CREATE TABLE IF NOT EXISTS graph_queries (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     session_id      TEXT REFERENCES sessions(id),

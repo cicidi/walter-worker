@@ -70,6 +70,26 @@ def test_dashboard_that_asks_for_a_password_is_up(tmp_path, server_401):
     assert ok and str(server_401) in detail
 
 
+def test_a_closed_dashboard_says_why(tmp_path):
+    class Closed(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(503)
+            self.end_headers()
+            self.wfile.write(b"The dashboard is closed: the variable BOARD_PW is not set.\nmore\n")
+
+        def log_message(self, *args):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Closed)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        _unit(tmp_path, srv.server_address[1])
+        ok, detail = cc.check_dashboard(tmp_path)
+    finally:
+        srv.shutdown()
+    assert not ok and "BOARD_PW is not set" in detail and "more" not in detail
+
+
 def test_dashboard_port_comes_from_the_drop_in(tmp_path, server_401):
     """The old scripts asked a fixed port the dashboard had left."""
     _unit(tmp_path, 1, dropin_port=server_401)

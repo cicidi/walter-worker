@@ -1,10 +1,10 @@
 from __future__ import annotations
 import errno
 import fcntl
+import glob
 import logging
 import os
 import re
-import shutil
 import sys
 import time
 import uuid
@@ -107,30 +107,52 @@ def merged_config() -> CoworkerConfig:
     return merged
 
 
-def write_whole(path: Path, text: str, like: Path | None = None, tmp: Path | None = None) -> None:
-    """Write a file in one step: when that fails, what stood there is as it was. A link stays one, and the mode stays.
+def write_whole(path: Path, text: str, like: Path | None = None, tmp: Path | None = None, new_mode: int = 0o666) -> None:
+    """Write a file in one step: when that fails, what stood there is as it was. A link stays one, and the mode and the
+    group stay. A new file gets `new_mode`, less what the umask takes.
 
     With `like` the file has to be new: FileExistsError when there is one, also one that came a moment ago, and nobody
     may read it who may not read `like`. `tmp` is where it is written first; only a caller that nobody else can be
-    beside gives a name of its own, to clear away what a killed run left.
+    beside gives a name of its own, to clear away what a killed run left. The other names are cleared a minute later.
     """
     path = path.resolve()  # it may be a link into the user's own dotfiles
     if not like and path.exists() and not os.access(path, os.W_OK):
         raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
+    _clear_unfinished(path)
     tmp = tmp or path.with_name(f".{path.name}.{uuid.uuid4().hex[:8]}.tmp")
+    model = like or path
+    was = model.stat() if model.exists() else None
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, new_mode if was is None else 0o600)
     try:
-        with open(tmp, "x", encoding="utf-8") as out:
+        with open(fd, "w", encoding="utf-8") as out:
+            if was:  # before the text: a killed run leaves nothing that others may read
+                _same_rights(fd, was, 0o600 if like else 0)
             out.write(text)
         if like:
-            os.chmod(tmp, like.stat().st_mode & tmp.stat().st_mode & 0o777 | 0o600)
             os.link(tmp, path)
         else:
-            if path.exists():
-                shutil.copymode(path, tmp)
             os.replace(tmp, path)
     finally:
         with suppress(OSError):
             tmp.unlink()
+
+
+def _same_rights(fd: int, was: os.stat_result, more: int) -> None:
+    mode = was.st_mode & 0o777 | more
+    if os.fstat(fd).st_gid != was.st_gid:
+        try:
+            os.fchown(fd, -1, was.st_gid)
+        except OSError:  # not a group of this user: the one it has now may do what everybody may
+            mode &= 0o707 | (mode & 0o007) << 3
+    os.fchmod(fd, mode)
+
+
+def _clear_unfinished(path: Path) -> None:
+    """Remove what killed runs left. A younger one can belong to another ww that is writing at this moment."""
+    for left in path.parent.glob(f".{glob.escape(path.name)}.{'[0-9a-f]' * 8}.tmp"):
+        with suppress(OSError):
+            if time.time() - left.stat().st_mtime > 60:
+                left.unlink()
 
 
 def _yaml(data: Any) -> str:
@@ -418,7 +440,11 @@ def load_feature(name: str) -> FeatureConfig | None:
 
 
 def save_feature(config: FeatureConfig) -> None:
-    write_whole(_safe_feature_path(config.name), _yaml(config.model_dump(exclude_none=True)))
+    path = _safe_feature_path(config.name)
+    try:
+        write_whole(path, _yaml(config.model_dump(exclude_none=True)))
+    except OSError as error:
+        raise click.ClickException(f"{path} cannot be written, nothing was changed: {error.strerror}") from None
 
 
 def feature_path(name: str) -> Path:

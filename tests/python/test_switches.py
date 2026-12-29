@@ -63,7 +63,7 @@ def test_with_nothing_set_each_switch_shows_its_default(home):
     found = switches.listing()
     assert {r["name"]: r["on"] for r in found["switches"]} == {
         "hooks.feature_gate": True, "memory.feature_notes": True, "memory.capture": True, "hooks.auto_handoff": True,
-        "hooks.peers": True, "hooks.notify": True, "opencode": False, "statusline": False}
+        "hooks.peers": True, "hooks.notify": True, "statusline.github": True, "opencode": False, "statusline": False}
     assert all(r["on"] == r["default"] and r["source"] == "default" and r["what"] and not r["locked"] for r in found["switches"])
     assert found["cloud"]["on"] == "off" and found["cloud"]["choices"] == ["off", "deepseek", "gemini"]
     assert found["kept"]["on"] == [] and found["kept"]["installed"] == ["spec-write", "wayfinder"]

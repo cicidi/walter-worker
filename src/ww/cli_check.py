@@ -91,9 +91,12 @@ def check_dashboard(home: Path) -> Result:
     try:
         # Past the proxy of the environment: its error page for a dashboard that is down is a reply too.
         direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        direct.open(f"http://127.0.0.1:{port}/", timeout=5).close()
-    except urllib.error.HTTPError:
-        pass  # 401 with a password set: it answered, so it is up
+        direct.open(f"http://127.0.0.1:{port}/", timeout=15).close()
+    except urllib.error.HTTPError as e:
+        if e.code == 503:  # our dashboard says why it is closed (dashboard/app.py)
+            why = e.read(500).decode("utf-8", "replace").split("\n")[0]
+            return False, f"port {port}: {why or 'the answer is 503'}"
+        # 401 with a password set: it answered, so it is up
     except (urllib.error.URLError, OSError) as e:
         return False, f"no answer on port {port} ({getattr(e, 'reason', e)})"
     return True, f"answers on port {port}"

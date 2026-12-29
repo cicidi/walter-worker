@@ -302,7 +302,7 @@
 <ul>
 <li><strong>Install</strong> clones walter-worker and the-super-lab from <code>master</code> into <code>~/.ww/src/</code>, runs the installer (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), asks for the two options when there is no Claude Code plugin (<a class="id-ref" href="#DSGN-C">DSGN-C</a>), links the walter-worker skills and the the-super-lab <code>skills/</code> and <code>import-skills/</code> into <code>~/.config/opencode/skills/</code> and <code>~/.cursor/skills/</code> (personal skills only on request), and registers walter-worker&#x27;s opencode plugin in opencode&#x27;s <code>config.json</code> (today&#x27;s logic: <code>setup/install.sh:763-786</code>; the file is created when it is missing). Running the script is itself the user&#x27;s choice, so the user no longer sets the old <code>opencode.enabled</code> switch by hand: install sets it to <code>true</code> when opencode is present, and uninstall sets it to <code>false</code>. The plugin holds the feature gate and the PR mode in opencode and gives a session its context (walter-worker <a class="id-ref" href="install-and-uninstall-design-health-check.html#DSGN-N">DSGN-N</a>); it runs the scripts of the clone, so an update brings both. A skill folder that is already there and is not the script&#x27;s own link (an old install copied skills) is left alone and named in the output. A folder of standards that skills read is linked too: it is enough that the folder holds any <code>.md</code> file. An entry that an earlier checkout left in <code>config.json</code> is dropped first.</li>
 <li><strong>Update</strong> pulls both clones, runs the installer, and refreshes the links: new skills are linked, links to skills that are gone are removed, and personal skills stay linked when they were.</li>
-<li><strong>Uninstall</strong> removes the links that point into <code>~/.ww/src/</code>, the <code>config.json</code> entry and <code>~/.ww/src/</code>, and leaves the rest of <code>~/.ww/</code>.</li>
+<li><strong>Uninstall</strong> removes the links that point into <code>~/.ww/src/</code>, the <code>config.json</code> entry and the two clones in <code>~/.ww/src/</code>, and leaves the rest of <code>~/.ww/</code>. A clone that holds something of the user&#x27;s own is kept. The script then lists what it found and gives the command that deletes the clone. These count: a changed file; a file that is not in git, also an ignored one such as <code>CLAUDE.local.md</code>; a file that git was told not to watch (<code>skip-worktree</code>, <code>assume-unchanged</code>); a commit that is on no remote branch, also one that only the reflog or a worktree still holds; a stash; a hook; and another worktree that uses the clone. What Python and Node.js leave there does not count: <code>build/</code>, <code>*.egg-info/</code>, <code>__pycache__/</code>, <code>node_modules/</code>. Four things are deleted without a word: a commit that only a tag of the user&#x27;s own holds, because origin has such tags too and telling them apart needs the network; settings in <code>.git/config</code>; the list in <code>.git/info/exclude</code>; and commits that nothing in git names any more. A clone that git cannot read is kept too, and so is anything else that lies in <code>~/.ww/src/</code>. When a folder is a link, only the link is removed. The exit code is 0 in these cases, because the tools no longer use walter-worker. <code>ww purge</code> goes on refusing while the clone of walter-worker is there.</li>
 </ul>
 <p>The script is <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> (POSIX <code>sh</code>, so the same on Linux and macOS). It needs no checkout:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -584,7 +584,7 @@
 </tr>
 <tr>
 <td>SessionEnd (<code>on-session-end.sh</code>)</td>
-<td>detached: imports the chat, memory capture and session summary through Haiku (<code>claude -p --safe-mode --no-session-persistence</code>, run in the temp folder)</td>
+<td>detached: imports the chat, memory capture and session summary through Haiku (<code>claude -p --safe-mode --no-session-persistence</code>, run in <code>~/.ww/model-calls</code>; no file that a text names is opened)</td>
 <td>also the automatic handoff, which needs the edit log that only catalog projects write</td>
 </tr>
 </tbody></table></div>
@@ -1032,12 +1032,27 @@
 <td>Part on the data of an older install added: <a class="id-ref" href="install-and-uninstall-design-old-data.html#DSGN-W">DSGN-W</a> to <a class="id-ref" href="install-and-uninstall-design-old-data.html#DSGN-Z">DSGN-Z</a>; <a class="id-ref" href="#QUES-P">QUES-P</a> (cicidi/walter-worker#300)</td>
 </tr>
 <tr>
-<td>0.49.1</td>
+<td>0.50.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: <code>uninstall</code> keeps a clone with the user&#x27;s own work</td>
+</tr>
+<tr>
+<td>0.50.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a> after a review: what else keeps a clone, and what is deleted without a word</td>
+</tr>
+<tr>
+<td>0.50.2</td>
+<td>2026-12-28</td>
+<td>The table of the hooks: where the model is asked, and that it opens no file</td>
+</tr>
+<tr>
+<td>0.50.3</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-F">DSGN-F</a>: the planned names of the two files (cicidi/walter-worker#286)</td>
 </tr>
 <tr>
-<td>0.49.2</td>
+<td>0.50.4</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-F">DSGN-F</a>: what the uninstaller will say (cicidi/walter-worker#286)</td>
 </tr>
