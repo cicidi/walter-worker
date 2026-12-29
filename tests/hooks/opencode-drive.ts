@@ -7,8 +7,8 @@
 // tests/python/fixtures/live_opencode. FAST=10 lets the plugin's time limits pass ten times as fast.
 //
 // START says how OpenCode was started: "window", or the words behind `opencode`. Without it the plugin sees the driver's
-// own command, which is none of them. VERSION is the version it gives; "none" gives no answer.
-import { execSync } from "child_process"
+// own command, which is none of them. VERSION is the version it gives; "none" gives no answer. GETUID is who runs it.
+import { execSync, spawnSync } from "child_process"
 import { readFileSync } from "fs"
 import { join } from "path"
 const [plugin, directory, steps] = process.argv.slice(2)
@@ -17,8 +17,9 @@ if (start === "window") {
   process.argv = ["bun", "/$bunfs/root/src/cli/tui/worker.js"]
   process.on("uncaughtException", (error) => console.log("not caught: " + error.message)) // as its worker.js does
 } else if (start) process.argv = ["bun", "/$bunfs/root/opencode", ...start.split(" ")]
+if (process.env.GETUID) process.getuid = () => Number(process.env.GETUID)
 const wait = setTimeout
-if (process.env.FAST) (globalThis as any).setTimeout = (what: any, ms: number) => wait(what, ms / Number(process.env.FAST))
+if (process.env.FAST) (globalThis as any).setTimeout = (what: any, ms: number, ...more: any[]) => wait(what, ms / Number(process.env.FAST), ...more)
 let asked = 0
 let last = "Done."
 const client = {
@@ -38,9 +39,10 @@ const client = {
       return { data: url === "/global/health" ? { healthy: true, version: process.env.VERSION ?? "1.19.5" } : undefined }
     },
   },
-  // per_gone was answered in the window a moment ago.
+  // per_gone was answered in the window a moment ago, and with per_bad the call fails.
   postSessionIdPermissionsPermissionId: async ({ path, body }: any) => {
     console.log(`reply: ${path.id} ${path.permissionID} ${JSON.stringify(body)}`)
+    if (path.permissionID === "per_bad") throw new Error("the call failed")
     return path.permissionID === "per_gone" ? { error: { name: "NotFoundError" } } : { data: true }
   },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
@@ -93,4 +95,10 @@ for (const [name, input, output, ...more] of JSON.parse(steps)) {
   } catch (error: any) {
     console.log("stopped: " + error.message)
   }
+}
+// The scripts that write the state run on for a moment. A door that was knocked at can hold bun after them.
+if (start) {
+  for (let quiet = 0; quiet < 3; await new Promise((done) => wait(done, 50)))
+    quiet = spawnSync("pgrep", ["-P", String(process.pid)]).status === 0 ? 0 : quiet + 1
+  process.exit()
 }

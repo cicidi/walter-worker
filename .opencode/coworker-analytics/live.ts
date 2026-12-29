@@ -1,7 +1,8 @@
 import { execFile } from "child_process"
+import { type Desk, openDoor } from "./door"
 import { hook, isOn } from "./hook-scripts"
 
-// The card of a session on the Live page (web dashboard DSGN-EH, DSGN-EI). index.ts loads this beside its own work and
+// The card of a session on the Live page (web dashboard DSGN-EH, DSGN-EI), and what its door gives out. index.ts loads this beside its own work and
 // tells it what happens; nothing in OpenCode waits for it, and without it everything else goes on.
 
 // Seconds the script has that writes the state.
@@ -55,11 +56,17 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
   const prompts = new Map<string, string>() // typed, and the turn has not started yet
   const calls = new Map<string, Call>() // those that run, by session and call
   const open: Asked[] = [] // in the order they were asked
+  const agents = new Map<string, string>() // the name of each subagent
   let tmux = false
+  let door = kind === "server" ? "it runs as a server, which can have many windows" : ""
 
   // Everything goes through here one after another, in the order of the events. An event whose main session OpenCode
   // does not tell is left out.
   let line: Promise<unknown> = kind === "window" ? inPane().then((is) => (tmux = is)) : Promise.resolve()
+  if (kind === "window")
+    void line
+      .then(async () => (door = tmux ? await openDoor(input.client, desk, (close) => (shut = close)) : "it does not run in a tmux pane"))
+      .catch(() => (door = "its socket could not be opened"))
   function inTurn(session: string, what: (top: string) => unknown) {
     line = line
       .then(async () => {
@@ -69,6 +76,37 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
       .catch(() => {})
   }
 
+  // What the dashboard can ask for and do. That a request is one of the card's is checked here: OpenCode asks only that
+  // the session exists, and then goes by the id of the request.
+  let shut = () => {}
+  const desk: Desk = {
+    async open(main) {
+      await line
+      return open
+        .filter((one) => one.top === main && one.request)
+        .map(({ session, call, request }) => ({
+          request,
+          tool: call?.tool,
+          args: call?.tool === "bash" ? call.args : undefined,
+          subagent: session === main ? undefined : (agents.get(session) ?? ""),
+        }))
+    },
+    async reply(main, id, response) {
+      await line
+      const one = open.find((one) => one.id === id && one.top === main && one.request)
+      if (one) {
+        const path = { id: one.session, permissionID: id }
+        const { data } = await input.client.postSessionIdPermissionsPermissionId({ path, body: { response } })
+        if (data === true) return ""
+        inTurn(one.session, (top) => {
+          drop((other) => other === one)
+          settle(top)
+        })
+      }
+      return "the request is no longer open"
+    },
+  }
+
   // The scripts run one after another too, but events do not wait for them. A tool call takes the place of an older one
   // of its session that no script has begun, so the row stays short.
   const row: any[] = []
@@ -76,7 +114,7 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
   function write(top: string, event: string, more: object = {}) {
     // The process stands beside the record: from the first event of a session on, and anew at each prompt.
     const pid = event === "prompt" || !cards.has(top) ? process.pid : undefined
-    const step = { cwd: input.directory, pid, tmux, ...more }
+    const step = { cwd: input.directory, pid, tmux, door, ...more }
     if (!isOn()) {
       for (const id of cards.keys()) row.push({ session_id: id, event: "end", ...step })
       cards.clear()
@@ -154,8 +192,9 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
   }
 
   return {
-    said(session: string, _agent: string | undefined, parts: any[]) {
+    said(session: string, agent: string | undefined, parts: any[]) {
       inTurn(session, (top) => {
+        if (session !== top) agents.set(session, agent ?? "")
         const typed = parts.filter((part) => part.type === "text" && !part.synthetic).map((part) => part.text)
         if (session === top) prompts.set(top, oneLine(typed.join(" "), 200))
       })
@@ -197,6 +236,8 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
         })
     },
 
-    stop() {},
+    stop() {
+      shut()
+    },
   }
 }

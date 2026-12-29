@@ -9,13 +9,13 @@ source "${0%/*}/common.sh"
 [[ -n "$CW" ]] || exit 0
 raw=$(cat)
 { IFS= read -r SESSION_ID; IFS= read -r event; IFS= read -r one; IFS= read -r two; IFS= read -r pid
-  IFS= read -r in_tmux; IFS= read -r cwd; } < <(printf '%s' "$raw" | "$PY" -c '
+  IFS= read -r in_tmux; IFS= read -r DOOR; IFS= read -r cwd; } < <(printf '%s' "$raw" | "$PY" -c '
 import json, sys
 d = json.load(sys.stdin)
-for name in ("session_id", "event", "tool" if "tool" in d else "text", "detail", "pid", "tmux", "cwd"):
+for name in ("session_id", "event", "tool" if "tool" in d else "text", "detail", "pid", "tmux", "door", "cwd"):
     print(str(d.get(name) or "").replace("\n", " "))' 2>/dev/null) || true
 [[ "$SESSION_ID" =~ ^[A-Za-z0-9_-]+$ ]] || exit 0
-# shellcheck disable=SC2034  # read by record_state
+# shellcheck disable=SC2034  # record_state reads both
 AGENT=opencode
 cd "$cwd" 2>/dev/null || true
 [[ -n "$in_tmux" ]] || unset TMUX TMUX_PANE

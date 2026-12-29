@@ -225,7 +225,7 @@ def for_another_machine(ask: dict) -> dict:
         return ask
     # "Yes, and don't ask again for echo one *": the rest of that answer names the command.
     answers = [{**a, "label": re.sub(r"(ask again)\b.*", r"\1 …", a["label"])} for a in ask["answers"]]
-    return {**ask, "answers": answers, "command": None, "mark": None}
+    return {**{k: v for k, v in ask.items() if k != "request"}, "answers": answers, "command": None, "mark": None}
 
 
 def prompt_box(lines: list[str]) -> tuple[int, int] | None:

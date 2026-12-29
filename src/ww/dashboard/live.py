@@ -19,6 +19,7 @@ wrote down, and its state is the one the events led to. Its pane is the one with
 and what its screen shows puts a waiting state right, because Codex tells nothing of an answer.
 
 OpenCode has none either. Its plugin writes down the process and every change of the state, an answer too (DSGN-EH).
+What a session of it asks comes from the plugin itself, through a socket that the record names (opencode_asks.py).
 
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
@@ -347,12 +348,29 @@ def _codex_panes(sids: list[str]) -> dict[str, dict]:
     return found
 
 
+def _opencode_panes(records: dict[str, dict]) -> dict[str, dict]:
+    """The process of each of these sessions of OpenCode, the tmux pane it runs in, and what its record says of its door.
+
+    The plugin knows whether the process stands in a pane itself, and only then a name is in the record.
+    """
+    panes, parents = _panes(), {int(row[0]): int(row[1]) for row in _processes()}
+    found = {}
+    for sid, record in records.items():
+        try:
+            pid = int((places.folder() / "analytics" / "sessions" / sid / "process").read_text(encoding="utf-8").split()[0])
+        except (OSError, ValueError, IndexError):
+            continue
+        name, pane, _ = _place(pid, panes, parents) if record.get("tmux") else (None, None, None)
+        found[sid] = {"pid": pid, "tmux": name, "pane": pane, "door": record.get("door")}
+    return found
+
+
 def _ask(sid: str, agent: str | None, entry: dict, state: str, question: str | None) -> dict | None:
     """What a session waits on as its screen shows it, with the answers to send."""
     pane, waiting = entry.get("pane"), state == "waiting"
     question = question if waiting else None
     if agent == "opencode":
-        return opencode_asks.read(question) if waiting else None
+        return opencode_asks.read(sid, entry, question) if waiting else None
     if agent != "codex":
         return answers.read(pane, question) if pane else None
     if pane:
@@ -704,11 +722,13 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     led = _led(set(folders.values()))
     of_codex = [] if quick else [sid for sid, r in records.items() if r.get("agent") == "codex" and r["state"] in OPEN]
     codex_panes = _codex_panes(of_codex) if of_codex else {}
+    of_opencode = {} if quick else {sid: r for sid, r in records.items() if r.get("agent") == "opencode" and r["state"] in OPEN}
+    opencode_panes = _opencode_panes(of_opencode) if of_opencode else {}
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
         since = _int(record.get("since")) or last or None
-        entry = (alive or {}).get(sid) or codex_panes.get(sid, {})
+        entry = (alive or {}).get(sid) or codex_panes.get(sid) or opencode_panes.get(sid, {})
         background, agent = bool(entry.get("background")), record.get("agent") or "claude-code"
         if agent in ("codex", "opencode"):  # None: its process is not known
             runs = process_runs(places.folder() / "analytics" / "sessions" / sid) if state in OPEN else None
@@ -747,7 +767,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
         if state == "idle" and background:
             state = "working"  # it asks nothing, and its program works on
         ask = _ask(sid, agent, entry, state, question) if not quick and state in ("waiting", "idle", "ready") else None
-        if agent == "codex" and not quick and state == "waiting" and not ask:
+        if agent in ("codex", "opencode") and not quick and state == "waiting" and not ask:
             state = "working"  # the approval was given in the terminal or here, and the turn runs
         elif agent == "codex" and state == "working" and entry.get("pane"):
             # No event tells of the question of this tool, nor of the second approval that one reply needs.
@@ -833,16 +853,19 @@ def line(sid: str) -> tuple[str, str | None, str] | None:
 def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int, str]:
     """Gives one answer to what a session waits on. Returns an HTTP status and what stopped it, if anything.
 
-    Claude Code is asked again (for Codex, the titles of the panes) and the pane read again first, so that a key
-    goes only to the question the owner saw (`seen` is its mark). From that last reading until the question is gone
-    from the screen no other answer goes to the pane, from the page or from a terminal dashboard.
+    Claude Code is asked again (for Codex, the titles of the panes) and the pane read again first (for OpenCode, its door
+    is asked), so that a key goes only to the question the owner saw (`seen` is its mark). From that last reading until
+    the question is gone from the screen no other answer goes to the pane, from the page or from a terminal dashboard.
     """
     _list["at"] = 0.0  # ask again: a key must not go to a session that has moved on
     now = time.time()
     sessions = live_sessions(now)["sessions"]
     session = next((s for s in sessions if s["id"] == sid), None)
     agent = session and session.get("agent")
-    places_now = _codex_panes([s["id"] for s in sessions if s.get("agent") == "codex"]) if agent == "codex" else running(now)[0]
+    if agent == "opencode":
+        places_now = _opencode_panes({sid: _read(live_dir() / sid)})
+    else:
+        places_now = _codex_panes([s["id"] for s in sessions if s.get("agent") == "codex"]) if agent == "codex" else running(now)[0]
     entry = (places_now or {}).get(sid) or {}
     pane = entry.get("pane")
     ask = session and session.get("ask")
@@ -872,7 +895,7 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
                 return 409, "The session has moved on to another question."
             if now_asked.get("held"):
                 return 409, f"Nothing was sent: {now_asked['held']}."
-            stopped = answers.send(pane, ask, key, text)
+            stopped = opencode_asks.send(sid, entry, ask, key, text) if agent == "opencode" else answers.send(pane, ask, key, text)
             for _ in range(40 if ask["kind"] in ("permission", "choice") and not stopped else 0):
                 if look().get("mark") != seen:  # the next answer must not meet the old screen
                     break

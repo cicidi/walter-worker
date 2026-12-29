@@ -7,6 +7,9 @@
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
+  # Bun 1.3.14 closes the pipe of an earlier script once more when it collects garbage, and with it, now and then, that of a
+  # script that runs, which then ends. Bun 1.4.4, which is inside OpenCode 1.19.5, does not.
+  export BUN_JSC_useGC=false
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
   PROJ="$HOME/project/demo"
@@ -289,5 +292,39 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
     [ "$(grep -c '^stopped: .*PR mode' <<< "$output")" = 1 ]
     [[ "$output" == *'{"system":["You are opencode.","'* ]]
     [[ "$live" != *"in a timer"* || "$output" == *"not caught: in a timer"* ]]
+  done
+}
+
+@test "the edit gate and the PR mode hold when the door throws" {
+  mkdir -p "$TEST_TMP/copy/.opencode" "$TEST_TMP/fake"
+  cp -r "$ROOT/.opencode/coworker-analytics" "$TEST_TMP/copy/.opencode/"
+  ln -s "$ROOT/src" "$TEST_TMP/copy/src"
+  PLUGIN="$TEST_TMP/copy/.opencode/coworker-analytics"
+  printf '#!/bin/sh\ncase "$*" in *tty*) echo /dev/pts/77 ;; *) echo swarm ;; esac\n' > "$TEST_TMP/fake/tmux"
+  printf '#!/bin/sh\ncase "$*" in *"tty="*) echo pts/77 ;; *) exec /bin/ps "$@" ;; esac\n' > "$TEST_TMP/fake/ps"
+  chmod +x "$TEST_TMP/fake/tmux" "$TEST_TMP/fake/ps"
+  export TMUX=/tmp/none,1,0 TMUX_PANE=%7 START=window PATH="$TEST_TMP/fake:$PATH"
+  _asks
+  busy='["event",{"event":{"type":"session.status","properties":{"sessionID":"ses_1","status":{"type":"busy"}}}}]'
+  steps="[[\"wait\",300],$busy,[\"ask\",\"bash\",\"ses_1\",\"per_bad\",\"c1\"],[\"wait\",400],[\"do\",\"python3 $TEST_TMP/reply.py\"],$(_tool write '{"filePath":"a.py","content":"x"}'),$(_tool bash '{"command":"gh pr create --fill"}')]"
+  cat > "$TEST_TMP/reply.py" <<'PY'
+import glob, json, os, socket
+for at in glob.glob(os.environ["HOME"] + "/.ww/opencode/*.sock"):
+    s = socket.socket(socket.AF_UNIX); s.connect(at)
+    s.sendall(json.dumps({"form": 1, "reply": "once", "session": "ses_1", "request": "per_bad"}).encode() + b"\n")
+    print("the door:", s.recv(9999).decode())
+PY
+  # As it is, with an OpenCode that throws at the reply; then doors that throw while they open, now and later, or never do.
+  for door in "" 'export function openDoor() { throw new Error("opening") }' 'export async function openDoor() { throw new Error("opening") }' \
+    'export const openDoor = () => new Promise(() => {})' 'export async function openDoor() { setTimeout(() => { throw new Error("later") }, 50); return "x" }'; do
+    [ -z "$door" ] || echo "$door" > "$PLUGIN/door.ts"
+    echo "=== $door"
+    rm -rf "$WW/analytics/live"
+    _drive "$steps"
+    [ "$status" = 0 ]
+    [[ -n "$door" || "$output" == *'the door: {"form":1,"refused":'* ]]
+    [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 1 ]
+    [ "$(grep -c '^stopped: .*PR mode' <<< "$output")" = 1 ]
+    grep -qx "state=w.*" "$WW/analytics/live/ses_1"
   done
 }

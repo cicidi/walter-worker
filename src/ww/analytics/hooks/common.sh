@@ -115,7 +115,10 @@ escape_yaml() {
 # goes at the next prompt. $3 is how the reply ends, and is kept until the next.
 # $4 is what the work is ready for when the reply says it is finished; the next
 # turn clears it.
+# DOOR is how a session of OpenCode is answered: the name of its socket, or why it has none (DSGN-EJ of the web
+# dashboard). The records of the other agents have no such line.
 # Like every hook it never fails and never prints.
+DOOR=""
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
@@ -174,9 +177,9 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\nagent=%s\n' \
+  { printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\nagent=%s\n' \
     "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" "${ready//$'\n'/ }" "${spec//$'\n'/ }" "${AGENT:-$agent}" \
-    > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
+    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" "${ready//$'\n'/ }" "${spec//$'\n'/ }" "${AGENT:-$agent}"
+    [[ -z "$DOOR" ]] || printf 'door=%s\n' "$DOOR"; } > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }

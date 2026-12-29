@@ -7,6 +7,9 @@
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
+  # Bun 1.3.14 closes the pipe of an earlier script once more when it collects garbage, and with it, now and then, that of a
+  # script that runs, which then ends. Bun 1.4.4, which is inside OpenCode 1.19.5, does not.
+  export BUN_JSC_useGC=false
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
   mkdir "$HOME"
