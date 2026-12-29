@@ -173,11 +173,12 @@ nothing has to be done. Until its folder is moved, read `~/.coworker` where this
 
 ```bash
 ww check                    # says when the older folder is in use, and what else uses an older name
+ww migrate names --folder --dry-run   # what the next line would change; changes nothing
 ww migrate names --folder   # moves the folder to ~/.ww and leaves ~/.coworker as a link to it
 ```
 
 Sessions that are open during the move go on, because the link leads them to the same files. Only
-this command moves the folder; an update never does. It has been run on Linux only, not yet on a Mac.
+this command moves the folder; an update never does. It has been run on Linux and, in a test, on a Mac of GitHub.
 
 - **Variables:** `WW_<NAME>` counts first. `COWORKER_<NAME>` from before still counts when the new one is not set.
 - **Projects:** a project's `.ww/` is read first and its `.coworker/` after it. Neither is ever moved.
@@ -237,7 +238,8 @@ ww dashboard        # The dashboard in the terminal: the pages and actions of th
 
 To keep the dashboard running, run `ww service install` once. It starts the dashboard at
 login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
-runs `ww check` every 30 minutes. `ww service remove` takes both away.
+runs `ww check` every 30 minutes. `ww service remove` takes both away. Both commands take
+`--dry-run`: it names each file they would write or remove, and changes nothing.
 
 **The status line is not switched on by the installation.** It is the text under the prompt of Claude
 Code: project path, feature, model, context, cost, branch, and the installed version of walter-worker.
@@ -246,6 +248,7 @@ Code: project path, feature, model, context, cost, branch, and the installed ver
 ww statusline on             # Show it. A status line of your own is kept, and the command says so
 ww statusline on --replace   # Show it in place of your own; settings.json is backed up first
 ww statusline off            # Take it away again
+                             # Each of the three takes --dry-run: it says what would change
 ```
 
 `ww skill import <folder>` copies the skills of a folder on this machine into Claude Code,
@@ -282,6 +285,9 @@ walter-worker writes into managed comment blocks — your own content is never t
 pip install -e ".[test]"
 python -m pytest tests/ -v
 ```
+
+A run removes its temporary files. To look at those of a failed test, run it with
+`--basetemp=<folder>`; pytest empties that folder first.
 
 Tests that need `[memory]`, a `DEEPSEEK_API_KEY`, or a checkout of
 the-super-lab skip when those are absent, so the suite passes on a clean machine.

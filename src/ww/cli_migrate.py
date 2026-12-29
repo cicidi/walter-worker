@@ -40,7 +40,7 @@ def draw_status_line() -> None:
         click.echo(f"ww statusline: {type(error).__name__}")
 
 
-def switch_status_line(home: Path, on: bool, replace: bool) -> str:
+def switch_status_line(home: Path, on: bool, replace: bool, dry_run: bool = False) -> str:
     """Set or remove statusLine in Claude Code's settings.json. Returns what was done, in a sentence."""
     from . import backup
     from .adapters.claude import _write_json_atomic
@@ -63,6 +63,9 @@ def switch_status_line(home: Path, on: bool, replace: bool) -> str:
     if on and not os.access(places.folder() / "bin" / "ww", os.X_OK):
         raise click.ClickException(f"~/{places.folder().name}/bin/ww is not there, and the status line runs it. Install the "
                                    "walter-worker plugin and start a new session, then try again. Nothing was changed.")
+    if dry_run:
+        return (f"The status line would be switched {'on' if on else 'off'}, in {path}"
+                + (f", to run: {migrate.draw_command()}" if on and not ours else "") + ". Nothing was changed.")
     # A label for each way, so that on and off in one second do not share a backup.
     saved = backup.snapshot([path], f"statusline-{'on' if on else 'off'}") if path.exists() else None
     if on:
@@ -96,17 +99,22 @@ def register_migrate(main_group: click.Group) -> None:
     @click.option("--folder", is_flag=True,
                   help="First move walter-worker's folder from its older name to ~/.ww. A link stays at the older name, so "
                        "open sessions go on. Nothing else ever moves it.")
-    def names(folder: bool):
+    @click.option("--dry-run", is_flag=True, help="Say what would be changed and change nothing.")
+    def names(folder: bool, dry_run: bool):
         """Let what is installed use today's names: the status line, the services, the tmux files and the links in ~/.local/bin.
 
         Runs after each build, without --folder.
         """
         try:
-            done = folder_move.move() if folder else []
+            done = folder_move.move(dry_run) if folder else []
         except folder_move.MoveError as error:
             raise click.ClickException(str(error)) from None
-        done += migrate.to_the_new_name(Path.home())
-        click.echo("\n".join(f"Now: {line}" for line in done) or "Nothing runs the old name.")
+        # A dry run has not moved the folder: it is told where that would be.
+        after = Path.home() / places.FOLDER if done and dry_run else None
+        done += migrate.to_the_new_name(Path.home(), after, dry_run)
+        click.echo("\n".join(f"{'Would change' if dry_run else 'Now'}: {line}" for line in done) or "Nothing runs the old name.")
+        if dry_run:
+            click.echo("Nothing was changed.")
 
     @main_group.command("statusline", context_settings={"ignore_unknown_options": True})
     @click.argument("figures", nargs=-1, type=click.UNPROCESSED)
@@ -115,6 +123,7 @@ def register_migrate(main_group: click.Group) -> None:
 
         on and off change statusLine in Claude Code's settings.json, after a
         backup; a status line of your own is only replaced with `on --replace`.
+        With --dry-run they say what would be changed and change nothing.
         draw is what the setting runs: it prints the status line from the JSON
         on standard input and keeps the figures for the dashboard. A status line
         of your own can keep them too: hand the same JSON to `ww statusline`,
@@ -122,11 +131,11 @@ def register_migrate(main_group: click.Group) -> None:
         itself; that prints nothing.
         """
         words = {word for word in figures if "=" not in word}
-        if words in ({"on"}, {"on", "--replace"}, {"off"}):
-            click.echo(switch_status_line(Path.home(), "on" in words, "--replace" in words))
+        if words - {"--dry-run"} in ({"on"}, {"on", "--replace"}, {"off"}):
+            click.echo(switch_status_line(Path.home(), "on" in words, "--replace" in words, "--dry-run" in words))
         elif words == {"draw"}:
             draw_status_line()
         elif words or sys.stdin.isatty():
-            raise click.UsageError("Say one of: on, on --replace, off, draw. See ww statusline --help.")
+            raise click.UsageError("Say one of: on, on --replace, off (each also with --dry-run), draw. See ww statusline --help.")
         else:
             keep_figures(figures)

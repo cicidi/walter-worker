@@ -260,20 +260,23 @@ def installed_units(home: Path, platform: str | None = None) -> list[Path]:
     return [f for f in files if f.is_file()]
 
 
+def _test_run_files(home: Path, system: str) -> list[Path]:
+    files = ((systemd_dir(home) / SD_TESTS_TIMER, systemd_dir(home) / SD_TESTS) if system == "systemd"
+             else (launchd_dir(home) / f"{LD_TESTS}.plist",))
+    return [f for f in files if f.is_file()]
+
+
 def _drop_test_run(home: Path, system: str) -> None:
     """Stop and delete the test run's services and its last result.
 
     The result goes too: the session-start hook takes an old result for a test
     run that stopped, and this one was switched off.
     """
-    if system == "systemd":
-        files = [f for f in (systemd_dir(home) / SD_TESTS_TIMER, systemd_dir(home) / SD_TESTS) if f.is_file()]
-        if files:
-            _systemctl("disable", "--now", SD_TESTS_TIMER, check=False)
-    else:
-        files = [f for f in (launchd_dir(home) / f"{LD_TESTS}.plist",) if f.is_file()]
-        if files:
-            _run(["launchctl", "bootout", f"{_domain()}/{LD_TESTS}"], check=False)
+    files = _test_run_files(home, system)
+    if files and system == "systemd":
+        _systemctl("disable", "--now", SD_TESTS_TIMER, check=False)
+    elif files:
+        _run(["launchctl", "bootout", f"{_domain()}/{LD_TESTS}"], check=False)
     for f in files:
         f.unlink()
     (places.folder() / "status" / "harness-tests.json").unlink(missing_ok=True)
@@ -304,8 +307,22 @@ def handmade(home: Path, platform: str | None = None) -> list[str]:
     return found
 
 
-def install(home: Path, platform: str | None = None, environ=os.environ) -> list[str]:
-    """Write the service files and start them. Returns lines to show the user.
+def _planned(home: Path, system: str, environ, tests: bool) -> list[str]:
+    """What `install` would do with each file, a line for each."""
+    folder, files = ((systemd_dir(home), systemd_units(home, environ, tests)) if system == "systemd"
+                     else (launchd_dir(home), launchd_plists(home, environ, tests)))
+    out = []
+    for name, text in files.items():
+        at, new = folder / name, text.encode() if isinstance(text, str) else text
+        state = "stays as it is" if at.is_file() and at.read_bytes() == new else "changed" if at.exists() else "new"
+        out.append(f"Would write {at} ({state})" if state != "stays as it is" else f"{at} {state}")
+    if not tests:
+        out += [f"Would stop and remove {f}" for f in _test_run_files(home, system)]
+    return [*out, "Would start these, or restart those that run:"]
+
+
+def install(home: Path, platform: str | None = None, environ=os.environ, dry_run: bool = False) -> list[str]:
+    """Write the service files and start them. Returns lines to show the user; a dry run does nothing else.
 
     The test run is installed when check.tests_checkout names a checkout, and
     removed when it names none.
@@ -319,6 +336,8 @@ def install(home: Path, platform: str | None = None, environ=os.environ) -> list
     if not program_path(home).exists():
         raise ServiceError(f"{program_path(home)} does not exist; start a Claude Code "
                            "session with the walter-worker plugin first, or run the installer.")
+    if dry_run:
+        return _planned(home, system, environ, checkout is not None) + _installed(home, platform, checkout)
     places.mkdir(logs_dir(home))
     if checkout is None:
         _drop_test_run(home, system)
@@ -340,12 +359,17 @@ def install(home: Path, platform: str | None = None, environ=os.environ) -> list
             label = name.removesuffix(".plist")
             _run(["launchctl", "bootout", f"{_domain()}/{label}"], check=False)
             _run(["launchctl", "bootstrap", _domain(), str(folder / name)])
+    return _installed(home, platform, checkout)
+
+
+def _installed(home: Path, platform: str | None, checkout: Path | None) -> list[str]:
+    """What `install` tells the user of the services."""
     out = [f"Dashboard: http://127.0.0.1:{DASHBOARD_PORT} (log {logs_dir(home) / 'dashboard.log'})",
            f"ww check: every {CHECK_EVERY_MINUTES} minutes "
            f"(log {logs_dir(home) / 'harness-check.log'})"]
     if checkout is not None:
         out.append(f"ww check --tests: at {_tests_times()}, the lint and tests of {checkout} (same log)")
-    if system == "systemd" and not (Path("/var/lib/systemd/linger") / pwd.getpwuid(os.getuid()).pw_name).exists():
+    if _system(platform) == "systemd" and not (Path("/var/lib/systemd/linger") / pwd.getpwuid(os.getuid()).pw_name).exists():
         out.append("The services stop when you log out. To keep them running: loginctl enable-linger")
     old = handmade(home, platform)
     if old:

@@ -1,6 +1,5 @@
 import json
 import random
-import tempfile
 from pathlib import Path
 from datetime import datetime, timedelta
 from src.ww.analytics.db import init_db
@@ -37,9 +36,9 @@ ASSISTANT_MSGS = [
 
 def generate_test_session(
     session_id: str, project: str, branch: str, feature: str | None,
-    start: datetime, duration_min: int = 30,
+    start: datetime, folder: Path, duration_min: int = 30,
 ) -> Path:
-    session_dir = Path(tempfile.mkdtemp()) / "sessions" / session_id
+    session_dir = folder / "sessions" / session_id
     session_dir.mkdir(parents=True)
 
     created = start.strftime("%Y-%m-%dT%H:%M:%S+08:00")
@@ -119,7 +118,7 @@ def generate_test_dataset(db_path: str, num_sessions: int = 10):
         branch = random.choice(BRANCHES)
         feature = random.choice(FEATURES)
         start = base_time + timedelta(hours=i * 3)
-        session_dir = generate_test_session(sid, project, branch, feature, start, random.randint(10, 90))
+        session_dir = generate_test_session(sid, project, branch, feature, start, Path(db_path).parent, random.randint(10, 90))
         import_session(session_dir, conn)
     conn.close()
     print(f"Generated {num_sessions} test sessions in {db_path}")

@@ -1,12 +1,9 @@
-import tempfile
-from pathlib import Path
 from src.ww.analytics.db import init_db
 from tests.analytics.test_data import generate_test_dataset
 
 
-def test_full_pipeline():
-    tmp = Path(tempfile.mkdtemp())
-    db_path = tmp / "analytics.db"
+def test_full_pipeline(tmp_path):
+    db_path = tmp_path / "analytics.db"
 
     conn = init_db(db_path)
 
@@ -37,9 +34,8 @@ def test_full_pipeline():
     conn.close()
 
 
-def test_dashboard_api():
-    tmp = Path(tempfile.mkdtemp())
-    db_path = tmp / "analytics.db"
+def test_dashboard_api(tmp_path):
+    db_path = tmp_path / "analytics.db"
 
     init_db(db_path)
 
@@ -85,9 +81,8 @@ def test_dashboard_api():
         os.environ.pop("WW_ANALYTICS_DB", None)
 
 
-def test_db_idempotent():
-    tmp = Path(tempfile.mkdtemp())
-    db_path = tmp / "analytics.db"
+def test_db_idempotent(tmp_path):
+    db_path = tmp_path / "analytics.db"
 
     conn1 = init_db(db_path)
     conn1.close()

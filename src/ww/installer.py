@@ -339,12 +339,16 @@ def local_link(home: Path, name: str = "coworker") -> Path | None:
     return link if places.leads_into(link, "bin") and Path(os.readlink(link)).name == name else None
 
 
-def renew_local_link(home: Path, name: str) -> Path | None:
-    """Let our link in ~/.local/bin name the folder in use. Returns it when it said another one."""
-    link, target = local_link(home, name), places.folder() / "bin" / name
-    if not link or not target.exists() or os.readlink(link) == str(target):
+def renew_local_link(home: Path, name: str, after: Path | None = None, dry_run: bool = False) -> Path | None:
+    """Let our link in ~/.local/bin name the folder in use. Returns it when it said another one.
+
+    `after`: the folder a dry run says will be in use.
+    """
+    link, target = local_link(home, name), (after or places.folder()) / "bin" / name
+    if not link or not (places.folder() / "bin" / name).exists() or os.readlink(link) == str(target):
         return None
-    _replace_link(link, target)
+    if not dry_run:
+        _replace_link(link, target)
     return link
 
 
