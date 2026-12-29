@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from ww import ask_claude, model_list, seats
+from ww import ask_claude, ask_opencode, model_list, seats
 from ww.ask_check import TOOLS
 from ww.ask_run import Programs
 
@@ -21,6 +21,7 @@ def tool_of(world, name):
 @pytest.mark.parametrize("name", SEATS)
 def test_the_command_of_ww_ask_and_of_the_trial_script_differ_only_in_the_address(world, name, monkeypatch):  # TST-BM
     seat, tool = seats.configured()[SEATS[name]], tool_of(world, name)
+    monkeypatch.setattr(ask_opencode.secrets, "token_hex", lambda n: "always-the-same")
     argv, env = tool.command(seat)
     trial_argv, trial_env = tool.command(seat, "http://127.0.0.1:4711")
     if name == "claude":
@@ -47,6 +48,9 @@ def test_the_command_of_ww_ask_and_of_the_trial_script_differ_only_in_the_addres
 
 
 def test_what_a_started_tool_gets_from_the_caller(world, monkeypatch, tmp_path):  # TST-BN
+    def own(word):  # a folder or a name that is made for one call
+        return "/tmp/" in word or word.startswith("ww-")
+
     folder = tmp_path / "checkout"
     folder.mkdir()
     subprocess.run(["git", "init", "-q", str(folder)], check=True)
@@ -75,7 +79,7 @@ def test_what_a_started_tool_gets_from_the_caller(world, monkeypatch, tmp_path):
         assert start["env"]["PATH"] == f"{world.bin}:/usr/local/bin:/usr/bin:/bin"
         assert start["env"]["PWD"] == start["cwd"] and start["in_cwd"] == []
         assert not start["cwd"].startswith((str(folder), str(world.project)))
-        assert [a for a in start["args"] if "/tmp/" not in a] == [a for a in before[name] if "/tmp/" not in a]
+        assert [a for a in start["args"] if not own(a)] == [a for a in before[name] if not own(a)]
     assert world.record("opencode")[0]["env"]["DEEPSEEK_API_KEY"] == "the-own-key"
     assert not (tmp_path / "marker").exists()
 

@@ -81,3 +81,19 @@ def test_the_settings_file_is_not_written(world):
     world.settings(text)
     world.ww("team", "show")
     assert world.settings_file.read_text() == text
+
+
+@pytest.mark.parametrize("name", ["", "x" * 41, "a\nb", "a\x1b[31mb", "a\u202eb", "a\ud800b", " "])
+@pytest.mark.parametrize("what", ["role", "team"])
+def test_a_name_of_a_role_or_a_team_that_nobody_can_read(world, what, name):
+    """The names can come from a project's file that somebody else wrote, and they are printed."""
+    held = {"mine": {name: "opus"}} if what == "role" else {name: {"main": "opus"}}
+    world.settings({"ask": {"team": "mine" if what == "role" else name, "teams": held}})
+    said = world.ww("team", "show")
+    assert (said.code, said.out) == (2, "") and "40 characters" in said.err or what == "team" and name == "" and said.code == 2
+    assert len(said.err.splitlines()) == 1 and "\x1b" not in said.err and "\u202e" not in said.err
+
+
+def test_the_longest_name_and_one_with_spaces_are_good(world):
+    world.settings({"ask": {"team": "船" * 40, "teams": {"船" * 40: {"second reader": "opus"}}}})
+    assert seats_of(world.ww("team", "show").json) == {"second reader": ["opus"]}

@@ -264,9 +264,9 @@
 <tr>
 <td><strong id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
-<td><code>ww lead watch</code> names an issue nobody claimed, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. A comment of another account that only begins with a session&#x27;s word is a person&#x27;s, and a label is found whatever its capitals. It does not name a claimed one, one whose only later comments were written by sessions or bots, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. A reply on a pull request the lead signed, in any of the three places GitHub has for it, and on a closed issue waits until the lead answers there. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
+<td><code>ww lead watch</code> names an issue on which no claim holds, with a remark when it still has the label <code>claimed</code>, an issue this lead gave back, and one on which a person wrote after the lead&#x27;s last comment. A comment of another account is a person&#x27;s, also when it copies a session&#x27;s word or mark, this lead&#x27;s own included, and a label is found whatever its capitals. It does not name a claimed one, one that this lead claimed more than 24 hours ago, one that it left to an old claim until 24 hours later or a give-back, one whose only later comments were written by the owner&#x27;s sessions or by bots, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of <code>/pr-mode</code> is said first and when it changes. A reply on a pull request the lead signed, in any of the three places GitHub has for it, and on a closed issue waits until the lead answers there. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end</td>
 <td><a href="../../../../../tests/python/test_lead_watch.py"><code>tests/python/test_lead_watch.py</code></a></td>
-<td>pass 2026-12-27</td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></strong></td>
@@ -278,7 +278,7 @@
 <tr>
 <td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
-<td>With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, the same words from another account, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines</td>
+<td>With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, the same words from a colleague and from a stranger, a colleague whose branch and folder have the same names, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines. <code>ww lead watch</code> and <code>ww task list</code> agree on each kind of claim, also when 120 comments follow it</td>
 <td><a href="../../../../../tests/python/test_tasks.py"><code>tests/python/test_tasks.py</code></a>, <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
 <td>pass 2026-12-28</td>
 </tr>
@@ -785,15 +785,25 @@
 <tr>
 <td>1.20.0</td>
 <td>2026-12-28</td>
-<td>A part for asking other models is linked: <a class="id-ref" href="walter-worker-swarm-test-plan-asking-models.html#TST-BA">TST-BA</a> to <a class="id-ref" href="walter-worker-swarm-test-plan-asking-models.html#TST-DD">TST-DD</a>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></td>
+<td><a class="id-ref" href="#TST-V">TST-V</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>: a lead starts and works without a spec (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>)</td>
 </tr>
 <tr>
 <td>1.21.0</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#TST-V">TST-V</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>: a lead starts and works without a spec (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AY">ARD-AY</a>)</td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AY">TST-AY</a>: who can claim an issue or hide a comment, and that both commands agree; <a class="id-ref" href="#TST-AV">TST-AV</a>: the skill on old claims</td>
 </tr>
 <tr>
 <td>1.22.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AY">TST-AY</a>: an issue left to an old claim, and a claim followed by many comments</td>
+</tr>
+<tr>
+<td>1.23.0</td>
+<td>2026-12-28</td>
+<td>A part for asking other models is linked, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></td>
+</tr>
+<tr>
+<td>1.24.0</td>
 <td>2026-12-28</td>
 <td>A part for the record of asked models is linked: <a class="id-ref" href="walter-worker-swarm-test-plan-call-record.html#TST-DE">TST-DE</a> to <a class="id-ref" href="walter-worker-swarm-test-plan-call-record.html#TST-EV">TST-EV</a>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></td>
 </tr>

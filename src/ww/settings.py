@@ -332,13 +332,8 @@ def _in_catalog(folder: Path) -> bool:
     from . import config
 
     spots = [folder.resolve()]
-    try:  # a worktree's shared .git folder is in its original checkout
-        shared = subprocess.run(["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                                capture_output=True, text=True, timeout=5).stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        shared = ""
-    if shared.endswith("/.git"):
-        spots.append(Path(shared).parent.resolve())
+    if original := places.worktree_of(spots[0]):
+        spots.append(original)
     try:
         tops = [Path(os.path.expanduser(p.local_path)).resolve() for p in config.load_project_catalog().projects]
     except Exception:  # noqa: BLE001 - a catalog that cannot be read lists nothing

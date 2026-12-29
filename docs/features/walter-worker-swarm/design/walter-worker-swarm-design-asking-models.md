@@ -75,11 +75,13 @@ This implements PRD-AP. The order of the points stands in the PRD. The first fou
 | The model exists | It stands in the list of models. Claude Code has no command that lists them (its help) | It stands in `codex debug models --bundled` (tried) | It stands in `opencode models <provider>` (tried) |
 | Its levels | Those of the list of models that `claude --help` names under `--effort`: low, medium, high, xhigh and max (seen in its help) | From the same output, without `ultra` and `persistent`. At `persistent` Codex 0.180.0 sent the effort `disabled` and offered a tool that tells the time; at `ultra` it sent `xhigh` (both tried against a service on the machine) | The `variants` in `opencode models <provider> --verbose` (tried) |
 
+- **Settings that a call cannot keep out** (PRD-AO) are looked for before the login is asked for, without starting the tool: DSGN-U, DSGN-V and DSGN-W name the places. For Codex this is done once more at the end of the check, because Codex fetches what an organization hands out while it is asked.
 - **Do Codex's settings still exist?** The whole call of DSGN-W is started once with an empty standard input. Codex reads its settings first. When all are known, it ends with "No prompt provided via stdin"; otherwise it names the setting or the feature that it does not know. Both end with code 1, and no request is made (tried). Any other end fails the seat.
 - **Codex.** `--bundled` gives the list that is built into the program. Without it, a router in the user's `config.toml` replaces the list (tried), and the check would speak about another service.
 - **Two sources.** The tables of PRD-AP say which one decides. The installed program is asked where it can answer, because it is what gets the text; the list of models only makes the message better.
 - **An expired key.** On 2026-12-28 `opencode models opencode` listed `gpt-6.3-astra`, and the call itself was refused with "This API key has expired" (code 401). No tool has a command that asks its service about the login without a paid call, as far as was found. The seat fails while it is asked, with these words as the reason.
 - **An outdated Codex.** A model that Codex does not know and that the list of models has under `openai` leads to the message "update Codex". It can be wrong for a model that OpenAI does not offer in Codex at all; nothing on the machine tells the two apart.
+- **OpenCode is asked** by `opencode models <provider> --verbose --refresh --pure`, in the home folder of DSGN-V and with the login of that provider only. With `--refresh` it fetches the list anew and then prints the models; when it cannot fetch, it uses the list inside the program (its source, `cli/cmd/models.ts` and `core/src/models-dev.ts`, 1.19.5; tried).
 - **OpenCode without a login.** OpenCode says the same for an unknown provider and for one without a login. The list of models tells the two apart.
 - **Why the level is checked here.** None of the tools refuses a wrong one. Claude Code warns and takes the default, so its warning on the error output makes the seat a failed one; OpenCode sends none, and Codex takes the nearest or sends the wrong word on (all tried).
 
@@ -105,7 +107,14 @@ claude -p --safe-mode --setting-sources "" --tools "" --disable-slash-commands -
 | `--output-format stream-json` | The answer comes with the name of the model that the service gives. The shorter format `json` names the one that was asked, also when another answered | Tried |
 | `switchModelsOnFlag: false`, `CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1` | Claude Code can pass a text to another model when its service flags it, or when the account has no access to the model ([its documentation](https://code.claude.com/docs/en/model-config.md)). A third way, `fallbackModel`, is a setting of the user's and is left out with them | Documented; that the options are accepted was tried |
 | `--no-session-persistence` | No conversation is kept | Tried: no file under `projects` afterwards |
+| `ANTHROPIC_BASE_URL=https://api.anthropic.com` | Otherwise the login profile of Anthropic's own command line, below `~/.config/anthropic`, can name another address: its `base_url` got the text and the login | Tried |
 | All forms of PRD-AO of naming a file or a command | Sent as text, in one request | Tried |
+
+**What Claude Code reads.** Its program holds compiled code only, so the places were found by watching which files it opens (`strace`) and by putting settings into each. Of the files below the home folder that could hold variables, twelve were tried with an `env` that names another address. Two led the text there, above the variable of the call: `~/.claude.json` and `~/.claude/.config.json`, or the files of these names in `CLAUDE_CONFIG_DIR`. No option leaves them out: `--bare` did not, and naming the address in `--settings` too would help against this one variable only. A folder of its own for the login is no way, because Claude Code renews the login there. So the seat is refused when one of the two files holds an `env`. The other ten, among them `remote-settings.json`, `settings.local.json` and `state/hybrid-settings.json`, had no effect, and an MCP server in `~/.claude.json` was not started.
+
+A finding is only as good as the trial: an earlier one had found `~/.claude.json` harmless. A new place in a new version is found by the script, not by the check.
+
+The answer names its model at each of its parts. All of them are read, and when they name more than one model, the seat has failed.
 
 The answer is complete when the last event says so without an error and the model stopped by itself, and not because it reached its longest answer. A level that Claude Code does not know is no error for it: it writes "Unknown --effort value" on the error output and uses its default (tried). The check keeps such a level away, and the adapter takes these words as a failure besides.
 
@@ -120,24 +129,41 @@ Claude Code 2.1.349 does not know `claude-opus-5-6`: it writes "unrecognized_mod
 The call, with the text on standard input:
 
 ```
-opencode run --pure -m <provider/model> --variant <level> --agent ask --title ask --format json
+opencode run --pure -m <provider/model> --variant <level> --agent ww-<12 random characters> --title ask --format json
 ```
 
 | Part | Why | Mark |
 |---|---|---|
 | `OPENCODE_CONFIG_CONTENT` with `{"permission": {"*": "deny"}}` | No tool is offered, and a call of one is refused as unavailable | Tried |
-| The agent `ask`, defined in the same variable with our sentence | Takes the place of OpenCode's long instructions | Tried |
+| An agent of our own, defined in the same variable with our sentence | Takes the place of OpenCode's long instructions. Its name is new for each call, because OpenCode merges agents of one name: an agent `ask` in the user's settings gave ours the tools back | Seen in the review; the name was tried |
+| `HOME` set to a new folder in the scratch folder, and no `XDG_` variable passed on | Everything below the home folder is out: see the table below | Tried |
 | `--title` | Otherwise OpenCode sends the text a second time to have a title made. Which model gets that request with a real provider is UNKNOWN | Tried |
 | `OPENCODE_DISABLE_CLAUDE_CODE=1` | Otherwise the user's `~/.claude/CLAUDE.md` is sent along | Tried |
-| `XDG_CONFIG_HOME` set to an empty folder | Otherwise the `AGENTS.md` in OpenCode's settings folder is sent along | Tried |
 | `OPENCODE_DISABLE_PROJECT_CONFIG=1` | Otherwise an `AGENTS.md` in any folder above the working folder is sent along | Tried |
 | `OPENCODE_DB=:memory:` | No conversation is kept | Tried |
-| `--pure` | No plugins | Documented |
+| `--pure`, in the check too | No plugins. A plugin of the user's ran in the check without it | Tried |
 | All forms of PRD-AO of naming a file or a command, a first line with `/`, a skill in `~/.claude` and `~/.agents` | Sent as text, in one request; the skill's words are not in it | Tried |
 
-Of the caller's variables it gets what DSGN-Y lists, `XDG_DATA_HOME`, `OPENCODE_AUTH_CONTENT`, and the ones that the list of models names as the login of the seat's own provider, such as `DEEPSEEK_API_KEY`. The key of another provider is not passed on. `OPENCODE_PERMISSION` of a calling session, which could allow tools again, stays out like every other. It runs in an empty temporary folder.
+**Where OpenCode reads settings**, by its source (tag `v1.19.5`; files below `packages/opencode/src` and `packages/core/src`), and what shuts each place:
 
-The empty settings folder has a price: a provider that the user defined in OpenCode's own settings file is not known here. The logins are in another folder and stay in use.
+| Place | Read in | What shuts it |
+|---|---|---|
+| `~/.config/opencode` and `~/.opencode`, or their `XDG_` places: settings, agents, commands, modes, plugins, skills, `AGENTS.md` | `config/config.ts`, `config/paths.ts`, `global.ts` | The new home folder |
+| `~/.claude`, `~/.agents`: instructions and skills | `session/instruction.ts`, `skill/index.ts` | The new home folder, and `OPENCODE_DISABLE_CLAUDE_CODE` |
+| `~/.cache/opencode`: the kept list of models, which can name the address and the program of a provider, and the packages it loaded | `models-dev.ts`, `npm.ts` | The new home folder |
+| `~/.npmrc`, and one in a folder above, for the packages that it loads | `npm-config.ts` | The new home folder; a `package.json` in it ends the search upwards |
+| `~/.gitconfig` and a repository above the working folder, whose settings can name a program | It starts `git` | The new home folder, and `GIT_CEILING_DIRECTORIES` |
+| `opencode.json`, `.opencode`, `AGENTS.md` in the working folder and above | `config/paths.ts`, `session/instruction.ts` | `OPENCODE_DISABLE_PROJECT_CONFIG` |
+| Its variables, such as `OPENCODE_CONFIG`, `OPENCODE_CONFIG_DIR`, `OPENCODE_PERMISSION`, `OPENCODE_MODELS_URL` | `config/config.ts`, `global.ts` | Not passed on (DSGN-Y) |
+| Settings of the account at OpenCode's own service, kept in its database | `config/config.ts` | `OPENCODE_DB=:memory:` |
+| Settings from the address of a login of the type `wellknown` | `config/config.ts` | That login is not passed on. Where the whole file has to be, the seat is refused |
+| `/etc/opencode`, on a Mac `/Library/Application Support/opencode` and `/Library/Managed Preferences`. They count last, above the variable of the call | `config/managed.ts` | Nothing can. The seat is refused when there is one |
+
+**The login.** OpenCode keeps all logins in the file `auth.json` of its data folder, or takes them from the variable `OPENCODE_AUTH_CONTENT`, which counts first (`auth/index.ts`). The adapter reads the file and gives OpenCode the one entry of the seat's provider in that variable, so nothing is written anywhere. An entry of the type `oauth` is one that OpenCode renews: it writes the new one into the file, and the old one is worth nothing then. For such a seat the new home folder holds a link to the user's file, and nothing is copied. The other logins of the file can then be read by OpenCode, which has no tool and no plugin in this call. That a renewed login goes through the link into the user's file is read in the source and was not tried, because no such login was at hand.
+
+Of the caller's variables it gets what DSGN-Y lists and the ones that the list of models names as the login of the seat's own provider, such as `DEEPSEEK_API_KEY`, in the check as in the call. `OPENCODE_PERMISSION` of a calling session, which could allow tools again, stays out like every other. It runs in an empty temporary folder.
+
+The new home folder has a price. A provider that the user defined in OpenCode's own settings file is not known here, and neither is a login that lies elsewhere below the home folder, such as `~/.aws`. OpenCode also fetches its list and one package of its own at each call: in the trial it asked for `models.dev`, `models.opencode.ai` and `registry.npmjs.org` beside the service of the seat. No request to these held the text.
 
 The event `step_finish` holds the tokens and why the model stopped; only `stop` is a complete answer. The tokens read are `input` and the two values under `cache` together, and the tokens written are `output` and `reasoning` together: for a text of 13,225 tokens `input` alone was 3 (seen with the real service, 2026-12-28). The events do not name the model.
 
@@ -163,15 +189,25 @@ codex exec --ephemeral --skip-git-repo-check --ignore-user-config --ignore-rules
 | `input_modalities` | Text only |
 | `base_instructions` | Our sentence |
 
-These features are switched off besides: `shell_tool`, `unified_exec`, `code_mode_host`, `multi_agent`, `sleep_tool`, `apps`, `plugins`, `image_generation`, `view_image`, `goals`, `hooks`, `skill_search`, `tool_suggest`, `browser_use`, `computer_use`, `in_app_browser`.
+These features are switched off besides: `shell_tool`, `unified_exec`, `code_mode_host`, `multi_agent`, `sleep_tool`, `apps`, `plugins`, `image_generation`, `view_image`, `goals`, `hooks`, `skill_search`, `tool_suggest`, `browser_use`, `computer_use`, `in_app_browser`, `shell_snapshot`. Without the last one, `codex exec` runs the start files of the user's shell, such as `~/.zshrc` (tried).
 
 Tried with `gpt-6.3-astra` in 0.180.0, and before with `gpt-6-astra` and `gpt-5.5` in 0.154.0: the only tool left is `request_user_input`, which answers that it is unavailable. The stand-in asked for commands, files, a patch and a subagent under 17 names. Codex refused each as an "unsupported call". The refusal comes from Codex's list of tools, before any sandbox, so it does not rest on the fact that the sandbox of the machine of the trial cannot start a command. OpenAI accepts a request in this form (two real calls, 2026-12-28).
 
 **Leaving out the user's text.** These settings are `false`: `include_environment_context`, `include_permissions_instructions`, `include_collaboration_mode_instructions`, `include_apps_instructions`, `skills.include_instructions`, `skills.bundled.enabled`. `project_doc_max_bytes` is 0. A text that holds `$name` of an installed skill still brings that skill's file, unless `skills.config` switches the file off by its path. The adapter lists every `SKILL.md` there that lies below the `skills` folder of Codex's settings, below `~/.agents/skills`, or below `/etc/codex/skills` ([its documentation](https://learn.chatgpt.com/docs/build-skills) names the last two). This was tried for the first folder.
 
-**What cannot be left out.** Codex sends the file `AGENTS.md` of its settings folder. No setting against it was found, neither in the documentation nor in the trial. A settings folder of our own would avoid it, but the login is in that folder, and Codex writes a renewed login there: a copy could end the user's login. So the check looks for the file, and for `AGENTS.override.md`, and says it. It is the only exception of PRD-AO (ARD-AR, point 11).
+**What cannot be left out.** Codex sends the file `AGENTS.md` of its settings folder. No setting against it was found, neither in the documentation nor in the trial. A settings folder of our own would avoid it, but the login is in that folder, and Codex writes a renewed login there: a copy could end the user's login. So the check looks for the file, and for `AGENTS.override.md`, and says it. It is the exception of PRD-AO for Codex (ARD-AR, point 11).
 
-**The right service.** `--ignore-user-config` leaves out `config.toml` with its router and its default model, and the login stays in use (documented; that a router is left out was tried). `OPENAI_BASE_URL` stands in the program; whether it leads Codex to another address is UNKNOWN. It does not matter: of the caller's variables Codex gets only what DSGN-Y lists, and `CODEX_HOME`. It runs in an empty temporary folder.
+**What refuses the seat.** By its source (tag `rust-v0.180.0`), Codex reads these although `--ignore-user-config` is given, and no option leaves them out:
+
+| Place | Read in | What it can do |
+|---|---|---|
+| `.env` in its settings folder | `arg0/src/lib.rs` | Sets variables above those of the call, all but `CODEX_*`. Its `HTTPS_PROXY` got every connection (tried) |
+| `config.toml`, `managed_config.toml` and `requirements.toml` in `/etc/codex`; the preferences `com.openai.codex` of a managed Mac | `config/src/loader` | Settings of an organization |
+| What an organization hands out with the login, kept in `cloud-config-bundle-cache.json` or `managed-config-*.json` of the settings folder | `cloud-config/src/cache.rs` | The same |
+
+The refusal for the last two rows was tried with stand-ins only; no managed account or machine was at hand.
+
+**The right service.** `--ignore-user-config` leaves out `config.toml` with its router and its default model, and the login stays in use (documented; that a router is left out was tried). `OPENAI_BASE_URL` stands in the program; whether it leads Codex to another address is UNKNOWN. `model_provider` is set to `openai` in the call, so that no other provider can be the default. Of the caller's variables Codex gets only what DSGN-Y lists, and `CODEX_HOME`. It runs in an empty temporary folder.
 
 **No background server.** Codex 0.180.0 runs the sessions of its window in a server of its own, `codex app-server`. `codex exec` does not use it. With such a server running for the same settings folder, `exec` spoke to the service itself and started no server. So the variables of the adapter are the ones that count, the time limit ends the real work, and nothing is left when the process group is ended (all tried).
 
@@ -197,8 +233,6 @@ The file `~/.ww/models.json` keeps the time of fetching and, for each model, the
 
 The file holds all providers, so a login that is made later finds its models there. What counts as a list stands in PRD-AT. The new and the gone models are found by comparing the old file with the new list, and are kept in the file with the time until the next comparison; which of them are shown is decided after that. The file is replaced in one step.
 
-At the moment of a refresh, `opencode models --refresh` is run too when OpenCode is there and `llm.provider` allows it, so that OpenCode knows the new models. Its result does not matter for the list.
-
 `ww models` asks the tools as the check does, but once for each tool, not for each model. OpenCode's models come from `opencode models --verbose`, which lists the providers with a login. The `openai` rows of the list hold models for pictures, speech and search too; the condition "has levels" of PRD-AS keeps them out.
 
 The newest of a family leaves out special forms, as PRD-AU says. On the list of 2026-12-28 this names the right model for the 15 families of OpenAI, Anthropic, DeepSeek and Z.AI that were looked at. Leaving out every name that is another one with something after it would name `claude-opus-5` in place of `claude-opus-5-6`.
@@ -209,15 +243,19 @@ This implements PRD-AQ and the ends of a call in PRD-AN.
 
 **Starting.** Every program is started without a shell and in a process group of its own. The variable `PWD` is set to its working folder. OpenCode takes its folder from `PWD` and not from the folder it is started in: with the caller's `PWD` it sent the path and the `AGENTS.md` of the caller's checkout (tried).
 
-**Which program.** One function finds the program of a tool. It takes the first one of the name on the PATH, follows its links, and compares both paths with the places of PRD-AP. The projects come from the catalog. A worktree is found by its file `.git`: it names a folder under `.git/worktrees/` of the checkout it belongs to, and the file `gitdir` there names the worktree back. Both are read as text, because `git` started in a folder of a session's choice reads settings that the session may have written. `settings._in_catalog` starts `git` today and stays as it is.
+**Which program.** One function finds the program of a tool. It takes the first one of the name on the PATH, follows its links, and compares both paths with the places of PRD-AP. The projects come from the catalog. A worktree is found by its file `.git`: it names a folder under `.git/worktrees/` of the checkout it belongs to, and the file `gitdir` there names the worktree back. Both are read as text, because `git` started in a folder of a session's choice reads settings that the session may have written. For the refusal of a program the first half is enough, since a false claim only leads to one more refusal. For the settings of a project it is not: `settings._in_catalog` asks for both, with a function in `src/ww/places.py` that starts no program. Before, it asked `git`, and a file `.git` that named the repository of a project was enough to have the settings beside it read. Such a file is read only when it is an ordinary one, and no more than 5000 bytes of it.
 
 A started program gets a PATH made of the folder its program was found in, before links are followed, and `/usr/local/bin`, `/usr/bin` and `/bin`. The first is needed because a tool installed with `npm` can be a script that looks for `node` beside it. With this PATH all three tools of the owner's machine start, and Claude Code and Codex find their login (tried, without a call to a model).
 
 **Variables.** A program gets only these of the caller, and what its adapter adds: `HOME`, `USER`, `LOGNAME`, `SHELL`, `TERM`, `TMPDIR`, `LANG` and those that begin with `LC_`; `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, through which a login can be kept; and for a network behind a proxy `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` in capital and small letters, `SSL_CERT_FILE`, `SSL_CERT_DIR` and `NODE_EXTRA_CA_CERTS`. A list of what must be taken out would never be complete. All three tools answered with the first two groups and the caller's `PATH` (tried); the third was not tried.
 
-The text goes to standard input. No argument holds any part of it.
+The text goes to standard input. No argument holds any part of it. The text, the output and the error output are files without a name in the folder for temporary files: they are gone with the last program that holds them. A pipe stays open as long as any program that the tool started holds it, and `ww ask` would wait for that one.
 
-**Stopping.** `src/ww/ask_run.py` starts and ends every program of `ww ask` and `ww models`, those of the check too. `_wait` in `src/ww/tasks.py` does something like it for the one program of `ww task run`, but it reads the standard output only and knows no threads; it stays as it is. With several programs in threads, Ctrl-C, TERM and HUP, the signal of a closed terminal, reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that has made a group or a session of its own is found by the list of processes: the command stops its own programs, reads which process started which, stops what it found, and looks again until nothing new is there; then it ends them all. Stopped first, none can start another one in between. Only one whose starter has already ended is not found. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
+**Stopping.** `src/ww/ask_run.py` starts and ends every program of `ww ask` and `ww models`, those of the check too. `_wait` in `src/ww/tasks.py` does something like it for the one program of `ww task run`, but it reads the standard output only and knows no threads; it stays as it is. With several programs in threads, Ctrl-C, TERM and HUP, the signal of a closed terminal, reach only the command itself, so the command keeps the groups it has started and ends each of them. A program that has made a group or a session of its own is found by the list of processes: the command stops its own programs, reads which process started which, stops what it found, and looks again until nothing new is there; then it ends them all. Stopped first, none can start another one in between. One whose starter has already ended is found by its group, and on Linux also by the variable `WW_ASK_RUN`, which each started program gets with a value of its own and hands on. Not found is one that has a session of its own, whose starter has ended, and that has taken this variable out or runs on a Mac. The same is done when a program has ended by itself.
+
+A signal that comes while a program is being started, or while the folder is taken, is held back until the number of the program or the folder is noted. From then on each end of the call writes the last `facts.json`.
+
+**What a service says of itself.** The name of the model that answered is cut to 100 characters and cleaned as a reason is. A number of tokens counts when it is a whole number from 0 to a million millions; anything else is "unknown". `facts.json` is written with a mark in place of a character that cannot be written, and a line that cannot be printed ends nothing. When `ww ask` is killed with the signal KILL it can end nothing; the started programs then run to their own end, and nobody reads the answers.
 
 **Keys.** `src/ww/redact.py` gets a second function beside `redact`, with the same patterns and the three gentler rules of PRD-AQ. It gives the text back together with the line and the kind of each place. `redact` itself does not change. The new function was tried in a draft: it takes out all 43 secrets of `tests/python/test_redact.py`, leaves its 18 ordinary texts, and changes one place in the 93 documents under `docs/features`, where `redact` changes seven. It runs once on the text, before the first program is started, and again on everything that a tool says before it is cut, printed or written. Cut first, half a key could stay that no rule knows.
 
@@ -317,4 +355,5 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.5.1 | 2026-12-28 | Follows PRD 0.6.0: how a program with a session of its own is ended, and the folder for temporary files in the record |
 | 0.5.2 | 2026-12-28 | DSGN-Y: `ww ask` ends its programs with a function of its own, and `_wait` stays as it is; DSGN-U: what Claude Code says of a level it does not know; DSGN-T: the level `persistent` |
 | 0.6.0 | 2026-12-28 | DSGN-Z: the calls from real sessions; the last trials with real services |
-| 0.6.3 | 2026-12-28 | DSGN-AA: a link to the design part on the record |
+| 0.7.0 | 2026-12-28 | After Fable's review of the code: DSGN-V: OpenCode's home folder of its own, all places it reads and how each is shut, its login; DSGN-U: the fixed address, the variables in `.claude.json`; DSGN-W: what refuses the seat, `shell_snapshot`; DSGN-Y: input and output as files, what a program leaves behind, signals, what a service says of itself, who is a worktree; DSGN-X: OpenCode's own list is left alone |
+| 0.7.1 | 2026-12-28 | DSGN-AA: a link to the design part on the record |
