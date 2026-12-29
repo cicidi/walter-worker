@@ -116,6 +116,10 @@
 <td><code>seats</code>, <strong><code>teams</code></strong>, <strong><code>team</code></strong>, <code>off</code>: which models <code>ww ask</code> knows by a short name, which of them have which role, and which are never asked</td>
 </tr>
 <tr>
+<td><code>statusline</code></td>
+<td><code>github</code>: whether the status bar asks GitHub for the pull request of the branch</td>
+</tr>
+<tr>
 <td><code>check</code></td>
 <td><code>tests_checkout</code>: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>); empty by default</td>
 </tr>
@@ -155,6 +159,10 @@
 <tr>
 <td><code>hooks.rules_file</code></td>
 <td><a href="../../feature-system/design/feature-system-design-standing-rules.html">feature-system design</a> <a class="id-ref" href="core-cli-design-skills.html#DSGN-L">DSGN-L</a></td>
+</tr>
+<tr>
+<td><code>statusline.github</code></td>
+<td><a href="../../ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.html#dsgn-e">claude-status-bar design</a> <a class="id-ref" href="core-cli-design.html#DSGN-E">DSGN-E</a></td>
 </tr>
 <tr>
 <td><code>profile</code>, <code>check.tests_checkout</code>, the plugin options, the tracker&#x27;s places</td>
@@ -223,6 +231,11 @@
 <td>0.9.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: a secret that is set and cannot be read has a reason (from IMPL-U of cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>statusline.github</code> (claude-status-bar <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
