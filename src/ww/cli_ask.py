@@ -157,3 +157,7 @@ def register_ask(main_group: click.Group) -> None:
             _json(teams.show(name))
         except Refused as exc:
             _refuse(exc)
+
+    from .cli_team import register_team
+
+    register_team(team)

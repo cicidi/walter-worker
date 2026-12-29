@@ -77,16 +77,26 @@ def _is_gone(pid: str | None) -> bool:
     return False
 
 
-def caller() -> tuple[str | None, str | None]:
-    """The tool and the session that this command runs in. The first tool that left a mark is the caller's."""
+def marks() -> tuple[str | None, str | None]:
+    """The tool that this command runs in, and what it left as the id of its session. The first tool that left a mark is the caller's."""
     env = os.environ.get
     if env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID") or env("CODEX_TOOL_CALL_ID"):
-        agent, session = "codex", env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID")
-    elif (env("WW_OPENCODE_SESSION") or env("OPENCODE_PID") or env("OPENCODE") == "1") and not _is_gone(env("OPENCODE_PID")):
-        agent, session = "opencode", env("WW_OPENCODE_SESSION")
-    else:
-        agent, session = "claude-code", None if _is_gone(env("CLAUDE_PID")) else env("CLAUDE_CODE_SESSION_ID")
-    return (agent, session) if re.fullmatch(r"[A-Za-z0-9_-]{1,80}", session or "") else (None, None)
+        return "codex", env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID")
+    if (env("WW_OPENCODE_SESSION") or env("OPENCODE_PID") or env("OPENCODE") == "1") and not _is_gone(env("OPENCODE_PID")):
+        return "opencode", env("WW_OPENCODE_SESSION")
+    if (env("CLAUDE_CODE_SESSION_ID") or env("CLAUDECODE")) and not _is_gone(env("CLAUDE_PID")):
+        return "claude-code", env("CLAUDE_CODE_SESSION_ID")
+    return None, None
+
+
+def is_id(session: str | None) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9_-]{1,80}", session or ""))
+
+
+def caller() -> tuple[str | None, str | None]:
+    """The tool and the session that this command runs in, or neither."""
+    agent, session = marks()
+    return (agent, session) if is_id(session) else (None, None)
 
 
 # ── the file of a call ──────────────────────────────────────────────────────

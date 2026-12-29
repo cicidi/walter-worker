@@ -12,10 +12,15 @@ from .db import active_minutes, get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
 
+
+def opencode_db() -> Path:
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "opencode" / "opencode.db"
+
+
 HOME = Path.home()
 BASE = places.folder() / "analytics"
 SESSIONS = BASE / "sessions"
-OPCODE_DB = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local" / "share") / "opencode" / "opencode.db"
+OPCODE_DB = opencode_db()
 CLAUDE_PROJECTS = claude_dir(HOME) / "projects"
 POLL_INTERVAL = 1800
 LOOKUP_LIMIT = 30_000  # characters; a lookup can stand at the end of a long command, and Claude Code cuts output here
