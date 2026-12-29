@@ -90,7 +90,7 @@
 <li><strong>Check.</strong> There is one record file. Its id has the form of <code>20261228T141502Z-3fa9c1</code>, and <code>out/facts.json</code> has the same id in the field <code>call</code>. While <code>astra</code> is held, the record already names three seats: <code>glm</code> and <code>opus</code> failed, <code>astra</code> running. After the call <code>astra</code> is done. Each seat has its name, tool, provider, the model asked, the model that answered, the level, the state, the time it ended, the seconds and the tokens read and written, as <code>facts.json</code> has them. A value that the stand-in did not give is empty. The call has the time it began.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_a_call_with_three_seats_has_one_record</code>, <code>test_the_record_changes_when_a_seat_ends</code></li>
 <li><strong>Before the code:</strong> fails: no record file is written, and <code>facts.json</code> has no <code>call</code>.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-df--a-call-without-a-good-seat-has-a-record-and-no-folder"></a><h5 id="TST-DF"><a id="tst-df"></a><a class="id-ref" href="#TST-DF">TST-DF</a> — A call without a good seat has a record and no folder</h5>
 <ul>
@@ -100,7 +100,7 @@
 <li><strong>Check.</strong> The call ends with code 2, and <code>out</code> does not exist. One record file names both seats as failed, each with its phrase of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_a_call_without_a_good_seat_has_a_record</code></li>
 <li><strong>Before the code:</strong> fails: there is no record.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dg--what-leaves-no-record"></a><h5 id="TST-DG"><a id="tst-dg"></a><a class="id-ref" href="#TST-DG">TST-DG</a> — What leaves no record</h5>
 <ul>
@@ -109,7 +109,7 @@
 <li><strong>Check.</strong> After each, the folder of the records holds no record file.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_what_asks_nothing_leaves_no_record</code></li>
 <li><strong>Before the code:</strong> passes already, because nothing is recorded yet. It guards these cases once <a class="id-ref" href="#TST-DE">TST-DE</a> passes.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dh--the-labels-are-in-the-record"></a><h5 id="TST-DH"><a id="tst-dh"></a><a class="id-ref" href="#TST-DH">TST-DH</a> — The labels are in the record</h5>
 <ul>
@@ -118,7 +118,7 @@
 <li><strong>Check.</strong> The first record has the three labels once, for the call, and both seats belong to it. The second record has three empty labels. The call with <code>--check</code> prints what it prints without the option and leaves no record. No call is refused because of the unknown team.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_labels.py"><code>tests/python/test_asks_labels.py</code></a>: <code>test_the_labels_are_in_the_record</code>, <code>test_a_check_ignores_the_labels</code></li>
 <li><strong>Before the code:</strong> fails: <code>ww ask</code> refuses the three options as unknown.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-di--a-label-never-stops-a-call"></a><h5 id="TST-DI"><a id="tst-di"></a><a class="id-ref" href="#TST-DI">TST-DI</a> — A label never stops a call</h5>
 <ul>
@@ -127,7 +127,7 @@
 <li><strong>Check.</strong> In every call the stand-in was started with the same text as in the reference run, and the exit code, the answer files and the standard output are the same. The record has: no label for the empty one; 200 and 40 characters for the long ones; a space in place of the line end, of the tab and of the bytes that are not UTF-8; and for the last one the text without the key, cut at 200 counted after the key was taken out. For each label that was cut, one line on the error output says so. No other label adds a line.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_labels.py"><code>tests/python/test_asks_labels.py</code></a>: <code>test_a_label_never_stops_a_call</code>, <code>test_a_long_label_is_cut_and_said</code></li>
 <li><strong>Before the code:</strong> fails: the options do not exist.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dj--what-the-record-file-does-not-keep"></a><h5 id="TST-DJ"><a id="tst-dj"></a><a class="id-ref" href="#TST-DJ">TST-DJ</a> — What the record file does not keep</h5>
 <ul>
@@ -137,7 +137,7 @@
 <li><strong>Check.</strong> None of the five marker words and neither key is in the record file. The field for the size has the number of characters of the text that the stand-in received. The record file, and the folder it lies in, give no right to the group or to others.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_the_record_file_keeps_no_text_and_no_name</code>, <code>test_only_the_user_reads_the_record</code></li>
 <li><strong>Before the code:</strong> fails: there is no record file to look at.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dk--what-a-service-says-is-cleaned"></a><h5 id="TST-DK"><a id="tst-dk"></a><a class="id-ref" href="#TST-DK">TST-DK</a> — What a service says is cleaned</h5>
 <ul>
@@ -146,7 +146,7 @@
 <li><strong>Check.</strong> The record has <code>gpt-x</code> for the first name, the name of <code>facts.json</code> with its 100 characters for the second, and no control character and no unwritable character for the others. The tokens are empty for the first three values and are 0 and 4096 for the last two. Every call ends as its reference run does.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_a_models_name_from_the_service_is_cut</code>, <code>test_tokens_are_whole_numbers_or_empty</code></li>
 <li><strong>Before the code:</strong> fails: there is no record. The call with the unwritable name ends with a traceback today, a fault that cicidi/walter-worker#272 repairs.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dl--each-failure-has-its-phrase"></a><h5 id="TST-DL"><a id="tst-dl"></a><a class="id-ref" href="#TST-DL">TST-DL</a> — Each failure has its phrase</h5>
 <ul>
@@ -155,7 +155,7 @@
 <li><strong>Check.</strong> The record has exactly the phrase of the row as the reason of the seat, and nothing of the sentence: the marker word is not in it. The full sentence stands in <code>facts.json</code>, where there is one, and in the output of the call, as before.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_reasons.py"><code>tests/python/test_asks_reasons.py</code></a>: <code>test_each_failure_of_the_check_has_its_phrase</code>, <code>test_each_failure_while_asking_has_its_phrase</code></li>
 <li><strong>Before the code:</strong> fails: there is no record and no phrase.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dm--the-caller-from-the-marks-of-one-tool"></a><h5 id="TST-DM"><a id="tst-dm"></a><a class="id-ref" href="#TST-DM">TST-DM</a> — The caller, from the marks of one tool</h5>
 <ul>
@@ -164,7 +164,7 @@
 <li><strong>Check.</strong> The record names the tool and the id of the row in <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>: the session itself; for the subagent and for the agent of Codex, the main session; for OpenCode without the plugin and for no marks, nobody; for the script, the session whose marks it inherited. A call without a caller has a record like the others.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_caller.py"><code>tests/python/test_asks_caller.py</code></a>: <code>test_the_caller_of_each_row</code>, <code>test_a_script_that_runs_on_keeps_its_session</code></li>
 <li><strong>Before the code:</strong> fails: no record names a caller.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dn--the-caller-with-the-marks-of-two-tools-or-of-an-ended-session"></a><h5 id="TST-DN"><a id="tst-dn"></a><a class="id-ref" href="#TST-DN">TST-DN</a> — The caller, with the marks of two tools or of an ended session</h5>
 <ul>
@@ -173,7 +173,7 @@
 <li><strong>Check.</strong> The caller is the session of Codex where Codex left a mark, else of OpenCode, else of Claude Code. With Claude Code and OpenCode without the plugin there is no caller. The ended session gives no caller; the running one is the caller. With the marks of an OpenCode whose process has ended, the session of Claude Code is the caller.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_caller.py"><code>tests/python/test_asks_caller.py</code></a>: <code>test_the_order_of_the_tools</code>, <code>test_an_ended_session_is_no_caller</code></li>
 <li><strong>Before the code:</strong> fails, as <a class="id-ref" href="#TST-DM">TST-DM</a>.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-do--calls-at-the-same-time-and-the-id-of-the-caller-stays"></a><h5 id="TST-DO"><a id="tst-do"></a><a class="id-ref" href="#TST-DO">TST-DO</a> — Calls at the same time, and the id of the caller stays</h5>
 <ul>
@@ -182,7 +182,7 @@
 <li><strong>Check.</strong> There are three record files with three ids, all with the same caller. The caller in each file is the same at its first and at its last writing.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_calls_at_once_are_separate_records</code></li>
 <li><strong>Before the code:</strong> fails: there are no records.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dp--a-record-that-cannot-be-written-disturbs-nothing"></a><h5 id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a> — A record that cannot be written disturbs nothing</h5>
 <ul>
@@ -191,7 +191,7 @@
 <li><strong>Check.</strong> In each case the exit code, the answer files, <code>facts.json</code> and the standard output are those of the reference run, and the held seat ends with its answer. For the troubles of the record, the error output has exactly one more line, which says that the call is not recorded and why. For the two troubles of the database it has none, and the record file is there.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_record_that_cannot_be_written_changes_nothing</code>, <code>test_an_error_of_another_kind_stops_no_seat</code>, <code>test_the_call_never_needs_the_database</code></li>
 <li><strong>Before the code:</strong> fails: no line says that the call is not recorded, and the troubles cannot be set up without the code that writes.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dq--a-record-that-hangs-holds-nothing-up"></a><h5 id="TST-DQ"><a id="tst-dq"></a><a class="id-ref" href="#TST-DQ">TST-DQ</a> — A record that hangs holds nothing up</h5>
 <ul>
@@ -200,7 +200,7 @@
 <li><strong>Check.</strong> The answers and <code>facts.json</code> are there at most 0.5 seconds later than in the reference run. The command ends at most 1.5 seconds later than in the reference run, with the same exit code, also when the signal TERM comes in that last second.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_record_that_hangs_holds_nothing_up</code></li>
 <li><strong>Before the code:</strong> fails: the writing that the test makes hang does not exist.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dr--nobody-sees-half-a-record"></a><h5 id="TST-DR"><a id="tst-dr"></a><a class="id-ref" href="#TST-DR">TST-DR</a> — Nobody sees half a record</h5>
 <ul>
@@ -209,7 +209,7 @@
 <li><strong>Check.</strong> Every reading of a record file gives a whole record with five seats. No reading gives a part of one or an empty file.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_record.py"><code>tests/python/test_asks_record.py</code></a>: <code>test_nobody_sees_half_a_record</code></li>
 <li><strong>Before the code:</strong> fails: there is no record file.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ds--when-only-a-later-writing-fails"></a><h5 id="TST-DS"><a id="tst-ds"></a><a class="id-ref" href="#TST-DS">TST-DS</a> — When only a later writing fails</h5>
 <ul>
@@ -218,7 +218,7 @@
 <li><strong>Check.</strong> The result of the call is that of the reference run, and <code>facts.json</code> says that both seats are done. The record file still says that both run. The line that the call is not recorded stands once on the error output. What a reader makes of this record after the call is judged in <a class="id-ref" href="#TST-EA">TST-EA</a>.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_never_disturbs.py"><code>tests/python/test_asks_never_disturbs.py</code></a>: <code>test_a_later_writing_that_fails_leaves_the_last_state</code></li>
 <li><strong>Before the code:</strong> fails: there is no record file.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dt--the-form-for-codex-takes-the-labels"></a><h5 id="TST-DT"><a id="tst-dt"></a><a class="id-ref" href="#TST-DT">TST-DT</a> — The form for Codex takes the labels</h5>
 <ul>
@@ -247,9 +247,9 @@
 <li><strong>Start.</strong> Three record files: a call of a stored session, one of a session that the database does not have, and one without a caller. A second database comes from before this part and has no table <code>asks</code>.</li>
 <li><strong>Action.</strong> The import runs, runs again, and then <code>ww analytics repair</code> runs. The import also runs on the older database.</li>
 <li><strong>Check.</strong> After the first import each asked seat is one row. The second import and the repair change no row and add none. The seats of the unknown session and of the call without a caller are stored too. The older database has the table and the rows afterwards.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_import.py</code>: <code>test_each_seat_is_one_row</code>, <code>test_a_second_import_and_a_repair_change_nothing</code>, <code>test_an_older_database_gets_the_table</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_each_seat_is_one_row</code>, <code>test_a_second_import_and_a_repair_change_nothing</code>, <code>test_an_older_database_gets_the_table</code></li>
 <li><strong>Before the code:</strong> fails: there is no table.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dw--what-the-database-does-not-keep"></a><h5 id="TST-DW"><a id="tst-dw"></a><a class="id-ref" href="#TST-DW">TST-DW</a> — What the database does not keep</h5>
 <ul>
@@ -258,7 +258,7 @@
 <li><strong>Check.</strong> None of the five marker words and neither key is in a row of the table <code>asks</code>. The rows have the size of the text and the fields that <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> lists.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_kept.py"><code>tests/python/test_asks_kept.py</code></a>: <code>test_the_rows_keep_no_text_and_no_name</code></li>
 <li><strong>Before the code:</strong> fails: there is no table.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dx--files-go-after-48-hours-and-not-before"></a><h5 id="TST-DX"><a id="tst-dx"></a><a class="id-ref" href="#TST-DX">TST-DX</a> — Files go after 48 hours, and not before</h5>
 <ul>
@@ -266,18 +266,18 @@
 <li><strong>Start.</strong> By the clock of the test: a call that began 49 hours ago and has ended; one of 47 hours that has ended; one of 49 hours whose seat is held and still runs. Also what a failed writing left behind and a record file of random bytes, each once 49 and once 47 hours old.</li>
 <li><strong>Action.</strong> The import runs.</li>
 <li><strong>Check.</strong> The file of the first call is gone and its seats are stored. The files of the second and third call are there. The two leftovers of 49 hours are gone, those of 47 hours are there. The import ends without an error and stores the good records in spite of the unreadable ones.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_import.py</code>: <code>test_a_file_goes_after_48_hours_when_it_is_stored</code>, <code>test_a_running_call_keeps_its_file</code>, <code>test_what_cannot_be_read_stops_no_import</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_a_file_goes_after_48_hours_when_it_is_stored</code>, <code>test_a_running_call_keeps_its_file</code>, <code>test_what_cannot_be_read_stops_no_import</code></li>
 <li><strong>Before the code:</strong> fails: nothing removes a file.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dy--a-seat-that-has-ended-never-goes-back-to-running"></a><h5 id="TST-DY"><a id="tst-dy"></a><a class="id-ref" href="#TST-DY">TST-DY</a> — A seat that has ended never goes back to running</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
 <li><strong>Action.</strong> The test reads a record file while its seat runs and keeps that state. The seat ends and an import stores it as done. Then the test hands the kept, older state to the import. In a second run, two imports are started at the same moment on twenty record files, ten times.</li>
 <li><strong>Check.</strong> The row stays done, with its end and its seconds. After the two imports at once, each seat is one row with the state of its file.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_import.py</code>: <code>test_an_older_state_does_not_undo_a_newer_one</code>, <code>test_two_imports_at_once</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_an_older_state_does_not_undo_a_newer_one</code>, <code>test_two_imports_at_once</code></li>
 <li><strong>Before the code:</strong> fails: there is no import.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-dz--a-running-row-whose-file-is-gone"></a><h5 id="TST-DZ"><a id="tst-dz"></a><a class="id-ref" href="#TST-DZ">TST-DZ</a> — A running row whose file is gone</h5>
 <ul>
@@ -285,9 +285,9 @@
 <li><strong>Start.</strong> A call whose seat is held was imported as running. A second call runs beside it and keeps its file.</li>
 <li><strong>Action.</strong> The test ends the first call with KILL and deletes its record file. The import runs. In a second run a call begins and is stored after the import has made its list of files.</li>
 <li><strong>Check.</strong> The row of the first call is failed with <code>broken off</code>. The row of the second call still says running, and so does that of the call that is not on the list.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_import.py</code>: <code>test_a_running_row_without_a_file_is_broken_off</code>, <code>test_a_call_that_began_after_the_list</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_import.py"><code>tests/python/test_asks_import.py</code></a>: <code>test_a_running_row_without_a_file_is_broken_off</code>, <code>test_a_call_that_began_after_the_list</code></li>
 <li><strong>Before the code:</strong> fails: there is no import.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ea--a-killed-call-is-shown-as-broken-off-and-only-shown"></a><h5 id="TST-EA"><a id="tst-ea"></a><a class="id-ref" href="#TST-EA">TST-EA</a> — A killed call is shown as broken off, and only shown</h5>
 <ul>
@@ -295,9 +295,9 @@
 <li><strong>Start.</strong> A call with two held seats, whose stand-in programs run on by themselves.</li>
 <li><strong>Action.</strong> The call gets the signal KILL. The test then asks for what the two surfaces show, without an import. Before it asks a second time, it puts a stand-in in place of the system&#x27;s answers, so that the process number of the call seems to belong to a living process. It asks the same for the call of <a class="id-ref" href="#TST-DS">TST-DS</a> after its end.</li>
 <li><strong>Check.</strong> Both seats are shown as failed with <code>broken off</code>, at the first asking after KILL, while the two stand-in programs still run, and also when the number seems to belong to a living process. The record file has the same bytes before and after the askings. The call of <a class="id-ref" href="#TST-DS">TST-DS</a> is shown as broken off too, while its <code>facts.json</code> says done.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_broken_off.py</code>: <code>test_a_killed_call_is_shown_as_broken_off</code>, <code>test_showing_writes_nothing</code>, <code>test_a_process_with_the_old_number_is_not_the_call</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_broken_off.py"><code>tests/python/test_asks_broken_off.py</code></a>: <code>test_a_killed_call_is_shown_as_broken_off</code>, <code>test_showing_writes_nothing</code>, <code>test_a_process_with_the_old_number_is_not_the_call</code></li>
 <li><strong>Before the code:</strong> fails: nothing shows an asked seat.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-eb--the-import-writes-when-a-broken-off-call-was-found"></a><h5 id="TST-EB"><a id="tst-eb"></a><a class="id-ref" href="#TST-EB">TST-EB</a> — The import writes when a broken-off call was found</h5>
 <ul>
@@ -305,18 +305,18 @@
 <li><strong>Start.</strong> The killed call of <a class="id-ref" href="#TST-EA">TST-EA</a>.</li>
 <li><strong>Action.</strong> The import runs with a clock of the test that stands three days after the call began. Then <code>ww session asked</code> and <code>ww session asked --json</code> print.</li>
 <li><strong>Check.</strong> Both seats are failed with <code>broken off</code> in the record and in the table. <code>found</code> is the time of that import. <code>ended</code> and <code>seconds</code> are empty. The text output says <code>found on</code> and that time for these seats, and gives no end.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_broken_off.py</code>: <code>test_the_import_writes_when_it_was_found</code>, <code>test_no_end_and_no_seconds_for_a_broken_off_seat</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_broken_off.py"><code>tests/python/test_asks_broken_off.py</code></a>: <code>test_the_import_writes_when_it_was_found</code>, <code>test_no_end_and_no_seconds_for_a_broken_off_seat</code></li>
 <li><strong>Before the code:</strong> fails: there is no import and no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ec--a-call-that-lives-is-never-broken-off"></a><h5 id="TST-EC"><a id="tst-ec"></a><a class="id-ref" href="#TST-EC">TST-EC</a> — A call that lives is never broken off</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a></li>
 <li><strong>Action.</strong> While a call with a held seat runs for five seconds, the test asks twenty times for what the surfaces show and runs the import five times, twice of them two imports at once.</li>
 <li><strong>Check.</strong> The seat is running in every answer and in the table. No import changes the record file. When the seat is let go, it becomes done everywhere.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_asks_broken_off.py</code>: <code>test_a_living_call_is_never_broken_off</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_broken_off.py"><code>tests/python/test_asks_broken_off.py</code></a>: <code>test_a_living_call_is_never_broken_off</code></li>
 <li><strong>Before the code:</strong> fails: nothing shows a seat and nothing imports.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ed--ww-session-asked-prints-what-was-asked"></a><h5 id="TST-ED"><a id="tst-ed"></a><a class="id-ref" href="#TST-ED">TST-ED</a> — <code>ww session asked</code> prints what was asked</h5>
 <ul>
@@ -324,18 +324,18 @@
 <li><strong>Start.</strong> Imported or not yet imported: two calls of one session with labels, one call of another session, one call without a caller, and one call whose seat is still held.</li>
 <li><strong>Action.</strong> <code>ww session asked</code>, the same with <code>--json</code>, with the whole id of the first session, and with its first 8 characters.</li>
 <li><strong>Check.</strong> Without a session, every asked seat is one line, the newest call first, the call without a caller and the running one among them. With the session, in both forms of its id, only its two calls are printed. <code>--json</code> gives a list in which every object has exactly the fields that <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a> names, with <code>null</code> for what is not known, the times in the form <code>2026-12-28T14:15:02Z</code>, and <code>state</code> as one of <code>running</code>, <code>done</code> and <code>failed</code>. A line of text names the role, the model, the time and the tokens.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_every_asked_seat_is_printed</code>, <code>test_the_calls_of_one_session</code>, <code>test_the_fields_of_the_data</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_every_asked_seat_is_printed</code>, <code>test_the_calls_of_one_session</code>, <code>test_the_fields_of_the_data</code></li>
 <li><strong>Before the code:</strong> fails: there is no command <code>ww session asked</code>.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-ee--ww-session-asked-nothing-to-print-an-unknown-session-a-broken-database"></a><h5 id="TST-EE"><a id="tst-ee"></a><a class="id-ref" href="#TST-EE">TST-EE</a> — <code>ww session asked</code>: nothing to print, an unknown session, a broken database</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></li>
 <li><strong>Action.</strong> The command with an empty database and no record. With a session that the database has and that asked nothing. With an id that neither the stored sessions nor the stored calls have, once as 8 characters and once as a whole id. With 7 characters of a stored id, and with 8 that fit two sessions. With the id of a session that is not stored yet and has one record file. With a database that cannot be read, and with one that cannot be written.</li>
 <li><strong>Check.</strong> Nothing to print: a sentence that says so and code 0, and <code>[]</code> with <code>--json</code>. The unknown id: code 2 in both forms, as for the short one and the one that fits two. The session that is not stored yet: its call is printed. The database that cannot be read or written: code 1 and a sentence that says so.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_nothing_to_print</code>, <code>test_an_unknown_session_is_refused</code>, <code>test_a_session_that_is_not_stored_yet</code>, <code>test_a_database_that_cannot_be_used</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_nothing_to_print</code>, <code>test_an_unknown_session_is_refused</code>, <code>test_a_session_that_is_not_stored_yet</code>, <code>test_a_database_that_cannot_be_used</code></li>
 <li><strong>Before the code:</strong> fails: there is no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="impl-as--ww-session-asked-note"></a><h4 id="IMPL-AS"><a id="impl-as"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AS">IMPL-AS</a> — <code>ww session asked-note</code></h4>
 <a id="tst-ef--adding-what-came-of-an-answer"></a><h5 id="TST-EF"><a id="tst-ef"></a><a class="id-ref" href="#TST-EF">TST-EF</a> — Adding what came of an answer</h5>
@@ -344,9 +344,9 @@
 <li><strong>Start.</strong> An imported call whose seat <code>astra</code> is done, and the broken-off seat of <a class="id-ref" href="#TST-EB">TST-EB</a>.</li>
 <li><strong>Action.</strong> <code>ww session asked-note CALL astra --points 7</code>; then <code>--accepted 3</code>; then <code>--chosen</code>; then <code>--points 9</code>; then <code>--not-chosen</code>. The commands run in an environment without the marks of any tool. One note with <code>--points 2</code> goes to the broken-off seat. Then an import and <code>ww analytics repair</code> run.</li>
 <li><strong>Check.</strong> After each command, <code>ww session asked --json</code> gives the new value and leaves the two others as they were. At the end <code>astra</code> has 9, 3 and not chosen, as text and as data, also after the import and the repair. The broken-off seat has its 2.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_a_note_replaces_one_value_and_keeps_the_others</code>, <code>test_notes_stay_after_import_and_repair</code>, <code>test_a_broken_off_seat_takes_a_note</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_a_note_replaces_one_value_and_keeps_the_others</code>, <code>test_notes_stay_after_import_and_repair</code>, <code>test_a_broken_off_seat_takes_a_note</code></li>
 <li><strong>Before the code:</strong> fails: there is no command <code>ww session asked-note</code>.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-eg--what-ww-session-asked-note-refuses"></a><h5 id="TST-EG"><a id="tst-eg"></a><a class="id-ref" href="#TST-EG">TST-EG</a> — What <code>ww session asked-note</code> refuses</h5>
 <ul>
@@ -354,9 +354,9 @@
 <li><strong>Start.</strong> <code>astra</code> is done and has 5 points and 2 accepted. <code>glm</code> failed with <code>not logged in</code>. <code>opus</code> still runs.</li>
 <li><strong>Action.</strong> One command for each: an id of a call that does not exist; the last six characters of the real id; a seat that the call did not ask; <code>opus</code>; <code>glm</code>; <code>--points -1</code>; <code>--points 4 --accepted 5</code>; <code>--accepted 6</code> alone; <code>--points 1</code> alone; no option at all. <code>--chosen --not-chosen</code> together is no refusal: the last one counts. Then, with a database that cannot be written, <code>--points 3</code>.</li>
 <li><strong>Check.</strong> Each of the first ten ends with code 2 and a reason, and the stored values of every seat are those from before. The last ends with code 1 and a sentence that says so.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_each_refusal_stores_nothing</code>, <code>test_a_note_into_a_database_that_cannot_be_written</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_each_refusal_stores_nothing</code>, <code>test_a_database_that_cannot_be_used</code></li>
 <li><strong>Before the code:</strong> fails: there is no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="tst-eh--where-the-two-commands-work"></a><h5 id="TST-EH"><a id="tst-eh"></a><a class="id-ref" href="#TST-EH">TST-EH</a> — Where the two commands work</h5>
 <ul>
@@ -364,9 +364,9 @@
 <li><strong>Start.</strong> walter-worker&#x27;s folder in the home of the test is read-only, as it is for a command inside a sandbox.</li>
 <li><strong>Action.</strong> <code>ww session asked</code> and <code>ww session asked-note CALL astra --points 1</code>. When the rule for Codex of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> is built, the test also reads the file of rules that <code>ww setup</code> writes.</li>
 <li><strong>Check.</strong> Both commands end with code 1 and say that they cannot write there. The file of rules names <code>ww ask</code> and no command of this part.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_session_asked.py</code>: <code>test_both_commands_need_to_write</code>; <code>tests/python/test_ask_from_codex.py</code>: <code>test_the_rule_names_no_command_of_the_record</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_both_commands_need_to_write</code>; <code>tests/python/test_ask_from_codex.py</code>: <code>test_the_rule_names_no_command_of_the_record</code></li>
 <li><strong>Before the code:</strong> fails: there are no commands. The second test waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a>.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2026-12-28 for the two commands; the rule for Codex waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a></li>
 </ul>
 <a id="impl-at--the-lines-on-the-web-page"></a><h4 id="IMPL-AT"><a id="impl-at"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a> — The lines on the web page</h4>
 <a id="tst-ei--which-calls-reach-which-card-and-what-reaches-none"></a><h5 id="TST-EI"><a id="tst-ei"></a><a class="id-ref" href="#TST-EI">TST-EI</a> — Which calls reach which card, and what reaches none</h5>
@@ -582,6 +582,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>The answers of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>: <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DN">TST-DN</a>, <a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a>, <a class="id-ref" href="#TST-EE">TST-EE</a> and <a class="id-ref" href="#TST-EG">TST-EG</a> say more; the open points are closed</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-DE">TST-DE</a> to <a class="id-ref" href="#TST-EH">TST-EH</a> without <a class="id-ref" href="#TST-DT">TST-DT</a> and <a class="id-ref" href="#TST-DU">TST-DU</a>: run and passed; the reference run is in the same home folder; <a class="id-ref" href="#TST-EG">TST-EG</a>: the name of a test</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -41,7 +41,7 @@ IMPL-AP comes first. After it each call leaves a record, and nobody reads it yet
 
 ## IMPL-AP — `ww ask` writes the record
 
-Status: todo
+Status: done 2026-12-28 (4fd14e44)
 
 The thread that keeps everything of the record beside the call, the record file, the lock, the id, the three options, the caller, and the cleaning of the labels and of what comes from a service (DSGN-AC, DSGN-AD, DSGN-AE). `facts.json` gets the field `call`. Each place that refuses or fails a seat says which phrase of PRD-BH applies to it; the review counted 56 in six files. The help text of `ww ask` names the three options and says that `--about` is kept. When IMPL-AN is built before this task, its allowed form gets the three options here.
 
@@ -71,7 +71,7 @@ Verify: with the real OpenCode, a stand-in service and a home folder of its own,
 
 ## IMPL-AR — The table, the import and `ww session asked`
 
-Status: todo
+Status: done 2026-12-28 (200a68e7)
 
 The table `asks`; the function that takes in the files, closes a record that was broken off and removes old files; its call in the three imports; and the command that prints (DSGN-AE, DSGN-AF, DSGN-AH). README and the list of features name both commands of this part.
 
@@ -85,7 +85,7 @@ Verify: PRD-BJ, PRD-BL, PRD-BE for the database, and `broken off` of PRD-BH are 
 
 ## IMPL-AS — `ww session asked-note`
 
-Status: todo
+Status: done 2026-12-28 (200a68e7)
 
 What came of an answer (DSGN-AH).
 
@@ -145,3 +145,4 @@ Verify: the acceptance list of cicidi/walter-worker#277 is met, point by point, 
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First version: IMPL-AP to IMPL-AV (cicidi/walter-worker#277) |
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): the thread and the lock in IMPL-AP, what is expected from cicidi/walter-worker#272, the README in IMPL-AR, the interactive Codex and the KILL without the paid key in IMPL-AV |
+| 0.3.0 | 2026-12-28 | IMPL-AP, IMPL-AR and IMPL-AS are built |

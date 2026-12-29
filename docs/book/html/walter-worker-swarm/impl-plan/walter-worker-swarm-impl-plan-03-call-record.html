@@ -74,7 +74,7 @@
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-AP">IMPL-AP</a> comes first. After it each call leaves a record, and nobody reads it yet. <a class="id-ref" href="#IMPL-AR">IMPL-AR</a> makes the records readable as data and takes care that the files do not pile up, so <a class="id-ref" href="#IMPL-AP">IMPL-AP</a> and <a class="id-ref" href="#IMPL-AR">IMPL-AR</a> belong in one pull request. <a class="id-ref" href="#IMPL-AQ">IMPL-AQ</a> shares no file with them and can be built beside them; only its last check needs <a class="id-ref" href="#IMPL-AP">IMPL-AP</a>. <a class="id-ref" href="#IMPL-AS">IMPL-AS</a> adds what came of an answer; from here on cicidi/walter-worker#279 has what it needs. These four do not touch the dashboard and need not wait for cicidi/walter-worker#275. <a class="id-ref" href="#IMPL-AT">IMPL-AT</a> and then <a class="id-ref" href="#IMPL-AU">IMPL-AU</a> bring the lines to the web page and to the terminal, in a second pull request. <a class="id-ref" href="#IMPL-AV">IMPL-AV</a> tries all of it with real sessions.</p>
 <a id="impl-ap--ww-ask-writes-the-record"></a><h3 id="IMPL-AP"><a id="impl-ap"></a><a class="id-ref" href="#IMPL-AP">IMPL-AP</a> — <code>ww ask</code> writes the record</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28 (4fd14e44)</p>
 <p>The thread that keeps everything of the record beside the call, the record file, the lock, the id, the three options, the caller, and the cleaning of the labels and of what comes from a service (<a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AC">DSGN-AC</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AD">DSGN-AD</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AE">DSGN-AE</a>). <code>facts.json</code> gets the field <code>call</code>. Each place that refuses or fails a seat says which phrase of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a> applies to it; the review counted 56 in six files. The help text of <code>ww ask</code> names the three options and says that <code>--about</code> is kept. When <a class="id-ref" href="walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> is built before this task, its allowed form gets the three options here.</p>
 <p>Two faults are repaired in cicidi/walter-worker#272 and expected from there: a model&#x27;s name with a character that cannot be written stops the other seats and leaves <code>facts.json</code> without its end, and the names of roles in <code>ask.teams</code> have no rule. When the first is missing, this task cannot meet <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a>.</p>
 <p>Depends on: <a class="id-ref" href="walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AI">IMPL-AI</a></p>
@@ -89,14 +89,14 @@
 <p>Files: <code>.opencode/coworker-analytics/index.ts</code> and its tests. Documents: walter-worker design, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-N">DSGN-N</a>.</p>
 <p>Verify: with the real OpenCode, a stand-in service and a home folder of its own, a command of the main session and one of an agent both get the main session&#x27;s id. The time that this adds to the first and to a later command of a session is measured and written into <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AD">DSGN-AD</a>. The hooks that the plugin has already work as before.</p>
 <a id="impl-ar--the-table-the-import-and-ww-session-asked"></a><h3 id="IMPL-AR"><a id="impl-ar"></a><a class="id-ref" href="#IMPL-AR">IMPL-AR</a> — The table, the import and <code>ww session asked</code></h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28 (200a68e7)</p>
 <p>The table <code>asks</code>; the function that takes in the files, closes a record that was broken off and removes old files; its call in the three imports; and the command that prints (<a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AE">DSGN-AE</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AF">DSGN-AF</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AH">DSGN-AH</a>). README and the list of features name both commands of this part.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AP">IMPL-AP</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AS">IMPL-AS</a>, <a class="id-ref" href="#IMPL-AT">IMPL-AT</a></p>
 <p>Files: <a href="../../../../../src/ww/asks.py"><code>src/ww/asks.py</code></a>, <a href="../../../../../src/ww/analytics/db.py"><code>src/ww/analytics/db.py</code></a>, <a href="../../../../../src/ww/analytics/auto_import.py"><code>src/ww/analytics/auto_import.py</code></a>, <a href="../../../../../src/ww/cli_analytics.py"><code>src/ww/cli_analytics.py</code></a>, <a href="../../../../../src/ww/cli_session.py"><code>src/ww/cli_session.py</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, and tests. Documents: analytics-listener design, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-C">DSGN-C</a> and <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-E">DSGN-E</a>; the <a href="../../walter-worker/prd/walter-worker-prd-feature-list.html">list of features</a>.</p>
 <p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> for the database, and <code>broken off</code> of <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a> are met. A database from before this task gets the table when it is opened. The test that compares the list of features with the README passes.</p>
 <a id="impl-as--ww-session-asked-note"></a><h3 id="IMPL-AS"><a id="impl-as"></a><a class="id-ref" href="#IMPL-AS">IMPL-AS</a> — <code>ww session asked-note</code></h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-28 (200a68e7)</p>
 <p>What came of an answer (<a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AH">DSGN-AH</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AR">IMPL-AR</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AV">IMPL-AV</a></p>
@@ -138,6 +138,11 @@
 <td>0.2.0</td>
 <td>2026-12-28</td>
 <td>After the review by Fable (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>): the thread and the lock in <a class="id-ref" href="#IMPL-AP">IMPL-AP</a>, what is expected from cicidi/walter-worker#272, the README in <a class="id-ref" href="#IMPL-AR">IMPL-AR</a>, the interactive Codex and the KILL without the paid key in <a class="id-ref" href="#IMPL-AV">IMPL-AV</a></td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AP">IMPL-AP</a>, <a class="id-ref" href="#IMPL-AR">IMPL-AR</a> and <a class="id-ref" href="#IMPL-AS">IMPL-AS</a> are built</td>
 </tr>
 </tbody></table></div>
       </div>
