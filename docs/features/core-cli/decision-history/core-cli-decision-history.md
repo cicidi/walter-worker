@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Core CLI — Decision History
 
-Decisions about the configuration commands. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about the configuration commands. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. ARD-Q to ARD-W, on one settings file and its page, are in [part 02](core-cli-decision-history-02-settings-page.md).
 
 ## Decision Log
 
@@ -119,3 +119,4 @@ The thirty skills of that time gave the same facts in different places: the trig
 | 0.7 | 2026-12-26 | ARD-O: "off by default" changed by claude-status-bar ARD-C |
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | ARD-P added |
+| 0.9.0 | 2026-12-28 | Part 02 added: ARD-Q to ARD-W (cicidi/walter-worker#302) |

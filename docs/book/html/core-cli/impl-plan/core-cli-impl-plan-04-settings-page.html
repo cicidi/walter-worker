@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — Implementation Plan, part 04 (one settings file and its page) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings-page.html">Core CLI — PRD: one settings file and its page</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history-02-settings-page.html">Core CLI — Decision History, part 02 (one settings file and its page)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-secrets.html">Core CLI — Design: secrets in the settings</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings-page.html">Core CLI — Design: one settings file and its page</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-impl-plan-04-settings-page.html" aria-current="page">Core CLI — Implementation Plan, part 04 (one settings file and its page)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>impl-plan</span> / <span>Core CLI — Implementation Plan, part 04 (one settings file and its page)</span></nav>
+    <article class="doc" data-doc="core-cli/impl-plan/core-cli-impl-plan-04-settings-page">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — Implementation Plan, part 04 (one settings file and its page)</h1>
+        <p class="source">Canonical: docs/features/core-cli/impl-plan/core-cli-impl-plan-04-settings-page.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--implementation-plan-part-04-one-settings-file-and-its-page">Core CLI — Implementation Plan, part 04 (one settings file and its page)</h2>
+<p>This is a part of the <a href="core-cli-impl-plan.html">implementation plan</a>. It builds the design parts on <a href="../design/core-cli-design-settings-page.html">the file and the page</a> and on <a href="../design/core-cli-design-secrets.html">secrets</a> (cicidi/walter-worker#302). Identifiers go on from part 03, which ends at <a class="id-ref" href="core-cli-impl-plan-03-skills.html#IMPL-T">IMPL-T</a>. The test plan is not written yet; until it is, the line <code>Verify:</code> of each task says what has to be shown.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>A hook reads the settings with Python&#x27;s standard library, and any error lets the tool call through.</li>
+<li>After every task an older <code>ww</code>, the hooks of a running session and the OpenCode plugin still work with the values that the user set.</li>
+<li>The web page and the terminal page ask the same function and change through the same function.</li>
+<li>A new setting has a title, a group and a level, or a test fails.</li>
+<li>No test reads the settings, the keys or the key store of the person who runs it. Values of secrets in tests are invented.</li>
+<li>No document, message or pull request says more about secrets than <a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>Every task is done; the names on the page are the names that <code>ww config show</code> lists; an invented secret that went through every page, command, copy and import is found nowhere but in its own file.</p>
+<h3 id="execution-order">Execution order</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Step</th>
+<th>Tasks</th>
+<th>What the user has after it</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><a class="id-ref" href="#IMPL-U">IMPL-U</a></td>
+<td>The dashboard no longer opens when its password cannot be found</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a class="id-ref" href="#IMPL-V">IMPL-V</a>, <a class="id-ref" href="#IMPL-W">IMPL-W</a></td>
+<td>A page that shows and explains every setting; changes no longer get lost</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a class="id-ref" href="#IMPL-X">IMPL-X</a></td>
+<td>Every setting can be changed on the page, and the Flags page is part of it</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, then <a class="id-ref" href="#IMPL-Z">IMPL-Z</a></td>
+<td>One file with the new name</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a class="id-ref" href="#IMPL-AA">IMPL-AA</a>, then <a class="id-ref" href="#IMPL-AB">IMPL-AB</a> and <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></td>
+<td>Secrets as a path or a hash, and taken out of what a model sees</td>
+</tr>
+<tr>
+<td>any time after 2</td>
+<td><a class="id-ref" href="#IMPL-AD">IMPL-AD</a></td>
+<td>Every model can be chosen</td>
+</tr>
+<tr>
+<td>last, one release after 4</td>
+<td><a class="id-ref" href="#IMPL-AE">IMPL-AE</a></td>
+<td>No older place is left</td>
+</tr>
+</tbody></table></div>
+<p><strong>What waits for other work:</strong></p>
+<div class="table-wrap"><table><thead><tr>
+<th>Work</th>
+<th>What waits</th>
+<th>Why</th>
+</tr></thead><tbody>
+<tr>
+<td>#272, <code>feat/272-ask-any-model</code></td>
+<td>all but <a class="id-ref" href="#IMPL-U">IMPL-U</a></td>
+<td>It adds the section <code>ask</code> and a new kind of setting to <code>settings.py</code>, and this branch stands on it</td>
+</tr>
+<tr>
+<td>#301, <code>fix/301-llm-timeout</code></td>
+<td><a class="id-ref" href="#IMPL-V">IMPL-V</a> and what follows it; <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></td>
+<td>It adds <code>llm.timeout</code> and limits for a number to <code>settings.py</code>, and changes the callers of the model</td>
+</tr>
+<tr>
+<td>#286, <code>feat/286-agents-files</code></td>
+<td>nothing has to wait; <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and <a class="id-ref" href="#IMPL-AB">IMPL-AB</a> are not worked on at the same time as its tasks</td>
+<td>Both change <code>on-session-start.sh</code> and the OpenCode plugin. #286 moves the text files for models and not the settings. The <code>tracker:</code> line of a project moves with it</td>
+</tr>
+<tr>
+<td>the-super-lab</td>
+<td><a class="id-ref" href="#IMPL-AE">IMPL-AE</a></td>
+<td>Two of its tools read <code>flags.json</code>; they must read the new file first, with a ticket there</td>
+</tr>
+</tbody></table></div>
+<p><a class="id-ref" href="#IMPL-U">IMPL-U</a> touches only the dashboard and can be merged before all of them.</p>
+<a id="impl-u-a-password-that-cannot-be-found-closes-the-dashboard"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> A password that cannot be found closes the dashboard</h3>
+<p>Status: todo</p>
+<p>The server answers 503 with a message when <code>dashboard.password</code> is set and leads to no value. <code>ww analytics dashboard --host</code> asks the settings and not only the variable (<a href="../design/core-cli-design-secrets.html#dsgn-z">DSGN-Z</a>, <a href="../design/core-cli-design-secrets.html#dsgn-ab">DSGN-AB</a>).</p>
+<p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
+<p>Verify: with a command that fails as the password, every page answers 503, also under the name <code>localhost</code>; with a command that works, <code>--host 0.0.0.0</code> starts and asks for the password; without a password everything is as before.</p>
+<a id="impl-v-the-page-that-shows-everything"></a><h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> The page that shows everything</h3>
+<p>Status: todo</p>
+<p>Every setting gets its title, group, level, time of effect and question in <code>settings.py</code> (<a href="../design/core-cli-design-settings-page.html#dsgn-w">DSGN-W</a>). <code>GET /api/v2/settings</code>, <code>pages-settings.js</code> and the terminal page show all of them with value, default and source, the line for searching and the filters. Nothing can be changed there yet; the row says the command. The Flags page stays, and the new page links to it.</p>
+<p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></p>
+<p>Verify: a test compares the names on both pages with <code>ww config show</code>; a setting without a title fails a test; in the browser and in the terminal, a value from a variable, from a project and from the default each say so; each &quot;restart&quot; in the table of <a class="id-ref" href="../design/core-cli-design-settings-page.html#DSGN-W">DSGN-W</a> is confirmed or corrected.</p>
+<a id="impl-w-changing-the-file-safely"></a><h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> Changing the file safely</h3>
+<p>Status: todo</p>
+<p><code>set_user</code> takes the lock, reads again, compares with the value that the caller saw, copies the file and writes (<a href="../design/core-cli-design-settings-page.html#dsgn-v">DSGN-V</a>). A setting can be taken out of the file. The careful settings get their value for a file that cannot be read.</p>
+<p><strong>Depends on:</strong> none <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a></p>
+<p>Verify: two processes with 300 changes each lose none in ten runs; a changed value is refused; a damaged file stays byte for byte, and <code>memory.capture</code>, set to off before, stays off; <code>ww restore config</code> brings back the state before.</p>
+<a id="impl-x-changing-on-the-page"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> Changing on the page</h3>
+<p>Status: todo</p>
+<p><code>POST /api/v2/settings/{name}</code> with its errors, the three levels, the check of <code>Origin</code>, and the question before a dangerous change, in the function that both pages use (<a href="../design/core-cli-design-settings-page.html#dsgn-x">DSGN-X</a>). The Flags page goes; its address and its name in the terminal lead to Settings.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-V">IMPL-V</a>, <a class="id-ref" href="#IMPL-W">IMPL-W</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
+<p>Verify: every error of the table once; a setting of level M is refused from another address, also with the password, and one of level T from the browser on this machine; a test goes through every switch that was on the Flags page; Playwright clicks through every group, and the terminal page is driven by its test.</p>
+<a id="impl-y-the-new-name"></a><h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> The new name</h3>
+<p>Status: todo</p>
+<p><code>ww-config.json</code> is read, first by the settings module and by the four hooks that read the file; the first change moves the old file and leaves the link (<a href="../design/core-cli-design-settings-page.html#dsgn-u">DSGN-U</a>). A project&#x27;s file is read under both names. <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> reads the new name first.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></p>
+<p>Verify: the version before this one, installed in a second environment, reads and writes the same file after the move; a move that is stopped after each of its steps is finished by the next change; a file that is a link into another folder stays one; <code>ww restore config-move</code> and the older version give the state before.</p>
+<a id="impl-z-the-other-switches-move-in"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> The other switches move in</h3>
+<p>Status: todo</p>
+<p><code>flags.json</code>, <code>opencode.enabled</code>, <code>sdd_scope</code>, the two plugin options as they are mirrored, and the two empty files are taken over; the old copies are written; <code>ww check</code> and the page name an old copy that differs. <code>ww flag</code> writes the new file. The start hook stops copying the options at the same moment (<a href="../design/core-cli-design-settings-page.html#dsgn-t">DSGN-T</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Verify: a skill that was off is off for the new and the older <code>skill_gate.py</code>; OpenCode with the older plugin keeps its switch; an option still set in Claude Code changes nothing after the move; no switch from the table in <a class="id-ref" href="../design/core-cli-design-settings-page.html#DSGN-T">DSGN-T</a> is read from its older place by the new program.</p>
+<a id="impl-aa-secrets-as-a-path-and-as-a-hash"></a><h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> Secrets as a path and as a hash</h3>
+<p>Status: todo</p>
+<p>The forms <code>{&quot;path&quot;}</code> and <code>{&quot;hash&quot;}</code>, <code>ww config secret</code>, the row of a secret on both pages, and a copy of the file without a text that somebody wrote into it (<a href="../design/core-cli-design-secrets.html#dsgn-z">DSGN-Z</a>). It builds the refusal of a text; an answer to <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> that allows one adds it.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></p>
+<p>Verify: a login with the right and a wrong password against the hash, and the time of a request after the first; a file that others can read is refused; the value stands in no answer of the interface, no output, no copy and not in the list of processes.</p>
+<a id="impl-ab-values-taken-out-of-what-a-model-sees"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> Values taken out of what a model sees</h3>
+<p>Status: todo</p>
+<p>The cleaning in the hooks of the three tools, in the import, in <code>redact.py</code> and in the environment of the agents that <code>ww</code> starts; the count in <code>ww check</code> and <code>ww analytics clean-secrets</code> (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>, <a href="../design/core-cli-design-secrets.html#dsgn-ab">DSGN-AB</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> <strong>Blocks:</strong> none</p>
+<p>Verify: the 18 ways of the trial, run again with the real hooks in each tool, give the result of the table in <a class="id-ref" href="../design/core-cli-design-secrets.html#DSGN-AA">DSGN-AA</a> or a better one, and the table is corrected if not; the time that the hook adds to a tool call is measured and written down; an agent started by <code>ww run</code> has none of the variables.</p>
+<a id="impl-ac-a-rule-in-the-tools"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> A rule in the tools</h3>
+<p>Status: todo</p>
+<p><code>ww setup</code> offers the rule that forbids <code>~/.ww/secrets</code> in Claude Code and OpenCode, and <code>--remove</code> takes it out. Not begun before <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a> is answered, because it writes into other programs&#x27; settings.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> <strong>Blocks:</strong> none</p>
+<p>Verify: the user&#x27;s own rules stay in place and in order; <code>cat</code> of the file is refused in both tools; after <code>--remove</code> the file is as it was.</p>
+<a id="impl-ad-every-model-can-be-chosen"></a><h3 id="IMPL-AD"><a id="impl-ad"></a><a class="id-ref" href="#IMPL-AD">IMPL-AD</a> Every model can be chosen</h3>
+<p>Status: todo</p>
+<p><code>llm.jobs</code>, <code>llm.fallback_model</code> and <code>llm.agent_model</code>, with the names from the list of <code>ww models</code> offered on the page (<a href="../design/core-cli-design-settings-page.html#dsgn-y">DSGN-Y</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-V">IMPL-V</a> <strong>Blocks:</strong> none</p>
+<p>Verify: with a stand-in service, each kind of work asks for the model that is set for it, and for today&#x27;s model when nothing is set; a search of the code finds no other fixed model name than the one for searching notes.</p>
+<a id="impl-ae-the-older-places-end"></a><h3 id="IMPL-AE"><a id="impl-ae"></a><a class="id-ref" href="#IMPL-AE">IMPL-AE</a> The older places end</h3>
+<p>Status: todo</p>
+<p>The options leave the plugin&#x27;s manifest, the old copies are no longer written and are removed after a backup, and the message at the first session names the page. One release after <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, and when the-super-lab reads the new file.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> <strong>Blocks:</strong> none</p>
+<p>Verify: a new installation has no <code>flags.json</code>; an update from the version before keeps every value; the-super-lab&#x27;s two tools follow a flag that was changed on the page.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First draft: <a class="id-ref" href="#IMPL-U">IMPL-U</a> to <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> (cicidi/walter-worker#302)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-impl-plan-03-skills.html"><span class="label">Previous</span>Core CLI — Implementation Plan, part 03 (the shipped skills)</a><a class="next" href="../test-plan/core-cli-test-plan.html"><span class="label">Next</span>Core CLI — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

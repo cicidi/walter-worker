@@ -146,6 +146,14 @@ Moved on 2026-12-26 to [claude-status-bar DSGN-A](../../ui/features/claude-statu
 
 In the part [the settings file](core-cli-design-settings.md): the order in which the places of a setting are asked, the sections of the file, secrets, and `ww config`.
 
+### DSGN-T to DSGN-Y — One settings file and its page
+
+In the part [the settings page](core-cli-design-settings-page.md): the file `ww-config.json`, the page, and who may change what. Not built.
+
+### DSGN-Z to DSGN-AB — Secrets in the settings
+
+In the part [secrets](core-cli-design-secrets.md): how a secret is kept, and what keeps a model away from it. Not built.
+
 ### DSGN-L to DSGN-P — The shipped skills
 
 In the part [the shipped skills](core-cli-design-skills.md): what `skills/` holds, the frontmatter schema, the checks on a skill's text, the file `skill new` writes, and the record of a proposed skill.
@@ -226,6 +234,11 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** drop the option. Built by IMPL-S. | cicidi | no |
 | QUES-AI | `usage.json` says `state: pending` right after the user approved the skill. Write `active`? | The Evolution page counts only `active` skills, so an approved one is not counted until its state is changed there (`src/ww/dashboard/queries_evolution.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built by IMPL-S. | cicidi | no |
 | QUES-AJ | In a checkout, `sync` replaces a copy in `~/.ww/skills/` that has the name of a shipped skill, also one the user edited. Take a backup first? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built (DSGN-C). | cicidi | no |
+| QUES-AK | May the value of a key stand in `ww-config.json` itself (#302: "path here, or config in the json")? | Proposed: no. The page writes it into a file of its own and the settings hold the path; the password stands there as a hash (DSGN-Z, ARD-W). | cicidi | no |
+| QUES-AL | No model can be kept from reading a key that `ww` uses. Is protection against accidents enough, and may `ww setup` add a rule to the tools' settings? | Proposed: yes to both, and the owner tries the sandbox once by hand (DSGN-AA). IMPL-AC waits for the answer. | cicidi | no |
+| QUES-AM | May settings be changed from another machine with the dashboard's password? | Proposed: only the harmless ones, level N in DSGN-W (ARD-U). | cicidi | no |
+| QUES-AN | May the two options of the plugin in Claude Code go away, so that the page is the only place? | Proposed: yes, as the last step (ARD-T, IMPL-AE). | cicidi | no |
+| QUES-AO | Should the servers, skills and permissions in `coworker.yaml` move into `ww-config.json` too? | Proposed: no, they describe other programs' files (ARD-S). | cicidi | no |
 
 ## Reversibility
 
@@ -279,3 +292,4 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.31.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.32.0 | 2026-12-27 | DSGN-I: the home folder is no project, the first summary is written, a slash in the task; QUES-H and QUES-L answered |
 | 0.33.0 | 2026-12-27 | DSGN-B and `status`: the global file no longer counts as the file of a project; `project add <folder>`; `skill import` of a `skill.md`; the setting `llm.keep_claude_env` |
+| 0.34.0 | 2026-12-28 | Two parts added: DSGN-T to DSGN-Y, DSGN-Z to DSGN-AB; QUES-AK to QUES-AO (cicidi/walter-worker#302) |

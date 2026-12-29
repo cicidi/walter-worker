@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — Decision History, part 02 (one settings file and its page) · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings-page.html">Core CLI — PRD: one settings file and its page</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-decision-history-02-settings-page.html" aria-current="page">Core CLI — Decision History, part 02 (one settings file and its page)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-secrets.html">Core CLI — Design: secrets in the settings</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings-page.html">Core CLI — Design: one settings file and its page</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-04-settings-page.html">Core CLI — Implementation Plan, part 04 (one settings file and its page)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>decision-history</span> / <span>Core CLI — Decision History, part 02 (one settings file and its page)</span></nav>
+    <article class="doc" data-doc="core-cli/decision-history/core-cli-decision-history-02-settings-page">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — Decision History, part 02 (one settings file and its page)</h1>
+        <p class="source">Canonical: docs/features/core-cli/decision-history/core-cli-decision-history-02-settings-page.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--decision-history-part-02-one-settings-file-and-its-page">Core CLI — Decision History, part 02 (one settings file and its page)</h2>
+<p>This is a part of the <a href="core-cli-decision-history.html">decision history</a>. It holds the decisions on cicidi/walter-worker#302. Newest first. <a class="id-ref" href="#ARD-Q">ARD-Q</a> is the owner&#x27;s. The others are the author&#x27;s choices for the design; the owner has not confirmed them, and each names the open question under which the owner can say otherwise.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
+<td>2026-12-28</td>
+<td>A secret is kept as a path, and the dashboard&#x27;s password as a hash. walter-worker takes the values out of what a model sees, and says plainly that a session that tries can still read a key.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-V">ARD-V</a></td>
+<td>2026-12-28</td>
+<td><code>walter-worker.json</code> becomes <code>ww-config.json</code> and leaves a link under the old name. Older places that older programs still read get a copy for one release.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
+<td>2026-12-28</td>
+<td>A setting has one of three levels: any browser with the password, only a browser on this machine, only outside the browser.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
+<td>2026-12-28</td>
+<td>The two options of the plugin in Claude Code are taken over once and then given up.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-S">ARD-S</a></td>
+<td>2026-12-28</td>
+<td>Rules, projects, features and what <code>ww sync</code> writes into the tools stay in files of their own. The PR mode stays with the typed command, the status line in Claude Code&#x27;s file.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-R">ARD-R</a></td>
+<td>2026-12-28</td>
+<td>The Settings page takes in the Flags page.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
+<td>2026-12-28</td>
+<td>Every setting is in one file, <code>ww-config.json</code>, and one page in the web dashboard and in the terminal changes it. Every model can be chosen there. The owner.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>The owner asked for a path or a value in the file, and that no model can read the values. The trials show that both cannot be had for a key that <code>ww</code> sends (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>). The owner decides under <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a>. A path was chosen because the settings file is read by hooks and by sessions, so no rule can forbid it; the file of a key can be forbidden by name. A password is only compared, so a hash is enough, and it is the one secret that no session can read back. Rejected: a value in <code>ww-config.json</code> (it would stand in every copy of the file, and in every session that opens the settings); the key store as the only way (a second program got the value without a question, and the services run when nobody is logged in to open the store, which is an inference); encrypting the file with a key that lies beside it (whoever reads one reads the other); saying that the rule in the tool is enough (8 of 16 commands got past it).</p>
+<h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>Sessions run for days with the hooks they started with, and a machine updates its tools at different times. With a link both names are one file, and today&#x27;s code read and wrote through it in the trial. A second file with a copy was rejected for the settings themselves, because two files that both are written soon differ. For <code>flags.json</code> and the switch in <code>coworker.yaml</code> a link is not possible, since their form is another; there a copy is written that the new program never reads. Rejected: moving at the start of a session (many start at once, and nobody reads the message); keeping the name <code>walter-worker.json</code> (the owner named the file).</p>
+<h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html">web-dashboard ARD-N</a></p>
+<p>The dashboard can be opened in the network with a password that goes over it unprotected. Whoever has it could, on a page without levels, switch on a model in the cloud, or name a command that the server runs. Rejected: everything from everywhere (the reason above); nothing from the web (the owner asked for the web page); a second password for the page (it goes over the same line, and is one more secret). <a class="id-ref" href="../design/core-cli-design.html#QUES-AM">QUES-AM</a> lets the owner close the first level or widen it.</p>
+<h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>It changes <a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-E</a> and ARD-X there, which keep the option of the plugin as one way to set a cloud model and the tracker. Claude Code holds the options in its own file and <code>ww</code> in another, so one value would stand in two places, and the page would change only one. Rejected: <code>ww</code> writes the options in Claude Code&#x27;s file as well (two writers for one value, and no option in Codex and OpenCode); the option wins over the file (then the page cannot change the two settings that need it most). The price: <code>/plugin configure</code> no longer shows them. The message at the first session, which names the options today, names the page then. <a class="id-ref" href="../design/core-cli-design.html#QUES-AN">QUES-AN</a>.</p>
+<h4 id="ARD-S"><a id="ard-s"></a><a class="id-ref" href="#ARD-S">ARD-S</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>&quot;Everything if configurable&quot; is read as: every switch and every value that changes how walter-worker behaves. A list of projects or a rule in three sentences is content, and its own page and command check it. <code>ww sync</code> reads a description of what goes into other programs&#x27; files; mixing it in would put the servers&#x27; own keys into the file that every session opens. The PR mode is a permission that the user gives by typing. A page can be used by a program, so the page only shows it. <a class="id-ref" href="../design/core-cli-design.html#QUES-AO">QUES-AO</a> asks whether the parts of <code>coworker.yaml</code> should move after all.</p>
+<h4 id="ARD-R"><a id="ard-r"></a><a class="id-ref" href="#ARD-R">ARD-R</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
+<p>The owner wants no second place beside others. Both pages would show the same switches, and the Flags page has everything that the new one needs for on and off: the source, the lock, the projects that differ (<a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-ee">web-dashboard DSGN-EE</a>). The old address leads to the new page. Rejected: a Settings page beside Flags; more rows on Flags under its old name (its name says on and off, and most settings are neither).</p>
+<h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a></h4>
+<p><strong>Depends on:</strong> none</p>
+<p>The owner on 2026-12-28 in cicidi/walter-worker#302; the words stand in the <a href="../prd/core-cli-prd-settings-page.html#overview">PRD part</a>. It goes further than <a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-X</a>, after which every setting *can* stand in one file and the older places go on, and it replaces the sentence of the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a> that a settings page is out of scope.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a> to <a class="id-ref" href="#ARD-W">ARD-W</a> recorded (cicidi/walter-worker#302)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-decision-history.html"><span class="label">Previous</span>Core CLI — Decision History</a><a class="next" href="../design/core-cli-design.html"><span class="label">Next</span>Core CLI — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

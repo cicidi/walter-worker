@@ -111,6 +111,8 @@ IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-sett
 
 IMPL-O to IMPL-Q, IMPL-S and IMPL-T are in [part 03, the shipped skills](core-cli-impl-plan-03-skills.md).
 
+IMPL-U to IMPL-AE are in [part 04, one settings file and its page](core-cli-impl-plan-04-settings-page.md).
+
 ## IMPL-R — One wrong entry, and names of skills
 
 Read each project of the catalog by itself and keep a wrong entry in the file (PRD-AA). Check the name of a skill (PRD-AG).
@@ -142,3 +144,4 @@ Status: done 2026-12-26 (PR #190)
 | 0.13.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.13.2 | 2026-12-27 | QUES-E and QUES-S are answered and no longer listed as open; IMPL-R blocks IMPL-S; the pointer to part 03 names IMPL-S and IMPL-T |
 | 0.13.3 | 2026-12-27 | QUES-O is answered and no longer blocks |
+| 0.14.0 | 2026-12-28 | Part 04 added: IMPL-U to IMPL-AE (cicidi/walter-worker#302) |

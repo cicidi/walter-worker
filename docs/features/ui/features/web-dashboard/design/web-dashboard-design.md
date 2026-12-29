@@ -277,6 +277,8 @@ The interface has 48 endpoints in two families: 33 under `/api/v2/` and 15 older
 
 ### DSGN-EE — One page for all switches
 
+The page is to become part of a page Settings ([core-cli DSGN-W](../../../../core-cli/design/core-cli-design-settings-page.md#dsgn-w), not built). What follows is what is built.
+
 The page Flags shows the flags of `flags.py`, and besides them every switch that is kept elsewhere (`switches.py`):
 
 | Switch | Kept in | Its command |
@@ -420,3 +422,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.49.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.50.0 | 2026-12-27 | DSGN-C: the notes endpoint; DSGN-E: active time is counted one way |
 | 0.51.0 | 2026-12-28 | DSGN-C: the endpoint that completes a typed text; DSGN-DW places PRD-GE and ARD-DX |
+| 0.51.1 | 2026-12-28 | DSGN-EE names the planned page Settings (core-cli ARD-R) |

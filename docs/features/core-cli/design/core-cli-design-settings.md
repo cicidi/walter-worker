@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — Design: the settings file
 
-This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses continue from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25.
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses continue from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25. What is planned for the file and its page is in [another part](core-cli-design-settings-page.md); this part says what is built.
 
 ## Design
 
@@ -90,3 +90,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-27 | DSGN-K: `output.language` (memory-platform ARD-Y) |
 | 0.8.0 | 2026-12-28 | DSGN-K: the section `ask`, and settings that are put together by name (cicidi/walter-worker#272) |
+| 0.8.1 | 2026-12-28 | The introduction names the part on the settings page |
