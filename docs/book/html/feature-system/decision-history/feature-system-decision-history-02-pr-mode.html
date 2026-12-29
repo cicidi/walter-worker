@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
+<td>2026-12-28</td>
+<td>The feature gate and the PR mode hold in OpenCode too, subagents included. The owner. Where OpenCode differs from Claude Code it is treated as Codex is: in <code>ask</code> the call is refused. The mode is switched there by the command <code>/pr-mode</code> and by no message.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
 <td>2026-12-27</td>
 <td>The feature gate and the PR mode hold in Codex too. Codex cannot ask, so in <code>ask</code> it refuses the call.</td>
@@ -86,6 +91,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-Z"><a id="ard-z"></a><a class="id-ref" href="#ARD-Z">ARD-Z</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Y">ARD-Y</a></p>
+<p>The owner decided in cicidi/walter-worker#273 that a session of any of the three tools can be the main one, so the same checks must hold in each. A run of OpenCode 1.19.5 on 2026-12-28 showed that its plugin can stop a call with a reason that the model reads. That the call is refused and not asked about was chosen by the AI, for the reason given in <a class="id-ref" href="#ARD-Y">ARD-Y</a>.</p>
+<p>That only the command <code>/pr-mode</code> switches the mode was chosen by the AI after a review on 2026-12-28. The plugin first took a message <code>pr-mode auto</code> for the user&#x27;s word, as in Codex. In a real OpenCode a model sent that message into its own session with the tool <code>task</code>, and a command file of a repository did it too. OpenCode does not tell a plugin who wrote a message. A command is run only by a program that the user works in, or by a request to OpenCode&#x27;s server; none of the model&#x27;s own tools runs one. Rejected: refusing only a <code>task</code> that names a main session, because command files and the prompts of MCP servers remain. Rejected: a command for the terminal instead, because the model&#x27;s shell can run that as well.</p>
+<p>Rejected: a permission question of OpenCode&#x27;s own, because a plugin cannot raise one. Rejected: the rules written again inside the plugin, because two copies drift apart.</p>
 <h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-X">ARD-X</a></p>
 <p>The owner asked for Codex as a second agent in cicidi/walter-worker#251, and answered there that Codex takes tasks while Claude leads. In a run of Codex 0.154.0 on 2026-12-27 its edits passed the feature gate unseen, and <code>gh pr create</code> ran in the mode <code>ask</code>. That a call is refused where Codex cannot ask was chosen by the AI: a mode that says <code>ask</code> and lets everything through is worse than one that stops too much. Rejected: using Codex&#x27;s own approval prompt, because a hook can answer that prompt and cannot raise it, and because it does not appear at all when Codex runs without approvals.</p>
@@ -147,6 +157,16 @@
 <td>0.5.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#ARD-Y">ARD-Y</a>: the two checks in Codex</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a>: the two checks in OpenCode</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a>: in OpenCode only the command <code>/pr-mode</code> switches the mode</td>
 </tr>
 </tbody></table></div>
       </div>

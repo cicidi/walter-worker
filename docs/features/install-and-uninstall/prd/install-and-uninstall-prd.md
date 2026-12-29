@@ -60,7 +60,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-P | After installing, the user is told once which options exist, how to set them, and what turning on a cloud model would send off the machine. |
 | PRD-AV | The Claude Code plugin changes no setting, hook or skill of the user. The opencode/cursor script adds only its own entry and links. A command or skill of the same name stays. |
 | PRD-AW | One command installs, shows, restarts and removes the services that run in the background, on Linux and on macOS. |
-| PRD-AX | Support for opencode is off until the opencode/cursor script is installed on a machine that has opencode. While it is off, no session of opencode is imported. |
+| PRD-AX | Support for opencode is off until the opencode/cursor script is installed on a machine that has opencode. While it is off, no session of opencode is imported, checked or given context. |
 | PRD-AZ | Installing and updating take the newest state of the branch `master`. |
 | PRD-BA | One command prints which build of `ww` and which version of each plugin a machine has, so that two machines can be compared. |
 
@@ -96,3 +96,4 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | 0.2 | 2026-12-15 | After the spec review: PRD-P added; PRD-A, D, H, I, L, O rewritten; Out of Scope extended; line counts corrected |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
 | 0.10.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
+| 0.11.0 | 2026-12-28 | PRD-AX: off means that opencode is not checked and gets no context either (cicidi/walter-worker#273) |

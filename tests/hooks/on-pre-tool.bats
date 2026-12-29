@@ -199,3 +199,17 @@ assert said['permissionDecision'] == 'ask' and 'belongs to the feature demo' in 
   _call "$call"
   [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
 }
+
+@test "a call of OpenCode is judged as one of Codex and not recorded" {
+  _call "{\"agent\":\"opencode\",\"session_id\":\"s1\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$PROJ/a.py\"},\"cwd\":\"$PROJ\"}"
+  [[ "$output" == *'"deny"'* ]]
+  _asks
+  local call="{\"agent\":\"opencode\",\"session_id\":\"s1\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"gh pr create --fill\"},\"cwd\":\"$PROJ\"}"
+  _call "$call"
+  [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
+  printf '#!/bin/sh\ncase "$1" in *pr_mode.py) exit 1 ;; esac\nexec python3 "$@"\n' > "$WW/bin/python"
+  chmod +x "$WW/bin/python"
+  _call "$call"
+  [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
+  [ ! -e "$WW/analytics/live" ] && [ ! -e "$WW/analytics/sessions/s1/tools.jsonl" ]
+}
