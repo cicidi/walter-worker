@@ -46,6 +46,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -301,6 +302,24 @@ def build(home: Path, uv: str, source: Path, key: str,
     return Result("built")
 
 
+#: How uv lets a program begin; the second form is for a path with a space and for a long one.
+_BEGINS = re.compile(rb"""\A(#![^\n]*/python[\d.]*|#!/bin/sh\n'''exec' [^\n]+?)(?=\n| "\$0" "\$@"\n)""")
+
+
+def _isolate(program: Path) -> None:
+    """Let Python start the program with -I: without PYTHONPATH and its like, and without the current folder.
+
+    The rule for Codex demands it (walter-worker-swarm DSGN-AB): whoever calls `ww` sets these variables.
+    """
+    before = program.read_bytes()
+    found = _BEGINS.match(before)
+    if found and not found[1].endswith(b" -I"):
+        tmp = program.with_name(f".{program.name}.{os.getpid()}.tmp")
+        tmp.write_bytes(found[1] + b" -I" + before[found.end():])
+        tmp.chmod(0o755)
+        os.replace(tmp, program)
+
+
 def ensure_short_name(home: Path) -> None:
     """Point bin/ww in our folder at the `ww` of the build that bin/coworker points at.
 
@@ -316,6 +335,7 @@ def ensure_short_name(home: Path) -> None:
     if built.exists():
         if not short.is_symlink() or os.readlink(short) != str(built):
             _replace_link(short, built)
+        _isolate(Path(os.path.realpath(built)))
     elif short.is_symlink():
         short.unlink()
 

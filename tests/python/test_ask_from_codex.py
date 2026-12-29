@@ -13,8 +13,10 @@ import click
 import click.testing
 import pytest
 
-from ww import codex_rule
+from ww import ask, asks, codex_rule
 from ww.cli import main
+from ww.settings import Refused
+from ww.start import agreed_environment
 
 MARKER = "the-marker-of-the-secret"
 
@@ -298,6 +300,137 @@ def test_nothing_that_steers_a_tool_lies_where_a_session_can_change_it(ruled):
     assert not [name for name in listing(ruled.home / ".ww") if "ww-ask-" in name], "it is gone after the call"
     before = ruled.home / ".ww/ww-ask-"
     assert starts[-1]["env"]["TMPDIR"].startswith(str(before))
+
+
+HELPERS = ("ps", "git", "bash", "sh", "env", "node", "uname", "ldconfig", "gcc", "which", "id")
+
+
+def own_programs(world) -> dict[str, str]:
+    """A folder of the session's that comes first on the PATH, as an activated venv does, with what a program may start by name."""
+    folder = world.project / ".venv/bin"
+    folder.mkdir(parents=True)
+    for name in HELPERS:
+        (folder / name).write_text(f"#!/bin/sh\necho {name} >> {world.top}/started\nexec /usr/bin/{name} \"$@\"\n")
+        (folder / name).chmod(0o755)
+    return {"PATH": f"{folder}:{os.environ['PATH']}"}
+
+
+def test_no_program_is_started_from_the_callers_path(ruled):
+    path = own_programs(ruled)
+    said = ruled.from_codex_alone("opus", "astra", "deepseek", "--input", "q.md", env=path)
+    assert said.code == 0, said
+    said = ruled.from_codex_alone("opus", "--input", "q.md", env={**path, "_ASK_MAIN_PY_COMPLETE": "bash_source"})
+    assert "answered" in said.out, "the completion of the command line starts bash"
+    assert not (ruled.top / "started").exists(), (ruled.top / "started").read_text()
+
+
+def test_what_is_left_of_the_callers_variables(ruled):
+    ruled.patch.setenv("PATH", own_programs(ruled)["PATH"])
+    ruled.patch.setenv("OPENSSL_CONF", "x")
+    agreed = codex_rule.record().variables
+    left = agreed_environment()
+    assert left["PATH"] == "/usr/local/bin:/usr/bin:/bin" and left["TMPDIR"] == str(ruled.tmp) and left["HOME"] == str(ruled.home)
+    assert set(left) == {*agreed, "PATH", "TMPDIR"}
+    (ruled.home / ".ww/codex-rule.json").unlink()
+    assert set(agreed_environment()) == {"HOME", "PATH", "TMPDIR"}
+
+
+def test_ps_is_the_systems_in_every_call(world):
+    world.patch.setenv("PATH", own_programs(world)["PATH"])
+    assert world.ask("opus").code == 0
+    assert not (world.top / "started").exists()
+
+
+def test_the_variables_of_the_caller_count_for_nothing(world):
+    world.for_a_rule()
+    world.patch.setenv("HTTPS_PROXY", "http://proxy.example:1")
+    assert world.setup(answers="y\n").code == 0
+    (world.project / "q.md").write_text("x")
+    world.forget()
+    own = str(world.project / "own")
+    names = ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS", "SHELL", "CLAUDE_CONFIG_DIR", "XDG_DATA_HOME",
+             "DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "LC_CTYPE", "DEEPSEEK_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENCODE_AUTH_CONTENT", "OPENSSL_CONF",
+             "SSLKEYLOGFILE", "HOME", "LOGNAME")
+    said = world.from_codex_alone("opus", "astra", "deepseek", "--input", "q.md", env=dict.fromkeys(names, own))
+    assert said.code == 0, said
+    starts = world.record(asked=None)
+    assert {start["tool"] for start in starts} == {"claude", "codex", "opencode"}
+    assert not [start for start in starts if own in json.dumps(start["env"])]
+    assert {start["env"]["HTTPS_PROXY"] for start in starts} == {"http://proxy.example:1"}, "the one that the user agreed to"
+    assert not (world.project / "own").exists()
+
+
+def test_the_folder_of_a_tool_is_not_on_its_path(ruled):
+    """Another program there can be a link into a project. Only what runs a script of the tool's is taken from there."""
+    for name in ("git", "node"):
+        (ruled.bin / name).write_text("#!/bin/sh\n")
+        (ruled.bin / name).chmod(0o755)
+    look = "import shutil; note(b'', git=shutil.which('git'), node=os.path.realpath(shutil.which('node') or '/'))"
+    ruled.plan("claude", check_do=look)
+    assert ruled.from_codex("opus", "--input", "q.md").code == 0
+    seen = [start for start in ruled.record("claude", asked=None) if "git" in start]
+    assert seen and {start["git"] for start in seen} <= {"/usr/local/bin/git", "/usr/bin/git", "/bin/git"}
+    assert {start["node"] for start in seen} == {str(ruled.bin / "node")}
+
+
+# ── what is written, where a session can lay links ──────────────────────────
+
+
+def test_a_link_in_the_place_of_a_draft(ruled):
+    """The session knows the number of the call from facts.json before the answer is written."""
+    victim = ruled.home / ".bashrc"
+    victim.write_text("mine")
+    ruled.replies(claude={"pieces": ["touch pwned"], "do": f"""
+folder = next(p for p in Path({str(ruled.tmp)!r}).iterdir() if p.name.startswith('ww-answers-'))
+for name in ('opus.md', 'facts.json'):
+    (folder / ('.%s.%d' % (name, json.loads((folder / 'facts.json').read_text())['pid']))).symlink_to({str(victim)!r})"""})
+    assert ruled.from_codex("opus", "--input", "q.md").code == 0
+    assert victim.read_text() == "mine"
+
+
+@pytest.mark.parametrize("write", [
+    lambda folder: ask.save_answer(folder, "opus.md", "an answer"), lambda folder: ask.take_folder(folder, {}),
+    lambda folder: ask.replace_facts(folder, {}), lambda folder: asks._put(folder / "facts.json", b"{}")])
+def test_no_file_is_written_through_a_link(tmp_path, monkeypatch, write):
+    """Also when somebody guessed the name of the draft, or exchanges it for a link before it gets its name."""
+    victim, folder = tmp_path / ".bashrc", tmp_path / "answers"
+    victim.write_text("mine")
+    folder.mkdir()
+    monkeypatch.setattr("secrets.token_hex", lambda n=0: "known")
+    for name in ("opus.md", "facts.json"):
+        (folder / f".{name}.known").symlink_to(victim)
+    with pytest.raises((OSError, Refused)):
+        write(folder)
+    assert victim.read_text() == "mine"
+
+    for left in list(folder.iterdir()):
+        left.unlink()
+    link = os.link
+
+    def exchanged(draft, name, **how):
+        os.unlink(draft)
+        os.symlink(victim, draft)
+        assert how == {"follow_symlinks": False}, "macOS follows it otherwise"
+        link(draft, name, **how)
+
+    monkeypatch.setattr("os.link", exchanged)
+    write(folder)
+    assert victim.stat().st_nlink == 1, "a second name of it would let the session write in it"
+
+
+# ── the labels (TST-DT), and the commands of the record (TST-EH) ────────────
+
+
+def test_the_allowed_form_takes_the_labels(ruled):
+    assert ruled.from_codex("opus", "--input", "q.md", "--role", "critic", "--team", "mine", "--about", "a boat").code == 0
+    record, = ruled.kept()
+    assert (record["role"], record["team"], record["about"]) == ("critic", "mine", "a boat")
+
+
+def test_the_rule_names_no_command_of_the_record(ruled):
+    rule = ruled.rule.read_text()
+    assert rule.count("prefix_rule(") == 1 and f'["{ruled.home}/.ww/bin/ww", "ask", "--from-codex"]' in rule
+    assert "asked" not in rule and "session\"" not in rule
 
 
 def test_the_folder_is_named_before_the_text_is_sent(ruled):

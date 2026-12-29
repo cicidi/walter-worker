@@ -14,6 +14,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+from .ask_places import SYSTEM_PATH
 
 #: Every program gets this variable with a value of its own; what it starts inherits it, and is found by it.
 MARK = "WW_ASK_RUN"
@@ -89,7 +90,8 @@ def _started_by(pid: int, mark: str) -> set[int]:
 
     They are known by their group, by their mark, and as children of one of these.
     """
-    said = subprocess.run(["ps", "-A", "-o", "pid=,ppid=,pgid="], capture_output=True, text=True).stdout
+    # The system's own `ps`: another one on the caller's PATH would run with what the caller may do.
+    said = subprocess.run(["ps", "-A", "-o", "pid=,ppid=,pgid="], capture_output=True, text=True, env={"PATH": os.pathsep.join(SYSTEM_PATH)}).stdout
     rows = [tuple(map(int, line.split())) for line in said.splitlines()]
     found = {p for p, _, group in rows if pid in (p, group) or _has_mark(p, mark)}
     while more := {p for p, parent, _ in rows if parent in found} - found:
@@ -131,7 +133,7 @@ class Programs:
         """
         started, mark = time.monotonic(), secrets.token_hex(8)
         child, late = None, False
-        with tempfile.TemporaryFile() as given, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        with tempfile.TemporaryFile(dir=folder) as given, tempfile.TemporaryFile(dir=folder) as out, tempfile.TemporaryFile(dir=folder) as err:
             given.write(text.encode())
             given.seek(0)
             try:

@@ -445,8 +445,12 @@ def codex_rule_step(home: Path) -> Step | None:
         click.echo(f"What they can run then, by this full path only: {codex_rule.program()} ask --from-codex SEAT... --input FILE")
         return True
 
+    was = before.variables if file in standing and before else new.variables
+    differ = sorted(name for name in {*was, *new.variables} if was.get(name) != new.variables.get(name))
     notes = [*(["This file is there and was changed:", *_lines(codex_rule.shown(file))] if changed else []),
              "Setup asks whether to write this rule. --yes does not write it.", *_lines(new.text),
+             f"A call works with these variables of this shell, whatever Codex passes on: {', '.join(sorted(new.variables))}.",
+             *([f"They differ from what you agreed to in: {', '.join(differ)}."] if differ else []),
              f"The temporary folder is {new.places.tmp}, and your settings are in {new.places.settings}.",
              "These programs would be started:", *(f"  {at}" for at in new.programs.values()), *(f"  not {tool}: {why}" for tool, why in missing.items())]
     return Step(RULE, f"let sessions of Codex ask other models without a question, with a rule in {file}", act, choice=True, notes=notes)

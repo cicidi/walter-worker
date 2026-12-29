@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import ask_places, cli_setup, codex_rule, model_list, seats, setup_steps
+from ww import ask_places, cli_setup, model_list, seats, setup_steps
 from ww.models import ProjectCatalog, ProjectEntry
 
 STAND_IN = Path(__file__).parent / "fixtures" / "ask_tool.py"
@@ -215,7 +215,7 @@ class World:
     def start(self, *args: str, cwd: Path | None = None, patches: dict | None = None, env: dict | None = None, **how) -> subprocess.Popen:
         """The command as a program of its own, for what needs one: signals, and two calls at once."""
         changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL,
-                   "ww.codex_rule.CODE": codex_rule.CODE, **(patches or {})}
+                   "ww.ask_places.CODE": ask_places.CODE, **(patches or {})}
         surroundings = {**os.environ, "WW_ASK_TEST": json.dumps(changed), "PYTHONPATH": str(Path(ask_places.__file__).parents[1]), **(env or {})}
         return subprocess.Popen([sys.executable, str(STAND_IN.with_name("ask_main.py")), *args], cwd=cwd or self.work, env=surroundings,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **how)
@@ -226,8 +226,8 @@ class World:
         """Everything that a rule for Codex needs: walter-worker runs from its own folder, and its plugin is on in Codex."""
         for folder in (".ww/bin", ".ww/tools/build/lib/ww", ".codex/rules"):
             (self.home / folder).mkdir(parents=True, exist_ok=True)
-        (self.home / ".ww/bin/ww").write_text("#!/bin/sh\n")
-        self.patch.setattr(codex_rule, "CODE", str(self.home / ".ww/tools/build/lib/ww/codex_rule.py"))
+        (self.home / ".ww/bin/ww").write_text(f"#!{sys.executable} -I\n")
+        self.patch.setattr(ask_places, "CODE", str(self.home / ".ww/tools/build/lib/ww/ask_places.py"))
         self.patch.setattr(setup_steps, "setup_steps", lambda home: [setup_steps.codex_rule_step(home)])
         self.rule = self.home / ".codex/rules/walter-worker.rules"
         self.plan("codex", plugin=True)
@@ -240,6 +240,12 @@ class World:
     def from_codex(self, *args: str, cwd: Path | None = None, **more) -> Said:
         """The allowed form, called in the project."""
         return self.ww("ask", "--from-codex", *args, cwd=cwd or self.project, **more)
+
+    def from_codex_alone(self, *args: str, env: dict | None = None) -> Said:
+        """The same as a program of its own, which begins as the built `ww` does."""
+        call = self.start("ask", "--from-codex", *args, cwd=self.project, env=env)
+        out, err = call.communicate(timeout=60)
+        return Said(call.returncode, out, err)
 
     def ask(self, *seats: str, out: str = "out", **more) -> Said:
         return self.ww("ask", *seats, "--input", "q.md", "--out", out, **more)

@@ -485,6 +485,21 @@ def test_a_build_that_has_ww_but_no_link_gets_the_link_at_the_next_session(env):
     assert Path(os.readlink(env.cw / "bin" / "ww")).parts[-2:] == ("bin", "ww")
 
 
+@pytest.mark.parametrize("before, after", [
+    ("#!/home/me/python\nimport sys\n", "#!/home/me/python -I\nimport sys\n"),
+    # what uv writes when the path has a space or is too long for a first line
+    ("#!/bin/sh\n'''exec' '/home/m e/python' \"$0\" \"$@\"\n' '''\nimport sys\n", "#!/bin/sh\n'''exec' '/home/m e/python' -I \"$0\" \"$@\"\n' '''\nimport sys\n")])
+def test_ww_runs_without_the_variables_of_python(env, before, after):
+    """Also a build that an older installer made, and once is enough."""
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    program = Path(os.path.realpath(env.cw / "bin" / "ww"))
+    program.write_text(before)
+    for _ in range(2):
+        assert startup(env, self_root=env.tmp).status == "unchanged"
+        assert program.read_text() == after and os.access(program, os.X_OK)
+
+
 def test_a_source_from_before_the_short_name_leaves_no_dead_link(env, monkeypatch):
     set_installed(env.home, make_source(env.tmp / "cache" / "v1"), sha="one")
     startup(env, self_root=env.tmp)

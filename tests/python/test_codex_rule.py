@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import tempfile
 
@@ -9,11 +10,11 @@ import pytest
 
 from ww import ask_places, cli_check, codex_rule, installer, places, setup_steps
 
-FACTS = ("They can send any file in your catalog's projects and in the temporary folder, even one that Codex itself keeps from them.",
+FACTS = ("Anything the session can read can be sent to these models: it can copy a file into your project or into the temporary folder and have it sent.",
          "The text goes to the companies behind your seats: opus, fable, astra, glm.",
          "Nothing limits how many calls they make.",
          "whichever folder it starts in, and for runs without a person.",
-         "Never start Codex in your home folder",
+         "Never start Codex in your home folder, or from a shell whose PATH names a folder of a project, such as an active venv",
          "`ww setup --remove` takes this back.")
 
 
@@ -35,13 +36,20 @@ def refused(world, *why, cwd=None):
 
 
 def from_a_checkout(w):
-    w.patch.setattr(codex_rule, "CODE", str(w.top / "checkout/src/ww/codex_rule.py"))
+    w.patch.setattr(ask_places, "CODE", str(w.top / "checkout/src/ww/ask_places.py"))
 
 
 def move(w, path, to):
     """Put it there, with a link in its old place."""
     to.parent.mkdir(parents=True, exist_ok=True)
     path.rename(to)
+    path.symlink_to(to)
+
+
+def linked(w, path, to):
+    """A folder of the user's that is kept in the project, with a link to it."""
+    to.mkdir()
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.symlink_to(to)
 
 
@@ -73,6 +81,12 @@ CONDITIONS = {
     "Codex's folder in a worktree": (lambda w: move(w, w.home / ".codex", tree_of_the_project(w) / "codex"), ".codex"),
     "Codex's folder in the temporary folder": (lambda w: move(w, w.home / ".codex", w.tmp / "codex"), ".codex"),
     "Codex's folder over a link in a project": (link_through_the_project, ".codex"),
+    "the program over a link in a project": (lambda w: move(w, w.home / ".ww/bin/ww", w.project / "ww"), "bin/ww"),
+    "a program that follows the variables of Python": (lambda w: (w.home / ".ww/bin/ww").write_text("#!/usr/bin/python3\n"), "-I"),
+    "the records in a project": (lambda w: linked(w, w.home / ".ww/analytics", w.project / "analytics"), "analytics"),
+    "Claude Code's folder in a project": (lambda w: linked(w, w.home / ".claude", w.project / "claude"), ".claude"),
+    "OpenCode's login in a project": (lambda w: linked(w, w.home / ".local/share/opencode", w.project / "opencode"), "auth.json"),
+    "Codex's login in a project": (lambda w: (w.home / ".codex/auth.json").symlink_to(w.project / "auth.json"), "auth.json"),
 }
 
 
@@ -101,6 +115,44 @@ def test_a_variable_brings_in_no_other_place(ruled, name, to):
     ruled.patch.setenv(name, str(ruled.top / to))
     ruled.patch.setattr(tempfile, "tempdir", None)
     refused(ruled)
+
+
+@pytest.mark.parametrize("name", ["CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "SHELL"])
+def test_a_variable_that_leads_a_tool_into_a_project(world, name):
+    world.for_a_rule()
+    world.patch.setenv(name, str(world.project / "own"))
+    said = world.setup(answers="y\n")
+    no_rule(world, said, str(world.project / "own"))
+    assert "Allow it?" not in said.out
+
+
+@pytest.mark.parametrize("name, value, good", [
+    ("LD_LIBRARY_PATH", "/opt/x:", False), ("LD_LIBRARY_PATH", ":/opt/x", False), ("LD_LIBRARY_PATH", "/opt/x;lib", False),
+    ("LD_LIBRARY_PATH", "/opt/x:{project}/lib", False), ("LD_LIBRARY_PATH", "{tmp}", False), ("LD_LIBRARY_PATH", "/opt/x:/opt/y", True),
+    ("LD_LIBRARY_PATH", "", True), ("LD_PRELOAD", "libm.so.6 {project}/a.so", False), ("LD_PRELOAD", "/opt/a.so:/opt/b.so", True),
+    ("LD_AUDIT", "{project}/a.so", False), ("ZDOTDIR", "{project}", False), ("ZDOTDIR", "$HOME/zsh", True), ("BASH_ENV", "bashenv", False),
+    ("BASH_ENV", "~/.bashenv", True), ("GCONV_PATH", "{project}", False), ("LOCPATH", "{project}", False)])
+def test_a_variable_that_the_system_reads_before_the_program(world, name, value, good):
+    """Nothing can be done against it during a call, so setup says no while it is set."""
+    world.for_a_rule()
+    world.patch.setattr(codex_rule, "LOADER", (name,))  # what the machine of the test has set is another matter
+    world.patch.setenv(name, value.format(project=world.project, tmp=world.tmp))
+    said = world.setup(answers="y\n")
+    if good:
+        assert world.rule.is_file(), said
+    else:
+        no_rule(world, said, name)
+        assert "Allow it?" not in said.out
+
+
+def test_a_home_folder_whose_name_is_not_utf_8(world):
+    home = world.top / os.fsdecode(b"home-\xff")
+    world.home.rename(home)
+    world.home = home
+    world.patch.setenv("HOME", str(home))
+    world.patch.setattr("ww.config.PROJECT_CATALOG_PATH", home / ".ww/project.yaml")
+    world.for_a_rule()
+    no_rule(world, world.setup(answers="y\n"), "UTF-8")
 
 
 def test_a_temporary_folder_that_a_session_swaps_for_a_link(ruled, tmp_path):
@@ -164,7 +216,7 @@ def test_yes_writes_the_rule(world, folder):
     if folder != places.FOLDER:
         (world.home / ".ww").rename(world.home / folder)
         (world.home / folder / ".walter-worker").unlink()
-        world.patch.setattr(codex_rule, "CODE", str(world.home / folder / "tools/build/lib/ww/codex_rule.py"))
+        world.patch.setattr(ask_places, "CODE", str(world.home / folder / "tools/build/lib/ww/ask_places.py"))
         world.patch.setattr("ww.config.PROJECT_CATALOG_PATH", world.home / folder / "project.yaml")
         world.settings_file = world.home / folder / "walter-worker.json"
     world.settings({"ask": {"off": ["deepseek"]}})
@@ -234,6 +286,18 @@ def test_another_version_of_codex_proves_the_rule_again(ruled):
     ruled.plan("codex", version="0.182.0", refuses_rules=True)
     assert ruled.setup("--yes").code == 1
     assert "0.182.0" in ruled.setup(answers="n\n").out
+
+
+def test_other_variables_need_another_yes(ruled):
+    """They decide what a call works with, so they are named, and no value is shown: it can hold a password."""
+    ruled.patch.setenv("TERM", "another")
+    assert "in place" in ruled.setup().out, "that one is no matter"
+    ruled.patch.setenv("HTTPS_PROXY", "http://me:secret@proxy.example:1")
+    said = ruled.setup(answers="\n")
+    assert "differ from what you agreed to in: HTTPS_PROXY." in said.out and "Allow it?" in said.out and "secret" not in said.out, said
+    assert ruled.rule.is_file() and "HTTPS_PROXY" not in codex_rule.record().variables
+    assert ruled.setup(answers="y\n").code == 0 and codex_rule.record().variables["HTTPS_PROXY"]
+    assert "in place" in ruled.setup().out
 
 
 def test_without_codex_there_is_no_step(world):

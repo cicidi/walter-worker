@@ -8,6 +8,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -17,7 +18,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import ask_places, config, places, seats, settings
+from . import ask_places, asks, config, places, seats, settings
 from .analytics import codex
 from .settings import Refused
 from .tmux_block import write_atomic
@@ -27,11 +28,9 @@ OPTIONS = {"file": True, "minutes": True, "check": True, "as_json": True, "role"
 MOST_SEATS = 5
 MOST_BYTES = 500_000
 NAME = "walter-worker.rules"
-RECORD = "codex-rule.json"
+RECORD = ask_places.RECORD
 NO_CODEX = "Codex is not on this machine"
 PLUGIN = "walter-worker@walter-worker"
-#: The file of this running code; a test puts one of its own here.
-CODE = __file__
 SECONDS = 30
 #: Longer than the step of the clock that a file system writes its times by, which is 10 ms at most.
 PAUSE = 0.05
@@ -77,14 +76,32 @@ def places_now() -> Places:
                   str(codex.folder().absolute()))
 
 
-def _own_folder() -> Path | None:
-    """The folder of walter-worker that the running code was built into, or None for the files of a checkout."""
-    return next((at.parent for at in Path(CODE).resolve().parents if at.name == "tools"), None)
+def _steering(at: Places) -> list[Path]:
+    """What steers the tools beside our own files: a session that changed it could lead a text, a login or a program elsewhere."""
+    env, home = os.environ.get, Path.home()
+    claude, data = env("CLAUDE_CONFIG_DIR"), Path(env("XDG_DATA_HOME") or home / ".local/share")
+    named = [Path(value) for name in ("SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "SHELL") if (value := env(name))]
+    return [Path(claude or home / ".claude", ".credentials.json"), Path(claude or home, ".claude.json"), data / "opencode/auth.json",
+            Path(at.codex_home, "auth.json"), Path(at.codex_home, ".env"), *named]
+
+
+def _is_isolated(program: Path) -> bool:
+    """Whether Python runs the program with -I, in one of the two forms that the installer writes."""
+    try:
+        with open(program, "rb") as file:
+            first, second = file.readline(4096), file.readline(4096)
+    except OSError:
+        return False
+    return first.startswith(b"#!/") and (first.endswith(b" -I\n") or first == b"#!/bin/sh\n" and b' -I "$0" ' in second)
 
 
 def not_met(at: Places) -> str:
     """The first condition for the rule that is not met, or ""."""
-    home, tmp, own = Path.home().resolve(), Path(at.tmp), _own_folder()
+    home, tmp, own = Path.home().resolve(), Path(at.tmp), ask_places.own_folder()
+    try:
+        at.folder.encode()
+    except UnicodeEncodeError:
+        return f"the path {os.fsencode(at.folder)!r} is not UTF-8, and a rule of Codex cannot name it"
     if own is None:
         return "walter-worker runs from a checkout (`ww self-install --editable`), where a session could change it"
     if own != Path(at.folder).resolve():
@@ -96,10 +113,38 @@ def not_met(at: Places) -> str:
     projects = ask_places.projects()
     if top := ask_places.lies_in(tmp / "file", projects):
         return f"{WHAT['tmp']}, {tmp}, lies in a project of the catalog ({top})"
-    for path, what in ((Path(at.settings), WHAT["settings"]), (Path(at.folder, RECORD), WHAT["folder"]), (Path(at.folder, "bin/ww"), WHAT["folder"]),
-                       (config.PROJECT_CATALOG_PATH, "the catalog of your projects"), (at.rule, WHAT["codex_home"])):
+    ww = Path(at.folder, "bin/ww")
+    for path, what in ((Path(at.settings), WHAT["settings"]), (Path(at.folder, RECORD), WHAT["folder"]), (ww, WHAT["folder"]),
+                       (ww.resolve().with_name("python"), "the Python of walter-worker"), (asks.folder() / "x", "the folder for the records of the calls"),
+                       (places.model_calls() / "x", "the folder that Claude Code runs in"),
+                       (config.PROJECT_CATALOG_PATH, "the catalog of your projects"), (at.rule, WHAT["codex_home"]),
+                       *((path, "what steers a tool") for path in _steering(at))):
         if top := ask_places.lies_in(path, [*projects, tmp, ask_places.SYSTEM_TMP.resolve()]):
             return f"{what} is reached by {path}, and that leads into {top}, where a session could change it"
+    if not _is_isolated(ww):
+        return f"{ww} is of an older build, which follows the variables of Python: it does not begin with -I. A new session of Claude Code repairs that"
+    return ""
+
+
+#: What the system or the shell around the command reads before `ww` begins, so that `ww` cannot shut it out.
+LOADER = ("LD_LIBRARY_PATH", "LD_PRELOAD", "LD_AUDIT", "GCONV_PATH", "LOCPATH", "ZDOTDIR", "BASH_ENV", "ENV",
+          "DYLD_INSERT_LIBRARIES", "DYLD_LIBRARY_PATH", "DYLD_FRAMEWORK_PATH", "DYLD_FALLBACK_LIBRARY_PATH", "DYLD_FALLBACK_FRAMEWORK_PATH")
+
+
+def loader_is_open() -> str:
+    """Why code of a session could run in every command that is started from this shell, or ""."""
+    tops = [*ask_places.projects(), Path(tempfile.gettempdir()).resolve(), ask_places.SYSTEM_TMP.resolve()]
+    for name in LOADER:
+        value = os.environ.get(name, "")
+        files = name in ("LD_PRELOAD", "LD_AUDIT")  # an empty part means nothing there, and a name without / is one of the system's
+        for part in re.split("[: ]" if files else "[:;]", value) if value else []:
+            if files and "/" not in part:
+                continue
+            at = os.path.expanduser(os.path.expandvars(part))
+            if not os.path.isabs(at):
+                return f"the variable {name} has the part {part!r}, which leads to the folder that a program is started in"
+            if top := ask_places.lies_in(Path(at), tops):
+                return f"the variable {name} names {part}, which lies in {top}, where a session could put code of its own"
     return ""
 
 
@@ -112,18 +157,20 @@ class Record:
     text: str
     programs: dict[str, str]  # a tool that was not there is not in it
     codex_version: str
+    variables: dict[str, str]  # what a call works with in place of its caller's
 
 
 def record() -> Record | None:
     try:
         held = json.loads((places.folder() / RECORD).read_text(encoding="utf-8"))
-        return Record(Places(**held["places"]), held["text"], dict(held["programs"]), held["codex_version"])
+        return Record(Places(**held["places"]), held["text"], dict(held["programs"]), held["codex_version"], dict(held["variables"]))
     except (OSError, ValueError, LookupError, TypeError):
         return None
 
 
 def _keep(kept: Record) -> None:
-    data = {"places": vars(kept.places), "text": kept.text, "programs": kept.programs, "codex_version": kept.codex_version}
+    data = {"places": vars(kept.places), "text": kept.text, "programs": kept.programs, "codex_version": kept.codex_version,
+            "variables": kept.variables}
     write_atomic(places.folder() / RECORD, (json.dumps(data, indent=2) + "\n").encode(), 0o600)
 
 
@@ -285,9 +332,9 @@ def wanted() -> tuple[Record, dict[str, str]]:
         raise Refused(f"no rule: {not_met(now) or 'Codex: ' + found['codex'][1]}")
     if not plugin_is_on(programs["codex"], now.codex_home):
         raise Refused("no rule is needed: walter-worker's plugin is not on in Codex")
-    if why := not_met(now):
+    if why := not_met(now) or loader_is_open():
         raise Refused(f"no rule: {why}")
-    return Record(now, text(), programs, version_of(programs["codex"], now.codex_home)), {tool: why for tool, (_, why) in found.items() if why}
+    return Record(now, text(), programs, version_of(programs["codex"], now.codex_home), ask_places.agreed_variables()), {tool: why for tool, (_, why) in found.items() if why}
 
 
 def put(kept: Record) -> None:
@@ -313,6 +360,8 @@ def wrong() -> str:
         return "somebody changed it, or it stands in another folder"
     if why := not_met(kept.places):
         return f"every call is refused, because {why}"
+    if why := loader_is_open():
+        return f"a session could run code of its own with it, because {why}"
     try:
         at, home = kept.programs["codex"], kept.places.codex_home
         if not plugin_is_on(at, home):
@@ -331,11 +380,12 @@ def question() -> str:
     return f"""\
 Let Codex sessions ask other models without a question?
 
-- They can send any file in your catalog's projects and in the temporary folder, even one that Codex
-  itself keeps from them. Common forms of keys are taken out first.
+- Anything the session can read can be sent to these models: it can copy a file into your project or
+  into the temporary folder and have it sent. Common forms of keys are taken out first.
 - The text goes to the companies behind your seats: {names or 'none at the moment'}.
 - Each call costs money or counts against your plan. Nothing limits how many calls they make.
 - This holds for every later session of Codex, whichever folder it starts in, and for runs without a person.
-- Never start Codex in your home folder: a session there can change walter-worker itself, and then run anything.
+- Never start Codex in your home folder, or from a shell whose PATH names a folder of a project, such as an
+  active venv: a session could then run anything, through walter-worker itself or through your shell's start files.
 - `ww setup --remove` takes this back.
 """

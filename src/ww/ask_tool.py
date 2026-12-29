@@ -1,7 +1,9 @@
 """What the three tools of `ww ask` have in common: the questions of the check, the call, and its end (DSGN-R, DSGN-T)."""
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import re
 import threading
 import time
@@ -115,9 +117,19 @@ class Tool:
     def environment(self, seat: Seat | None = None) -> dict[str, str]:
         env = ask_places.environment(self.program, self.folder(), self.also)
         if self.fixed is not None:  # what the tool itself keeps for a moment may not lie where a session of Codex can change it
-            (self.scratch / "tmp").mkdir(exist_ok=True)
-            env["TMPDIR"] = str(self.scratch / "tmp")
+            for name in ("tmp", "bin"):
+                (self.scratch / name).mkdir(exist_ok=True)
+            env |= {"TMPDIR": str(self.scratch / "tmp"), "PATH": os.pathsep.join([str(self._runners()), *ask_places.SYSTEM_PATH])}
         return env
+
+    def _runners(self) -> Path:
+        """A folder with what runs a script of the tool's, and nothing else of the program's own folder: a link there can lead anywhere."""
+        for name in ("node", "bun"):
+            at = self.program.parent / name
+            if at.is_file() and not ask_places.session_can_write(at, Path.cwd()):
+                with contextlib.suppress(FileExistsError):
+                    (self.scratch / "bin" / name).symlink_to(at)
+        return self.scratch / "bin"
 
     def question(self, *args: str, env: dict[str, str] | None = None) -> Done:
         """Ask the program itself. Raises Refused when it does not answer in time or cannot be started."""

@@ -5,6 +5,7 @@ import errno
 import json
 import os
 import re
+import secrets
 import tempfile
 import threading
 from collections.abc import Callable
@@ -67,20 +68,33 @@ def check_folder(folder: Path, names: list[str]) -> None:
 # ── the files ───────────────────────────────────────────────────────────────
 
 
-def save_answer(folder: Path, name: str, text: str) -> None:
-    """Write an answer in one step, and never over a file or a link that is there. Raises OSError."""
-    draft, data = folder / f".{name}.{os.getpid()}", text.encode("utf-8", "replace")
+def _make(file: Path, data: bytes) -> None:
+    """Make a file that is not there yet. Sessions can write in the folder too: a link of this name is not followed."""
+    with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666), "wb") as held:
+        held.write(data)
+
+
+def _draft(folder: Path, name: str) -> Path:
+    return folder / f".{name}.{secrets.token_hex(8)}"
+
+
+def _put(folder: Path, name: str, data: bytes) -> None:
+    """Write a file in one step, and never over a file or a link that is there. Raises OSError."""
+    draft = _draft(folder, name)
+    _make(draft, data)
     try:
-        draft.write_bytes(data)
-        try:
-            os.link(draft, folder / name)
-        except OSError as exc:
-            if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
-                raise
-            with open(folder / name, "xb") as file:  # a file system without links
-                file.write(data)
+        # When a session has put a link in the place of the draft, this gives the link another name and not what it leads to.
+        os.link(draft, folder / name, follow_symlinks=False)
+    except OSError as exc:
+        if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
+            raise
+        _make(folder / name, data)  # a file system without links
     finally:
         draft.unlink(missing_ok=True)
+
+
+def save_answer(folder: Path, name: str, text: str) -> None:
+    _put(folder, name, text.encode("utf-8", "replace"))
 
 
 def _json(facts: dict) -> bytes:
@@ -91,18 +105,7 @@ def take_folder(folder: Path, facts: dict) -> None:
     """Make the folder and the first facts.json in it. Raises Refused when another call was faster."""
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        draft = folder / f".{FACTS}.{os.getpid()}"
-        try:
-            draft.write_bytes(_json(facts))
-            try:
-                os.link(draft, folder / FACTS)
-            except FileExistsError:
-                raise Refused(f"another call has the folder {folder}") from None
-            except OSError:
-                with open(folder / FACTS, "xb") as file:
-                    file.write(_json(facts))
-        finally:
-            draft.unlink(missing_ok=True)
+        _put(folder, FACTS, _json(facts))
     except FileExistsError:
         raise Refused(f"another call has the folder {folder}") from None
     except OSError as exc:
@@ -130,9 +133,9 @@ def enter_new_folder() -> Path:
 
 
 def replace_facts(folder: Path, facts: dict) -> None:
-    draft = folder / f".{FACTS}.{os.getpid()}"
+    draft = _draft(folder, FACTS)
+    _make(draft, _json(facts))
     try:
-        draft.write_bytes(_json(facts))
         os.replace(draft, folder / FACTS)
     finally:
         draft.unlink(missing_ok=True)
@@ -169,6 +172,7 @@ class Call:
         for line in about_list(models):
             self.err(line)
         checker = Checker(self.off, self.provider, models, self.programs, scratch, self.fixed)
+        checker.sandboxed |= self.sandboxed  # so no tool is ever started with a folder that was made for a call in the sandbox
         self.sandboxed = checker.sandboxed
         with ThreadPoolExecutor(len(self.seats)) as pool:
             return checker, self.programs.results(pool, [pool.submit(checker.check, seat) for seat in self.seats])
@@ -179,7 +183,8 @@ class Call:
         A call that a rule lets out of Codex's sandbox has it in our folder: a session can write in the folder for temporary
         files, and what lies there steers programs that run outside the sandbox.
         """
-        inside = self.fixed is None or in_codex_sandbox()
+        self.sandboxed = in_codex_sandbox()
+        inside = self.fixed is None or self.sandboxed
         return tempfile.TemporaryDirectory(prefix="ww-ask-", dir=None if inside else places.folder(), ignore_cleanup_errors=True)
 
     def say_places(self, places: list[dict], say: Say) -> None:

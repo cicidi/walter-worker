@@ -13,9 +13,27 @@ from . import places
 #: Codex lets a session write here, whatever TMPDIR says.
 SYSTEM_TMP = Path("/tmp")
 SYSTEM_PATH = ("/usr/local/bin", "/usr/bin", "/bin")
+#: The file of this running code; a test puts one of its own here.
+CODE = __file__
+#: What the user agreed to with the rule for Codex, in our folder.
+RECORD = "codex-rule.json"
 _PASSED_ON = ("HOME", "USER", "LOGNAME", "SHELL", "TERM", "TMPDIR", "LANG", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
               "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy",
               "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS")
+
+
+def own_folder() -> Path | None:
+    """The folder of walter-worker that the running code was built into, or None for the files of a checkout."""
+    return next((at.parent for at in Path(CODE).resolve().parents if at.name == "tools"), None)
+
+
+def agreed_variables() -> dict[str, str]:
+    """The variables that the allowed form of `ww ask` works with later: those that a tool gets, and the two folders with a login.
+
+    A login that is itself in a variable is not among them: it would stand in a file, or a session could put in one of its own.
+    """
+    return {name: value for name, value in os.environ.items()
+            if name in _PASSED_ON + ("CLAUDE_CONFIG_DIR", "XDG_DATA_HOME") and name not in ("TMPDIR", "TERM") or name.startswith("LC_")}
 
 
 def below(path: Path, top: Path) -> bool:
