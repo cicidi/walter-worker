@@ -95,6 +95,8 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 | Text the user pasted, shown without the marks Claude Code puts around it | yes |
 | A skill without a request, or a setting such as `/model` | no; Insights counts commands on their own |
 | The summary after a compaction, notices of finished tasks, output of local commands | no |
+| Claude Code's note that a turn was stopped, such as `[Request interrupted by user]`, when it is the whole message | no; typed text that begins with a bracket, or that quotes the note, is a prompt |
+| A message of another Claude session, which Claude Code opens with `Another Claude session sent a message:` | no |
 | A model's name as the very first message, such as `deepseek` | no; the owner's launcher `claude-proxy` hands its own argument on to `claude`. On 2026-12-14 this was the opening of 67 sessions |
 
 In an opened session's timeline the messages that are not prompts carry the mark "system", the user's words the mark "you", and Claude's words the mark "agent".
@@ -421,5 +423,6 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.49.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.50.0 | 2026-12-27 | DSGN-C: the notes endpoint; DSGN-E: active time is counted one way |
 | 0.51.0 | 2026-12-28 | DSGN-C: the endpoint that completes a typed text; DSGN-DW places PRD-GE and ARD-DX |
-| 0.52.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
-| 0.52.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
+| 0.52.0 | 2026-12-28 | DSGN-C: the note of a stopped turn and a message of another session are no prompts |
+| 0.53.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
+| 0.53.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |

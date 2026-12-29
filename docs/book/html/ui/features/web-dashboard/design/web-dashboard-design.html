@@ -191,6 +191,14 @@
 <td>no</td>
 </tr>
 <tr>
+<td>Claude Code&#x27;s note that a turn was stopped, such as <code>[Request interrupted by user]</code>, when it is the whole message</td>
+<td>no; typed text that begins with a bracket, or that quotes the note, is a prompt</td>
+</tr>
+<tr>
+<td>A message of another Claude session, which Claude Code opens with <code>Another Claude session sent a message:</code></td>
+<td>no</td>
+</tr>
+<tr>
 <td>A model&#x27;s name as the very first message, such as <code>deepseek</code></td>
 <td>no; the owner&#x27;s launcher <code>claude-proxy</code> hands its own argument on to <code>claude</code>. On 2026-12-14 this was the opening of 67 sessions</td>
 </tr>
@@ -1161,10 +1169,15 @@
 <tr>
 <td>0.52.0</td>
 <td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the note of a stopped turn and a message of another session are no prompts</td>
+</tr>
+<tr>
+<td>0.53.0</td>
+<td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-GF">PRD-GF</a>, <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-EG">DSGN-EG</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DY">ARD-DY</a> and <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DZ">ARD-DZ</a>; <a class="id-ref" href="#QUES-CW">QUES-CW</a>, the window of a session in Codex 0.180.0</td>
 </tr>
 <tr>
-<td>0.52.1</td>
+<td>0.53.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> places <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DZ">ARD-DZ</a> in the table too</td>
 </tr>
