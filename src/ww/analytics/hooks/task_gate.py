@@ -7,6 +7,8 @@ stderr. Only `ww lead start` gives a session this hook (lead.start_argv).
 A title passes when it begins with the id of an open task of the feature's
 implementation plan while no question of the design blocks, with `lead:`, or with
 the number of an issue the lead works on (`issue-170`, skill lead-watch, ARD-AH).
+A feature without any plan file has no ids to check, so there every title passes
+while no question blocks (ARD-AY).
 Unlike the other hooks, an error here refuses.
 """
 import json
@@ -56,6 +58,10 @@ def refusal(title: str, cwd: str) -> str:
         return (f"A task is checked against the plan of the checkout's feature, and {checkout / 'CLAUDE.local.md'} "
                 "is not there or does not name one feature. Ask the owner.")
     plan = (named(checkout, feature) or checkout / "docs" / "features" / feature) / "impl-plan"
+    shut = lead.gate(checkout, feature)
+    shut = shut and f"{shut}\nAsk the owner and wait."
+    if not any(plan.rglob("*.md")):
+        return shut
     try:
         tasks = plan_tasks(plan)
     except (OSError, ValueError) as why:
@@ -69,8 +75,7 @@ def refusal(title: str, cwd: str) -> str:
                 f"or with lead: for a step the lead does itself, or with issue-<number> for an issue "
                 f"the lead was told to watch; {title!r} does not.")
         return f"{rule} Open in {plan}: {', '.join(k for k, is_open in tasks.items() if is_open) or 'none'}. {ASK}"
-    shut = lead.gate(checkout, feature)
-    return shut and f"{shut}\nAsk the owner and wait."
+    return shut
 
 
 def main() -> int:

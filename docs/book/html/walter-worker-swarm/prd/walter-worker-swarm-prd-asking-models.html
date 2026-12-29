@@ -331,7 +331,7 @@
 </tr>
 </tbody></table></div>
 <ul>
-<li>A level a model does not have is always a failure, never the nearest level. The level <code>ultra</code> of Codex is refused for every model with its own message: it works with several agents, which a seat does not have.</li>
+<li>A level a model does not have is always a failure, never the nearest level. Two of the levels that Codex names are refused for every model, each with its own message. <code>ultra</code> works with several agents, which a seat does not have. <code>persistent</code> is for the long tasks of a session: a single text is answered without thinking there, and the model is given a tool.</li>
 <li>The text goes to the provider of the seat and to no other service. An address of another service, such as a router or a company&#x27;s gateway, in the user&#x27;s settings of the tool or in the environment is not used. This holds for Claude Code too when it is set up for the Claude of another company&#x27;s cloud. The setting <code>llm.keep_claude_env</code> says that Claude is reached only that way; with it on, a seat of Claude Code fails the check with that reason. Variables alone are no sign: they are not passed on.</li>
 <li>A key in the variable <code>ANTHROPIC_API_KEY</code> is not used either, as for the summaries, because each call with it would be paid by use. The seat needs the login of Claude Code.</li>
 <li>The check asks the tool, not the service. A login that is there but that the service refuses, such as an expired key, is found only when the text is sent, and is then a failure of <a class="id-ref" href="#PRD-AN">PRD-AN</a>.</li>
@@ -713,7 +713,7 @@
 <tr>
 <td>0.6.1</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#PRD-AP">PRD-AP</a>: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in <code>~/.local/bin</code></td>
+<td><a class="id-ref" href="#PRD-AP">PRD-AP</a>: the home folder does not count as a calling folder. Otherwise every call from there would refuse a tool in <code>~/.local/bin</code>. The level <code>persistent</code> of Codex is refused as <code>ultra</code> is</td>
 </tr>
 </tbody></table></div>
       </div>

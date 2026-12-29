@@ -67,7 +67,7 @@ A prompt or tool record whose payload has no session id goes to `sessions/_unatt
 
 ### DSGN-C — Import into the database
 
-The database is `$WW_ANALYTICS_DB` if set, else `~/.ww/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. This implements PRD-E. The main tables are `sessions`, `session_relations` (how two sessions relate, [web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-sessions.md), DSGN-EF), `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md), DSGN-CX), `skills`, `knowledge`, and `session_summaries`.
+The database is `$WW_ANALYTICS_DB` if set, else `~/.ww/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. SQLite does not wait for the lock when several processes turn on write-ahead logging in a new database at once, so that step is tried again for up to 5 seconds. This implements PRD-E. The main tables are `sessions`, `session_relations` (how two sessions relate, [web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-sessions.md), DSGN-EF), `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md), DSGN-CX), `skills`, `knowledge`, and `session_summaries`.
 
 The `ww analytics` commands run the importers. Only `repair` takes an option.
 
@@ -285,3 +285,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.26.0 | 2026-12-28 | DSGN-G: sessions of Codex (cicidi/walter-worker#251) |
 | 0.27.0 | 2026-12-28 | DSGN-H: a running and an ended session of Codex (cicidi/walter-worker#251) |
 | 0.27.1 | 2026-12-28 | Further Notes: what the OpenCode plugin does (cicidi/walter-worker#273) |
+| 0.27.2 | 2026-12-28 | DSGN-C: the first opening of a new database by several processes waits instead of failing |

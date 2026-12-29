@@ -73,9 +73,9 @@
 <tr>
 <td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
-<td>A fresh database has the full schema, and migrations are repeatable</td>
-<td><a href="../../../../../tests/python/test_db_migration.py"><code>tests/python/test_db_migration.py</code></a> <code>test_fresh_database_has_token_columns</code>, <code>test_rename_migration_is_idempotent</code></td>
-<td>pass 2026-12-25</td>
+<td>A fresh database has the full schema, and migrations are repeatable; the first opening waits while another process makes the database</td>
+<td><a href="../../../../../tests/python/test_db_migration.py"><code>tests/python/test_db_migration.py</code></a> <code>test_fresh_database_has_token_columns</code>, <code>test_rename_migration_is_idempotent</code>, <code>test_the_first_open_waits_for_another_process</code>, <code>test_a_database_that_stays_locked_is_still_an_error</code></td>
+<td>pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
@@ -450,6 +450,11 @@
 <td>1.10.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AA">TST-AA</a> added: a running and an ended session of Codex</td>
+</tr>
+<tr>
+<td>1.10.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>: several processes that open a new database at once</td>
 </tr>
 </tbody></table></div>
       </div>

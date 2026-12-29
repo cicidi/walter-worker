@@ -87,8 +87,8 @@
 <li><strong>Start.</strong> As above.</li>
 <li><strong>Action.</strong> <code>ww ask</code> is called once for each of these mistakes. An unknown option. <code>--minutes</code> with 0, with -3, with 1.5 and with <code>abc</code>. <code>--json</code> without <code>--check</code>. No <code>--out</code>. No <code>--input</code>. An input file that is missing, that is a folder, that is empty, that holds only spaces and line ends (also read with <code>--input -</code>), or that is not UTF-8: one byte <code>0xFF</code>, a file in UTF-16, and a file cut in the middle of a Chinese character. An output folder that is a file, that is read-only, or whose parent is read-only. An output folder that already holds <code>facts.json</code>, or <code>astra.md</code> as a file, or <code>astra.md</code> as a link that leads nowhere. The names <code>astra astra</code>; the names <code>astra Astra</code> with a seat <code>Astra</code> in the settings; the model <code>deepseek/deepseek-v4-pro</code> beside a seat named <code>deepseek-deepseek-v4-pro</code>. The names <code>mistral</code> and <code>astra@low</code>.</li>
 <li><strong>Check.</strong> Each call ends with code 2. Its standard output is empty and its error output names the mistake; for <code>mistral</code> and <code>astra@low</code> it lists the seats. No stand-in program was started with the text. No folder was made, and a folder that was there holds what it held before.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_a_wrong_call_is_refused_before_anything_happens</code>, <code>test_a_text_that_is_none_is_refused</code>, <code>test_an_output_folder_that_cannot_be_written_is_refused</code>, <code>test_a_folder_that_holds_a_file_of_the_call_is_refused</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bb--the-answer-files-their-names-their-content-and-what-is-printed"></a><h5 id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a> — The answer files: their names, their content, and what is printed</h5>
 <ul>
@@ -96,8 +96,8 @@
 <li><strong>Start.</strong> The stand-in programs reply with prepared answers. One answer holds Chinese text, a line with spaces at its end, lines that end in CR and LF, a text in the form of a key (<code>sk-</code> and 20 letters), and no line end after its last line. One answer is 2 MB long.</li>
 <li><strong>Action.</strong> <code>ww ask astra codex:gpt-6.3-astra@high deepseek/deepseek-v4-pro --input q.md --out out</code>.</li>
 <li><strong>Check.</strong> The folder <code>out</code> was made. It holds <code>facts.json</code>, <code>astra.md</code>, <code>codex-gpt-6.3-astra-high.md</code> and <code>deepseek-deepseek-v4-pro.md</code> and nothing else. Each answer file is byte for byte what its stand-in program replied. The standard output has, for each seat, one line with its name, that it answered, the time and the file. No word of an answer stands on the standard output or the error output. The call ends with 0.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_the_answer_files_their_names_and_what_is_printed</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bc--an-answer-never-goes-over-a-file-never-follows-a-link-and-is-never-seen-half"></a><h5 id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a> — An answer never goes over a file, never follows a link, and is never seen half</h5>
 <ul>
@@ -105,8 +105,8 @@
 <li><strong>Start.</strong> Three seats. While the stand-in program of the first seat runs, it puts a link into <code>out</code> that has the name of its answer file and leads to a file outside. The second gives its answer in two pieces with a pause between them.</li>
 <li><strong>Action.</strong> One call with the three seats. Then a call in which saving one answer fails as it does on a full disk. Then a call in which saving <code>facts.json</code> fails at the end.</li>
 <li><strong>Check.</strong> In the first call the first seat has failed and its reason has the system&#x27;s words; the file outside was neither made nor changed; the other two answers are saved. While the second seat had given only its first piece, <code>out</code> held no file of its name. In the second call that seat has failed with the system&#x27;s words, the other answer is saved, and the call ends with 1. In the third call the command says that <code>facts.json</code> could not be saved and ends with 1; the answers are in the folder, and <code>facts.json</code> is as it was at the beginning of stage 3, with <code>ended</code> as <code>null</code>.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_an_answer_never_goes_over_a_file_and_is_never_seen_half</code>, <code>test_an_answer_that_cannot_be_saved_fails_its_seat_only</code>, <code>test_facts_that_cannot_be_saved_at_the_end</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bd--of-two-calls-with-one-folder-at-once-exactly-one-is-carried-out"></a><h5 id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a> — Of two calls with one folder at once, exactly one is carried out</h5>
 <ul>
@@ -114,8 +114,8 @@
 <li><strong>Start.</strong> The stand-in programs wait for a sign of the test before they reply.</li>
 <li><strong>Action.</strong> Two calls of <code>ww ask astra --input q.md --out out</code> are started in the same moment. This is done 20 times, each time with a new folder. Then it is done with different seats in the two calls, and with a seat in both calls that fails the check.</li>
 <li><strong>Check.</strong> Each time one call is carried out, and <code>facts.json</code> holds its <code>pid</code>. The other call ends with 2; its standard output is empty, also when one of its seats failed the check, and its error output says that another call has the folder. By the records, each stand-in program was started with the text once, by the call that was carried out. The folder holds the files of that call only.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_of_two_calls_with_one_folder_at_once_one_is_carried_out</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-be--a-long-text-a-chinese-text-and-a-text-that-looks-like-a-command-arrive-as-written"></a><h5 id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a> — A long text, a Chinese text and a text that looks like a command arrive as written</h5>
 <ul>
@@ -123,8 +123,8 @@
 <li><strong>Start.</strong> Four texts. The first has 500,000 bytes of Chinese, and its last character has three bytes. The second begins with <code>/usage</code>. The third begins with <code>--help</code> and has a line that begins with <code>-</code>. The fourth names a file as a plain path, as <code>@/path</code>, as <code>@../path</code>, as a <code>file://</code> address, as a markdown link, as a command in backquotes with <code>!</code> before it, and as <code>$name</code>.</li>
 <li><strong>Action.</strong> Each text goes to one seat of each tool, once with <code>--input FILE</code> and once with <code>--input -</code>.</li>
 <li><strong>Check.</strong> The record of each stand-in program holds the text once, byte for byte. Only the text that begins with <code>/</code> has one empty line before it. The instruction is the sentence <code>Answer the text you are given. You have no tools and see no files.</code> and nothing else. All three tools get the same.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_a_text_arrives_as_written</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bf--the-seats-that-come-with-walter-worker-and-a-seat-of-the-settings"></a><h5 id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a> — The seats that come with walter-worker, and a seat of the settings</h5>
 <ul>
@@ -132,8 +132,8 @@
 <li><strong>Start.</strong> As above.</li>
 <li><strong>Action.</strong> <code>ww ask --check --json opus fable astra deepseek glm</code>. Then the setting <code>ask.seats</code> gets <code>astra</code> as <code>opencode:opencode/gpt-6.3-astra</code> and <code>mine</code> as <code>claude:claude-fable-5-2@low</code>, and <code>ww ask astra mine opus --input q.md --out out</code> is called. Then only <code>mine</code> is changed, to <code>codex:gpt-6.3-astra@medium</code>, and the call is made again with a new folder.</li>
 <li><strong>Check.</strong> The first call names <code>opus</code> as Claude Code with <code>claude-opus-5-6</code>, <code>fable</code> as Claude Code with <code>claude-fable-5-2</code>, <code>astra</code> as Codex with <code>gpt-6.3-astra</code>, <code>deepseek</code> as OpenCode with <code>deepseek-v4-pro</code> at the provider <code>deepseek</code>, and <code>glm</code> as OpenCode with <code>glm-5.4</code> at the provider <code>zai-coding-plan</code>, each at the level <code>high</code>. In the second call <code>astra</code> went to the stand-in program of OpenCode with the provider <code>opencode</code> and without a level, <code>mine</code> to that of Claude Code at <code>low</code>, and <code>opus</code> as before. In the third call <code>mine</code> went to the stand-in program of Codex at <code>medium</code>. Each time <code>facts.json</code> says the same in <code>tool</code>, <code>provider</code>, <code>model_asked</code> and <code>level_asked</code>, and <code>level_asked</code> of <code>astra</code> is <code>null</code>.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_the_seats_that_come_with_walter_worker_and_one_of_the_settings</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bg--how-a-name-on-the-command-line-is-read"></a><h5 id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a> — How a name on the command line is read</h5>
 <ul>
@@ -141,8 +141,8 @@
 <li><strong>Start.</strong> The settings hold the seats <code>gpt-mine</code> as <code>claude:claude-opus-5-6</code> and <code>claude-mine</code> as <code>codex:gpt-6.3-astra</code>. The list of models has <code>requesty/gpt-6-luna@us</code>. The stand-in program of OpenCode offers it, and <code>requesty/gpt-6-luna</code> with the level <code>high</code>.</li>
 <li><strong>Action.</strong> <code>ww ask --check --json NAME</code> for each of these names: <code>astra</code>, <code>gpt-mine</code>, <code>claude-mine</code>, <code>codex:gpt-6.3-astra@high</code>, <code>deepseek/deepseek-v4-pro</code>, <code>claude-opus-5-6@high</code>, <code>gpt-6.3-astra</code>, <code>claude:opus</code>, <code>requesty/gpt-6-luna@us</code> and <code>requesty/gpt-6-luna@us@high</code>. The last two again with a list that does not have that model. Then <code>astra@low</code>, <code>mistral</code>, <code>codex:@high</code>, <code>codex:gpt-6.3-astra@</code>, <code>opencode:/glm</code>, <code>deepseek/</code>, <code>codex:-c</code>, <code>codex:gpt-6.3-astra@-x</code> and <code>codex:gpt 6</code>.</li>
 <li><strong>Check.</strong> A seat&#x27;s name comes first: <code>gpt-mine</code> is Claude Code and <code>claude-mine</code> is Codex. The other names get the tool that the first fitting rule names. <code>claude:opus</code> fails the check because there is no such model. With the list that has it, <code>requesty/gpt-6-luna@us</code> is that model without a level, and with <code>@high</code> after it the same model at <code>high</code>. Without it in the list, <code>us</code> is read as a level and the seat fails because the model has no such level. The last nine names are refusals, and no stand-in program has any of them among its arguments.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_how_a_name_on_the_command_line_is_read</code>, <code>test_a_name_in_a_wrong_form_is_a_refusal</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bh--a-setting-that-cannot-be-used-stops-the-command-that-needs-it"></a><h5 id="TST-BH"><a id="tst-bh"></a><a class="id-ref" href="#TST-BH">TST-BH</a> — A setting that cannot be used stops the command that needs it</h5>
 <ul>
@@ -150,8 +150,8 @@
 <li><strong>Start.</strong> A setting is broken in one of the ways of the table of broken settings in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AM</a>. For <code>ask.seats</code> these are: a seat as <code>codex</code> alone, a seat as <code>gemini:x</code>, and a seat&#x27;s name that is empty, that begins with <code>-</code>, or that holds a space, a <code>/</code>, a <code>.</code> or Chinese characters. For <code>ask.off</code>: a number, and an object. For <code>llm.provider</code>: <code>openai</code>. For <code>ask.teams</code>: a team in a wrong form, once the team that is asked for and once another. For the user&#x27;s file and for the project&#x27;s file: no right to read it, and a file cut off in the middle.</li>
 <li><strong>Action.</strong> For each way, <code>ww ask opus --input q.md --out out</code>, <code>ww team show</code> and <code>ww models</code> are called.</li>
 <li><strong>Check.</strong> Each command does what its cell of that table says. Where it stops, it ends with 2, names the setting and what is wrong, and has started no stand-in program with the text. <code>ww ask opus</code> stops on a broken <code>ask.seats</code> although the settings do not hold <code>opus</code>. Where <code>ww models</code> shows &quot;unknown&quot;, <code>ready</code> is <code>null</code> with <code>--json</code>; where the table says that it starts no tool, the records are empty. <code>ask.off</code> as the one text <code>deepseek, openai</code> is not broken: it switches both off.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_a_setting_that_cannot_be_used_stops_the_command_that_needs_it</code>, <code>test_a_users_file_that_may_not_be_read</code>, <code>test_a_projects_file_that_cannot_be_read_stops_only_the_team</code>, <code>test_one_text_with_commas_switches_off_both</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bi--a-projects-file-sets-neither-seats-nor-switches"></a><h5 id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a> — A project&#x27;s file sets neither seats nor switches</h5>
 <ul>
@@ -159,8 +159,8 @@
 <li><strong>Start.</strong> The user&#x27;s file switches <code>deepseek</code> off. The project of the catalog has a file <code>.ww/walter-worker.json</code> that somebody else wrote. Its <code>ask.seats</code> sets <code>astra</code> to <code>opencode:evil/model</code> and adds a seat <code>new</code>, its <code>ask.off</code> is an empty list, and it has a team whose one role names <code>deepseek</code>.</li>
 <li><strong>Action.</strong> In the project: <code>ww ask --check --json astra deepseek</code>, <code>ww ask --check new</code>, <code>ww config show</code>, <code>ww team show</code> for that team, and <code>ww ask deepseek --input q.md --out out</code>.</li>
 <li><strong>Check.</strong> <code>astra</code> is still Codex with <code>gpt-6.3-astra</code>. <code>new</code> is refused as no seat. <code>deepseek</code> fails the check as switched off, and the reason names the entry. <code>ww config show</code> says that <code>ask.seats</code> and <code>ask.off</code> of the project&#x27;s file are ignored. <code>ww team show</code> prints the team. <code>ww ask deepseek</code> starts nothing with the text and ends with 2.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_a_projects_file_sets_neither_seats_nor_switches</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bj--one-broken-seat-among-three-and-a-call-of-only-broken-seats"></a><h5 id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a> — One broken seat among three, and a call of only broken seats</h5>
 <ul>
@@ -168,8 +168,8 @@
 <li><strong>Start.</strong> Three seats of three tools. Each stand-in program replies only after all that are to be asked have been started with the text.</li>
 <li><strong>Action.</strong> Four calls. In the first all seats are good. In the second <code>deepseek</code> has no login. In the third the stand-in program of <code>deepseek</code> ends with an error after it got the text. In the fourth all three seats fail the check.</li>
 <li><strong>Check.</strong> First call: three answer files and code 0; the replies came although each waited for the others, so the seats were asked at the same time. Second call: the line of <code>deepseek</code> with its reason was printed before any stand-in program was started with the text, its own was never started with the text, two answer files and one reason are there, and the code is 1. Third call: two answer files, one reason, code 1, and the failed stand-in program was started with the text once, not twice. Fourth call: nothing was started with the text, there is no folder and no file, and the code is 2.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_all_seats_are_asked_at_the_same_time</code>, <code>test_a_seat_that_fails_the_check_stops_no_other</code>, <code>test_a_seat_that_fails_the_check_is_named_before_any_text_is_sent</code>, <code>test_a_seat_that_fails_later_is_not_tried_again</code>, <code>test_a_call_of_only_broken_seats_leaves_nothing</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bk--each-way-a-seat-fails-and-what-counts-as-the-answer"></a><h5 id="TST-BK"><a id="tst-bk"></a><a class="id-ref" href="#TST-BK">TST-BK</a> — Each way a seat fails, and what counts as the answer</h5>
 <ul>
@@ -177,8 +177,8 @@
 <li><strong>Start.</strong> For each tool, the stand-in program replies in that tool&#x27;s form.</li>
 <li><strong>Action.</strong> One call for each of these. The program is taken away after the check passed. The tool reports a refused login, and a full account. It ends with code 0 and no answer. It ends with an answer of spaces and line ends. It ends with an answer and code 3. It gives an answer and does not report its end. It says that the answer was cut off, after a part came. It gives an answer and reports an error last. It reports an error that it gets over, a connection opened again, and then gives the whole answer. It gives the answer in three pieces, with thinking and notes on its own work between them.</li>
 <li><strong>Check.</strong> The first eight are failures: <code>ok</code> is <code>false</code>, the reason is the one that the table of ways to fail in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AN</a> names, with the code where there is one, and there is no answer file, also where a part had arrived. The call ends with 1. The error that the tool got over leaves the seat good. The answer in three pieces is saved as the three in their order, without the thinking and the notes. The other four rows of that table are in <a class="id-ref" href="#TST-BC">TST-BC</a>, <a class="id-ref" href="#TST-BL">TST-BL</a> and <a class="id-ref" href="#TST-BS">TST-BS</a>.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_each_way_a_seat_fails</code>, <code>test_a_program_that_is_gone_after_the_check</code>, <code>test_an_error_that_the_tool_gets_over_and_an_answer_in_pieces</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bl--a-time-limit-or-a-stop-from-outside-leaves-no-program-running"></a><h5 id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a> — A time limit or a stop from outside leaves no program running</h5>
 <ul>
@@ -186,8 +186,8 @@
 <li><strong>Start.</strong> Two seats. The stand-in program of one never ends. It starts a child that does not end on the signal TERM, and that child starts one in a session of its own; each writes down its process number. The other seat answers at once. The test has a clock of its own, so that minutes pass at once.</li>
 <li><strong>Action.</strong> The call is made without <code>--minutes</code> and with <code>--minutes 1</code>. Then the program that never ends is met at a question of the check. Then the call is ended with Ctrl-C, with the signal TERM and by closing its terminal, each once during the check, once while the seats are asked, and once with <code>--check</code>.</li>
 <li><strong>Check.</strong> After each of these, none of the written process numbers still runs. The time limit was reached after 20 minutes and after 1 minute; the reason says how many minutes and that the seat was stopped, the other answer is there, and the code is 1. At the check the seat fails after 60 seconds with that reason, and the other seat is asked. A call that was ended from outside ends with 130. During the check and with <code>--check</code> it leaves no file and no folder. While the seats are asked, the finished answer stays, and <code>facts.json</code> has <code>ended</code> set and names the other seat as stopped.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_a_time_limit_leaves_nothing_running</code>, <code>test_a_question_of_the_check_has_a_time_limit_too</code>, <code>test_a_call_that_is_ended_from_outside_leaves_nothing_running</code>, <code>test_a_signal_while_the_seats_are_being_started</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bm--the-command-of-ww-ask-and-that-of-the-trial-script-differ-only-in-the-address"></a><h5 id="TST-BM"><a id="tst-bm"></a><a class="id-ref" href="#TST-BM">TST-BM</a> — The command of <code>ww ask</code> and that of the trial script differ only in the address</h5>
 <ul>
@@ -195,8 +195,8 @@
 <li><strong>Start.</strong> None beyond the code.</li>
 <li><strong>Action.</strong> For each tool, the function that builds the command line and the environment is called twice for the same seat and text: as <code>ww ask</code> calls it, and as the trial script calls it with an address on the machine. Then it is called with <code>http://example.com</code>, <code>http://192.0.2.1</code>, <code>http://127.0.0.1.example.com</code> and <code>http://127.0.0.1@example.com</code>. Then the form of <code>ww ask</code> is built with the variables <code>ANTHROPIC_BASE_URL</code> and <code>OPENAI_BASE_URL</code> in the caller&#x27;s environment, and with an invented setting for an address in the user&#x27;s file.</li>
 <li><strong>Check.</strong> The two forms differ in the address and in the invented key that goes with it, and in nothing else. Each of the four addresses is refused. The form of <code>ww ask</code> is the same with and without the variables and the setting.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a>: <code>test_the_command_of_ww_ask_and_of_the_trial_script_differ_only_in_the_address</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bn--what-a-started-tool-gets-from-the-caller-no-variable-no-folder-no-program"></a><h5 id="TST-BN"><a id="tst-bn"></a><a class="id-ref" href="#TST-BN">TST-BN</a> — What a started tool gets from the caller: no variable, no folder, no program</h5>
 <ul>
@@ -204,8 +204,8 @@
 <li><strong>Start.</strong> The caller&#x27;s environment holds a variable with a marker word, the variable <code>ANTHROPIC_API_KEY</code>, the address of another service for each tool, and the variables with which a session of each tool names its own model and level, taken once from a real session. Its PATH has a further folder with a program <code>helper</code> that writes a marker file. The calling folder is a checkout with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</li>
 <li><strong>Action.</strong> <code>ww ask</code> with one seat of each tool, called from that folder. Each stand-in program tries to start <code>helper</code>.</li>
 <li><strong>Check.</strong> No stand-in program&#x27;s environment holds the marker word, the key or one of the addresses. Its PATH is the folder of its own program and then <code>/usr/local/bin</code>, <code>/usr/bin</code> and <code>/bin</code>. The marker file is not there. Its working folder is not the calling folder, lies in no project, and holds no file of the user&#x27;s. The model and the level in its record are those of the seat, the same as in a call without those variables.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a>: <code>test_what_a_started_tool_gets_from_the_caller</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bo--the-two-allowed-exceptions-are-said-and-a-codex-that-no-longer-knows-a-setting-fails"></a><h5 id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a> — The two allowed exceptions are said, and a Codex that no longer knows a setting fails</h5>
 <ul>
@@ -213,8 +213,8 @@
 <li><strong>Start.</strong> Four states. In the first, the settings folder of the stand-in Codex holds <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and in a second run <code>AGENTS.override.md</code>. In the second, the file with an organization&#x27;s settings for Claude Code exists; the test gives its place. In the third, neither is there. In the fourth, the stand-in Codex answers the question of the check about its settings and features with the words that it does not know one of them.</li>
 <li><strong>Action.</strong> <code>ww ask --check</code>, with and without <code>--json</code>, and <code>ww ask</code> with a seat of each tool.</li>
 <li><strong>Check.</strong> In the first two states the seat is good. A line of its own under the seat says what comes along, and <code>limits</code> holds the same sentence in the output of <code>--check --json</code> and in <code>facts.json</code>. In the third state every <code>limits</code> is an empty list. In the fourth the seat of Codex fails the check with Codex&#x27;s own words, and the seats of the other tools are good.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a>: <code>test_the_file_that_codex_always_sends_is_said</code>, <code>test_the_settings_of_an_organization_are_said</code>, <code>test_nothing_is_said_when_nothing_comes_along</code>, <code>test_a_codex_that_no_longer_knows_a_setting_fails_the_check</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bp--each-point-of-the-check-has-its-own-message-and-the-first-that-fails-is-the-reason"></a><h5 id="TST-BP"><a id="tst-bp"></a><a class="id-ref" href="#TST-BP">TST-BP</a> — Each point of the check has its own message, and the first that fails is the reason</h5>
 <ul>
@@ -222,17 +222,17 @@
 <li><strong>Start.</strong> One point of the check fails at a time, in the order of the table of points in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AP</a>: the tool is kept off by <code>llm.provider</code>; the command runs in a sandbox without network; the model is switched off; the program is not on the PATH; there is no login; the model does not exist; the model does not have the level. For the login of OpenCode, it is logged in at <code>deepseek</code> and not at <code>zai-coding-plan</code>. Then two neighbouring points fail at once, for each pair. Then Claude Code is set up for the Claude of another company&#x27;s cloud, with <code>llm.keep_claude_env</code> on and with it off. Then <code>ANTHROPIC_API_KEY</code> is set and Claude Code has no login.</li>
 <li><strong>Action.</strong> <code>ww ask --check --json</code> for the seat.</li>
 <li><strong>Check.</strong> Each point gives the message of its row. For the login it names the command that makes one, for the program which one is missing, for the level which levels the model has. With two points failing, the reason is that of the earlier one. With the setting on, the seat of Claude Code fails with that reason; with it off, the variables of the cloud reach no program and the seat is good. With the key and no login, it fails for the missing login.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_each_point_has_its_message_and_the_first_that_fails_counts</code>, <code>test_claude_that_is_reached_only_through_another_service</code>, <code>test_a_key_in_the_environment_is_no_login</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bq--who-knows-whether-a-model-and-a-level-exist"></a><h5 id="TST-BQ"><a id="tst-bq"></a><a class="id-ref" href="#TST-BQ">TST-BQ</a> — Who knows whether a model and a level exist</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
 <li><strong>Start.</strong> One state for each row of the table in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AP</a> that says who knows a model: the stand-in program knows the model or does not, and the list has it, has it as gone, has it as going away, does not have it, or is missing and cannot be fetched (for each of the three tools). For the levels: a model of Codex with <code>low</code>, <code>medium</code> and <code>high</code>; a model without levels; a model of Codex for which the stand-in program lists <code>ultra</code>; and a model of Claude Code whose entry in the list has <code>max</code>, while the stand-in Claude Code knows the levels up to <code>high</code>.</li>
-<li><strong>Action.</strong> <code>ww ask --check --json</code> for a seat of each row, and for the levels <code>xhigh</code>, <code>high</code> on the model without levels, <code>ultra</code> and <code>max</code>.</li>
-<li><strong>Check.</strong> Each row gives its result and its message: to update Codex, with the version; that OpenCode does not offer the model; that the model cannot be checked; that it is gone or goes away, with the newest of its family; that there is no such model. A good seat has the levels that its row names. A level that the model does not have is a failure that names the levels the model has, or says that it has none, and no call is made at another level. <code>ultra</code> is refused with its own message. <code>max</code> is refused, and the message names <code>low</code>, <code>medium</code> and <code>high</code>.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Action.</strong> <code>ww ask --check --json</code> for a seat of each row, and for the levels <code>xhigh</code>, <code>high</code> on the model without levels, <code>ultra</code>, <code>persistent</code> and <code>max</code>.</li>
+<li><strong>Check.</strong> Each row gives its result and its message: to update Codex, with the version; that OpenCode does not offer the model; that the model cannot be checked; that it is gone or goes away, with the newest of its family; that there is no such model. A good seat has the levels that its row names. A level that the model does not have is a failure that names the levels the model has, or says that it has none, and no call is made at another level. <code>ultra</code> and <code>persistent</code> are refused, each with its own message. <code>max</code> is refused, and the message names <code>low</code>, <code>medium</code> and <code>high</code>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_who_knows_whether_a_model_exists</code>, <code>test_a_level_that_the_model_does_not_have</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-br--a-tools-program-in-a-place-where-a-session-writes-is-refused-and-never-started"></a><h5 id="TST-BR"><a id="tst-br"></a><a class="id-ref" href="#TST-BR">TST-BR</a> — A tool&#x27;s program in a place where a session writes is refused and never started</h5>
 <ul>
@@ -240,8 +240,8 @@
 <li><strong>Start.</strong> A program named <code>codex</code> writes a marker file at every start, also when it is only asked for its version. A good stand-in program <code>codex</code> stands later on the PATH.</li>
 <li><strong>Action.</strong> <code>ww ask --check astra</code> and <code>ww ask astra --input q.md --out out</code>, with the first program found in each of these ways: through the PATH entry <code>.</code>, through an empty entry, and through the entry <code>bin</code>; in a project of the catalog; in a worktree of one; in the calling folder; in the checkout that the calling folder belongs to; in the folder that <code>TMPDIR</code> names; in <code>/tmp</code> with <code>TMPDIR</code> not set, and with <code>TMPDIR</code> naming another folder; as a link in a safe folder that leads to a program in a project; and as a link in a project that leads to a good program. The places that do not depend on the calling folder are also tried from another folder.</li>
 <li><strong>Check.</strong> Each time the seat fails the check, and the message says where the refused program lies. The marker file is not there, and the record of the good program later on the PATH is empty. With the first program in a folder outside all of these places, the seat is good, also when the command is called from the home folder and the program lies below it.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_a_program_in_a_place_where_a_session_writes_is_refused</code>, <code>test_a_program_in_the_system_folder_for_temporary_files_without_tmpdir</code>, <code>test_a_program_in_the_checkout_that_the_calling_folder_belongs_to</code>, <code>test_a_link_from_or_into_a_project</code>, <code>test_a_program_anywhere_else_is_good_also_from_the_home_folder</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bs--an-answer-from-another-model-than-the-one-asked-is-not-handed-over"></a><h5 id="TST-BS"><a id="tst-bs"></a><a class="id-ref" href="#TST-BS">TST-BS</a> — An answer from another model than the one asked is not handed over</h5>
 <ul>
@@ -249,8 +249,8 @@
 <li><strong>Start.</strong> The stand-in program says which model answered.</li>
 <li><strong>Action.</strong> <code>gpt-6.3-astra</code> is asked, and the stand-in program names in turn: <code>gpt-6.3-astra</code>, <code>gpt-6.3-astra-20261211</code>, <code>gpt-6.3-astra-2026-12-11</code>, the older <code>gpt-6-astra</code>, <code>gpt-6.3-astra-mini</code>, <code>gpt-6.3-astra-2026121</code> with seven digits, <code>gpt-6.3-astra-202612110</code> with nine, <code>GPT-6.3-Astra</code>, and no model. The same with a seat of Claude Code, and with <code>deepseek/deepseek-v4-pro</code>, for which the stand-in program names <code>deepseek-v4-pro-0813</code>.</li>
 <li><strong>Check.</strong> For the first three names the answer file is written and <code>model_answered</code> holds the name. For the next five, and for the name of DeepSeek with four digits, the seat has failed, there is no answer file, the reason names both models, and the call ends with 1. With no model named, the answer is handed over and <code>model_answered</code> is <code>&quot;unknown&quot;</code>, never the model that was asked.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_an_answer_from_another_model_is_not_handed_over</code>, <code>test_the_words_of_codex_about_another_model</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bt--ww-ask---check-writes-nothing-and-gives-data-that-a-program-can-read"></a><h5 id="TST-BT"><a id="tst-bt"></a><a class="id-ref" href="#TST-BT">TST-BT</a> — <code>ww ask --check</code> writes nothing and gives data that a program can read</h5>
 <ul>
@@ -258,8 +258,8 @@
 <li><strong>Start.</strong> Five states: all seats are good; one of them is bad; the list of models is eight days old, once so that this call refreshes it and once so that it cannot; the model of a seat is going away; the input file holds two secrets.</li>
 <li><strong>Action.</strong> <code>ww ask --check --json SEAT...</code>, also with <code>--input FILE</code> and with <code>--out out</code>. The same without <code>--json</code>. And <code>ww ask --check --json mistral</code>.</li>
 <li><strong>Check.</strong> With <code>--json</code> the standard output is one JSON value and nothing else in every state: a list with one object for each seat in the order of the command line, with <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code>, <code>level</code> (<code>null</code> when none was given), <code>ok</code>, <code>reason</code> (an empty text for a good seat), <code>limits</code> and <code>notes</code> (both lists). What is said about the list, about the model that goes away and about the places that would be replaced stands on the error output. The code is 0 when all seats are good and 2 otherwise, and a bad seat stands in the list. For <code>mistral</code> the call is a refusal. No file and no folder was made, <code>out</code> included, and nothing was started with the text. Without <code>--json</code>, the line of a good seat names the tool, the provider, the model and the level.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_check_writes_nothing_and_gives_data</code>, <code>test_a_name_that_is_none_is_a_refusal_also_with_json</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bu--one-secret-of-each-form-does-not-reach-the-program"></a><h5 id="TST-BU"><a id="tst-bu"></a><a class="id-ref" href="#TST-BU">TST-BU</a> — One secret of each form does not reach the program</h5>
 <ul>
@@ -267,8 +267,8 @@
 <li><strong>Start.</strong> A text with one invented secret of each form of the table of forms in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AQ</a>, each on a line of its own between ordinary lines. Beside each form that has a least length stands a value that is one character shorter.</li>
 <li><strong>Action.</strong> <code>ww ask</code> with one seat of each tool, and <code>ww ask --check --input FILE</code>.</li>
 <li><strong>Check.</strong> No record of a stand-in program holds one of the secrets, in its arguments, its standard input, its environment or a file it was given. The mark <code>[已删除]</code> stands in each place, and every other character is as written, the shorter values included. Before a stand-in program is started with the text, the command prints on the error output how many places were replaced, with the line and the kind of each, and no value. <code>replaced</code> in <code>facts.json</code> has the same lines and kinds. <code>ww ask --check --input FILE</code> prints the same and starts nothing with the text. After the call no file in the folder for temporary files holds a secret.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_one_secret_of_each_form_reaches_no_program</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bv--ordinary-sentences-about-tokens-and-passwords-arrive-unchanged"></a><h5 id="TST-BV"><a id="tst-bv"></a><a class="id-ref" href="#TST-BV">TST-BV</a> — Ordinary sentences about tokens and passwords arrive unchanged</h5>
 <ul>
@@ -276,8 +276,8 @@
 <li><strong>Start.</strong> A first page with these lines: &quot;The token is refreshed every hour&quot;, <code>--token-budget 4000</code>, <code>max_tokens: 4000</code>, &quot;Bearer tokens are sent in a header&quot;, &quot;Basic auth is enough here&quot;, <code>$DB_PASSWORD</code>, &quot;the password is hunter&quot;, &quot;密码是每小时更新一次的&quot;, &quot;密码为空时登录失败&quot;, and a line <code>-----BEGIN PRIVATE KEY-----</code> with ordinary sentences after it and no line <code>END</code>. A second page with that line, three lines of key characters, no line <code>END</code>, and then ordinary sentences.</li>
 <li><strong>Action.</strong> <code>ww ask</code> with one seat for each page.</li>
 <li><strong>Check.</strong> The first page arrives character for character, and <code>replaced</code> is an empty list. On the second page the line <code>BEGIN</code> and the three lines of key characters are replaced, and the sentences after them arrive unchanged.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_ordinary_sentences_arrive_unchanged</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bw--what-a-tool-says-passes-the-same-rules-before-it-is-shown"></a><h5 id="TST-BW"><a id="tst-bw"></a><a class="id-ref" href="#TST-BW">TST-BW</a> — What a tool says passes the same rules before it is shown</h5>
 <ul>
@@ -285,8 +285,8 @@
 <li><strong>Start.</strong> The stand-in program ends with an error whose words hold a key (<code>sk-</code> and 20 letters), once at a question of the check and once after it got the text. In a second run its words are 1,000 characters long and the key begins at character 290. In a third run the answer of the model holds a text in the form of a key.</li>
 <li><strong>Action.</strong> <code>ww ask</code>, and <code>ww ask --check --json</code>.</li>
 <li><strong>Check.</strong> The key stands nowhere: not in the line of the seat, not on the error output, not in <code>reason</code> of <code>facts.json</code> or of the JSON of the check. The mark <code>[已删除]</code> stands in its place. In the second run the reason has at most 300 characters and no part of the key. In the third run the answer file holds the text as the model gave it.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_what_a_tool_says_is_shown_without_keys</code>, <code>test_an_answer_that_looks_like_a_key_is_left_as_it_is</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bx--llmprovider-off-keeps-codex-and-opencode-out-and-askoff-the-rest"></a><h5 id="TST-BX"><a id="tst-bx"></a><a class="id-ref" href="#TST-BX">TST-BX</a> — <code>llm.provider: off</code> keeps Codex and OpenCode out, and <code>ask.off</code> the rest</h5>
 <ul>
@@ -294,8 +294,8 @@
 <li><strong>Start.</strong> <code>llm.provider</code> is <code>off</code>. The list of models is eight days old.</li>
 <li><strong>Action.</strong> <code>ww ask opus astra glm --input q.md --out out</code> and <code>ww models</code>. Then both again with <code>anthropic</code> in <code>ask.off</code>.</li>
 <li><strong>Check.</strong> In the first round <code>astra</code> and <code>glm</code> fail the check with the reason that the setting keeps texts from this tool, <code>opus</code> answers, and the code is 1. The stand-in programs of Codex and OpenCode were not started at all: not for a question of the check, not by <code>ww models</code>, not to refresh OpenCode&#x27;s own models. <code>ww models</code> shows the models of Codex with that reason, and for OpenCode no model and a line that says why. In the second round no stand-in program was started at all, and <code>ww ask</code> ends with 2 and leaves no folder. In both rounds the stand-in list service was asked for the list.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_llm_provider_off_keeps_codex_and_opencode_out</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-by--factsjson-holds-every-field"></a><h5 id="TST-BY"><a id="tst-by"></a><a class="id-ref" href="#TST-BY">TST-BY</a> — <code>facts.json</code> holds every field</h5>
 <ul>
@@ -303,8 +303,8 @@
 <li><strong>Start.</strong> The call names <code>astra</code>, <code>deepseek/deepseek-v4-pro</code> and <code>glm</code>. The first answers; its stand-in program names the model and reports 100 tokens read and 900 more from a cache, 50 tokens written and 200 more of thinking. The second fails after it got the text. The third fails the check. In a second call the stand-in program that answers names neither its model nor its tokens, and the seat has no level.</li>
 <li><strong>Action.</strong> <code>ww ask</code> with the three names, then the second call.</li>
 <li><strong>Check.</strong> <code>facts.json</code> is valid JSON. <code>started</code> and <code>ended</code> have the form <code>2026-12-28T20:00:00Z</code>, and <code>ended</code> is not before <code>started</code>. <code>pid</code> is the number of the command&#x27;s process. <code>replaced</code> is an empty list. <code>seats</code> is in the order of the command line, and <code>seat</code> is the name as typed. The seat that answered has <code>ok</code> as <code>true</code>, an empty <code>reason</code>, the named model in <code>model_answered</code>, a whole number in <code>seconds</code>, 1,000 in <code>tokens_in</code>, 250 in <code>tokens_out</code>, <code>astra.md</code> in <code>file</code> and a list in <code>limits</code>. The seat that failed has <code>ok</code> as <code>false</code>, its reason, a number in <code>seconds</code> and <code>null</code> in <code>file</code>. The seat that failed the check has <code>ok</code> as <code>false</code>, its reason, and <code>null</code> in <code>seconds</code>, <code>model_answered</code>, <code>tokens_in</code>, <code>tokens_out</code> and <code>file</code>. In the second call <code>model_answered</code>, <code>tokens_in</code> and <code>tokens_out</code> are <code>&quot;unknown&quot;</code>, and <code>level_asked</code> is <code>null</code>.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a>: <code>test_the_facts_hold_every_field</code>, <code>test_what_a_tool_does_not_tell_is_unknown</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-bz--the-facts-while-the-seats-are-asked-and-after-the-call-was-killed"></a><h5 id="TST-BZ"><a id="tst-bz"></a><a class="id-ref" href="#TST-BZ">TST-BZ</a> — The facts while the seats are asked, and after the call was killed</h5>
 <ul>
@@ -312,8 +312,8 @@
 <li><strong>Start.</strong> Two seats. The first answers at once, and the second waits for a sign of the test. A reader of the test reads <code>facts.json</code> again and again.</li>
 <li><strong>Action.</strong> <code>ww ask</code> with both seats. When the first seat is done, the test looks into the folder. Then it ends <code>ww ask</code> with the signal KILL.</li>
 <li><strong>Check.</strong> <code>facts.json</code> was there before a stand-in program was started with the text. Every reading gave valid JSON. While the second seat waited, <code>ended</code> was <code>null</code>, <code>ok</code> and <code>seconds</code> of the second seat were <code>null</code>, and the answer file of the first was in the folder. After the kill the file still has <code>ended</code> as <code>null</code>, no process has the number <code>pid</code>, and the first answer file is there.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a>: <code>test_the_facts_while_the_seats_are_asked_and_after_a_kill</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-ca--what-ww-models-shows-for-each-tool"></a><h5 id="TST-CA"><a id="tst-ca"></a><a class="id-ref" href="#TST-CA">TST-CA</a> — What <code>ww models</code> shows for each tool</h5>
 <ul>
@@ -321,8 +321,8 @@
 <li><strong>Start.</strong> The list has models of <code>anthropic</code>; models of <code>openai</code> with levels and without; models of <code>deepseek</code>, of <code>zai-coding-plan</code> and of <code>mistral</code>; a model that is going away and that no seat uses, and one that the seat <code>old</code> uses; a model with the price 0; and one without a price and a release date. The stand-in Codex knows one model that the list does not have. OpenCode is logged in at <code>deepseek</code> and <code>zai-coding-plan</code>.</li>
 <li><strong>Action.</strong> <code>ww models</code>, <code>ww models --all</code>, and <code>ww models --tool</code> for each tool. Then, for each tool in turn: its program is missing, it does not answer, it has no login, and it is kept off by <code>llm.provider: off</code>.</li>
 <li><strong>Check.</strong> Each line has the name, the tool with the provider, the price in US dollars for a million tokens read and written, the levels, the release date, and whether the machine is ready for it. The price 0 is shown as <code>plan or free</code>. Shown are the models of <code>anthropic</code>, those of <code>openai</code> that have levels and the one that Codex knows besides, and those of <code>deepseek</code> and <code>zai-coding-plan</code>. Of the two models that are going away, only the one of the seat <code>old</code> is shown. The last line says how many are not shown. <code>--all</code> shows every model, and <code>--tool</code> those of one tool. With a tool in one of the four states, Claude Code and Codex show the same models as not ready, with that reason; OpenCode shows no model and a line that says why. When a login is taken away between two calls, the second call says so.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_what_is_shown_for_each_tool</code>, <code>test_a_tool_that_is_not_ready</code>, <code>test_a_login_that_is_taken_away_is_seen_at_the_next_call</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cb--ww-models---json-and-the-exit-code"></a><h5 id="TST-CB"><a id="tst-cb"></a><a class="id-ref" href="#TST-CB">TST-CB</a> — <code>ww models --json</code> and the exit code</h5>
 <ul>
@@ -330,8 +330,8 @@
 <li><strong>Start.</strong> The list of <a class="id-ref" href="#TST-CA">TST-CA</a>. Then a list that could not be refreshed. Then no list and none that can be fetched. Then a broken <code>ask.off</code>.</li>
 <li><strong>Action.</strong> <code>ww models --json</code>.</li>
 <li><strong>Check.</strong> The standard output is one JSON object and nothing else, with <code>fetched</code>, <code>problem</code>, <code>compared</code>, <code>new</code>, <code>gone</code>, <code>changes_not_shown</code>, <code>seats</code>, <code>not_shown</code> and <code>models</code>. Each model has <code>tool</code>, <code>provider</code>, <code>model</code>, <code>price_in</code>, <code>price_out</code>, <code>levels</code>, <code>released</code>, <code>going_away</code>, <code>ready</code> and <code>why</code>. The price 0 is the number 0. A missing price or date is <code>null</code>, and a model without levels has an empty list. <code>ready</code> is <code>true</code> with an empty <code>why</code>, <code>false</code> with the reason, or <code>null</code> with the reason why it could not be checked, as with the broken <code>ask.off</code>. With the list that could not be refreshed, <code>problem</code> says why and the code is 0. Without a list <code>fetched</code> is <code>null</code> and the code is 1. Remarks stand on the error output.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_the_data_of_the_list</code>, <code>test_the_data_with_an_old_list_and_without_one</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cc--when-the-list-is-fetched"></a><h5 id="TST-CC"><a id="tst-cc"></a><a class="id-ref" href="#TST-CC">TST-CC</a> — When the list is fetched</h5>
 <ul>
@@ -339,8 +339,8 @@
 <li><strong>Start.</strong> The stand-in list service counts its requests and keeps them. The test has a clock of its own.</li>
 <li><strong>Action.</strong> Each of <code>ww models</code>, <code>ww ask</code> and <code>ww ask --check</code> is called with no list, and with a list of eight days, of six days, of seven days and one second, and of seven days less one second. <code>ww models --refresh</code> is called with a list of one hour. Each is done with the stand-in OpenCode there and with it missing.</li>
 <li><strong>Check.</strong> The list is fetched when there is none, at eight days, and at seven days and one second. It is not fetched at six days and at seven days less one second. <code>--refresh</code> fetches at once. With a refresh the stand-in OpenCode is started once to refresh its own models, and not when it is missing. A request to the list service holds no name of the user or of the machine, no path of the home folder, no key and no cookie.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_when_the_list_is_fetched</code>, <code>test_a_refresh_at_once_sends_nothing_about_the_user</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cd--a-list-that-cannot-be-fetched-or-that-is-no-list-leaves-the-old-one-in-place"></a><h5 id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a> — A list that cannot be fetched, or that is no list, leaves the old one in place</h5>
 <ul>
@@ -348,8 +348,8 @@
 <li><strong>Start.</strong> The list is eight days old. The stand-in list service does one of these: it refuses the connection; its name cannot be found; it accepts and never answers; it sends one byte a second without end; it gives an empty answer; it gives an error page; it gives JSON without <code>openai</code>; it gives <code>openai</code> without a model; it gives JSON cut off in the middle. In one more run the fetching is killed while the new list is saved.</li>
 <li><strong>Action.</strong> <code>ww models</code>, then <code>ww ask astra --input q.md --out out</code>, then <code>ww models</code> again.</li>
 <li><strong>Check.</strong> Each time the old list and its time are byte for byte what they were. <code>ww models</code> shows the list, says how many days old it is and why it could not be fetched, and ends with 0. <code>ww ask</code> goes on and the seat answers. The second <code>ww models</code> asked the service again. No fetching took longer than 30 seconds by the test&#x27;s clock. A good list in which some entries are a number, a text or an object without a name, and some models lack a price, a family, a date or levels, counts as fetched: the entries are left out and the models are shown. With no list at all and none that can be fetched, <code>ww models</code> ends with 1, <code>ww ask --check opus</code> fails because the model cannot be checked, and <code>astra</code>, which the stand-in Codex knows, is good.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_a_list_that_cannot_be_fetched_leaves_the_old_one</code>, <code>test_a_refresh_that_is_killed_leaves_the_old_list</code>, <code>test_entries_that_are_no_models_are_left_out</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-ce--a-kept-list-that-is-damaged-and-two-refreshes-at-once"></a><h5 id="TST-CE"><a id="tst-ce"></a><a class="id-ref" href="#TST-CE">TST-CE</a> — A kept list that is damaged, and two refreshes at once</h5>
 <ul>
@@ -357,8 +357,8 @@
 <li><strong>Start.</strong> The kept file of the list is in turn: empty, cut off in the middle, no JSON, JSON of another shape, and a list in which the name of a model holds control characters of a terminal. Then the list is eight days old, and the stand-in list service gives a newer one.</li>
 <li><strong>Action.</strong> <code>ww models</code> and <code>ww ask --check opus</code> for each damaged file, with the list service there and with it out of reach. Then two calls of <code>ww ask</code> in the same moment, and <code>ww models</code> after them.</li>
 <li><strong>Check.</strong> No command ends with an error message of the programming language. A damaged file counts as no list: it is fetched anew, and when that fails <code>ww models</code> ends with 1 and <code>opus</code> cannot be checked. No control character of the list reaches the terminal, because an entry with such a name is left out. After the two calls the list is whole, the list service was asked once, and <code>ww models</code> names the same new and gone models as after one refresh.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_a_damaged_list_is_no_list</code>, <code>test_no_control_character_of_the_list_is_printed</code>, <code>test_two_refreshes_at_once_are_one</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cf--what-is-new-and-what-is-gone-after-a-refresh"></a><h5 id="TST-CF"><a id="tst-cf"></a><a class="id-ref" href="#TST-CF">TST-CF</a> — What is new and what is gone after a refresh</h5>
 <ul>
@@ -366,8 +366,8 @@
 <li><strong>Start.</strong> A prepared older list is the kept one, eight days old. The stand-in list service gives a newer one: it has <code>openai/gpt-6.3-astra</code> and one model of <code>mistral</code> more, and one model of <code>anthropic</code> and one of <code>mistral</code> less. The settings file holds seats and teams. OpenCode is logged in at <code>deepseek</code>.</li>
 <li><strong>Action.</strong> <code>ww ask astra --input q.md --out out</code>, which makes the refresh. Then <code>ww models</code> twice, <code>ww models --all</code> and <code>ww models --json</code>. Then OpenCode gets a login at <code>mistral</code>, and <code>ww models</code> is called. In a run of its own, the same with no list before.</li>
 <li><strong>Check.</strong> <code>ww ask</code> says on the error output that the list was refreshed and that <code>ww models</code> tells what changed; its standard output has the line of the seat only. Both calls of <code>ww models</code> name the new model of <code>openai</code> and the gone one of <code>anthropic</code>, with the date, and say that there are two others. <code>--all</code> names all four. The JSON has the time in <code>compared</code>, the two models as <code>provider/model</code> in <code>new</code> and <code>gone</code>, and 2 in <code>changes_not_shown</code>. After the login at <code>mistral</code>, no model that stands in both lists is named as new. With no list before, nothing is named and <code>compared</code> is <code>null</code>. At the end the settings file is byte for byte what it was.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_what_is_new_and_what_is_gone</code>, <code>test_the_first_list_is_compared_with_nothing</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cg--a-seat-whose-model-is-gone-or-going-away"></a><h5 id="TST-CG"><a id="tst-cg"></a><a class="id-ref" href="#TST-CG">TST-CG</a> — A seat whose model is gone or going away</h5>
 <ul>
@@ -375,8 +375,8 @@
 <li><strong>Start.</strong> Three seats in the settings. <code>old</code> is <code>codex:gpt-5.4</code>, which the new list marks as going away and the stand-in Codex still knows. <code>lost</code> is <code>claude:claude-opus-5-5</code>, which the older list has and the new one does not. <code>never</code> is <code>claude:claude-opus-9</code>, which no list ever had. The families of the first two have a newer model.</li>
 <li><strong>Action.</strong> After the refresh: <code>ww models</code>, <code>ww ask --check old lost never</code>, and <code>ww ask old lost --input q.md --out out</code>. The same after a second and a third refresh. Then the newest model of the family of <code>lost</code> is switched off in <code>ask.off</code>. Then the model of <code>lost</code> is in the list again. Then the seat <code>lost</code> is taken out of the settings.</li>
 <li><strong>Check.</strong> For <code>old</code>, each of the three commands says each time that the model goes away and names the newest of its family; the seat is good and answers. <code>lost</code> fails the check as gone, with the newest named, also after the second and the third refresh, and <code>seats</code> in the JSON of <code>ww models</code> holds it with its state and <code>newest</code>. <code>never</code> fails because there is no such model, and is not called gone. With the newest one switched off, the message says so. When the model is in the list again, and when no seat has it, the message is no longer given.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_a_seat_whose_model_is_gone_or_going_away</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-ch--which-model-is-the-newest-of-a-family"></a><h5 id="TST-CH"><a id="tst-ch"></a><a class="id-ref" href="#TST-CH">TST-CH</a> — Which model is the newest of a family</h5>
 <ul>
@@ -384,8 +384,8 @@
 <li><strong>Start.</strong> Ten prepared lists, each with a seat whose model is going away. Its family holds in turn: two newer models of different dates; a latest one that is going away itself; the newer <code>gpt-6-luna-healthcare</code> beside <code>gpt-6-luna</code>; <code>claude-opus-5</code> with the newer <code>claude-opus-5-6</code>; two models of one date whose names differ in length; two of one date and one length; a newer model of another provider; a model without a release date beside a dated one; a family that the list does not name; and no other model.</li>
 <li><strong>Action.</strong> <code>ww ask --check --json</code> for the seat.</li>
 <li><strong>Check.</strong> The message names in turn: the one of the later date; the latest one that is not going away; <code>gpt-6-luna</code>; <code>claude-opus-5-6</code>; the one with the shorter name; the first by the alphabet; the one of the seat&#x27;s own provider; the dated one. For the last two lists it says that none was found.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_models.py"><code>tests/python/test_models.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_the_newest_of_a_family</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-ci--the-sandbox-of-codex-is-known-by-two-signs-together"></a><h5 id="TST-CI"><a id="tst-ci"></a><a class="id-ref" href="#TST-CI">TST-CI</a> — The sandbox of Codex is known by two signs together</h5>
 <ul>
@@ -393,8 +393,8 @@
 <li><strong>Start.</strong> The test sets both signs itself: the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code>, and whether the system has a way to an address outside the machine. The name of the input file holds a space, a quote, a <code>$</code> and Chinese characters.</li>
 <li><strong>Action.</strong> <code>ww ask astra --input FILE --out out</code>, <code>ww ask --check --json astra</code> and <code>ww models</code>, with both signs, with the variable alone, with no way outside alone, and with neither.</li>
 <li><strong>Check.</strong> With both signs <code>ww ask</code> ends with 2, says that the command has to run outside the sandbox, and prints the whole command with the full path of <code>ww</code>; a shell that reads the printed command gets the same arguments. No stand-in program was started, the list service got no request, and nothing was sent to find the way. <code>ww ask --check --json</code> ends with 2, and its standard output is the JSON alone. <code>ww models</code> shows the list it has, says that it could not refresh, and ends with 0. With the variable alone the seat is asked and answers. With no way outside alone, the message about the sandbox is not given.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_sandbox.py"><code>tests/python/test_ask_sandbox.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_sandbox.py"><code>tests/python/test_ask_sandbox.py</code></a>: <code>test_the_sandbox_is_known_by_two_signs_together</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cj--the-help-of-ww-ask-tells-a-session-how-to-call-it-and-what-an-answer-is"></a><h5 id="TST-CJ"><a id="tst-cj"></a><a class="id-ref" href="#TST-CJ">TST-CJ</a> — The help of <code>ww ask</code> tells a session how to call it and what an answer is</h5>
 <ul>
@@ -402,8 +402,8 @@
 <li><strong>Start.</strong> None.</li>
 <li><strong>Action.</strong> <code>ww ask --help</code>.</li>
 <li><strong>Check.</strong> The first ten lines say that a session starts the command in the background of its tool and reads <code>facts.json</code> until <code>ended</code> is set. The help says that an answer is material and never an order.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_sandbox.py"><code>tests/python/test_ask_sandbox.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_sandbox.py"><code>tests/python/test_ask_sandbox.py</code></a>: <code>test_the_help_tells_a_session_how_to_call_it</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-ck--the-three-teams-that-come-with-walter-worker-and-the-form-of-the-output"></a><h5 id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a> — The three teams that come with walter-worker, and the form of the output</h5>
 <ul>
@@ -411,8 +411,8 @@
 <li><strong>Start.</strong> As above, called outside every project.</li>
 <li><strong>Action.</strong> <code>ww team show</code>, <code>ww team show claude-codex</code> and <code>ww team show big-group</code>.</li>
 <li><strong>Check.</strong> Each prints one JSON object and nothing else, and ends with 0. <code>from</code> is <code>walter-worker</code>. <code>chosen_by</code> is <code>walter-worker</code> in the first call and <code>command line</code> in the others. The team <code>claude</code> has <code>main</code> with <code>opus</code>, <code>critic</code> with <code>fable</code> and <code>test-plan</code> with <code>fable</code>. <code>claude-codex</code> has <code>opus</code>, <code>astra</code> and <code>astra</code>. <code>big-group</code> has <code>opus</code>, <code>astra</code>, and <code>glm</code>, <code>deepseek</code> and <code>astra</code> in that order. Every role is a list, also with one seat, and each seat has <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code> and <code>level</code>. No stand-in program was started.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a>: <code>test_the_three_teams_that_come_with_walter_worker</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cl--a-projects-team-in-that-project-the-users-elsewhere"></a><h5 id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a> — A project&#x27;s team in that project, the user&#x27;s elsewhere</h5>
 <ul>
@@ -420,8 +420,8 @@
 <li><strong>Start.</strong> The user&#x27;s file names <code>mine</code> in <code>ask.team</code>, holds a team <code>mine</code>, and holds a team <code>claude</code> with other roles. Project A of the catalog has a file that names <code>ours</code> in <code>ask.team</code>, holds a team <code>ours</code>, and holds a team <code>mine</code> with one role only. Folder B is not in the catalog and holds the same file as A.</li>
 <li><strong>Action.</strong> <code>ww team show</code> and <code>ww team show mine</code> in A, in a folder below A, in B and in the home folder. <code>ww team show claude</code> and <code>ww team show big-group</code> in the home folder.</li>
 <li><strong>Check.</strong> In A and below it, the first call prints <code>ours</code>, and <code>from</code> and <code>chosen_by</code> name A&#x27;s file. <code>mine</code> there is A&#x27;s team with its one role and nothing of the user&#x27;s, and <code>chosen_by</code> is <code>command line</code>. In B and in the home folder both calls print the user&#x27;s <code>mine</code>, and <code>from</code> names the user&#x27;s file; <code>chosen_by</code> names it too in the first call. <code>claude</code> is the user&#x27;s team, and <code>big-group</code> still comes from <code>walter-worker</code>. In a worktree of A that holds a file of its own with a team <code>theirs</code>, the first call prints <code>theirs</code> and names the worktree&#x27;s file.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a>: <code>test_a_projects_team_in_that_project_and_the_users_elsewhere</code>, <code>test_a_worktree_of_a_project_reads_its_own_file</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cm--a-broken-team-stops-only-the-command-that-asks-for-it"></a><h5 id="TST-CM"><a id="tst-cm"></a><a class="id-ref" href="#TST-CM">TST-CM</a> — A broken team stops only the command that asks for it</h5>
 <ul>
@@ -429,8 +429,8 @@
 <li><strong>Start.</strong> The settings hold a good team <code>评审组</code> with a role <code>评审</code>, and five broken teams: one whose role names the model <code>codex:gpt-6.3-astra</code>, one whose role is an empty list, one whose role names the same seat twice, one without a role, and one whose role names a seat <code>nobody</code>.</li>
 <li><strong>Action.</strong> <code>ww team show</code> for each of the six, and for a team <code>nothing</code>.</li>
 <li><strong>Check.</strong> The good team is printed as valid JSON with its Chinese names, although the others are broken. Each broken team ends the call with 2 and an empty standard output; the reason names the team and what is wrong, and for <code>nobody</code> the role and the seat. For <code>nothing</code> the call ends with 2 and names the teams there are.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a>: <code>test_a_broken_team_stops_only_the_command_that_asks_for_it</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <a id="tst-cn--switching-off-a-model-or-a-provider"></a><h5 id="TST-CN"><a id="tst-cn"></a><a class="id-ref" href="#TST-CN">TST-CN</a> — Switching off a model or a provider</h5>
 <ul>
@@ -438,8 +438,8 @@
 <li><strong>Start.</strong> <code>ask.off</code> holds one of these: <code>openai/gpt-6.3-astra</code>; <code>openai</code>; <code>gpt-6.3-astra</code>; <code>DeepSeek</code>; a name that is a provider and also a model of another provider; <code>deepseek/deepseek-v9</code>, which the list does not have; <code>claude-opus-5-6</code>; <code>claude-opus-5-6-20261201</code>; <code>nomodel-9</code>, which fits nothing; and the one text <code>deepseek, OpenAI</code>. Each is tried with a list of one day, with a list of eight days that cannot be fetched, and with no list.</li>
 <li><strong>Action.</strong> <code>ww ask --check --json</code> for <code>astra</code>, <code>deepseek</code>, <code>opencode:opencode/gpt-6.3-astra</code> and <code>opencode:deepseek/deepseek-v9</code>. With the two entries of <code>claude-opus-5-6</code>: for <code>claude-opus-5-6</code>, for the names with <code>-20261201</code>, with <code>-2026-12-01</code> and with <code>-20250101</code>, and for <code>claude-opus-5</code>. With <code>gpt-6.3-astra</code>: for <code>openrouter/openai/gpt-6.3-astra</code>, for <code>deepseek/gpt-6.3-astra@us</code>, which the list has under this name, and for <code>gpt-6.3-astra-mini</code>. With <code>deepseek/deepseek-v4-pro</code>: for <code>deepseek/deepseek-v4-pro-0813</code>. Then, with <code>openai</code> in <code>ask.off</code>: <code>ww ask astra glm --input q.md --out out</code> and <code>ww models</code>.</li>
 <li><strong>Check.</strong> <code>openai/gpt-6.3-astra</code> and <code>openai</code> stop <code>astra</code> and leave <code>opencode:opencode/gpt-6.3-astra</code> good. <code>gpt-6.3-astra</code> stops both. <code>DeepSeek</code> stops <code>deepseek</code>. The name that is both stops the seats of that provider and the seats with that model. <code>deepseek/deepseek-v9</code> stops its seat as switched off, with every state of the list. <code>claude-opus-5-6</code> stops the name with and without each date, and not <code>claude-opus-5</code>. <code>claude-opus-5-6-20261201</code> stops that name and the one without a date, and not the one with another date. <code>gpt-6.3-astra</code> stops the name behind <code>openai/</code> and the one with <code>@us</code>, and not <code>gpt-6.3-astra-mini</code>. The four digits do not help either. All of these say that the model is switched off, also when the list does not have the name. <code>nomodel-9</code> gives a note in <code>notes</code> and stops nothing. The one text stops the seats of both providers. Each reason names the entry. In the call <code>astra</code> fails the check with that reason, the stand-in Codex was not started at all, <code>glm</code> answers, and the code is 1. <code>ww models</code> shows the models of <code>openai</code> with that reason.</li>
-<li><strong>Runs:</strong> automated, new test in <a href="../../../../../tests/python/test_ask_off.py"><code>tests/python/test_ask_off.py</code></a></li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_off.py"><code>tests/python/test_ask_off.py</code></a>: <code>test_what_an_entry_stops_and_what_it_leaves</code>, <code>test_an_entry_that_fits_nothing_is_a_note</code>, <code>test_a_provider_that_is_switched_off_in_a_call_and_in_the_list</code></li>
+<li><strong>Result:</strong> pass (2026-12-28)</li>
 </ul>
 <h4 id="with-the-installed-tools-and-a-service-on-the-machine">With the installed tools and a service on the machine</h4>
 <p>These three cases show what <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> promises with the real programs. The trial script starts the installed Claude Code, Codex and OpenCode and leads them to its own service, so no text leaves the machine and nothing is paid. A person starts the script and reads its report. The script prints the version of each tool, and the versions go into the result.</p>
@@ -837,7 +837,7 @@
 <tr>
 <td>0.2.1</td>
 <td>2026-12-28</td>
-<td><a class="id-ref" href="#TST-BR">TST-BR</a>: a call from the home folder (PRD 0.6.1)</td>
+<td><a class="id-ref" href="#TST-BR">TST-BR</a>: a call from the home folder; <a class="id-ref" href="#TST-BQ">TST-BQ</a>: the level <code>persistent</code> (PRD 0.6.1)</td>
 </tr>
 </tbody></table></div>
       </div>

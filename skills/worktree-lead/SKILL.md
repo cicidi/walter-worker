@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.4.1
+version: 0.5.0
 description: Use when one session should lead one feature - know where it stands and which sessions work on it, and have its implementation plan worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `ww lead start`.
 triggers:
   - worktree lead
@@ -29,7 +29,8 @@ takes it to that feature's lead.
 ## When to Use
 
 - The session was started with `ww lead start` in a checkout.
-- The checkout has an implementation plan with several open tasks.
+- The checkout has an implementation plan with several open tasks, or the owner wants a
+  lead for work that has no spec.
 
 ## When NOT to Use
 
@@ -54,13 +55,18 @@ no teammate, tell the owner what it says and wait:
   placed in another folder, so you cannot lead from here. Ask which checkout the
   work is for and give the command to run in that checkout's tmux session:
   `ww lead start --checkout <folder>`.
-- It says what the checkout lacks (feature, feature context, spec). Do not write
-  the missing documents yourself in order to get started.
+- It says what the checkout lacks (feature, feature context). Do not write these
+  yourself in order to get started.
 - It names a question of the design that is marked blocking, or says that the
   Open Questions table cannot be read. Only the owner answers the question or
   changes its Blocking column. If you think it does not block, say so and wait.
 - It names another lead in this checkout. Only when the owner says that one died,
   check again with `ww lead start --print --no-panes --replace`.
+
+When it printed a command and also says that the spec is not complete, that is a hint and
+does not stop you. Tell the owner which documents are missing and advise to talk the spec
+through first. When the owner wants to go on, or already said so, go on without them. Do
+not write the missing documents unasked.
 
 When it printed a command, run `ww lead brief`: where this feature stands, its
 last handoff, and the sessions that work or worked in this checkout. The brief carries
@@ -87,6 +93,10 @@ its test plan and `docs/state/todo.md`.
 - A step a teammate notes for itself begins with its task's id
   (`impl-k: write the tests`). A step of your own begins with `lead:`
   (`lead: acceptance run`); never give such a task to a teammate.
+- When the feature has no implementation plan, propose the tasks yourself from what the
+  owner wants, each with a short name of its own (`fix-login`), its files and its check.
+  Here the owner's go is always needed. The hook lets every title pass then, and where a
+  later step sets a status in the plan, the task list and your handoff are the record.
 - A hook checks these titles and the blocking questions. When it refuses a task,
   yours or a teammate's, pass its message on to the owner and wait. Do not rename
   the task to get it through.

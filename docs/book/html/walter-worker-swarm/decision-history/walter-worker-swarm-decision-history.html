@@ -41,14 +41,19 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
-<td><a class="id-ref" href="#ARD-AW">ARD-AW</a></td>
+<td><a class="id-ref" href="#ARD-AY">ARD-AY</a></td>
 <td>2026-12-28</td>
-<td>A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of <a class="id-ref" href="#ARD-AH">ARD-AH</a>.</td>
+<td>A spec that is missing or not complete does not stop a lead from starting. The start command names the missing documents and advises to talk the spec through first; the owner may go on. The owner. It changes one condition of <a class="id-ref" href="#ARD-AA">ARD-AA</a>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AX">ARD-AX</a></td>
 <td>2026-12-28</td>
 <td><code>ww ask</code> runs outside Codex&#x27;s sandbox for good, by a rule that <code>ww setup</code> writes. With <code>llm.provider: off</code> Claude may still be asked, a project&#x27;s own file may choose the team, and Codex&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> does not stop a seat. The owner.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AW">ARD-AW</a></td>
+<td>2026-12-28</td>
+<td>A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of <a class="id-ref" href="#ARD-AH">ARD-AH</a>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AU">ARD-AU</a></td>
@@ -287,6 +292,18 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-ay"></a>
+<a id="ard-ay--a-missing-spec-is-a-hint"></a><h4 id="ARD-AY"><a class="id-ref" href="#ARD-AY">ARD-AY</a> — A missing spec is a hint</h4>
+<p><strong>Changes.</strong> <a class="id-ref" href="#ARD-AA">ARD-AA</a>, this part: &quot;and its spec has the four documents a lead works from&quot;. The other two conditions, one feature and its record, stay.</p>
+<p><strong>Reason.</strong> The owner, 2026-12-28: the check becomes a hint and does not force; it says which files are missing and advises to talk the spec through before the start, but sometimes there simply is no spec.</p>
+<p>Answered for the owner, because a lead that starts without a spec could otherwise hand out nothing:</p>
+<ol>
+<li>Without any design file there is no Open Questions table, so no question blocks. A design whose table cannot be read still stops the lead (<a class="id-ref" href="#ARD-AB">ARD-AB</a>, point 5).</li>
+<li>Without any plan file the hook has no ids to check and lets every title pass. The lead then agrees the tasks with the owner. This is an exception to <a class="id-ref" href="#ARD-Q">ARD-Q</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a>; with a plan, both hold as before.</li>
+<li>In a terminal the command asks once before it starts, because Claude Code covers the hint at once. Enter goes on.</li>
+</ol>
+<p><strong>Rejected.</strong> Refusing to start, as before (the owner).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AA">ARD-AA</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a>, <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
 <a id="ard-aw--the-lead-hands-out-every-issue"></a><h4 id="ARD-AW"><a id="ard-aw"></a><a class="id-ref" href="#ARD-AW">ARD-AW</a> — The lead hands out every issue</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28. The details below were answered for the owner.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AH">ARD-AH</a></p>
@@ -507,6 +524,7 @@
 </ol>
 <p><strong>Rejected:</strong> waiting for <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a>, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner&#x27;s own edits made through that session, and git shows such an edit.</p>
 <p><strong>后来的修改。</strong> The program is called <code>ww</code> since 2026-12-26 (walter-worker <a class="id-ref" href="#ARD-P">ARD-P</a>): the command is now <code>ww lead start</code>.</p>
+<p><strong>后来的修改。</strong> <a href="#ard-ay">ARD-AY</a>: a feature without any plan file is an exception; there the hook lets every title pass.</p>
 <a id="ard-ac--the-reader-of-a-permission-prompt-is-made-stronger-first"></a><h4 id="ARD-AC"><a id="ard-ac"></a><a class="id-ref" href="#ARD-AC">ARD-AC</a> — The reader of a permission prompt is made stronger first</h4>
 <p><strong>后来的修改。</strong> The owner accepted the details marked as answered for the owner on 2026-12-26.</p>
 <p><strong>Status.</strong> The owner, 2026-12-25, in answer to design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-M">QUES-M</a>. Five details below are answered for the owner and are marked so; the last two, and the wider third, came from a review of this entry (<code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md</code>).</p>
@@ -542,6 +560,7 @@
 <a id="ard-aa--a-lead-starts-only-in-a-ready-checkout"></a><h4 id="ARD-AA"><a id="ard-aa"></a><a class="id-ref" href="#ARD-AA">ARD-AA</a> — A lead starts only in a ready checkout</h4>
 <p><strong>Status.</strong> Recorded afterwards, on 2026-12-25, by the session that rewrote the documents. The requirement (<a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a>) and its code came with pull request 155 of walter-worker, whose change-log line in the PRD names the owner and that day. The owner&#x27;s own words were not found by this session: UNKNOWN; ask the owner or the session that made pull request 155.</p>
 <p><strong>Reason.</strong> As the design states it (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>): a lead has one checkout, and a teammate cannot be placed in another folder (<a class="id-ref" href="#ARD-G">ARD-G</a>), so a lead started in the wrong folder cannot be moved later. A lead cuts its tasks from the implementation plan and checks them against the test plan, so a checkout without them has nothing to hand out. <strong>Rejected:</strong> UNKNOWN; none is recorded.</p>
+<p><strong>后来的修改。</strong> <a href="#ard-ay">ARD-AY</a>: the four documents are no longer a condition; the command only names those that are missing.</p>
 <a id="ard-z--three-kinds-of-test"></a><h4 id="ARD-Z"><a id="ard-z"></a><a class="id-ref" href="#ARD-Z">ARD-Z</a> — Three kinds of test</h4>
 <p><strong>Status.</strong> Answered for the owner (tracker issue 109, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-G">QUES-G</a>).</p>
 <p><strong>Reason.</strong> The three test runs of 2026-12-25 and the key test of the same day were done this way: what needs no Claude is tested with prepared data, and what Claude Code itself does is tested with real sessions in a tmux server of their own. The part of the terminal window that reads a question and sends an answer can be tested with a prepared screen text, so it is automated. <strong>Rejected:</strong> putting the field cases into the ordinary test run (they cost tokens and need a terminal).</p>
@@ -580,6 +599,7 @@
 <p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-AD">ARD-AD</a> adds a hook that applies the gate each time a task is created; this entry had the gate as a rule of the start command and the skill.</p>
 <a id="ard-q--tasks-from-the-plan-one-teammate-per-task"></a><h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a> — Tasks from the plan, one teammate per task</h4>
 <p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 106). Claude Code&#x27;s task list starts empty and knows nothing of the implementation plan; a lead without a rule cuts the work by its own judgment. This session did so: of the three tasks it proposed, one was a task of the plan cut in two and one came from the test plan. The owner asked for a rule in the skill <code>worktree-lead</code> that the work is cut by the implementation plan. The owner also asked that the end of a teammate be explicit: a teammate does not end by itself, it goes idle and could take other work, so the lead shuts it down by name. Answered for the owner: teammates take work from the team&#x27;s task list while they work, and the lead marks the task&#x27;s ticket on the tracker when the task is accepted (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-D">QUES-D</a>). <strong>Rejected:</strong> letting an idle teammate take the next task (its name would no longer say what it did); teammates claiming tickets on the tracker directly (two lists that can disagree).</p>
+<p><strong>后来的修改。</strong> <a href="#ard-ay">ARD-AY</a>: a feature without any plan file is an exception; there the lead agrees the tasks with the owner.</p>
 <a id="ard-p--questions-in-a-terminal-window-answered-by-keys"></a><h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a> — Questions in a terminal window, answered by keys</h4>
 <p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 113). The owner first asked that a session&#x27;s question be passed to the tech lead&#x27;s session and answered there, and asked what it costs. Passing every message through a model costs a turn for each and fills the tech lead&#x27;s context with other sessions&#x27; text. The states and last questions of all sessions are already recorded by hooks, without a model. The owner chose to have the terminal show the question, in a small window that pops up or folds out, with a tab per session and something to choose from, and to have the window type the answer into the session&#x27;s pane. The key test of that day showed that it works (<code>../raw/research/2026-12-25-terminal-window-and-send-keys.md</code>), and the Live page already does the same with a check before every key (analytics-dashboard design, DSGN-DH). Asked about permission prompts, the owner said: the same as the page, both can be answered. Answered for the owner (tracker issue 117, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-H">QUES-H</a>): the window is a tmux pop-up and the count stands in the tmux status bar. <strong>Rejected:</strong> passing every action of every session into the tech lead&#x27;s conversation; a panel inside Claude Code (it lives in one session, needs a wide terminal, and nobody has used that interface on this machine); jumping to the pane as the only way to answer.</p>
 <p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-AC">ARD-AC</a> changes one sentence: permission prompts are answered in the window only once the reader shows the prompt&#x27;s command and the mark covers it, and the page changes with it.</p>
@@ -739,6 +759,11 @@
 <td>0.21.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-AX">ARD-AX</a>: the details of the rule for Codex after Fable&#x27;s look: a form of its own, its limits, where there is no rule, fixed programs, built last</td>
+</tr>
+<tr>
+<td>0.22.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-AY">ARD-AY</a>: a missing spec is a hint; a line in <a class="id-ref" href="#ARD-AA">ARD-AA</a>, <a class="id-ref" href="#ARD-AD">ARD-AD</a> and <a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
 </tr>
 </tbody></table></div>
       </div>

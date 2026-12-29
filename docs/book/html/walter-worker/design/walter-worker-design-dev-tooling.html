@@ -218,6 +218,12 @@
 <td>None; by hand, for a new or changed feature</td>
 </tr>
 <tr>
+<td><code>try_ask_tools.py</code></td>
+<td>Starts the installed Claude Code, Codex and OpenCode the way <code>ww ask</code> does and leads them to a service on this machine, to see what comes along with a text and what a model can reach (<a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.html">walter-worker-swarm PRD-AO</a>). Ends with 1 when a point does not hold</td>
+<td>A temporary home folder, deleted at the end</td>
+<td>None; by hand, before a release and after an update of one of the three tools</td>
+</tr>
+<tr>
 <td><code>bridge_to_obsidian.py</code></td>
 <td>Writes the analytics database as notes for the program Obsidian</td>
 <td>Under <code>~/obsidian/coworker-brain/wiki/</code> it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy</td>
@@ -342,6 +348,11 @@
 <td>0.9.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: <code>feature_pictures.py</code> (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-T">IMPL-T</a>)</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: <code>try_ask_tools.py</code> (cicidi/walter-worker#272)</td>
 </tr>
 </tbody></table></div>
       </div>

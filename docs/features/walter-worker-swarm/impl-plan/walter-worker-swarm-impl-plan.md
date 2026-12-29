@@ -157,7 +157,7 @@ Status: done 2026-12-25 (PR #155)
 
 Depends on: IMPL-E
 
-Blocks: none
+Blocks: IMPL-AO
 
 Verify: TST-V passes.
 
@@ -197,7 +197,7 @@ Status: done 2026-12-25 (e005d009, 08c1f125)
 
 Depends on: IMPL-L
 
-Blocks: IMPL-T
+Blocks: IMPL-T, IMPL-AO
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `tests/python/test_lead_start.py`.
 
@@ -295,7 +295,7 @@ A script that Claude Code runs when a task is being created. It finds the checko
 
 Depends on: IMPL-M and IMPL-U
 
-Blocks: IMPL-O, IMPL-P and IMPL-Y
+Blocks: IMPL-O, IMPL-P, IMPL-Y and IMPL-AO
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, a new script under `src/coworker/analytics/hooks/`, `tests/python/test_lead_start.py`, and a new test file for the hook. The function of IMPL-M that reads the Open Questions table is called and not copied.
 
@@ -413,6 +413,20 @@ Files: `skills/lead-watch/SKILL.md`, `skills/worktree-lead/SKILL.md`, `tests/pyt
 
 Verify: TST-AV passes.
 
+## IMPL-AO — A missing spec is a hint
+
+Status: done 2026-12-28 (branch `fix/lead-start-spec-hint`)
+
+`ww lead start` names the documents the spec lacks and starts all the same; the gate and the hook let a feature without a design or a plan through; the skill `worktree-lead` says how a lead works without a plan (design DSGN-H, DSGN-I, ARD-AY). It changes what IMPL-J built.
+
+Depends on: IMPL-J, IMPL-M, IMPL-T
+
+Blocks: nothing
+
+Files: `src/ww/lead.py`, `src/ww/cli_lead.py`, `src/ww/analytics/hooks/task_gate.py`, `skills/worktree-lead/SKILL.md`, `tests/python/test_lead_start.py`, `tests/python/test_task_gate.py`.
+
+Verify: TST-V and TST-AQ pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -442,3 +456,4 @@ Verify: TST-AV passes.
 | 1.10.0 | 2026-12-28 | IMPL-AM added and done |
 | 1.11.0 | 2026-12-28 | IMPL-AN in the part on asking other models |
 | 1.11.1 | 2026-12-28 | IMPL-AN is the last task of that part and has a pull request of its own |
+| 1.12.0 | 2026-12-28 | IMPL-AO added and done |

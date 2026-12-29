@@ -112,13 +112,19 @@
 <td><code>language</code>: the language of the text a model writes for the user, such as <code>English</code> or <code>Simplified Chinese</code>; empty by default, which means the language of the user&#x27;s messages</td>
 </tr>
 <tr>
+<td><code>ask</code></td>
+<td><code>seats</code>, <strong><code>teams</code></strong>, <strong><code>team</code></strong>, <code>off</code>: which models <code>ww ask</code> knows by a short name, which of them have which role, and which are never asked</td>
+</tr>
+<tr>
 <td><code>check</code></td>
 <td><code>tests_checkout</code>: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>); empty by default</td>
 </tr>
 </tbody></table></div>
 <p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>ww config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
 <p><strong>Commands.</strong> <code>ww config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; <code>--json</code> gives the same as JSON. <code>ww config get KEY</code> prints one value. <code>ww config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.</p>
-<p><strong>Forms.</strong> A setting can stand in its section or under its dotted name, <code>{&quot;hooks.notify&quot;: false}</code>; <code>config set</code> replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.</p>
+<p><strong>Forms.</strong> A setting can stand in its section or under its dotted name, <code>{&quot;hooks.notify&quot;: false}</code>; <code>config set</code> replaces either form. A list may be written as text with commas between the names. <code>ask.seats</code> and <code>ask.teams</code> are JSON objects; <code>config set</code> checks what is in them and replaces the whole object in the user&#x27;s file.</p>
+<p><strong>Put together by name.</strong> <code>ask.seats</code> and <code>ask.teams</code> are the only settings for which the first place does not win as a whole. Each name in them is looked up by itself, in the order above, so the names that come with walter-worker stay when the user adds one.</p>
+<p><strong>On and off.</strong> An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.</p>
 <p><strong>The language of generated text.</strong> <a href="../../../../../src/ww/language.py"><code>src/ww/language.py</code></a> turns <code>output.language</code> into the words a prompt uses, and every prompt whose answer the user reads takes them from there: the outcome summary, the session notes, the handoff, the skill drafts and the description of a picture. No prompt names a language itself; <a href="../../../../../tests/python/test_language.py"><code>tests/python/test_language.py</code></a> fails when one does. The headings of a handoff, which no model writes, are in Chinese or in English, whichever fits the setting or, without one, the text of the handoff. A skill&#x27;s name stays English, because it is typed as a command. Only the user&#x27;s own file sets the language, because the value goes into prompts.</p>
 <p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through. They accept every form the package accepts (<a href="../../../../../src/ww/analytics/hooks/feature_gate.py"><code>src/ww/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
 <p><strong>Who reads the settings.</strong> What a setting changes is described with the feature that reads it:</p>
@@ -133,6 +139,10 @@
 <tr>
 <td><code>hooks.sdd_scope</code>, <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code>, <code>hooks.auto_handoff</code>, <code>skills.auto_apply</code>, <code>skills.rules_file</code></td>
 <td><a href="../../feature-system/design/feature-system-design.html">feature-system design</a> <a class="id-ref" href="#DSGN-K">DSGN-K</a></td>
+</tr>
+<tr>
+<td><code>ask</code></td>
+<td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html">walter-worker-swarm design</a> DSGN-S</td>
 </tr>
 <tr>
 <td><code>memory.capture</code></td>
@@ -198,6 +208,11 @@
 <td>0.7.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>output.language</code> (memory-platform ARD-Y)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: the section <code>ask</code>, and settings that are put together by name (cicidi/walter-worker#272)</td>
 </tr>
 </tbody></table></div>
       </div>
