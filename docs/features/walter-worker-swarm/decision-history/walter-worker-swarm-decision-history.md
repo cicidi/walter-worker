@@ -18,6 +18,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ID | Date | Decision |
 |---|---|---|
 | ARD-AW | 2026-12-28 | A lead that watches a source hands out every piece of work, also the smallest, and repairs nothing itself. The owner. It changes one point of ARD-AH. |
+| ARD-AX | 2026-12-28 | `ww ask` runs outside Codex's sandbox for good, by a rule that `ww setup` writes. With `llm.provider: off` Claude may still be asked, a project's own file may choose the team, and Codex's own `AGENTS.md` does not stop a seat. The owner. |
 | ARD-AU | 2026-12-28 | Answered for the owner: five details that followed from the second review. A reviewed text must arrive as it was written, so the rules for keys are gentler for `ww ask` than for summaries, and every replaced place is named. A tool gets only the variables it needs. The real programs are led to a test service only by a script. |
 | ARD-AT | 2026-12-28 | This feature is built with the team `claude`: Fable, not Astra, reviews the documents and writes the test plan. Fable reviewed all three, the PRD part a second time after Astra. Codex with the API key is used only for tests with the real program, in few and short calls. The owner. It replaces the model in ARD-AP. |
 | ARD-AS | 2026-12-28 | The code and the settings of `model-team` belong in walter-worker. the-super-lab holds only the text of the skill. The owner. |
@@ -86,6 +87,27 @@ The details:
 
 **Rejected:** the lead does one small piece itself, as the skill said before (the owner).
 
+<a id="ard-ax"></a>
+
+### ARD-AX — The owner's four answers
+
+**Status.** The owner, 2026-12-28, in the lead session of cicidi/walter-worker#272, asked as the design's QUES-Q, QUES-V, QUES-W and QUES-X. The details of the rule were answered for the owner.
+
+**Depends on:** ARD-AO, ARD-AR, ARD-AU
+
+1. **With `llm.provider: off`, Claude may still be asked** and only Codex and OpenCode are refused (QUES-Q). **Rejected:** `off` stops every model; a setting of its own.
+2. **A project's own file may choose the team**, for a project in the catalog and among the seats that are not switched off (QUES-W). **Rejected:** only the user's file, with a team for each project.
+3. **A personal `AGENTS.md` of Codex does not stop its seats**; the check and the facts say that it is sent along (QUES-X). **Rejected:** no seat of Codex while the file is there.
+4. **`ww ask` runs outside Codex's sandbox for good, without a question each time** (QUES-V). The owner chose this against the recommendation of the agent, and knew that any session of Codex can then send what it can read to the seats. **Rejected:** a question at each call; with it, a run of Codex without a person could not use `ww ask`.
+
+The details of the fourth, tried with Codex 0.180.0 on 2026-12-28:
+
+- **The rule names the full path of walter-worker's program.** Reason: a rule for the short name `ww` also allows another program of that name earlier on the PATH. Codex's `host_executable`, which ties a name to paths, does not help: it only looks at commands that are given with a path. **Rejected:** the short name.
+- **It allows only `ask --new-folder`, not every `ww ask`.** Reason: outside the sandbox `--out` can write a file into any folder of the user's, for example one from which another program takes instructions. That is more than sending, and the owner was not asked about it. A rule of Codex can only fix how a command begins, so the harmless form needs an option that stands there. **Rejected:** `--out` with a check of the folder inside `ww ask`, because the session chooses the folder it calls from.
+- **`ww setup` writes it, with a question of its own.** Reason: it widens what other sessions may do, so nobody should get it by an update or by `--yes`. **Rejected:** the plugin's hook writes it at the start of a session.
+- **A file of its own.** Reason: Codex writes the user's own permissions into `default.rules`; a separate file can be taken out whole.
+- **The file is proved with Codex before it is put in place.** Reason: Codex did not start with a file that held one wrong word (tried).
+
 <a id="ard-au"></a>
 
 ### ARD-AU — What followed from the second review
@@ -124,21 +146,21 @@ The details:
 
 ### ARD-AR — Details of asking models
 
-**Status.** Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each one (design QUES-R).
+**Status.** Answered for the owner by the session that wrote the documents, 2026-12-28. The owner confirmed points 2, 7 and 11 on the same day (ARD-AX), and can overturn each of the others (design QUES-R).
 
 **Depends on:** ARD-AJ, ARD-AK, ARD-AL, ARD-AM, ARD-AO
 
 1. **A seat that fails the check gets no text, and the others are asked.** Reason: cicidi/walter-worker#272 asks both that every seat is checked before the first text is sent (R5) and that, of three seats of which one is broken, two answers and one reason come back (R3). Both hold this way. The run of `model-team` that stops when a seat does not work (cicidi/the-super-lab#133, R8) is its own matter: it runs `ww ask --check` first. **Rejected:** stopping the whole call, as these documents said until the second review; R3 would then fail for the plainest kind of a broken seat.
-2. **With `llm.provider: off`, the seats of Codex and OpenCode are refused and those of Claude Code are asked.** Reason: the owner decided on 2026-12-25 that this setting is about models asked through an API and that `claude -p` stays in use (memory-platform QUES-S). A seat of Claude Code is `claude -p`. A machine that sends nothing at all, as R6 of cicidi/walter-worker#272 has it, sets `anthropic` in `ask.off` besides. **Rejected:** reading `off` as "offline" and refusing Claude too, as these documents said until the second review; an agent's choice cannot stand against the owner's. A setting of its own for it, because the two that exist can say it. Design QUES-Q asks the owner.
+2. **With `llm.provider: off`, the seats of Codex and OpenCode are refused and those of Claude Code are asked.** Reason: the owner decided on 2026-12-25 that this setting is about models asked through an API and that `claude -p` stays in use (memory-platform QUES-S). A seat of Claude Code is `claude -p`. A machine that sends nothing at all, as R6 of cicidi/walter-worker#272 has it, sets `anthropic` in `ask.off` besides. **Rejected:** reading `off` as "offline" and refusing Claude too, as these documents said until the second review; an agent's choice cannot stand against the owner's. A setting of its own for it, because the two that exist can say it. The owner confirmed it (ARD-AX).
 3. **A seat names an exact model, never a word such as `opus` that the tool resolves.** Reason: the tool decides what such a word means. Claude Code 2.1.349 took `opus` for `claude-opus-5-5`, while `claude-opus-5-6` was out. The switch of ARD-AO, the check of the level and the comparison with the model that answered need one name. The name with a date after it counts as the same model, because providers name a fixed version that way; that this holds for every provider was not checked. "The newest Opus" of the issue is therefore the newest one on 2026-12-28, and a newer one is named after a refresh. **Rejected:** the word, which would follow new models by itself.
 4. **The seats that come with walter-worker ask at the level `high`.** Reason: the default of a tool can be low (Codex 0.180.0 has `low` for `gpt-6.3-astra`), and cicidi/the-super-lab#133 puts finding a mistake before money and time. Each of the five models has this level in its tool, and each answered one real call on 2026-12-28, at the level `low`. **Rejected:** no level (the facts could then only say "unknown").
 5. **The level `ultra` of Codex is refused.** Reason: it works with several agents. With those switched off, Codex sent `xhigh` instead, without a word. **Rejected:** letting Codex choose the nearest level.
 6. **An answer that comes from another model than the one asked is a failure, and is not handed over.** Reason: ARD-AO. When the tool does not say which model answered, the answer is handed over and the facts say "unknown"; otherwise no seat of OpenCode could be used. **Rejected:** handing over another model's answer with a remark (a reader of the answer file does not see the remark).
-7. **Seats and switches stand only in the user's file. A project can set teams, and a team names seats, never a model.** Reason: a repository must not bring in a service that the user does not know. A project that the user put into the catalog may choose among the seats that the user has not switched off, and so also where its texts go; cicidi/walter-worker#272 asks for teams for one project. `ww team show` names the file that made the choice. **Rejected:** seats in a project's file; asking the user before a project's team is used (putting the project into the catalog is that step). Design QUES-W asks the owner.
+7. **Seats and switches stand only in the user's file. A project can set teams, and a team names seats, never a model.** Reason: a repository must not bring in a service that the user does not know. A project that the user put into the catalog may choose among the seats that the user has not switched off, and so also where its texts go; cicidi/walter-worker#272 asks for teams for one project. `ww team show` names the file that made the choice. **Rejected:** seats in a project's file; asking the user before a project's team is used (putting the project into the catalog is that step). The owner confirmed it (ARD-AX).
 8. **`big-group` has no role `judge`.** Reason: the table of cicidi/the-super-lab#133 names three roles. The same issue says that its main model judges the test plans, and that a team that names a judge lets it decide on points the author refused. The author would then judge its own refusals. **Rejected:** `judge` = `opus`.
 9. **The time limit is 20 minutes for a seat, and a call does not write over an earlier answer.** Reason: a review of a long document takes minutes, and an old answer in the folder must not be taken for a new one. How long a review takes was not measured.
 10. **walter-worker fetches the list from models.dev itself.** Reason: OpenCode, which the issue's draft names for it, said "Models cache refreshed" and ended with 0 when there was no network, and the file it writes is described nowhere. The list is the same one, and a machine without OpenCode gets it too. **Rejected:** `opencode models --refresh` as the only source.
-11. **Codex's own `AGENTS.md` may be sent along.** Reason: Codex sends that file of its settings folder, and no setting against it was found. The check says so, and the seat stays usable. On 2026-12-28 the owner's machine had no such file. The only other exception to "the model sees only the text" is what an organization sets for Claude Code on a machine it manages. Design QUES-X asks the owner. **Rejected:** refusing every seat of Codex while the file is there; a settings folder of our own (the login is in the real one, and Codex renews it there).
+11. **Codex's own `AGENTS.md` may be sent along.** Reason: Codex sends that file of its settings folder, and no setting against it was found. The check says so, and the seat stays usable. On 2026-12-28 the owner's machine had no such file. The only other exception to "the model sees only the text" is what an organization sets for Claude Code on a machine it manages. The owner confirmed it (ARD-AX). **Rejected:** refusing every seat of Codex while the file is there; a settings folder of our own (the login is in the real one, and Codex renews it there).
 
 Points 1, 2, 4 and 11 were changed on 2026-12-28 after the review by Fable and the first real calls. What the tools do, as named above, was tried on 2026-12-28: `../raw/research/2026-12-28-ask-tools-trial.md`.
 
@@ -562,3 +584,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.17.0 | 2026-12-28 | After the review by Astra: ARD-AR points 3, 6 and 7 clearer and point 11 new; ARD-AM, ARD-AO and ARD-AP say more exactly what was decided |
 | 0.18.0 | 2026-12-28 | ARD-AT: the team `claude` builds this feature; a line in ARD-AP |
 | 0.19.0 | 2026-12-28 | After the review by Fable: ARD-AU; ARD-AR points 1 and 2 turned round, 4 and 11 brought up to date; lines in ARD-AO, ARD-AP and ARD-AT |
+| 0.20.0 | 2026-12-28 | ARD-AX: the owner's four answers, and how the rule for Codex looks; ARD-AR says which points are confirmed |

@@ -132,7 +132,7 @@ How the page itself behaves, including how it answers a waiting session, is stat
 
 ### Asking other models
 
-PRD-AL to PRD-AX are in the part [asking other models](walter-worker-swarm-prd-asking-models.md): a session of Claude Code, Codex or OpenCode gives a text to other models by a short name and gets their answers back (ARD-AJ, ARD-AK).
+PRD-AL to PRD-AX and PRD-BC are in the part [asking other models](walter-worker-swarm-prd-asking-models.md): a session of Claude Code, Codex or OpenCode gives a text to other models by a short name and gets their answers back (ARD-AJ, ARD-AK).
 
 ### Trace
 
@@ -182,3 +182,4 @@ PRD-AL to PRD-AX are in the part [asking other models](walter-worker-swarm-prd-a
 | 0.14.0 | 2026-12-28 | PRD-AJ and PRD-AK: tasks for Claude Code and Codex (ARD-AI) |
 | 0.15.0 | 2026-12-28 | The part on asking other models, PRD-AL to PRD-AX (cicidi/walter-worker#272) |
 | 0.16.0 | 2026-12-28 | PRD-BA and PRD-BB: the lead hands out every piece, and merges only when every check has passed (ARD-AW). PRD-AG no longer says that the lead does the work itself |
+| 0.17.0 | 2026-12-28 | PRD-BC, the rule for Codex, in the part on asking other models |
