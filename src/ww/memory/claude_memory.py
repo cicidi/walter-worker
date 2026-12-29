@@ -27,19 +27,22 @@ IN_BODY = 0.7  # a word in the text counts this much of one in the note's name o
 _WORD = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]+")
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 _LINK = re.compile(r"\]\([^)]+\.md\)")
-_NO_PLURAL = {"news", "its", "his", "ios"}  # without the s each would be another word
-_PLURAL = re.compile(r"((?<=ia)ses|(?<=[nprt]u)ses|(?<!s)s)$")  # aliases, statuses, files; not process
-_SHORT = re.compile(r"[^aeiou]*[aeiouy][^aeiouwxy]")  # such a word keeps its e: file is not fil, note is not not
+_ODD = {word: word for word in ("news its his ios gas bus lens bias alias atlas canvas focus "  # an s of their own
+                                "setting").split()}  # not a form of set
+_ODD |= {"settings": "setting", "gases": "gas", "buses": "bus", "freed": "fre", "agreed": "agre"}
+_PLURAL = re.compile(r"((?<=[nprt]u)ses|(?<!s)s)$")  # statuses, files; not process
+_SHORT = re.compile(r"[^aeiou]*((?<=[gqs])u)?[aeiouy][^aeiouwxy]")  # such a word keeps its e: file is not fil, quite not quit
+_DOUBLED = re.compile(r"(?<=.[aeiouy])([bdgkmnprtv])\1$")  # stopp(ed); call, pass and add double it themselves
 
 
 def _stem(word: str) -> str:
     """What a word has in common with its plural and with its forms in -ed and -ing; not always a word itself."""
-    if len(word) < 3 or not word.isalpha() or word in _NO_PLURAL:
-        return word
+    if len(word) < 3 or not word.isalpha() or word in _ODD:
+        return _ODD.get(word, word)
     word = _PLURAL.sub("", word)
-    cut = re.sub(r"(ing|(?<!e)ed)$", "", word) if len(word) > 4 else word
+    cut = re.sub(r"(ing|(?<!e)ed)$", "", word)
     if cut != word and re.search("[aeiouy]", cut):  # string has no ending
-        word = cut + "e" if _SHORT.fullmatch(cut) else cut
+        word = cut + "e" if _SHORT.fullmatch(cut) else _DOUBLED.sub(r"\1", cut)
     elif len(word) > 3 and word.endswith("e") and not word.endswith(("ale", "ste")) and not _SHORT.fullmatch(word[:-1]):
         word = word[:-1]  # changed and branches do not tell whether there was an e; locale is not local, paste not past
     return re.sub(r"(?<=[^aeiou])y$", "i", word)  # memory, memori(es)
@@ -107,6 +110,11 @@ def _folders(project: str | None) -> list[tuple[Path, str]]:
     return found + [(path, name) for path, name in _moved() if not project or name in ("", project)]
 
 
+def _plain(value) -> str:
+    """Text that can be sent: half a character (\\ud800, a file name that is not UTF-8) breaks what prints it. No text: ""."""
+    return value.encode("utf-16", "surrogatepass").decode("utf-16", "replace") if isinstance(value, str) else ""
+
+
 def _read(path: Path, project: str) -> dict | None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.name == INDEX:  # one line for each note, which is read itself; what else is there is a note too
@@ -115,17 +123,17 @@ def _read(path: Path, project: str) -> dict | None:
             return None
     front = _FRONT.match(text)
     try:
-        head = yaml.safe_load(front[1]) if front else {}
-    except yaml.YAMLError:
+        head = yaml.load(front[1], yaml.BaseLoader) if front else {}  # all of it as text: a date need not exist
+    except (yaml.YAMLError, RecursionError):
         head = {}
     head = head if isinstance(head, dict) else {}
     meta = head.get("metadata") if isinstance(head.get("metadata"), dict) else {}
     body = text[front.end():].strip() if front else text.strip()
-    name = str(head.get("name") or path.stem)
-    says = str(head.get("description") or body[:300])
+    name = _plain(head.get("name")) or _plain(path.stem)
+    says = _plain(head.get("description")) or body[:300]
     changed = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).astimezone()
-    return {"name": name, "memory": says, "type": str(meta.get("type") or head.get("type") or ""), "project": project,
-            "changed": changed, "file": str(path), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
+    return {"name": name, "memory": says, "type": _plain(meta.get("type")) or _plain(head.get("type")), "project": project,
+            "changed": changed, "file": _plain(str(path)), "_head": _words(f"{name} {says}"), "_all": _words(f"{name} {text}")}
 
 
 def find(question: str, project: str | None = None, days: int | None = None, limit: int = SHOWN) -> tuple[list[dict], list[str]]:
@@ -136,7 +144,7 @@ def find(question: str, project: str | None = None, days: int | None = None, lim
             try:
                 note = _read(path, name)
             except OSError:
-                unread.append(str(path))
+                unread.append(_plain(str(path)))
                 continue
             if note:
                 notes[path.resolve()] = note

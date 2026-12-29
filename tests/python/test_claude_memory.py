@@ -85,7 +85,10 @@ def test_a_word_in_the_text_and_a_chinese_question_are_found(own):
 @pytest.mark.parametrize("words", ["memory memories", "issue issues", "file files", "query queries", "cookie cookies", "branch branches",
                                    "cache caches", "process processes", "status statuses", "alias aliases", "string strings",
                                    "id ids", "pr prs", "api apis", "change changes changed changing", "save saves saved saving",
-                                   "fail fails failed failing"])
+                                   "fail fails failed failing", "bus buses", "gas gases", "lens lenses", "bias biases biased", "alias aliased", "canvas canvases",
+                                   "focus focuses focused", "free frees freed", "agree agreed", "use uses used using", "stop stops stopped stopping",
+                                   "plan plans planned planning", "log logs logged logging", "commit committed", "setting settings", "guide guides guided", "quote quoted",
+                                   "fuel fueled", "call called calling", "pass passed", "add added adding"])
 def test_a_word_finds_its_plural_and_the_other_way_round(own, words):
     for held in words.split():
         own[1](SHOP, "note", f"Zebra {held}")
@@ -94,7 +97,8 @@ def test_a_word_finds_its_plural_and_the_other_way_round(own, words):
 
 @pytest.mark.parametrize("asked, held", [("new", "news"), ("it", "its"), ("io", "ios"), ("state", "stats status statute"),
                                          ("process", "processor proceed"), ("not", "note"), ("plan", "plane"), ("local", "locale"), ("past", "paste"),
-                                         ("str", "string"), ("10", "10s"), ("she", "sh"), ("记", "记忆"), ("忆记", "记忆")])
+                                         ("str", "string"), ("quit", "quite"), ("suit", "suite"), ("guid", "guide"), ("set", "setting settings"), ("proceed", "process"),
+                                         ("gas", "ga"), ("10", "10s"), ("she", "sh"), ("记", "记忆"), ("忆记", "记忆")])
 def test_a_word_does_not_find_another_word(own, asked, held):
     own[1](SHOP, "zebra", held)
     assert _names(asked) == []
@@ -191,6 +195,24 @@ def test_a_damaged_note_does_not_stop_the_search(own):
     found, unread = claude_memory.find("voucher rules")
     assert [n["name"] for n in found] == ["bad"] and unread == [str(folder / "gone.md")]
     assert "could not be read" in claude_memory.said([], unread)
+
+
+@pytest.mark.parametrize("line, name", [("created: 2026-02-30", "voucher"), ("tags: " + "[" * 5000, "bad"), ("name: \"\\ud800x\"", "\ufffdx"),
+                                        ("name: \"\\ud83d\\ude00\"", "\U0001f600"), ("name: [a, b]", "bad")])
+def test_a_note_with_a_strange_head_costs_only_itself(own, ask, line, name):
+    folder = own[0] / "projects" / SHOP / "memory"
+    head = line if line.startswith("name") else f"name: voucher\n{line}"
+    (folder / "bad.md").write_text(f"---\n{head}\n---\nvoucher rules\n", encoding="utf-8")
+    assert _names("voucher rules") == [name]
+    json.dumps(claude_memory.find("voucher rules")[0], ensure_ascii=False).encode("utf-8")
+    assert ask[1]("search", "voucher rules").exit_code == 0 and _names("refund window") == ["refund-window"]
+
+
+def test_a_file_name_that_is_no_text_costs_only_itself(own):
+    folder = own[0] / "projects" / SHOP / "memory"
+    (folder / os.fsdecode(b"caf\xe9.md")).write_text("voucher rules", encoding="utf-8")
+    (folder / os.fsdecode(b"gone\xe9.md")).symlink_to(folder / "nowhere.md")
+    json.dumps(claude_memory.find("voucher rules"), ensure_ascii=False).encode("utf-8")
 
 
 def test_no_folder_of_claude_is_no_error(monkeypatch, tmp_path):

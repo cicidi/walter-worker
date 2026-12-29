@@ -309,7 +309,7 @@ def tasks(browser):
         at = (datetime.now(timezone.utc) - timedelta(hours=number - 10)).strftime("%Y-%m-%dT%H:%M:%SZ")
         said = [{"id": "c", "body": f"claimed-by: {claim}", "createdAt": at, "viewerDidAuthor": True}] if claim else []
         return {"number": number, "title": title, "url": "", "viewerDidAuthor": True, "labels": {"nodes": [{"name": "claimed"}] if claim else []},
-                "blockedBy": {"nodes": [{"number": waits_for, "state": "OPEN"}] if waits_for else []}, "comments": {"nodes": said}}
+                "blockedBy": {"nodes": [{"number": waits_for, "state": "OPEN"}] if waits_for else []}, "comments": {"totalCount": len(said), "nodes": said}}
 
     found = [issue(12, "[search] IMPL-A — Build the index", "feat/search @ search - (claude 5f1c22ab)"),
              issue(13, "[search] IMPL-B — Words with an accent", "feat/search @ search - (codex 22cd7e58)"),
