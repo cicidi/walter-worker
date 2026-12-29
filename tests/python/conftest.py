@@ -11,6 +11,12 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def no_memory_of_claude(monkeypatch, tmp_path_factory):
+    """The memory search reads Claude Code's own notes; a test must not find those of the person who runs it."""
+    monkeypatch.setattr("ww.memory.claude_memory.claude_dir", lambda home: tmp_path_factory.getbasetemp() / "no-claude")
+
+
 @pytest.fixture
 def temp_coworker_dir(monkeypatch):
     with tempfile.TemporaryDirectory() as tmp:

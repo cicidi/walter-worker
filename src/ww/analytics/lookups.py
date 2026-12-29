@@ -19,7 +19,7 @@ _ASKED = re.compile(_START + r"(?:ww|coworker) memory (?:search|query)\s+(?!-h\b
 _PROJECT = re.compile(r"\b(?:ww|coworker) memory search\b[^;|&\n]*?\s--project[ =]+(\"[^\"]+\"|'[^']+'|[^\s;|&)]+)")
 _OPENED = re.compile(r"(?:^|[;&({\n])\s*(?:grep|rg|find|cat|sed -n|head|tail|git (?:grep|show))\s")  # not after a pipe
 _FOUND = re.compile(r"Shown: (?:[1-9]\d* \+|\d+ \+ [1-9])|\(\w+, (?:active|stale)\)"
-                    r"|Knowledge Graph \(|Session Memory \(|\"(?:node_id|memory)\":")
+                    r"|Knowledge Graph \(|Session Memory \(|Claude's own memory \(|\"(?:node_id|memory)\":")
 _NOTHING = re.compile(r"No matching memories|No notes are kept under|Shown: 0 \+ 0|\A\s*\[\]\s*\Z")
 
 #: A quick test first: the second one runs Python on every row that passes it. Needs `register(conn)`.
