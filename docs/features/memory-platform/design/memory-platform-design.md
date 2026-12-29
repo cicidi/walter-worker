@@ -80,11 +80,11 @@ When a cloud model is allowed and no model answers, capture leaves the same line
 
 A reply that breaks off in the middle is not a failure when it holds a whole lesson: the whole lessons are kept and the rest is lost (PRD-AG).
 
-**The limit.** One run may take ten minutes in all, from opening the store to the last write (`RUN_LIMIT_SECONDS` in `src/ww/memory/capture.py`). A `claude` process that is still answering at that point is stopped. What was stored before that point stays. A capture from the queue has the same limit, and a run that hits it counts as one failed attempt (QUES-L).
+**The limit.** One run may take ten minutes in all, from opening the store to the last write (`RUN_LIMIT_SECONDS` in `src/ww/memory/capture.py`). When `llm.timeout` is raised (DSGN-J), the limit grows by three times the seconds over 120, so that all three tries fit into it. A `claude` process that is still answering at that point is stopped. What was stored before that point stays. A capture from the queue has the same limit, and a run that hits it counts as one failed attempt (QUES-L).
 
 The owner reported on 2026-11-24 that about 40% of the runs logged an error. Those lines name no cause, so the cause stays UNKNOWN. In December 2026, up to the 26th, 2 of 246 runs in the owner's log failed, both because the reply broke off (QUES-O).
 
-The model client gives each request a 30-second limit. It tries each provider up to three times and waits 1 and then 2 seconds between tries. If every try times out, one provider takes 93 seconds. When a cloud model is allowed and also times out, the call takes 186 seconds. The OpenAI library that sends the requests to a cloud model adds its own retries to each try (two by default in the installed version 2.48.0), so the real worst case is longer. Each stored lesson adds a mem0 write with up to three tries; that write asks no model. Nothing outside capture limits its run time, so a slow provider now delays only the summary (QUES-L).
+The model client gives each request the seconds of `llm.timeout`, 120 by default (DSGN-J). It tries each provider up to three times and waits 1 and then 2 seconds between tries. If every try times out, one provider takes 363 seconds by default. When a cloud model is allowed and also times out, the call takes 726 seconds, which is over the limit. The OpenAI library that sends the requests to a cloud model adds its own retries to each try (two by default in the installed version 2.48.0), so the real worst case is longer. Each stored lesson adds a mem0 write with up to three tries; that write asks no model. Nothing outside capture limits its run time, so a slow provider now delays only the summary (QUES-L).
 
 These rules implement PRD-A.
 
@@ -202,13 +202,15 @@ Embeddings, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CL
 
 This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings file (core-cli DSGN-K); which cloud model may stand in for Haiku is install-and-uninstall DSGN-D.
 
-The `claude` command is started without `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL`, `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, so that a session behind another model still asks Claude on the user's login. Where Claude is reached only through a company gateway, `llm.keep_claude_env` keeps them. An answer may take 120 seconds; until 2026-12-27 it was 30, too short for a long session.
+The `claude` command is started without `ANTHROPIC_BASE_URL`, `ANTHROPIC_MODEL`, `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, so that a session behind another model still asks Claude on the user's login. Where Claude is reached only through a company gateway, `llm.keep_claude_env` keeps them. An answer may take the seconds that `llm.timeout` sets, from 1 to 3,600; the default is 120. The knowledge commands, the session summary, the handoff, training and the auto-worker wait as long.
 
 `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `ww memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `ww.redact` before any model is asked, in the model client (`src/ww/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`).
 
 A text that is cut to a length is also redacted before the cut, each message or transcript line by itself. A private key is recognized by its first line. When the text was cut first, a key without that line was sent to the model, and a mere mention of that line took out everything after it, including the instruction to the model. This holds for capture and `memory train` (`end_of` in `src/ww/memory/capture.py`), the knowledge commands and the outcome summary (`tests/python/test_prompts_without_keys.py`, `test_knowledge.py`).
 
 What waits when no model answers (PRD-AB) is designed in install-and-uninstall DSGN-D. A capture also waits there for the search model (DSGN-A).
+
+**Training.** When Haiku gives no answer for a session of `ww memory train` and no cloud model may stand in, the session goes into the same queue as a capture, and the run goes on with the next one. The job names no transcript, because that of a past session can be gone: capture then reads the text from the analytics database. The run says how many sessions wait. A session that waits already, also from its own end, is passed over, so its lessons are not stored twice. After three failed attempts the queue drops the session, and only another `ww memory train` tries it again. With `memory.capture: false` the queue drops captures unread, so training queues nothing and counts the session as an error.
 
 ### DSGN-K to DSGN-O — The knowledge commands
 
@@ -352,3 +354,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.33.0 | 2026-12-27 | DSGN-E, DSGN-I: wrong-history is kept in `~/.ww/memory/wrong-history/`; QUES-F answered (ARD-X) |
 | 0.34.0 | 2026-12-27 | DSGN-A: a store in use is waited for and the capture queued; DSGN-B and DSGN-I: the dashboard names a damaged graph, `init --force` repairs it without Graphify; the language of drafts follows `output.language` (ARD-Y) |
 | 0.35.0 | 2026-12-28 | DSGN-C: Claude Code's own memory is searched too (PRD-AJ, ARD-Z) |
+| 0.36.0 | 2026-12-28 | DSGN-J: the setting `llm.timeout`, and training queues a session the model gave no answer for; DSGN-A: the limit of a run and the times follow the setting |

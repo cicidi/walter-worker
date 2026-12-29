@@ -36,7 +36,7 @@ The sections, with the settings a project's file may also set in bold:
 | Section | Settings |
 |---|---|
 | top level | `profile`: `work` (default) or `personal` |
-| `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
+| `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `timeout` (seconds for one answer, 1 to 3600; 120 by default), `fallback` (the `cloud_llm` values), `base_url`, `auth` |
 | `tracker` | **`type`**, **`project`** |
 | `session.storage` | `type` (`sqlite` only), `path` |
 | `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`**, `capture` |
@@ -50,7 +50,7 @@ The sections, with the settings a project's file may also set in bold:
 
 **Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.
 
-**Forms.** A setting can stand in its section or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on.
+**Forms.** A setting can stand in its section or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either form. A list may be written as text with commas between the names. An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on. A number outside the range of its setting is refused too.
 
 **The language of generated text.** `src/ww/language.py` turns `output.language` into the words a prompt uses, and every prompt whose answer the user reads takes them from there: the outcome summary, the session notes, the handoff, the skill drafts and the description of a picture. No prompt names a language itself; `tests/python/test_language.py` fails when one does. The headings of a handoff, which no model writes, are in Chinese or in English, whichever fits the setting or, without one, the text of the handoff. A skill's name stays English, because it is typed as a command. Only the user's own file sets the language, because the value goes into prompts.
 
@@ -83,3 +83,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.5.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.6.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.7.0 | 2026-12-27 | DSGN-K: `output.language` (memory-platform ARD-Y) |
+| 0.8.0 | 2026-12-28 | DSGN-K: `llm.timeout`, and a number out of its range is refused |
