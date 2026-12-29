@@ -10,6 +10,7 @@ import secrets
 from functools import cached_property
 from pathlib import Path
 
+from . import asks
 from .ask_run import Done
 from .ask_tool import INSTRUCTION, Answer, Failed, Tool, count, events, on_this_machine, words
 from .seats import Seat
@@ -91,7 +92,7 @@ class OpenCode(Tool):
             if "not found" in done.err + done.out and args:
                 known = not self.models.rows or args[0] in self.models.rows
                 raise Refused(f"OpenCode has no login at {args[0]}; `{self.login_with}` makes one" if known else
-                              f"OpenCode has no login at {args[0]}, and the list of models knows no such provider")
+                              f"OpenCode has no login at {args[0]}, and the list of models knows no such provider", asks.NOT_LOGGED_IN)
             raise self.unexpected(done, "models", *args)
         found: dict[str, dict[str, list[str]]] = {}
         for full, body in re.findall(r"^(\S+/\S+)\n(\{.*?^\})?", done.out, re.S | re.M):

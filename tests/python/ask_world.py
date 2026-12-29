@@ -133,6 +133,24 @@ class World:
         for tool, reply in by_tool.items():
             self.plan(tool, reply=reply)
 
+    def hold(self, tool: str, **reply):
+        """The stand-in answers only after let_go()."""
+        gate = self.bin / f"{tool}.go"
+        gate.unlink(missing_ok=True)
+        self.plan(tool, reply={**reply, "do": f"until = time.time() + 60\nwhile time.time() < until and not os.path.exists({str(gate)!r}): time.sleep(0.02)"})
+
+    def let_go(self, tool: str):
+        (self.bin / f"{tool}.go").touch()
+
+    @property
+    def asks(self) -> Path:
+        """The folder of the records of asked models."""
+        return self.home / ".ww/analytics/asks"
+
+    def kept(self) -> list[dict]:
+        """The record of each call, the oldest first."""
+        return [json.loads(p.read_text()) for p in sorted(self.asks.glob("[!.]*.json"))]
+
     def record(self, tool: str = "", asked: bool | None = True) -> list[dict]:
         """How the stand-ins were started: those that got the text, or with asked=None every start."""
         found = []
