@@ -2,6 +2,7 @@ import type { Hooks, PluginInput } from "@opencode-ai/plugin"
 import { statSync } from "fs"
 import { dirname, isAbsolute, join, resolve } from "path"
 import { hook, isOn } from "./hook-scripts"
+import { loaded, stillHere } from "./mark"
 import { coworkerBin, summarise } from "./session-end"
 
 // The only file that knows OpenCode's names (walter-worker DSGN-N). Tried with OpenCode 1.19.5.
@@ -34,6 +35,7 @@ export default {
 
   server(input: PluginInput): Hooks {
     const $ = input.$
+    void loaded(input.client)
     // Sessions that finished a turn in this process, summarised once on quit.
     // Subagent sessions are part of their parent's, as in Claude Code.
     const toSummarise = new Set<string>()
@@ -145,6 +147,7 @@ export default {
       },
 
       async event({ event }) {
+        stillHere()
         try {
           if (event.type === "session.created" && event.properties.info.parentID) {
             subagents.add(event.properties.info.id)
