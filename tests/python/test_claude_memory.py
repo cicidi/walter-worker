@@ -181,6 +181,7 @@ def test_two_folders_with_the_same_dashes_are_both_named(own, tmp_path):
     own[1](re.sub("[^A-Za-z0-9]", "-", str(tmp_path / "old-site")), "note", "Zebra stripes")
     assert _label("zebra stripes") == ["old-site or site"], "nothing tells which of them it was"
     assert _label("zebra stripes", "site") == ["site"] and _label("zebra stripes", "old-site") == ["old-site"]
+    assert _label("zebra stripes", "old-site or site") == ["old-site or site"], "the label itself finds it too"
 
 
 @pytest.mark.parametrize("slug", ["-home-jane", "-Users-jane", "-root", "C--Users-jane"])

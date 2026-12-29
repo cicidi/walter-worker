@@ -120,9 +120,9 @@ def _folders(project: str | None, listed: dict) -> list[tuple[Path, str | None]]
     is still to be looked up (None), which is worth it only for a note that is shown."""
     found = [(path, None) for path in sorted(claude_dir(Path.home()).glob("projects/*/memory"))]
     if project:
-        ends = ("-" + _dashes(project), "-") if project != "home" else ""  # only these can have that name
+        ends = tuple("-" + _dashes(name) for name in project.split(" or ")) + ("-",)  # only these can have that name
         named = [(path, _name(path.parent.name, project, listed)) for path, _ in found
-                 if path.parent.name.endswith(ends) or project_from_slug(path.parent.name) in (project, _dashes(project))]
+                 if path.parent.name.endswith(ends) or project == "home" or project_from_slug(path.parent.name) in (project, _dashes(project))]
         found = [(path, name) for path, name in named if name in (project, _dashes(project))]
     return found + [(path, name) for path, name in _moved() if not project or name in ("", project)]
 
